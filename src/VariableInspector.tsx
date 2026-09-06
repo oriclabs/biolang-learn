@@ -148,9 +148,10 @@ export function VariableInspector({ variables, revision, canInspect, exportMode,
               <span className="variable-identity"><strong>{variable.name}</strong><small>{variable.typeName}</small></span>
               <span className="variable-preview" title={variable.preview}>{variable.preview}</span>
             </button>
+            <button className="variable-save" aria-label={`Save ${variable.name}`} title={`Save the complete ${variable.name} value`} onClick={() => void exportValue(variable)}>Save</button>
             <details className="variable-actions">
               <summary aria-label={`Actions for ${variable.name}`} title={`Actions for ${variable.name}`}>⋯</summary>
-              <div><button onClick={() => void copyPreview(variable)}>Copy preview</button><button onClick={() => void exportValue(variable)}>Export value</button>{publishOutput && exportMode !== "none" && <button onClick={() => void publishOutput(variable, exportFormat(variable))}>Publish output…</button>}{canRemove && remove && <button className="danger" onClick={() => void removeValue(variable.name)}>Remove</button>}</div>
+              <div><button onClick={() => void copyPreview(variable)}>Copy preview</button>{publishOutput && exportMode !== "none" && <button onClick={() => void publishOutput(variable, exportFormat(variable))}>Publish output…</button>}{canRemove && remove && <button className="danger" onClick={() => void removeValue(variable.name)}>Remove</button>}</div>
             </details>
           </div>
           <div className="variable-meta"><span>{shapeLabel(variable)}</span><span>{variable.sizeApproximate ? "≈" : ""}{displayBytes(variable.sizeBytes)}</span></div>

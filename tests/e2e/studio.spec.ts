@@ -205,6 +205,23 @@ test("runs prerequisite cells in the isolated WASM kernel", async ({ page }) => 
   await expect(page.getByText(/2 runnable · 0 current/)).toBeVisible();
 });
 
+test("restores each notebook's own scroll position when switching tabs", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".status")).toHaveText("ready", { timeout: 30_000 });
+  for (let index = 0; index < 10; index += 1) await page.getByRole("button", { name: "+ Explanation" }).click();
+  const main = page.locator("main");
+  const firstPosition = await main.evaluate(element => {
+    element.scrollTop = element.scrollHeight;
+    return element.scrollTop;
+  });
+  expect(firstPosition).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  await expect(main).toHaveJSProperty("scrollTop", 0);
+  await page.getByRole("tab", { name: /^untitled\.bln/ }).click();
+  await expect.poll(() => main.evaluate(element => element.scrollTop)).toBe(firstPosition);
+});
+
 test("continues through remaining cells from the visible run bar action", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".status")).toHaveText("ready", { timeout: 30_000 });
@@ -463,6 +480,7 @@ test("inspects variables in bounded pages and exports a small value", async ({ p
   await cell.locator(".cm-content").fill(`let many = [${values}]\nlet exact = ["${longValue}"]`);
   await cell.getByRole("button", { name: /Run cell/ }).click();
 
+  await page.getByRole("tab", { name: /Variables/ }).click();
   await page.locator("details.variables-disclosure > summary").click();
   const variable = page.locator(".variable-item").filter({ hasText: "many" });
   await expect(variable).toContainText("25 items");
@@ -472,9 +490,8 @@ test("inspects variables in bounded pages and exports a small value", async ({ p
   await expect(variable.locator(".variable-page-status")).toContainText("25 of 25 rows loaded");
 
   const exact = page.locator(".variable-item").filter({ hasText: "exact" });
-  await exact.getByLabel("Actions for exact").click();
   const downloadEvent = page.waitForEvent("download");
-  await exact.getByRole("button", { name: "Export value" }).click();
+  await exact.getByRole("button", { name: "Save exact" }).click();
   const download = await downloadEvent;
   expect(download.suggestedFilename()).toBe("exact.json");
   const stream = await download.createReadStream();
@@ -874,6 +891,16 @@ test("offers and verifies an explicit update when an installed lesson checksum c
   await expect(page.getByText("Your work is kept")).toBeVisible();
   await page.getByRole("button", { name: "Update lesson" }).click();
   await expect(page.getByText(/new registry checksum was verified/)).toBeVisible();
+  await expect(page.getByRole("tab", { name: "update-demo.bln", exact: true })).toHaveCount(1);
+
+  await page.locator("article.cell-code .cm-content").fill("# Keep my edited copy\n1 + 1");
+  manifest = { ...manifest, summary: "Third revision." };
+  await page.getByRole("button", { name: "Registry", exact: true }).click();
+  await page.getByRole("button", { name: "Refresh registry" }).click();
+  await page.getByRole("button", { name: "Update Update demo" }).click();
+  await page.getByRole("button", { name: "Update lesson" }).click();
+  await expect(page.getByRole("tab", { name: /update-demo\.bln — edited copy/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "update-demo.bln — v0.1.0", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Registry", exact: true }).click();
   await expect(page.getByRole("button", { name: "Open Update demo", exact: true })).toBeVisible();
   await expect(page.getByText("Update available")).toHaveCount(0);

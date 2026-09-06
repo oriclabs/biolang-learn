@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { CatalogEntry, DatasetManifest, LessonManifest } from "./content/manifest";
@@ -319,6 +319,8 @@ export default function App() {
   const fileInput = useRef<HTMLInputElement>(null);
   const notebookInput = useRef<HTMLInputElement>(null);
   const workspaceInput = useRef<HTMLInputElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const notebookScrollPositionsRef = useRef(new Map<string, number>());
   const reattachTargetRef = useRef<WorkspaceAttachment | null>(null);
   const collectionSelectionRef = useRef<Record<string, string>>({});
   const initialDocuments = useRef<NotebookDocument[] | null>(null);
@@ -414,13 +416,20 @@ export default function App() {
   const documentTabGroups = useMemo(() => groupDocumentTabs(documents), [documents]);
   const documentTabViews = useMemo<DocumentTabView[]>(() => documentTabGroups.map(group => ({
     key: group.key,
-    label: group.label,
+    label: documentTabGroups.filter(candidate => candidate.label === group.label).length > 1
+      ? `${group.label} — ${group.documents.some(document => document.dirty) ? "edited copy" : (() => {
+        const document = group.documents[0];
+        const revision = registryEntries.find(entry => entry.kind === "lesson" && entry.name === document.lesson?.id &&
+          entry.manifestSha256.toLowerCase() === document.lessonManifestSha256?.toLowerCase());
+        return revision?.version ? `v${revision.version}` : `revision ${(document.lessonManifestSha256 ?? document.id).slice(0, 7)}`;
+      })()}`
+      : group.label,
     count: group.documents.length,
     collection: group.collection,
     active: group.documents.some(document => document.id === activeDocumentId),
     dirty: group.documents.some(document => document.dirty),
     pinned: group.pinned,
-  })), [documentTabGroups, activeDocumentId]);
+  })), [documentTabGroups, activeDocumentId, registryEntries]);
   const activeCollectionEntries = useMemo(() => lesson?.schema === 2 ? manifestLessonEntries(lesson) : [], [lesson]);
   const activeCollectionEntry = lesson?.schema === 2 ? lessonEntryForDocument(lesson, filename) : undefined;
   const activeCollectionIndex = activeCollectionEntry ? activeCollectionEntries.findIndex(entry => entry.id === activeCollectionEntry.id) : -1;
@@ -441,8 +450,27 @@ export default function App() {
 
   useEffect(() => setSelectedCellId(""), [activeDocumentId]);
 
+  useLayoutEffect(() => {
+    if (workspaceView !== "notebook") return;
+    const main = mainRef.current;
+    if (!main) return;
+    main.scrollTop = notebookScrollPositionsRef.current.get(activeDocumentId) ?? 0;
+  }, [activeDocumentId, workspaceView]);
+
   function updateDocument(id: string, updater: (document: NotebookDocument) => NotebookDocument) {
     setDocuments(current => current.map(document => document.id === id ? updater(document) : document));
+  }
+
+  function activateDocument(id: string, startAtTop = false) {
+    const currentId = activeDocumentIdRef.current;
+    if (workspaceView === "notebook" && mainRef.current && currentId !== id) {
+      notebookScrollPositionsRef.current.set(currentId, mainRef.current.scrollTop);
+    }
+    if (startAtTop) {
+      notebookScrollPositionsRef.current.set(id, 0);
+      if (currentId === id && mainRef.current) mainRef.current.scrollTop = 0;
+    }
+    setActiveDocumentId(id);
   }
 
   function setCells(next: Cell[] | ((current: Cell[]) => Cell[]), dirty = true) {
@@ -523,7 +551,7 @@ export default function App() {
       setWorkspaceName(restored.name);
       setDocuments(restoredDocuments);
       setWorkspaceAttachments(restored.attachments);
-      setActiveDocumentId(restored.activeNotebookId);
+      activateDocument(restored.activeNotebookId, true);
       setNotice({ tone: saved.recoveredFrom === "primary" || saved.recoveredFrom === "legacy" ? "info" : "good", text: `${saved.recoveredFrom === "primary" || saved.recoveredFrom === "legacy" ? "Restored" : "Recovered"} ${restoredDocuments.length} notebook${restoredDocuments.length === 1 ? "" : "s"}${saved.recoveredFrom === "primary" || saved.recoveredFrom === "legacy" ? "" : ` from the ${saved.recoveredFrom} session copy`}. Run a cell to rebuild its variables.` });
     }).catch(() => undefined).finally(() => { sessionReadyRef.current = true; });
     return () => { active = false; };
@@ -1246,7 +1274,7 @@ export default function App() {
         (!expectedRevision || document.lessonManifestSha256?.toLowerCase() === expectedRevision));
       if (existing && !openFresh) {
         const remembered = collectionSelectionRef.current[collectionKey(existing)];
-        setActiveDocumentId(documents.some(document => document.id === remembered) ? remembered : existing.id);
+        activateDocument(documents.some(document => document.id === remembered) ? remembered : existing.id);
         return;
       }
       const manifestUrl = new URL(entry.manifest, location.href);
@@ -1264,6 +1292,16 @@ export default function App() {
         if (!sourceResponse.ok) throw new Error(`${lessonEntry.title} returned HTTP ${sourceResponse.status}.`);
         return createNotebook(`${lessonEntry.id}.bln`, await sourceResponse.text(), manifest, entry.manifestSha256);
       }));
+      const previousLessonDocuments = documentsRef.current.filter(document => document.lesson?.id === manifest.id && !document.dirty);
+      const reusedDocumentIds = new Set<string>();
+      for (const opened of openedDocuments) {
+        const previous = previousLessonDocuments.find(document => document.filename === opened.filename && !reusedDocumentIds.has(document.id));
+        if (!previous) continue;
+        opened.id = previous.id;
+        opened.pinned = previous.pinned;
+        reusedDocumentIds.add(previous.id);
+        notebookScrollPositionsRef.current.set(previous.id, 0);
+      }
       const states = Object.fromEntries(await Promise.all(manifest.datasets.map(async dataset => {
         const cached = await hasDataset(dataset);
         if (cached) {
@@ -1277,9 +1315,14 @@ export default function App() {
         return [dataset.id, cached];
       })));
       for (const document of openedDocuments) document.dataReady = states;
-      setDocuments(current => [...current, ...openedDocuments]); setActiveDocumentId(openedDocuments[0].id); needsResetRef.current = false;
-      setNotice({ tone: "info", text: openedDocuments.length === 1
-        ? `Opened ${manifest.title} in a new tab. Prepare its declared data before running.`
+      const replacements = new Map(openedDocuments.filter(document => reusedDocumentIds.has(document.id)).map(document => [document.id, document]));
+      const additions = openedDocuments.filter(document => !reusedDocumentIds.has(document.id));
+      setDocuments(current => [...current.map(document => replacements.get(document.id) ?? document), ...additions]);
+      activateDocument(openedDocuments[0].id, true); needsResetRef.current = false;
+      setNotice({ tone: "info", text: reusedDocumentIds.size
+        ? `Updated ${manifest.title} in its existing tab. The revised lesson starts at the top.`
+        : openedDocuments.length === 1
+          ? `Opened ${manifest.title} in a new tab. Prepare its declared data before running.`
         : `Opened ${manifest.title} as one lesson with ${openedDocuments.length} selectable sections.` });
     } catch (error) {
       setNotice({ tone: "bad", text: error instanceof Error ? error.message : String(error) });
@@ -1423,12 +1466,15 @@ export default function App() {
 
   async function installRegistryEntry(entry: RegistryEntry) {
     const updating = lessonUpdateAvailable(catalog.find(item => item.id === entry.name), entry, location.href);
+    const editedOpenCopies = documentsRef.current.filter(document => document.lesson?.id === entry.name && document.dirty).length;
     setInstallingId(entry.id);
     try {
       const manifest = await installFromManifest(entry.manifest, entry.manifestSha256, entry.name, false, entry.version);
       const lessonCount = manifestLessonEntries(manifest).length;
       setNotice({ tone: "good", text: updating
-        ? `${manifest.title} was updated after its new registry checksum was verified. Existing notebooks and prepared data were kept.`
+        ? editedOpenCopies
+          ? `${manifest.title} was updated after its new registry checksum was verified. The current lesson opened separately; ${editedOpenCopies} edited cop${editedOpenCopies === 1 ? "y was" : "ies were"} kept and clearly labelled.`
+          : `${manifest.title} was updated after its new registry checksum was verified. Open lesson tabs were updated in place and prepared data was kept.`
         : lessonCount === 1
           ? `${manifest.title} was checksum-verified and installed. Its data remains unprepared until you request it.`
           : `${manifest.title} was checksum-verified and installed as one lesson with ${lessonCount} selectable sections. Its data remains unprepared until you request it.` });
@@ -1598,7 +1644,7 @@ export default function App() {
   async function openBrowserFile(file?: File) {
     if (!file) return;
     const document = createNotebook(file.name, await file.text());
-    setDocuments(current => [...current, document]); setActiveDocumentId(document.id); needsResetRef.current = false;
+    setDocuments(current => [...current, document]); activateDocument(document.id, true); needsResetRef.current = false;
   }
 
   function nativeBinding(document: NativeDocumentBinding): NativeDocumentBinding {
@@ -1616,18 +1662,18 @@ export default function App() {
   async function openDesktopNotebook(path?: string, reload = false) {
     try {
       const existing = path ? documents.find(document => document.nativeFile?.path === path) : undefined;
-      if (existing && !reload) { setActiveDocumentId(existing.id); return; }
+      if (existing && !reload) { activateDocument(existing.id); return; }
       if (existing?.dirty && !window.confirm(`${existing.filename} has unsaved changes. Reload it from disk?`)) return;
       const opened = await openNativeDocument("notebook", path);
       if (!opened) return;
       const binding = nativeBinding(opened);
       if (existing) {
         updateDocument(existing.id, document => ({ ...document, filename: opened.filename, cells: parseNotebook(opened.contents), codeLanguage: readNotebookSourceLanguage(opened.contents, document.codeLanguage), validThrough: -1, dirty: false, nativeFile: binding }));
-        setActiveDocumentId(existing.id);
+        activateDocument(existing.id, true);
       } else {
         const document = createNotebook(opened.filename, opened.contents);
         document.nativeFile = binding;
-        setDocuments(current => [...current, document]); setActiveDocumentId(document.id);
+        setDocuments(current => [...current, document]); activateDocument(document.id, true);
       }
       clearExternalChange(opened.path); rememberNative("notebook", binding); needsResetRef.current = false;
       setNotice({ tone: "good", text: `Opened ${opened.filename} from Desktop storage.` });
@@ -1752,7 +1798,7 @@ export default function App() {
   function newNotebook() {
     const document = createNotebook(`untitled-${documents.length + 1}.bln`, "# New notebook\n\nWrite what you want to find out.\n");
     document.dirty = true;
-    setDocuments(current => [...current, document]); setActiveDocumentId(document.id); setWorkspaceView("notebook");
+    setDocuments(current => [...current, document]); activateDocument(document.id, true); setWorkspaceView("notebook");
   }
 
   function createGuidedStatisticsNotebook(title: string, source: string) {
@@ -1760,7 +1806,7 @@ export default function App() {
     const document = createNotebook(filename, source);
     document.dirty = true;
     setDocuments(current => [...current, document]);
-    setActiveDocumentId(document.id);
+    activateDocument(document.id, true);
     setWorkspaceView("notebook");
     setStatisticsGuideOpen(false);
     setNotice({ tone: "info", text: "Attach the named CSV, review the generated method, then run the notebook in order." });
@@ -1768,7 +1814,7 @@ export default function App() {
 
   function switchNotebook(id: string) {
     if (id === activeDocumentId || running) return;
-    needsResetRef.current = false; setCollapsedSteps(new Set()); setActiveDocumentId(id);
+    needsResetRef.current = false; setCollapsedSteps(new Set()); activateDocument(id);
     setNotice({ tone: "info", text: "Notebook variables are isolated. Saved outputs remain visible but replay before relying on them." });
   }
 
@@ -1811,7 +1857,7 @@ export default function App() {
     if (!target || target.id === currentDocument.id) return;
     needsResetRef.current = false;
     setCollapsedSteps(new Set());
-    setActiveDocumentId(target.id);
+    activateDocument(target.id);
     setNotice({ tone: "info", text: "Notebook variables are isolated. Saved outputs remain visible but replay before relying on them." });
   }
 
@@ -1839,10 +1885,10 @@ export default function App() {
     if (!remaining.length) {
       const replacement = createNotebook();
       setDocuments([replacement]);
-      setActiveDocumentId(replacement.id);
+      activateDocument(replacement.id, true);
     } else {
       setDocuments(remaining);
-      if (closingIds.has(activeDocumentId)) setActiveDocumentId(remaining[0].id);
+      if (closingIds.has(activeDocumentId)) activateDocument(remaining[0].id);
     }
     groups.forEach(group => delete collectionSelectionRef.current[group.key]);
     setNotice({ tone: "info", text: `Closed ${groups.length === 1 ? groups[0].label : `${groups.length} tabs`}.` });
@@ -1868,18 +1914,18 @@ export default function App() {
     const retainedAttachments = workspaceAttachmentsRef.current.filter(attachment => attachment.scope.kind === "workspace" || attachment.scope.notebookId !== id);
     workspaceAttachmentsRef.current = retainedAttachments; setWorkspaceAttachments(retainedAttachments);
     if (documents.length === 1) {
-      const replacement = createNotebook(); setDocuments([replacement]); setActiveDocumentId(replacement.id); return;
+      const replacement = createNotebook(); setDocuments([replacement]); activateDocument(replacement.id, true); return;
     }
     const index = documents.findIndex(document => document.id === id);
     const remaining = documents.filter(document => document.id !== id);
     setDocuments(remaining);
-    if (id === activeDocumentId) setActiveDocumentId(remaining[Math.min(index, remaining.length - 1)].id);
+    if (id === activeDocumentId) activateDocument(remaining[Math.min(index, remaining.length - 1)].id);
   }
 
   function reopenNotebook() {
     if (!lastClosed) return;
     const restored = { ...lastClosed, id: documents.some(document => document.id === lastClosed.id) ? crypto.randomUUID() : lastClosed.id };
-    setDocuments(current => [...current, restored]); setActiveDocumentId(restored.id); setLastClosed(null);
+    setDocuments(current => [...current, restored]); activateDocument(restored.id); setLastClosed(null);
   }
 
   function saveBrowserWorkspaceFile() {
@@ -2012,7 +2058,7 @@ export default function App() {
     workspaceBaselineRef.current = "";
     setWorkspaceNativeFile(binding);
     setWorkspaceName(workspace.name); setDocuments(restored); setWorkspaceAttachments(workspace.attachments);
-    setActiveDocumentId(workspace.activeNotebookId); setLastClosed(null); setKernelEpoch(current => current + 1);
+    activateDocument(workspace.activeNotebookId, true); setLastClosed(null); setKernelEpoch(current => current + 1);
     setNotice({ tone: "info", text: `Opened ${workspace.name}. Missing local data must be attached again; verified cached data is reused automatically.` });
   }
 
@@ -2313,7 +2359,7 @@ export default function App() {
       </div>
       <section className="storage-section"><details className={`storage-disclosure ${localStorageStatus.quota && localStorageStatus.usage / localStorageStatus.quota >= .8 ? "warning" : ""}`}><summary><span>Local storage</span><small>{displayBytes(localStorageStatus.usage)}</small></summary><div className="storage-meter" role="meter" aria-label="Browser storage used" aria-valuemin={0} aria-valuemax={localStorageStatus.quota || 1} aria-valuenow={localStorageStatus.usage}><i style={{ width: `${localStorageStatus.quota ? Math.min(100, localStorageStatus.usage / localStorageStatus.quota * 100) : 0}%` }}/></div><p className="muted">{displayBytes(localStorageStatus.usage)} used{localStorageStatus.quota ? ` of ${displayBytes(localStorageStatus.quota)}` : ""} · {localStorageStatus.persistent ? "protected from automatic eviction" : "browser-managed"}</p><div><button onClick={() => void refreshStorageStatus()}>Refresh</button>{!localStorageStatus.persistent && <button onClick={() => void protectLocalStorage()}>Protect</button>}<button className="danger" onClick={() => void clearCachedWorkspaceData()}>Clear cached data</button></div></details></section>
     </aside>}
-    {workspaceView === "notebook" ? <main>
+    {workspaceView === "notebook" ? <main ref={mainRef}>
       <DocumentTabs groups={documentTabViews} workspaceName={workspaceName} canReopen={Boolean(lastClosed)} onWorkspaceNameChange={setWorkspaceName} onSelect={key => { const group = documentGroup(key); if (group) switchDocumentGroup(group); }} onClose={key => { const group = documentGroup(key); if (group) closeDocumentGroup(group); }} onPin={setDocumentGroupPinned} onMove={moveDocumentGroup} onCloseOthers={closeOtherDocumentGroups} onCloseToRight={closeDocumentGroupsToRight} onNew={newNotebook} onReopen={reopenNotebook}/>
       <div className="notebook-sticky-head">
       <div className="document-head"><div>{activeCollectionEntry ? <div className="collection-heading"><span className="collection-eyebrow">{lesson!.title}</span><div><button aria-label="Previous lesson section" title="Previous section" disabled={activeCollectionIndex <= 0 || running} onClick={() => switchLessonSection(activeCollectionEntries[activeCollectionIndex - 1].id)}>←</button><label><span>Section {activeCollectionIndex + 1} of {activeCollectionEntries.length}</span><select aria-label="Lesson section" value={activeCollectionEntry.id} disabled={running} onChange={event => switchLessonSection(event.target.value)}>{activeCollectionEntries.map(entry => <option key={entry.id} value={entry.id}>{entry.title}</option>)}</select></label><button aria-label="Next lesson section" title="Next section" disabled={activeCollectionIndex >= activeCollectionEntries.length - 1 || running} onClick={() => switchLessonSection(activeCollectionEntries[activeCollectionIndex + 1].id)}>→</button></div><small>{activeCollectionEntry.summary}</small></div> : <><input aria-label="Notebook name" value={filename} onChange={event => setFilename(event.target.value)} /><span>{cells.length} cells · {codeCount} runnable{codeCount ? ` · ${currentCodeCount === codeCount ? "all current" : `${currentCodeCount} current`}` : ""}</span></>}</div>{lesson && <div className="document-provenance">
