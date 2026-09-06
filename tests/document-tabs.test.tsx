@@ -48,8 +48,8 @@ describe("document tabs", () => {
     const { root } = renderTabs({ onPin });
     const actions = host!.querySelector<HTMLButtonElement>('[aria-label="Actions for analysis.bln"]')!;
     act(() => actions.click());
-    expect(host!.querySelector('[role="menu"]')?.textContent).toContain("Pin tab");
-    const pin = [...host!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(button => button.textContent === "Pin tab")!;
+    expect(document.querySelector('[role="menu"]')?.textContent).toContain("Pin tab");
+    const pin = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(button => button.textContent === "Pin tab")!;
     act(() => pin.click());
     expect(onPin).toHaveBeenCalledWith("notebook:two", true);
     act(() => root.unmount());

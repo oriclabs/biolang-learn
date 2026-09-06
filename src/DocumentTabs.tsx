@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 
 export interface DocumentTabView {
   key: string;
@@ -25,12 +26,13 @@ interface DocumentTabsProps {
   onReopen: () => void;
 }
 
-type MenuState = { key: string; x: number; y: number } | null;
+type MenuState = { key: string; x: number; y: number; anchorTop: number } | null;
 
 export function DocumentTabs(props: DocumentTabsProps) {
   const [menu, setMenu] = useState<MenuState>(null);
   const [dragging, setDragging] = useState("");
   const tabRefs = useRef(new Map<string, HTMLDivElement>());
+  const menuRef = useRef<HTMLDivElement>(null);
   const active = props.groups.find(group => group.active);
 
   useEffect(() => {
@@ -41,21 +43,39 @@ export function DocumentTabs(props: DocumentTabsProps) {
   useEffect(() => {
     if (!menu) return;
     const dismiss = () => setMenu(null);
+    const scroll = (event: Event) => {
+      if (event.target instanceof Node && menuRef.current?.contains(event.target)) return;
+      const anchor = tabRefs.current.get(menu.key)?.getBoundingClientRect();
+      if (!anchor) { dismiss(); return; }
+      setMenu(current => current ? { ...current, x: anchor.left, y: anchor.bottom + 4, anchorTop: anchor.top } : null);
+    };
     const keydown = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") dismiss(); };
     addEventListener("pointerdown", dismiss);
     addEventListener("keydown", keydown);
     addEventListener("resize", dismiss);
+    addEventListener("scroll", scroll, true);
     return () => {
       removeEventListener("pointerdown", dismiss);
       removeEventListener("keydown", keydown);
       removeEventListener("resize", dismiss);
+      removeEventListener("scroll", scroll, true);
     };
+  }, [menu]);
+
+  useLayoutEffect(() => {
+    if (!menu || !menuRef.current) return;
+    const bounds = menuRef.current.getBoundingClientRect();
+    const x = Math.max(8, Math.min(menu.x, innerWidth - bounds.width - 8));
+    const y = Math.max(8, Math.min(menu.y + bounds.height > innerHeight - 8 ? menu.anchorTop - bounds.height - 4 : menu.y, innerHeight - bounds.height - 8));
+    if (x !== menu.x || y !== menu.y) setMenu({ ...menu, x, y });
   }, [menu]);
 
   function openMenu(event: MouseEvent, key: string) {
     event.preventDefault();
     event.stopPropagation();
-    setMenu({ key, x: Math.max(8, Math.min(event.clientX, innerWidth - 220)), y: Math.max(8, Math.min(event.clientY, innerHeight - 285)) });
+    const anchor = tabRefs.current.get(key)?.getBoundingClientRect();
+    if (!anchor) return;
+    setMenu({ key, x: anchor.left, y: anchor.bottom + 4, anchorTop: anchor.top });
   }
 
   function chooseRelative(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -105,7 +125,7 @@ export function DocumentTabs(props: DocumentTabsProps) {
     </details>
     <button title="New notebook" aria-label="New notebook" onClick={props.onNew}>＋</button>
     {props.canReopen && <button className="reopen-tab" onClick={props.onReopen}>Reopen closed</button>}
-    {menu && menuGroup && <div className="tab-context-menu" role="menu" style={{ left: menu.x, top: menu.y }} onPointerDown={event => event.stopPropagation()}>
+    {menu && menuGroup && createPortal(<div ref={menuRef} className="tab-context-menu" role="menu" aria-label={`Actions for ${menuGroup.label}`} style={{ left: menu.x, top: menu.y }} onPointerDown={event => event.stopPropagation()}>
       <strong>{menuGroup.label}</strong>
       <button role="menuitem" onClick={() => { props.onPin(menuGroup.key, !menuGroup.pinned); setMenu(null); }}>{menuGroup.pinned ? "Unpin tab" : "Pin tab"}</button>
       <button role="menuitem" disabled={!leftGroup} onClick={() => { if (leftGroup) props.onMove(menuGroup.key, leftGroup.key); setMenu(null); }}>Move left</button>
@@ -113,6 +133,6 @@ export function DocumentTabs(props: DocumentTabsProps) {
       <button role="menuitem" onClick={() => { props.onClose(menuGroup.key); setMenu(null); }}>Close</button>
       <button role="menuitem" disabled={props.groups.length < 2} onClick={() => { props.onCloseOthers(menuGroup.key); setMenu(null); }}>Close other tabs</button>
       <button role="menuitem" disabled={menuIndex < 0 || menuIndex === props.groups.length - 1} onClick={() => { props.onCloseToRight(menuGroup.key); setMenu(null); }}>Close tabs to the right</button>
-    </div>}
+    </div>, document.body)}
   </div>;
 }

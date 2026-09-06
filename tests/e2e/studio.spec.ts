@@ -205,6 +205,41 @@ test("runs prerequisite cells in the isolated WASM kernel", async ({ page }) => 
   await expect(page.getByText(/2 runnable · 0 current/)).toBeVisible();
 });
 
+test("keeps tab menus next to their tab with readable labels", async ({ page }) => {
+  await page.goto("/");
+  const tab = page.getByRole("tab", { name: "untitled.bln", exact: true });
+  const menu = page.getByRole("menu", { name: "Actions for untitled.bln" });
+  for (const width of [1280, 620]) {
+    await page.setViewportSize({ width, height: 800 });
+    await tab.click({ button: "right" });
+    await expect(menu).toBeVisible();
+    const anchor = await tab.locator("..").boundingBox();
+    const popup = await menu.boundingBox();
+    const below = anchor!.y + anchor!.height + 4;
+    const expectedTop = below + popup!.height <= 792 ? below : Math.max(8, anchor!.y - popup!.height - 4);
+    expect(Math.abs(popup!.y - expectedTop)).toBeLessThan(2);
+    expect(popup!.x).toBeGreaterThanOrEqual(8);
+    expect(popup!.x + popup!.width).toBeLessThanOrEqual(width - 8);
+    expect(Math.abs(popup!.x - Math.min(anchor!.x, width - popup!.width - 8))).toBeLessThan(2);
+    expect(await tab.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(13);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const actions = page.getByRole("button", { name: "Actions for untitled.bln" });
+  await actions.focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeVisible();
+  const anchor = await tab.locator("..").boundingBox();
+  const popup = await menu.boundingBox();
+  expect(Math.abs(popup!.x - anchor!.x)).toBeLessThan(2);
+  expect(Math.abs(popup!.y - (anchor!.y + anchor!.height + 4))).toBeLessThan(2);
+  await page.screenshot({ path: "test-results/tab-menu-layout.png" });
+  await menu.getByRole("menuitem", { name: "Pin tab", exact: true }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator(".document-tab.pinned")).toHaveCount(1);
+});
+
 test("restores each notebook's own scroll position when switching tabs", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".status")).toHaveText("ready", { timeout: 30_000 });
