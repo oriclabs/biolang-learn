@@ -164,6 +164,20 @@
 }
 .notebook-run-actions > button:disabled { cursor: default; opacity: .5; }
 .notebook-run-actions .stop-run { color: #b42318; }
+.notebook-run-actions .run-remaining { border-color: color-mix(in srgb, var(--bl-accent) 55%, var(--bl-border)); color: var(--bl-accent); font-weight: 700; }
+.notebook-run-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--bl-dim);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.notebook-run-progress > span:not(.run-spinner) { max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+.notebook-run-progress progress { width: 72px; height: 6px; accent-color: var(--bl-accent); }
+.run-spinner { width: 13px; height: 13px; flex: 0 0 auto; border: 2px solid var(--bl-border-strong); border-top-color: var(--bl-accent); border-radius: 50%; animation: notebook-run-spin .75s linear infinite; }
+@keyframes notebook-run-spin { to { transform: rotate(360deg); } }
 .notebook-run-menu { position: relative; }
 .notebook-run-menu > summary { display: grid; place-items: center; min-width: 36px; list-style: none; cursor: pointer; letter-spacing: -1px; }
 .notebook-run-menu > summary::-webkit-details-marker { display: none; }
@@ -268,7 +282,6 @@
 .notebook-share > div button { border: 0; text-align: left; white-space: nowrap; }
 .notebook-share > div button:hover { background: var(--bl-panel-soft); }
 .document-provenance button:hover { border-color: var(--bl-accent); color: var(--bl-accent); }
-.app-shell:not(.registry-mode) main > .notice { position: sticky; z-index: 5; top: 108px; }
 .notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .notice > span { min-width: 0; }
 .notice > button { flex: 0 0 auto; border: 0; padding: 0 2px; background: transparent; color: currentColor; font-size: 16px; line-height: 1; opacity: .72; }

@@ -33,6 +33,7 @@ import { DocumentTabs, type DocumentTabView } from "./DocumentTabs";
 type Cell = NotebookCell & { result?: ExecutionResult; editing?: boolean };
 type JavaScriptTranslation = { biolangSource: string; javascriptSource?: string; error?: string; edited?: boolean; direct?: boolean; syncing?: boolean; independent?: boolean; syncError?: string };
 type Notice = { tone: "info" | "good" | "bad"; text: string; id?: string } | null;
+type RunProgress = { label: string; completed: number; total: number; indeterminate?: boolean };
 const MARKDOWN_COMPONENTS = markdownComponents();
 const INITIAL_NOTICE: NonNullable<Notice> = { id: "welcome", tone: "info", text: "Run any code cell; required earlier cells run automatically." };
 const NOTICE_TIMEOUT_MS: Record<NonNullable<Notice>["tone"], number> = {
@@ -351,6 +352,7 @@ export default function App() {
   const javascriptSyncRevisions = useRef<Map<string, number>>(new Map());
   const [kernelEpoch, setKernelEpoch] = useState(0);
   const [running, setRunning] = useState(false);
+  const [runProgress, setRunProgress] = useState<RunProgress | null>(null);
   const runningRef = useRef(running);
   runningRef.current = running;
   const [selectedCellId, setSelectedCellId] = useState("");
@@ -675,6 +677,13 @@ export default function App() {
 
   const codeCount = useMemo(() => cells.filter(cell => cell.type === "code").length, [cells]);
   const currentCodeCount = useMemo(() => cells.filter(cell => cell.type === "code" && (cell.status === "done" || cell.status === "skipped")).length, [cells]);
+  const selectedCodeIndex = useMemo(() => cells.findIndex(cell => cell.id === selectedCellId && cell.type === "code"), [cells, selectedCellId]);
+  const selectedContinuationIndex = useMemo(() => {
+    if (selectedCodeIndex < 0) return -1;
+    const selected = cells[selectedCodeIndex];
+    if (selected.status !== "done" && selected.status !== "skipped") return selectedCodeIndex;
+    return cells.findIndex((cell, index) => index > selectedCodeIndex && cell.type === "code" && !directives(cell.source).skip);
+  }, [cells, selectedCodeIndex]);
   const displayBlocks = useMemo(() => groupNotebookCells(cells), [cells]);
   const pendingLessonData = useMemo(() => lesson?.datasets.filter(dataset => !dataReady[dataset.id]) ?? [], [lesson, dataReady]);
   const installedLessonKeys = useMemo(() => new Set(catalog.flatMap(installed => registryEntries
@@ -1043,7 +1052,7 @@ export default function App() {
       setNotice({ tone: "info", text: `Prepare the lesson data before running. BioLang cannot open ${names} until ${pendingLessonData.length === 1 ? "it is" : "they are"} downloaded, checksum-verified, and attached.` });
       return;
     }
-    setRunning(true); setNotice(null);
+    setRunning(true); setRunProgress({ label: "Preparing execution", completed: 0, total: 0, indeterminate: true }); setNotice(null);
     stopRequestedRef.current = false;
     const runStartedAt = new Date();
     const runStarted = performance.now();
@@ -1068,6 +1077,7 @@ export default function App() {
       }));
     } catch (error) {
       setRunning(false);
+      setRunProgress(null);
       setNotice({ tone: "bad", text: error instanceof Error ? error.message : String(error) });
       return;
     }
@@ -1082,6 +1092,7 @@ export default function App() {
     let runSucceeded = false;
     let runError: string | undefined;
     let executingIndex = -1;
+    let completedExecutions = 0;
     const actualExecutedSources: string[] = [];
     let start = requestedStart === undefined ? Math.max(0, validThrough + 1) : Math.max(0, Math.min(requestedStart, end));
     try {
@@ -1091,12 +1102,19 @@ export default function App() {
       }
       if (kernelKind === "somer") {
         const runnable = compiledCells.map(compiled => compiled.biolangSource);
+        setRunProgress({ label: `Running remote job · ${runnable.length} cell${runnable.length === 1 ? "" : "s"}`, completed: 0, total: runnable.length, indeterminate: true });
         const result = await kernelRef.current.execute(runnable.join("\n\n"));
         updateCell(end, { status: result.ok ? "done" : "error", result });
         if (!result.ok) { runError = result.error ?? "Remote execution failed."; setNotice({ tone: "bad", text: runError }); return; }
         runSucceeded = true;
         setValidThrough(end); setNotice({ tone: "good", text: `SOMER ran ${runnable.length} ${runLanguage === "javascript" ? "JavaScript → BioLang" : "BioLang"} code cells as one reproducible job.` }); return;
       }
+      const executionIndexes = cells.flatMap((cell, index) => {
+        if (index < start || index > end || cell.type !== "code") return [];
+        const source = compiledByCell.get(cell.id)?.biolangSource ?? executableSource(cell.source);
+        return directives(cell.source).skip || !source ? [] : [index];
+      });
+      setRunProgress({ label: executionIndexes.length ? `Starting ${executionIndexes.length} cell${executionIndexes.length === 1 ? "" : "s"}` : "Finishing run", completed: 0, total: executionIndexes.length, indeterminate: executionIndexes.length === 0 });
       for (let index = start; index <= end; index++) {
         const cell = cells[index];
         if (!cell || cell.type !== "code") { setValidThrough(index); continue; }
@@ -1104,6 +1122,7 @@ export default function App() {
         const source = compiledByCell.get(cell.id)?.biolangSource ?? executableSource(cell.source);
         if (instruction.skip || !source) { updateCell(index, { status: "skipped", result: undefined }); setValidThrough(index); continue; }
         executingIndex = index;
+        setRunProgress({ label: `Running cell ${index + 1} · ${completedExecutions + 1} of ${executionIndexes.length}`, completed: completedExecutions, total: executionIndexes.length });
         updateCell(index, { status: "running", result: undefined });
         const compiled = compiledByCell.get(cell.id);
         const result = runLanguage === "javascript" && compiled?.frontendSource && kernelRef.current.executeJavaScript
@@ -1119,6 +1138,8 @@ export default function App() {
           return;
         }
         setValidThrough(index);
+        completedExecutions += 1;
+        setRunProgress({ label: `Completed cell ${index + 1} · ${completedExecutions} of ${executionIndexes.length}`, completed: completedExecutions, total: executionIndexes.length });
         executingIndex = -1;
       }
       await refreshVariables();
@@ -1154,6 +1175,7 @@ export default function App() {
       };
       updateDocument(runNotebookId, document => ({ ...document, lastRun: record }));
       setRunning(false);
+      setRunProgress(null);
     }
   }
 
@@ -1189,6 +1211,19 @@ export default function App() {
       return;
     }
     void runTo(cells.length - 1, false, start);
+  }
+
+  function runRemainingFromSelection() {
+    if (selectedContinuationIndex < 0) return;
+    if (pendingLessonData.length) {
+      setNotice({ tone: "info", text: "Prepare the lesson data first, then run the remaining cells." });
+      return;
+    }
+    if (needsResetRef.current || validThrough < selectedContinuationIndex - 1) {
+      void runTo(cells.length - 1);
+      return;
+    }
+    void runTo(cells.length - 1, false, selectedContinuationIndex);
   }
 
   function clearNotebookOutputs() {
@@ -2302,7 +2337,9 @@ export default function App() {
         </div>
         <span className="notebook-language-note">Applies to every code cell in this notebook</span></> : <span className="notebook-language-note notebook-language-default">BioLang notebook</span>}
         <div className="notebook-run-actions">
+          {running && runProgress && <div className="notebook-run-progress" role="status" aria-live="polite"><span className="run-spinner" aria-hidden="true"/><span>{runProgress.label}</span><progress aria-label="Notebook run progress" max={Math.max(1, runProgress.total)} value={runProgress.indeterminate ? undefined : runProgress.completed}/></div>}
           {running && <button className="stop-run" onClick={() => void stopRun()}>Stop</button>}
+          {!running && selectedContinuationIndex >= 0 && <button className="run-remaining" title={`Run from cell ${selectedContinuationIndex + 1} through the end`} onClick={runRemainingFromSelection}>▶ Run remaining</button>}
           <button className="primary" disabled={running || codeCount === 0 || kernelState !== "ready"} title={kernelState !== "ready" ? "BioLang is still starting" : `Run every cell using ${activeCodeLanguage === "javascript" ? "JavaScript with BioLang WASM" : "BioLang"} (Ctrl+Shift+Enter)`} onClick={() => runAll(false)}>▶ {pendingLessonData.length ? "Prepare & run all" : `Run all ${activeCodeLanguage === "javascript" ? "JavaScript" : "BioLang"}`}</button>
           <details className="notebook-run-menu"><summary aria-label="More notebook run actions" title="More run actions">•••</summary><div>
             <button disabled={running || codeCount === 0 || kernelState !== "ready"} onClick={event => { runAll(false); event.currentTarget.closest("details")?.removeAttribute("open"); }}>Run all</button>

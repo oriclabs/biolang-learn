@@ -18,6 +18,11 @@ test("automatically dismisses transient notices", async ({ page }) => {
   await page.goto("/");
   const notice = page.getByText("Run any code cell; required earlier cells run automatically.");
   await expect(notice).toBeVisible();
+  const runbarBox = await page.locator(".notebook-runbar").boundingBox();
+  const noticeBox = await notice.locator("..").boundingBox();
+  expect(runbarBox).not.toBeNull();
+  expect(noticeBox).not.toBeNull();
+  expect(noticeBox!.y).toBeGreaterThanOrEqual(runbarBox!.y + runbarBox!.height);
   await page.clock.fastForward(8_000);
   await expect(notice).toHaveCount(0);
 });
@@ -198,6 +203,24 @@ test("runs prerequisite cells in the isolated WASM kernel", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Rerun required cell 2" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Rerun required cell 4" })).toBeVisible();
   await expect(page.getByText(/2 runnable · 0 current/)).toBeVisible();
+});
+
+test("continues through remaining cells from the visible run bar action", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".status")).toHaveText("ready", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Run all BioLang" }).click();
+  await expect(page.getByText(/2 runnable · all current/)).toBeVisible({ timeout: 30_000 });
+
+  const code = page.locator("article.cell-code");
+  await code.first().getByRole("button", { name: "Run again cell 2" }).click();
+  await expect(code.nth(1).getByRole("button", { name: "Rerun required cell 4" })).toBeVisible({ timeout: 30_000 });
+
+  const remaining = page.getByRole("button", { name: "Run remaining" });
+  await expect(remaining).toBeVisible();
+  await expect(remaining).toHaveAttribute("title", "Run from cell 4 through the end");
+  await remaining.click();
+  await expect(code.nth(1).getByRole("button", { name: "Run again cell 4" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/2 runnable · all current/)).toBeVisible();
 });
 
 test("supports notebook keyboard execution, copying, indentation, and accessible dialog dismissal", async ({ page, context }) => {
@@ -415,8 +438,11 @@ test("cancels native execution and namespaces kernel disposal across notebook ta
   await page.getByRole("combobox", { name: "Kernel", exact: true }).selectOption("desktop");
   await expect(page.locator(".status")).toHaveText("ready", { timeout: 30_000 });
   await page.locator("article.cell-code").first().getByRole("button", { name: /Run cell/ }).click();
+  await expect(page.locator(".notebook-run-progress")).toContainText("Running cell 2 · 1 of 1");
+  await expect(page.getByRole("progressbar", { name: "Notebook run progress" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
   await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.locator(".notebook-run-progress")).toHaveCount(0);
   await expect(page.getByText(/next run will replay this notebook/)).toBeVisible();
   await page.getByRole("button", { name: "New", exact: true }).click();
   await expect(page.locator(".status")).toHaveText("ready", { timeout: 30_000 });
