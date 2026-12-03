@@ -1,7 +1,7 @@
 import { isAllowedContentUrl, isLoopbackUrl } from "./url-policy";
 import type { LessonSeries } from "./manifest";
 
-export const PUBLIC_REGISTRY_ROOT = "https://registry.lang.bio/";
+export const PUBLIC_REGISTRY_ROOT = "https://registry.biolang.dev/";
 const PUBLIC_REGISTRY_URL = `${PUBLIC_REGISTRY_ROOT}v1/index.json`;
 export const FALLBACK_REGISTRY_URL = "https://raw.githubusercontent.com/oriclabs/biolang-registry/main/registry/v1/index.json";
 const configuredRegistryUrl = import.meta.env.VITE_BIOLANG_REGISTRY_URL?.trim();

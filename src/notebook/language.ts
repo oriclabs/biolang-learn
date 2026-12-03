@@ -15,7 +15,7 @@ export function isLegacyGeneratedJavaScript(source: string | undefined): boolean
 }
 
 export function readNotebookCodeLanguage(
-  url = typeof location === "undefined" ? "https://studio.lang.bio/" : location.href,
+  url = typeof location === "undefined" ? "https://studio.biolang.dev/" : location.href,
   storage: Pick<Storage, "getItem"> | null = typeof localStorage === "undefined" ? null : localStorage,
 ): NotebookCodeLanguage {
   try {

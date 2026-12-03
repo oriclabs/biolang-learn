@@ -22,7 +22,7 @@ describe("BioLang notebook format", () => {
   it("keeps registry refreshes inside the active environment", () => {
     expect(registryUrlsForEnvironment({ local: true })).toEqual(["/__biolang/registry/v1/index.json"]);
     expect(registryUrlsForEnvironment({ local: false })).toEqual([
-      "https://registry.lang.bio/v1/index.json",
+      "https://registry.biolang.dev/v1/index.json",
       FALLBACK_REGISTRY_URL,
     ]);
     expect(registryUrlsForEnvironment({ local: true, configuredUrl: " http://127.0.0.1:4310/v1/index.json " }))
@@ -92,9 +92,9 @@ describe("paired JavaScript lesson view", () => {
     const values = new Map<string, string>();
     const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
     saveNotebookCodeLanguage("javascript", storage);
-    expect(readNotebookCodeLanguage("https://studio.lang.bio/", storage)).toBe("javascript");
-    expect(readNotebookCodeLanguage("https://studio.lang.bio/?lang=bl", storage)).toBe("biolang");
-    expect(readNotebookCodeLanguage("https://studio.lang.bio/?lang=js", null)).toBe("javascript");
+    expect(readNotebookCodeLanguage("https://studio.biolang.dev/", storage)).toBe("javascript");
+    expect(readNotebookCodeLanguage("https://studio.biolang.dev/?lang=bl", storage)).toBe("biolang");
+    expect(readNotebookCodeLanguage("https://studio.biolang.dev/?lang=js", null)).toBe("javascript");
   });
   it("persists a notebook-local language marker without exposing it as a cell", () => {
     const source = withNotebookCodeLanguage("# Analysis\n\n```biolang\nmean(values)\n```\n", "javascript");
@@ -115,18 +115,18 @@ describe("paired JavaScript lesson view", () => {
 
 describe("content manifests", () => {
   it("parses exact registry and checksum-pinned direct lesson links without autorun state", () => {
-    expect(parseLessonLaunchUrl("https://studio.lang.bio/?lesson=oriclabs%2Fbdsr-survival-analysis%400.1.0&run=all")).toEqual({
+    expect(parseLessonLaunchUrl("https://studio.biolang.dev/?lesson=oriclabs%2Fbdsr-survival-analysis%400.1.0&run=all")).toEqual({
       kind: "registry", id: "oriclabs/bdsr-survival-analysis", version: "0.1.0"
     });
-    expect(parseLessonLaunchUrl(`https://studio.lang.bio/?manifest=${encodeURIComponent("https://example.test/lesson.json")}&sha256=${"A".repeat(64)}`)).toEqual({
+    expect(parseLessonLaunchUrl(`https://studio.biolang.dev/?manifest=${encodeURIComponent("https://example.test/lesson.json")}&sha256=${"A".repeat(64)}`)).toEqual({
       kind: "manifest", manifest: "https://example.test/lesson.json", sha256: "a".repeat(64)
     });
-    expect(() => parseLessonLaunchUrl("https://studio.lang.bio/?lesson=test/demo@1.0.0&manifest=https://example.test/lesson.json")).toThrow();
+    expect(() => parseLessonLaunchUrl("https://studio.biolang.dev/?lesson=test/demo@1.0.0&manifest=https://example.test/lesson.json")).toThrow();
   });
   it("builds share links without carrying unrelated workspace or run parameters", () => {
-    const registry = registryLessonShareUrl("https://studio.lang.bio/?view=registry&q=old#cell", "oriclabs/demo", "1.2.3");
-    expect(registry).toBe("https://studio.lang.bio/?lesson=oriclabs%2Fdemo%401.2.3");
-    const direct = manifestLessonShareUrl("https://studio.lang.bio/?view=registry", "https://example.test/lesson.json", "b".repeat(64));
+    const registry = registryLessonShareUrl("https://studio.biolang.dev/?view=registry&q=old#cell", "oriclabs/demo", "1.2.3");
+    expect(registry).toBe("https://studio.biolang.dev/?lesson=oriclabs%2Fdemo%401.2.3");
+    const direct = manifestLessonShareUrl("https://studio.biolang.dev/?view=registry", "https://example.test/lesson.json", "b".repeat(64));
     expect(parseLessonLaunchUrl(direct)).toEqual({ kind: "manifest", manifest: "https://example.test/lesson.json", sha256: "b".repeat(64) });
     const cleaned = removeLessonLaunchParams(`${direct}&q=keep&run=all`);
     expect(cleaned).toContain("q=keep");
@@ -135,7 +135,7 @@ describe("content manifests", () => {
   });
   it("builds a canonical public catalogue handoff with supported filters", () => {
     expect(publicRegistryUrl({ query: "survival analysis", kind: "lesson", runtime: "browser" }, "oriclabs/demo@1.2.3"))
-      .toBe("https://registry.lang.bio/?q=survival+analysis&kind=lesson&entry=oriclabs%2Fdemo%401.2.3");
+      .toBe("https://registry.biolang.dev/?q=survival+analysis&kind=lesson&entry=oriclabs%2Fdemo%401.2.3");
   });
   it("selects semantic registry versions rather than lexicographic versions", () => {
     const base = {

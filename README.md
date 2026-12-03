@@ -1,6 +1,6 @@
 # BioLang Studio
 
-Live application: <https://studio.lang.bio/>
+Live application: <https://studio.biolang.dev/>
 
 BioLang Studio is a focused notebook application for learning and reproducible analysis. It runs ordinary BioLang in a browser Worker, can use a native desktop bridge for large local files, and can submit advanced work to the existing SOMER v1 API.
 
@@ -91,7 +91,7 @@ per-collection licensing, and validation tests.
 
 Studio ships no subject-specific lessons. It discovers metadata from the separate `biolang-registry`, or accepts a custom HTTPS manifest URL, and can remove a lesson together with its cached declared datasets. Discovery does not install a lesson or download data. Registry installation verifies the exact manifest bytes against the registry SHA-256 before parsing them. The content repository—not Studio—owns that lesson's examples, reference results, citations, and validation tests.
 
-The public catalogue reads `https://registry.lang.bio/v1/index.json`, falls back to the GitHub-hosted index when the custom domain is unavailable, and then falls back to its last validated browser cache. Catalogue filters and the selected entry are encoded in the page URL so a search can be shared without installing anything.
+The public catalogue reads `https://registry.biolang.dev/v1/index.json`, falls back to the GitHub-hosted index when the custom domain is unavailable, and then falls back to its last validated browser cache. Catalogue filters and the selected entry are encoded in the page URL so a search can be shared without installing anything.
 
 Registry lesson cards distinguish **Available**, **Installed**, **Open**, **Update available**, and **Locally modified** states. **View full catalogue** opens the public human-facing Registry while **JSON API** exposes the stable client document. Both interfaces use the same content-kind colours, checksum language, publisher-trust labels, exact versions and generated search text.
 
@@ -124,7 +124,7 @@ When `biolang-studio`, `biolang-registry`, and `biolang-lessons` are sibling dir
 npm run dev
 ```
 
-On a loopback development or preview server, Studio reads only `/__biolang/registry/v1/index.json` from that local environment. The server maps registered `biolang-lessons` manifests to `/__biolang/lessons/`, refreshes their manifest hashes from the working tree, and serves relative `.bln` entries beside each manifest. A local refresh never silently falls through to the public registry or reuses a public-registry cache. Deployed Studio reads `https://registry.lang.bio/v1/index.json`, with the GitHub mirror as its same-environment fallback. Use `BIOLANG_LOCAL_REGISTRY_DIR` and `BIOLANG_LOCAL_LESSONS_DIR` to override the two server-side directory locations, or `VITE_BIOLANG_REGISTRY_URL` to make one explicit registry endpoint authoritative.
+On a loopback development or preview server, Studio reads only `/__biolang/registry/v1/index.json` from that local environment. The server maps registered `biolang-lessons` manifests to `/__biolang/lessons/`, refreshes their manifest hashes from the working tree, and serves relative `.bln` entries beside each manifest. A local refresh never silently falls through to the public registry or reuses a public-registry cache. Deployed Studio reads `https://registry.biolang.dev/v1/index.json`, with the GitHub mirror as its same-environment fallback. Use `BIOLANG_LOCAL_REGISTRY_DIR` and `BIOLANG_LOCAL_LESSONS_DIR` to override the two server-side directory locations, or `VITE_BIOLANG_REGISTRY_URL` to make one explicit registry endpoint authoritative.
 
 The **Add lesson package** dialog also accepts `http://localhost` and `http://127.0.0.1` manifests directly. Plain HTTP remains rejected for every non-loopback host, and a public registry cannot direct Studio to a service on the local machine.
 
