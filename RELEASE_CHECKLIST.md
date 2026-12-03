@@ -16,9 +16,10 @@ npm run build
 npm run test:e2e
 ```
 
-For the public web release, confirm the Pages deployment environment reports
-`https://studio.lang.bio`, `dist/CNAME` contains exactly `studio.lang.bio`, and
-the repository Pages settings show the custom domain with HTTPS enforcement.
+For the public web release, confirm the workflow's "Publish to Cloudflare
+Pages" step succeeded and that `https://studio.biolang.dev` serves the new
+build. The custom domain belongs to the `biolang-studio` Cloudflare Pages
+project.
 After deployment, run `npm run test:live`; the default smoke target is the
 custom domain.
 

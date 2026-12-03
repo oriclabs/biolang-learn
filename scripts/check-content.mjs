@@ -6,7 +6,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const catalogRoot = path.join(root, "public", "catalog");
 const catalog = JSON.parse(readFileSync(path.join(catalogRoot, "index.json"), "utf8"));
 const failures = [];
-if (readFileSync(path.join(root, "public", "CNAME"), "utf8").trim() !== "studio.lang.bio") failures.push("public CNAME must publish Studio at studio.lang.bio");
 for (const version of [1, 2, 3]) {
   const workspaceSchema = JSON.parse(readFileSync(path.join(root, "public", "schemas", `biolang-workspace-v${version}.schema.json`), "utf8"));
   if (workspaceSchema.$id !== `https://oriclabs.com/biolang-studio/schemas/biolang-workspace-v${version}.schema.json` || workspaceSchema.properties?.schema?.const !== version || !workspaceSchema.required?.includes("attachments")) failures.push(`workspace schema identity or required fields differ from runtime v${version}`);
