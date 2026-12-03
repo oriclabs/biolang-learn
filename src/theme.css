@@ -6,10 +6,13 @@
   --bl-border: #e2e8f0;
   --bl-border-strong: #cbd5e1;
   --bl-text: #1e293b;
-  --bl-dim: #64748b;
-  --bl-muted: #94a3b8;
+  --bl-dim: #475569;
+  --bl-muted: #5b6b82;
   --bl-chrome: #0f172a;
   --bl-accent: #7c3aed;
+  /* Behind white labels. The accent lightens in dark mode, where white on it
+     is 2.7:1; a filled control keeps the darker violet in both. */
+  --bl-accent-solid: #7c3aed;
   --bl-accent-soft: #ede9fe;
   --bl-cyan: #0891b2;
   --bl-green: #059669;
@@ -25,7 +28,7 @@
   --bl-border-strong: #3a4962;
   --bl-text: #e5eaf2;
   --bl-dim: #a6b2c5;
-  --bl-muted: #7f8da5;
+  --bl-muted: #94a1b6;
   --bl-chrome: #050914;
   --bl-accent: #a78bfa;
   --bl-accent-soft: #2c2348;
@@ -42,8 +45,8 @@ body,
 .document-head { border-color: var(--bl-border); }
 .toolbar button { border-color: #334155; background: #1e293b; color: #e2e8f0; }
 .toolbar button:hover { border-color: var(--bl-accent); }
-.primary { background: var(--bl-accent) !important; border-color: var(--bl-accent) !important; color: #fff !important; }
-.status-ready { background: var(--bl-green); }
+.primary { background: var(--bl-accent-solid) !important; border-color: var(--bl-accent-solid) !important; color: #fff !important; }
+.status-ready { background: var(--bl-green); color: #021a13; }
 .cell,
 .dataset,
 .discover-summary { border-color: var(--bl-border); background: var(--bl-panel); }
@@ -58,7 +61,7 @@ body,
 .workspace-tabs button.active,
 .registry-kind-tabs button.active,
 .detail-actions .primary-action,
-.discover-summary button { background: var(--bl-accent); border-color: var(--bl-accent); }
+.discover-summary button { background: var(--bl-accent-solid); border-color: var(--bl-accent-solid); color: #fff; }
 .registry-search input:focus { border-color: var(--bl-accent); box-shadow: 0 0 0 3px rgb(124 58 237 / 12%); }
 .registry-result-card.selected { border-color: var(--bl-accent); border-left-color: var(--registry-kind); box-shadow: 0 0 0 2px rgb(124 58 237 / 10%); }
 .registry-result-card:hover { border-color: #a78bfa; border-left-color: var(--registry-kind); box-shadow: 0 5px 15px rgb(76 29 149 / 8%); }
@@ -224,7 +227,7 @@ body,
 [data-theme="dark"] .registry-share > div { border-color: var(--bl-border-strong); background: var(--bl-panel-soft); color: var(--bl-text); }
 [data-theme="dark"] .registry-search input { color: var(--bl-text); }
 [data-theme="dark"] .registry-search input::placeholder { color: var(--bl-muted); }
-[data-theme="dark"] .registry-kind-tabs button.active { background: var(--bl-accent); color: #fff; }
+[data-theme="dark"] .registry-kind-tabs button.active { background: var(--bl-accent-solid); color: #fff; }
 [data-theme="dark"] .registry-series { border-color: #43366b; background: #151126; }
 [data-theme="dark"] .registry-series > summary { color: #ddd6fe; }
 [data-theme="dark"] .registry-series > summary small,
