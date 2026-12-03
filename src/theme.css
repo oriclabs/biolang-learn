@@ -246,3 +246,18 @@ body,
 [data-theme="dark"] .plot-lightbox-head { border-color: var(--bl-border); color: var(--bl-text); }
 [data-theme="dark"] ::selection { background: #5b3aa8; color: #fff; }
 [data-theme="dark"] * { scrollbar-color: #41506a #111827; }
+
+/* Row height follows the content: a one-line cell is one row tall. The four
+   cell actions sit two by two so they no longer set a minimum of their own. */
+.code-editor,
+.markdown-editor,
+.cell-code .codemirror-editor,
+.codemirror-editor .cm-editor,
+.codemirror-editor .cm-content { min-height: 44px; }
+.cells { margin: var(--bl-space-4) auto; }
+.cell { grid-template-columns: 38px minmax(0, 1fr) 58px; margin-bottom: var(--bl-gap-row); }
+.cell-actions { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 2px; padding: 8px 4px 0 0; }
+.cell-actions button { width: 26px; }
+@media (max-width: 800px) {
+  .cell { grid-template-columns: 32px minmax(0, 1fr) 56px; }
+}
