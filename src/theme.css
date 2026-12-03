@@ -261,3 +261,13 @@ body,
 @media (max-width: 800px) {
   .cell { grid-template-columns: 32px minmax(0, 1fr) 56px; }
 }
+
+/* Icon buttons: the icon is the whole control, so it gets a square target. */
+.cell-actions button,
+.cell-rail button,
+.section-head button,
+.tab-close { display: inline-grid; place-items: center; }
+.cell-actions button { width: 26px; height: 26px; border-radius: var(--bl-radius); font-size: 14px; color: var(--bl-muted); }
+.cell-actions button:hover:not(:disabled) { background: var(--bl-panel-soft); color: var(--bl-text); }
+.cell-actions button:disabled { opacity: 0.4; cursor: default; }
+.cell-rail button { font-size: 16px; }

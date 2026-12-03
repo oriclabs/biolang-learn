@@ -16,6 +16,9 @@ import "./export-dialog.css";
 import { installNativeBridge } from "./kernel/native-bridge";
 import { applyStudioTheme, readStudioTheme } from "./theme";
 import "./theme.css";
+import { installIcons } from "./Icon";
+
+installIcons();
 
 installNativeBridge();
 applyStudioTheme(readStudioTheme());

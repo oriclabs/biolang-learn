@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "./Icon";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { CatalogEntry, DatasetManifest, LessonManifest } from "./content/manifest";
@@ -2247,12 +2248,12 @@ export default function App() {
   }
 
   function renderCell(cell: Cell, index: number) {
-    const runAction = cell.status === "done" ? { glyph: "↻", label: "Run again", state: "Ran" }
-      : cell.status === "error" ? { glyph: "↻", label: "Retry", state: "Failed" }
-      : cell.status === "stale" ? { glyph: "▶", label: "Rerun required", state: "Stale" }
-      : cell.status === "running" ? { glyph: "◌", label: "Running", state: "Running" }
-      : cell.status === "skipped" ? { glyph: "↻", label: "Run again", state: "Skipped" }
-      : { glyph: "▶", label: "Run", state: "Not run" };
+    const runAction = cell.status === "done" ? { glyph: "refresh-cw" as const, label: "Run again", state: "Ran" }
+      : cell.status === "error" ? { glyph: "refresh-cw" as const, label: "Retry", state: "Failed" }
+      : cell.status === "stale" ? { glyph: "play" as const, label: "Rerun required", state: "Stale" }
+      : cell.status === "running" ? { glyph: "square" as const, label: "Running", state: "Running" }
+      : cell.status === "skipped" ? { glyph: "refresh-cw" as const, label: "Run again", state: "Skipped" }
+      : { glyph: "play" as const, label: "Run", state: "Not run" };
     const displayedSource = cell.type === "code" && activeCodeLanguage === "javascript"
       ? javascriptTranslations[cell.id]?.javascriptSource ?? (javascriptTranslations[cell.id]?.error ? `// Cannot translate this cell yet:\n// ${javascriptTranslations[cell.id].error}` : "// Generating JavaScript…")
       : cell.source;
@@ -2263,7 +2264,7 @@ export default function App() {
       return [...source.matchAll(/^\s*(?:let|const)\s+([A-Za-z_$][\w$]*)\s*=/gm)].map(match => match[1]);
     });
     return <article className={`cell cell-${cell.type} ${cell.status ?? ""} ${selectedCellId === cell.id ? "selected" : ""}`} data-cell-index={index} key={cell.id} onPointerDown={() => setSelectedCellId(cell.id)} onFocusCapture={() => setSelectedCellId(cell.id)}>
-      <div className="cell-rail">{cell.type === "code" ? <><button aria-label={`${runAction.label} cell ${index + 1}`} title={cell.status === "done" ? "Run again from a clean interpreter; earlier cells will replay" : `${runAction.label}; required earlier cells run automatically`} disabled={running || kernelState !== "ready"} onClick={() => void runTo(index)}>{runAction.glyph}</button><small>{index + 1}</small><em>{runAction.state}</em></> : <><span>¶</span><small>{index + 1}</small></>}</div>
+      <div className="cell-rail">{cell.type === "code" ? <><button aria-label={`${runAction.label} cell ${index + 1}`} title={cell.status === "done" ? "Run again from a clean interpreter; earlier cells will replay" : `${runAction.label}; required earlier cells run automatically`} disabled={running || kernelState !== "ready"} onClick={() => void runTo(index)}><Icon name={runAction.glyph} /></button><small>{index + 1}</small><em>{runAction.state}</em></> : <><span>¶</span><small>{index + 1}</small></>}</div>
       <div className="cell-body">
         {cell.type === "code" && <>{experimentalJavaScriptNotebooks ? <div className="code-language-tabs" role="tablist" aria-label={`Cell ${index + 1} language`}><button role="tab" aria-selected={activeCodeLanguage === "biolang"} className={activeCodeLanguage === "biolang" ? "active" : ""} onClick={() => setNotebookCodeLanguage("biolang")}>BioLang</button><button role="tab" aria-selected={activeCodeLanguage === "javascript"} className={activeCodeLanguage === "javascript" ? "active" : ""} onClick={() => setNotebookCodeLanguage("javascript")}>JavaScript</button><span>{activeCodeLanguage === "javascript" ? (javascriptEditable ? javascriptSyncStatus?.syncError ? "Cannot run · fix the highlighted JavaScript" : javascriptSyncStatus?.syncing ? "Checking JavaScript…" : javascriptSyncStatus?.independent ? "JavaScript + bl package · BioLang calls use WASM" : "JavaScript · automatically synchronized where equivalent" : "JavaScript view · use Browser kernel to edit") : "Canonical source · edits regenerate JavaScript"}</span></div> : <div className="code-language-tabs code-language-single"><strong>BioLang</strong><span>Notebook code</span></div>}<button className="cell-copy-action" aria-label={`Copy ${activeCodeLanguage === "javascript" ? "JavaScript" : "BioLang"} code from cell ${index + 1}`} title={`Copy this ${activeCodeLanguage === "javascript" ? "JavaScript SDK code" : "BioLang code"}`} disabled={!displayedSource} onClick={() => void copyCodeCell(cell, index, activeCodeLanguage)}>Copy</button></>}
         {cell.type === "code" ? <CodeEditor
@@ -2290,7 +2291,7 @@ export default function App() {
         /> : cell.type === "markdown" && !cell.editing ? <><button className="markdown-edit-action" onClick={() => editMarkdown(index)}>Edit</button><MarkdownView source={cell.source} index={index} edit={editMarkdown} navigateLessonSection={switchLessonSection}/></> : <AutoGrowTextarea label={`${cell.type} cell ${index + 1}`} className="markdown-editor" value={cell.source} spellCheck change={source => updateCell(index, { source })} blur={() => finishMarkdownCell(index)}/>}
         {cell.type === "code" && <ResultView result={cell.result} />}
       </div>
-      <div className="cell-actions"><button aria-label={`Move cell ${index + 1} up`} title="Move cell up" disabled={index === 0} onClick={() => moveCell(index, -1)}>↑</button><button aria-label={`Move cell ${index + 1} down`} title="Move cell down" disabled={index === cells.length - 1} onClick={() => moveCell(index, 1)}>↓</button><button aria-label={`Insert code after cell ${index + 1}`} title="Insert code cell below" onClick={() => insertCodeAfter(index)}>＋</button><button aria-label={`Delete cell ${index + 1}`} title="Delete cell" onClick={() => deleteCell(index)}>×</button></div>
+      <div className="cell-actions"><button aria-label={`Move cell ${index + 1} up`} title="Move cell up" disabled={index === 0} onClick={() => moveCell(index, -1)}><Icon name="arrow-up" /></button><button aria-label={`Move cell ${index + 1} down`} title="Move cell down" disabled={index === cells.length - 1} onClick={() => moveCell(index, 1)}><Icon name="arrow-down" /></button><button aria-label={`Insert code after cell ${index + 1}`} title="Insert code cell below" onClick={() => insertCodeAfter(index)}><Icon name="plus" /></button><button aria-label={`Delete cell ${index + 1}`} title="Delete cell" onClick={() => deleteCell(index)}><Icon name="trash-2" /></button></div>
     </article>;
   }
 
@@ -2334,7 +2335,7 @@ export default function App() {
       </div>
     </header>
     {workspaceView === "notebook" && <aside className="sidebar">
-      <section className="discover"><div className="section-head"><h2>Discover</h2><button title="Refresh registry" onClick={() => void refreshRegistry()}>↻</button></div>
+      <section className="discover"><div className="section-head"><h2>Discover</h2><button title="Refresh registry" aria-label="Refresh registry" onClick={() => void refreshRegistry()}><Icon name="refresh-cw" /></button></div>
         <div className="discover-summary"><strong>{registrySource === "loading" ? "Checking registry…" : registrySource === "unavailable" ? "Registry unavailable" : `${registryEntries.length} registered item${registryEntries.length === 1 ? "" : "s"}`}</strong><span>{registrySource === "cache" ? "Using the verified offline cache." : "Browse lessons, datasets, workflows and tools."}</span><button onClick={() => navigateWorkspace("registry")}>Browse registry</button></div>
       </section>
       <nav className="sidebar-panel-tabs" role="tablist" aria-label="Notebook sidebar">

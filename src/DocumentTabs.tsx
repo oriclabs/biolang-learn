@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { Icon } from "./Icon";
 import { createPortal } from "react-dom";
 
 export interface DocumentTabView {
@@ -116,7 +117,7 @@ export function DocumentTabs(props: DocumentTabsProps) {
           {group.dirty && <i title="Unsaved changes">●</i>}
         </button>
         <button className="tab-actions" aria-label={`Actions for ${group.label}`} title="Tab actions" onClick={event => openMenu(event, group.key)}>•••</button>
-        <button className="tab-close" aria-label={`Close ${group.label}`} title="Close" onClick={() => props.onClose(group.key)}>×</button>
+        <button className="tab-close" aria-label={`Close ${group.label}`} title="Close" onClick={() => props.onClose(group.key)}><Icon name="x" /></button>
       </div>)}
     </div>
     <details className="tab-overflow">
