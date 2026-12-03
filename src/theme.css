@@ -271,3 +271,83 @@ body,
 .cell-actions button:hover:not(:disabled) { background: var(--bl-panel-soft); color: var(--bl-text); }
 .cell-actions button:disabled { opacity: 0.4; cursor: default; }
 .cell-rail button { font-size: 16px; }
+
+/* Top bar. One row of controls at one height: quiet buttons with an icon and
+   a label, a menu for the less common file actions, and the session controls
+   on the right. It is dark in both modes, so it has its own four colours. */
+.topbar {
+  --chrome-text: #e6eaf0;
+  --chrome-dim: #aab4c3;
+  --chrome-line: #3e4b63;
+  --chrome-hover: #2a3547;
+  gap: 14px;
+  padding: 0 14px;
+  color: var(--chrome-text);
+  font-size: 14px;
+}
+.topbar .brand { min-width: 0; gap: 9px; white-space: nowrap; }
+.topbar .brand img { width: 26px; height: 26px; }
+.topbar .brand strong { font-size: 15px; }
+
+.topbar .workspace-tabs { gap: 2px; padding: 2px; border: 1px solid var(--chrome-line); border-radius: 6px; background: transparent; }
+.topbar .workspace-tabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 4px; background: transparent; color: var(--chrome-dim); font-size: 13px; font-weight: 600; }
+.topbar .workspace-tabs button:hover { color: var(--chrome-text); }
+.topbar .workspace-tabs button.active { background: var(--bl-accent-solid); color: var(--bl-on-accent); }
+
+.topbar .toolbar { gap: 2px; align-items: center; min-width: 0; }
+.topbar .toolbar > button,
+.topbar .workspace-file-menu > summary,
+.topbar .studio-settings > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--bl-radius);
+  background: transparent;
+  color: var(--chrome-text);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.topbar .toolbar > button:hover,
+.topbar .workspace-file-menu > summary:hover,
+.topbar .studio-settings > summary:hover,
+.topbar .workspace-file-menu[open] > summary,
+.topbar .studio-settings[open] > summary { border-color: transparent; background: var(--chrome-hover); }
+.topbar .toolbar .bl-icon,
+.topbar .studio-settings > summary .bl-icon { color: var(--chrome-dim); }
+.topbar .workspace-file-menu > summary::after,
+.topbar .studio-settings > summary::after { content: ""; width: 7px; height: 7px; margin: -3px 0 0 2px; border: solid var(--chrome-dim); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.toolbar-sep { width: 1px; height: 20px; margin: 0 6px; background: var(--chrome-line); }
+
+.topbar .kernel-switch { align-items: center; gap: 10px; font-size: 13px; }
+.topbar .kernel-switch label { flex-direction: row; align-items: center; gap: 7px; color: var(--chrome-dim); }
+.topbar .kernel-switch select,
+[data-theme="dark"] .topbar .kernel-switch select { height: 32px; min-width: 0; padding: 0 8px; border: 1px solid var(--chrome-line); border-radius: var(--bl-radius); background: #222c40; color: var(--chrome-text); font-size: 13px; }
+.topbar .status { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.topbar .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.topbar :focus-visible { outline-color: #b3a4f5; }
+
+/* As the window narrows, labels give way to their icons before anything
+   overlaps. The text stays in the page for assistive technology, and each
+   control has a tooltip. */
+@media (max-width: 1480px) {
+  .topbar .tb-label-wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .topbar { gap: 10px; }
+}
+@media (max-width: 1240px) {
+  .topbar .tb-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .topbar .toolbar > button { padding: 0 9px; }
+}
+@media (max-width: 1040px) {
+  .topbar .brand strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topbar .kernel-switch select { max-width: 132px; }
+  .topbar .kernel-switch .theme-select { max-width: 84px; }
+  .topbar .workspace-tabs button { padding: 0 9px; }
+  .toolbar-sep { margin: 0 2px; }
+  .topbar { gap: 6px; padding: 0 10px; }
+  .topbar .toolbar > button { padding: 0 7px; }
+  .topbar .kernel-switch { gap: 6px; }
+}

@@ -2304,18 +2304,18 @@ export default function App() {
 
   return <div className={`app-shell ${workspaceView === "registry" ? "registry-mode" : ""}`}>
     <header className="topbar">
-      <div className="brand"><img src="./studio-mark.svg" alt=""/><div><strong>BioLang Studio</strong><small>learn · analyse · reproduce</small></div></div>
+      <div className="brand"><img src="./studio-mark.svg" alt=""/><strong>BioLang Studio</strong></div>
       <nav className="workspace-tabs" aria-label="Studio workspace">
         <button className={workspaceView === "notebook" ? "active" : ""} onClick={() => navigateWorkspace("notebook")}>Notebook</button>
         <button className={workspaceView === "registry" ? "active" : ""} onClick={() => navigateWorkspace("registry")}>Registry</button>
       </nav>
       <nav className="toolbar">
-        {workspaceView === "notebook" && <button onClick={() => setStatisticsGuideOpen(true)}>Guided stats</button>}
-        {workspaceView === "notebook" ? <><button onClick={newNotebook}>New</button><button onClick={openFile}>Open</button><button onClick={saveFile}>Save</button><button onClick={() => setExportOpen(true)}>Export</button>{nativeDocumentsAvailable() && <button onClick={() => void saveDesktopNotebook(true)}>Save as…</button>}<details className="workspace-file-menu"><summary>Workspace{workspaceDirty ? " ●" : ""}</summary><div><button onClick={event => { openWorkspace(); event.currentTarget.closest("details")?.removeAttribute("open"); }}>Open .blw</button><button onClick={event => { saveWorkspaceFile(); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{nativeDocumentsAvailable() ? "Save .blw" : "Export .blw"}</button>{nativeDocumentsAvailable() && <button onClick={event => { saveWorkspaceFile(true); event.currentTarget.closest("details")?.removeAttribute("open"); }}>Save .blw as…</button>}<button disabled={!activeDocument.lastRun} onClick={event => { saveRunRecord(); event.currentTarget.closest("details")?.removeAttribute("open"); }}>Export latest run record</button>{recentNativeDocuments.length > 0 && <div className="recent-native"><small>Recent Desktop files</small>{recentNativeDocuments.map(recent => <button key={recent.path} title={recent.path} onClick={event => { openRecentDocument(recent); event.currentTarget.closest("details")?.removeAttribute("open"); }}><span>{recent.filename}</span><em>{recent.kind}</em></button>)}</div>}</div></details>
-          </> : <button onClick={() => void refreshRegistry()}>Refresh registry</button>}
+        
+        {workspaceView === "notebook" ? <><button title="New notebook" onClick={newNotebook}><Icon name="plus" /><span className="tb-label">New</span></button><button title="Open a notebook" onClick={openFile}><Icon name="folder-open" /><span className="tb-label">Open</span></button><button title="Save this notebook" onClick={saveFile}><Icon name="save" /><span className="tb-label">Save</span></button><button title="Export this notebook" onClick={() => setExportOpen(true)}><Icon name="download" /><span className="tb-label">Export</span></button>{nativeDocumentsAvailable() && <button onClick={() => void saveDesktopNotebook(true)}>Save as…</button>}<details className="workspace-file-menu"><summary>Workspace{workspaceDirty ? " ●" : ""}</summary><div><button onClick={event => { openWorkspace(); event.currentTarget.closest("details")?.removeAttribute("open"); }}>Open .blw</button><button onClick={event => { saveWorkspaceFile(); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{nativeDocumentsAvailable() ? "Save .blw" : "Export .blw"}</button>{nativeDocumentsAvailable() && <button onClick={event => { saveWorkspaceFile(true); event.currentTarget.closest("details")?.removeAttribute("open"); }}>Save .blw as…</button>}<button disabled={!activeDocument.lastRun} onClick={event => { saveRunRecord(); event.currentTarget.closest("details")?.removeAttribute("open"); }}>Export latest run record</button>{recentNativeDocuments.length > 0 && <div className="recent-native"><small>Recent Desktop files</small>{recentNativeDocuments.map(recent => <button key={recent.path} title={recent.path} onClick={event => { openRecentDocument(recent); event.currentTarget.closest("details")?.removeAttribute("open"); }}><span>{recent.filename}</span><em>{recent.kind}</em></button>)}</div>}</div></details><span className="toolbar-sep" aria-hidden="true" /><button onClick={() => setStatisticsGuideOpen(true)}><Icon name="book-open" /><span className="tb-label">Guided stats</span></button>
+          </> : <button onClick={() => void refreshRegistry()}><Icon name="refresh-cw" />Refresh registry</button>}
       </nav>
       <details className="studio-settings">
-        <summary>Settings</summary>
+        <summary title="Settings"><Icon name="settings" /><span className="tb-label tb-label-wide">Settings</span></summary>
         <div>
           <strong>Experimental</strong>
           <label><input type="checkbox" checked={experimentalJavaScriptNotebooks} onChange={event => setExperimentalJavaScriptNotebooks(event.target.checked)} />JavaScript notebook mode</label>
@@ -2323,8 +2323,8 @@ export default function App() {
         </div>
       </details>
       <div className="kernel-switch">
-        <label>Theme<select className="theme-select" aria-label="Color theme" value={colorTheme} onChange={event => setColorTheme(event.target.value as StudioTheme)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-        <label>Kernel<select aria-label="Kernel" value={kernelKind} disabled={running} onChange={event => {
+        <label title="Colour theme"><Icon name={colorTheme === "dark" ? "moon" : "sun"} /><select className="theme-select" aria-label="Color theme" value={colorTheme} onChange={event => setColorTheme(event.target.value as StudioTheme)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <label><span className="tb-label tb-label-wide">Kernel</span><select aria-label="Kernel" title="Kernel" value={kernelKind} disabled={running} onChange={event => {
           const next = event.target.value as KernelKind;
           if (next === "somer") { setRemoteOpen(true); return; }
           if (next === "desktop") { event.currentTarget.value = kernelKind; useDesktopKernel(); return; }

@@ -31,8 +31,8 @@ test("switches and remembers the Studio color theme", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Color theme").selectOption("dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(await page.locator("body").evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(8, 13, 24)");
-  expect(await page.locator("article.cell").first().evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(17, 24, 39)");
+  expect(await page.locator("body").evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(16, 22, 35)");
+  expect(await page.locator("article.cell").first().evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(24, 32, 49)");
   await page.reload();
   await expect(page.getByLabel("Color theme")).toHaveValue("dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
