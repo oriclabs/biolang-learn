@@ -35,10 +35,10 @@ body,
 .cell-rail { background: var(--bl-panel-soft); border-color: var(--bl-border); }
 .cell-rail button,
 .document-head a { color: var(--bl-accent); }
-.code-editor { color: #312e81; }
-.notice-good { background: #dcfce7; color: #166534; }
-.notice-info { background: #e0f2fe; color: #0c4a6e; }
-.notice-bad { background: #fee2e2; color: #991b1b; }
+.code-editor { color: var(--bl-blue); }
+.notice-good { background: var(--bl-green-soft); color: var(--bl-green); }
+.notice-info { background: var(--bl-blue-soft); color: var(--bl-blue); }
+.notice-bad { background: var(--bl-red-soft); color: var(--bl-red); }
 
 .workspace-tabs button.active,
 .registry-kind-tabs button.active,
@@ -54,12 +54,12 @@ body,
 .clear-filters { color: var(--bl-accent); }
 .registry-hero h1,
 .registry-result-card h2,
-.detail-heading h2 { color: #0f172a; }
-.compat-badge { background: #cffafe; color: #0e7490; }
-.integrity-badge { background: #dbeafe; color: #1d4ed8; }
+.detail-heading h2 { color: var(--bl-blue); }
+.compat-badge { background: var(--bl-blue-soft); color: var(--bl-blue); }
+.integrity-badge { background: var(--bl-blue-soft); color: var(--bl-blue); }
 .state-badge { background: var(--bl-accent-soft); color: var(--bl-accent); }
-.trust-badge.verified { background: #d1fae5; color: #047857; }
-.trust-badge.unverified { background: #fef3c7; color: #92400e; }
+.trust-badge.verified { background: var(--bl-green-soft); color: var(--bl-green); }
+.trust-badge.unverified { background: var(--bl-amber-soft); color: var(--bl-amber); }
 .app-shell { grid-template-rows: var(--topbar-height) calc(100vh - var(--topbar-height)); }
 .kernel-switch .theme-select { min-width: 84px; }
 
@@ -79,7 +79,7 @@ body,
 [data-theme="dark"] .sidebar { background: var(--bl-panel-soft); }
 [data-theme="dark"] .sidebar-panel-tabs { border-color: var(--bl-border); background: var(--bl-bg); }
 [data-theme="dark"] .sidebar-panel-tabs button { color: var(--bl-dim); }
-[data-theme="dark"] .sidebar-panel-tabs button.active { background: var(--bl-panel); color: #ddd6fe; }
+[data-theme="dark"] .sidebar-panel-tabs button.active { background: var(--bl-panel); color: var(--bl-accent); }
 [data-theme="dark"] .sidebar h2,
 [data-theme="dark"] .lesson-link span,
 [data-theme="dark"] .dataset span,
@@ -101,7 +101,7 @@ body,
 [data-theme="dark"] .remove-package:hover { background: rgb(167 139 250 / 14%); color: var(--bl-text); }
 [data-theme="dark"] .empty-catalog,
 [data-theme="dark"] .registry-message { border-color: var(--bl-border-strong); color: var(--bl-dim); }
-[data-theme="dark"] .empty-catalog button { background: var(--bl-accent-soft); color: #ddd6fe; }
+[data-theme="dark"] .empty-catalog button { background: var(--bl-accent-soft); color: var(--bl-accent); }
 [data-theme="dark"] .dataset,
 [data-theme="dark"] .attached-data { background: var(--bl-panel); border-color: var(--bl-border); color: var(--bl-text); }
 [data-theme="dark"] .dataset button,
@@ -121,7 +121,7 @@ body,
 [data-theme="dark"] .collection-heading button { border-color: var(--bl-border); background: var(--bl-panel); color: var(--bl-text); }
 [data-theme="dark"] .cell { border-color: var(--bl-border); background: var(--bl-panel); box-shadow: 0 1px 2px rgb(0 0 0 / 24%); }
 [data-theme="dark"] .cell-rail { border-color: var(--bl-border); background: var(--bl-panel-soft); color: var(--bl-muted); }
-[data-theme="dark"] .code-editor { color: #c4b5fd; caret-color: #e5eaf2; }
+[data-theme="dark"] .code-editor { color: var(--bl-accent); caret-color: #e5eaf2; }
 [data-theme="dark"] .markdown-editor,
 [data-theme="dark"] .prose,
 [data-theme="dark"] .prose h1,
@@ -129,8 +129,8 @@ body,
 [data-theme="dark"] .prose h3,
 [data-theme="dark"] .result pre,
 [data-theme="dark"] .stdout { color: var(--bl-text); }
-[data-theme="dark"] .prose a { color: #67e8f9; }
-[data-theme="dark"] .prose code { background: #1e293b; color: #ddd6fe; }
+[data-theme="dark"] .prose a { color: var(--bl-blue); }
+[data-theme="dark"] .prose code { background: var(--bl-blue-soft); color: var(--bl-accent); }
 [data-theme="dark"] .prose blockquote { color: var(--bl-dim); }
 [data-theme="dark"] .prose th,
 [data-theme="dark"] .prose td,
@@ -160,19 +160,19 @@ body,
 [data-theme="dark"] .method-guide summary { color: var(--bl-text); }
 [data-theme="dark"] .method-guide[open] summary { border-color: var(--bl-border); }
 
-[data-theme="dark"] .notice-good { background: #0b3227; color: #a7f3d0; }
-[data-theme="dark"] .notice-info { background: #102b3b; color: #bae6fd; }
-[data-theme="dark"] .notice-bad { background: #3b171d; color: #fecaca; }
+[data-theme="dark"] .notice-good { background: var(--bl-green-soft); color: var(--bl-green); }
+[data-theme="dark"] .notice-info { background: var(--bl-blue-soft); color: var(--bl-blue); }
+[data-theme="dark"] .notice-bad { background: var(--bl-red-soft); color: var(--bl-red); }
 [data-theme="dark"] .data-preflight,
-[data-theme="dark"] .export-readiness { border-color: #765b23; background: #2d2412; color: #fde68a; }
+[data-theme="dark"] .export-readiness { border-color: var(--bl-amber); background: var(--bl-amber-soft); color: var(--bl-amber); }
 [data-theme="dark"] .dataset.needs-prepare,
-[data-theme="dark"] .attached-data.missing { border-color: #765b23; background: #211b0f; }
-[data-theme="dark"] .cell.done .cell-rail { background: #0d2b24; color: #6ee7b7; }
-[data-theme="dark"] .cell.done .cell-rail button { color: #6ee7b7; }
-[data-theme="dark"] .cell.stale .cell-rail { background: #2d2412; color: #fcd34d; }
-[data-theme="dark"] .cell.stale .cell-rail button { color: #fcd34d; }
-[data-theme="dark"] .cell.error .cell-rail { background: #35171b; color: #fca5a5; }
-[data-theme="dark"] .cell.error .cell-rail button { color: #fca5a5; }
+[data-theme="dark"] .attached-data.missing { border-color: var(--bl-amber); background: var(--bl-amber-soft); }
+[data-theme="dark"] .cell.done .cell-rail { background: var(--bl-green-soft); color: var(--bl-green); }
+[data-theme="dark"] .cell.done .cell-rail button { color: var(--bl-green); }
+[data-theme="dark"] .cell.stale .cell-rail { background: var(--bl-amber-soft); color: var(--bl-amber); }
+[data-theme="dark"] .cell.stale .cell-rail button { color: var(--bl-amber); }
+[data-theme="dark"] .cell.error .cell-rail { background: var(--bl-red-soft); color: var(--bl-red); }
+[data-theme="dark"] .cell.error .cell-rail button { color: var(--bl-red); }
 
 [data-theme="dark"] .registry-controls,
 [data-theme="dark"] .registry-result-card,
@@ -210,13 +210,13 @@ body,
 [data-theme="dark"] .registry-search input { color: var(--bl-text); }
 [data-theme="dark"] .registry-search input::placeholder { color: var(--bl-muted); }
 [data-theme="dark"] .registry-kind-tabs button.active { background: var(--bl-accent-solid); color: #fff; }
-[data-theme="dark"] .registry-series { border-color: #43366b; background: #151126; }
-[data-theme="dark"] .registry-series > summary { color: #ddd6fe; }
+[data-theme="dark"] .registry-series { border-color: var(--bl-accent); background: var(--bl-accent-soft); }
+[data-theme="dark"] .registry-series > summary { color: var(--bl-accent); }
 [data-theme="dark"] .registry-series > summary small,
-[data-theme="dark"] .registry-series-head { color: #a99bc3; }
+[data-theme="dark"] .registry-series-head { color: var(--bl-muted); }
 [data-theme="dark"] .registry-series > summary em,
 [data-theme="dark"] .registry-series-head a,
-[data-theme="dark"] .result-series { color: #c4b5fd; }
+[data-theme="dark"] .result-series { color: var(--bl-accent); }
 [data-theme="dark"] .result-card-foot,
 [data-theme="dark"] .detail-actions,
 [data-theme="dark"] .manifest-details,
@@ -224,15 +224,9 @@ body,
 [data-theme="dark"] .file-list,
 [data-theme="dark"] .file-list > div + div { border-color: var(--bl-border); }
 [data-theme="dark"] .result-card-tags span,
-[data-theme="dark"] .detail-group span { background: #16332e; color: #99f6e4; }
-[data-theme="dark"] .runtime-guidance { background: #2d2412; color: #fde68a; }
+[data-theme="dark"] .detail-group span { background: var(--bl-green-soft); color: var(--bl-green); }
+[data-theme="dark"] .runtime-guidance { background: var(--bl-amber-soft); color: var(--bl-amber); }
 [data-theme="dark"] .registry-share > div button:hover { background: var(--bl-accent-soft); }
-[data-theme="dark"] .kind-lesson { --registry-kind:#a78bfa;--registry-kind-soft:#2c2348; }
-[data-theme="dark"] .kind-dataset { --registry-kind:#2dd4bf;--registry-kind-soft:#153a36; }
-[data-theme="dark"] .kind-workflow { --registry-kind:#60a5fa;--registry-kind-soft:#172f51; }
-[data-theme="dark"] .kind-package { --registry-kind:#fbbf24;--registry-kind-soft:#3a2d12; }
-[data-theme="dark"] .kind-tool { --registry-kind:#34d399;--registry-kind-soft:#12382c; }
-[data-theme="dark"] .kind-provider { --registry-kind:#fb7185;--registry-kind-soft:#431d2a; }
 
 [data-theme="dark"] .structured-output .result-view-switch { border-color: var(--bl-border); background: var(--bl-panel-soft); }
 [data-theme="dark"] .result-view-switch button { color: var(--bl-dim); }
@@ -244,7 +238,7 @@ body,
 [data-theme="dark"] .plot-lightbox-head button { border-color: var(--bl-border-strong); background: var(--bl-panel); color: var(--bl-text); }
 [data-theme="dark"] .plot-lightbox-panel { background: var(--bl-panel); }
 [data-theme="dark"] .plot-lightbox-head { border-color: var(--bl-border); color: var(--bl-text); }
-[data-theme="dark"] ::selection { background: #5b3aa8; color: #fff; }
+[data-theme="dark"] ::selection { background: var(--bl-accent-solid); color: #fff; }
 [data-theme="dark"] * { scrollbar-color: #41506a #111827; }
 
 /* Row height follows the content: a one-line cell is one row tall. The four
@@ -351,3 +345,60 @@ body,
   .topbar .toolbar > button { padding: 0 7px; }
   .topbar .kernel-switch { gap: 6px; }
 }
+
+/* Solid controls, status dots and category colours, in shared roles. */
+.registry-meta button,
+.detail-actions .primary-action,
+.discover-summary button,
+.registry-kind-tabs button.active,
+.primary { background: var(--bl-accent-solid) !important; border-color: var(--bl-accent-solid) !important; color: var(--bl-on-accent) !important; }
+.connection-dot { background: var(--bl-green); box-shadow: 0 0 0 3px var(--bl-green-soft); }
+.connection-dot.offline { background: var(--bl-red); box-shadow: 0 0 0 3px var(--bl-red-soft); }
+.lesson-row .lesson-meta em i,
+.storage-disclosure.warning .storage-meter i { background: var(--bl-amber); box-shadow: none; }
+.variables { border: 1px solid var(--bl-border); background: var(--bl-panel-soft); color: var(--bl-text); }
+.registry-result-card,
+.detail-card { --registry-kind: var(--bl-dim); --registry-kind-soft: var(--bl-panel-soft); }
+.kind-lesson { --registry-kind: var(--bl-accent); --registry-kind-soft: var(--bl-accent-soft); }
+.kind-dataset { --registry-kind: var(--bl-green); --registry-kind-soft: var(--bl-green-soft); }
+.kind-workflow { --registry-kind: var(--bl-blue); --registry-kind-soft: var(--bl-blue-soft); }
+.kind-package { --registry-kind: var(--bl-amber); --registry-kind-soft: var(--bl-amber-soft); }
+.kind-tool { --registry-kind: var(--bl-dim); --registry-kind-soft: var(--bl-panel-soft); }
+.kind-provider { --registry-kind: var(--bl-red); --registry-kind-soft: var(--bl-red-soft); }
+.document-tab { --tab-accent: var(--bl-muted); }
+.document-tab.collection { --tab-accent: var(--bl-accent); }
+.document-tab.notebook { --tab-accent: var(--bl-green); }
+
+/* Headings are text-coloured; colour is for links, status and categories. */
+.registry-main h1,
+.registry-main h2,
+.registry-hero strong,
+.registry-result-card h2,
+.detail-heading h2 { color: var(--bl-text); }
+.registry-connection a { color: var(--bl-accent); }
+
+/* Dialogs and plain buttons follow the mode. */
+.modal,
+.modal > div { background: var(--bl-panel); color: var(--bl-text); }
+.modal button,
+.add-cells button,
+.dataset button,
+.wide { border-color: var(--bl-border-strong); background: var(--bl-panel); color: var(--bl-text); }
+.modal button:hover,
+.add-cells button:hover,
+.dataset button:hover,
+.wide:hover { background: var(--bl-panel-soft); }
+
+/* Labels are written in sentence case. The few whose text arrives in lower
+   case from the catalogue get a capital. */
+.kind-label,
+.trust-badge,
+.status-badge,
+.state-badge,
+.compat-badge,
+.integrity-badge { display: inline-block; }
+.kind-label::first-letter,
+.trust-badge::first-letter,
+.status-badge::first-letter,
+.state-badge::first-letter,
+.compat-badge::first-letter { text-transform: uppercase; }

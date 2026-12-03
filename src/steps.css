@@ -20,7 +20,7 @@
 .lesson-step.collapsed .lesson-step-head { border-bottom: 0; }
 .lesson-step-head > div { display: flex; align-items: center; gap: 8px; }
 .lesson-step-head > div:first-child { min-width: 0; flex-wrap: wrap; }
-.lesson-step-head span { color: var(--bl-accent); font-size: 10px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.lesson-step-head span { color: var(--bl-accent); font-size: 10px; font-weight: 750;   }
 .lesson-step-head strong { color: var(--bl-text); }
 .lesson-step-head small { color: var(--bl-dim); }
 .lesson-step-head button {
@@ -114,8 +114,8 @@
   color: var(--bl-dim);
   cursor: pointer;
   list-style: none;
-  text-transform: uppercase;
-  letter-spacing: .1em;
+  
+  
   font-size: 11px;
   font-weight: 700;
 }
@@ -193,7 +193,7 @@
 }
 .variable-actions button { width: 100%; border: 0; border-radius: 4px; padding: 6px 7px; background: transparent; color: var(--bl-text); font-size: 10px; text-align: left; }
 .variable-actions button:hover { background: var(--bl-panel-soft); color: var(--bl-accent); }
-.variable-actions button.danger { color: #b91c1c; }
+.variable-actions button.danger { color: var(--bl-red); }
 .variable-detail { border-top: 1px solid var(--bl-border); padding: 7px; }
 .variable-table-wrap { max-height: 230px; overflow: auto; border: 1px solid var(--bl-border); border-radius: 5px; background: var(--bl-panel); }
 .variable-table-wrap table { width: max-content; min-width: 100%; border-collapse: collapse; font: 9px/1.35 "Cascadia Code", Consolas, monospace; }
@@ -205,7 +205,7 @@
 .variable-page-status button:disabled { opacity: .55; }
 .variable-limit, .variable-error { margin: 6px 0 0; font-size: 9px; }
 .variable-limit { color: var(--bl-amber); }
-.variable-error { color: #b91c1c; }
+.variable-error { color: var(--bl-red); }
 
 @media (max-width: 800px) {
   .lesson-step-head { align-items: flex-start; flex-direction: column; }
