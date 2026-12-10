@@ -1,5 +1,12 @@
 # BioLang Studio
 
+> **Being replaced.** This Studio is frozen: fixes only, no new features. Its
+> successor is the Studio in `biolang-apps` (`apps/studio`), one codebase for
+> the web and the desktop. It will take over studio.biolang.dev once it has
+> registry lessons, guided statistics, lesson-project export, and an import
+> for workspaces saved here. Until then this app stays live, and your notebooks
+> stay in your browser.
+
 Live application: <https://studio.biolang.dev/>
 
 BioLang Studio is a focused notebook application for learning and reproducible analysis. It runs ordinary BioLang in a browser Worker, can use a native desktop bridge for large local files, and can submit advanced work to the existing SOMER v1 API.
