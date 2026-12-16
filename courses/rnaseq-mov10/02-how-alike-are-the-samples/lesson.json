@@ -381,7 +381,7 @@
   },
   "explained": [
     "**DESeq2:** the same transformation. It is made from a curve of how much genes vary with their level, and the curve comes from each gene's own estimate, which DESeq2 takes from a coarse grid for a few genes (see lesson 3). So the two curves differ a little, and the transformed counts by less than 0.01% for a typical gene and 0.03% at most.",
-    "The correlations follow to six digits and the first component to 0.1%. The second component is smaller, so the same small difference shows more there: up to 0.5%, for OE.3.",
+    "The correlations follow to six digits. On the first two components each sample moves by at most 0.0064, about the same on both. On the first component that is less than 0.1% of every value; the second has smaller values, near 1 for the overexpression samples, so there it is up to 0.5% (0.947 against 0.952 for OE.3), and KD.3, OE.2 and OE.3 differ by more than 0.1%. It is not a turn of the axes: PC2 holds 23.8% of the variance and PC3 7.6%, far apart, and given DESeq2's curve every component is DESeq2's.",
     "Given DESeq2's curve, BioLang's values are DESeq2's to 14 digits.",
     "**PyDESeq2:** it fits the curve another way, as in the first lesson. That matters most for genes with few reads: they differ by up to 0.06 on the log2 scale, and genes with more than 1000 reads by less than 0.01. The first component holds 72.4% of the variance there, against 72.1%.",
     "None of this changes the picture: in every tool each group sits together, and the groups are the largest difference."
