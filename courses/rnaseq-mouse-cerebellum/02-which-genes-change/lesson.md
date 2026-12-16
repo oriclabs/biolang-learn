@@ -68,7 +68,7 @@ search for each gene's dispersion stops at a slightly different point in each pr
 ## Step: Test male against female.
 
 The same fit answers a second question: only the coefficient changes, to `sexMale`. Male and
-female cerebella differ in far fewer genes: 51 higher in males and 69 lower (DESeq2 finds 70).
+female cerebella differ in far fewer genes: 51 higher in males and 70 lower.
 Here 8,504 genes are left out of the adjustment: with so few genes found, leaving out more of
 the weak ones finds the most.
 
@@ -77,7 +77,7 @@ the weak ones finds the most.
 The adjustment of the p-values (Benjamini and Hochberg) grows with the number of genes tested.
 Genes with very few reads almost never reach a small p-value, so testing them only costs
 power. DESeq2 therefore leaves out the genes below a mean that it chooses to find the most
-genes; here that left out 3,723. Without it, 4,322 genes are higher and 4,129 lower: fewer,
+genes; here that left out 3,723. Without it, 4,324 genes are higher and 4,129 lower: fewer,
 though the genes left out had no chance of being found.
 
 ## Step: Draw the changes against the mean.

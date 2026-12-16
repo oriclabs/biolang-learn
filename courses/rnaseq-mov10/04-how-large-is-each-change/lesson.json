@@ -19,7 +19,6 @@
     "Running a script in one of the languages below"
   ],
   "biolang": "1.10.0",
-  "draft": "Run on 16 December 2026 with BioLang's main branch, the exercises give 2666 up and 2240 down and 947 genes, not 2644, 2231 and 945, and the text still names 6,468 changed genes. To be checked again with BioLang 1.10.",
   "series": {
     "id": "rnaseq-mov10",
     "title": "RNA-seq: which genes change",
@@ -115,7 +114,7 @@
             "list"
           ],
           "reason": "SEARCH",
-          "least": 0.9
+          "least": 0.99
         },
         {
           "tables": [
@@ -126,17 +125,7 @@
             "padj"
           ],
           "reason": "SEARCH",
-          "least": 0.7
-        },
-        {
-          "tables": [
-            "overexpression.csv"
-          ],
-          "columns": [
-            "se"
-          ],
-          "reason": "SEARCH",
-          "least": 0.35
+          "least": 0.999
         },
         {
           "tables": [
@@ -341,10 +330,10 @@
     }
   ],
   "explained": [
-    "**DESeq2:** the same mean levels. The dispersions differ as in lesson 3, and the tests follow them: BioLang finds 6,468 genes that change, DESeq2 6,511, and the two lists are 99.3% the same.",
+    "**DESeq2:** the same mean levels. The dispersions differ for a few genes, as in lesson 3, and the tests follow them: BioLang finds 6,512 genes that change, DESeq2 6,511, and the two lists are 99.98% the same (FAM110B is on BioLang's only).",
     "Given DESeq2's dispersions, BioLang's changes, standard errors and p-values are DESeq2's for every gene, and so is the list of 6,511.",
     "The shrunken changes come from a search for the top of each gene's posterior. Checked one by one for 1,286 genes, BioLang's are higher on that same posterior than apeglm's for 969, the same for 207, and never lower by more than two millionths: apeglm stops a little short. Five genes with a handful of reads have two tops, and the two searches end on different ones.",
-    "**PyDESeq2:** it fits dispersions and shrinks in its own ways (see lesson 3), so it finds 6,567 genes, a list 98.3% the same as BioLang's, and 621 that double or halve before shrinking.",
+    "**PyDESeq2:** it fits dispersions and shrinks in its own ways (see lesson 3), so it finds 6,567 genes, a list 98.5% the same as BioLang's, and 621 that double or halve before shrinking.",
     "None of this changes what the lesson says: about half of the changed genes go up and half down, and shrinking keeps under half of the large changes (214 in BioLang, 215 in DESeq2, 226 in PyDESeq2)."
   ],
   "proof": {
@@ -387,8 +376,8 @@
   "exercises": {
     "file": "exercises.bl",
     "answers": [
-      "2644 up and 2231 down",
-      "945 genes"
+      "2668 up and 2241 down",
+      "950 genes"
     ]
   }
 }

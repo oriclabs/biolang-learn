@@ -39,7 +39,7 @@ The same test as in the first lesson. Not every gene gets a p-value, for one of 
   testing many genes, because they could not reach significance anyway, and leaving them
   out lets more of the others through.
 
-6,468 genes change at an adjusted p-value below 0.05, about half up and half down.
+6,512 genes change at an adjusted p-value below 0.05, about half up and half down.
 
 ## Step: Shrink the changes where the evidence is weak.
 

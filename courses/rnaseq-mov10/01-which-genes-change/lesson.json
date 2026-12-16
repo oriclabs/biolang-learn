@@ -10,7 +10,6 @@
   "minutes": 30,
   "needs": ["What RNA-seq measures", "Running a script in one of the languages below"],
   "biolang": "1.10.0",
-  "draft": "Run on 16 December 2026 with BioLang's main branch, exercise 2 gives 2436 genes, not 2403, and the counts of changed genes moved too (6507, was 6468). To be checked again with BioLang 1.10.",
   "series": { "id": "rnaseq-mov10", "title": "RNA-seq: which genes change", "order": 1 },
   "source": {
     "title": "Introduction to Differential Gene Expression Analysis",
@@ -47,12 +46,12 @@
       "columnNames": { "baseMean": "base_mean", "log2FoldChange": "log2fc", "lfcSE": "se" },
       "gives": ["dispersions.csv"],
       "differences": [
-        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["log2fc"], "reason": "SEARCH", "least": 0.9 },
-        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["se", "stat"], "reason": "SEARCH", "least": 0.35 },
-        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["pvalue", "padj"], "reason": "SEARCH", "least": 0.7 },
-        { "tables": ["any.csv"], "columns": ["stat"], "reason": "SEARCH", "least": 0.15 },
-        { "tables": ["any.csv"], "columns": ["pvalue", "padj"], "reason": "SEARCH", "least": 0.5 },
-        { "tables": ["overexpression.csv", "knockdown.csv", "any.csv"], "columns": ["list"], "reason": "SEARCH", "least": 0.99 }
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["log2fc"], "reason": "SEARCH", "least": 0.99 },
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["stat"], "reason": "SEARCH", "least": 0.99 },
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["pvalue", "padj"], "reason": "SEARCH", "least": 0.999 },
+        { "tables": ["any.csv"], "columns": ["stat"], "reason": "SEARCH", "least": 0.6 },
+        { "tables": ["any.csv"], "columns": ["pvalue", "padj"], "reason": "SEARCH", "least": 0.9 },
+        { "tables": ["overexpression.csv", "any.csv"], "columns": ["list"], "reason": "SEARCH", "least": 0.99 }
       ] },
     { "id": "pydeseq2", "name": "Python reference", "tool": "PyDESeq2 0.7.0", "file": "reference/python.py", "run": "python python.py",
       "made": "Written by us",
@@ -108,11 +107,11 @@
       { "tables": ["any.csv"], "columns": ["list"], "reason": "SEARCH", "least": 0.999 }
     ] },
   "explained": [
-    "**DESeq2:** the same formulas, but its search for the best value stops earlier. How much a gene varies comes out different for 5,437 of 19,748 genes. For all but one of these BioLang's value fits the counts as well or better, by the likelihood that both programs maximise.",
-    "That changes the standard errors by about 1% for most genes, and which genes are on the list for fewer than 1 in 100: those close to the 0.05 line.",
-    "The likelihood ratio test has the same cause. A typical BioLang statistic is right to 10 digits, a DESeq2 one to 2; 434 of DESeq2's are below 0, which this test cannot be.",
-    "**PyDESeq2:** before the genes are compared with each other, its values and BioLang's agree for 99% of genes. Then it fits another curve through them and treats fewer genes as outliers. BioLang follows DESeq2 there.",
+    "**DESeq2:** the same formulas, and the same search for how much each gene varies. The two agree for all but 61 of 19,748 genes: for 54 of these DESeq2's search did not settle and it took a value from a coarse grid instead (lesson 3 shows them).",
+    "The standard errors are then the same for every gene, and the lists of genes that change differ by one gene: BioLang finds 6,512 for the overexpression, DESeq2 the same less FAM110B. The knockdown lists are the same 4,909.",
+    "The likelihood ratio test differs more, also when BioLang is given DESeq2's dispersions: DESeq2 stops its fit of each gene's model earlier. A typical BioLang statistic is right to 10 digits, a DESeq2 one to 2; 434 of DESeq2's are below 0, which this test cannot be. Two genes, C12orf60 and CHN2, are on DESeq2's list and not on BioLang's.",
+    "**PyDESeq2:** its search for how much each gene varies goes on to the top of the likelihood, where DESeq2 stops earlier, and BioLang does as DESeq2. So before the genes are compared with each other, its values and BioLang's agree for 72% of genes. Then it fits another curve through them and treats fewer genes as outliers. BioLang follows DESeq2 there too.",
     "None of this changes what you would conclude about MOV10."
   ],
-  "exercises": { "file": "exercises.bl", "answers": ["367 genes", "2403 genes"] }
+  "exercises": { "file": "exercises.bl", "answers": ["367 genes", "2436 genes"] }
 }

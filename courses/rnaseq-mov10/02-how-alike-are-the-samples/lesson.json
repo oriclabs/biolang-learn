@@ -19,7 +19,6 @@
     "Running a script in one of the languages below"
   ],
   "biolang": "1.10.0",
-  "draft": "Run on 16 December 2026 with BioLang's main branch, the VST values and the PCA agree with DESeq2 for about two thirds of the genes, where they agreed for all before, and no reason is given. To be checked again with BioLang 1.10.",
   "series": {
     "id": "rnaseq-mov10",
     "title": "RNA-seq: which genes change",
@@ -381,7 +380,7 @@
     "differences": []
   },
   "explained": [
-    "**DESeq2:** the same transformation. It is made from a curve of how much genes vary with their level, and the curve comes from each gene's own estimate, which DESeq2's search stops earlier on (see the first lesson). So the two curves differ a little, and the transformed counts by less than 0.01% for a typical gene.",
+    "**DESeq2:** the same transformation. It is made from a curve of how much genes vary with their level, and the curve comes from each gene's own estimate, which DESeq2 takes from a coarse grid for a few genes (see lesson 3). So the two curves differ a little, and the transformed counts by less than 0.01% for a typical gene and 0.03% at most.",
     "The correlations follow to six digits and the first component to 0.1%. The second component is smaller, so the same small difference shows more there: up to 0.5%, for OE.3.",
     "Given DESeq2's curve, BioLang's values are DESeq2's to 14 digits.",
     "**PyDESeq2:** it fits the curve another way, as in the first lesson. That matters most for genes with few reads: they differ by up to 0.06 on the log2 scale, and genes with more than 1000 reads by less than 0.01. The first component holds 72.4% of the variance there, against 72.1%.",
