@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { problems, reviewNotebook, reviewTutorial } from "./check.mjs";
 import { notebookPages } from "./build-notebooks.mjs";
 import { base, bundle, categories, courses, here, inputs, listed as hasList, platforms, programs, read, setup, zip } from "./lib.mjs";
-import { codeSteps, referenceSetup, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
+import { codeSteps, referenceSetup, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials, writesOut } from "./tutorials.mjs";
 
 // --released: only the lessons that pass the release check (node learn/check.mjs --released) get a page; the others
 // are listed as not yet checked, without a link. The published site is built this way.
@@ -76,6 +76,25 @@ const write = (path, text) => {
   mkdirSync(dirname(join(out, path)), { recursive: true });
   writeFileSync(join(out, path), text.replaceAll('="ROOT/', `="${root}/`));
 };
+
+/**
+ * The Files box at the top of a lesson or tutorial: whether it needs data
+ * that is not in its download, the download, and one line per data download
+ * (a file and where to save it, or an archive and the files to copy out of it).
+ */
+function filesBox(kind, name, bytes, datasets, { out = false, internet = false } = {}) {
+  const fetched = new Map(datasets.map((d) => [d.url, d.archive ? d.archive.bytes : d.bytes]));
+  const total = [...fetched.values()].reduce((n, b) => n + b, 0);
+  const needs = datasets.length
+    ? `<p class="needs"><strong>This ${kind} needs data.</strong> ${datasets.length === 1 ? "One file" : `${datasets.length} files`}, ${size(total)} to download, not part of the ${kind}'s download. Get ${datasets.length === 1 ? "it" : "them"} before you start, into a folder <code>data</code> beside the programs.</p>`
+    : `<p class="needs none"><strong>No data to download.</strong> ${internet ? "The programs ask public databases, so they need the internet." : `The ${kind}'s download has all it needs.`}</p>`;
+  const data = [...Map.groupBy(datasets, (d) => d.url).values()].map((group) => group[0].archive
+    ? `<li>Data: <a href="${group[0].url}">one archive</a>, ${size(group[0].archive.bytes)}. Unpack it, then copy ${group.length === 1 ? "this file" : `these ${group.length} files`} out of it:<ul>${
+      group.map((d) => `<li><code>${html(d.archive.member)}</code> to <code>${html(d.path)}</code></li>`).join("")}</ul></li>`
+    : `<li>Data: <a href="${group[0].url}">${html(group[0].title)}</a>, ${size(group[0].bytes)}. Save it as <code>${html(group[0].path)}</code>.</li>`).join("");
+  return `<section class="files" aria-labelledby="files"><h2 id="files">Files</h2>${needs}<ul><li><a href="${name}.zip" download>Download this ${kind}</a>, ${size(bytes)}: the programs in every language${out ? ", and a folder <code>out</code> where they save their files" : ""}.</li>${data}</ul>${
+    datasets.length ? `<p>Where the data comes from, and how to check it, is under <a href="#data">Data</a>.${internet ? " The programs also ask public databases, so they need the internet." : ""}</p>` : ""}</section>`;
+}
 
 /** Where a lesson is in its course: the course, and the lessons before and after it. */
 function place(course, title, names, at) {
@@ -156,7 +175,7 @@ function lesson(course, name, where, checked) {
 <label class="choose">compare with <select id="beside"><option value="">nothing</option>${
     facts.references.map((i, n) => `<option value="${i.id}"${n === 0 ? " data-first" : ""}>${html(i.tool)} (${html(i.name)})</option>`).join("")}<optgroup label="BioLang in another language">${
     facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label>`;
-  let contents = "";
+  let contents = `<li><a href="#files">Files</a></li>`;
   const text = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
     id ??= slug(title);
     contents += `<li><a href="#${id}">${title}</a></li>`;
@@ -165,7 +184,7 @@ function lesson(course, name, where, checked) {
   write(`${course}/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
     `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article>${where.top}${checked ? "" : `<p class="draft"><strong>Draft.</strong> ${facts.draft ? `${html(facts.draft)} ` : ""}This lesson does not yet pass the release check: its results are not yet from the published BioLang ${html(facts.biolang)} and its packages, so they may change. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
 <p class="tags">Tags: ${facts.tags.map((t) => `<a href="ROOT/index.html?q=${encodeURIComponent(t)}">${html(t)}</a>`).join(", ")}</p>
-${markdown(intro)}<div class="bar">${choose}</div>${text}${where.end}</article></main>`));
+${markdown(intro)}${filesBox("lesson", name, packed.length, facts.datasets ?? [])}<div class="bar">${choose}</div>${text}${where.end}</article></main>`));
   writeFileSync(join(out, course, name, `${name}.zip`), packed);
   if (existsSync(join(folder, "figures"))) cpSync(join(folder, "figures"), join(out, course, name, "figures"), { recursive: true });
   // Each whole script on its own, beside the page.
@@ -173,7 +192,7 @@ ${markdown(intro)}<div class="bar">${choose}</div>${text}${where.end}</article><
   return { ...facts, path: `${course}/${name}/index.html` };
 }
 
-const size = (bytes) => (bytes < 1e6 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`);
+const size = (bytes) => (bytes < 1024 ? `${bytes} bytes` : bytes < 1e6 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`);
 const SYSTEM = { win32: "Windows", darwin: "macOS", linux: "Linux" };
 const STATE = { NOT_RUN: "Not run yet", ERROR: "Failed" };
 const REASON = { SEARCH: "stops its search at another point", METHOD: "uses another method", DEFAULTS: "has other settings", VERSION: "is another version", RANDOM: "draws other random numbers", REFERENCE: "has an error", DATA: "has other data" };
@@ -315,7 +334,7 @@ function tutorialPage(t, list, checked) {
       + (s.check ? `<p>Check it: <code>${v(s.check)}</code></p>` : "") + `<p>Run the program: <code>${html(p.run)}</code></p></section>`;
   };
   const section = (title) => text.sections.find((s) => s.title === title);
-  body.push(`<h2 id="setup">Setup</h2><p><a href="${name}.zip" download>Download this tutorial</a> (${size(packed.length)}): the program in every language, and the project files they need. Unpack it, open a terminal in its folder${facts.datasets.length ? ", put the data in a folder <code>data</code> inside it from the links under <a href=\"#data\">Data</a>" : ""}, and make a folder <code>out</code> there: the programs save their files in it.${facts.internet ? " The program asks public databases, so it needs the internet, and their answers can change." : ""}</p><p>Install only what the language you work in needs. The <code>bl</code> program is for BioLang code; the packages for the other languages carry BioLang themselves.</p><div class="code">${all.map(install).join("")}</div>${section("Installing") ? tutorialMarkdown(section("Installing").text, names) : ""}`);
+  body.push(`<h2 id="setup">Setup</h2><p><a href="${name}.zip" download>Download this tutorial</a> (${size(packed.length)}): the program in every language, and the project files they need. Unpack it, open a terminal in its folder${facts.datasets.length ? ", put the data in a folder <code>data</code> inside it from the links under <a href=\"#data\">Data</a>" : ""}${writesOut(all) ? ". The programs save their files in its folder <code>out</code>" : ""}.${facts.internet ? " The program asks public databases, so it needs the internet, and their answers can change." : ""}</p><p>Install only what the language you work in needs. The <code>bl</code> program is for BioLang code; the packages for the other languages carry BioLang themselves.</p><div class="code">${all.map(install).join("")}</div>${section("Installing") ? tutorialMarkdown(section("Installing").text, names) : ""}`);
   if (facts.datasets.length) body.push(`<h2 id="data">Data</h2>${section("Data") ? tutorialMarkdown(section("Data").text, names) : ""}${facts.datasets.map((d) => `<p><a href="${d.url}">${html(d.title)}</a>, ${size(d.bytes)}, from <a href="${d.page}">its own page</a>. Save it as <code>${html(d.path)}</code>.</p>`).join("")}`);
   if (Object.values(all).some((p) => p.steps["0"])) body.push(`<h3>The start of the program</h3><p>The program begins with this. The steps follow it, in order.</p>${code("0")}`);
   for (const s of text.steps) {
@@ -331,7 +350,7 @@ function tutorialPage(t, list, checked) {
 <label class="choose">compare with <select id="beside"><option value="">nothing</option>${
     facts.references.map((i, n) => `<option value="${i.id}"${n === 0 ? " data-first" : ""}>${html(i.tool)} (${html(i.name)})</option>`).join("")}<optgroup label="BioLang in another language">${
     facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label>`;
-  let contents = "";
+  let contents = `<li><a href="#files">Files</a></li>`;
   const joined = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
     id ??= slug(title);
     contents += `<li><a href="#${id}">${title}</a></li>`;
@@ -342,7 +361,7 @@ function tutorialPage(t, list, checked) {
   write(`tutorials/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
     `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><p class="up">Tutorial ${at + 1} of ${list.length}: <a href="../index.html">all tutorials</a></p>${checked ? "" : `<p class="draft"><strong>Draft.</strong> ${facts.draft ? `${html(facts.draft)} ` : ""}This tutorial does not yet pass the release check: its results are not yet from the published BioLang ${html(facts.biolang)} and its packages, so they may change. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. BioLang ${html(facts.biolang)}.</p>
 <p class="tags">Tags: ${facts.tags.map((x) => `<a href="ROOT/index.html?q=${encodeURIComponent(x)}">${html(x)}</a>`).join(", ")}</p>
-${tutorialMarkdown(text.intro, names)}<div class="bar">${choose}</div>${joined}${pager}</article></main>`));
+${tutorialMarkdown(text.intro, names)}${filesBox("tutorial", name, packed.length, facts.datasets, { out: writesOut(all), internet: facts.internet })}<div class="bar">${choose}</div>${joined}${pager}</article></main>`));
   writeFileSync(join(out, "tutorials", name, `${name}.zip`), packed);
   if (existsSync(join(folder, "figures"))) cpSync(join(folder, "figures"), join(out, "tutorials", name, "figures"), { recursive: true });
   for (const p of all) writeFileSync(join(out, "tutorials", name, base(p.file)), p.code);
