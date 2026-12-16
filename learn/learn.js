@@ -3,10 +3,29 @@ const choose = document.getElementById("language"), beside = document.getElement
 if (choose) {
   const remembered = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const has = (select, value) => [...select.options].some((o) => o.value === value);
-  // A link can ask for a language (?language=python), as the old pages of each language do when they move here.
+  // A page opens in BioLang, its first language, unless its link asks for
+  // another (?language=python), as the old pages of each language do when
+  // they move here. A language chosen here goes into the address and into
+  // this page's links to other pages, so it lasts through a course without
+  // following the reader to a page opened afresh.
+  const first = choose.options[0].value;
   const asked = new URLSearchParams(location.search).get("language");
   if (has(choose, asked)) choose.value = asked;
-  else if (has(choose, remembered("language"))) choose.value = remembered("language");
+  const carry = () => {
+    const language = choose.value === first ? null : choose.value;
+    const here = new URL(location.href);
+    if (language) here.searchParams.set("language", language); else here.searchParams.delete("language");
+    try { history.replaceState(null, "", here); } catch { /* opened from disk */ }
+    for (const a of document.querySelectorAll("a[href]")) {
+      const to = new URL(a.getAttribute("href"), location.href);
+      // The home page has no language to choose: a link to it stays plain.
+      const home = to.pathname === "/" || to.pathname === "/index.html";
+      const page = !home && (to.pathname.endsWith("/") || to.pathname.endsWith(".html"));
+      if (to.origin !== location.origin || !page || to.pathname === here.pathname) continue;
+      if (language) to.searchParams.set("language", language); else to.searchParams.delete("language");
+      a.href = to.href;
+    }
+  };
   // At first the tool the course itself uses is beside.
   if (remembered("beside") === null) beside.value = beside.querySelector("[data-first]")?.value ?? "";
   else if (has(beside, remembered("beside"))) beside.value = remembered("beside");
@@ -44,7 +63,8 @@ if (choose) {
     }
     // What the text says for one language only is shown to those who read it.
     for (const n of document.querySelectorAll("[data-only]")) n.hidden = n.dataset.only !== choose.value;
-    try { localStorage.setItem("language", choose.value); localStorage.setItem("beside", beside.value); } catch { /* not kept */ }
+    try { localStorage.setItem("beside", beside.value); } catch { /* not kept */ }
+    carry();
   };
   narrow.addEventListener("change", show);
   choose.addEventListener("change", show);
