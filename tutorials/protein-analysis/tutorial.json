@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "protein-analysis",
+  "order": 7,
+  "title": "Proteins",
+  "summary": "Properties, motifs and structure of a protein.",
+  "category": "Proteins",
+  "tags": [
+    "motifs",
+    "ProtParam"
+  ],
+  "level": "Intermediate",
+  "minutes": 30,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/protein-analysis.html",
+  "sample": {
+    "name": "sequences/haemoglobin",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are sequences/haemoglobin of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/haemoglobin.fasta",
+      "title": "haemoglobin.fasta",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/haemoglobin.fasta",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/haemoglobin.fasta",
+      "bytes": 712,
+      "sha256": "fb162ef9cb26e07c5853c1e034feb8df33773cdea9692a3fa6f792fc50effbec"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/haemoglobin.bl",
+      "run": "bl run haemoglobin.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/haemoglobin.py",
+      "run": "python haemoglobin.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/haemoglobin.R",
+      "run": "Rscript haemoglobin.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/haemoglobin.mjs",
+      "run": "node haemoglobin.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/haemoglobin.dart",
+      "run": "dart run haemoglobin.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/Haemoglobin.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/haemoglobin.go",
+      "run": "go run haemoglobin.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/haemoglobin.c",
+      "run": "./haemoglobin"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "Biopython",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "Bio",
+      "needs": "Python 3.9 or later",
+      "install": "pip install biopython"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Bioconductor",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "Biostrings",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"Biostrings\", \"pwalign\"))"
+    }
+  ]
+}

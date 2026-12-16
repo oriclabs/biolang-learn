@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "rnaseq-de",
+  "order": 6,
+  "title": "RNA-seq",
+  "summary": "Find genes that change, with a small example.",
+  "category": "RNA-seq",
+  "tags": [
+    "differential expression",
+    "DESeq2"
+  ],
+  "level": "Intermediate",
+  "minutes": 35,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/rnaseq-de.html",
+  "sample": {
+    "name": "workflows/steroid_genes",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are workflows/steroid_genes of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/airway_counts.tsv",
+      "title": "airway_counts.tsv",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/airway_counts.tsv",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/airway_counts.tsv",
+      "bytes": 2287688,
+      "sha256": "05076563f1207d9b2379fc1cfdfeeec9112f68f6be1d0e190fe57bd6f10b908c"
+    },
+    {
+      "path": "data/airway_samples.tsv",
+      "title": "airway_samples.tsv",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/airway_samples.tsv",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/airway_samples.tsv",
+      "bytes": 206,
+      "sha256": "ea1f51fb61a1449ee819695c8b6d66fba2d00799b9f53f15386fbde54f0b39c9"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/steroid_genes.bl",
+      "run": "bl run steroid_genes.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/steroid_genes.py",
+      "run": "python steroid_genes.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/steroid_genes.R",
+      "run": "Rscript steroid_genes.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/steroid_genes.mjs",
+      "run": "node steroid_genes.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/steroid_genes.dart",
+      "run": "dart run steroid_genes.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/SteroidGenes.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/steroid_genes.go",
+      "run": "go run steroid_genes.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/steroid_genes.c",
+      "run": "./steroid_genes"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "SciPy",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "scipy",
+      "needs": "Python 3.9 or later",
+      "install": "pip install numpy pandas scipy"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "limma",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "DESeq2",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"limma\"))"
+    }
+  ]
+}

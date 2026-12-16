@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "statistics",
+  "order": 4,
+  "title": "Statistics",
+  "summary": "Describe samples and compare groups.",
+  "category": "Statistics",
+  "tags": [
+    "t-test",
+    "p-value",
+    "SciPy"
+  ],
+  "level": "Intermediate",
+  "minutes": 30,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/statistics.html",
+  "sample": {
+    "name": "stats/trial",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are stats/trial of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/trial.csv",
+      "title": "trial.csv",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/trial.csv",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/trial.csv",
+      "bytes": 432,
+      "sha256": "3543653feef35930974e2d8262a1f415990247231dec9e9981e1bb0e79857c0f"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/trial.bl",
+      "run": "bl run trial.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/trial.py",
+      "run": "python trial.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/trial.R",
+      "run": "Rscript trial.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/trial.mjs",
+      "run": "node trial.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/trial.dart",
+      "run": "dart run trial.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/Trial.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/trial.go",
+      "run": "go run trial.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/trial.c",
+      "run": "./trial"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "SciPy",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "scipy",
+      "needs": "Python 3.9 or later",
+      "install": "pip install pandas scipy"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Base R",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "stats",
+      "needs": "R 4.5 or later"
+    }
+  ]
+}

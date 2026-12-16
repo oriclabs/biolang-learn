@@ -1,0 +1,59 @@
+# FASTQ quality control: check, trim, filter and save sequencing reads.
+# https://biolang.dev/docs/tutorials/fastq-pipeline.html
+
+# Step 1: read the file
+let reads = read_fastq("data/reads.fastq")
+let first_read = reads[0]
+println(f"reads {len(reads)}")
+println(f"first {first_read.id} length {first_read.length}")
+println(f"starts {to_string(first_read.seq)[0..20]}")
+
+# Step 2: the quality letters are scores
+let scores = parse_qual(first_read.quality)
+println(f"letters {first_read.quality[0..10]}")
+println(f"scores {join(take(scores, 10), " ")}")
+
+# Step 3: what a score means
+for q in [10, 20, 30] {
+    println(f"Q{q} chance of error {pow(10.0, -q / 10.0):.4f}")
+}
+
+# Step 4: the mean quality of each read
+let means = reads |> map(|r| mean_phred(r.quality))
+for p in take(zip(col(reads, "id"), means), 5) {
+    println(f"{p[0]} mean quality {p[1]:.2f}")
+}
+
+# Step 5: how many reads are good
+println(f"below 20: {means |> filter(|m| m < 20) |> len()}")
+println(f"20 to 30: {means |> filter(|m| m >= 20 && m < 30) |> len()}")
+println(f"30 or more: {means |> filter(|m| m >= 30) |> len()}")
+
+# Step 6: trim the bad end of each read
+let trimmed = reads |> map(|r| trim_quality(r.quality, 20))   # the quality that is left
+let cut = zip(col(reads, "length"), trimmed) |> map(|p| p[0] - len(p[1]))
+println(f"read005 {reads[4].length} bases, {len(trimmed[4])} after trimming")
+println(f"reads trimmed {cut |> filter(|n| n > 0) |> len()}")
+println(f"bases removed {sum(cut)}")
+
+# Step 7: keep the reads that are long and good enough
+let kept = zip(reads, trimmed)
+    |> filter(|p| len(p[1]) >= 50)
+    |> filter(|p| mean_phred(p[1]) >= 25)
+    |> map(|p| {id: p[0].id, seq: to_string(p[0].seq)[0..len(p[1])], quality: p[1]})
+println(f"kept {len(kept)} of {len(reads)}")
+
+# Step 8: before and after
+fn report(name, qualities) {
+    let bases = qualities |> map(|q| len(q)) |> sum()
+    let total = qualities |> map(|q| mean_phred(q) * len(q)) |> sum()
+    println(f"{name} reads {len(qualities)} bases {bases} mean quality {total / bases:.2f}")
+}
+report("before", col(reads, "quality"))
+report("after", kept |> map(|r| r.quality))
+let gc = kept |> map(|r| gc_content(dna(r.seq))) |> mean()
+println(f"GC content {gc * 100:.2f}%")
+
+# Step 9: save the clean reads
+write_fastq(kept, "out/bl-clean.fastq")
+println(f"saved {len(read_fastq("out/bl-clean.fastq"))} reads")

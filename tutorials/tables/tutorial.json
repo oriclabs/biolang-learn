@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "tables",
+  "order": 3,
+  "title": "Working with tables",
+  "summary": "Filter, group, join and reshape tables of genes.",
+  "category": "Statistics",
+  "tags": [
+    "data frame",
+    "join",
+    "dplyr"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/tables.html",
+  "sample": {
+    "name": "tables/gene_table",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are tables/gene_table of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/expression.csv",
+      "title": "expression.csv",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/expression.csv",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/expression.csv",
+      "bytes": 435,
+      "sha256": "6ff2a2281c78ba65deca8fd8c64ee8cc686e4c6d56eda7a084bb7e271a60cd3e"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/gene_table.bl",
+      "run": "bl run gene_table.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/gene_table.py",
+      "run": "python gene_table.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/gene_table.R",
+      "run": "Rscript gene_table.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/gene_table.mjs",
+      "run": "node gene_table.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/gene_table.dart",
+      "run": "dart run gene_table.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/GeneTable.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/gene_table.go",
+      "run": "go run gene_table.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/gene_table.c",
+      "run": "./gene_table"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "pandas",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "pandas",
+      "needs": "Python 3.9 or later",
+      "install": "pip install pandas"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Bioconductor",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "S4Vectors",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"S4Vectors\"))"
+    }
+  ]
+}

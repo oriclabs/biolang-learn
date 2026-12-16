@@ -1,0 +1,79 @@
+# Hello Genomics: the ten steps of the first BioLang tutorial.
+# https://biolang.dev/docs/tutorials/hello-genomics.html
+
+# Step 1: a DNA sequence
+let seq = dna"ATGCGATCGATCGATCG"
+println(f"sequence {str(seq)}")
+println(f"length {len(seq)}")
+println(f"type {type(seq)}")
+
+# Step 2: base composition and GC content
+let counts = base_counts(seq)
+println(f"base_counts A {counts.A} C {counts.C} G {counts.G} T {counts.T}")
+let gc = gc_content(seq)
+println(f"gc_content {gc:.4f}")
+println(f"at_content {1.0 - gc:.4f}")
+
+# Step 3: reverse complement, and back again
+let forward = dna"ATGCGATCG"
+let revcomp = reverse_complement(forward)
+println(f"reverse_complement {str(revcomp)}")
+println(f"round_trip {reverse_complement(revcomp) == forward}")
+
+# Step 4: transcription, DNA to RNA
+let rna_seq = transcribe(forward)
+println(f"transcription {str(rna_seq)}")
+println(f"type {type(rna_seq)}")
+
+# Step 5: translation, up to the first stop codon
+let protein = dna"ATGGCTAGCAAATGA" |> transcribe() |> translate()
+println(f"translation {str(protein)}")
+println(f"type {type(protein)}")
+
+# Step 6: slices, counted from 0, the end left out
+println(f"first_five {str(slice(seq, 0, 5))}")
+println(f"rest {str(slice(seq, 5, len(seq)))}")
+println(f"first_codon {str(slice(seq, 0, 3))}")
+
+# Step 7: classifying
+let gc = gc_content(forward)
+let gc_class = if gc > 0.6 then "high GC"
+  else if gc > 0.4 then "medium GC"
+  else "low GC"
+println(f"class {gc_class}")
+println(f"starts_with_ATG {slice(forward, 0, 3) == dna"ATG"}")
+
+# Step 8: a small report
+let gene = dna"ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA"
+let protein = gene |> transcribe() |> translate()
+let starts = find_motif(gene, dna"ATG")
+println(f"report length {len(gene)} bp")
+println(f"report GC {gc_content(gene) * 100.0:.2f}%")
+println(f"report protein {str(protein)} ({len(protein)} aa)")
+println(f"report ATG sites {starts}")
+let counts = base_counts(gene)
+for base in ["A", "T", "G", "C"] {
+  let count = counts[base]
+  println(f"{base} {repeat("#", count)} ({count})")
+}
+
+# Step 9: joining sequences
+let result = dna"ATG"
+for codon in [dna"GCT", dna"TAA"] {
+  result = result ++ codon
+}
+println(f"joined {str(result)}")
+
+# Step 10: a function of your own
+fn classify_gc(seq: Dna) -> String {
+  match gc_content(seq) {
+    g if g >= 0.6 => "high",
+    g if g >= 0.4 => "medium",
+    _ => "low",
+  }
+}
+
+for s in [dna"ATGCCCGGGAAATTT", dna"GGCGCGCGCGCGCGC", dna"AAATTTAAATTTAAAT"] {
+  let has_start = slice(s, 0, 3) == dna"ATG"
+  println(f"summary length {len(s)} GC {classify_gc(s)} start {has_start}")
+}

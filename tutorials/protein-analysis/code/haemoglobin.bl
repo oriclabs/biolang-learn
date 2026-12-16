@@ -1,0 +1,56 @@
+# Proteins: haemoglobin, and the one change behind sickle cell.
+# https://biolang.dev/docs/tutorials/protein-analysis.html
+
+# Step 1: read the proteins
+let proteins = read_fasta("data/haemoglobin.fasta")
+let names = col(proteins, "id") |> map(|id| split(id, "|")[2])   # sp|P68871|HBB_HUMAN
+let seqs = col(proteins, "seq")
+let human_alpha = seqs[0]
+let human_beta = seqs[1]
+let mouse = seqs[2]
+range(0, 3) |> each(|i| println(f"{names[i]} {seq_len(seqs[i])} amino acids"))
+
+# Step 2: what is it made of?
+let letters = frequencies(chars(human_beta))
+println(f"leucine {letters.L} histidine {letters.H} cysteine {letters.C}")
+
+# Step 3: weight and charge
+let properties = seqs |> map(|s| protein_properties(s))
+range(0, 3) |> each(|i| {
+    let p = properties[i]
+    println(f"{names[i]} {p.molecular_weight / 1000.0:.1f} kDa, isoelectric point {p.isoelectric_point:.2f}")
+})
+
+# Step 4: find a letter
+let places = find_motif(human_beta, "C")   # counted from 0
+println("cysteines at " + (places |> map(|p| str(p + 1)) |> join(", ")))
+
+# Step 5: make the sickle cell change
+let healthy = str(human_beta)
+let sickle = protein(slice(healthy, 0, 6) + "V" + slice(healthy, 7))
+println(f"healthy {slice(healthy, 0, 10)}")
+println(f"sickle  {slice(str(sickle), 0, 10)}")
+
+# Step 6: what does the change do?
+let blosum = score_matrix("blosum62")
+println(f"score E to V {substitution_score(blosum, "E", "V"):.0f}, E to D {substitution_score(blosum, "E", "D"):.0f}")
+let changed = protein_properties(sickle)
+println(f"charge {properties[1].charge:.2f} to {changed.charge:.2f}")
+println(f"hydropathy {properties[1].gravy:.3f} to {changed.gravy:.3f}")
+
+# Step 7: align the two chains
+let both = align(human_alpha, human_beta, "global", 0, 0, -1, -10, "blosum62")
+println(f"alpha and beta score {both.score}")
+
+# Step 8: compare with the mouse
+let species = align(human_beta, mouse, "global", 0, 0, -1, -10, "blosum62")
+let a = chars(species.aligned1)
+let b = chars(species.aligned2)
+let differ = range(0, len(a)) |> filter(|i| a[i] != b[i])
+println(f"human and mouse score {species.score}, same {len(a) - len(differ)} of {len(a)}")
+println("first differences " + (differ |> take(5) |> map(|i| f"{a[i]}{i + 1}{b[i]}") |> join(" ")))
+
+# Step 9: save a table
+let weights = properties |> map(|p| p.molecular_weight)
+write_csv(table({name: names, weight: weights}), "out/bl-proteins.csv")
+println(f"saved {nrow(read_csv("out/bl-proteins.csv"))} rows")

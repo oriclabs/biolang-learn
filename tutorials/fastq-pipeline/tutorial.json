@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "fastq-pipeline",
+  "order": 2,
+  "title": "FASTQ quality control",
+  "summary": "Check, trim and filter sequencing reads.",
+  "category": "Reads and quality",
+  "tags": [
+    "FASTQ",
+    "trimming",
+    "ShortRead"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/fastq-pipeline.html",
+  "sample": {
+    "name": "formats/fastq_qc",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are formats/fastq_qc of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/reads.fastq",
+      "title": "reads.fastq",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/reads.fastq",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/reads.fastq",
+      "bytes": 36934,
+      "sha256": "e18a2ff45b5159aa9148476d3d5e9716ae5bb0aed9c036a70d9e91176614fbe5"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/fastq_qc.bl",
+      "run": "bl run fastq_qc.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/fastq_qc.py",
+      "run": "python fastq_qc.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/fastq_qc.R",
+      "run": "Rscript fastq_qc.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/fastq_qc.mjs",
+      "run": "node fastq_qc.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/fastq_qc.dart",
+      "run": "dart run fastq_qc.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/FastqQc.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/fastq_qc.go",
+      "run": "go run fastq_qc.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/fastq_qc.c",
+      "run": "./fastq_qc"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "Biopython",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "Bio",
+      "needs": "Python 3.9 or later",
+      "install": "pip install biopython"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Bioconductor",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "Biostrings",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"Biostrings\"))"
+    }
+  ]
+}

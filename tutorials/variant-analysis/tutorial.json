@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "variant-analysis",
+  "order": 5,
+  "title": "Variants",
+  "summary": "Read a VCF file, filter it and say what the variants do.",
+  "category": "Variants",
+  "tags": [
+    "VCF",
+    "annotation",
+    "VariantAnnotation"
+  ],
+  "level": "Intermediate",
+  "minutes": 30,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/variant-analysis.html",
+  "sample": {
+    "name": "formats/patient_variants",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are formats/patient_variants of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/patient.vcf",
+      "title": "patient.vcf",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/patient.vcf",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/patient.vcf",
+      "bytes": 1335,
+      "sha256": "82856e1c42da06b4f212927e2ec1d3cd5588f98de57dd8d69ba6773c8042b5f1"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/patient_variants.bl",
+      "run": "bl run patient_variants.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/patient_variants.py",
+      "run": "python patient_variants.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/patient_variants.R",
+      "run": "Rscript patient_variants.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/patient_variants.mjs",
+      "run": "node patient_variants.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/patient_variants.dart",
+      "run": "dart run patient_variants.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/PatientVariants.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/patient_variants.go",
+      "run": "go run patient_variants.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/patient_variants.c",
+      "run": "./patient_variants"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "pandas",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "pandas",
+      "needs": "Python 3.9 or later",
+      "install": "pip install pandas"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Bioconductor",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "VariantAnnotation",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"VariantAnnotation\"))"
+    }
+  ]
+}

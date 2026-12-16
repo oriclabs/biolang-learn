@@ -1,0 +1,54 @@
+# RNA-seq: which genes does a steroid switch on or off?
+# https://biolang.dev/docs/tutorials/rnaseq-de.html
+
+# Step 1: read the counts and the samples
+let all = read_tsv("data/airway_counts.tsv")
+let samples = read_tsv("data/airway_samples.tsv")
+let names = col(samples, "sample")
+println(f"genes {nrow(all)} samples {len(names)}")
+
+# Step 2: leave out genes with hardly any reads
+let counts = filter_low_counts(all, 10, 4)   # at least 10 reads in at least 4 samples
+println(f"genes left {nrow(counts)}")
+
+# Step 3: how deeply was each sample sequenced?
+let totals = names |> map(|s| sum(col(counts, s)))
+let factors = size_factors(counts)
+range(0, len(names))
+    |> each(|i| println(f"{names[i]} {totals[i] / 1000000.0:.1f} million reads, factor {factors[i]:.3f}"))
+
+# Step 4: make the samples comparable
+let depth = mean(totals)
+let logs = range(0, len(names)) |> reduce(counts, |t, i| {
+    let total = factors[i] * depth
+    t |> mutate(names[i], |r| log2(r[names[i]] / total * 1000000.0 + 1.0))
+})
+let first_gene = logs[0]
+println(f"{first_gene.gene} {first_gene[names[0]]:.2f} {first_gene[names[1]]:.2f}")
+
+# Step 5: describe the experiment
+let design = model_matrix(samples, "~ cell + dex", {rows: "sample", reference: {dex: "untrt"}})
+
+# Step 6: test every gene
+let fit = gene_lm_fit(logs, design)
+let results = gene_lm_test(fit, "dextrt").results
+let changed = results |> filter(|r| r.padj < 0.05)
+println(f"tested {nrow(results)} changed {nrow(changed)}")
+
+# Step 7: up or down, and by how much?
+println(f"at least doubled {nrow(changed |> filter(|r| r.log2fc >= 1))}")
+println(f"at least halved {nrow(changed |> filter(|r| r.log2fc <= -1))}")
+
+# Step 8: look at genes named in the paper
+let known = [
+    ["DUSP1", "ENSG00000120129"], ["PER1", "ENSG00000179094"],
+    ["TSC22D3", "ENSG00000157514"], ["CRISPLD2", "ENSG00000103196"]
+]
+known |> each(|k| {
+    let r = (results |> filter(|r| r.gene == k[1]))[0]
+    println(f"{k[0]} {pow(2.0, r.log2fc):.1f} times, adjusted p {r.padj:.5f}")
+})
+
+# Step 9: save the genes that changed
+write_csv(changed, "out/bl-changed.csv")
+println(f"saved {nrow(read_csv("out/bl-changed.csv"))} genes")
