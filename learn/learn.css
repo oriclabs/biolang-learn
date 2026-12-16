@@ -84,4 +84,6 @@ main .list { list-style: none; padding: 0; margin: 0.8rem 0; max-width: none; }
 .pager p { margin: 0; }
 /* A lesson page that does not yet pass the release check, and a course lesson without a page. */
 .draft { border: 1px solid var(--bl-border-strong); background: var(--bl-panel-soft); padding: 0.6rem 0.8rem; border-radius: 6px; }
-.list .waiting { padding: 0.5rem 0; color: var(--bl-dim); }
+.steps .waiting { display: grid; grid-template-columns: 2rem 1fr 5rem; gap: 0 1rem; padding: 0.8rem 0; color: var(--bl-dim); }
+.steps .waiting::before { content: counter(step); grid-row: 1 / span 2; font-weight: 700; color: var(--bl-muted); font-variant-numeric: tabular-nums; }
+.steps .waiting i { grid-column: 2 / -1; }

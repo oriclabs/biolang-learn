@@ -9,8 +9,15 @@ const released = process.argv.includes("--released");
 const LANGUAGES = ["biolang", "python", "r", "javascript", "dart", "dotnet", "go", "c"];
 const LICENCES = ["CC BY 4.0", "CC BY-SA 4.0", "CC BY-SA 3.0", "CC0", "MIT", "Artistic-2.0", "Apache-2.0"];
 
-export function problems(folder, { strict = false } = {}) {
+/**
+ * What is wrong with a lesson. A lesson marked `"draft": "<why>"` in lesson.json is never published; while it is
+ * one, what its stored results show is given as notes, not problems, except by the release check.
+ */
+export function problems(folder, options) { return review(folder, options).wrong; }
+
+export function review(folder, { strict = false } = {}) {
   const wrong = [], facts = JSON.parse(read(folder, "lesson.json"));
+  let notes = [];
   const must = (good, text) => { if (!good) wrong.push(text); };
   const there = (file) => { must(existsSync(join(folder, file)), `${file} is missing`); return existsSync(join(folder, file)); };
   must(facts.schema === 3, "schema is not 3");
@@ -61,11 +68,21 @@ export function problems(folder, { strict = false } = {}) {
   }
   try { bundle(folder, facts); } catch (error) { wrong.push(error.message); }
 
+  if (facts.draft !== undefined) {
+    must(typeof facts.draft === "string" && facts.draft.trim(), "say why the lesson is a draft, in \"draft\"");
+    must(!strict, `a draft is not published: ${facts.draft}`);
+  }
+  const before = wrong.length;
+  const done = () => {
+    if (facts.draft && !strict) notes = wrong.splice(before);
+    return { wrong, notes, draft: facts.draft };
+  };
+
   // Results: never from another version of the program, never a failure, and never a problem the run found.
   const file = join(folder, "results.json");
-  if (!existsSync(file)) { must(!strict, "no results.json: run learn/run.mjs"); return wrong; }
+  if (!existsSync(file)) { must(!strict, "no results.json: run learn/run.mjs"); return done(); }
   const results = JSON.parse(read(file));
-  if (results.schema !== 2) { wrong.push("results.json was written by an older runner: run learn/run.mjs again"); return wrong; }
+  if (results.schema !== 2) { wrong.push("results.json was written by an older runner: run learn/run.mjs again"); return done(); }
   for (const w of results.problems ?? []) wrong.push(`the last run found: ${w}`);
   const own = results.runs.biolang;
   must(own?.state === "RAN", `BioLang's own run did not pass (${own?.state}${own?.why ? `: ${own.why}` : ""}): nothing is compared with it`);
@@ -102,15 +119,15 @@ export function problems(folder, { strict = false } = {}) {
     must(results.proof?.state === "PROVED", "the proof did not pass");
     must(results.proof?.inputs === proofInputs(folder, facts), "the proof or what it proves changed since it passed: run learn/run.mjs again");
   }
-  return wrong;
+  return done();
 }
 
 if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll("\\", "/")))) {
   let bad = 0;
   for (const [course, name] of lessons()) {
-    const found = problems(join(courses, course, name), { strict: released });
+    const { wrong: found, notes, draft } = review(join(courses, course, name), { strict: released });
     bad += found.length;
-    console.log(`${found.length ? "WRONG" : "ok   "} ${course}/${name}${found.map((f) => `\n  - ${f}`).join("")}`);
+    console.log(`${found.length ? "WRONG" : draft ? "draft" : "ok   "} ${course}/${name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (draft) ${f}`).join("")}`);
   }
   process.exit(bad ? 1 : 0);
 }

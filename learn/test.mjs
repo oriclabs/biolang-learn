@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { problems } from "./check.mjs";
+import { problems, review } from "./check.mjs";
 import { compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, unzipMember, zip } from "./lib.mjs";
 
 const table = (rows) => parseCsv("gene,log2fc,pvalue,padj\n" + rows.map((r) => r.join(",")).join("\n") + "\n");
@@ -266,4 +266,19 @@ test("the published site has pages only for lessons that pass the release check"
     assert.equal(home.includes(`${course}/${name}/index.html`), passes, `${course}/${name} on the home page`);
     if (!passes) assert.match(readFileSync(join(site, course, "index.html"), "utf8"), /Not published yet/);
   }
+});
+
+test("a draft shows what its results lack as notes, and is never released", () => {
+  const half = GOOD.map(([g, f, p, q], i) => [g, i % 2 ? f : f + 1, p, q]);
+  const l = lesson({ reference: lesson().program(half, 2) });
+  assert.equal(run(l, [], { BIOLANG_BUILD: "test" }).status, 1);
+  const facts = JSON.parse(readFileSync(join(l.folder, "lesson.json"), "utf8"));
+  l.write("lesson.json", JSON.stringify({ ...facts, draft: "The engine changed; waiting for 1.10." }));
+  const loose = review(l.folder);
+  assert.doesNotMatch(loose.wrong.join("\n"), /bioconductor: t\.csv log2fc/);
+  assert.match(loose.notes.join("\n"), /bioconductor: t\.csv log2fc/);
+  assert.match(problems(l.folder, { strict: true }).join("\n"), /a draft is not published: The engine changed/);
+  assert.match(problems(l.folder, { strict: true }).join("\n"), /bioconductor: t\.csv log2fc/);
+  l.write("lesson.json", JSON.stringify({ ...facts, draft: "" }));
+  assert.match(problems(l.folder).join("\n"), /say why the lesson is a draft/);
 });
