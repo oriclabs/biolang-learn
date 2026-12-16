@@ -260,6 +260,7 @@ test("the published site has pages only for lessons that pass the release check"
   const built = spawnSync(process.execPath, [join(here, "build.mjs"), site, "--released"], { encoding: "utf8" });
   assert.equal(built.status, 0, built.stderr);
   const home = readFileSync(join(site, "index.html"), "utf8");
+  assert.match(readFileSync(join(site, "404.html"), "utf8"), /Not found/, "without it, Pages answers a missing lesson with the home page");
   for (const [course, name] of lessons()) {
     const passes = problems(join(courses, course, name), { strict: true }).length === 0;
     assert.equal(existsSync(join(site, course, name, "index.html")), passes, `${course}/${name}`);

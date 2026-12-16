@@ -277,6 +277,11 @@ write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses 
 <section id="lessons" data-results hidden><h2>Lessons</h2><ul class="list">${made.flatMap((c) => ready(c).map((l) => row({ ...l, summary: `${l.summary} In the course ${c.title}.` }, "Lesson"))).join("")}</ul></section>
 <section><h2>Tutorials, books and practice</h2><ul class="list" data-few="8">${listed.map((l) => row(l, l.type)).join("")}</ul><p><button type="button" id="more" hidden>Show all ${listed.length}</button></p></section>
 <p id="none" hidden>Nothing found. Try another word, or look in the <a href="https://www.biolang.dev/docs/">documentation</a>.</p></main>`));
+// Cloudflare Pages answers an address it has no page for with the home page, unless there is a 404.html.
+// Its links start at the root, since it is shown at any depth.
+writeFileSync(join(out, "404.html"), page("Not found - BioLang Learn", "There is no page at this address.", `<main><h1>Not found</h1>
+<p>There is no page at this address. A lesson that is not yet checked with the published BioLang has no page yet.</p>
+<p><a href="/index.html">All courses and lessons</a></p></main>`).replaceAll('="ROOT/', '="/'));
 cpSync(join(here, "design"), join(out, "design"), { recursive: true });
 for (const f of ["learn.css", "learn.js", "favicon.svg"]) copyFileSync(join(here, f), join(out, f));
 console.log(`${made.flatMap(ready).length} of ${made.flatMap((c) => c.lessons).length} lessons with a page, ${listed.length} other entries in ${out}`);
