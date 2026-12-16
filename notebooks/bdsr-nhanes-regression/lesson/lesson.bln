@@ -1,0 +1,60 @@
+# Model adult weight from height
+
+This one-to-one lesson ports the simple linear-regression example from [*Biological Data Science with R*, Essential statistics](https://bdsr.stephenturner.us/stats.html). Select **Prepare all** to obtain the exact source-hosted NHANES files.
+
+> **Understanding regression lines**
+>
+> **Use them when:** you want the average change in one numeric variable associated with a change in another.
+>
+> **How to read them:** slope gives change per x-unit, the ribbon gives uncertainty in the mean line, and scatter around it shows unexplained variation. Do not extrapolate beyond the observed x range or translate association into causation without a design argument.
+
+```biolang
+let nh = read_csv("nhanes.csv")
+let adults = nh |> filter(|row| row.Age >= 18)
+let height_weight = adults |> drop_null("Height") |> drop_null("Weight")
+let fit = lm(height_weight |> col("Height"), height_weight |> col("Weight"))
+{complete_rows: nrow(height_weight), model: fit}
+```
+
+The fitted equation is `Weight = -73.7058963 + 0.9199614 * Height`, with (R^2=0.2034476), exactly matching the source data calculation.
+
+## Fitted relationship
+
+BioLang regenerates the source's `geom_point() + geom_smooth(method="lm")` figure from the exact 3,676 complete adult observations.
+
+```biolang
+stats_relationship_plot(
+    height_weight |> col("Height"), height_weight |> col("Weight"),
+    {
+        interval: "confidence", confidence: 0.95, theme: "ggplot",
+        title: "", x_label: "Height", y_label: "Weight", note: false,
+        width: 840, height: 600, format: "svg"
+    }
+)
+```
+
+## Extrapolation warning
+
+The second source call keeps the same points and fit but extends the fitted x range toward zero. BioLang reproduces that full-range geometry and the original title.
+
+```biolang
+stats_relationship_plot(
+    height_weight |> col("Height"), height_weight |> col("Weight"),
+    {
+        interval: "confidence", confidence: 0.95, fullrange: true, x_limits: [0, nil],
+        theme: "ggplot", title: "Friends don't let friends extrapolate.",
+        x_label: "Height", y_label: "Weight", note: false,
+        width: 840, height: 600, format: "svg"
+    }
+)
+```
+
+The extended line exposes why the negative intercept should not be interpreted outside the observed height range.
+
+```biolang
+assert nrow(height_weight) == 3676, "source complete adult rows"
+assert abs(fit.intercept - (-73.70589629259628)) < 0.000000001, "source intercept"
+assert abs(fit.slope - 0.9199613842262466) < 0.000000001, "source slope"
+assert abs(fit.r_squared - 0.20344761074176798) < 0.000000001, "source R squared"
+"Exact source model and runtime figures verified."
+```

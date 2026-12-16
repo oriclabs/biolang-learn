@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "data-carpentry-ecology",
+  "title": "Data Analysis and Visualization in R for Ecologists: Data Visualization",
+  "summary": "The complete ggplot2 visualization chapter translated to BioLang: 32 shared-library layered_plot stages, original Portal survey data, challenges, and preserved grouped summaries.",
+  "entry": "lesson.bln",
+  "runtime": "browser",
+  "estimatedMemoryMb": 512,
+  "attribution": "ATTRIBUTION.md",
+  "sourceMap": "SOURCE_MAP.md",
+  "source": {
+    "title": "Data Analysis and Visualization in R for Ecologists - Data visualization with ggplot2",
+    "url": "https://datacarpentry.github.io/R-ecology-lesson/visualizing-ggplot.html",
+    "repository": "https://github.com/datacarpentry/R-ecology-lesson",
+    "revision": "df7932244795d6341d7a305bfa6d53f7c721181e",
+    "copyright": "The Carpentries contributors",
+    "licence": "CC BY 4.0; code MIT",
+    "licenceUrl": "https://github.com/datacarpentry/R-ecology-lesson/blob/main/LICENSE.md",
+    "note": "All 32 displayed visualization stages are generated from the original observations in BioLang; the existing Working with Data grouped-summary port remains an appendix. See SOURCE_MAP.md for jitter, density, and export-format differences."
+  },
+  "series": {
+    "id": "data-analysis-visualization-r-ecologists",
+    "title": "Data Analysis and Visualization in R for Ecologists",
+    "url": "https://datacarpentry.github.io/R-ecology-lesson/",
+    "order": 2,
+    "chapter": "Data visualization with ggplot2; grouped summaries appendix"
+  },
+  "datasets": [
+    {
+      "id": "portal-surveys-complete-77-89",
+      "title": "Portal Project cleaned surveys, 1977-1989",
+      "path": "surveys_complete_77_89.csv",
+      "url": "https://raw.githubusercontent.com/datacarpentry/R-ecology-lesson/df7932244795d6341d7a305bfa6d53f7c721181e/episodes/data/cleaned/surveys_complete_77_89.csv",
+      "bytes": 1206176,
+      "sha256": "5f55b7670b9ee155021fa4e31bf92976fe66ffec9ef83b7b50a6c921d50e766a",
+      "mediaType": "text/csv",
+      "source": "Data Carpentry R ecology lesson; Portal Project teaching data",
+      "citation": "Ernest et al., Portal Project Teaching Database; cleaned extract distributed by The Carpentries",
+      "rights": "Distributed with the CC BY 4.0 lesson; see upstream LICENSE.md and data documentation."
+    }
+  ],
+  "validation": "validation.json",
+  "discoverability": {
+    "problems": [
+      "visualize ecological survey measurements",
+      "compare rodent size across plot treatments",
+      "expose overlapping observations",
+      "separate ecological plots by sex",
+      "summarize ecological observations by species and sex",
+      "remove missing weights before aggregation",
+      "rank ecological groups by mean weight"
+    ],
+    "methods": [
+      "aesthetic mapping",
+      "logarithmic scales",
+      "layered graphics",
+      "Gaussian kernel density",
+      "faceting",
+      "split-apply-combine",
+      "grouped mean",
+      "missing-value filtering"
+    ],
+    "plots": [
+      "scatterplot",
+      "log-scale scatterplot",
+      "boxplot",
+      "jitter plot",
+      "violin plot",
+      "faceted boxplot"
+    ],
+    "terms": [
+      "ecological survey",
+      "species",
+      "sex",
+      "mean weight",
+      "hindfoot length",
+      "plot type",
+      "grouped summary",
+      "Portal Project",
+      "ggplot2",
+      "viridis",
+      "data visualization"
+    ],
+    "aliases": [
+      "Data Carpentry ecology",
+      "R ecology lesson",
+      "species weight summary",
+      "Data Carpentry ggplot2",
+      "Portal ecology visualization"
+    ],
+    "functions": [
+      "layered_plot",
+      "read_csv",
+      "drop_null",
+      "boxplot_data",
+      "merge",
+      "mutate",
+      "group_by",
+      "summarize",
+      "arrange"
+    ]
+  },
+  "tags": [
+    "ecology",
+    "data visualization",
+    "scatterplots",
+    "boxplots",
+    "violin plots",
+    "faceting",
+    "data wrangling",
+    "grouped summaries",
+    "CC BY"
+  ]
+}

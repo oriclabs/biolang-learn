@@ -387,3 +387,49 @@ test("every tutorial passes its check, and the published site links only to tuto
     }
   }
 });
+
+test("a notebook lesson is checked as it was copied, with its own licence", async () => {
+  const { reviewNotebook } = await import("./check.mjs");
+  const { notebookLessons, nonCommercial, shareAlike, cells } = await import("./notebooks.mjs");
+  const real = notebookLessons().find((l) => nonCommercial(l.facts.licence) && existsSync(join(l.folder, "results.json")) && !reviewNotebook(l.folder).wrong.length);
+  if (!real) return;
+  const work = mkdtempSync(join(tmpdir(), "notebook-test-"));
+  try {
+    const copy = join(work, real.name);
+    const { cpSync } = await import("node:fs");
+    cpSync(real.folder, copy, { recursive: true });
+    assert.deepEqual(reviewNotebook(copy).wrong, []);
+    const facts = JSON.parse(readFileSync(join(copy, "notebook.json"), "utf8"));
+    const attribution = join(copy, "lesson", "ATTRIBUTION.md"), kept = readFileSync(attribution);
+    writeFileSync(attribution, `${kept}\nEdited here.\n`);
+    assert.ok(reviewNotebook(copy).wrong.some((w) => /ATTRIBUTION\.md is not the file of biolang-lessons/.test(w)), "an edited attribution");
+    writeFileSync(attribution, kept);
+    writeFileSync(join(copy, "notebook.json"), JSON.stringify({ ...facts, licence: "CC BY-SA 2.0" }));
+    assert.ok(reviewNotebook(copy).wrong.some((w) => /not one this site knows/.test(w)), "a licence it does not know");
+    writeFileSync(join(copy, "notebook.json"), JSON.stringify({ ...facts, licence: "CC BY-NC 4.0; code GPL-3" }));
+    assert.ok(reviewNotebook(copy).wrong.some((w) => /only data may be under the GPL/.test(w)), "GPL code");
+    writeFileSync(join(copy, "notebook.json"), JSON.stringify(facts));
+    const results = JSON.parse(readFileSync(join(copy, "results.json"), "utf8"));
+    const part = Object.keys(results.parts)[0];
+    results.parts[part].cells[0] = { n: 1, error: "boom" };
+    writeFileSync(join(copy, "results.json"), JSON.stringify(results));
+    assert.ok(reviewNotebook(copy).wrong.some((w) => /cell 1 failed/.test(w)), "a failed cell");
+    results.run = { ...results.run, build: "local" };
+    writeFileSync(join(copy, "results.json"), JSON.stringify(results));
+    assert.ok(reviewNotebook(copy, { strict: true }).wrong.some((w) => /not a published BioLang/.test(w)), "a local build");
+  } finally { rmSync(work, { recursive: true, force: true }); }
+  assert.ok(nonCommercial("CC BY-NC-SA 4.0") && shareAlike("CC BY-NC-SA") && !nonCommercial("CC BY 4.0; code MIT"));
+  assert.deepEqual(cells("# T\n\n```biolang\n1 + 1\n```\n\n```text\nnot code\n```\n").map((c) => c.kind), ["markdown", "code", "markdown"]);
+});
+
+test("a notebook page shows a NonCommercial licence's terms and the attribution", async () => {
+  const { licenceSection, notebookMarkdown } = await import("./build-notebooks.mjs");
+  const { notebookLessons, NC_TERMS } = await import("./notebooks.mjs");
+  const nc = notebookLessons().find((l) => /NC/.test(l.facts.licence));
+  if (!nc) return;
+  const section = licenceSection(nc);
+  assert.ok(section.includes(NC_TERMS.slice(NC_TERMS.indexOf(":") + 2, NC_TERMS.indexOf(":") + 30)));
+  assert.ok(section.includes(nc.facts.licence.split(";")[0].trim()));
+  assert.match(notebookMarkdown("| a | b |\n|---|--:|\n| 1 | 2 |"), /<th>a<\/th><th>b<\/th><\/tr><tr><td>1<\/td>/);
+  assert.match(notebookMarkdown("> quote\n>\n> more"), /<blockquote>/);
+});

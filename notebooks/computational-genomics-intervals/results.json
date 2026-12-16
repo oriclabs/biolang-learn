@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "run": {
+    "state": "RAN",
+    "date": "2026-12-16",
+    "version": "1.9.1",
+    "system": "win32 x64"
+  },
+  "parts": {
+    "computational-genomics-intervals": {
+      "inputs": "443458edff822719",
+      "seconds": 0,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "chrom",
+              "start",
+              "end",
+              "strand"
+            ],
+            "rows": [
+              [
+                "chr1",
+                50,
+                100,
+                "+"
+              ],
+              [
+                "chr2",
+                150,
+                200,
+                "-"
+              ],
+              [
+                "chr2",
+                200,
+                300,
+                "-"
+              ]
+            ],
+            "nrow": 3
+          }
+        },
+        {
+          "n": 2,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "chrom",
+              "start",
+              "end",
+              "strand"
+            ],
+            "rows": [
+              [
+                "chr1",
+                50,
+                100,
+                "+"
+              ],
+              [
+                "chr2",
+                150,
+                200,
+                "-"
+              ]
+            ],
+            "nrow": 2
+          }
+        },
+        {
+          "n": 3,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "chrom",
+              "start",
+              "end",
+              "name",
+              "score",
+              "name2",
+              "name3"
+            ],
+            "rows": [
+              [
+                "chr1",
+                50,
+                100,
+                "id1",
+                100,
+                "pax6",
+                "A"
+              ],
+              [
+                "chr2",
+                150,
+                200,
+                "id3",
+                90,
+                "meis1",
+                "C"
+              ],
+              [
+                "chr2",
+                200,
+                300,
+                "id2",
+                50,
+                "zic4",
+                "B"
+              ]
+            ],
+            "nrow": 3
+          }
+        },
+        {
+          "n": 4,
+          "type": "List",
+          "display": "Table: 3 rows x 5 cols\n chrom | end   | start | strand | width\n <str> | <int> | <int> | <str>  | <int>\n ------+-------+-------+--------+------\n chr1  | 10300 | 10000 | +      | 301  \n chr1  | 11500 | 11100 | -      | 401  \n chr2  | 20030 | 20000 | +      | 31   \n"
+        },
+        {
+          "n": 5,
+          "type": "Record",
+          "display": "{chromosome_1: Table: 2 rows x 5 cols\n chrom | start | end   | strand | score\n <str> | <int> | <int> | <str>  | <int>\n ------+-------+-------+--------+------\n chr1  | 10000 | 10300 | +      | 10   \n chr1  | 11100 | 11500 | -      | 20   \n, plus_strand: Table: 2 rows x 5 cols\n chrom | start | end   | strand | score\n <str> | <int> | <int> | <str>  | <int>\n ------+-------+-------+--------+------\n chr1  | 10000 | 10300 | +      | 10   \n chr2  | 20000 | 20030 | +      | 15   \n}"
+        },
+        {
+          "n": 6,
+          "type": "Str",
+          "display": "All source-value checks passed."
+        }
+      ]
+    }
+  },
+  "problems": []
+}

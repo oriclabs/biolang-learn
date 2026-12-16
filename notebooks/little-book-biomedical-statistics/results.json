@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "run": {
+    "state": "RAN",
+    "date": "2026-12-16",
+    "version": "1.9.1",
+    "system": "win32 x64"
+  },
+  "parts": {
+    "biomedical-01-study-design": {
+      "inputs": "a24f4b7f144bb32d",
+      "seconds": 0,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{exposed_people: 9577, risk_exposed: 0.016289025790957503, risk_unexposed: 0.09376531112199903, unexposed_people: 16328}"
+        }
+      ]
+    },
+    "biomedical-02-risk-and-odds": {
+      "inputs": "8da69b9fdd914937",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Nil"
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{exposed_risk: 0.016289025790957503, relative_risk_99: {confidence: 0.99, estimate: 0.1737212365217205, lower: 0.14026341092664865, upper: 0.21515994669784433}, sample_odds_ratio_95: {confidence: 0.95, estimate: 0.16003909162175112, lower: 0.13546064190053608, upper: 0.1890771406939117}, unexposed_risk: 0.09376531112199903}"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{conditional_confidence_interval: {lower: 0.1345863458368851, upper: 0.18922584688511404}, conditional_confidence_interval_method: exact_conditional, conditional_confidence_lower: 0.1345863458368851, conditional_confidence_upper: 0.18922584688511404, conditional_odds_ratio: 0.16004713839599063, conditional_odds_ratio_estimator: conditional_mle, confidence_interval: {lower: 0.13546064190053608, upper: 0.18907714069391174}, confidence_interval_method: wald_log_odds, confidence_level: 0.95, confidence_lower: 0.13546064190053608, confidence_upper: 0.18907714069391174, effect_size: 0.16003909162175112, effect_size_name: sample_odds_ratio, method: fisher_exact_two_sided, odds_ratio: 0.16003909162175112, odds_ratio_estimator: sample_cross_product, p_value: 0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008571873279058191, pvalue: 0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008571873279058191}"
+        }
+      ]
+    },
+    "biomedical-03-association": {
+      "inputs": "82eba6c438bc587d",
+      "seconds": 0,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{chi2: 60.57621358831251, columns: 2, df: 2, expected: [[10.553014553014552, 43.446985446985444], [61.95010395010395, 255.04989604989606], [115.4968814968815, 475.5031185031185]], method: chi_square_independence, p_value: 0.00000000000007015237070360577, pvalue: 0.00000000000007015237070360577, rows: 3, statistic: 60.57621358831251, yates_correction: false}"
+        },
+        {
+          "n": 2,
+          "type": "List",
+          "display": "[[10.553014553014552, 43.446985446985444], [61.95010395010395, 255.04989604989606], [115.4968814968815, 475.5031185031185]]"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{conditional_confidence_interval: {lower: 0.641825600485709, upper: 784.6478974606503}, conditional_confidence_interval_method: exact_conditional, conditional_confidence_lower: 0.641825600485709, conditional_confidence_upper: 784.6478974606503, conditional_odds_ratio: 10.98178441076111, conditional_odds_ratio_estimator: conditional_mle, confidence_interval: {lower: 0.9441374121622965, upper: 207.5969000646992}, confidence_interval_method: wald_log_odds, confidence_level: 0.95, confidence_lower: 0.9441374121622965, confidence_upper: 207.5969000646992, effect_size: 14.0, effect_size_name: sample_odds_ratio, method: fisher_exact_two_sided, odds_ratio: 14.0, odds_ratio_estimator: sample_cross_product, p_value: 0.09090909090909093, pvalue: 0.09090909090909093}"
+        }
+      ]
+    },
+    "biomedical-04-stratification": {
+      "inputs": "3d7fa4e187952b5a",
+      "seconds": 0,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{men_or: 28.666666666666668, women_or: 16.48}"
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{mantel_haenszel_or: 23.00060975609756, pooled_or: 25.55}"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{common_odds_ratio: 23.00060975609756, degrees_of_freedom: 1, p_value: 0.6274207417216883, tarone_statistic: 0.23557468475725687}"
+        }
+      ]
+    },
+    "biomedical-05-matched-studies": {
+      "inputs": "b51d73984b7cd3eb",
+      "seconds": 0,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{lower_95: 2.400549545201919, matched_odds_ratio: 4.384615384615385, upper_95: 8.008521261071847}"
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{chi2: 26.414285714285715, df: 1, p_value: 0.00000027549538450521993}"
+        }
+      ]
+    },
+    "biomedical-06-dose-response": {
+      "inputs": "fdf20172f0fc167a",
+      "seconds": 0.3,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "dose",
+              "disease",
+              "control",
+              "odds_ratio_vs_lowest",
+              "log_odds"
+            ],
+            "rows": [
+              [
+                2,
+                35,
+                82,
+                1,
+                -0.8513711857748395
+              ],
+              [
+                9.5,
+                250,
+                293,
+                1.999024865919064,
+                -0.15871169115482084
+              ],
+              [
+                19.5,
+                196,
+                190,
+                2.416842105263158,
+                0.03109058707003118
+              ],
+              [
+                37,
+                136,
+                71,
+                4.487726358148893,
+                0.6499750086947366
+              ],
+              [
+                50,
+                32,
+                13,
+                5.767032967032968,
+                0.9007865453381899
+              ]
+            ],
+            "nrow": 5
+          }
+        },
+        {
+          "n": 2,
+          "type": "Plot",
+          "figure": "output/biomedical-06-dose-response-2.png"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{intercept: -0.6879645527350419, p_value: 0.006592175848817794, pvalue: 0.006592175848817794, r_squared: 0.9385263148088456, slope: 0.03399654260888565, std_error: 0.005023374102002814}"
+        }
+      ]
+    },
+    "biomedical-07-trial-planning": {
+      "inputs": "6b19075c5219678f",
+      "seconds": 0,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{per_group_complete: 1214, per_group_with_10_percent_loss: 1349}"
+        },
+        {
+          "n": 2,
+          "type": "Float",
+          "display": "0.73303725668939"
+        }
+      ]
+    },
+    "biomedical-08-meta-analysis": {
+      "inputs": "b1b057e7357c2502",
+      "seconds": 0.3,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "label",
+              "estimate",
+              "lower",
+              "upper",
+              "log_estimate",
+              "standard_error",
+              "precision"
+            ],
+            "rows": [
+              [
+                "Trial 1",
+                1.223901098901099,
+                0.9553635138848137,
+                1.567920355049189,
+                0.2020433792741234,
+                0.1263833158895688,
+                62.60665617025897
+              ],
+              [
+                "Trial 2",
+                0.7438656909169178,
+                0.5438619907757994,
+                1.0174201828923353,
+                -0.2958947834064082,
+                0.15978098414177608,
+                39.1696613183041
+              ],
+              [
+                "Trial 3",
+                1.0611885694800733,
+                0.9743422388236145,
+                1.1557757994303957,
+                0.059389571908013715,
+                0.043563164974689296,
+                526.9399796622428
+              ],
+              [
+                "Trial 4",
+                1.0383455901528191,
+                0.920309057692693,
+                1.1715211923403919,
+                0.0376286678221684,
+                0.06156970324507519,
+                263.79458673519486
+              ],
+              [
+                "Trial 5",
+                0.9793913719244455,
+                0.8405965470765026,
+                1.1411032590320052,
+                -0.020823949305056964,
+                0.07797057293351753,
+                164.48963960868787
+              ],
+              [
+                "Trial 6",
+                0.922920892494929,
+                0.7222381741467437,
+                1.1793657609000487,
+                -0.08021175509173967,
+                0.1250985019320345,
+                63.89925312237577
+              ],
+              [
+                "Trial 7",
+                1.1573681857851381,
+                0.9296610833918045,
+                1.440848865675332,
+                0.14614862212224708,
+                0.11177950695271575,
+                80.03420229882644
+              ]
+            ],
+            "nrow": 7
+          }
+        },
+        {
+          "n": 2,
+          "type": "Plot",
+          "figure": "output/biomedical-08-meta-analysis-2.png"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{ci_lower: -0.018731527227655607, ci_upper: 0.09438303621057509, i_squared: 30.962236697554935, n_studies: 7, p_q: 0.19172259579209733, pooled_effect: 0.037825754491459744, q_stat: 8.690895696772236, se: 0.028856285992556675, tau_squared: 0.0}"
+        },
+        {
+          "n": 4,
+          "type": "Record",
+          "display": "{common_odds_ratio: 1.0383407527848718, degrees_of_freedom: 6, p_value: 0.19023905473770325, statistic: 8.715213252308063}"
+        }
+      ]
+    }
+  },
+  "problems": []
+}

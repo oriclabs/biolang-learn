@@ -2,7 +2,8 @@
 // Code and results come from the tested files, never from the page text.
 import { existsSync, mkdirSync, readdirSync, writeFileSync, copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { problems, reviewTutorial } from "./check.mjs";
+import { problems, reviewNotebook, reviewTutorial } from "./check.mjs";
+import { notebookPages } from "./build-notebooks.mjs";
 import { base, bundle, categories, courses, here, inputs, listed as hasList, platforms, programs, read, setup, zip } from "./lib.mjs";
 import { codeSteps, referenceSetup, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
 
@@ -383,6 +384,7 @@ const listed = JSON.parse(read(here, "listed.json")).map((l) => {
   // A draft has nowhere to go before it is published: it is left out.
   return t ? (t.ready ? { ...l, path: `tutorials/${t.name}/index.html` } : t.facts.draft ? null : { ...l, path: t.facts.from }) : l;
 }).filter(Boolean);
+const notebookList = notebookPages({ write, page, out, released, review: reviewNotebook });
 const first = tutorialList.find((t) => t.name === "hello-genomics");
 write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main><h1>Learn bioinformatics</h1>
 <p class="lead">Real analyses in BioLang, Python, R and five more languages, checked against the original tools.</p>
@@ -390,7 +392,7 @@ write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses 
 <p class="filter" id="categories" role="group" aria-label="Category" data-few="${made.flatMap(ready).length + listed.length < 15}" hidden><button type="button" data-filter="" aria-pressed="true">All</button>${
   categories.map((c) => [c, [...made.flatMap(ready), ...listed].filter((l) => l.category === c).length]).filter(([, n]) => n)
     .map(([c, n]) => `<button type="button" data-filter="${html(c)}" aria-pressed="false">${html(c)} (${n})</button>`).join("")}</p>
-<p>New here? <a href="${first?.ready ? "tutorials/hello-genomics/index.html" : "https://www.biolang.dev/docs/tutorials/hello-genomics.html"}">Start with a first analysis</a>, or see <a href="tutorials/index.html">all tutorials</a>.</p>
+<p>New here? <a href="${first?.ready ? "tutorials/hello-genomics/index.html" : "https://www.biolang.dev/docs/tutorials/hello-genomics.html"}">Start with a first analysis</a>, or see <a href="tutorials/index.html">all tutorials</a>. <a href="notebooks/index.html">Notebook lessons</a> are chapters of open textbooks and courses as BioLang notebooks, to read here or run in Studio.</p>
 <section><h2>Courses</h2><p class="note">Each course is a series of lessons on one study, in order.</p><ul class="list">${made.map((c) => `<li id="${c.id}" data-category="${html([...new Set(c.lessons.map((l) => l.category))].join("|"))}" data-words="${html([c.title, c.summary, ...c.lessons.map(words)].join(" ").toLowerCase())}"><a href="${c.id}/index.html"><b>${html(c.title)}</b><span>${html(c.lessons[0]?.category ?? "")}</span><span>${lessonCount(c)}</span><span>${html(levels(c.lessons))}</span><span>${duration(c.minutes)}</span><i>${html(c.summary)}</i></a></li>`).join("")}</ul></section>
 <section id="lessons" data-results hidden><h2>Lessons</h2><ul class="list">${made.flatMap((c) => ready(c).map((l) => row({ ...l, summary: `${l.summary} In the course ${c.title}.` }, "Lesson"))).join("")}</ul></section>
 <section><h2>Tutorials, books and practice</h2><ul class="list" data-few="8">${listed.map((l) => row(l, l.type)).join("")}</ul><p><button type="button" id="more" hidden>Show all ${listed.length}</button></p></section>
@@ -402,4 +404,4 @@ writeFileSync(join(out, "404.html"), page("Not found - BioLang Learn", "There is
 <p><a href="/index.html">All courses and lessons</a></p></main>`).replaceAll('="ROOT/', '="/'));
 cpSync(join(here, "design"), join(out, "design"), { recursive: true });
 for (const f of ["learn.css", "learn.js", "favicon.svg"]) copyFileSync(join(here, f), join(out, f));
-console.log(`${made.flatMap(ready).length} of ${made.flatMap((c) => c.lessons).length} lessons and ${tutorialList.filter((t) => t.ready).length} of ${tutorialList.length} tutorials with a page, ${listed.length} other entries in ${out}`);
+console.log(`${made.flatMap(ready).length} of ${made.flatMap((c) => c.lessons).length} lessons and ${tutorialList.filter((t) => t.ready).length} of ${tutorialList.length} tutorials and ${notebookList.filter((n) => n.ready).length} of ${notebookList.length} notebook lessons with a page, ${listed.length} other entries in ${out}`);

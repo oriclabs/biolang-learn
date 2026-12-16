@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "run": {
+    "state": "RAN",
+    "date": "2026-12-16",
+    "version": "1.9.1",
+    "system": "win32 x64"
+  },
+  "parts": {
+    "bdsr-nhanes-group-tests": {
+      "inputs": "d0174932a180f84b",
+      "seconds": 0.4,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{alternative: two_sided, cohens_d: 0.0628094811012626, confidence_interval: {lower: -0.027768141300025695, upper: 2.2219112186673406}, confidence_level: 0.95, confidence_lower: -0.027768141300025695, confidence_upper: 2.2219112186673406, df: 3697.1939603556143, effect_size: 0.0628094811012626, effect_size_name: cohens_d_pooled_sd, hedges_g: 0.06279676577341971, mean_a: 47.06411637931035, mean_b: 45.96704484062669, mean_diff: 1.0970715386836574, method: welch, p_value: 0.05592701698720786, pvalue: 0.05592701698720786, standard_error: 0.5737204600644308, statistic: 1.9122057082650539, t_statistic: 1.9122057082650539}"
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{alcohol_by_relationship: {alternative: two_sided, cohens_d: 0.1988032805048967, confidence_interval: {lower: 13.059490820468644, upper: 27.81603377559619}, confidence_level: 0.95, confidence_lower: 13.059490820468644, confidence_upper: 27.81603377559619, df: 2674.8197415593104, effect_size: 0.1988032805048967, effect_size_name: cohens_d_pooled_sd, hedges_g: 0.19875159406399934, mean_a: 83.93415869442882, mean_b: 63.4963963963964, mean_diff: 20.437762298032418, method: welch, p_value: 0.00000006089562233530859, pvalue: 0.00000006089562233530859, standard_error: 3.7627899642734683, statistic: 5.431544809059946, t_statistic: 5.431544809059946}, bmi_by_diabetes: {alternative: two_sided, cohens_d: 0.7407565689633735, confidence_interval: {lower: 3.9244351439267766, upper: 5.5635956969450175}, confidence_level: 0.95, confidence_lower: 3.9244351439267766, confidence_upper: 5.5635956969450175, df: 407.3135175299703, effect_size: 0.7407565689633735, effect_size_name: cohens_d_pooled_sd, hedges_g: 0.7406053427158817, mean_a: 32.83154929577465, mean_b: 28.087533875338753, mean_diff: 4.744015420435897, method: welch, p_value: 0.000000000000000000000000030817759835164145, pvalue: 0.000000000000000000000000030817759835164145, standard_error: 0.41691835288507045, statistic: 11.378763701831215, t_statistic: 11.378763701831215}}"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{anova: {df_between: 2.0, df_within: 3553.0, effect_size: 0.008912250545896942, effect_size_name: omega_squared, effect_size_scope: descriptive_raw_group_separation, eta_squared: 0.00947230774136087, f_statistic: 16.988474763544215, group_means: [28.855804683607374, 27.39135446685879, 29.164912280701756], group_sizes: [2007, 694, 855], group_variances: [45.52497999772481, 37.9347303417044, 35.057010970048076], method: one_way_anova_equal_variance, omega_squared: 0.008912250545896942, p_value: 0.000000045399739238695885, pvalue: 0.000000045399739238695885, ss_between: 1411.0098824351858, ss_total: 148961.57525309335, ss_within: 147550.56537065818, statistic: 16.988474763544215}, tukey: {comparisons: Table: 3 rows x 10 cols\n confidence_lower    | confidence_upper    | contrast          | group_a | group_b | mean_difference      | p_adjusted                | p_value                   | q_statistic        | standard_error     \n <dbl>               | <dbl>               | <str>             | <int>   | <int>   | <dbl>                | <dbl>                     | <dbl>                     | <dbl>              | <dbl>              \n --------------------+---------------------+-------------------+---------+---------+----------------------+---------------------------+---------------------------+--------------------+--------------------\n 0.79935498460701    | 2.129545448890159   | group_1 - group_2 | 0       | 1       | 1.4644502167485847   | 0.000000737242608739308   | 0.000000737242608739308   | 7.298067983761531  | 0.20066272608134647\n -0.9259199105983379 | 0.307704716409574   | group_1 - group_3 | 0       | 2       | -0.30910759709438196 | 0.46842842652662353       | 0.46842842652662353       | 1.6610158267317265 | 0.18609551584020304\n -2.5452389432376057 | -1.0018766844483276 | group_2 - group_3 | 1       | 2       | -1.7735578138429666  | 0.00000021518663684272354 | 0.00000021518663684272354 | 7.617712823053504  | 0.23282025130635592\n, confidence_level: 0.95, critical_value: 3.3144931554052164, df_within: 3553.0, mean_square_within: 41.52844508039915, method: tukey_kramer_hsd, multiplicity_control: studentized_range_familywise}}"
+        },
+        {
+          "n": 4,
+          "type": "Plot",
+          "figure": "output/bdsr-nhanes-group-tests-4.png"
+        },
+        {
+          "n": 5,
+          "type": "Str",
+          "display": "Exact source calculations and runtime-figure checks passed."
+        }
+      ]
+    }
+  },
+  "problems": []
+}
