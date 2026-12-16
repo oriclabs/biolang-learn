@@ -21,9 +21,10 @@ else()
   set(link "${library}" m)
   set(CMAKE_BUILD_RPATH "$ORIGIN")
 endif()
-# The program lands here in the build folder for every kind of build.
+# The program lands in the lesson's own folder, beside the data/ folder it reads, for every kind of build:
+# the page and README.txt run it there, as ./lesson.
 foreach(config "" _DEBUG _RELEASE _RELWITHDEBINFO _MINSIZEREL)
-  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY${config} "${CMAKE_BINARY_DIR}")
+  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY${config} "${CMAKE_SOURCE_DIR}")
 endforeach()
 add_executable(lesson lesson.c sample.c json.c)
 target_include_directories(lesson PRIVATE "${BIOLANG_C_DIR}/include")
@@ -34,4 +35,4 @@ elseif(MINGW)
   target_compile_definitions(lesson PRIVATE __USE_MINGW_ANSI_STDIO=1)
 endif()
 add_custom_command(TARGET lesson POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different "${library}" "${CMAKE_BINARY_DIR}")
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different "${library}" "${CMAKE_SOURCE_DIR}")

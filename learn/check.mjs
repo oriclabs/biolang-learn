@@ -1,8 +1,9 @@
 // Checks every lesson without running it: node learn/check.mjs [--released]
-// --released also refuses results that are missing, out of date or from a test build: for the published site.
+// --released also refuses results that are missing, from a test build, or on another BioLang than the lesson is for:
+// what the published site needs.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { REASONS, base, bundle, categories, courses, inputs, lessons, programs, read, setup } from "./lib.mjs";
+import { REASONS, base, bundle, categories, courses, exerciseInputs, inputs, judge, lessons, programs, proofInputs, read, setup } from "./lib.mjs";
 
 const released = process.argv.includes("--released");
 const LANGUAGES = ["biolang", "python", "r", "javascript", "dart", "dotnet", "go", "c"];
@@ -60,16 +61,34 @@ export function problems(folder, { strict = false } = {}) {
   }
   try { bundle(folder, facts); } catch (error) { wrong.push(error.message); }
 
-  // Results: never from another version of the program, never a failure.
+  // Results: never from another version of the program, never a failure, and never a problem the run found.
   const file = join(folder, "results.json");
   if (!existsSync(file)) { must(!strict, "no results.json: run learn/run.mjs"); return wrong; }
   const results = JSON.parse(read(file));
+  if (results.schema !== 2) { wrong.push("results.json was written by an older runner: run learn/run.mjs again"); return wrong; }
+  for (const w of results.problems ?? []) wrong.push(`the last run found: ${w}`);
+  const own = results.runs.biolang;
+  must(own?.state === "RAN", `BioLang's own run did not pass (${own?.state}${own?.why ? `: ${own.why}` : ""}): nothing is compared with it`);
   for (const p of programs(facts)) {
     const run = results.runs[p.id];
     must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
-    if (run?.state === "RAN") must(run.inputs === inputs(folder, facts, p), `the result of ${p.id} is of an older ${base(p.file)}: run learn/run.mjs again`);
+    if (run?.state === "RAN") must(run.inputs === inputs(folder, facts, p), `the result of ${p.id} is of an older ${base(p.file)} or older rules: run learn/run.mjs again`);
     if (strict) must(run?.state === "RAN" && !run.build, `${p.id}: no result with the published packages`);
-    for (const row of results.comparisons[p.id] ?? []) must(row.reason !== "UNKNOWN", `${p.id}: ${row.table} ${row.column} differs without a reason`);
+    // BioLang and the SDKs: the engine each run reported must be the one the lesson is for, or a named local build.
+    if (facts.implementations.includes(p) && run?.state === "RAN") {
+      const on = `${p.id} ran on BioLang ${run.version}${run.build ? ` (${run.build})` : ""}`;
+      if (strict) must(!run.build && run.version === facts.biolang, `${on}, but the lesson is for ${facts.biolang}`);
+      else must(run.build || run.version === facts.biolang, `${on}, but the lesson is for ${facts.biolang}: name a local build with BIOLANG_BUILD`);
+    }
+    if (p.id === "biolang" || run?.state !== "RAN") continue;
+    const rows = results.comparisons?.[p.id];
+    if (!rows) { wrong.push(`${p.id}: its comparisons are missing`); continue; }
+    // Judged again from what was found, with the lesson's rules as they are now.
+    const found = rows.map(({ state, reason, ...f }) => f);
+    if (facts.implementations.includes(p)) {
+      for (const f of found) must(f.same === f.rows, `${p.id}: ${f.table} ${f.column}: ${f.same} of ${f.rows} the same as BioLang's`);
+      must(own?.state !== "RAN" || run.output === own.output, `${p.id}: it prints something else than BioLang`);
+    } else for (const e of judge(found, p.differences ?? []).errors) wrong.push(`${p.id}: ${e}`);
   }
   for (const f of facts.figures ?? []) {
     const made = results.figures?.[f.file] ?? {};
@@ -78,7 +97,11 @@ export function problems(folder, { strict = false } = {}) {
     for (const id of Object.keys(f.references ?? {})) if (results.runs[id]?.state === "RAN") must(made[id]?.file && there(made[id].file), `${id}: its ${f.references[id]} is not kept`);
   }
   must(results.exercises?.state === "MATCH", "the exercises were not checked");
-  if (facts.proof) must(results.proof?.state === "PROVED", "the proof did not pass");
+  must(results.exercises?.inputs === exerciseInputs(folder, facts), "the exercises or their answers changed since they were checked: run learn/run.mjs again");
+  if (facts.proof) {
+    must(results.proof?.state === "PROVED", "the proof did not pass");
+    must(results.proof?.inputs === proofInputs(folder, facts), "the proof or what it proves changed since it passed: run learn/run.mjs again");
+  }
   return wrong;
 }
 

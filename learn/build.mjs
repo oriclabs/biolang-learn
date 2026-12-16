@@ -2,9 +2,13 @@
 // Code and results come from the tested files, never from the page text.
 import { existsSync, mkdirSync, readdirSync, writeFileSync, copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { problems } from "./check.mjs";
 import { base, bundle, categories, courses, here, inputs, listed as hasList, platforms, programs, read, setup, zip } from "./lib.mjs";
 
-const out = process.argv[2] ?? join(here, "out");
+// --released: only the lessons that pass the release check (node learn/check.mjs --released) get a page; the others
+// are listed as not yet checked, without a link. The published site is built this way.
+const released = process.argv.includes("--released");
+const out = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? join(here, "out");
 const html = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const inline = (s) => html(s)
   .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -73,16 +77,18 @@ const write = (path, text) => {
 
 /** Where a lesson is in its course: the course, and the lessons before and after it. */
 function place(course, title, names, at) {
-  const next = (i) => names[i] && `<a href="../${names[i].name}/index.html">${html(names[i].title)}</a>`;
+  // Only a lesson with a page gets a link.
+  const link = (n) => (n.ready ? `<a href="../${n.name}/index.html">${html(n.title)}</a>` : `${html(n.title)} (not yet checked)`);
+  const next = (i) => names[i] && link(names[i]);
   return {
     // Above the title: the course and its lessons in order, this one marked.
     top: `<nav class="course" aria-label="The course this lesson is part of"><p>Lesson ${at + 1} of ${names.length} in the course <a href="../index.html">${html(title)}</a></p><ol>${names.map((n, i) => i === at
-      ? `<li aria-current="page"><span>${html(n.title)}</span></li>` : `<li><a href="../${n.name}/index.html">${html(n.title)}</a></li>`).join("")}</ol></nav>`,
+      ? `<li aria-current="page"><span>${html(n.title)}</span></li>` : `<li>${link(n)}</li>`).join("")}</ol></nav>`,
     end: `<nav class="pager" aria-label="Lessons of the course">${at > 0 ? `<p>Before: ${next(at - 1)}</p>` : ""}${at + 1 < names.length ? `<p>Next: ${next(at + 1)}</p>` : `<p>This is the last lesson of the course.</p>`}</nav>`,
   };
 }
 
-function lesson(course, name, where) {
+function lesson(course, name, where, checked) {
   const folder = join(courses, course, name);
   const facts = JSON.parse(read(folder, "lesson.json"));
   const [, ...sections] = `\n${read(folder, "lesson.md")}`.split(/\n## /);
@@ -155,7 +161,7 @@ function lesson(course, name, where) {
     return `<h2 id="${id}">${title}</h2>`;
   });
   write(`${course}/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
-    `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article>${where.top}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
+    `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article>${where.top}${checked ? "" : `<p class="draft"><strong>Draft.</strong> This lesson does not yet pass the release check: its results are not yet from the published BioLang ${html(facts.biolang)} and its packages, so they may change. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
 <p class="tags">Tags: ${facts.tags.map((t) => `<a href="ROOT/index.html?q=${encodeURIComponent(t)}">${html(t)}</a>`).join(", ")}</p>
 ${markdown(intro)}<div class="bar">${choose}</div>${text}${where.end}</article></main>`));
   writeFileSync(join(out, course, name, `${name}.zip`), packed);
@@ -225,13 +231,21 @@ function sorted(l) {
   return l;
 }
 
+/** What keeps a lesson from the published site: what the release check finds. Said once in the build's log. */
+const why = (course, name) => {
+  const found = problems(join(courses, course, name), { strict: true });
+  if (released && found.length) console.log(`not published: ${course}/${name}: ${found.length} problems, such as: ${found[0]}`);
+  return found;
+};
 const made = [];
 for (const course of readdirSync(courses)) {
   if (!existsSync(join(courses, course, "course.json"))) continue;
   const c = { ...JSON.parse(read(courses, course, "course.json")), id: course, lessons: [] };
   const names = readdirSync(join(courses, course)).sort().filter((name) => existsSync(join(courses, course, name, "lesson.json")))
-    .map((name) => ({ name, title: JSON.parse(read(courses, course, name, "lesson.json")).title }));
-  names.forEach(({ name }, at) => c.lessons.push(lesson(course, name, place(course, c.title, names, at))));
+    .map((name) => ({ name, title: JSON.parse(read(courses, course, name, "lesson.json")).title, checked: !why(course, name).length }))
+    .map((n) => ({ ...n, ready: n.checked || !released }));
+  names.forEach(({ name, ready, checked }, at) => c.lessons.push(ready ? { ...lesson(course, name, place(course, c.title, names, at), checked), ready }
+    : { ...JSON.parse(read(courses, course, name, "lesson.json")), ready, path: null }));
   made.push(c);
 }
 /** About how long a course takes, from its lessons' minutes. */
@@ -242,24 +256,27 @@ for (const c of made) {
   const minutes = c.lessons.reduce((n, l) => n + l.minutes, 0), s = c.lessons[0]?.source;
   write(`${c.id}/index.html`, page(`${c.title} - BioLang Learn`, c.summary, `<main><p class="up"><a href="../index.html">All courses and lessons</a></p><h1>${html(c.title)}</h1>
 <p class="lead">${html(c.summary)}</p><p class="meta">${c.lessons.length} lessons, ${duration(minutes)}, ${html(levels(c.lessons).toLowerCase())}.${s ? ` Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>.` : ""}</p>
-<ol class="list steps">${c.lessons.map((l) => `<li><a href="${l.path.slice(c.id.length + 1)}"><b>${html(l.title)}</b><span>${l.minutes} min</span><i>${html(l.summary)}</i></a></li>`).join("")}</ol>
-${c.lessons[0] ? `<p><a href="${c.lessons[0].path.slice(c.id.length + 1)}">Start with lesson 1: ${html(c.lessons[0].title)}</a></p>` : ""}</main>`));
+<ol class="list steps">${c.lessons.map((l) => l.ready ? `<li><a href="${l.path.slice(c.id.length + 1)}"><b>${html(l.title)}</b><span>${l.minutes} min</span><i>${html(l.summary)}</i></a></li>`
+  : `<li class="waiting"><b>${html(l.title)}</b><span>${l.minutes} min</span><i>${html(l.summary)} Not published yet: it is not yet checked with the published BioLang ${html(l.biolang)} and its packages.</i></li>`).join("")}</ol>
+${c.lessons[0]?.ready ? `<p><a href="${c.lessons[0].path.slice(c.id.length + 1)}">Start with lesson 1: ${html(c.lessons[0].title)}</a></p>` : ""}</main>`));
   c.minutes = minutes;
 }
+const ready = (c) => c.lessons.filter((l) => l.ready);
+const lessonCount = (c) => (ready(c).length === c.lessons.length ? `${c.lessons.length} lessons` : `${ready(c).length} of ${c.lessons.length} lessons ready`);
 const words = (l) => [l.title, l.summary, l.category, ...l.tags, ...(l.references ?? []).map((o) => o.tool), ...(l.names?.rows ?? []).flat(), ...(l.words ?? [])].join(" ").toLowerCase();
 const row = (l, kind) => `<li data-category="${html(sorted(l).category)}" data-words="${html(words(l))}"><a href="${l.path}"><b>${html(l.title)}</b><span>${html(l.category)}</span><span>${kind}</span><span>${html(l.level)}</span><span>${l.time ?? `${l.minutes} min`}</span><i>${html(l.summary)}</i></a></li>`;
 const listed = JSON.parse(read(here, "listed.json"));
 write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main><h1>Learn bioinformatics</h1>
 <p class="lead">Real analyses in BioLang, Python, R and five more languages, checked against the original tools.</p>
 <p class="search"><label for="search">Search lessons</label><input id="search" type="search" placeholder="Topic, function or tool, such as DESeq2"></p>
-<p class="filter" id="categories" role="group" aria-label="Category" data-few="${made.flatMap((m) => m.lessons).length + listed.length < 15}" hidden><button type="button" data-filter="" aria-pressed="true">All</button>${
-  categories.map((c) => [c, [...made.flatMap((m) => m.lessons), ...listed].filter((l) => l.category === c).length]).filter(([, n]) => n)
+<p class="filter" id="categories" role="group" aria-label="Category" data-few="${made.flatMap(ready).length + listed.length < 15}" hidden><button type="button" data-filter="" aria-pressed="true">All</button>${
+  categories.map((c) => [c, [...made.flatMap(ready), ...listed].filter((l) => l.category === c).length]).filter(([, n]) => n)
     .map(([c, n]) => `<button type="button" data-filter="${html(c)}" aria-pressed="false">${html(c)} (${n})</button>`).join("")}</p>
 <p>New here? <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">Start with a first analysis</a>.</p>
-<section><h2>Courses</h2><p class="note">Each course is a series of lessons on one study, in order.</p><ul class="list">${made.map((c) => `<li id="${c.id}" data-category="${html([...new Set(c.lessons.map((l) => l.category))].join("|"))}" data-words="${html([c.title, c.summary, ...c.lessons.map(words)].join(" ").toLowerCase())}"><a href="${c.id}/index.html"><b>${html(c.title)}</b><span>${html(c.lessons[0]?.category ?? "")}</span><span>${c.lessons.length} lessons</span><span>${html(levels(c.lessons))}</span><span>${duration(c.minutes)}</span><i>${html(c.summary)}</i></a></li>`).join("")}</ul></section>
-<section id="lessons" data-results hidden><h2>Lessons</h2><ul class="list">${made.flatMap((c) => c.lessons.map((l) => row({ ...l, summary: `${l.summary} In the course ${c.title}.` }, "Lesson"))).join("")}</ul></section>
+<section><h2>Courses</h2><p class="note">Each course is a series of lessons on one study, in order.</p><ul class="list">${made.map((c) => `<li id="${c.id}" data-category="${html([...new Set(c.lessons.map((l) => l.category))].join("|"))}" data-words="${html([c.title, c.summary, ...c.lessons.map(words)].join(" ").toLowerCase())}"><a href="${c.id}/index.html"><b>${html(c.title)}</b><span>${html(c.lessons[0]?.category ?? "")}</span><span>${lessonCount(c)}</span><span>${html(levels(c.lessons))}</span><span>${duration(c.minutes)}</span><i>${html(c.summary)}</i></a></li>`).join("")}</ul></section>
+<section id="lessons" data-results hidden><h2>Lessons</h2><ul class="list">${made.flatMap((c) => ready(c).map((l) => row({ ...l, summary: `${l.summary} In the course ${c.title}.` }, "Lesson"))).join("")}</ul></section>
 <section><h2>Tutorials, books and practice</h2><ul class="list" data-few="8">${listed.map((l) => row(l, l.type)).join("")}</ul><p><button type="button" id="more" hidden>Show all ${listed.length}</button></p></section>
 <p id="none" hidden>Nothing found. Try another word, or look in the <a href="https://www.biolang.dev/docs/">documentation</a>.</p></main>`));
 cpSync(join(here, "design"), join(out, "design"), { recursive: true });
 for (const f of ["learn.css", "learn.js", "favicon.svg"]) copyFileSync(join(here, f), join(out, f));
-console.log(`${made.flatMap((c) => c.lessons).length} lessons, ${listed.length} other entries in ${out}`);
+console.log(`${made.flatMap(ready).length} of ${made.flatMap((c) => c.lessons).length} lessons with a page, ${listed.length} other entries in ${out}`);

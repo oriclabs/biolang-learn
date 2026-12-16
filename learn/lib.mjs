@@ -38,11 +38,54 @@ export function projectFiles(id, version) {
 /** A checksum of all that decides a program's result, whatever its line endings: if it changes, the result is out of date. */
 export function inputs(folder, facts, program) {
   const hash = createHash("sha256");
-  for (const d of facts.datasets) hash.update(d.sha256);
-  hash.update(read(folder, program.file));
-  for (const [name, text] of Object.entries(projectFiles(program.id, facts.biolang))) hash.update(name + text);
+  const add = (x) => hash.update(typeof x === "string" ? x : JSON.stringify(x ?? null));
+  for (const d of facts.datasets) add(d.sha256);
+  add(read(folder, program.file));
+  for (const [name, text] of Object.entries(projectFiles(program.id, facts.biolang))) add(name + text);
+  // What the run is judged by: the version asked for, how it is installed and run, the tables, the printed checks,
+  // the figures, and this program's own rules for comparing.
+  add({
+    biolang: facts.biolang, setup: setup[program.id] ?? null, run: program.run, tables: facts.tables, checks: facts.checks,
+    figures: (facts.figures ?? []).map((f) => ({ file: f.file, step: f.step, numbers: f.numbers, references: f.references })),
+    differences: program.differences ?? null, without: program.without ?? null, columnNames: program.columnNames ?? null, gives: program.gives ?? null,
+  });
   return hash.digest("hex").slice(0, 16);
 }
+
+/** The same for the exercises: their program, the answers they must give, and the data they read. */
+export function exerciseInputs(folder, facts) {
+  const hash = createHash("sha256");
+  for (const d of facts.datasets) hash.update(d.sha256);
+  hash.update(read(folder, facts.exercises.file));
+  hash.update(JSON.stringify({ biolang: facts.biolang, answers: facts.exercises.answers }));
+  return hash.digest("hex").slice(0, 16);
+}
+
+/** The same for the proof: its program, its rules, and the reference whose results it must give. */
+export function proofInputs(folder, facts) {
+  if (!facts.proof) return null;
+  const hash = createHash("sha256"), reference = programs(facts).find((p) => p.id === facts.proof.with);
+  hash.update(read(folder, facts.proof.file));
+  hash.update(JSON.stringify({ proof: facts.proof, reference: reference ? inputs(folder, facts, reference) : null }));
+  return hash.digest("hex").slice(0, 16);
+}
+
+/**
+ * The command a reader is told to type, as this computer runs it: the first word is the program, which the
+ * environment may name (BIOLANG_CLI for bl, PYTHON for python, RSCRIPT for Rscript, DART for dart, and for the
+ * DESeq2 references DESEQ2_RSCRIPT and PYDESEQ2_PYTHON); "./name" is a program in the lesson's folder.
+ */
+const TOOLS = { bl: ["BIOLANG_CLI"], python: ["PYTHON"], Rscript: ["RSCRIPT"], dart: ["DART"] };
+const OWN_TOOLS = { bioconductor: { Rscript: ["DESEQ2_RSCRIPT", "RSCRIPT"] }, pydeseq2: { python: ["PYDESEQ2_PYTHON"] } };
+export function shownCommand(line, id, env, work, win = process.platform === "win32") {
+  const [first, ...rest] = line.trim().split(/\s+/);
+  if (first.startsWith("./")) return [join(work, first.slice(2) + (win ? ".exe" : "")), ...rest];
+  const names = OWN_TOOLS[id]?.[first] ?? TOOLS[first] ?? [];
+  return [names.map((n) => env[n]).find(Boolean) ?? first, ...rest];
+}
+
+/** The install commands a project language's Setup shows, one command a line. */
+export const installCommands = (id, version) => (setup[id]?.install ?? "").replaceAll("{version}", version).split("\n").filter(Boolean);
 
 /**
  * Data is never kept in the repository: each dataset is downloaded from its own source, as the lesson's Setup tells
