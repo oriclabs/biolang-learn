@@ -3,14 +3,15 @@ const choose = document.getElementById("language"), beside = document.getElement
 if (choose) {
   const remembered = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const has = (select, value) => [...select.options].some((o) => o.value === value);
-  // A page opens in BioLang, its first language, unless its link asks for
-  // another (?language=python), as the old pages of each language do when
-  // they move here. A language chosen here goes into the address and into
-  // this page's links to other pages, so it lasts through a course without
-  // following the reader to a page opened afresh.
+  // The language is a setting of the site: one chosen here is kept in the browser and every page opens in it. A link
+  // that asks for a language (?language=python), as the old pages of each language do, wins on the page it opens
+  // without changing the setting. Without either, a page opens in BioLang, its first language. The language also goes
+  // into the address and this page's links, so a link copied from here shows what the reader saw.
   const first = choose.options[0].value;
   const asked = new URLSearchParams(location.search).get("language");
   if (has(choose, asked)) choose.value = asked;
+  else if (has(choose, remembered("language"))) choose.value = remembered("language");
+  const keep = (key, value) => { try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* not kept */ } };
   const carry = () => {
     const language = choose.value === first ? null : choose.value;
     const here = new URL(location.href);
@@ -67,7 +68,14 @@ if (choose) {
     carry();
   };
   narrow.addEventListener("change", show);
-  choose.addEventListener("change", show);
+  choose.addEventListener("change", () => { keep("language", choose.value === first ? null : choose.value); show(); });
+  // Back to the start: BioLang, with nothing beside it.
+  document.getElementById("only-biolang")?.addEventListener("click", () => {
+    choose.value = first;
+    beside.value = "";
+    keep("language", null);
+    show();
+  });
   beside.addEventListener("change", show);
   show();
 }
