@@ -9,11 +9,14 @@ if (choose) {
   // into the address and this page's links, so a link copied from here shows what the reader saw.
   const first = choose.options[0].value;
   const asked = new URLSearchParams(location.search).get("language");
-  if (has(choose, asked)) choose.value = asked;
+  // A language the link asked for stays in the address, BioLang too, so a reload or a copied link shows it rather
+  // than the setting, until the reader picks one.
+  let pinned = has(choose, asked);
+  if (pinned) choose.value = asked;
   else if (has(choose, remembered("language"))) choose.value = remembered("language");
   const keep = (key, value) => { try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* not kept */ } };
   const carry = () => {
-    const language = choose.value === first ? null : choose.value;
+    const language = choose.value === first && !pinned ? null : choose.value;
     const here = new URL(location.href);
     if (language) here.searchParams.set("language", language); else here.searchParams.delete("language");
     try { history.replaceState(null, "", here); } catch { /* opened from disk */ }
@@ -68,10 +71,11 @@ if (choose) {
     carry();
   };
   narrow.addEventListener("change", show);
-  choose.addEventListener("change", () => { keep("language", choose.value === first ? null : choose.value); show(); });
+  choose.addEventListener("change", () => { pinned = false; keep("language", choose.value === first ? null : choose.value); show(); });
   // Back to the start: BioLang, with nothing beside it.
   document.getElementById("only-biolang")?.addEventListener("click", () => {
     choose.value = first;
+    pinned = false;
     beside.value = "";
     keep("language", null);
     show();
