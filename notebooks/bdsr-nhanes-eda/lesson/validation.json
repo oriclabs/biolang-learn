@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "reference": "https://bdsr.stephenturner.us/stats.html",
+  "attribution": "Stephen D. Turner, Ph.D., Biological Data Science with R - Essential statistics, copyright 2019, CC BY-NC 4.0. Source-faithful non-commercial BioLang adaptation; source images are not copied.",
+  "checked": "2026-09-05",
+  "datasetSha256": "82150bdf7d167e56e5f68552f49b6de85a1abfac2396ab5642bd90c945488c81",
+  "metrics": [
+    {
+      "name": "dimensions",
+      "biolang": [
+        5000,
+        32
+      ],
+      "reference": [
+        5000,
+        32
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "mean age",
+      "biolang": 36.708,
+      "reference": null,
+      "status": "computed from checksum-verified CSV; expression shown but result not printed upstream"
+    },
+    {
+      "name": "adult age by gender Welch t",
+      "biolang": 1.9122057083,
+      "reference": 1.9122,
+      "status": "rounded match"
+    },
+    {
+      "name": "adult age by gender Welch df",
+      "biolang": 3697.193960355615,
+      "reference": 3697.2,
+      "status": "rounded match"
+    },
+    {
+      "name": "adult age by gender p",
+      "biolang": 0.055927017,
+      "reference": 0.05593,
+      "status": "rounded match"
+    },
+    {
+      "name": "alcohol by relationship Wilcoxon W",
+      "biolang": 1067954.5,
+      "reference": 1067954,
+      "status": "chapter display match; tie-aware R 4.5.2 and BioLang recomputation are 1067954.5"
+    },
+    {
+      "name": "alcohol by relationship Wilcoxon p",
+      "biolang": 0.0001658551,
+      "reference": 0.0001659,
+      "status": "rounded match"
+    },
+    {
+      "name": "weight-height intercept",
+      "biolang": -73.7058963,
+      "reference": -73.7059,
+      "status": "rounded match"
+    },
+    {
+      "name": "weight-height slope",
+      "biolang": 0.9199613842,
+      "reference": 0.91996,
+      "status": "rounded match"
+    },
+    {
+      "name": "weight-height multiple R squared",
+      "biolang": 0.203447610741768,
+      "reference": 0.2034,
+      "status": "rounded match"
+    },
+    {
+      "name": "complete adult height-weight-gender rows",
+      "biolang": 3676,
+      "reference": 3676,
+      "status": "exact"
+    },
+    {
+      "name": "female height-weight slope",
+      "biolang": 0.7555470407,
+      "reference": 0.7555470407,
+      "status": "R 4.5.2 numeric match"
+    },
+    {
+      "name": "male height-weight slope",
+      "biolang": 0.9406852522,
+      "reference": 0.9406852522,
+      "status": "R 4.5.2 numeric match"
+    },
+    {
+      "name": "race-insurance chi square",
+      "biolang": 323.3016487,
+      "reference": 323.3,
+      "status": "rounded match"
+    },
+    {
+      "name": "race-insurance chi-square p",
+      "biolang": 9.754237575941022e-68,
+      "reference": 9.754238e-68,
+      "status": "rounded match"
+    },
+    {
+      "name": "two-sample t power with n=20, delta=2, sd=2.3",
+      "biolang": 0.7641685207,
+      "reference": 0.7641668,
+      "status": "rounded source match across native and browser noncentral-t backends"
+    },
+    {
+      "name": "two-sample power required n",
+      "biolang": 9,
+      "biolangUnrounded": 8.764693251026905,
+      "reference": 8.764711,
+      "status": "same required integer; browser and native noncentral-t roots agree at the displayed precision",
+      "note": "Both use a noncentral-t power calculation. R's printed root has achieved power 0.80000089669358; BioLang's tighter root has achieved power 0.80000000000025. The optional normal approximation remains available as {method: 'normal'} and gives 7.691902, rounded to 8."
+    },
+    {
+      "name": "two-proportion power with n=5, p1=.8, p2=.2",
+      "biolang": 0.4688159,
+      "reference": 0.4688159,
+      "status": "rounded match to R 4.5.2 stats::power.prop.test"
+    },
+    {
+      "name": "two-proportion required n for 90% power",
+      "biolang": 12.37701,
+      "reference": 12.37701,
+      "status": "rounded match to R 4.5.2 stats::power.prop.test; both round up to 13 per group"
+    }
+  ],
+  "visuals": [
+    {
+      "question": "BMI distribution",
+      "biolang": "30-bin histogram",
+      "status": "same statistical view, independently rendered"
+    },
+    {
+      "question": "weight in kg and lb",
+      "biolang": "30-bin kg and 80-bin lb histograms",
+      "status": "same statistical views, independently rendered"
+    },
+    {
+      "question": "age distribution",
+      "biolang": "30-bin histogram",
+      "status": "same statistical view, independently rendered"
+    },
+    {
+      "question": "alcohol-use distribution",
+      "biolang": "30-bin histogram",
+      "status": "same statistical view, independently rendered"
+    },
+    {
+      "question": "BMI by smoking status",
+      "biolang": "four grouped Tukey boxplots (Current, Former, Never and missing/NA) with outliers, using a classic theme",
+      "status": "same statistical encoding and presentation, independently rendered; missing smoking status is retained as the fourth discrete group"
+    },
+    {
+      "question": "height and weight by gender at every age",
+      "biolang": "one point-only scatterplot with coral/teal gender groups and a legend",
+      "status": "same statistical encoding and ggplot-style presentation, independently rendered"
+    },
+    {
+      "question": "adult height and weight by gender",
+      "biolang": "one scatterplot with coral/teal group points, separate least-squares lines, separate 95% confidence bands, and a gender legend",
+      "status": "same statistical encoding and ggplot-style presentation, independently rendered; 3676 complete rows and both group slopes rechecked against R 4.5.2"
+    },
+    {
+      "question": "linear-model diagnostics",
+      "biolang": "residuals-versus-fitted plot",
+      "status": "same diagnostic question, independently rendered"
+    },
+    {
+      "question": "gender and diabetes contingency",
+      "biolang": "native column-coloured mosaic plot over the exact gender-diabetes table",
+      "status": "area-exact geometry, source order, labels, gaps, and distinct No/Yes fills verified"
+    },
+    {
+      "question": "race and insurance contingency",
+      "biolang": "native column-coloured mosaic plot with inspectable count geometry in Asian, Black, Hispanic, Mexican, Other, White order",
+      "status": "area-exact geometry, source row order, labels, gaps, and categorical response fills verified with the exact NHANES table"
+    }
+  ],
+  "chapterCoverage": {
+    "from": "8.1 Our data: NHANES",
+    "through": "8.7.3 Technical versus biological replicates",
+    "status": "every source heading represented in source order; computations use exact checksum-pinned NHANES data; analytical figures are generated at runtime by BioLang; section 8.7 uses no invented demonstration data"
+  },
+  "sourceRevision": "f16caf3d3df4ac27297b87f50c37c7c024471208",
+  "status": "verified",
+  "data": [
+    {
+      "file": "nhanes.csv",
+      "bytes": 731489,
+      "sha256": "82150bdf7d167e56e5f68552f49b6de85a1abfac2396ab5642bd90c945488c81",
+      "status": "exact source-hosted file"
+    },
+    {
+      "file": "nhanes_dd.csv",
+      "bytes": 3557,
+      "sha256": "71a4b8b9ba76588f2f174b2bf9521d78b9dfcb48fd084619edeafb371cffe20f",
+      "status": "exact source-hosted file"
+    }
+  ]
+}

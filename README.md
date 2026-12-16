@@ -14,6 +14,7 @@ is taken from the tested files, numbers and figures from `results.json`, which t
 | `courses/<course>/` | A course: `course.json`, and one folder for each lesson, in order |
 | `courses/<course>/<lesson>/` | `lesson.json` (facts and rules), `lesson.md` (the text), `code/` (BioLang and the SDKs), `reference/` (the original tools), `exercises.bl`, `ATTRIBUTION.md`, `results.json` and `figures/` (written by the runner) |
 | `tutorials/<id>/` | A tutorial: `tutorial.json`, `tutorial.md`, `code/` (BioLang and the SDKs), `reference/` (the usual tools), `ATTRIBUTION.md`, `results.json` and `figures/` (written by the runner) |
+| `notebooks/<name>/` | A notebook lesson from biolang-lessons: `notebook.json`, `lesson/` (the lesson's own files, copied unchanged), `results.json` and `output/` (written by the runner) |
 | `learn/build.mjs` | Writes the site |
 | `learn/run.mjs` | Runs a lesson in every language and writes its `results.json` |
 | `learn/run-tutorial.mjs` | Runs a tutorial in every language and writes its `results.json` |
@@ -109,14 +110,30 @@ once with a mark before each step, which gives the output each step shows on the
 `learn/listed.json` lists the tutorials on the home page by their id (`"tutorial"`); while a tutorial has
 no page on the published site, its entry links to where it was before, or, for a draft, is left out.
 
+## Notebook lessons
+
+The Studio lessons of [biolang-lessons](https://github.com/oriclabs/biolang-lessons), each a BioLang notebook
+that adapts a chapter of an open textbook or course, get a page here with every cell and its result, and a
+link that opens the lesson in Studio. `node learn/import-notebooks.mjs <biolang-lessons> <biolang-registry>`
+copies each lesson the registry lists, at the commit and version the registry names, into
+`notebooks/<name>/lesson/`; nothing in it is edited here. `node learn/run-notebook.mjs notebooks/<name>`
+downloads its data, checks each file's SHA-256, and runs each notebook cell after cell in one `bl mcp`
+session, as Studio does (`BIOLANG_CLI` names the `bl`).
+
+Several lessons are under CC BY-NC or CC BY-NC-SA. They keep that licence: the check refuses a copied file
+that differs from biolang-lessons (the attribution among them) and a licence it does not know how to show,
+and the page shows the lesson's and its source's licences as given, what NonCommercial and ShareAlike ask,
+and the whole attribution. Data is only linked to; a clause such as "data GPL-3" is about that data.
+
 ## Publishing
 
-Pushes to `main` that touch `learn/`, `courses/` or `tutorials/` run `.github/workflows/learn-pages.yml`: the tests and
+Pushes to `main` that touch `learn/`, `courses/`, `tutorials/` or `notebooks/` run `.github/workflows/learn-pages.yml`: the tests and
 the check, then the `--released` build, then a deploy to the Cloudflare Pages project `biolang-learn`
 (learn.biolang.dev). Pull requests run `.github/workflows/checks.yml`.
 
 ## Licence
 
 The code is under the MIT licence (`LICENSE`). Each lesson adapts a course under its own licence, named in
-its `ATTRIBUTION.md` and on its page; the course's authors do not endorse BioLang. The fonts in
+its `ATTRIBUTION.md` and on its page, and each notebook lesson keeps the licence biolang-lessons gives it,
+some NonCommercial; the course's authors do not endorse BioLang. The fonts in
 `learn/design/fonts` are under the SIL Open Font License (`learn/design/fonts/LICENSE.txt`).

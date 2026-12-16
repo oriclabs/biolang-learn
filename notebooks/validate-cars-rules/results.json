@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "run": {
+    "state": "RAN",
+    "date": "2026-12-16",
+    "version": "1.9.1",
+    "system": "win32 x64"
+  },
+  "parts": {
+    "validate-cars-rules": {
+      "inputs": "d06eb79a4533a17c",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "name",
+              "items",
+              "passes",
+              "fails"
+            ],
+            "rows": [
+              [
+                "V1",
+                50,
+                50,
+                0
+              ],
+              [
+                "V2",
+                50,
+                50,
+                0
+              ],
+              [
+                "V3",
+                50,
+                48,
+                2
+              ],
+              [
+                "V4",
+                1,
+                1,
+                0
+              ]
+            ],
+            "nrow": 4
+          }
+        },
+        {
+          "n": 2,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "rownames",
+              "speed",
+              "dist"
+            ],
+            "rows": [
+              [
+                1,
+                4,
+                2
+              ],
+              [
+                3,
+                7,
+                4
+              ]
+            ],
+            "nrow": 2
+          }
+        },
+        {
+          "n": 3,
+          "type": "Str",
+          "display": "Exact data, rules, results, and canonical figure verified."
+        }
+      ]
+    }
+  },
+  "problems": []
+}

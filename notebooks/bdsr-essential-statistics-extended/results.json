@@ -1,0 +1,332 @@
+{
+  "schema": 1,
+  "run": {
+    "state": "RAN",
+    "date": "2026-12-16",
+    "version": "1.9.1",
+    "system": "win32 x64"
+  },
+  "parts": {
+    "wilcoxon-linear-models": {
+      "inputs": "b1b00045a226a903",
+      "seconds": 0.4,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{adults: 3707, people: 5000}"
+        },
+        {
+          "n": 2,
+          "type": "Plot",
+          "warnings": "histogram(): unknown option 'format' is ignored",
+          "figure": "output/wilcoxon-linear-models-2.png"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{alternative: two_sided, continuity_correction: true, effect_size: 0.08286006884768837, effect_size_name: rank_biserial, method: mann_whitney_normal, p_value: 0.00016585513405614435, pvalue: 0.00016585513405614435, rank_biserial: 0.08286006884768837, statistic: 904515.5, u_group_a: 1067954.5, u_statistic: 904515.5}"
+        },
+        {
+          "n": 4,
+          "type": "Record",
+          "display": "{anova: {df_between: 1.0, df_within: 3552.0, effect_size: 0.00037877740564442827, effect_size_name: omega_squared, effect_size_scope: descriptive_raw_group_separation, eta_squared: 0.0006602296290950148, f_statistic: 2.34668499350836, group_means: [28.51342528735632, 28.85474981870921], group_sizes: [2175, 1379], group_variances: [37.41025206145777, 48.97635441849598], method: one_way_anova_equal_variance, omega_squared: 0.00037877740564442827, p_value: 0.1256387945197469, pvalue: 0.1256387945197469, ss_between: 98.31982779001356, ss_total: 148917.62419808668, ss_within: 148819.30437029665, statistic: 2.34668499350836}, indicator_model: {intercept: 28.513425287356327, p_value: 0.1256387945197469, pvalue: 0.1256387945197469, r_squared: 0.0006602296290931786, slope: 0.34132453135288, std_error: 0.22281278371527619}, t_test: {alternative: two_sided, cohens_d: -0.052732012465222945, confidence_interval: {lower: -0.7781784223734347, upper: 0.09552935966765669}, confidence_level: 0.95, confidence_lower: -0.7781784223734347, confidence_upper: 0.09552935966765669, df: 3552.0, effect_size: -0.052732012465222945, effect_size_name: cohens_d_pooled_sd, hedges_g: -0.052720877388331575, mean_a: 28.51342528735632, mean_b: 28.85474981870921, mean_diff: -0.341324531352889, method: student_pooled, p_value: 0.1256387945197469, pvalue: 0.1256387945197469, standard_error: 0.22281278371527855, statistic: -1.5318893541990426, t_statistic: -1.5318893541990426}}"
+        },
+        {
+          "n": 5,
+          "type": "Str",
+          "display": "Exact source data, calculation, and runtime figure checks passed."
+        }
+      ]
+    },
+    "multiple-regression": {
+      "inputs": "003db637e6ae8ea7",
+      "seconds": 0.2,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{alternative: two_sided, cohens_d: -0.0832740181439482, confidence_interval: {lower: -34.8138658466198, upper: -3.720171375559879}, confidence_level: 0.95, confidence_lower: -34.8138658466198, confidence_upper: -3.720171375559879, df: 3436.0, effect_size: -0.0832740181439482, effect_size_name: cohens_d_pooled_sd, hedges_g: -0.08325584001294101, mean_a: 207.56452963917525, mean_b: 226.8315482502651, mean_diff: -19.26701861108984, method: student_pooled, p_value: 0.015157413758757291, pvalue: 0.015157413758757291, standard_error: 7.92941649011321, statistic: -2.4298154391452274, t_statistic: -2.4298154391452274}"
+        },
+        {
+          "n": 2,
+          "type": "List",
+          "display": "Table: 2 rows x 7 cols\n confidence_lower   | confidence_upper   | estimate           | name            | p_value                                  | standard_error    | vif               \n <dbl>              | <dbl>              | <dbl>              | <str>           | <dbl>                                    | <dbl>             | <dbl>             \n -------------------+--------------------+--------------------+-----------------+------------------------------------------+-------------------+-------------------\n 196.04962782376901 | 219.07943145458137 | 207.5645296391752  | (intercept)     | 0.0000000000000000000000000000000000000~ | 5.872988327076966 | nil               \n 3.7201713755598966 | 34.81386584661982  | 19.267018611089856 | PhysActive[Yes] | 0.015157413758757291                     | 7.92941649011321  | 1.0000000000000164\n"
+        },
+        {
+          "n": 3,
+          "type": "List",
+          "display": "Table: 3 rows x 7 cols\n confidence_lower    | confidence_upper    | estimate            | name            | p_value                                  | standard_error     | vif               \n <dbl>               | <dbl>               | <dbl>               | <str>           | <dbl>                                    | <dbl>              | <dbl>             \n --------------------+---------------------+---------------------+-----------------+------------------------------------------+--------------------+-------------------\n 222.2270898467633   | 273.53858006363737  | 247.88283495520034  | (intercept)     | 0.0000000000000000000000000000000000000~ | 13.085294039209357 | nil               \n -1.2555326171649734 | -0.3450303666045893 | -0.8002814918847814 | Age             | 0.000574467855492223                     | 0.2321934058353746 | 1.0420147402346953\n -2.1710512480469113 | 29.518993394786012  | 13.67397107336955   | PhysActive[Yes] | 0.09073474757422018                      | 8.081495012412876  | 1.0420147402347169\n"
+        },
+        {
+          "n": 4,
+          "type": "Record",
+          "display": "{adjusted_r_squared: 0.6966281862037484, coefficients: Table: 4 rows x 7 cols\n confidence_lower   | confidence_upper    | estimate            | name            | p_value                     | standard_error      | vif               \n <dbl>              | <dbl>               | <dbl>               | <str>           | <dbl>                       | <dbl>               | <dbl>             \n -------------------+---------------------+---------------------+-----------------+-----------------------------+---------------------+-------------------\n 31.845316633047673 | 61.54094609158837   | 46.69313136231802   | (intercept)     | 0.0000000007825832933522128 | 7.572884779154592   | nil               \n -0.841729097069666 | -0.3389941890212746 | -0.5903616430454703 | Age             | 0.00000427846104706047      | 0.12820585394307513 | 1.0423713295381924\n 376.667674021682   | 393.73020877885887  | 385.1989414002704   | Gender[male]    | 0.0                         | 4.351233232379205   | 1.0005720818574744\n 0.5270307069939744 | 18.02281875629032   | 9.274924731642146   | PhysActive[Yes] | 0.037711845766825146        | 4.461720106078603   | 1.0421440093335015\n, complete_rows: 3438, excluded_rows: 269, r_squared: 0.6968929855756975}"
+        },
+        {
+          "n": 5,
+          "type": "Str",
+          "display": "Exact source calculations passed."
+        }
+      ]
+    },
+    "categorical-data": {
+      "inputs": "40fb6c116142eced",
+      "seconds": 0.5,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Nil"
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{counts: Table: 2 rows x 3 cols\n Gender | No    | Yes  \n <str>  | <int> | <int>\n -------+-------+------\n female | 1692  | 164  \n male   | 1653  | 198  \n, with_margins: Table: 3 rows x 4 cols\n Gender | No    | Yes   | Sum  \n <str>  | <int> | <int> | <int>\n -------+-------+-------+------\n female | 1692  | 164   | 1856 \n male   | 1653  | 198   | 1851 \n Sum    | 3345  | 362   | 3707 \n}"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{overall_proportions: Table: 2 rows x 3 cols\n Gender | No                  | Yes                \n <str>  | <dbl>               | <dbl>              \n -------+---------------------+--------------------\n female | 0.45643377394119233 | 0.04424062584299973\n male   | 0.4459131373077961  | 0.05341246290801187\n, row_proportions: Table: 2 rows x 3 cols\n Gender | No                 | Yes                \n <str>  | <dbl>              | <dbl>              \n -------+--------------------+--------------------\n female | 0.9116379310344828 | 0.08836206896551724\n male   | 0.893030794165316  | 0.10696920583468396\n}"
+        },
+        {
+          "n": 4,
+          "type": "Record",
+          "display": "{chi_square: {chi2: 3.433238629121743, columns: 2, df: 1, expected: [[1674.7558672781224, 181.24413272187752], [1670.2441327218776, 180.75586727812248]], method: chi_square_independence, p_value: 0.06389668464583388, pvalue: 0.06389668464583388, rows: 2, statistic: 3.433238629121743, yates_correction: true}, fisher_exact: {conditional_confidence_interval: {lower: 0.9883125769926818, upper: 1.5466375065131048}, conditional_confidence_interval_method: exact_conditional, conditional_confidence_lower: 0.9883125769926818, conditional_confidence_upper: 1.5466375065131048, conditional_odds_ratio: 1.235731405202104, conditional_odds_ratio_estimator: conditional_mle, confidence_interval: {lower: 0.9939788967083438, upper: 1.5364574258176829}, confidence_interval_method: wald_log_odds, confidence_level: 0.95, confidence_lower: 0.9939788967083438, confidence_upper: 1.5364574258176829, effect_size: 1.2358018680005312, effect_size_name: sample_odds_ratio, method: fisher_exact_two_sided, odds_ratio: 1.2358018680005312, odds_ratio_estimator: sample_cross_product, p_value: 0.059923524322309255, pvalue: 0.059923524322309255}}"
+        },
+        {
+          "n": 5,
+          "type": "Plot",
+          "figure": "output/categorical-data-5.png"
+        },
+        {
+          "n": 6,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "Race",
+              "No",
+              "Yes",
+              "Sum"
+            ],
+            "rows": [
+              [
+                "Asian",
+                46,
+                169,
+                215
+              ],
+              [
+                "Black",
+                86,
+                330,
+                416
+              ],
+              [
+                "Hispanic",
+                89,
+                151,
+                240
+              ],
+              [
+                "Mexican",
+                147,
+                141,
+                288
+              ],
+              [
+                "Other",
+                33,
+                65,
+                98
+              ],
+              [
+                "White",
+                307,
+                2141,
+                2448
+              ],
+              [
+                "Sum",
+                708,
+                2997,
+                3705
+              ]
+            ],
+            "nrow": 7
+          }
+        },
+        {
+          "n": 7,
+          "type": "Record",
+          "display": "{chi_square: {chi2: 323.3016487345038, columns: 2, df: 5, expected: [[41.08502024291498, 173.914979757085], [79.49473684210527, 336.5052631578947], [45.86234817813765, 194.13765182186233], [55.03481781376518, 232.9651821862348], [18.727125506072873, 79.27287449392712], [467.79595141700406, 1980.204048582996]], method: chi_square_independence, p_value: 0.00000000000000000000000000000000000000000000000000000000000000000009754237575941022, pvalue: 0.00000000000000000000000000000000000000000000000000000000000000000009754237575941022, rows: 6, statistic: 323.3016487345038, yates_correction: false}, expected: [[41.08502024291498, 173.914979757085], [79.49473684210527, 336.5052631578947], [45.86234817813765, 194.13765182186233], [55.03481781376518, 232.9651821862348], [18.727125506072873, 79.27287449392712], [467.79595141700406, 1980.204048582996]], row_proportions: Table: 6 rows x 3 cols\n Race     | No                  | Yes               \n <str>    | <dbl>               | <dbl>             \n ---------+---------------------+-------------------\n Asian    | 0.21395348837209302 | 0.786046511627907 \n Black    | 0.20673076923076922 | 0.7932692307692307\n Hispanic | 0.37083333333333335 | 0.6291666666666667\n Mexican  | 0.5104166666666666  | 0.4895833333333333\n Other    | 0.336734693877551   | 0.6632653061224489\n White    | 0.12540849673202614 | 0.8745915032679739\n}"
+        },
+        {
+          "n": 8,
+          "type": "Plot",
+          "figure": "output/categorical-data-8.png"
+        },
+        {
+          "n": 9,
+          "type": "List",
+          "display": "Table: 6 rows x 7 cols\n confidence_lower    | confidence_upper    | effect_ratio        | estimate            | name           | p_value                                  | standard_error     \n <dbl>               | <dbl>               | <dbl>               | <dbl>               | <str>          | <dbl>                                    | <dbl>              \n --------------------+---------------------+---------------------+---------------------+----------------+------------------------------------------+--------------------\n 1.8225681212094644  | 2.0617929607956134  | 6.973941368078546   | 1.9421805410025388  | (intercept)    | 0.0000000000000000000000000000000000000~ | 0.06102786619374743\n -0.9881229214421394 | -0.2937235236949691 | 0.5268058404239948  | -0.6409232225685543 | Race[Asian]    | 0.00029682920228431514                   | 0.1771459586054908 \n -0.8631719719232411 | -0.3316983936677895 | 0.5502210442848655  | -0.5974351827955153 | Race[Black]    | 0.00001050866389502185                   | 0.1355824858129148 \n -1.7014775439280485 | -1.1255966039114589 | 0.2432812557399806  | -1.4135370739197537 | Race[Hispanic] | 0.0000000000000000000006474122392499877  | 0.14691110259144174\n -2.244014519491537  | -1.723691955314677  | 0.13753824743348267 | -1.9838532374031068 | Race[Mexican]  | 0.0000000000000000000000000000000000000~ | 0.13273778709228784\n -1.699977708815751  | -0.8286239563310107 | 0.2824366976632126  | -1.2643008325733809 | Race[Other]    | 0.000000012878818668686022               | 0.22228820512975436\n"
+        },
+        {
+          "n": 10,
+          "type": "List",
+          "display": "Table: 9 rows x 7 cols\n confidence_lower        | confidence_upper       | effect_ratio       | estimate                | name           | p_value                                  | standard_error          \n <dbl>                   | <dbl>                  | <dbl>              | <dbl>                   | <str>          | <dbl>                                    | <dbl>                   \n ------------------------+------------------------+--------------------+-------------------------+----------------+------------------------------------------+-------------------------\n -0.9223378680112212     | 0.22205615704107118    | 0.7045888375262814 | -0.350140855485075      | (intercept)    | 0.23039257410892677                      | 0.2919426158029246      \n 0.02792967747447057     | 0.039489727936426536   | 1.0342843132051076 | 0.033709702705448555    | Age            | 0.0000000000000000000000000000029369103~ | 0.0029490466542089993   \n 0.000012329236376339685 | 0.00001835348787446636 | 1.0000153414798048 | 0.000015341362125403022 | Income         | 0.00000000000000000000001818438199499785 | 0.0000015368270911213688\n -0.8530535977325946     | -0.0570270023613591    | 0.6344224001805101 | -0.4550403000469768     | Race[Asian]    | 0.0250399444120619                       | 0.2030717405141604      \n -0.5396959571832671     | 0.062351601101572895   | 0.7876730565773682 | -0.23867217804084712    | Race[Black]    | 0.12018606461343662                      | 0.15358638297277769     \n -1.3301184707453209     | -0.689201401414022     | 0.3643428583677352 | -1.0096599360796714     | Race[Hispanic] | 0.0000000006607772092825989              | 0.16350225677277005     \n -1.6948296538933378     | -1.113493650664376     | 0.2455728456149319 | -1.404161652278857      | Race[Mexican]  | 0.000000000000000000002846745527044051   | 0.1483027259211052      \n -1.4634550874470014     | -0.5140449831717145    | 0.3720414391645623 | -0.988750035309358      | Race[Other]    | 0.00004458166150440708                   | 0.2422009056707452      \n -0.08656566071907447    | 0.051308395108031216   | 0.9825258424804767 | -0.01762863280552163    | SleepHrsNight  | 0.616227852884614                        | 0.03517259932188516     \n"
+        },
+        {
+          "n": 11,
+          "type": "Str",
+          "display": "Exact source tables, models, and runtime figures passed."
+        }
+      ]
+    },
+    "power-sample-size": {
+      "inputs": "b9f5c8fc0637a377",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{alpha: 0.05, effect_size: 0.8695652173913044, method: noncentral_t, n: 20.0, n_raw: 20.0, power: 0.7641668029654438, strict: false}"
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{alpha: 0.05, effect_size: 0.5333333333333333, method: noncentral_t, n: 57, n_raw: 56.16413131273876, power: 0.8, strict: false}"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{power_with_three_per_group: {alpha: 0.05, effect_size: 1.4285714285714286, method: noncentral_t, n: 3.0, n_raw: 3.0, power: 0.2709095471451394, strict: false}, required_for_80_percent: {alpha: 0.05, effect_size: 1.4285714285714286, method: noncentral_t, n: 9, n_raw: 8.76470999953727, power: 0.8, strict: false}}"
+        },
+        {
+          "n": 4,
+          "type": "Record",
+          "display": "{power_with_five_per_group: {alpha: 0.05, method: two_sample_proportions_normal, n: 5, n_raw: 5.0, note: n is per group, p1: 0.8, p2: 0.2, power: 0.4688158931787389}, required_for_90_percent: {alpha: 0.05, method: two_sample_proportions_normal, n: 13, n_raw: 12.377014315093511, note: n is per group, p1: 0.8, p2: 0.2, power: 0.9}}"
+        },
+        {
+          "n": 5,
+          "type": "Record",
+          "display": "{alpha: 0.00000005, method: two_sample_proportions_normal, n: 157590, n_raw: 157589.48764299115, note: n is per group, p1: 0.05, p2: 0.055, power: 0.8}"
+        },
+        {
+          "n": 6,
+          "type": "Str",
+          "display": "Every published section 8.5 calculation passed."
+        }
+      ]
+    },
+    "tidying-models": {
+      "inputs": "8f59baea6f218720",
+      "seconds": 0.4,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Nil"
+        },
+        {
+          "n": 2,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "term",
+              "estimate",
+              "std_error",
+              "p_value"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                46.69313136231802,
+                7.572884779154592,
+                7.825832933522128e-10
+              ],
+              [
+                "PhysActiveYes",
+                9.274924731642146,
+                4.461720106078603,
+                0.037711845766825146
+              ],
+              [
+                "Age",
+                -0.5903616430454703,
+                0.12820585394307513,
+                0.00000427846104706047
+              ],
+              [
+                "Gendermale",
+                385.1989414002704,
+                4.351233232379205,
+                0
+              ]
+            ],
+            "nrow": 4
+          }
+        },
+        {
+          "n": 3,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "term",
+              "p_value"
+            ],
+            "rows": [
+              [
+                "Gendermale",
+                0
+              ],
+              [
+                "Age",
+                0.00000427846104706047
+              ],
+              [
+                "PhysActiveYes",
+                0.037711845766825146
+              ]
+            ],
+            "nrow": 3
+          }
+        },
+        {
+          "n": 4,
+          "type": "Plot",
+          "figure": "output/tidying-models-4.png"
+        },
+        {
+          "n": 5,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "complete_rows",
+              "excluded_rows",
+              "degrees_freedom",
+              "r_squared",
+              "adjusted_r_squared",
+              "residual_mse"
+            ],
+            "rows": [
+              [
+                3438,
+                269,
+                3434,
+                0.6968929855756975,
+                0.6966281862037484,
+                16263.141536268291
+              ]
+            ],
+            "nrow": 1
+          }
+        },
+        {
+          "n": 6,
+          "type": "Str",
+          "display": "Exact tidy outputs and runtime residual figure passed."
+        }
+      ]
+    }
+  },
+  "problems": []
+}

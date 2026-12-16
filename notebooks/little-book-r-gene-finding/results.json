@@ -1,0 +1,399 @@
+{
+  "schema": 1,
+  "run": {
+    "state": "RAN",
+    "date": "2026-12-16",
+    "version": "1.9.1",
+    "system": "win32 x64"
+  },
+  "parts": {
+    "little-book-r-gene-finding": {
+      "inputs": "481dff8fa7ae4c7d",
+      "seconds": 5.2,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "codon",
+              "amino_acid"
+            ],
+            "rows": [
+              [
+                "TTT",
+                "F"
+              ],
+              [
+                "TTC",
+                "F"
+              ],
+              [
+                "TTA",
+                "L"
+              ],
+              [
+                "TTG",
+                "L"
+              ],
+              [
+                "TCT",
+                "S"
+              ],
+              [
+                "TCC",
+                "S"
+              ],
+              [
+                "TCA",
+                "S"
+              ],
+              [
+                "TCG",
+                "S"
+              ],
+              [
+                "TAT",
+                "Y"
+              ],
+              [
+                "TAC",
+                "Y"
+              ],
+              [
+                "TAA",
+                "Stop"
+              ],
+              [
+                "TAG",
+                "Stop"
+              ],
+              [
+                "TGT",
+                "C"
+              ],
+              [
+                "TGC",
+                "C"
+              ],
+              [
+                "TGA",
+                "Stop"
+              ],
+              [
+                "TGG",
+                "W"
+              ],
+              [
+                "CTT",
+                "L"
+              ],
+              [
+                "CTC",
+                "L"
+              ],
+              [
+                "CTA",
+                "L"
+              ],
+              [
+                "CTG",
+                "L"
+              ]
+            ],
+            "nrow": 64
+          }
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{ATG_start_positions: [4, 16], TAA_start_positions: [10], TAG_start_positions: [], TGA_start_positions: [], sequence: DNA(AAAATGCAGTAACCCATGCCC)}"
+        },
+        {
+          "n": 3,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "position",
+              "codon",
+              "kind",
+              "frame"
+            ],
+            "rows": [
+              [
+                7,
+                "TAG",
+                "stop",
+                1
+              ],
+              [
+                53,
+                "TAA",
+                "stop",
+                2
+              ],
+              [
+                58,
+                "TAG",
+                "stop",
+                1
+              ],
+              [
+                64,
+                "TAA",
+                "stop",
+                1
+              ],
+              [
+                78,
+                "TAG",
+                "stop",
+                3
+              ],
+              [
+                93,
+                "TGA",
+                "stop",
+                3
+              ],
+              [
+                95,
+                "ATG",
+                "start",
+                2
+              ],
+              [
+                96,
+                "TGA",
+                "stop",
+                3
+              ],
+              [
+                137,
+                "ATG",
+                "start",
+                2
+              ],
+              [
+                141,
+                "TGA",
+                "stop",
+                3
+              ],
+              [
+                224,
+                "ATG",
+                "start",
+                2
+              ],
+              [
+                225,
+                "TGA",
+                "stop",
+                3
+              ],
+              [
+                234,
+                "TGA",
+                "stop",
+                3
+              ],
+              [
+                236,
+                "ATG",
+                "start",
+                2
+              ],
+              [
+                246,
+                "TAG",
+                "stop",
+                3
+              ],
+              [
+                255,
+                "TAA",
+                "stop",
+                3
+              ],
+              [
+                264,
+                "TAG",
+                "stop",
+                3
+              ],
+              [
+                295,
+                "TAG",
+                "stop",
+                1
+              ],
+              [
+                298,
+                "ATG",
+                "start",
+                1
+              ],
+              [
+                318,
+                "ATG",
+                "start",
+                3
+              ]
+            ],
+            "nrow": 33
+          }
+        },
+        {
+          "n": 4,
+          "type": "Record",
+          "display": "{sequence: DNA(ATGCTGA), start_frame: 2, start_position: 137, stop_frame: 3, stop_position: 141}"
+        },
+        {
+          "n": 5,
+          "type": "List",
+          "display": "[{end: 12, frame: 0, length: 9, protein: Protein(MQ), start: 3}]"
+        },
+        {
+          "n": 6,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "start",
+              "end",
+              "length",
+              "frame",
+              "protein"
+            ],
+            "rows": [
+              [
+                297,
+                480,
+                183,
+                0,
+                "Protein(MGLIQEEWSDQSVTGFQERNLKHVEHNEQEEKICDHAPHAAAHSPGVPSDHPRGRAAHDS)"
+              ],
+              [
+                317,
+                371,
+                54,
+                2,
+                "Protein(MERSKCYGVSRKKSQTC)"
+              ]
+            ],
+            "nrow": 2
+          }
+        },
+        {
+          "n": 7,
+          "type": "Record",
+          "display": "{DNA: DNA(ATGCAGTAA), codons: [ATG, TGC, GCA, CAG, AGT, GTA, TAA], predicted_protein: Protein(MQ)}"
+        },
+        {
+          "n": 8,
+          "type": "Record",
+          "display": "{forward: DNA(AAAATGCTTAAACCATTGCCC), reverse_complement: DNA(GGGCAATGGTTTAAGCATTTT), reverse_strand_ORFs: [{end: 14, frame: 2, length: 9, protein: Protein(MV), start: 5}]}"
+        },
+        {
+          "n": 9,
+          "type": "Record",
+          "display": "{Dengue_ORFs: 116, longest_Dengue_ORF: 10179}"
+        },
+        {
+          "n": 10,
+          "type": "Int",
+          "display": "116"
+        },
+        {
+          "n": 11,
+          "type": "Record",
+          "display": "{biological_end: 10722, biological_start: 10705, end_exclusive: 10722, start_zero_based: 10704}"
+        },
+        {
+          "n": 12,
+          "type": "Protein",
+          "display": "Protein(MEWCC)"
+        },
+        {
+          "n": 13,
+          "type": "Int",
+          "display": "62"
+        },
+        {
+          "n": 14,
+          "type": "Int",
+          "display": "2"
+        },
+        {
+          "n": 15,
+          "type": "Record",
+          "display": "{ORF_bases: 248, amino_acids: 81, bases_before_stop: 245, complete_coding_bases: 243}"
+        },
+        {
+          "n": 16,
+          "type": "Int",
+          "display": "111"
+        },
+        {
+          "n": 17,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "start",
+              "end",
+              "length",
+              "frame",
+              "protein"
+            ],
+            "rows": [
+              [
+                40,
+                1423,
+                1383,
+                1,
+                "Protein(MAEQKCNTSTMDADKIVFKVNNQVVSLKPEIIVDQYEYKYPAIKDLKKPCITLGKAPDLNKAYKSVLSCMSAAKLDPDDVCSYLAAAMQFFEGTCPEDWTSYGIVIARKGDKITPGSLVEIKRTDVEGNWALTGGMELTRDPTVPEHASLVGLLLSLYRLSKISGQSTGNYKTNIADRIEQIFETAPFVKIVEHHTLMTTHKMCANWSTIPNFRFLAGTYDMFFSRIEHLYSAIRVGTVVTAYEDCSGLVSFTGFIKQINLTAREAILYFFHKNFEEEIRRMFEPGQETAVPHSYFIHFRSLGLSGKSPYSSNAVGHVFNLIHFVGCYMGQVRSLNATVIAACAPHEMSVLGGYLGEEFFGKGTFERRFFRDEKELQEYEAAELTKTDVALADDGTVNSDDEDYFSGETRSPEAVYTRIIMNGGRLKRSHIRRYVSVSSNHQARPNSFAEFLNKTYSSDS)"
+              ],
+              [
+                1513,
+                2407,
+                894,
+                1,
+                "Protein(MSKIFVNPSAIRAGLADLEMAEETVDLINRNIEDNQAHLQGEPIEVDNLPEDMGRLHLDDGKSPNPGEMAKVGEGKYREDFQMDEGEDPSLLFQSYLDNVGVQIVRQIRSGERFLKIWSQTVEEIISYVAVNFPNPPGKSSEDKSTQTTGRELKKETTPTPSQRESQSSKARMAAQTASGPPALEWSATNEEDDLSVEAEIAHQIAESFSKKYKFPSRSSGILLYNFEQLKMNLDDIVKEAKNVPGVTRLARDGSKLPLRCVLGWVALANSKKFQLLVESNKLSKIMQDDLNRYTSC)"
+              ],
+              [
+                1895,
+                2204,
+                309,
+                2,
+                "Protein(MSRSTFPTLQESLQRINQPRLPAESSRRRQHPLLLREKANPRKPGWRLKLLLALQPLNGRPPMKRMIYQWRLRSLTRLQKVSPKNISFPLDPQGYSCIILSN)"
+              ],
+              [
+                2465,
+                3104,
+                639,
+                2,
+                "Protein(MKKTGNTTDKMNFLRKIVKNCRDEDTQKPSPVSAPLDDDDLWLPPPEYVPLKELTSKKNRRNFCINGGVKVCSPNGYSFGILRHILRSFDEIYSGNHRMVGLVKVVIGLALSGAPVPEGMNWVYKLRRTLIFQWADSRGPLEGEELEYSQEITWDDNTEFVGLQIRVSAKQCHIRGRIWCINMNSRAGQLWSDMSLQTQRSEEDKDSSLLLE)"
+              ],
+              [
+                3317,
+                4892,
+                1575,
+                2,
+                "Protein(MVPQALLFVPLLVFPLCFGKFPIYTIPDKLGPWSPIDIHHLSCPNNLVVEDEGCTNLSGFSYMELKVGYISAIKMNGFTCTGVVTEAETYTNFVGYVTTTFKRKHFRPTPDACRAAYNWKMAGDPRYEESLHNPYPDYHWLRTVKTTKESLVIISPSVADLDPYDRSLHSRVFPGGNCSGVAVSSTYCSTNHDYTIWMPENPRLGMSCDIFTNSRGKRASKGSETCGFVDERGLYKSLKGACKLKLCGVLGLRLMDGTWVAMQTSNETKWCPPGQLVNLHDFRSDEIEHLVVEELVKKREECLDALESIMTTKSVSFRRLSHLRKLVPGFGKAYTIFNKTLMEADAHYKSVRTWNEIIPSKGCLRVGGRCHPHVNGVFFNGIILGPDGNVLIPEMQSSLLQQHMELLVSSVIPLMHPLADPSTVFKNGDEAEDFVEVHLPDVHERISGVDLGLPNWGKYVLLSAGALTALMLIIFLMTCWRRVNRSEPTQHNLRGTGREVSVTPQSGKIISSWESYKSGGETGL)"
+              ],
+              [
+                5417,
+                11846,
+                6429,
+                2,
+                "Protein(MLDPGEVYDDPIDPIELEAEPRGTPTVPNILRNSDYNLNSPLIEDPARLMLEWLKTGNRPYRMTLTDNCSRSFRVLKDYFKKVDLGSLKVGGMAAQSMISLWLYGAHSESNRSRRCITDLAHFYSKSSPIEKLLNLTLGNRGLRIPPEGVLSCLERVDYDNAFGRYLANTYSSYLFFHVITLYMNALDWDEEKTILALWKDLTSVDIGKDLVKFKDQIWGLLIVTKDFVYSQSSNCLFDRNYTLMLKDLFLSRFNSLMVLLSPPEPRYSDDLISQLCQLYIAGDQVLSMCGNSGYEVIKILEPYVVNSLVQRAEKFRPLIHSLGDFPVFIKDKVSQLEETFGSCARRFFRALDQFDNIHDLVFVYGCYRHWGHPYIDYRKGLSKLYDQVHIKKVIDKSYQECLASDLARRILRWGFDKYSKWYLDSRFLARDHPLTPYIKTQTWPPKHIVDLVGDTWHKLPITQIFEIPESMDPSEILDDKSHSFTRTRLASWLSENRGGPVPSEKVIITALSKPPVNPREFLKSIDLGGLPDEDLIIGLKPKERELKIEGRFFALMSWNLRLYFVITEKLLANYILPLFDALTMTDNLNKVFKKLIDRVTGQGLLDYSRVTYAFHLDYEKWNNHQRLESTEDVFSVLDQVFGLKRVFSRTHEFFQKSWIYYSDRSDLIGLREDQIYCLDASNGPTCWNGQDGGLEGLRQKGWSLVSLLMIDRESQIRNTRTKVLAQGDNQVLCPTYMLSPGLSQEGLLYELESISRNAFSIYRAVEEGASKLGLIIKKEETMCSYDFLIYGKTPLFRGNILVPESKRWARVSCVSNDQIVNLANIMSTVSTNALTVAQHSQSLIKPMRDFLLMSVQAVFHYLLFSPILKGRVYKILSAEGESFLLAMSRIIYLDPSLGGVSGMSLGRFHIRQFSDPVSEGLSFWREIWLSSHESWIHALCQEAGNPDLGERTLESFTRLLEDPTTLNIRGGASPTILLKDAIRKALYDEVDKVENSEFREAILLSKTHRDNFILFLTSVEPLFPRFLSELFSSSFLGIPESIIGLIQNSRTIRRQFRKSLSKTLEESFYNSEIHGISRMTQTPQRVGGVWPCSSERADLLREISWGRKVVGTTVPHPSEMLGLLPKSSISCTCGATGGGNPRVSVSVLPSFDQSFFCTGPLKGYLGSSTSMSTQLFHAWEKVTNVHVVKRALSLKESINWFITRDSNLAQTLIRNIVSLTGPDFPLEEAPVFKRTGSALHRFKSARYSEGGYSSVCPNLLSHISVSTDTMSDLTQDGKNYDFMFQPLMLYAQTWTSELVQRDTRLRDSTFHWHLQCNRCVRPIDDVTLETSQIFEFPDVSKRISRMVSGAVPHFQRLPDIRLRPGDFESLSGREKSHHIGSAQGLLYSILVAIHDSGYNDGTIFPVNIYGKVSPRDYLRGLARGVLIGSSICFLTRMTNININRPLELISGVISYILLRLDNHPSLYIMLREPSFREEIFSIPQKIPAAYPTTMKEGNRSILCYLQHVLRYEREVITASPENDWLWIFSDFRSAKMTYLTLITYQSHLLLQRVERNLSKSMRDNLRQLSSLMRQVLGGHGEDTLESDDNIQRLLKDSLRRTRWVDQEVRHAARTMTGDYSPNKKVSRKVGCSEWVCSAQQVAVSTSANPAPVSELDIRALSKRFQNPLISGLRVVQWATGAHYKLKPILDDLNVFPSLCLVVGDGSGGISRAVLNMFPDAKLVFNSLLEVNDLMASGTHPLPPSAIMRGGNDIVSRVIDFDSIWEKPSDLRNLATWKYFQSVQKQVNMSYDLIICDAEVTDIASINRITLLMSDFALSIDGPLYLVFKTYGTMLVNPNYKAIQHLSRAFPSVTGFITQVTSSFSSELYLRFSKRGKFFRDAEYLTSSTLREMSLVLFNCSSPKSEMQRARSLNYQDLVRGFPEEIISNPYNEMIITLIDSDVESFLVHKMVDDLELQRGTLSKVAIIIAIMIVFSNRVFNVSKPLTDPLFYPPSDPKILRHFNICCSTMMYLSTALGDVPSFARLHDLYNRPITYYFRKQVILGNVYLSWSWSNDTSVFKRVACNSSLSLSSHWIRLIYKIVKTTRLVGSIKDLSGEVERHLHRYNRWITLENIRSRSSLLDYSCLCIGYSWKPAHAKTLV)"
+              ]
+            ],
+            "nrow": 6
+          }
+        }
+      ]
+    }
+  },
+  "problems": []
+}

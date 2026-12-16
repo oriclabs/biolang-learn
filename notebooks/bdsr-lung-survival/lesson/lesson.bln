@@ -1,0 +1,1036 @@
+# 9 Survival analysis
+
+This is a source-faithful BioLang port of Stephen D. Turner's [Survival analysis](https://bdsr.stephenturner.us/survival.html) chapter in *Biological Data Science with R*. It follows sections 9.1 through 9.3.2 in the same learning order, including every numbered exercise, while generating the analytical figures in BioLang rather than copying published images.
+
+Select **Prepare all** once before running. Studio downloads five declared teaching datasets and verifies their exact size and SHA-256. Event values use `1 = event happened` and `0 = censored` throughout.
+
+Short **Understanding …** panels provide optional background before each major method. They stay collapsed in Studio so the explanation → code → result flow remains compact; open one whenever you want more context. Each source figure is shown first with the source's grouping, palette, legend wording, and statistical layers. Collapsible **Enhanced BioLang view** steps then add readable labels, risk tables, or other teaching aids without being mistaken for the original figure.
+
+## 9.1 Background
+
+Survival analysis studies **time until an event**. The event might be death, relapse, recovery, equipment failure, or another clearly defined endpoint. Ordinary averages are not enough because some people leave the study without having the event. Their last known event-free time is still useful information.
+
+### 9.1.1 Definitions
+
+- **Time** is the observed follow-up duration.
+- **Event** is `1` when the endpoint was observed.
+- **Censored** is `0` when follow-up ended first. Censoring does not mean the person survived forever; it means their event time is not known beyond that point.
+- **Survival probability** `S(t)` is the estimated probability of remaining event-free beyond time `t`.
+- **Hazard** is the instantaneous event rate among people still at risk. It is not the same thing as probability.
+
+> **Understanding censoring**
+>
+> **Use it when:** follow-up can end before the event occurs, for example when a participant leaves a study or is still event-free when the study closes.
+>
+> **How to read it:** a censored person contributes information until their last observed time. A censor mark does not make the survival curve fall, but that person is absent from later risk sets.
+>
+> **Watch out for:** censoring must be plausibly unrelated to a person's unobserved event time after accounting for the model. Heavy or unequal loss to follow-up can make a comparison misleading.
+
+A Kaplan-Meier curve changes only when events occur. A short mark on a horizontal section records a censoring time. The number at risk falls after both events and censoring.
+
+### 9.1.2 Cox proportional-hazards model
+
+The Cox model compares event rates while accounting for predictors. A hazard ratio of `1` means equal fitted hazards, a value above `1` means a higher fitted event rate, and a value below `1` means a lower fitted event rate. It is not a ratio of median survival times and not an individual probability.
+
+The model assumes hazard ratios stay roughly constant over follow-up. BioLang reports this limitation and a descriptive proportional-hazards screen; a scientific analysis should also inspect time-varying effects and study design.
+
+## 9.2 Survival analysis in BioLang
+
+### 9.2.1 Getting started
+
+The lung-cancer data contain 228 people and ten source variables. This lesson uses a narrow CSV derived from the `survival` package: `time`, an explicit 0/1 `event`, a readable sex label, and the predictors used later.
+
+```biolang
+let lung = read_csv("lung.csv")
+{rows: nrow(lung), columns: ncol(lung), preview: head(lung, 6)}
+```
+
+Always check the coding before fitting. Here `165` events were observed and `63` observations were censored.
+
+```biolang
+{
+    people: nrow(lung),
+    events: lung |> col("event") |> filter(|value| value == 1) |> len(),
+    censored: lung |> col("event") |> filter(|value| value == 0) |> len(),
+    follow_up_days: summary(lung |> col("time"))
+}
+```
+
+### 9.2.2 Survival curves
+
+> **Understanding Kaplan-Meier estimation**
+>
+> **Use it when:** the outcome is time to an event and some observations are censored.
+>
+> **How to read it:** each vertical drop is one or more events; flat sections contain no events; small marks show censoring; the shaded confidence interval expresses uncertainty; the risk table shows how many observations still support each part of the curve.
+>
+> **Watch out for:** the far-right tail is often based on very few people. A wide confidence band or a small risk count means that apparent late differences are uncertain. Median survival exists only if the curve reaches `0.5`.
+
+The overall product-limit estimate has a median survival of 310 days. The verified R 4.5.2 reference gives a 95% interval from 285 to 363 days.
+
+```biolang
+let lung_overall = kaplan_meier(lung |> col("time"), lung |> col("event"))
+let lung_median_index = range(0, len(lung_overall.survival))
+    |> filter(|index| lung_overall.survival[index] <= 0.5)
+    |> first()
+{
+    median_days: lung_overall.times[lung_median_index],
+    event_times: len(lung_overall.times),
+    last_estimated_survival: last(lung_overall.survival)
+}
+```
+
+Now estimate separate curves for males and females. The `format: "spec"` form exposes every risk set, event count, censor count, survival estimate, and Greenwood standard error before drawing anything.
+
+```biolang
+let lung_sex_spec = kaplan_meier(lung, {
+    time: "time", event: "event", group: "sex", format: "spec",
+    title: "Kaplan-Meier curve for lung cancer survival"
+})
+lung_sex_spec.groups
+```
+
+At the chapter's requested 100-day intervals, males have estimated survival `0.8261` at day 100 and `0.2232` at day 500; females have `0.9221` and `0.4110`. The plotted risk table below computes its counts directly from the complete event/censor history.
+
+The colon-cancer dataset contains two records per person. The prepared file has already retained only the death endpoint (`etype == 2`), leaving 929 people.
+
+```biolang
+let colon = read_csv("colon.csv")
+{
+    people: nrow(colon),
+    events: colon |> col("event") |> filter(|value| value == 1) |> len(),
+    treatment_groups: unique(colon |> col("rx"))
+}
+```
+
+### 9.2.3 Kaplan-Meier plots
+
+The source builds the lung figure in three steps. Keeping all three is useful: the first exposes the raw curves, the second adds readable group styling, and the third adds the inferential context needed for interpretation.
+
+First draw the two black curves without a legend—the BioLang equivalent of the source's base-R `plot(sfit)` figure. The source data use `sex=1` and `sex=2`, so this source-matched view keeps those labels internally even though the rest of the lesson uses readable labels.
+
+```biolang
+let lung_source_sex = table({
+    time: lung |> col("time"), event: lung |> col("event"),
+    sex: lung |> col("sex") |> map(|value| if value == "Male" { "sex=1" } else { "sex=2" })
+})
+kaplan_meier(lung_source_sex, {
+    time: "time", event: "event", group: "sex",
+    confidence: false, legend: false, censor_marks: false,
+    colors: ["#000000", "#000000"], theme: "classic",
+    title: "", xlabel: "", ylabel: "", panel_border: true,
+    scale_expansion: true, scale_expansion_fraction: 0.04,
+    x_ticks: [0, 200, 400, 600, 800, 1000],
+    y_ticks: [0, 0.2, 0.4, 0.6, 0.8, 1.0], y_tick_decimals: 1, y_tick_rotation: -90,
+    text_scale: 2.5, margin_left: 158, margin_right: 80, margin_top: 157, margin_bottom: 196,
+    width: 1344, height: 960, format: "svg"
+})
+```
+
+Next reproduce the source's plain `ggsurvplot(sfit)`: the survminer-style white panel, ggplot hue palette, default strata wording, and no confidence band, p-value, or risk table.
+
+```biolang
+kaplan_meier(lung_source_sex, {
+    time: "time", event: "event", group: "sex",
+    confidence: false, risk_table: false,
+    palette: "ggplot", legend_title: "Strata", legend_position: "top", theme: "classic",
+    scale_expansion: true, line_width: 4, censor_size: 7, censor_width: 2.5,
+    title: "", xlabel: "Time", ylabel: "Survival probability", x_title_y: 936, y_title_x: 31,
+    x_ticks: [0, 250, 500, 750, 1000],
+    y_ticks: [0, 0.25, 0.5, 0.75, 1.0], y_tick_decimals: 2,
+    text_scale: 2.4, margin_left: 135, margin_right: 18, margin_top: 127, margin_bottom: 103,
+    width: 1344, height: 960, format: "svg"
+})
+```
+
+<!-- bl:step title="Enhanced BioLang view — overall survival with uncertainty" -->
+
+The source computes but does not plot the unstratified curve. This optional BioLang view answers a useful additional question: what is survival in the whole lung cohort, without separating sex? The shaded region is the same Greenwood log-scale 95% confidence interval used by R `survfit`.
+
+```biolang
+kaplan_meier(lung, {
+    time: "time", event: "event", confidence: true,
+    theme: "classic", title: "Lung cancer survival",
+    xlabel: "Days", ylabel: "Survival probability",
+    width: 760, height: 480, format: "svg"
+})
+```
+
+**What to observe:** the curve falls most steadily during roughly the first 600 days. Its confidence band widens toward the right because fewer people remain under observation.
+
+<!-- /bl:step -->
+
+For the grouped figure, compute the log-rank test first and pass its p-value into the plot. The colours correspond to the source figure's blue and orchid groups, while the SVG itself is independently rendered by BioLang.
+
+> **Understanding the log-rank test**
+>
+> **Use it when:** you want to test whether two or more groups have the same survival experience over the observed follow-up.
+>
+> **How to read it:** the test compares observed with expected events at every event time, then combines those differences. A small p-value indicates evidence that at least one whole curve differs.
+>
+> **Watch out for:** it does not measure the size or clinical importance of a difference, and it may be hard to interpret when curves cross. Always inspect the curves, confidence bands, and risk table with the p-value.
+
+```biolang
+let male = lung |> filter(|row| row.sex == "Male")
+let female = lung |> filter(|row| row.sex == "Female")
+let lung_sex_logrank = log_rank_test(
+    male |> col("time"), male |> col("event"),
+    female |> col("time"), female |> col("event")
+)
+kaplan_meier(lung, {
+    time: "time", event: "event", group: "sex",
+    confidence: true, risk_table: true,
+    risk_times: [0, 250, 500, 750, 1000],
+    p_label: "p = 0.0013", p_x: 20, p_y: 0.2,
+    colors: ["#1C86EE", "#EE7AE9"], legend_title: "Sex",
+    legend_position: "top", theme: "classic", scale_expansion: true,
+    line_width: 4, censor_size: 7, censor_width: 2.5, confidence_alpha: 0.22,
+    title: "Kaplan-Meier Curve for Lung Cancer Survival", title_align: "left",
+    xlabel: "", ylabel: "Survival probability", y_title_x: 31,
+    x_ticks: [0, 250, 500, 750, 1000],
+    y_ticks: [0, 0.25, 0.5, 0.75, 1.0], y_tick_decimals: 2,
+    risk_table_title: "Number at risk", risk_table_xlabel: "Time",
+    risk_table_ylabel: "Sex", risk_table_colored_labels: true,
+    risk_table_top_offset: 149, risk_table_title_gap: 84, risk_table_row_spacing: 44,
+    risk_table_axis_gap: 22, risk_table_tick_offset: 25,
+    risk_table_xlabel_offset: 60, risk_table_ylabel_x: 28,
+    text_scale: 2.4, margin_left: 135, margin_right: 18, margin_top: 182, margin_bottom: 364,
+    width: 1344, height: 1536, format: "svg"
+})
+```
+
+**What to observe:** the female curve remains above the male curve through most of follow-up. Both confidence bands widen late, and the risk table shows why: only a small number of people remain at risk.
+
+The log-rank result matches R `survdiff`: chi-square `10.3267419549`, one degree of freedom, p `0.0013111645`. It compares the whole curves, not just their medians.
+
+```biolang
+lung_sex_logrank
+```
+
+#### Exercise 1 — Prepare the colon death endpoint
+
+The source `colon` data have two rows per participant: one for recurrence and one for death. The prepared teaching file performs the requested `etype == 2` filter ahead of time, so its 929 rows are already one death-endpoint record per person. Inspecting the first rows still verifies what will enter the analysis.
+
+```biolang
+{rows: nrow(colon), columns: ncol(colon), preview: head(colon, 6)}
+```
+
+#### Exercise 2 — Check the coding
+
+In the original colon table, `sex = 0` means female, `sex = 1` means male, `status = 1` means the endpoint occurred, and `status = 0` means censored. That differs from the original lung table, where `status = 2` means death and `status = 1` means censored. The prepared CSV deliberately normalises both datasets to readable sex labels and `event = 1/0`.
+
+```biolang
+{
+    sex_counts: colon |> cross_tab("sex", "event", {
+        row_order: ["Female", "Male"], col_order: ["0", "1"]
+    }),
+    event_rule: "1 = death observed; 0 = censored"
+}
+```
+
+#### Exercise 3 — Compare male and female life tables
+
+This helper reads the last Kaplan-Meier step at or before a requested time. Risk counts include everyone whose recorded follow-up reaches that time.
+
+```biolang
+fn survival_at(curve, at) {
+    let available = range(0, len(curve.times)) |> filter(|index| curve.times[index] <= at)
+    if len(available) == 0 { return 1.0 }
+    curve.survival[last(available)]
+}
+
+let colon_female = colon |> filter(|row| row.sex == "Female")
+let colon_male = colon |> filter(|row| row.sex == "Male")
+let colon_female_curve = kaplan_meier(colon_female |> col("time"), colon_female |> col("event"))
+let colon_male_curve = kaplan_meier(colon_male |> col("time"), colon_male |> col("event"))
+let colon_check_times = [0, 500, 1000, 1500, 2000]
+table({
+    day: colon_check_times,
+    female_at_risk: colon_check_times |> map(|day| colon_female |> filter(|row| row.time >= day) |> nrow()),
+    female_survival: colon_check_times |> map(|day| survival_at(colon_female_curve, day)),
+    male_at_risk: colon_check_times |> map(|day| colon_male |> filter(|row| row.time >= day) |> nrow()),
+    male_survival: colon_check_times |> map(|day| survival_at(colon_male_curve, day))
+})
+```
+
+Neither sex fares consistently better: the estimates are nearly identical at 1,500 and 2,000 days.
+
+#### Exercise 4 — Plot colon survival by sex
+
+The corresponding colon plot compares female and male participants. Around day 2,000 the estimated survival probabilities are `0.5473` and `0.5453`, so the curves nearly overlap.
+
+```biolang
+let colon_sex_test = log_rank_test(
+    colon |> col("time"), colon |> col("event"), colon |> col("sex")
+)
+let colon_sex_ordered = concat(colon_female, colon_male)
+let colon_source_sex = table({
+    time: colon_sex_ordered |> col("time"), event: colon_sex_ordered |> col("event"),
+    sex: colon_sex_ordered |> col("sex") |> map(|value| if value == "Female" { "sex=0" } else { "sex=1" })
+})
+kaplan_meier(colon_source_sex, {
+    time: "time", event: "event", group: "sex",
+    confidence: true, risk_table: false,
+    p_value: colon_sex_test.p_value,
+    palette: "ggplot", legend_title: "Strata", theme: "classic",
+    title: "", xlabel: "Time", ylabel: "Survival probability",
+    width: 760, height: 500, format: "svg"
+})
+```
+
+<!-- bl:step title="Enhanced BioLang view — readable sex labels and risk table" -->
+
+The source-matched plot above keeps the original numeric strata. This optional view restores readable labels and adds the number at risk at the same times used in Exercise 3.
+
+```biolang
+kaplan_meier(colon_sex_ordered, {
+    time: "time", event: "event", group: "sex",
+    confidence: true, risk_table: true,
+    risk_times: [0, 500, 1000, 1500, 2000],
+    p_value: colon_sex_test.p_value,
+    colors: ["#F8766D", "#00BFC4"], legend_title: "Sex",
+    theme: "classic", title: "Colon cancer survival by sex",
+    xlabel: "Days", ylabel: "Survival probability",
+    width: 860, height: 560, format: "svg"
+})
+```
+
+<!-- /bl:step -->
+
+**What to observe:** the two colon curves overlap through most of follow-up. A large sample can still produce precise estimates, but the picture here suggests little separation by sex.
+
+The R log-rank reference is chi-square `0.02015`, p `0.8871`, so this exercise does not find evidence of different survival by sex.
+
+#### Exercise 5 — Differentiation and positive lymph nodes
+
+First compare well, moderately, and poorly differentiated tumours. Differentiation is missing for 23 participants, which the survival routines omit rather than silently assigning to a group.
+
+```biolang
+let colon_differ = concat(
+    concat(
+        colon |> filter(|row| row.differentiation == "Well"),
+        colon |> filter(|row| row.differentiation == "Moderate")
+    ),
+    colon |> filter(|row| row.differentiation == "Poor")
+)
+let colon_differ_test = log_rank_test(
+    colon_differ |> col("time"), colon_differ |> col("event"),
+    colon_differ |> col("differentiation")
+)
+let colon_source_differ = table({
+    time: colon_differ |> col("time"), event: colon_differ |> col("event"),
+    differ: colon_differ |> col("differentiation") |> map(|value|
+        if value == "Well" { "differ=1" } else if value == "Moderate" { "differ=2" } else { "differ=3" }
+    )
+})
+kaplan_meier(colon_source_differ, {
+    time: "time", event: "event", group: "differ",
+    confidence: false, risk_table: false,
+    p_value: colon_differ_test.p_value,
+    palette: "ggplot", legend_title: "Strata", theme: "classic",
+    title: "", xlabel: "Time", ylabel: "Survival probability",
+    width: 760, height: 500, format: "svg"
+})
+```
+
+**What to observe:** the poorly differentiated group falls fastest. The global log-rank p-value is about `0.000185`; it says at least one curve differs, not that every pair differs.
+
+Now compare people with detectable cancer in at least four lymph nodes against everyone below that threshold.
+
+```biolang
+let colon_node4_test = log_rank_test(
+    colon |> col("time"), colon |> col("event"), colon |> col("node4")
+)
+let colon_node4_ordered = concat(
+    colon |> filter(|row| row.node4 == "Fewer than 4"),
+    colon |> filter(|row| row.node4 == "4 or more")
+)
+let colon_source_node4 = table({
+    time: colon_node4_ordered |> col("time"), event: colon_node4_ordered |> col("event"),
+    node4: colon_node4_ordered |> col("node4") |> map(|value| if value == "Fewer than 4" { "node4=0" } else { "node4=1" })
+})
+kaplan_meier(colon_source_node4, {
+    time: "time", event: "event", group: "node4",
+    confidence: true, risk_table: false,
+    p_value: colon_node4_test.p_value,
+    palette: "ggplot", legend_title: "Strata", theme: "classic",
+    title: "", xlabel: "Time", ylabel: "Survival probability",
+    width: 760, height: 500, format: "svg"
+})
+```
+
+<!-- bl:step title="Enhanced BioLang view — clinical labels and risk tables" -->
+
+These optional versions translate the source's factor codes and add risk counts. Their statistical curves are the same as the source-matched figures above.
+
+```biolang
+kaplan_meier(colon_differ, {
+    time: "time", event: "event", group: "differentiation",
+    confidence: false, risk_table: true,
+    risk_times: [0, 500, 1000, 1500, 2000],
+    p_value: colon_differ_test.p_value,
+    colors: ["#00BA38", "#619CFF", "#F8766D"],
+    legend_title: "Differentiation", theme: "classic",
+    title: "Colon survival by tumour differentiation",
+    xlabel: "Days", ylabel: "Survival probability",
+    width: 860, height: 560, format: "svg"
+})
+```
+
+```biolang
+kaplan_meier(colon_node4_ordered, {
+    time: "time", event: "event", group: "node4",
+    confidence: true, risk_table: true,
+    risk_times: [0, 500, 1000, 1500, 2000],
+    p_value: colon_node4_test.p_value,
+    colors: ["#F8766D", "#00BFC4"], legend_title: "Positive nodes",
+    theme: "classic", title: "Colon survival by four-node threshold",
+    xlabel: "Days", ylabel: "Survival probability",
+    width: 860, height: 560, format: "svg"
+})
+```
+
+<!-- /bl:step -->
+
+**What to observe:** at 2,000 days the estimates are about `0.313` for four-or-more nodes and `0.635` below four. The very small p-value accompanies a large, persistent visual separation.
+
+### 9.2.4 Cox regression
+
+> **Understanding Cox regression and hazard ratios**
+>
+> **Use it when:** you need to relate survival time to continuous or categorical predictors, or adjust several predictors together.
+>
+> **How to read it:** `exp(coefficient)` is the hazard ratio. Values above `1` mean a higher fitted event rate, values below `1` mean a lower fitted event rate, and an interval crossing `1` is compatible with no difference at that confidence level.
+>
+> **Watch out for:** a hazard ratio is not a probability, a risk ratio, or a ratio of median survival times. The proportional-hazards assumption says the fitted hazard ratio is approximately stable over time, and adjustment does not by itself establish causation.
+
+Before fitting a continuous node effect, reproduce the source's deliberate counterexample: one Kaplan-Meier curve for every observed node count. The crowded legend and unstable small groups are the point of the figure, not a plotting failure.
+
+```biolang
+let colon_nodes_complete = colon |> filter(|row| row.nodes != nil)
+kaplan_meier(colon_nodes_complete, {
+    time: "time", event: "event", group: "nodes",
+    confidence: false, risk_table: false,
+    palette: "ggplot", legend_title: "Strata", theme: "classic", title: "",
+    xlabel: "Time", ylabel: "Survival probability",
+    width: 900, height: 560, format: "svg"
+})
+```
+
+**What to observe:** dozens of overlapping steps obscure the trend and several curves are supported by very few people. A continuous Cox coefficient is much more suitable for node count.
+
+Start with a single predictor. `Male` is the first observed level and therefore the reference. The female hazard ratio is about `0.59`, with a 95% interval of about `0.42` to `0.82`.
+
+```biolang
+let lung_cox_sex = stats_cox_diagnostics(
+    lung |> col("time"), lung |> col("event"),
+    table({sex: lung |> col("sex")}),
+    {categorical_columns: ["sex"], ties: "efron", include_values: false}
+)
+lung_cox_sex.coefficients
+```
+
+```biolang
+let lung_sex_forest = table({
+    label: lung_cox_sex.coefficients |> map(|row| row.name),
+    estimate: lung_cox_sex.coefficients |> map(|row| row.hazard_ratio),
+    lower: lung_cox_sex.coefficients |> map(|row| row.hazard_ratio_lower),
+    upper: lung_cox_sex.coefficients |> map(|row| row.hazard_ratio_upper)
+})
+forest_plot(lung_sex_forest, {
+    label: "label", estimate: "estimate", lower: "lower", upper: "upper",
+    scale: "log", reference: 1.0, theme: "publication",
+    title: "Female versus male hazard", format: "svg"
+})
+```
+
+**What to observe:** the female hazard-ratio point lies left of the reference line at `1`, and its confidence interval does not cross that line. This agrees with the higher female Kaplan-Meier curve.
+
+Add the performance-status, calorie, and weight-loss variables together. The model uses 168 complete rows and 121 events. A coefficient is conditional on every other included predictor, so it should not be read as an unadjusted group difference.
+
+```biolang
+let lung_cox_adjusted = stats_cox_diagnostics(
+    lung |> col("time"), lung |> col("event"),
+    table({
+        sex: lung |> col("sex"), age: lung |> col("age"),
+        ph_ecog: lung |> col("ph_ecog"), ph_karno: lung |> col("ph_karno"),
+        pat_karno: lung |> col("pat_karno"), meal_cal: lung |> col("meal_cal"),
+        wt_loss: lung |> col("wt_loss")
+    }),
+    {categorical_columns: ["sex"], ties: "efron", include_values: false}
+)
+{
+    complete_rows: lung_cox_adjusted.complete_rows,
+    excluded_rows: lung_cox_adjusted.excluded_rows,
+    events: lung_cox_adjusted.events,
+    coefficients: lung_cox_adjusted.coefficients,
+    likelihood_ratio_p: lung_cox_adjusted.likelihood_ratio_p_value
+}
+```
+
+The chapter's R models use Efron's approximation for tied event times, so the lesson selects `ties: "efron"` explicitly. BioLang also offers `ties: "breslow"` for analyses that require the older approximation.
+
+#### Exercise 6 — Understand the treatment indicators
+
+The colon treatment levels are ordered `Obs`, `Lev`, `Lev+5FU`, so observation is the reference. A three-level category needs two indicator columns.
+
+```biolang
+table({
+    treatment: ["Obs", "Lev", "Lev+5FU"],
+    indicator_lev: [0, 1, 0],
+    indicator_lev_plus_5fu: [0, 0, 1]
+})
+```
+
+#### Exercise 7 — Fit treatment in a Cox model
+
+The colon treatment model estimates separate effects for levamisole and levamisole plus 5-FU relative to observation.
+
+```biolang
+let colon_model = concat(
+    concat(
+        colon |> filter(|row| row.rx == "Obs"),
+        colon |> filter(|row| row.rx == "Lev")
+    ),
+    colon |> filter(|row| row.rx == "Lev+5FU")
+)
+let colon_sex_numeric = colon_model |> col("sex") |>
+    map(|value| if value == "Male" { 1 } else { 0 })
+
+let colon_cox_rx = stats_cox_diagnostics(
+    colon_model |> col("time"), colon_model |> col("event"),
+    table({rx: colon_model |> col("rx")}),
+    {categorical_columns: ["rx"], ties: "efron", include_values: false}
+)
+colon_cox_rx.coefficients
+```
+
+Lev alone has hazard ratio `0.974` and p `0.809`, while Lev+5FU has hazard ratio `0.690` and p `0.00175`. Only the combination shows clear evidence of lower hazard than observation in this model.
+
+#### Exercise 8 — Show treatment with Kaplan-Meier curves
+
+```biolang
+let colon_rx_test = log_rank_test(
+    colon_model |> col("time"), colon_model |> col("event"), colon_model |> col("rx")
+)
+let colon_source_rx = table({
+    time: colon_model |> col("time"), event: colon_model |> col("event"),
+    rx: colon_model |> col("rx") |> map(|value| "rx={value}")
+})
+kaplan_meier(colon_source_rx, {
+    time: "time", event: "event", group: "rx",
+    confidence: true, risk_table: false,
+    p_value: colon_rx_test.p_value,
+    palette: "ggplot", legend_title: "Strata", theme: "classic",
+    title: "", xlabel: "Time", ylabel: "Survival probability",
+    width: 760, height: 500, format: "svg"
+})
+```
+
+<!-- bl:step title="Enhanced BioLang view — treatment labels and risk table" -->
+
+```biolang
+kaplan_meier(colon_model, {
+    time: "time", event: "event", group: "rx",
+    confidence: true, risk_table: true,
+    risk_times: [0, 500, 1000, 1500, 2000],
+    p_value: colon_rx_test.p_value,
+    colors: ["#F8766D", "#00BA38", "#619CFF"],
+    legend_title: "Treatment", theme: "classic",
+    title: "Colon cancer survival by treatment",
+    xlabel: "Days", ylabel: "Survival probability",
+    width: 880, height: 570, format: "svg"
+})
+```
+
+<!-- /bl:step -->
+
+**What to observe:** observation and Lev remain close, while Lev+5FU is higher. The global log-rank p-value is `0.00290`, consistent with the treatment Cox model.
+
+#### Exercise 9 — Adjust treatment for age, sex, and nodes
+
+```biolang
+let colon_cox_adjusted = stats_cox_diagnostics(
+    colon_model |> col("time"), colon_model |> col("event"),
+    table({
+        rx: colon_model |> col("rx"), age: colon_model |> col("age"),
+        sex: colon_sex_numeric, nodes: colon_model |> col("nodes")
+    }),
+    {categorical_columns: ["rx"], ties: "efron", include_values: false}
+)
+colon_cox_adjusted.coefficients
+```
+
+The combined `Lev+5FU` group has an adjusted hazard ratio near `0.67`; node count has a hazard ratio near `1.10` per additional positive node. The model's improvement is driven mainly by node count, a strong prognostic variable that explains survival variation the treatment-only model leaves unresolved. These are associations under the fitted model, not proof of a biological mechanism.
+
+### 9.2.5 Categorizing for Kaplan-Meier plots
+
+> **Understanding continuous values and cut points**
+>
+> **Use a continuous predictor when:** its measured scale is meaningful and there is no pre-specified clinical threshold. This retains ordering and distance information.
+>
+> **Use categories when:** the boundary was defined before examining the outcome, is scientifically defensible, and produces groups large enough to interpret.
+>
+> **Watch out for:** trying several cut points and reporting the most significant one exaggerates evidence. People just below and just above a cut are treated as different even when their values are nearly identical.
+
+Age is naturally continuous. Fitting it continuously retains information and estimates the hazard change per year.
+
+```biolang
+let lung_cox_age = stats_cox_diagnostics(
+    lung |> col("time"), lung |> col("event"),
+    table({age: lung |> col("age")}), {ties: "efron", include_values: false}
+)
+lung_cox_age.coefficients
+```
+
+Drawing one curve for every unique age repeats the node-count problem. This counterexample is included because it makes the loss of readability visible.
+
+```biolang
+kaplan_meier(lung, {
+    time: "time", event: "event", group: "age",
+    confidence: false, risk_table: false,
+    palette: "ggplot", legend_title: "Strata", theme: "classic", title: "",
+    xlabel: "Time", ylabel: "Survival probability",
+    width: 900, height: 560, format: "svg"
+})
+```
+
+Before choosing a boundary, inspect the observed age distribution and calculate its sample mean. The source draws both base R's automatic-bin histogram and a 20-bin ggplot histogram, so both are retained here.
+
+```biolang
+histogram(lung |> col("age"), {
+    bins: 10, theme: "classic", color: "#BEBEBE",
+    title: "Histogram of lung$age", x_label: "lung$age", y_label: "Frequency",
+    width: 760, height: 470, format: "svg"
+})
+```
+
+```biolang
+histogram(lung |> col("age"), {
+    bins: 20, theme: "ggplot", color: "#595959",
+    title: "", x_label: "age", y_label: "count",
+    width: 760, height: 470, format: "svg"
+})
+```
+
+**What to observe:** ages are concentrated in later adulthood, with relatively few very young participants. The mean (`62.45`) lies near the centre of this sample but has no automatic clinical meaning.
+
+The source then demonstrates two cut points. Splitting at the sample mean (`62.447`) gives p `0.3909`; splitting at 70 gives p `0.03123`. The change does not make 70 a discovered biological threshold—it shows why arbitrary categorisation can change an answer.
+
+```biolang
+let lung_mean_age = mean(lung |> col("age"))
+let lung_age_mean_group = lung |> col("age")
+    |> map(|age| if age > lung_mean_age { "Above mean" } else { "At or below mean" })
+let lung_age_70_group = lung |> col("age")
+    |> map(|age| if age > 70 { "Above 70" } else { "70 or younger" })
+{
+    mean_age: lung_mean_age,
+    mean_cut: log_rank_test(lung |> col("time"), lung |> col("event"), lung_age_mean_group),
+    age_70_cut: log_rank_test(lung |> col("time"), lung |> col("event"), lung_age_70_group)
+}
+```
+
+The first requested plot uses the sample mean as the cut point.
+
+```biolang
+let lung_age_mean = table({
+    time: lung |> col("time"), event: lung |> col("event"), age_group: lung_age_mean_group
+})
+let lung_age_mean_test = log_rank_test(
+    lung |> col("time"), lung |> col("event"), lung_age_mean_group
+)
+let lung_age_mean_source = table({
+    time: lung |> col("time"), event: lung |> col("event"),
+    agecat: lung |> col("age") |> map(|age| if age <= 62 { "agecat=young" } else { "agecat=old" })
+})
+kaplan_meier(lung_age_mean_source, {
+    time: "time", event: "event", group: "agecat",
+    confidence: false, risk_table: false,
+    p_value: lung_age_mean_test.p_value,
+    palette: "ggplot", legend_title: "Strata", theme: "classic",
+    title: "", xlabel: "Time", ylabel: "Survival probability",
+    width: 760, height: 500, format: "svg"
+})
+```
+
+**What to observe:** the curves differ somewhat, but p `0.3909` does not provide evidence of a whole-curve difference at this cut point.
+
+```biolang
+let lung_age_70 = table({
+    time: lung |> col("time"), event: lung |> col("event"), age_group: lung_age_70_group
+})
+let lung_age_70_test = log_rank_test(
+    lung |> col("time"), lung |> col("event"), lung_age_70_group
+)
+let lung_age_70_source = table({
+    time: lung |> col("time"), event: lung |> col("event"),
+    agecat: lung |> col("age") |> map(|age| if age <= 70 { "agecat=young" } else { "agecat=old" })
+})
+kaplan_meier(lung_age_70_source, {
+    time: "time", event: "event", group: "agecat",
+    confidence: false, risk_table: false,
+    p_value: lung_age_70_test.p_value,
+    palette: "ggplot", legend_title: "Strata", theme: "classic",
+    title: "", xlabel: "Time", ylabel: "Survival probability",
+    width: 760, height: 500, format: "svg"
+})
+```
+
+<!-- bl:step title="Enhanced BioLang view — readable age groups and risk tables" -->
+
+The source figures intentionally show only curves and p-values. These optional views add the confidence/risk context used elsewhere in the lesson.
+
+```biolang
+kaplan_meier(lung_age_mean, {
+    time: "time", event: "event", group: "age_group",
+    confidence: false, risk_table: true,
+    risk_times: [0, 200, 400, 600, 800, 1000],
+    p_value: lung_age_mean_test.p_value,
+    colors: ["#F8766D", "#00BFC4"],
+    theme: "classic", title: "Lung survival after cutting age at the mean",
+    xlabel: "Days", ylabel: "Survival probability",
+    width: 860, height: 560, format: "svg"
+})
+```
+
+```biolang
+kaplan_meier(lung_age_70, {
+    time: "time", event: "event", group: "age_group",
+    confidence: true, risk_table: true,
+    risk_times: [0, 200, 400, 600, 800, 1000],
+    p_value: lung_age_70_test.p_value,
+    colors: ["#F8766D", "#00BFC4"],
+    theme: "classic", title: "Lung survival after cutting age at 70",
+    xlabel: "Days", ylabel: "Survival probability",
+    width: 860, height: 560, format: "svg"
+})
+```
+
+<!-- /bl:step -->
+
+**What to observe:** the age groups separate enough to produce p `0.03123`, while the mean-based split did not. That sensitivity to the chosen boundary is the main lesson; it is not evidence that age 70 is a newly discovered biological threshold.
+
+Prefer the continuous model unless a cut point was specified in advance for a defensible clinical reason. If a category is used, disclose how and when its boundary was chosen.
+
+## 9.3 TCGA
+
+The source chapter uses a fixed 1 November 2015 RTCGA snapshot. The prepared files preserve that snapshot so the numerical and graphical comparison does not drift with the live GDC database. These are teaching extracts, not current clinical recommendations.
+
+### 9.3.1 RTCGA
+
+#### 9.3.1.1 Survival analysis with RTCGA clinical data
+
+> **Understanding multi-group cohort comparisons**
+>
+> **Use it when:** the same time-to-event definition is available for three or more groups and you want an overall descriptive comparison.
+>
+> **How to read it:** the multi-group log-rank test asks whether all curves could be the same. Follow it with the plotted curves, risk counts, and clearly stated reference groups in any Cox model.
+>
+> **Watch out for:** BRCA, GBM, and OV are different diseases with different patient populations. Their curves describe cohort prognosis; they do not estimate a treatment effect or prove that disease label caused the difference.
+
+The clinical extract combines breast invasive carcinoma (`brca`), glioblastoma (`gbm`), and ovarian serous cystadenocarcinoma (`ov`). It contains 2,269 records and 847 observed deaths.
+
+```biolang
+let tcga = read_csv("tcga-clinical.csv")
+let disease_order = ["brca", "gbm", "ov"]
+let tcga_counts = tcga |> cross_tab("disease", "event", {
+    row_order: disease_order, col_order: ["0", "1"]
+})
+{rows: nrow(tcga), event_counts: tcga_counts}
+```
+
+Two censored RTCGA records carry the source snapshot's impossible `-7` day follow-up. They were already outside every risk set at day zero in R. BioLang makes the data-quality decision explicit and excludes only those two records before modelling; all source event counts and plotted estimates at day zero or later remain unchanged.
+
+```biolang
+let tcga_analysis = tcga |> filter(|row| row.time >= 0) |> arrange("disease")
+{analysis_rows: nrow(tcga_analysis), excluded_negative_times: nrow(tcga) - nrow(tcga_analysis)}
+```
+
+The whole-curve comparison uses the new multi-group log-rank form: one time list, one event list, and one group list. Its result includes each group's observed and expected events.
+
+```biolang
+let tcga_logrank = log_rank_test(
+    tcga_analysis |> col("time"), tcga_analysis |> col("event"), tcga_analysis |> col("disease")
+)
+tcga_logrank
+```
+
+```biolang
+let tcga_source_groups = table({
+    time: tcga_analysis |> col("time"), event: tcga_analysis |> col("event"),
+    disease: tcga_analysis |> col("disease") |> map(|value| "admin.disease_code={value}")
+})
+kaplan_meier(tcga_source_groups, {
+    time: "time", event: "event", group: "disease",
+    confidence: true, risk_table: false,
+    p_value: tcga_logrank.p_value,
+    palette: "ggplot", legend_title: "Strata", theme: "classic",
+    title: "", xlabel: "Time", ylabel: "Survival probability",
+    width: 760, height: 500, format: "svg"
+})
+```
+
+<!-- bl:step title="Enhanced BioLang view — TCGA labels and five-year risk table" -->
+
+```biolang
+kaplan_meier(tcga_analysis, {
+    time: "time", event: "event", group: "disease",
+    confidence: true, risk_table: true,
+    risk_times: [0, 365, 730, 1095, 1460, 1825],
+    p_value: tcga_logrank.p_value,
+    colors: ["#F8766D", "#00BA38", "#619CFF"],
+    legend_title: "TCGA disease", theme: "classic",
+    title: "Overall survival in three TCGA cohorts",
+    xlabel: "Days", ylabel: "Survival probability",
+    width: 900, height: 590, format: "svg"
+})
+```
+
+<!-- /bl:step -->
+
+**What to observe:** GBM falls fastest and has very low estimated survival by five years; BRCA remains highest; OV lies between them. Confidence and risk-table information matter increasingly near five years as cohorts thin out.
+
+At five years (`1,825` days), the R reference estimates survival of `0.799` for BRCA, `0.0534` for GBM, and `0.310` for OV. The curves describe different diseases and patient cohorts; their separation is not a treatment effect.
+
+```biolang
+let tcga_cox = stats_cox_diagnostics(
+    tcga_analysis |> col("time"), tcga_analysis |> col("event"),
+    table({disease: tcga_analysis |> col("disease")}),
+    {categorical_columns: ["disease"], ties: "efron", include_values: false}
+)
+tcga_cox.coefficients
+```
+
+Relative to BRCA, the R Efron reference reports hazard ratios `17.9476` for GBM and `4.6973` for OV. The model is a compact description of cohort differences, not an adjusted causal comparison.
+
+#### 9.3.1.2 Gene expression data
+
+> **Understanding boxplots and violin plots**
+>
+> **Use a boxplot when:** you want a compact comparison of group medians, middle spread, and unusual values. Use a violin when the distribution's shape—such as skewness, multiple peaks, or long tails—also matters.
+>
+> **How to read it:** compare vertical location first, then overlap and spread. In a violin, width represents the estimated concentration of observations at that value; it is not the expression magnitude.
+>
+> **Watch out for:** a narrow group may simply have fewer or tightly clustered observations, smoothing can suggest shapes that are not stable, and visual separation alone is not a statistical or biological conclusion.
+
+The full RTCGA BRCA expression table used by the source has `590 × 17,815` values. Loading all genes merely to teach three plots would waste browser memory, so the prepared extract retains the same `PAX8`, `GATA3`, and `ESR1` values from 590 BRCA, 561 OV, and 54 UCEC profiles. Check the extract dimensions and first rows before drawing.
+
+```biolang
+let expression = read_csv("tcga-expression.csv")
+{
+    rows: nrow(expression), columns: ncol(expression),
+    datasets: unique(expression |> col("dataset")),
+    preview: head(expression, 6)
+}
+```
+
+PAX8 is strongest in the ovarian and uterine cohorts, whereas GATA3 and ESR1 are strongest in the breast cohort. Boxplots show medians, quartiles, whiskers, and unusual points without hiding the group sizes.
+
+```biolang
+let pax8_box = stats_group_plot(
+    expression |> col("PAX8"), expression |> col("dataset"),
+    {theme: "ggplot", fill: "group", legend_title: "dataset", points: "outliers", show_n: false,
+     title: "", x_label: "dataset", y_label: "PAX8"}
+)
+pax8_box
+```
+
+```biolang
+let gata3_box = stats_group_plot(
+    expression |> col("GATA3"), expression |> col("dataset"),
+    {theme: "ggplot", fill: "group", legend_title: "dataset", points: "outliers", show_n: false,
+     title: "", x_label: "dataset", y_label: "GATA3"}
+)
+gata3_box
+```
+
+```biolang
+let esr1_box = stats_group_plot(
+    expression |> col("ESR1"), expression |> col("dataset"),
+    {theme: "ggplot", fill: "group", legend_title: "dataset", points: "outliers", show_n: false,
+     title: "", x_label: "dataset", y_label: "ESR1"}
+)
+esr1_box
+```
+
+A violin adds the full estimated distribution shape. Wide regions represent many observations, not larger expression values.
+
+```biolang
+violin_plot(expression, {
+    value: "ESR1", group: "dataset", theme: "ggplot",
+    legend_title: "dataset", xlab: "dataset",
+    title: "", format: "svg"
+})
+```
+
+Finally reproduce the source's gathered `facet_wrap(~gene)` layout. BioLang composes three boxplot panels against the same data and supplies one shared dataset legend; the panel strips are independently rendered rather than copied from ggplot.
+
+```biolang
+let pax8_facet = stats_group_plot(
+    expression |> col("PAX8"), expression |> col("dataset"),
+    {theme: "ggplot", fill: "group", legend: false, points: "outliers", show_n: false,
+     title: "", x_label: "", y_label: "Expression"}
+)
+let gata3_facet = stats_group_plot(
+    expression |> col("GATA3"), expression |> col("dataset"),
+    {theme: "ggplot", fill: "group", legend: false, points: "outliers", show_n: false,
+     title: "", x_label: "", y_label: "Expression"}
+)
+let esr1_facet = stats_group_plot(
+    expression |> col("ESR1"), expression |> col("dataset"),
+    {theme: "ggplot", fill: "group", legend: false, points: "outliers", show_n: false,
+     title: "", x_label: "", y_label: "Expression"}
+)
+let expression_legend = table({
+    label: ["BRCA.mRNA", "OV.mRNA", "UCEC.mRNA"],
+    color: ["#F8766D", "#00BA38", "#619CFF"]
+})
+plot_grid([pax8_facet, gata3_facet, esr1_facet], {
+    columns: 3, panel_labels: ["PAX8", "GATA3", "ESR1"],
+    title: "", shared_xlabel: "dataset", shared_ylabel: "Expression",
+    legend: expression_legend,
+    panel_width: 300, panel_height: 330, width: 1120, height: 390
+})
+```
+
+**What to observe:** PAX8 is shifted upward in OV and UCEC, while GATA3 and ESR1 are shifted upward in BRCA. Each panel also shows substantial within-cohort variation, so the group median is not a description of every sample.
+
+##### Extra credit — Join BRCA expression to survival
+
+RTCGA expression barcodes identify a sample, while the clinical extract uses the first 12 characters identifying the patient. Make that key explicit and then perform an inner join. All 590 BRCA expression rows find a clinical patient in this pinned snapshot.
+
+```biolang
+let brca_expression = expression |> filter(|row| row.dataset == "BRCA.mRNA")
+let brca_expression_by_patient = table({
+    barcode: brca_expression |> col("barcode") |> map(|value| substr(value, 0, 12)),
+    PAX8: brca_expression |> col("PAX8"),
+    GATA3: brca_expression |> col("GATA3"),
+    ESR1: brca_expression |> col("ESR1")
+})
+let brca_clinical = tcga |> filter(|row| row.disease == "brca")
+let brca_joined = inner_join(brca_clinical, brca_expression_by_patient, "barcode")
+{matched_profiles: nrow(brca_joined), preview: head(brca_joined, 6)}
+```
+
+This join enables gene-expression survival questions, but choosing a gene or cut point after inspecting its p-value would require multiplicity correction and independent validation.
+
+#### Exercises 10–13 — Pan-kidney survival
+
+The remaining exercises use the RTCGA pan-kidney cohort. It combines chromophobe renal cell carcinoma (`kich`), clear-cell renal carcinoma (`kirc`), and papillary renal cell carcinoma (`kirp`). The fifth prepared file keeps the exact fixed clinical snapshot used by the source.
+
+##### Exercise 10 — Prepare the pan-kidney cohort
+
+```biolang
+let kidney_source = read_csv("tcga-kidney.csv")
+let kidney = kidney_source |> filter(|row| row.time >= 0)
+{
+    source_rows: nrow(kidney_source),
+    analysis_rows: nrow(kidney),
+    excluded_negative_times: nrow(kidney_source) - nrow(kidney),
+    events: kidney |> col("event") |> filter(|value| value == 1) |> len(),
+    preview: head(kidney, 6)
+}
+```
+
+The extract contains 937 people and 203 observed deaths. As in the earlier three-cancer extract, two censored records have impossible negative follow-up (`-2` days). They are retained for source provenance and subtype/sex counts, but excluded explicitly from time-to-event calculations, leaving 935 analysable rows. This does not remove an event or alter the R curve after day zero.
+
+##### Exercise 11 — Count subtype by sex
+
+```biolang
+kidney_source |> cross_tab("disease", "sex", {
+    row_order: ["kich", "kirc", "kirp"],
+    col_order: ["female", "male"]
+})
+```
+
+The exact counts are KICH `51/61`, KIRC `191/346`, and KIRP `76/212` for female/male participants.
+
+##### Exercise 12 — Adjust subtype for sex
+
+```biolang
+let kidney_cox = stats_cox_diagnostics(
+    kidney |> col("time"), kidney |> col("event"),
+    table({disease: kidney |> col("disease"), sex: kidney |> col("sex")}),
+    {categorical_columns: ["disease", "sex"], ties: "efron", include_values: false}
+)
+kidney_cox.coefficients
+```
+
+Relative to KICH, the R-reference hazard ratios are `4.918` for KIRC and `2.708` for KIRP. Male versus female has hazard ratio `0.939` and p `0.672`, so sex is not significant in this adjusted model. KIRC has the worst fitted prognosis of the three.
+
+##### Exercise 13 — Plot subtype survival and inspect five annual estimates
+
+```biolang
+let kidney_test = log_rank_test(
+    kidney |> col("time"), kidney |> col("event"), kidney |> col("disease")
+)
+let kidney_source_groups = table({
+    time: kidney |> col("time"), event: kidney |> col("event"),
+    disease: kidney |> col("disease") |> map(|value| "admin.disease_code={value}")
+})
+kaplan_meier(kidney_source_groups, {
+    time: "time", event: "event", group: "disease",
+    confidence: false, risk_table: false,
+    palette: "ggplot", legend_title: "Strata", theme: "classic",
+    title: "", xlabel: "Time", ylabel: "Survival probability",
+    width: 760, height: 500, format: "svg"
+})
+```
+
+<!-- bl:step title="Enhanced BioLang view — kidney labels, inference, and risk table" -->
+
+The source's Exercise 13 figure is deliberately plain. This optional view adds the global log-rank result, confidence bands, and annual risk counts used to interpret the late tails.
+
+```biolang
+kaplan_meier(kidney, {
+    time: "time", event: "event", group: "disease",
+    confidence: true, risk_table: true,
+    risk_times: [0, 365, 730, 1095, 1460, 1825],
+    p_value: kidney_test.p_value,
+    colors: ["#F8766D", "#00BA38", "#619CFF"],
+    legend_title: "Kidney subtype", theme: "classic",
+    title: "Overall survival in the pan-kidney cohort",
+    xlabel: "Days", ylabel: "Survival probability",
+    width: 900, height: 590, format: "svg"
+})
+```
+
+<!-- /bl:step -->
+
+```biolang
+let kidney_years = [0, 365, 730, 1095, 1460, 1825]
+let kidney_kich = kidney |> filter(|row| row.disease == "kich")
+let kidney_kirc = kidney |> filter(|row| row.disease == "kirc")
+let kidney_kirp = kidney |> filter(|row| row.disease == "kirp")
+let kidney_kich_curve = kaplan_meier(kidney_kich |> col("time"), kidney_kich |> col("event"))
+let kidney_kirc_curve = kaplan_meier(kidney_kirc |> col("time"), kidney_kirc |> col("event"))
+let kidney_kirp_curve = kaplan_meier(kidney_kirp |> col("time"), kidney_kirp |> col("event"))
+table({
+    day: kidney_years,
+    kich_at_risk: kidney_years |> map(|day| kidney_kich |> filter(|row| row.time >= day) |> nrow()),
+    kich_survival: kidney_years |> map(|day| survival_at(kidney_kich_curve, day)),
+    kirc_at_risk: kidney_years |> map(|day| kidney_kirc |> filter(|row| row.time >= day) |> nrow()),
+    kirc_survival: kidney_years |> map(|day| survival_at(kidney_kirc_curve, day)),
+    kirp_at_risk: kidney_years |> map(|day| kidney_kirp |> filter(|row| row.time >= day) |> nrow()),
+    kirp_survival: kidney_years |> map(|day| survival_at(kidney_kirp_curve, day))
+})
+```
+
+**What to observe:** KICH remains highest, KIRC falls fastest, and KIRP is intermediate. At five years the R-reference estimates are `0.8714`, `0.6058`, and `0.7271`, respectively. The risk table shows that later estimates rest on progressively smaller groups.
+
+### 9.3.2 Other TCGA resources
+
+RTCGA provides the fixed historical snapshot used above, but it is not the only route to TCGA data. The source chapter closes by pointing to several complementary resources. They solve different parts of the workflow, so choose one from the question you need to answer rather than treating them as interchangeable downloads:
+
+- [TCGAbiolinks](https://bioconductor.org/packages/TCGAbiolinks/) queries and analyses current NCI Genomic Data Commons data from R/Bioconductor. It is suited to reproducible programmatic acquisition when you need to select projects, assays, or sample types.
+- [cBioPortal](https://www.cbioportal.org/) provides an interactive interface for exploring cohorts, clinical summaries, mutations, copy-number changes, expression, and survival without first writing a pipeline.
+- [OncoLnc](http://www.oncolnc.org/) focuses on expression-linked survival questions and precomputed Cox analyses. Treat precomputed gene searches as exploratory: searching many genes or cut points can produce apparently strong results by chance.
+- [TANRIC](https://ibl.mdanderson.org/tanric/_design/basic/index.html) focuses on non-coding RNA, while [MEXPRESS](https://mexpress.be/) combines methylation, expression, and clinical views.
+
+**How to choose:** use a programmatic data client when provenance, repeatability, and custom filtering matter; use an interactive portal for rapid exploration and hypothesis generation. In either case, record the data release, cohort filters, endpoint definition, censoring rules, and expression cut point. A portal image alone is not a reproducible survival analysis.
+
+These external services evolve independently of this lesson. The links describe the alternatives named by the source chapter; availability, access rules, and current data releases should be checked before starting a new study.
+
+## What has been matched
+
+The lesson includes every numbered exercise (1–13), every requested analysis and plotted comparison, and the closing TCGA resource guide through section 9.3.2. It uses the same observations, section order, estimands, group order, time points, statistical encodings, source palettes, legend wording, and requested figure layers. Kaplan-Meier coordinates, Greenwood standard errors, risk counts, log-rank statistics, and Efron Cox fits are numerically checked against R 4.5.2. Source-matched figures are independent BioLang SVG renderings rather than copied upstream images, so fonts and renderer-level spacing may differ. Clearly labelled enhanced steps add interpretation without altering or replacing the source views.

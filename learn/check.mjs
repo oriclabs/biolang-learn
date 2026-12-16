@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { REASONS, base, bundle, categories, courses, exerciseInputs, inputs, judge, lessons, programs, proofInputs, read, setup } from "./lib.mjs";
 import { codeSteps, compareText, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
+import { NOTEBOOK_LICENCES, codeCells, fileSha, licenceParts, notebookInputs, notebookLessons, parts } from "./notebooks.mjs";
 
 const released = process.argv.includes("--released");
 const LANGUAGES = ["biolang", "python", "r", "javascript", "dart", "dotnet", "go", "c"];
@@ -208,6 +209,64 @@ export function reviewTutorial(folder, { strict = false } = {}) {
   return done();
 }
 
+/**
+ * What is wrong with a notebook lesson. Its lesson/ is a copy of biolang-lessons and is never edited here; its
+ * licence is the one the lesson and the registry give, shown on the page as given, and its data is only linked to.
+ */
+export function reviewNotebook(folder, { strict = false } = {}) {
+  const wrong = [], must = (good, text) => { if (!good) wrong.push(text); };
+  const facts = JSON.parse(read(folder, "notebook.json")), manifest = JSON.parse(read(folder, "lesson", "lesson.json"));
+  must(facts.schema === 1, "schema is not 1");
+  for (const f of ["name", "topic", "version", "licence"]) must(facts[f], `${f} is missing`);
+  must(/^\d+\.\d+\.\d+$/.test(facts.version ?? ""), `the version "${facts.version}" is not the registry's x.y.z`);
+  for (const f of ["source", "registry"]) must(/^[0-9a-f]{40}$/.test(facts[f]?.commit ?? ""), `${f}.commit is not a commit`);
+  must(manifest.id === facts.name, `lesson.json is of ${manifest.id}, not ${facts.name}`);
+  // The copy is the lesson as it is in biolang-lessons: a changed file would be an edit, or another licence.
+  for (const [file, sum] of Object.entries(facts.files ?? {})) {
+    if (!existsSync(join(folder, "lesson", file))) { wrong.push(`lesson/${file} is missing: run learn/import-notebooks.mjs`); continue; }
+    must(fileSha(folder, "lesson", file) === sum, `lesson/${file} is not the file of biolang-lessons: it is never edited here`);
+  }
+  const attribution = manifest.attribution ?? "ATTRIBUTION.md";
+  must(facts.files?.[attribution], `${attribution} is not copied: the attribution is kept with the lesson`);
+  if (existsSync(join(folder, "lesson", attribution))) must(read(folder, "lesson", attribution).trim().length > 100, `${attribution} is empty`);
+  for (const p of parts(manifest)) must(facts.files?.[p.entry], `${p.entry} is not copied`);
+  // The lesson's licence (the registry's line) and its source's: each must be one we know, and is shown as given.
+  for (const [what, line] of [["the lesson", facts.licence], ["its source", manifest.source?.licence]]) {
+    const [main, ...rest] = licenceParts(line);
+    must(main && NOTEBOOK_LICENCES[main], `the licence of ${what}, "${main}", is not one this site knows how to show`);
+    // A clause such as "data GPL-3" is about the data, which is linked to and never copied here.
+    for (const r of rest) if (/GPL/.test(r)) must(/\b(data|annotation)\b/i.test(r), `"${r}": only data may be under the GPL, and data is never copied here`);
+  }
+  must(manifest.source?.url && manifest.source?.copyright, "the source's url and copyright are missing from lesson.json");
+  for (const d of manifest.datasets ?? []) {
+    must(d.url && /^[0-9a-f]{64}$/.test(d.sha256 ?? ""), `${d.path}: url or sha256 is missing`);
+    must(!existsSync(join(folder, d.path)) && !existsSync(join(folder, "lesson", d.path)), `${d.path} is in the repository: data is only linked to`);
+  }
+  const file = join(folder, "results.json");
+  if (!existsSync(file)) { wrong.push("no results.json: run learn/run-notebook.mjs"); return { wrong, notes: [] }; }
+  const results = JSON.parse(read(file));
+  if (results.schema !== 1) { wrong.push("results.json is not a notebook's: run learn/run-notebook.mjs again"); return { wrong, notes: [] }; }
+  // A lesson whose data its source does not give as the lesson names it cannot run, here or in Studio: it waits,
+  // with why, until biolang-lessons is put right; it has no page on the published site.
+  if (results.run?.state === "NOT_RUN") {
+    const why = (results.problems ?? []).map((w) => `not run: ${w}`);
+    return strict ? { wrong: [...wrong, ...why], notes: [] } : { wrong, notes: why, waiting: true };
+  }
+  for (const w of results.problems ?? []) wrong.push(`the last run found: ${w}`);
+  if (strict) must(!results.run?.build && /^\d+\.\d+\.\d+$/.test(results.run?.version ?? ""), `it ran on ${results.run?.version}${results.run?.build ? ` (${results.run.build})` : ""}, not a published BioLang`);
+  for (const p of parts(manifest)) {
+    const r = results.parts?.[p.id];
+    if (!r?.cells) { wrong.push(`${p.id}: no result${r?.why ? `: ${r.why}` : ""}`); continue; }
+    must(r.inputs === notebookInputs(folder, manifest, p), `${p.id}: the result is of an older notebook or data: run learn/run-notebook.mjs again`);
+    must(r.cells.length === codeCells(read(folder, "lesson", p.entry)).length, `${p.id}: the result does not have every cell`);
+    for (const c of r.cells) {
+      must(!c.error, `${p.id}: cell ${c.n} failed`);
+      if (c.figure) must(existsSync(join(folder, c.figure)), `${p.id}: ${c.figure} is missing`);
+    }
+  }
+  return { wrong, notes: [] };
+}
+
 if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll("\\", "/")))) {
   let bad = 0;
   for (const [course, name] of lessons()) {
@@ -219,6 +278,11 @@ if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll(
     const { wrong: found, notes, draft } = reviewTutorial(t.folder, { strict: released });
     bad += found.length;
     console.log(`${found.length ? "WRONG" : draft ? "draft" : "ok   "} tutorials/${t.name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (draft) ${f}`).join("")}`);
+  }
+  for (const n of notebookLessons()) {
+    const { wrong: found, notes, waiting } = reviewNotebook(n.folder, { strict: released });
+    bad += found.length;
+    console.log(`${found.length ? "WRONG" : waiting ? "wait " : "ok   "} notebooks/${n.name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (waits) ${f}`).join("")}`);
   }
   process.exit(bad ? 1 : 0);
 }
