@@ -433,3 +433,82 @@ test("a notebook page shows a NonCommercial licence's terms and the attribution"
   assert.match(notebookMarkdown("| a | b |\n|---|--:|\n| 1 | 2 |"), /<th>a<\/th><th>b<\/th><\/tr><tr><td>1<\/td>/);
   assert.match(notebookMarkdown("> quote\n>\n> more"), /<blockquote>/);
 });
+
+test("a lesson's data is fetched once per download, and each language gets its fetcher", async () => {
+  const { downloads, fetcher } = await import("./fetchers.mjs");
+  const zipped = { member: "", sha256: "z".repeat(64), bytes: 9 };
+  const datasets = [
+    { path: "data/a.txt", url: "https://x/a.txt", page: "https://x/", bytes: 1, sha256: "a".repeat(64) },
+    { path: "data/b.txt", url: "https://x/p.zip", page: "https://x/", bytes: 1, sha256: "b".repeat(64), archive: { ...zipped, member: "p/b.txt" } },
+    { path: "data/c.txt", url: "https://x/p.zip", page: "https://x/", bytes: 1, sha256: "c".repeat(64), archive: { ...zipped, member: "p/c.txt" } },
+  ];
+  const list = downloads(datasets);
+  assert.deepEqual(list.map((d) => [d.url, d.archive, d.sha256, d.files.map((f) => f.member || f.path)]),
+    [["https://x/a.txt", false, "a".repeat(64), ["data/a.txt"]], ["https://x/p.zip", true, "z".repeat(64), ["p/b.txt", "p/c.txt"]]]);
+  for (const file of ["x.bl", "x.py", "x.R", "x.mjs", "x.go", "x.cs", "x.dart", "x.c"]) {
+    const f = fetcher(file, datasets);
+    assert.ok(f.run && Object.keys(f.files).length, file);
+    // Every file and checksum is in the program, so it needs nothing beside it.
+    for (const d of datasets) assert.ok(Object.values(f.files).join("").includes(d.sha256), `${file} checks ${d.path}`);
+  }
+  assert.equal(fetcher("x.py", []), null);
+});
+
+test("the JavaScript fetcher gets the files, takes members out of an archive, replaces a bad one and says what failed", async () => {
+  const { createServer } = await import("node:http");
+  const { spawn } = await import("node:child_process");
+  const { fetcher } = await import("./fetchers.mjs");
+  const sha = (x) => createHash("sha256").update(x).digest("hex");
+  const archive = zip("p", { "b.txt": "member b\n", "c.txt": "member c\n" });
+  const files = { "/a.txt": Buffer.from("plain\n"), "/p.zip": archive };
+  const server = createServer((request, answer) => {
+    const body = files[request.url];
+    answer.writeHead(body ? 200 : 404).end(body ?? "");
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  const at = `http://127.0.0.1:${server.address().port}`;
+  const whole = { sha256: sha(archive), bytes: archive.length };
+  const datasets = [
+    { path: "data/a.txt", url: `${at}/a.txt`, page: at, bytes: 6, sha256: sha("plain\n") },
+    { path: "data/b.txt", url: `${at}/p.zip`, page: at, bytes: 9, sha256: sha("member b\n"), archive: { ...whole, member: "p/b.txt" } },
+    { path: "data/c.txt", url: `${at}/p.zip`, page: at, bytes: 9, sha256: sha("member c\n"), archive: { ...whole, member: "p/c.txt" } },
+    { path: "data/gone.txt", url: `${at}/gone.txt`, page: at, bytes: 1, sha256: "0".repeat(64) },
+  ];
+  const folder = mkdtempSync(join(tmpdir(), "get-data-"));
+  writeFileSync(join(folder, "get_data.mjs"), fetcher("x.mjs", datasets).files["get_data.mjs"]);
+  const run = () => new Promise((done) => {
+    const child = spawn(process.execPath, ["get_data.mjs"], { cwd: folder });
+    let out = "";
+    child.stdout.on("data", (b) => { out += b; });
+    child.on("close", (code) => done({ code, out }));
+  });
+  try {
+    let got = await run();
+    assert.equal(got.code, 1);
+    for (const f of ["a", "b", "c"]) assert.match(got.out, new RegExp(`^ok  data/${f}.txt$`, "m"));
+    assert.match(got.out, /FAILED  data\/gone.txt: HTTP 404\n  Get it by hand: download http:\/\/127.0.0.1:\d+\/gone.txt\n  and save it as data\/gone.txt/);
+    assert.equal(readFileSync(join(folder, "data/b.txt"), "utf8"), "member b\n");
+    writeFileSync(join(folder, "data/a.txt"), "changed\n");
+    got = await run();
+    assert.match(got.out, /^ok  data\/a.txt$/m);
+    assert.match(got.out, /^ok  data\/b.txt \(already here\)$/m);
+    assert.equal(readFileSync(join(folder, "data/a.txt"), "utf8"), "plain\n");
+  } finally {
+    server.close();
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test("each language's download runs on its own, and the .NET project leaves the fetcher out", async () => {
+  const { languageFiles, packDownloads } = await import("./downloads.mjs");
+  const facts = { title: "T", summary: "S.", datasets: [{ path: "data/a.txt", url: "https://x/a.txt", page: "https://x/", bytes: 1, sha256: "a".repeat(64) }] };
+  const p = { id: "dotnet", name: ".NET", file: "code/Lesson.cs", run: "dotnet run" };
+  const files = languageFiles({ p, code: "//", project: { "lesson.csproj": "<Project>\n</Project>\n" }, how: { needs: "the .NET SDK" }, out: true, facts, version: "1.9.1", source: "src", attribution: "a" });
+  assert.match(files["lesson.csproj"], /<Compile Remove="get_data\/\*\*" \/>/);
+  assert.deepEqual(Object.keys(files).sort(), ["ATTRIBUTION.md", "Lesson.cs", "README.txt", "data/README.txt", "get_data/Program.cs", "get_data/get_data.csproj", "lesson.csproj", "out/README.txt"]);
+  assert.match(files["README.txt"], /2\. Get the data[\s\S]*dotnet run --project get_data[\s\S]*3\. Run it: dotnet run/);
+  assert.match(files["data/README.txt"], /download https:\/\/x\/a.txt\n    and save it as data\/a.txt/);
+  const packs = packDownloads("t", [{ p, files }]);
+  assert.deepEqual(Object.keys(packs.zips), ["t-dotnet.zip", "t.zip"]);
+  assert.equal(packs.one[0].file, "t-dotnet.zip");
+});
