@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "streaming",
+  "order": 11,
+  "title": "Streaming",
+  "summary": "Work through files that do not fit in memory.",
+  "category": "Reads and quality",
+  "tags": [
+    "streaming",
+    "FASTQ",
+    "BAM"
+  ],
+  "level": "Intermediate",
+  "minutes": 25,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/streaming.html",
+  "sample": {
+    "name": "formats/big_fastq",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are formats/big_fastq of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/many_reads.fastq",
+      "title": "many_reads.fastq",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/many_reads.fastq",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/many_reads.fastq",
+      "bytes": 3103638,
+      "sha256": "19cbd4e37b7754b3192486a3721440b7ee26d003abbf381713ef412955c8fdf9"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/big_fastq.bl",
+      "run": "bl run big_fastq.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/big_fastq.py",
+      "run": "python big_fastq.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/big_fastq.R",
+      "run": "Rscript big_fastq.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/big_fastq.mjs",
+      "run": "node big_fastq.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/big_fastq.dart",
+      "run": "dart run big_fastq.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/BigFastq.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/big_fastq.go",
+      "run": "go run big_fastq.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/big_fastq.c",
+      "run": "./big_fastq"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "Biopython",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "Bio",
+      "needs": "Python 3.9 or later",
+      "install": "pip install biopython"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "ShortRead",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "ShortRead",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"ShortRead\"))"
+    }
+  ]
+}

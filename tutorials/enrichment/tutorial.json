@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "enrichment",
+  "order": 8,
+  "title": "Enrichment",
+  "summary": "Which pathways stand out in a list of genes.",
+  "category": "Pathways",
+  "tags": [
+    "GSEA",
+    "gene ontology",
+    "clusterProfiler"
+  ],
+  "level": "Intermediate",
+  "minutes": 30,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/enrichment.html",
+  "sample": {
+    "name": "workflows/pathways",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are workflows/pathways of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/steroid_results.csv",
+      "title": "steroid_results.csv",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/steroid_results.csv",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/steroid_results.csv",
+      "bytes": 324915,
+      "sha256": "6321858045d59103a703be349fb16029a9597c836f9bb043ce1365410b7aadb2"
+    },
+    {
+      "path": "data/reactome.gmt",
+      "title": "reactome.gmt",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/reactome.gmt",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/reactome.gmt",
+      "bytes": 1039264,
+      "sha256": "a9feaa3ae9bbb746422cba77a669813de627fb15b7d7478b67c8d57020ec26ae"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/pathways.bl",
+      "run": "bl run pathways.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/pathways.py",
+      "run": "python pathways.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/pathways.R",
+      "run": "Rscript pathways.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/pathways.mjs",
+      "run": "node pathways.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/pathways.dart",
+      "run": "dart run pathways.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/Pathways.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/pathways.go",
+      "run": "go run pathways.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/pathways.c",
+      "run": "./pathways"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "SciPy",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "scipy",
+      "needs": "Python 3.9 or later",
+      "install": "pip install pandas scipy"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Base R",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "stats",
+      "needs": "R 4.5 or later"
+    }
+  ]
+}

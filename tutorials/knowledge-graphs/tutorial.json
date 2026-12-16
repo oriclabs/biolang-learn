@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "knowledge-graphs",
+  "order": 13,
+  "title": "Knowledge graphs",
+  "summary": "Connect genes, drugs and diseases.",
+  "category": "Databases",
+  "tags": [
+    "graph",
+    "network"
+  ],
+  "level": "Intermediate",
+  "minutes": 30,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/knowledge-graphs.html",
+  "sample": {
+    "name": "workflows/graphs",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are workflows/graphs of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/p53_interactions.tsv",
+      "title": "p53_interactions.tsv",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/p53_interactions.tsv",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/p53_interactions.tsv",
+      "bytes": 517,
+      "sha256": "60e685288a77b2847d6ead0d726bcba34bb61d56f641f537645c5db3266bf1e1"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/graphs.bl",
+      "run": "bl run graphs.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/graphs.py",
+      "run": "python graphs.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/graphs.R",
+      "run": "Rscript graphs.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/graphs.mjs",
+      "run": "node graphs.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/graphs.dart",
+      "run": "dart run graphs.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/Graphs.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/graphs.go",
+      "run": "go run graphs.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/graphs.c",
+      "run": "./graphs"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "networkx",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "networkx",
+      "needs": "Python 3.9 or later",
+      "install": "pip install networkx"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "igraph",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "igraph",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"igraph\"))"
+    }
+  ]
+}
