@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "biocontainers",
+  "order": 15,
+  "title": "Tools from BioContainers",
+  "summary": "Run seqkit and samtools from your program, each in its own container, and check what they say.",
+  "category": "Reads and quality",
+  "tags": [
+    "BioContainers",
+    "Docker",
+    "seqkit",
+    "samtools"
+  ],
+  "level": "Intermediate",
+  "minutes": 25,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/builtins/containers.html",
+  "internet": true,
+  "requires": "Docker, or Podman, Singularity or Apptainer, installed and running",
+  "source": {
+    "text": "Written by ORIC Labs for learn.biolang.dev, MIT licence. The data is from nf-core/test-datasets (MIT), commit 15e555b."
+  },
+  "datasets": [
+    {
+      "path": "data/test_1.fastq.gz",
+      "title": "test_1.fastq.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
+      "page": "https://github.com/nf-core/test-datasets/tree/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/fastq",
+      "bytes": 9413,
+      "sha256": "0515ba304cb1bf7abcdd9c156b6affad7e580273f983dfed2e8fe2d918e800ff"
+    },
+    {
+      "path": "data/test.paired_end.sorted.bam",
+      "title": "test.paired_end.sorted.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam",
+      "page": "https://github.com/nf-core/test-datasets/tree/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/bam",
+      "bytes": 19725,
+      "sha256": "2bebae3cb61c7cb900ef1afa58f6260887664501bc3cf38b4d1a73a9cf60b040"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/biocontainers.bl",
+      "run": "bl run biocontainers.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/biocontainers.py",
+      "run": "python biocontainers.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/biocontainers.R",
+      "run": "Rscript biocontainers.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/biocontainers.mjs",
+      "run": "node biocontainers.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/biocontainers.dart",
+      "run": "dart run biocontainers.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/Biocontainers.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/biocontainers.go",
+      "run": "go run biocontainers.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/biocontainers.c",
+      "run": "./biocontainers"
+    }
+  ],
+  "references": [
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Bioconductor",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "Rsamtools",
+      "needs": "R 4.5 or later, and Docker",
+      "install": "install.packages(c(\"BiocManager\", \"jsonlite\"))\nBiocManager::install(c(\"Biostrings\", \"Rsamtools\"))"
+    }
+  ]
+}

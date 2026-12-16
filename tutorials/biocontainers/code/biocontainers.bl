@@ -1,0 +1,63 @@
+# BioContainers: run seqkit and samtools from your program, each in its own container, and check what they say
+# against BioLang reading the same files. Needs Docker (or Podman, Singularity or Apptainer) and the internet.
+
+# Step 1: find a container runtime
+let runtime = container_available()
+if runtime.runtime == nil {
+  println("No container runtime found: install Docker, Podman, Singularity or Apptainer, and start it.")
+  exit(1)
+}
+println(f"runtime: {runtime.runtime}")
+
+# Step 2: find the tools, and the versions this tutorial uses
+let pinned = {seqkit: "2.14.0--hb192632_0", samtools: "1.25--h9dcdb79_0"}
+for name in ["seqkit", "samtools"] {
+  let info = biocontainers_info(name)
+  let listed = biocontainers_versions(name) |> map(|v| v.version)
+  let found = if contains(listed, pinned[name]) { "listed" } else { "missing" }
+  # The description is Markdown; its line starting "> " says what the tool does.
+  let what = split(info.description, "\n") |> filter(|l| starts_with(l, "> ")) |> first()
+  println(f"{info.name}: {replace(what, "> ", "")}")
+  println(f"  version {pinned[name]}: {found}")
+}
+
+# Step 3: pull the images
+let seqkit = tool_pull("seqkit", pinned.seqkit).image
+let samtools = tool_pull("samtools", pinned.samtools).image
+println(seqkit)
+println(samtools)
+
+# Step 4: run seqkit on the reads
+let run = container_run(seqkit, "seqkit stats -T -a data/test_1.fastq.gz")
+let lines = split(trim(run.stdout), "\n")
+let head = split(lines[0], "\t")
+let row = split(lines[1], "\t")
+let field = |name| row[index_of(head, name)]
+println(f"seqkit: {field("num_seqs")} reads, {field("sum_len")} bases, lengths {field("min_len")} to {field("max_len")}, GC {field("GC(%)")}%")
+
+# Step 5: check it against BioLang
+let stats = read_stats("data/test_1.fastq.gz")
+let gc = round(stats.gc_content * 100, 2)
+println(f"read directly: {stats.total_reads} reads, {stats.total_bases} bases, lengths {stats.length.min} to {stats.length.max}, GC {gc}%")
+let same = int(field("num_seqs")) == stats.total_reads && int(field("sum_len")) == stats.total_bases
+  && int(field("min_len")) == stats.length.min && int(field("max_len")) == stats.length.max && float(field("GC(%)")) == gc
+println(f"the same: {same}")
+
+# Step 6: run samtools on the alignments, and check it too
+let flags = container_run(samtools, "samtools flagstat data/test.paired_end.sorted.bam")
+let count = |what| split(split(flags.stdout, "\n") |> filter(|l| contains(l, what)) |> first(), " ")[0] |> int()
+let ours = flagstat(read_bam("data/test.paired_end.sorted.bam"))
+println(f"samtools: {count(" in total")} reads, {count(" mapped (")} mapped, {count(" properly paired")} properly paired")
+println(f"read directly: {ours.total} reads, {ours.mapped} mapped, {ours.proper_pair} properly paired")
+println(f"the same: {count(" in total") == ours.total && count(" mapped (") == ours.mapped && count(" properly paired") == ours.proper_pair}")
+
+# Step 7: save what the tools found
+let table = to_table([
+  {tool: "seqkit", measure: "reads", value: int(field("num_seqs"))},
+  {tool: "seqkit", measure: "bases", value: int(field("sum_len"))},
+  {tool: "samtools", measure: "reads", value: count(" in total")},
+  {tool: "samtools", measure: "mapped", value: count(" mapped (")},
+  {tool: "samtools", measure: "properly paired", value: count(" properly paired")},
+])
+write_csv(table, "out/biolang-tools.csv")
+println(f"saved {len(table)} rows")
