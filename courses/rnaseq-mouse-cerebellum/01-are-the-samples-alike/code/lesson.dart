@@ -34,9 +34,9 @@ List<int> falling(List<double> key) => List.generate(
 
 void main() {
   final bl = BioLang.open().session();
-  final countsAll = bl.readCsv('data/GSE96870_counts_cerebellum.csv');
-  final sampleTable = bl.readCsv('data/GSE96870_coldata_cerebellum.csv');
-  final genesInfo = bl.readTsv('data/GSE96870_rowranges.tsv');
+  final countsAll = bl.readCsv('data/GSE96870_counts_cerebellum.csv') as BlTable;
+  final sampleTable = bl.readCsv('data/GSE96870_coldata_cerebellum.csv') as BlTable;
+  final genesInfo = bl.readTsv('data/GSE96870_rowranges.tsv') as BlTable;
   print('genes ${countsAll.rows.length} samples ${sampleTable.rows.length}');
 
   // Put the samples in order and name them.

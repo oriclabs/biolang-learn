@@ -91,8 +91,8 @@ func main() {
 	bl := must(library.Session())
 	defer bl.Close()
 
-	countsAll := must(bl.ReadCsv("data/GSE96870_counts_cerebellum.csv"))
-	sampleTable := must(bl.ReadCsv("data/GSE96870_coldata_cerebellum.csv"))
+	countsAll := must(bl.ReadCsv("data/GSE96870_counts_cerebellum.csv")).(biolang.Table)
+	sampleTable := must(bl.ReadCsv("data/GSE96870_coldata_cerebellum.csv")).(biolang.Table)
 	genesInfo := must(bl.ReadTsv("data/GSE96870_rowranges.tsv"))
 	fmt.Printf("genes %d samples %d\n", len(countsAll.Rows), len(sampleTable.Rows))
 

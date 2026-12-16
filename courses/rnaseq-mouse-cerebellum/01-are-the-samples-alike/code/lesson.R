@@ -25,7 +25,8 @@ total <- rowSums(counts_all[names])
 counts <- counts_all[total > 5, c("gene", names)]
 cat(sprintf("genes with more than 5 reads: %d\n", nrow(counts)))
 cat(sprintf("more than 10: %d, more than 20: %d\n", sum(total > 10), sum(total > 20)))
-kinds <- as.data.frame(table(gbkey = merge(counts["gene"], genes_info[c("gene", "gbkey")])$gbkey),
+kept_kinds <- merge(counts["gene"], genes_info[c("gene", "gbkey")])$gbkey
+kinds <- as.data.frame(table(gbkey = factor(kept_kinds, levels = sort(unique(kept_kinds), method = "radix"))),
                        responseName = "genes", stringsAsFactors = FALSE)
 cat(sprintf("  %s: %d\n", kinds$gbkey, kinds$genes), sep = "")
 
@@ -43,7 +44,7 @@ cat(sprintf("library sizes from %.1f to %.1f million\n", min(lib) / 1e6, max(lib
 # Work out the size factors.
 # DESeq2's median of ratios: each sample against the geometric mean of every gene.
 factors <- unlist(bl$size_factors(counts))
-cat("size factors", sprintf("%.4f", factors), "\n")
+cat("size factors", sprintf("%.4f", factors)); cat("\n")
 sized <- data.frame(info, libSize = lib, sizeFactor = factors)
 invisible(bl$save_svg(bl$layered_plot(sized, list(
   x = "libSize", y = "sizeFactor", color_by = "Group", color_levels = groups,
