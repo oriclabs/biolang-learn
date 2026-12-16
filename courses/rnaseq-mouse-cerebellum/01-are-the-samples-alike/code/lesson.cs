@@ -30,9 +30,9 @@ static JsonArray Numbers(IEnumerable<double> xs) => new(xs.Select(x => (JsonNode
 static JsonArray Rows(double[][] rows) => new(rows.Select(r => (JsonNode)Numbers(r)).ToArray());
 static double[][] Columns(double[][] rows, int n) => Enumerable.Range(0, n).Select(j => rows.Select(r => r[j]).ToArray()).ToArray();
 
-var countsAll = bl.ReadCsv("data/GSE96870_counts_cerebellum.csv");
-var sampleTable = bl.ReadCsv("data/GSE96870_coldata_cerebellum.csv");
-var genesInfo = bl.ReadTsv("data/GSE96870_rowranges.tsv");
+var countsAll = bl.ToTable(bl.ReadCsv("data/GSE96870_counts_cerebellum.csv"));
+var sampleTable = bl.ToTable(bl.ReadCsv("data/GSE96870_coldata_cerebellum.csv"));
+var genesInfo = bl.ToTable(bl.ReadTsv("data/GSE96870_rowranges.tsv"));
 Console.WriteLine($"genes {countsAll.RowCount} samples {sampleTable.RowCount}");
 
 // Put the samples in order and name them.
@@ -40,10 +40,10 @@ Console.WriteLine($"genes {countsAll.RowCount} samples {sampleTable.RowCount}");
 // names each by sex, day and mouse.
 string[] groups = ["Female_Day0", "Male_Day0", "Female_Day4", "Male_Day4", "Female_Day8", "Male_Day8"];
 var sc = sampleTable.Columns.ToList();
-string Cell(JsonNode?[] row, string name) => row[sc.IndexOf(name)]!.ToString();
+string Cell(IReadOnlyList<JsonNode?> row, string name) => row[sc.IndexOf(name)]!.ToString();
 var info = sampleTable.Rows.Select((r, i) => (r, i))
     .OrderBy(x => Array.IndexOf(groups, $"{Cell(x.r, "sex")}_{Cell(x.r, "time")}")).ThenBy(x => x.i)
-    .Select(x => x.r).ToArray();
+    .Select(x => x.r.ToArray()).ToArray();
 var names = info.Select(r => Cell(r, "sample")).ToArray();
 var sex = info.Select(r => Cell(r, "sex")).ToArray();
 var time = info.Select(r => Cell(r, "time")).ToArray();
@@ -54,7 +54,7 @@ Console.WriteLine($"every sample has counts: {names.All(cc.Contains).ToString().
 
 // Leave out genes with too few reads.
 // A gene needs more than 5 reads over all 22 samples.
-var at = names.Select(cc.IndexOf).ToArray();
+var at = names.Select(n => cc.IndexOf(n)).ToArray();
 var geneAt = cc.IndexOf("gene");
 var allReads = countsAll.Rows.Select(r => at.Select(j => Num(r[j])).ToArray()).ToArray();
 var total = allReads.Select(r => r.Sum()).ToArray();
