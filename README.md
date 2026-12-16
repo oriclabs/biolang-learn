@@ -13,9 +13,11 @@ is taken from the tested files, numbers and figures from `results.json`, which t
 |---|---|
 | `courses/<course>/` | A course: `course.json`, and one folder for each lesson, in order |
 | `courses/<course>/<lesson>/` | `lesson.json` (facts and rules), `lesson.md` (the text), `code/` (BioLang and the SDKs), `reference/` (the original tools), `exercises.bl`, `ATTRIBUTION.md`, `results.json` and `figures/` (written by the runner) |
+| `tutorials/<id>/` | A tutorial: `tutorial.json`, `tutorial.md`, `code/` (BioLang and the SDKs), `reference/` (the usual tools), `ATTRIBUTION.md`, `results.json` and `figures/` (written by the runner) |
 | `learn/build.mjs` | Writes the site |
 | `learn/run.mjs` | Runs a lesson in every language and writes its `results.json` |
-| `learn/check.mjs` | Checks every lesson without running it |
+| `learn/run-tutorial.mjs` | Runs a tutorial in every language and writes its `results.json` |
+| `learn/check.mjs` | Checks every lesson and tutorial without running it |
 | `learn/test.mjs` | Tests the runner, the check and the builder |
 | `learn/projects/` | The project files each language's download needs |
 | `learn/listed.json` | Entries that live elsewhere: tutorials, books, practice |
@@ -88,12 +90,28 @@ lesson names its source and how to cite it.
 
 ## Tutorials
 
-A tutorial is one task, with code for BioLang and each SDK and the original tool's code where there is one.
-Until a tutorial has its own folder here, `learn/listed.json` links to it.
+A tutorial is one short program, in BioLang and in each of its seven packages, with the same steps in the
+tools most people use (Biopython, Bioconductor, SciPy and others) beside it. The programs come from
+[biolang-samples](https://github.com/oriclabs/biolang-samples), at the commit `tutorial.json` names, and
+mark their steps with `Step N:` comments; `tutorial.md` has the text, with a `## Step N: title` section
+for each, and a paragraph that starts with `{python}` (or another program's id) is shown only to those who
+read that language.
+
+```sh
+node learn/run-tutorial.mjs tutorials/<id> --all
+```
+
+runs every program from the tutorial's download, as the lesson runner does and with the same settings.
+Each must print what BioLang prints: the same text, with numbers equal within the rounding of the less
+precise one, as biolang-samples compares them. A package's figures must be BioLang's. BioLang also runs
+once with a mark before each step, which gives the output each step shows on the page.
+
+`learn/listed.json` lists the tutorials on the home page by their id (`"tutorial"`); while a tutorial has
+no page on the published site, its entry links to where it was before, or, for a draft, is left out.
 
 ## Publishing
 
-Pushes to `main` that touch `learn/` or `courses/` run `.github/workflows/learn-pages.yml`: the tests and
+Pushes to `main` that touch `learn/`, `courses/` or `tutorials/` run `.github/workflows/learn-pages.yml`: the tests and
 the check, then the `--released` build, then a deploy to the Cloudflare Pages project `biolang-learn`
 (learn.biolang.dev). Pull requests run `.github/workflows/checks.yml`.
 
