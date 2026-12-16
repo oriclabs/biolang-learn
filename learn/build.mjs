@@ -178,11 +178,11 @@ function lesson(course, name, where, checked) {
   body.push(`<h2 id="script">The whole script</h2><p>Each one runs from the folder of its language's download, under <a href="#files">Files</a>, which has the project file it needs, and the data once <code>get_data</code> has run.</p>${code(null)}`);
   const s = facts.source;
   body.push(`<h2>Source</h2><p>Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>${s.doi ? ", " : ""}${s.doi ? `<a href="https://doi.org/${s.doi}">doi:${s.doi}</a>` : ""}. ${html(s.changed)}</p>${facts.upstream ? `<p>The course's own pages, unchanged: ${facts.upstream.map((u) => `<a href="${u.url}">${html(u.title)}</a>`).join(", ")}.</p>` : ""}`);
-  const choose = `<label class="choose">Work in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${
+  const choose = `<label class="choose">Show the code in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${
     facts.references.map((i) => `<option value="${i.id}">${html(i.name)} (${html(i.tool)})</option>`).join("")}</optgroup></select></label>
-<label class="choose">compare with <select id="beside"><option value="">nothing</option>${
+<label class="choose">beside it <select id="beside"><option value="">nothing</option>${
     facts.references.map((i, n) => `<option value="${i.id}"${n === 0 ? " data-first" : ""}>${html(i.tool)} (${html(i.name)})</option>`).join("")}<optgroup label="BioLang in another language">${
-    facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label>`;
+    facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label><button type="button" id="only-biolang" class="plain">BioLang only</button>`;
   let contents = `<li><a href="#files">Files</a></li>`;
   const text = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
     id ??= slug(title);
@@ -192,7 +192,7 @@ function lesson(course, name, where, checked) {
   write(`${course}/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
     `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article>${where.top}${checked ? "" : `<p class="draft"><strong>Draft.</strong> ${facts.draft ? `${html(facts.draft)} ` : ""}This lesson does not yet pass the release check: its results are not yet from the published BioLang ${html(facts.biolang)} and its packages, so they may change. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
 <p class="tags">Tags: ${facts.tags.map((t) => `<a href="ROOT/index.html?q=${encodeURIComponent(t)}">${html(t)}</a>`).join(", ")}</p>
-${markdown(intro)}${filesBox("lesson", packs, facts.datasets ?? [], { out: writesOut(all) })}<div class="bar">${choose}</div>${text}${where.end}</article></main>`));
+${markdown(intro)}${filesBox("lesson", packs, facts.datasets ?? [], { out: writesOut(all) })}<p class="choosing">Pick the language the code is shown in, and one to show beside it for comparison: the same program in another language, or the tool the original analysis used. Your choice is kept for every page of this site.</p><div class="bar">${choose}</div>${text}${where.end}</article></main>`));
   for (const [file, bytes] of Object.entries(packs.zips)) writeFileSync(join(out, course, name, file), bytes);
   if (existsSync(join(folder, "figures"))) cpSync(join(folder, "figures"), join(out, course, name, "figures"), { recursive: true });
   // Each whole script on its own, beside the page.
@@ -361,11 +361,11 @@ function tutorialPage(t, list, checked) {
   body.push(`<h2 id="comparison">Comparison</h2>${tutorialComparison(facts, results)}`);
   body.push(`<h2 id="script">The whole program</h2><p>Each one runs from the folder of its language's download, under <a href="#files">Files</a>, which has the project file it needs.</p>${code(null)}`);
   body.push(`<h2>Source</h2><p>${html(facts.source.text)}${facts.sample ? ` <a href="${facts.sample.url}">The programs on GitHub</a>.` : ""}</p>`);
-  const choose = `<label class="choose">Work in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${
+  const choose = `<label class="choose">Show the code in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${
     facts.references.map((i) => `<option value="${i.id}">${html(i.tool)} (${html(i.name)})</option>`).join("")}</optgroup></select></label>
-<label class="choose">compare with <select id="beside"><option value="">nothing</option>${
+<label class="choose">beside it <select id="beside"><option value="">nothing</option>${
     facts.references.map((i, n) => `<option value="${i.id}"${n === 0 ? " data-first" : ""}>${html(i.tool)} (${html(i.name)})</option>`).join("")}<optgroup label="BioLang in another language">${
-    facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label>`;
+    facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label><button type="button" id="only-biolang" class="plain">BioLang only</button>`;
   let contents = `<li><a href="#files">Files</a></li>`;
   const joined = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
     id ??= slug(title);
@@ -377,7 +377,7 @@ function tutorialPage(t, list, checked) {
   write(`tutorials/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
     `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><p class="up">Tutorial ${at + 1} of ${list.length}: <a href="../index.html">all tutorials</a></p>${checked ? "" : `<p class="draft"><strong>Draft.</strong> ${facts.draft ? `${html(facts.draft)} ` : ""}This tutorial does not yet pass the release check: its results are not yet from the published BioLang ${html(facts.biolang)} and its packages, so they may change. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. BioLang ${html(facts.biolang)}.</p>
 <p class="tags">Tags: ${facts.tags.map((x) => `<a href="ROOT/index.html?q=${encodeURIComponent(x)}">${html(x)}</a>`).join(", ")}</p>
-${tutorialMarkdown(text.intro, names)}${filesBox("tutorial", packs, facts.datasets, { out: writesOut(all), internet: facts.internet, requires: facts.requires })}<div class="bar">${choose}</div>${joined}${pager}</article></main>`));
+${tutorialMarkdown(text.intro, names)}${filesBox("tutorial", packs, facts.datasets, { out: writesOut(all), internet: facts.internet, requires: facts.requires })}<p class="choosing">Pick the language the code is shown in, and one to show beside it for comparison: the same program in another language, or the tool the original analysis used. Your choice is kept for every page of this site.</p><div class="bar">${choose}</div>${joined}${pager}</article></main>`));
   for (const [file, bytes] of Object.entries(packs.zips)) writeFileSync(join(out, "tutorials", name, file), bytes);
   if (existsSync(join(folder, "figures"))) cpSync(join(folder, "figures"), join(out, "tutorials", name, "figures"), { recursive: true });
   for (const p of all) writeFileSync(join(out, "tutorials", name, base(p.file)), p.code);
@@ -423,6 +423,7 @@ const notebookList = notebookPages({ write, page, out, released, review: reviewN
 const first = tutorialList.find((t) => t.name === "hello-genomics");
 write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main><h1>Learn bioinformatics</h1>
 <p class="lead">Real analyses in BioLang, Python, R and five more languages, checked against the original tools.</p>
+<p>Every lesson and tutorial can be read in BioLang, Python, R, JavaScript, Dart, .NET, Go or C. Pick yours on any of their pages and every page keeps it.</p>
 <p class="search"><label for="search">Search lessons</label><input id="search" type="search" placeholder="Topic, function or tool, such as DESeq2"></p>
 <p class="filter" id="categories" role="group" aria-label="Category" data-few="${made.flatMap(ready).length + listed.length < 15}" hidden><button type="button" data-filter="" aria-pressed="true">All</button>${
   categories.map((c) => [c, [...made.flatMap(ready), ...listed].filter((l) => l.category === c).length]).filter(([, n]) => n)
