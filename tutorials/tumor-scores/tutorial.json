@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "id": "tumor-scores",
+  "order": 14,
+  "title": "Tumor scores",
+  "summary": "Count the mutations and the changed repeats of a tumor.",
+  "category": "Variants",
+  "tags": [
+    "tumor mutational burden",
+    "microsatellite instability"
+  ],
+  "level": "Intermediate",
+  "minutes": 20,
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10, which is not published yet: microsatellites(), msi_score() and mutation_burden() are new in it. Its programs and data are on the biolang-samples branch tumor-lesson, which is not on GitHub yet, so the data links work once it is merged.",
+  "from": "https://www.biolang.dev/docs/tutorials/tumor-scores.html",
+  "sample": {
+    "name": "workflows/tumor",
+    "commit": "904cb57",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/904cb57"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are workflows/tumor of biolang-samples (MIT), commit 904cb57."
+  },
+  "datasets": [
+    {
+      "path": "data/tumor_reference.fa",
+      "title": "tumor_reference.fa",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/main/data/tumor_reference.fa",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/main/data/tumor_reference.fa",
+      "bytes": 9998,
+      "sha256": "834d50508caa8e8144cf071df7d113ccc319b6c51f886bf7a554a59aff9fbfba"
+    },
+    {
+      "path": "data/tumor_a.bam",
+      "title": "tumor_a.bam",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/main/data/tumor_a.bam",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/main/data/tumor_a.bam",
+      "bytes": 21397,
+      "sha256": "89af844fbeb390268bf513a4021fd91d7524aa1b2c79b5abef7c78212722a28e"
+    },
+    {
+      "path": "data/normal_a.bam",
+      "title": "normal_a.bam",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/main/data/normal_a.bam",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/main/data/normal_a.bam",
+      "bytes": 18402,
+      "sha256": "c6ccc8c8ab5a0647e71d277b162fc17ac82e395b149f869ca3c63df7aa2affdb"
+    },
+    {
+      "path": "data/tumor_b.bam",
+      "title": "tumor_b.bam",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/main/data/tumor_b.bam",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/main/data/tumor_b.bam",
+      "bytes": 19060,
+      "sha256": "9b540a3945acd40854f9263ab7efd19ed1335b9f4c1e3083433983b8545ff9ce"
+    },
+    {
+      "path": "data/normal_b.bam",
+      "title": "normal_b.bam",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/main/data/normal_b.bam",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/main/data/normal_b.bam",
+      "bytes": 18400,
+      "sha256": "01006196a55da9e77b6324cd04d12e8df87f33cc0ec47dca0510b4a48232ef2a"
+    },
+    {
+      "path": "data/tumor_mutations.maf",
+      "title": "tumor_mutations.maf",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/main/data/tumor_mutations.maf",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/main/data/tumor_mutations.maf",
+      "bytes": 3679,
+      "sha256": "331742084898b44f838945b0ca47acd76de3446f153856efbde2567e56b13129"
+    },
+    {
+      "path": "data/tumor_panel.bed",
+      "title": "tumor_panel.bed",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/main/data/tumor_panel.bed",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/main/data/tumor_panel.bed",
+      "bytes": 487,
+      "sha256": "e631850327c92efbb1458270a9be1f49ce2e8852f07c68a7545bdbfb0f463451"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/tumor.bl",
+      "run": "bl run tumor.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/tumor.py",
+      "run": "python tumor.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/tumor.R",
+      "run": "Rscript tumor.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/tumor.mjs",
+      "run": "node tumor.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/tumor.dart",
+      "run": "dart run tumor.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/Tumor.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/tumor.go",
+      "run": "go run tumor.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/tumor.c",
+      "run": "./tumor"
+    }
+  ],
+  "references": [
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Bioconductor",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "Biostrings",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"Biostrings\", \"GenomicAlignments\"))"
+    }
+  ]
+}

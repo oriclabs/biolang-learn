@@ -1,0 +1,35 @@
+# Comparing species: which ape is our closest relative? In BioLang.
+# https://biolang.dev/docs/tutorials/multispecies.html
+
+# Step 1: read the same gene of six species
+let genes = read_fasta("data/primate_cytb.fa")
+let human = genes[0].seq
+println(f"species {nrow(genes)}, bases {len(human)}")
+
+# Step 2: compare each gene with the human one
+for gene in drop(genes, 1) {
+  let differences = hamming_distance(human, gene.seq)
+  let same = 100 * (1 - differences / len(human))
+  println(f"{gene.id} {differences} differences, {same:.1f}% the same")
+}
+
+# Step 3: translate the genes
+let proteins = genes |> map(|gene| translate(gene.seq, {table: 2}))
+println(f"mitochondrial code {len(proteins[0])} letters, standard code {len(translate(human))}")
+
+# Step 4: compare the proteins
+let counts = drop(genes, 1) |> enumerate() |> map(|pair|
+  f"{pair[1].id} {hamming_distance(proteins[0], proteins[pair[0] + 1])}")
+println(join(counts, ", "))
+
+# Step 5: measure every pair
+let distances = distance_matrix(read_alignment("data/primate_cytb.fa"))
+let apart = matrix_at(distances, 1, 2)
+println(f"chimpanzee to gorilla {apart:.4f}")
+
+# Step 6: build the tree
+let tree = neighbor_joining(distances) |> tree_reroot("macaque") |> tree_ladderize() |> to_newick()
+println(regex_replace(tree, ":[0-9.]+", ""))
+
+# Step 7: draw the tree
+save_svg(phylo_tree(tree, {title: "Cytochrome b of six primates"}), "out/bl-tree.svg")

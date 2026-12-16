@@ -1,0 +1,64 @@
+# Databases: one mutation, the one behind sickle cell, in six of them.
+# https://biolang.dev/docs/tutorials/databases.html
+
+# Step 1: the gene at NCBI
+let found = ncbi_search("gene", "HBB[sym] AND human[orgn]", 5)   # a list of ids
+for g in ncbi_summary(found, "gene") {
+  println(f"{g.uid} {g.name} {g.maplocation} {g.description}")
+}
+
+# Step 2: its place in the genome, from Ensembl
+let gene = ensembl_symbol("human", "HBB")
+let strand = if gene.strand == 1 { "forward" } else { "reverse" }
+println(f"{gene.id} chromosome {gene.chromosome}, {strand} strand")
+println(f"main transcript {gene.canonical_transcript}")
+
+# Step 3: the bases that code for the protein
+let cds = ensembl_sequence(gene.canonical_transcript, "cds").seq
+println(f"{len(cds)} bases {cds[0..21]} ... {cds[len(cds) - 3..len(cds)]}")
+
+# Step 4: translate them, and compare with the protein in UniProt
+let protein = replace(str(translate(dna(cds))), "*", "")
+let fasta = uniprot_fasta("P68871")
+let letters = join(drop(split(fasta, "\n"), 1), "")   # without the header line
+let same = if protein == letters { "yes" } else { "no" }
+println(f"{len(protein)} amino acids {protein[0..10]} same as UniProt: {same}")
+
+# Step 5: what the protein does
+let entry = uniprot_entry("P68871")
+println(f"{entry.name}, {entry.organism}")
+println(entry.function)
+
+# Step 6: change one base, A to T, and translate again
+let changed = cds[0..19] + "T" + cds[20..len(cds)]
+let sickle = str(translate(dna(changed)))
+println(f"codon 7 {cds[18..21]} to {changed[18..21]}")
+println(f"amino acid 7 {protein[6]} to {sickle[6]}")
+
+# Step 7: what Ensembl predicts for the same change in the genome
+let variant = ensembl_vep("11:g.5227002T>A")[0]
+for effect in variant.transcript_consequences {
+  if effect.transcript_id == gene.canonical_transcript {
+    println(f"{variant.allele_string} {join(effect.consequences, ", ")} {effect.impact}")
+  }
+}
+
+# Step 8: what UniProt knows about that place
+for feature in uniprot_features("P68871") {
+  if feature.type == "Natural variant" and feature.location == "7..7" {
+    println(feature.description)
+  }
+}
+
+# Step 9: the KEGG pathways the gene is in
+for link in kegg_link("pathway", "hsa:3043") {
+  let pathway = replace(link.target, "path:", "")
+  let name = split(kegg_get(pathway), "\n")[1]   # the second line of the entry
+  println(f"{pathway} {trim(replace(name, "NAME", ""))}")
+}
+
+# Step 10: the structure of the changed protein, and the paper that found the difference
+let structure = pdb_entry("2HBS")
+println(f"{structure.title}, {structure.resolution} angstrom")
+let paper = ncbi_summary("13369537", "pubmed")[0]
+println(f"{paper.source} {paper.pubdate[0..4]}: {paper.title}")

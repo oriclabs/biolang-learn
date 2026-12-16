@@ -1,0 +1,33 @@
+# A big FASTQ file: go through it in batches, without loading it.
+# https://biolang.dev/docs/tutorials/streaming.html
+let path = "data/many_reads.fastq"
+
+# Step 1: open the file and take a few reads
+let reads = fastq(path)                       # opens the file, reads nothing yet
+let few = stream_take(reads, 3)               # reads three
+println(f"first {join(few |> map(|r| r.id), ", ")}")
+println(f"next {stream_take(reads, 1)[0].id}")
+
+# Step 2: go through the whole file in batches
+let batches = stream_batch(fastq(path), 2000, |batch| {reads: len(batch), bases: sum(batch |> map(|r| r.length))})
+println(f"batches {len(batches)}")
+println(f"reads {sum(batches |> map(|b| b.reads))} bases {sum(batches |> map(|b| b.bases))}")
+
+# Step 3: does anything change along the file?
+let reports = stream_batch(fastq(path), 2000, |batch| qc_report(batch))
+for p in enumerate(reports) {
+    println(f"batch {p[0] + 1} mean quality {p[1].mean_quality:.2f} GC {p[1].gc_mean * 100:.1f}%")
+}
+
+# Step 4: stop as soon as you have the answer
+let rich = fastq(path) |> filter(|r| gc_content(r.seq) >= 0.7) |> stream_take(1)
+println(f"first read with 70% GC {rich[0].id}")
+
+# Step 5: keep the good reads, from file to file
+let result = filter_reads(path, "out/bl-good.fastq", {min_len: 60, min_quality: 25})
+println(f"kept {result.passed} of {result.total}")
+println(f"too short {result.too_short} low quality {result.low_quality}")
+
+# Step 6: check the new file
+let stats = fastq_stats("out/bl-good.fastq")
+println(f"reads {stats.n_reads} bases {stats.total_bases} shortest {stats.min_length}")

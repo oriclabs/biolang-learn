@@ -1,0 +1,37 @@
+# Plots: see what a steroid does to 14,981 genes.
+# https://biolang.dev/docs/tutorials/visualization.html
+
+# Step 1: read the results for every gene
+let results = read_csv("data/steroid_results.csv")
+println(f"genes {nrow(results)}")
+
+# Step 2: draw a histogram of the changes
+let changes = col(results, "log2fc")
+let small = results |> filter(|r| abs(r.log2fc) < 1)
+println(f"less than doubled or halved {nrow(small)}")
+histogram(changes, {title: "Most genes hardly change"}) |> save_svg("out/bl-histogram.svg")
+
+# Step 3: draw a volcano plot
+let certain = results |> filter(|r| r.padj < 0.05)
+let up = certain |> filter(|r| r.log2fc >= 1)
+let down = certain |> filter(|r| r.log2fc <= -1)
+println(f"up {nrow(up)}, down {nrow(down)}")
+volcano(results, {p: "padj", title: "With the steroid, against without"}) |> save_svg("out/bl-volcano.svg")
+
+# Step 4: draw a heatmap of the top genes
+let levels = read_csv("data/steroid_levels.csv")
+let genes = col(levels, "gene")
+let samples = columns(levels) |> filter(|c| c != "gene")
+let scores = levels |> map(|r| normalize(samples |> map(|s| r[s]), "zscore"))
+println(genes[0] + " " + join(scores[0] |> map(|z| f"{z:.2f}"), " "))
+heatmap(scores, {row_labels: genes, col_labels: samples, title: "The top 20 genes"}) |> save_svg("out/bl-heatmap.svg")
+
+# Step 5: look at one gene
+let row = (levels |> filter(|r| r.gene == "PER1"))[0]
+let one = table({group: samples |> map(|s| split(s, "_")[0]), level: samples |> map(|s| row[s])})
+["untreated", "treated"] |> each(|g| {
+    let values = one |> filter(|r| r.group == g) |> col("level")
+    println(f"PER1 {g}: median {median(values):.2f}")
+})
+layered_plot(one, {x: "group", y: "level", title: "PER1", layers: [{geom: "boxplot"}, {geom: "point"}]})
+    |> save_svg("out/bl-boxplot.svg")

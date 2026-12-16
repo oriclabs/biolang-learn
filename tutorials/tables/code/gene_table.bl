@@ -1,0 +1,55 @@
+# Working with tables: choose, filter, sort, group, join and save.
+# https://biolang.dev/docs/tutorials/tables.html
+
+# Step 1: read the file
+let genes = read_csv("data/expression.csv")
+println(f"rows {nrow(genes)} columns {ncol(genes)}")
+println(f"columns {colnames(genes) |> join(", ")}")
+println(f"first {genes[0].gene} {genes[0].sample1:.1f} {genes[0].condition}")
+
+# Step 2: choose columns
+let small = genes |> select("gene", "sample1", "condition")
+println(f"selected {colnames(small) |> join(", ")}")
+let named = small |> rename("sample1", "expression")
+println(f"renamed {colnames(named) |> join(", ")}")
+
+# Step 3: filter rows
+let control = genes |> filter(|r| r.condition == "control")
+println(f"control {col(control, "gene") |> join(", ")}")
+let high = genes |> filter(|r| r.sample1 > 10)
+println(f"above 10 {col(high, "gene") |> join(", ")}")
+
+# Step 4: sort
+let top = genes |> arrange("-sample1") |> head(3)   # - means largest first
+top |> each(|r| println(f"{r.gene} {r.sample1:.1f}"))
+
+# Step 5: add a column
+let with_mean = genes |> mutate("mean", |r| mean([r.sample1, r.sample2, r.sample3]))
+with_mean |> head(3) |> each(|r| println(f"{r.gene} mean {r.mean:.2f}"))
+
+# Step 6: group and summarize
+let groups = with_mean |> group_by("condition")
+for name in ["control", "treatment"] {
+    let values = col(groups[name], "mean")
+    println(f"{name} genes {len(values)} mean {mean(values):.2f} highest {max(values):.2f}")
+}
+
+# Step 7: join two tables
+let places = table({gene: ["BRCA1", "TP53", "EGFR"], chromosome: ["chr17", "chr17", "chr7"]})
+inner_join(genes, places, "gene") |> each(|r| println(f"{r.gene} {r.chromosome} {r.sample1:.1f}"))
+println(f"no chromosome {nrow(anti_join(genes, places, "gene"))}")
+
+# Step 8: one row for each measurement, and back
+let long = genes |> pivot_longer(["sample1", "sample2", "sample3"], "sample", "expression")
+println(f"long rows {nrow(long)}")
+long |> head(3) |> each(|r| println(f"{r.gene} {r.sample} {r.expression:.1f}"))
+println(f"wide rows {long |> pivot_wider("sample", "expression") |> nrow()}")
+
+# Step 9: put it together and save
+with_mean
+    |> filter(|r| r.condition == "treatment")
+    |> arrange("-mean")
+    |> select("gene", "mean", "pvalue")
+    |> write_csv("out/bl-treated.csv")
+let saved = read_csv("out/bl-treated.csv")
+println(f"saved {nrow(saved)} rows, highest {saved[0].gene}")

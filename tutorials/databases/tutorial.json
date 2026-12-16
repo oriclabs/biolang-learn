@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "databases",
+  "order": 12,
+  "title": "Databases",
+  "summary": "Ask NCBI, Ensembl, UniProt and others from your program.",
+  "category": "Databases",
+  "tags": [
+    "NCBI",
+    "Ensembl",
+    "UniProt"
+  ],
+  "level": "Intermediate",
+  "minutes": 30,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/databases.html",
+  "internet": true,
+  "sample": {
+    "name": "formats/databases",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are formats/databases of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/databases.bl",
+      "run": "bl run databases.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/databases.py",
+      "run": "python databases.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/databases.R",
+      "run": "Rscript databases.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/databases.mjs",
+      "run": "node databases.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/databases.dart",
+      "run": "dart run databases.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/Databases.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/databases.go",
+      "run": "go run databases.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/databases.c",
+      "run": "./databases"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "Biopython",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "Bio",
+      "needs": "Python 3.9 or later",
+      "install": "pip install biopython"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Bioconductor",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "Biostrings",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"Biostrings\", \"KEGGREST\", \"jsonlite\"))"
+    }
+  ]
+}

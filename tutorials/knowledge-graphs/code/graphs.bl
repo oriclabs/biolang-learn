@@ -1,0 +1,47 @@
+# Knowledge graphs: the proteins around p53, as a network.
+# https://biolang.dev/docs/tutorials/knowledge-graphs.html
+
+# Step 1: which proteins touch each other
+let interactions = read_tsv("data/p53_interactions.tsv")
+println(f"{nrow(interactions)} interactions")
+
+# Step 2: a graph of the surest ones
+let sure = interactions |> filter(|row| row.score >= 0.95)
+let build = |rows| rows |> to_records() |> reduce(graph(), |g, row| add_edge(g, row.protein_a, row.protein_b, {score: row.score}))
+let g = build(sure)
+println(f"{node_count(g)} proteins, {edge_count(g)} interactions")
+
+# Step 3: the neighbours of p53
+println("TP53 touches " + join(neighbors(g, "TP53"), ", "))
+println("and BAX: " + if has_edge(g, "TP53", "BAX") { "yes" } else { "no" })
+
+# Step 4: the best connected
+let degrees = nodes(g) |> sort() |> map(|name| {name: name, degree: degree(g, name)})
+for row in degrees |> sort_by(|row| -row.degree) |> take(3) {
+  println(f"{row.name} {row.degree}")
+}
+
+# Step 5: a way through the network
+println(join(shortest_path(g, "RB1", "BAX"), " - "))
+
+# Step 6: the parts it is made of
+let show = |g| connected_components(g) |> map(|part| join(sort(part), " ")) |> sort() |> each(|line| println(line))
+show(g)
+
+# Step 7: the same with the less sure ones
+show(build(interactions))
+
+# Step 8: without p53
+show(remove_node(g, "TP53"))
+
+# Step 9: one part by itself
+let repair = subgraph(g, ["BRCA1", "BRCA2", "PALB2", "RAD51"])
+println(f"{node_count(repair)} proteins, {edge_count(repair)} interactions")
+
+# Step 10: who controls whom
+let controls = [["TP53", "MDM2"], ["MDM2", "TP53"], ["TP53", "CDKN1A"], ["CDKN1A", "CDK2"],
+  ["CDK2", "RB1"], ["RB1", "E2F1"], ["E2F1", "CCNE1"], ["CCNE1", "CDK2"]]
+let d = controls |> reduce(graph(true), |d, pair| add_edge(d, pair[0], pair[1]))
+println(join(shortest_path(d, "TP53", "CCNE1"), " > "))
+let back = shortest_path(d, "CCNE1", "TP53")
+println("back: " + if back == nil { "no way" } else { join(back, " > ") })

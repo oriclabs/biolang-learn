@@ -1,0 +1,60 @@
+# Variants: read, count, filter, place in genes and save.
+# https://biolang.dev/docs/tutorials/variant-analysis.html
+
+# A list of {key, count} as text: "chr1 6, chr2 3".
+let counts = |list| list |> map(|n| f"{n.key} {n.count}") |> join(", ")
+
+# Step 1: read the file
+let variants = read_vcf("data/patient.vcf") |> to_table()
+let first_one = variants[0]
+println(f"variants {nrow(variants)}")
+println(f"first {first_one.chrom}:{first_one.pos} {first_one.ref}>{first_one.alt}")
+println(f"quality {first_one.qual:.0f} genotype {first_one.genotype}")
+
+# Step 2: what kinds are there?
+let stats = variant_stats(variants)
+println(f"SNPs {stats.snp} indels {stats.indel}")
+println(f"places with two new alleles {stats.multiallelic}")
+
+# Step 3: keep the calls you can trust
+let passed = filter_pass(variants)
+let good = vcf_filter(passed, 30)
+println(f"passed {nrow(passed)}")
+println(f"quality 30 or more {nrow(good)}")
+
+# Step 4: how many reads are behind each one?
+let depth = allele_freq(good, "DP")   # the DP number of each variant
+let with_depth = bind_cols(good, table({depth: depth}))
+with_depth
+    |> filter(|r| r.depth < 10)
+    |> each(|r| println(f"too few reads {r.chrom}:{r.pos} {r.depth:.0f}"))
+let kept = with_depth |> filter(|r| r.depth >= 10)
+println(f"mean depth {mean(depth):.1f}")
+println(f"kept {nrow(kept)}")
+
+# Step 5: transitions and transversions
+let changes = variant_stats(kept)
+println(f"transitions {changes.transitions} transversions {changes.transversions} ratio {changes.ts_tv_ratio:.2f}")
+
+# Step 6: one copy or both?
+println(f"genotypes {counts(count_by(kept, "genotype"))}")
+println(f"heterozygous to homozygous {het_hom_ratio(kept):.2f}")
+
+# Step 7: count for each chromosome
+println(counts(count_by(kept, "chrom")))
+
+# Step 8: which genes are they in?
+let genes = table({
+    gene: ["GENE1", "GENE2", "GENE3", "GENE4"],
+    chrom: ["chr1", "chr1", "chr2", "chrX"],
+    start: [10000, 12400, 23500, 33500],
+    end: [10800, 14200, 26000, 35000],
+})
+let placed = kept |> mutate("start", |r| r.pos - 1) |> mutate("end", |r| r.pos)
+let hits = bed_intersect(placed, genes, {keep_b: true})
+println(f"in a gene {nrow(hits)} of {nrow(kept)}")
+println(counts(count_by(hits, "b_gene")))
+
+# Step 9: save the good ones
+write_vcf(kept, "out/bl-kept.vcf")
+println(f"saved {len(read_vcf("out/bl-kept.vcf"))} variants")

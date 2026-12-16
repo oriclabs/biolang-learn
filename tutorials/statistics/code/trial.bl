@@ -1,0 +1,54 @@
+# Statistics: describe, compare, correlate and correct for many tests.
+# https://biolang.dev/docs/tutorials/statistics.html
+
+# Step 1: read the file
+let trial = read_csv("data/trial.csv")
+let groups = trial |> group_by("group")
+println(f"patients {nrow(trial)}")
+println(["placebo", "low", "high"] |> map(|name| f"{name} {nrow(groups[name])}") |> join(" "))
+
+# Step 2: describe one column
+let after = col(trial, "after")
+println(f"mean {mean(after):.2f} median {median(after):.2f}")
+println(f"standard deviation {stdev(after):.2f}")
+println(f"middle half {quantile(after, 0.25):.2f} to {quantile(after, 0.75):.2f}")
+
+# Step 3: compare two groups
+let placebo = col(groups["placebo"], "after")
+let high = col(groups["high"], "after")
+let t = ttest(high, placebo)   # Welch's t-test
+println(f"placebo mean {mean(placebo):.2f} high mean {mean(high):.2f}")
+println(f"difference {t.mean_diff:.2f} p {t.p_value:.4f}")
+println(f"95% interval {t.confidence_lower:.2f} to {t.confidence_upper:.2f}")
+
+# Step 4: the same question, by rank
+let ranks = wilcoxon(high, placebo)
+println(f"U {ranks.u_group_a:.0f} p {ranks.p_value:.4f}")
+
+# Step 5: before and after, in the same patients
+let before = col(groups["high"], "before")
+let change = ttest_paired(high, before)
+println(f"mean change {change.mean_diff:.2f} p {change.p_value:.4f}")
+
+# Step 6: three groups at once
+let low = col(groups["low"], "after")
+let groups_test = anova([placebo, low, high])
+println(f"F {groups_test.f_statistic:.2f} p {groups_test.p_value:.4f}")
+
+# Step 7: do two measurements go together?
+let marker = col(trial, "marker")
+println(f"Pearson {cor(after, marker):.3f}")
+println(f"Spearman {spearman(after, marker).coefficient:.3f}")
+
+# Step 8: fit a line
+let line = lm(col(trial, "dose"), after)
+println(f"start {line.intercept:.2f} per mg {line.slope:.3f}")
+println(f"R squared {line.r_squared:.3f}")
+println(f"at 15 mg {line.intercept + 15 * line.slope:.2f}")
+
+# Step 9: many tests
+let pvalues = [0.001, 0.012, 0.028, 0.045, 0.2]   # one for each of five genes
+let adjusted = p_adjust(pvalues, "BH")
+let below = |list| list |> filter(|p| p < 0.05) |> len()
+println(f"adjusted {adjusted |> map(|p| f"{p:.3f}") |> join(" ")}")
+println(f"below 0.05: {below(pvalues)} before, {below(adjusted)} after")

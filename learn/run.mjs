@@ -8,166 +8,23 @@
 // To test packages that are not published: BIOLANG_PACKAGE_VERSION (their version), BIOLANG_BUILD (a name for them),
 // BIOLANG_NPM (a .tgz), BIOLANG_NUGET (a folder), BIOLANG_DART (the sdk/dart folder), BIOLANG_GO (the
 // sdk/go folder), BIOLANG_LIBRARY (for Go and Dart) and BIOLANG_C_DIR (for C).
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { arch, platform, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { base, bundle, compareTables, exerciseInputs, fetchDataset, inputs, installCommands, judge, parseCsv, programs, proofInputs, read, shownCommand } from "./lib.mjs";
+import { base, bundle, compareTables, exerciseInputs, fetchDataset, inputs, judge, parseCsv, programs, proofInputs, read } from "./lib.mjs";
+import { Missing, tools } from "./tools.mjs";
 
 const folder = resolve(process.argv[2] ?? ""), args = process.argv.slice(3), all = args.includes("--all"), only = args.filter((a) => a !== "--all");
 const facts = JSON.parse(read(folder, "lesson.json"));
 for (const id of only) if (!programs(facts).some((p) => p.id === id)) throw new Error(`the lesson has no program "${id}"`);
 const env = { ...process.env, DO_NOT_TRACK: "1", BIOLANG_NO_UPDATE_CHECK: "1", PYTHONIOENCODING: "utf8", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
 const version = env.BIOLANG_PACKAGE_VERSION ?? facts.biolang;
-const tool = (name, usual) => env[name] ?? usual;
-const win = platform() === "win32", exe = win ? ".exe" : "";
 // The data, from its sources as the lesson's Setup gives them (each is checked by its checksum).
 const data = {};
 for (const d of facts.datasets) data[d.path] = await fetchDataset(d);
 
-class Missing extends Error {}
-function command(work, program, ...rest) {
-  // npm is a script on Windows, which needs a shell; its arguments here have no spaces.
-  const ran = spawnSync(program, rest, { cwd: work, env, encoding: "utf8", timeout: 1_200_000, maxBuffer: 1 << 28, shell: win && program === "npm" });
-  if (ran.error?.code === "ENOENT") throw new Missing(`${program} is not installed`);
-  if (ran.error) throw ran.error;
-  if (ran.status !== 0) throw new Error(`${program} ${rest.join(" ")}\n${ran.stdout}\n${ran.stderr}`.trim());
-  return ran.stdout.replace(/\r\n/g, "\n").trim();
-}
-const need = (name, why) => { if (!env[name]) throw new Missing(`${name} is not set: ${why}`); return env[name]; };
-const run = (work, argv) => command(work, ...argv);
-/** Runs the install commands that the language's Setup shows, as shown; `extra` adds arguments to one of them. */
-const install = (id, work, extra = () => []) => {
-  for (const line of installCommands(id, version)) run(work, [...shownCommand(line, id, env, work, win), ...extra(line)]);
-};
-/** A small program, in a folder of its own, that asks the loaded library for the engine's version. */
-const probe = (files, steps) => {
-  const work = mkdtempSync(join(tmpdir(), "version-"));
-  try {
-    for (const [name, text] of Object.entries(files)) writeFileSync(join(work, name), text);
-    let said = "";
-    for (const s of steps) said = command(work, ...s(work));
-    return said.trim().split(/\s+/).at(-1);
-  } finally {
-    rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  }
-};
-const C_PROBE = `cmake_minimum_required(VERSION 3.16)
-project(probe C)
-set(D "$ENV{BIOLANG_C_DIR}")
-if(WIN32)
-  set(library "\${D}/lib/biolang.dll")
-  set(link "\${library}")
-  if(MSVC)
-    set(link "\${D}/lib/biolang.lib")
-  endif()
-elseif(APPLE)
-  set(library "\${D}/lib/libbiolang.dylib")
-  set(link "\${library}")
-  set(CMAKE_BUILD_RPATH "@loader_path")
-else()
-  set(library "\${D}/lib/libbiolang.so")
-  set(link "\${library}")
-  set(CMAKE_BUILD_RPATH "$ORIGIN")
-endif()
-foreach(config "" _DEBUG _RELEASE _RELWITHDEBINFO _MINSIZEREL)
-  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY\${config} "\${CMAKE_BINARY_DIR}")
-endforeach()
-add_executable(probe probe.c)
-target_include_directories(probe PRIVATE "\${D}/include")
-target_link_libraries(probe PRIVATE \${link})
-add_custom_command(TARGET probe POST_BUILD COMMAND \${CMAKE_COMMAND} -E copy_if_different "\${library}" "\${CMAKE_BINARY_DIR}")
-`;
-const python = (p, pkg) => ({ version: () => command(".", p, "-c", `import ${pkg}; print(${pkg}.__version__)`) });
-const r = (p, pkg) => ({ version: () => command(".", p, "-e", `cat(as.character(packageVersion('${pkg}')))`) });
-/**
- * How each language is made ready and asked its version. Every program runs with the command its page shows
- * (`run` in lesson.json), after the install commands of its Setup. For BioLang and the SDKs, the version is the
- * engine's, as the loaded library reports it; for the other tools, their package's.
- */
-const how = {
-  biolang: { version: () => command(".", tool("BIOLANG_CLI", "bl"), "--version") },
-  python: { version: () => command(".", tool("PYTHON", "python"), "-c", "import biolang; print(biolang.version())") },
-  r: { version: () => command(".", tool("RSCRIPT", "Rscript"), "-e", "cat(biolang::bl_version())") },
-  javascript: {
-    // A build that is not published comes as a .tgz, installed beside the package.json.
-    prepare: (w) => install("javascript", w, (line) => (line === "npm install" ? ["--no-audit", "--no-fund", ...(env.BIOLANG_NPM ? [env.BIOLANG_NPM.replaceAll("\\", "/")] : [])] : [])),
-    version: (w) => {
-      writeFileSync(join(w, "version-probe.mjs"), 'import { BioLang } from "biolang";\nconst bl = await BioLang.create();\nconsole.log(bl.runtimeVersion() ?? "unknown");\n');
-      return command(w, "node", "version-probe.mjs");
-    },
-  },
-  dart: {
-    prepare: (w) => {
-      if (env.BIOLANG_DART) {
-        writeFileSync(join(w, "pubspec_overrides.yaml"), `dependency_overrides:\n  biolang:\n    path: ${env.BIOLANG_DART}\n`);
-        const library = need("BIOLANG_LIBRARY", "the library for the Dart package under test").replaceAll("\\", "/");
-        writeFileSync(join(w, "pubspec.yaml"), `${read(w, "pubspec.yaml")}hooks:\n  user_defines:\n    biolang:\n      prebuilt: ${library}\n`);
-      }
-      install("dart", w);
-    },
-    version: (w) => {
-      writeFileSync(join(w, "version_probe.dart"), "import 'package:biolang/biolang.dart';\n\nvoid main() => print(BioLang.open().version);\n");
-      return command(w, tool("DART", "dart"), "run", "version_probe.dart").replace(/^(Running build hooks\.\.\.)+/, "");
-    },
-  },
-  dotnet: {
-    prepare: (w) => {
-      // A local build of the package, and nuget.org for what it needs: no other feed of this computer's own settings.
-      if (env.BIOLANG_NUGET) writeFileSync(join(w, "NuGet.config"), `<configuration><packageSources><clear /><add key="local" value="${env.BIOLANG_NUGET}" /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources></configuration>`);
-      install("dotnet", w);
-    },
-    // Its own project, beside the lesson's: one project cannot hold two programs.
-    version: (w) => probe({
-      "probe.csproj": read(w, "lesson.csproj"), "Program.cs": "System.Console.WriteLine(BioLang.Session.EngineVersion);\n",
-      ...(existsSync(join(w, "NuGet.config")) && { "NuGet.config": read(w, "NuGet.config") }),
-    }, [() => ["dotnet", "run"]]),
-  },
-  go: {
-    prepare: (w) => {
-      need("BIOLANG_LIBRARY", "the BioLang library file");
-      if (env.BIOLANG_GO) command(w, "go", "mod", "edit", `-replace=github.com/oriclabs/biolang/sdk/go=${env.BIOLANG_GO}`);
-      install("go", w);
-    },
-    version: (w) => {
-      mkdirSync(join(w, "versionprobe"), { recursive: true });
-      writeFileSync(join(w, "versionprobe", "main.go"), 'package main\n\nimport (\n\t"fmt"\n\t"os"\n\n\tbiolang "github.com/oriclabs/biolang/sdk/go"\n)\n\nfunc main() {\n\tlibrary, err := biolang.Open(os.Getenv("BIOLANG_LIBRARY"))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(library.Version())\n}\n');
-      return command(w, "go", "run", "./versionprobe");
-    },
-  },
-  c: {
-    prepare: (w) => {
-      need("BIOLANG_C_DIR", "the unpacked C library");
-      // CMAKE_ARGS (separated by ";") picks the generator on this computer, such as "-G;MinGW Makefiles".
-      install("c", w, (line) => (/^cmake -S/.test(line) && env.CMAKE_ARGS ? env.CMAKE_ARGS.split(";") : []));
-    },
-    version: () => probe({ "CMakeLists.txt": C_PROBE, "probe.c": '#include <stdio.h>\n#include "biolang.h"\nint main(void) { puts(bl_version()); return 0; }\n' }, [
-      () => ["cmake", "-S", ".", "-B", "build", "-DCMAKE_BUILD_TYPE=Release", ...(env.CMAKE_ARGS ? env.CMAKE_ARGS.split(";") : [])],
-      () => ["cmake", "--build", "build", "--config", "Release"],
-      (w) => [join(w, "build", `probe${exe}`)],
-    ]),
-  },
-  bioconductor: r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DESeq2"),
-  pydeseq2: python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
-  ggplot2: r(tool("RSCRIPT", "Rscript"), "ggplot2"),
-  dplyr: r(tool("RSCRIPT", "Rscript"), "dplyr"),
-  chippeakanno: r(tool("RSCRIPT", "Rscript"), "ChIPpeakAnno"),
-  matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
-};
-/** The command that runs a program: the one its page shows. */
-let shown = (p, work) => shownCommand(p.run, p.id, env, work, win);
-
-// The tests play bl, python and Rscript with learn/test-stand-in.mjs, given the rest of the command the page shows.
-if (env.LEARN_TEST_STAND_IN) {
-  for (const id of ["biolang", "python", "bioconductor"]) how[id] = { version: () => env.LEARN_TEST_VERSION ?? "test" };
-  shown = (p, work) => {
-    const [program, ...rest] = shownCommand(p.run, p.id, env, work, win);
-    if (!existsSync(program)) throw new Missing(`${program} is not installed`);
-    return [process.execPath, join(dirname(fileURLToPath(import.meta.url)), "test-stand-in.mjs"), ...rest];
-  };
-}
+const { command, how, shown, tool, win } = tools(env, version);
 
 const today = new Date().toISOString().slice(0, 10), system = `${platform()} ${arch()}`;
 const names = (p) => p.columnNames ?? {};

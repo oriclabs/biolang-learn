@@ -1,7 +1,7 @@
 name: learn-pages
 
 # Publishes learn.biolang.dev: the Cloudflare Pages project biolang-learn.
-# Only lessons that pass the release check (node learn/check.mjs --released) get a page; the build lists the
+# Only lessons and tutorials that pass the release check (node learn/check.mjs --released) get a page; the build lists the
 # others as not published yet, and its log says why.
 
 on:
@@ -10,6 +10,7 @@ on:
     paths:
       - "learn/**"
       - "courses/**"
+      - "tutorials/**"
       - ".github/workflows/learn-pages.yml"
   workflow_dispatch:
 

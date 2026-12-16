@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "visualization",
+  "order": 9,
+  "title": "Plots",
+  "summary": "Draw the plots of a study.",
+  "category": "Statistics",
+  "tags": [
+    "volcano plot",
+    "heatmap",
+    "ggplot2"
+  ],
+  "level": "Intermediate",
+  "minutes": 25,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/visualization.html",
+  "sample": {
+    "name": "visualization/steroid_plots",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are visualization/steroid_plots of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/steroid_results.csv",
+      "title": "steroid_results.csv",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/steroid_results.csv",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/steroid_results.csv",
+      "bytes": 324915,
+      "sha256": "6321858045d59103a703be349fb16029a9597c836f9bb043ce1365410b7aadb2"
+    },
+    {
+      "path": "data/steroid_levels.csv",
+      "title": "steroid_levels.csv",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/steroid_levels.csv",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/steroid_levels.csv",
+      "bytes": 1160,
+      "sha256": "bba1d275e7e3fbeb52de06660e0a2cba3592a183eb5ed54e08cf616f6418b93a"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/steroid_plots.bl",
+      "run": "bl run steroid_plots.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/steroid_plots.py",
+      "run": "python steroid_plots.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/steroid_plots.R",
+      "run": "Rscript steroid_plots.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/steroid_plots.mjs",
+      "run": "node steroid_plots.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/steroid_plots.dart",
+      "run": "dart run steroid_plots.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/SteroidPlots.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/steroid_plots.go",
+      "run": "go run steroid_plots.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/steroid_plots.c",
+      "run": "./steroid_plots"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "pandas and Matplotlib",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "matplotlib",
+      "needs": "Python 3.9 or later",
+      "install": "pip install matplotlib numpy pandas"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "ggplot2",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "ggplot2",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"ggplot2\"))"
+    }
+  ]
+}

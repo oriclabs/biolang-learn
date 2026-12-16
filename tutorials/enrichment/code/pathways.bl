@@ -1,0 +1,49 @@
+# Enrichment: which pathways does a steroid turn down?
+# https://biolang.dev/docs/tutorials/enrichment.html
+
+# Step 1: read the results for every gene
+let results = read_csv("data/steroid_results.csv")
+println(f"genes measured {nrow(results)}")
+
+# Step 2: take the genes that were turned down
+let down = results |> filter(|r| r.padj < 0.05 && r.log2fc <= -1)
+println(f"turned down {nrow(down)}")
+
+# Step 3: read the pathways
+let pathways = read_gmt("data/reactome.gmt")   # name -> its genes
+println(f"pathways {len(pathways)}")
+
+# Step 4: keep only what could have been found
+let known = keys(pathways) |> map(|name| pathways[name]) |> flatten() |> set()
+let background = intersection(set(col(results, "gene")), known)
+let hits = intersection(set(col(down, "gene")), background)
+let sets = keys(pathways)
+    |> map(|name| {name: name, genes: intersection(set(pathways[name]), background) |> collect()})
+    |> filter(|s| len(s.genes) >= 10 && len(s.genes) <= 500)
+println(f"genes in a pathway {len(background)}, turned down {len(hits)}")
+println(f"pathways to test {len(sets)}")
+
+# Step 5: look at one pathway
+let one = (sets |> filter(|s| s.name == "Interleukin-4 and Interleukin-13 signaling"))[0].genes
+let found = len(intersection(set(one), hits))
+let chance = len(one) * len(hits) / len(background)
+println(f"found {found} of {len(one)}, by chance {chance:.1f}")
+
+# Step 6: could that be luck?
+let p = 1 - phyper(found - 1, len(one), len(background) - len(one), len(hits))
+println(f"p {p:.7f}")
+
+# Step 7: test every pathway
+let enriched = enrich(collect(hits), sets, len(background))
+let significant = enriched |> filter(|r| r.fdr < 0.05)
+println(f"significant {nrow(significant)}")
+
+# Step 8: read the top of the list
+enriched |> head(5) |> each(|r| {
+    let genes = (sets |> filter(|s| s.name == r.term))[0].genes
+    println(f"{r.term}: {r.overlap} of {len(genes)}, adjusted p {r.fdr:.6f}")
+})
+
+# Step 9: save the pathways
+write_csv(significant, "out/bl-pathways.csv")
+println(f"saved {nrow(read_csv("out/bl-pathways.csv"))} pathways")

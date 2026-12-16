@@ -4,6 +4,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { REASONS, base, bundle, categories, courses, exerciseInputs, inputs, judge, lessons, programs, proofInputs, read, setup } from "./lib.mjs";
+import { codeSteps, compareText, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
 
 const released = process.argv.includes("--released");
 const LANGUAGES = ["biolang", "python", "r", "javascript", "dart", "dotnet", "go", "c"];
@@ -122,12 +123,102 @@ export function review(folder, { strict = false } = {}) {
   return done();
 }
 
+/**
+ * What is wrong with a tutorial: the same rules as for a lesson where they apply. Every program prints what BioLang
+ * prints (the references within rounding), and every step the text has is a step of every program.
+ */
+export function reviewTutorial(folder, { strict = false } = {}) {
+  const wrong = [], facts = JSON.parse(read(folder, "tutorial.json"));
+  let notes = [];
+  const must = (good, text) => { if (!good) wrong.push(text); };
+  const there = (file) => { must(existsSync(join(folder, file)), `${file} is missing`); return existsSync(join(folder, file)); };
+  must(facts.schema === 1, "schema is not 1");
+  for (const f of ["id", "order", "title", "summary", "level", "minutes", "biolang", "from"]) must(facts[f], `${f} is missing`);
+  must(categories.includes(facts.category), `the category "${facts.category}" is not in categories.json`);
+  must(facts.tags?.length >= 1 && facts.tags.length <= 5, "give it one to five tags");
+  must(facts.source?.text, "source.text is missing: say who wrote it and where the programs come from");
+  there("ATTRIBUTION.md");
+  must(!existsSync(join(folder, "data")), "a data folder is in the repository: give each file's source instead");
+  for (const d of facts.datasets) {
+    must(/^data\/[^/]+$/.test(d.path ?? ""), `${d.path}: a dataset goes in data/<name>`);
+    must(/^[0-9a-f]{64}$/.test(d.sha256 ?? ""), `${d.path}: sha256 is missing`);
+    for (const f of ["title", "url", "page", "bytes"]) must(d[f], `${d.path}: ${f} is missing`);
+  }
+  const ids = facts.implementations.map((p) => p.id);
+  for (const id of LANGUAGES) must(ids.includes(id), `no program for ${id}`);
+  must(ids[0] === "biolang", "the first program must be BioLang's");
+  must(facts.references.length, "no reference program");
+  for (const p of facts.implementations) must(setup[p.id], `setup.json has nothing for ${p.id}`);
+  for (const p of facts.references) for (const f of ["tool", "package", "needs"]) must(p[f], `${p.id}: ${f} is missing`);
+  if (!there("tutorial.md")) return { wrong, notes, draft: facts.draft };
+  const text = tutorialText(folder);
+  must(text.title === facts.title, `tutorial.md's title is not "${facts.title}"`);
+  must(text.steps.length, "tutorial.md has no \"## Step N: title\"");
+  text.steps.forEach((s, i) => must(Number(s.n) === i + 1, `step ${s.n} of tutorial.md is not number ${i + 1}`));
+  const languages = new Set([...ids, ...facts.references.map((p) => p.id)]);
+  for (const m of read(folder, "tutorial.md").matchAll(/^\{([a-z]+)\} /gm)) must(languages.has(m[1]), `tutorial.md has a note for "${m[1]}", which is no program of the tutorial`);
+  for (const p of tutorialPrograms(facts)) {
+    if (!there(p.file)) continue;
+    const code = read(folder, p.file), steps = codeSteps(code);
+    if (facts.implementations.includes(p) && p.id !== "biolang") must(!/\b(bl_)?eval\w*\s*\(/i.test(code), `${p.file} runs BioLang code with eval: use the SDK's methods`);
+    for (const s of text.steps) must(steps[s.n] !== undefined, `${p.file} has no "Step ${s.n}:" comment`);
+    for (const n of Object.keys(steps)) must(n === "0" || text.steps.some((s) => s.n === n), `${p.file} has a step ${n}, which tutorial.md does not`);
+  }
+  try { tutorialBundle(folder, facts); } catch (error) { wrong.push(error.message); }
+  if (facts.draft !== undefined) {
+    must(typeof facts.draft === "string" && facts.draft.trim(), "say why the tutorial is a draft, in \"draft\"");
+    must(!strict, `a draft is not published: ${facts.draft}`);
+  }
+  const before = wrong.length;
+  const done = () => {
+    if (facts.draft && !strict) notes = wrong.splice(before);
+    return { wrong, notes, draft: facts.draft };
+  };
+
+  const file = join(folder, "results.json");
+  if (!existsSync(file)) { must(!strict, "no results.json: run learn/run-tutorial.mjs"); return done(); }
+  const results = JSON.parse(read(file));
+  if (results.schema !== 1) { wrong.push("results.json is not a tutorial's: run learn/run-tutorial.mjs again"); return done(); }
+  for (const w of results.problems ?? []) wrong.push(`the last run found: ${w}`);
+  const own = results.runs.biolang;
+  must(own?.state === "RAN", `BioLang's own run did not pass (${own?.state}${own?.why ? `: ${own.why}` : ""}): nothing is compared with it`);
+  for (const s of text.steps) must(results.steps?.[s.n] !== undefined, `step ${s.n}: what BioLang prints in it is missing`);
+  for (const p of tutorialPrograms(facts)) {
+    const run = results.runs[p.id];
+    must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
+    if (run?.state === "RAN") must(run.inputs === tutorialInputs(folder, facts, p), `the result of ${p.id} is of an older ${base(p.file)} or older rules: run learn/run-tutorial.mjs again`);
+    if (strict) must(run?.state === "RAN" && !run.build, `${p.id}: no result with the published packages`);
+    if (facts.implementations.includes(p) && run?.state === "RAN") {
+      const on = `${p.id} ran on BioLang ${run.version}${run.build ? ` (${run.build})` : ""}`;
+      if (strict) must(!run.build && run.version === facts.biolang, `${on}, but the tutorial is for ${facts.biolang}`);
+      else must(run.build || run.version === facts.biolang, `${on}, but the tutorial is for ${facts.biolang}: name a local build with BIOLANG_BUILD`);
+    }
+    if (p.id === "biolang" || run?.state !== "RAN") continue;
+    const c = results.comparisons?.[p.id];
+    if (!c) { wrong.push(`${p.id}: its comparison is missing`); continue; }
+    // Judged again from what it printed, when it printed something else.
+    must(c.state === "SAME" || c.state === "CLOSE", `${p.id}: it prints something else than BioLang`);
+    if (c.output !== undefined && own?.state === "RAN") must(compareText(results.output, c.output).state !== "DIFFERENT", `${p.id}: it prints something else than BioLang`);
+  }
+  for (const [name, made] of Object.entries(results.figures ?? {})) {
+    if (made.biolang) must(made.biolang.file && there(made.biolang.file), `${name}: BioLang's figure is not kept: run learn/run-tutorial.mjs again`);
+    for (const p of facts.implementations.slice(1)) if (results.runs[p.id]?.state === "RAN" && made.biolang) must(made[p.id]?.state === "SAME", `${p.id}: ${name} is not BioLang's figure`);
+    for (const p of facts.references) if (made[p.id]) must(made[p.id].file && there(made[p.id].file), `${p.id}: its ${name} is not kept`);
+  }
+  return done();
+}
+
 if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll("\\", "/")))) {
   let bad = 0;
   for (const [course, name] of lessons()) {
     const { wrong: found, notes, draft } = review(join(courses, course, name), { strict: released });
     bad += found.length;
     console.log(`${found.length ? "WRONG" : draft ? "draft" : "ok   "} ${course}/${name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (draft) ${f}`).join("")}`);
+  }
+  for (const t of tutorials()) {
+    const { wrong: found, notes, draft } = reviewTutorial(t.folder, { strict: released });
+    bad += found.length;
+    console.log(`${found.length ? "WRONG" : draft ? "draft" : "ok   "} tutorials/${t.name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (draft) ${f}`).join("")}`);
   }
   process.exit(bad ? 1 : 0);
 }

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "multispecies",
+  "order": 10,
+  "title": "Comparing species",
+  "summary": "Compare a gene between species.",
+  "category": "Sequences",
+  "tags": [
+    "alignment",
+    "phylogenetic tree"
+  ],
+  "level": "Advanced",
+  "minutes": 35,
+  "biolang": "1.9.1",
+  "from": "https://www.biolang.dev/docs/tutorials/multispecies.html",
+  "sample": {
+    "name": "sequences/apes",
+    "commit": "8854498818fe6c798ff0ca5b6f582634db53b953",
+    "url": "https://github.com/oriclabs/biolang-samples/tree/8854498818fe6c798ff0ca5b6f582634db53b953"
+  },
+  "source": {
+    "text": "Written by ORIC Labs for biolang.dev, MIT licence. The programs are sequences/apes of biolang-samples (MIT), commit 8854498."
+  },
+  "datasets": [
+    {
+      "path": "data/primate_cytb.fa",
+      "title": "primate_cytb.fa",
+      "url": "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/primate_cytb.fa",
+      "page": "https://github.com/oriclabs/biolang-samples/blob/8854498818fe6c798ff0ca5b6f582634db53b953/data/primate_cytb.fa",
+      "bytes": 7190,
+      "sha256": "5140c7bfd4056ec60c178f1caab5ec546f7492b9d0e6e0184da8e143a1752702"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/apes.bl",
+      "run": "bl run apes.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/apes.py",
+      "run": "python apes.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/apes.R",
+      "run": "Rscript apes.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/apes.mjs",
+      "run": "node apes.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/apes.dart",
+      "run": "dart run apes.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/Apes.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/apes.go",
+      "run": "go run apes.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/apes.c",
+      "run": "./apes"
+    }
+  ],
+  "references": [
+    {
+      "id": "biopython",
+      "name": "Python",
+      "tool": "Biopython",
+      "file": "reference/biopython.py",
+      "run": "python biopython.py",
+      "package": "Bio",
+      "needs": "Python 3.9 or later",
+      "install": "pip install biopython matplotlib"
+    },
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "Biostrings and ape",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "package": "Biostrings",
+      "needs": "R 4.5 or later",
+      "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"Biostrings\", \"ape\"))"
+    }
+  ]
+}
