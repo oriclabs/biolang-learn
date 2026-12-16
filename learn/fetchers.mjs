@@ -181,6 +181,12 @@ checksum <- function(path) {
   if (exists("sha256sum", envir = asNamespace("tools"))) unname(tools::sha256sum(path)) else NA
 }
 good <- function(path, sha) file.exists(path) && identical(checksum(path), sha)
+# A file that is already there with the wrong contents is removed first: on Windows file.rename does not replace
+# one, it only warns and returns FALSE. If renaming fails (another drive), the file is copied.
+place <- function(from, to) {
+  unlink(to)
+  if (!file.rename(from, to) && !(file.copy(from, to, overwrite = TRUE) && file.remove(from))) stop("cannot save ", to)
+}
 by_hand <- function(d, f) {
   if (d$archive) sprintf("  Get it by hand: download %s\\n  unpack %s from it, and save that as %s", d$url, f$member, f$path)
   else sprintf("  Get it by hand: download %s\\n  and save it as %s", d$url, f$path)
@@ -212,7 +218,7 @@ for (d in downloads) {
     next
   }
   if (!d$archive) {
-    file.rename(part, missing[[1]]$path)
+    place(part, missing[[1]]$path)
     cat(sprintf("ok  %s\\n", missing[[1]]$path))
     next
   }
@@ -223,7 +229,7 @@ for (d in downloads) {
     name <- file.path(unpacked, basename(f$member))
     sum <- if (file.exists(name)) checksum(name) else ""
     if (length(taken) == 1 && (is.na(sum) || identical(sum, f$sha256))) {
-      file.rename(name, f$path)
+      place(name, f$path)
       cat(sprintf("ok  %s\\n", f$path))
     } else {
       cat(sprintf("FAILED  %s: not found in the archive, or its checksum is wrong\\n%s\\n", f$path, by_hand(d, f)))
