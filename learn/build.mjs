@@ -2,8 +2,9 @@
 // Code and results come from the tested files, never from the page text.
 import { existsSync, mkdirSync, readdirSync, writeFileSync, copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { problems } from "./check.mjs";
+import { problems, reviewTutorial } from "./check.mjs";
 import { base, bundle, categories, courses, here, inputs, listed as hasList, platforms, programs, read, setup, zip } from "./lib.mjs";
+import { codeSteps, referenceSetup, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
 
 // --released: only the lessons that pass the release check (node learn/check.mjs --released) get a page; the others
 // are listed as not yet checked, without a link. The published site is built this way.
@@ -248,6 +249,116 @@ for (const course of readdirSync(courses)) {
     : { ...JSON.parse(read(courses, course, name, "lesson.json")), ready, path: null }));
   made.push(c);
 }
+/** A tutorial's text: the same Markdown, where a paragraph "{python} ..." is said only to those who read Python. */
+function tutorialMarkdown(text, names) {
+  return text.trim().split(/\n{2,}/).map((block) => {
+    const only = block.match(/^\{([a-z]+)\} ([^]*)$/);
+    if (only) return `<p class="only" data-only="${only[1]}"><small>${html(names[only[1]] ?? only[1])}</small> ${linked(only[2])}</p>`;
+    if (block.startsWith("### ")) return `<h3>${linked(block.slice(4))}</h3>`;
+    if (/^- /.test(block)) return `<ul>${block.split(/\n(?=- )/).map((i) => `<li>${linked(i.slice(2))}</li>`).join("")}</ul>`;
+    return `<p>${linked(block.replace(/\n/g, " "))}</p>`;
+  }).join("\n");
+}
+/** Inline Markdown with links and *emphasis*. */
+const linked = (s) => inline(s).replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${u}">${t}</a>`);
+
+const SAID = { SAME: "Prints the same as BioLang", CLOSE: "Prints the same as BioLang, numbers within rounding", DIFFERENT: "Prints something else: a bug" };
+function tutorialComparison(facts, results) {
+  const ran = (id) => results.runs[id]?.state === "RAN";
+  const said = (p) => {
+    if (p.id === "biolang") return ran("biolang") ? "Gives the output shown on this page" : STATE[results.runs.biolang?.state] ?? STATE.NOT_RUN;
+    if (!ran(p.id)) return STATE[results.runs[p.id]?.state] ?? STATE.NOT_RUN;
+    const c = results.comparisons[p.id];
+    return `${SAID[c.state]}${c.state === "CLOSE" ? ` (largest difference: ${html(c.where)})` : ""}`;
+  };
+  const rows = tutorialPrograms(facts).map((p) => {
+    const run = results.runs[p.id] ?? {};
+    return `<tr><td>${html(p.tool ? `${p.tool} (${p.name})` : p.name)}</td><td>${said(p)}</td><td>${html(run.build ?? run.version ?? "")}</td><td>${ran(p.id) ? `${run.seconds.toFixed(1)} s` : ""}</td><td>${ran(p.id) ? `${html(run.system.replace(/^\w+/, (x) => SYSTEM[x] ?? x))}, ${run.date}` : ""}</td></tr>`;
+  }).join("");
+  const sdks = facts.implementations.slice(1), same = sdks.filter((p) => ran(p.id) && results.comparisons[p.id]?.state !== "DIFFERENT").length;
+  return `<p>Every program on this page was run as the download gives it, and what it printed was compared with what BioLang printed, line by line. Text must be the same; a number may differ only by the rounding of the less precise of the two, or by one part in a million. ${same === sdks.length ? `All ${sdks.length} packages print what BioLang prints.` : `${same} of ${sdks.length} packages print what BioLang prints.`}</p>
+<div class="scroll"><table><tr><th>Program</th><th>Result</th><th>Version</th><th>Time</th><th>Run on</th></tr>${rows}</table></div>`;
+}
+
+/** The figures of a step: BioLang's for BioLang and for a package that draws the same, a reference tool's own. */
+function tutorialFigures(facts, results, n, steps) {
+  const all = tutorialPrograms(facts), names = Object.keys(results.figures ?? {}).filter((name) => steps[n]?.includes(`bl-${name}`));
+  return names.map((name) => {
+    const made = results.figures[name];
+    return `<div class="code figures">${all.map((p) => {
+      const got = made[p.id], file = got?.file ?? (got?.state === "SAME" ? made.biolang.file : null);
+      const said = p.id === "biolang" ? `Drawn by BioLang, saved as out/bl-${name}.`
+        : got?.state === "SAME" ? `Drawn by the ${html(p.name)} package: the same picture as BioLang's.`
+        : got?.state === "DIFFERENT" ? "Not the same as BioLang's: a bug."
+        : got?.state === "SAVED" ? `Drawn by ${html(p.tool)}, saved as out/${html(base(got.file))}.` : p.tool ? `${html(p.tool)} draws no such figure here.` : "Not run yet.";
+      return `<section data-code="${p.id}"><h4>${html(p.tool ?? p.name)}</h4>${file ? `<figure><img src="${file}" alt="${html(name)}" loading="lazy"><figcaption>${said}</figcaption></figure>` : `<p>${said}</p>`}</section>`;
+    }).join("")}</div>`;
+  }).join("");
+}
+
+function tutorialPage(t, list, checked) {
+  const { folder, name, facts } = t;
+  const text = tutorialText(folder), all = tutorialPrograms(facts);
+  for (const p of all) { p.code = read(folder, p.file); p.steps = codeSteps(p.code); }
+  const results = existsSync(join(folder, "results.json")) ? JSON.parse(read(folder, "results.json")) : { runs: {}, comparisons: {}, steps: {}, figures: {} };
+  for (const p of all) if (results.runs[p.id]?.state === "RAN" && results.runs[p.id].inputs !== tutorialInputs(folder, facts, p)) results.runs[p.id] = { state: "NOT_RUN" };
+  const names = Object.fromEntries(all.map((p) => [p.id, p.tool ?? p.name]));
+  const code = (n) => `<div class="code${n === null ? " whole" : ""}">${all.map((p) => `<section data-code="${p.id}"><h4>${html(p.tool ?? p.name)}</h4>${
+    n === null ? `<p><a href="${base(p.file)}" download>Download ${html(base(p.file))}</a></p>` : ""}<pre><code>${
+    n === null ? coloured(p.code, p.id) : p.steps[n] ? coloured(p.steps[n], p.id) : "Nothing here in this tool"}</code></pre></section>`).join("")}</div>`;
+  const packed = zip(name, tutorialBundle(folder, facts));
+  const body = [];
+  const install = (p) => {
+    const s = facts.implementations.includes(p) ? setup[p.id] : referenceSetup(p), v = (x) => html(x.replaceAll("{version}", facts.biolang));
+    return `<section data-code="${p.id}"><h4>${html(p.tool ? `${p.tool} (${p.name})` : p.name)}</h4><p>${html(s.needs)}.</p>${s.text ? `<p>${s.text.replaceAll("{version}", facts.biolang)}</p>` : ""}${s.install ? `<pre><code>${v(s.install)}</code></pre>` : ""}`
+      + (s.check ? `<p>Check it: <code>${v(s.check)}</code></p>` : "") + `<p>Run the program: <code>${html(p.run)}</code></p></section>`;
+  };
+  const section = (title) => text.sections.find((s) => s.title === title);
+  body.push(`<h2 id="setup">Setup</h2><p><a href="${name}.zip" download>Download this tutorial</a> (${size(packed.length)}): the program in every language, and the project files they need. Unpack it, open a terminal in its folder${facts.datasets.length ? ", put the data in a folder <code>data</code> inside it from the links under <a href=\"#data\">Data</a>" : ""}, and make a folder <code>out</code> there: the programs save their files in it.${facts.internet ? " The program asks public databases, so it needs the internet, and their answers can change." : ""}</p><p>Install only what the language you work in needs. The <code>bl</code> program is for BioLang code; the packages for the other languages carry BioLang themselves.</p><div class="code">${all.map(install).join("")}</div>${section("Installing") ? tutorialMarkdown(section("Installing").text, names) : ""}`);
+  if (facts.datasets.length) body.push(`<h2 id="data">Data</h2>${section("Data") ? tutorialMarkdown(section("Data").text, names) : ""}${facts.datasets.map((d) => `<p><a href="${d.url}">${html(d.title)}</a>, ${size(d.bytes)}, from <a href="${d.page}">its own page</a>. Save it as <code>${html(d.path)}</code>.</p>`).join("")}`);
+  if (Object.values(all).some((p) => p.steps["0"])) body.push(`<h3>The start of the program</h3><p>The program begins with this. The steps follow it, in order.</p>${code("0")}`);
+  for (const s of text.steps) {
+    const at = section(`Step ${s.n}: ${s.title}`);
+    body.push(`<h2 id="step-${s.n}">Step ${s.n}: ${html(s.title)}</h2>${tutorialMarkdown(at.text, names)}${code(s.n)}${tutorialFigures(facts, results, s.n, facts.implementations[0].steps)}${results.steps?.[s.n] ? `<p>It prints:</p><pre><code>${html(results.steps[s.n])}</code></pre>` : ""}`);
+  }
+  if (section("Want to know more?")) body.push(`<h2>Want to know more?</h2>${tutorialMarkdown(section("Want to know more?").text, names)}`);
+  body.push(`<h2 id="comparison">Comparison</h2>${tutorialComparison(facts, results)}`);
+  body.push(`<h2 id="script">The whole program</h2><p>Each one runs from the folder of <a href="${name}.zip" download>the tutorial's download</a>, which has, for JavaScript, Dart, .NET, Go and C, the project file too.</p>${code(null)}`);
+  body.push(`<h2>Source</h2><p>${html(facts.source.text)} <a href="${facts.sample.url}">The programs on GitHub</a>.</p>`);
+  const choose = `<label class="choose">Work in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${
+    facts.references.map((i) => `<option value="${i.id}">${html(i.tool)} (${html(i.name)})</option>`).join("")}</optgroup></select></label>
+<label class="choose">compare with <select id="beside"><option value="">nothing</option>${
+    facts.references.map((i, n) => `<option value="${i.id}"${n === 0 ? " data-first" : ""}>${html(i.tool)} (${html(i.name)})</option>`).join("")}<optgroup label="BioLang in another language">${
+    facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label>`;
+  let contents = "";
+  const joined = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
+    id ??= slug(title);
+    contents += `<li><a href="#${id}">${title}</a></li>`;
+    return `<h2 id="${id}">${title}</h2>`;
+  });
+  const at = list.findIndex((x) => x.name === name), link = (x) => (x.ready ? `<a href="../${x.name}/index.html">${html(x.facts.title)}</a>` : `<a href="${x.facts.from}">${html(x.facts.title)}</a> (on biolang.dev)`);
+  const pager = `<nav class="pager" aria-label="Tutorials">${at > 0 ? `<p>Before: ${link(list[at - 1])}</p>` : ""}${at + 1 < list.length ? `<p>Next: ${link(list[at + 1])}</p>` : "<p>This is the last tutorial.</p>"}</nav>`;
+  write(`tutorials/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
+    `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><p class="up">Tutorial ${at + 1} of ${list.length}: <a href="../index.html">all tutorials</a></p>${checked ? "" : `<p class="draft"><strong>Draft.</strong> ${facts.draft ? `${html(facts.draft)} ` : ""}This tutorial does not yet pass the release check: its results are not yet from the published BioLang ${html(facts.biolang)} and its packages, so they may change. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. BioLang ${html(facts.biolang)}.</p>
+<p class="tags">Tags: ${facts.tags.map((x) => `<a href="ROOT/index.html?q=${encodeURIComponent(x)}">${html(x)}</a>`).join(", ")}</p>
+${tutorialMarkdown(text.intro, names)}<div class="bar">${choose}</div>${joined}${pager}</article></main>`));
+  writeFileSync(join(out, "tutorials", name, `${name}.zip`), packed);
+  if (existsSync(join(folder, "figures"))) cpSync(join(folder, "figures"), join(out, "tutorials", name, "figures"), { recursive: true });
+  for (const p of all) writeFileSync(join(out, "tutorials", name, base(p.file)), p.code);
+}
+
+// The tutorials: each with a page when it passes the release check (or always, but for the published site).
+const tutorialList = tutorials().map((t) => {
+  const found = reviewTutorial(t.folder, { strict: true }).wrong;
+  if (released && found.length) console.log(`not published: tutorials/${t.name}: ${found.length} problems, such as: ${found[0]}`);
+  return { ...t, checked: !found.length, ready: !found.length || !released };
+});
+for (const t of tutorialList) if (t.ready) tutorialPage(t, tutorialList, t.checked);
+write("tutorials/index.html", page("Tutorials - BioLang Learn", "Short tutorials, each one program in BioLang, Python, R and five more languages, beside the usual tools.", `<main><p class="up"><a href="../index.html">All courses and lessons</a></p><h1>Tutorials</h1>
+<p class="lead">Each tutorial is one short program, step by step, in BioLang and in each of its packages, beside the same steps in the tools most people use. All of them print the same.</p>
+<ol class="list steps">${tutorialList.map((t) => t.ready ? `<li><a href="${t.name}/index.html"><b>${html(t.facts.title)}</b><span>${t.facts.minutes} min</span><i>${html(t.facts.summary)}</i></a></li>`
+  : `<li class="waiting"><b>${html(t.facts.title)}</b><span>${t.facts.minutes} min</span><i>${html(t.facts.summary)} Not published here yet: ${t.facts.draft ? html(t.facts.draft) : `it is not yet checked with the published BioLang ${html(t.facts.biolang)} and its packages. <a href="${t.facts.from}">Read it on biolang.dev</a>.`}</i></li>`).join("")}</ol></main>`));
+
 /** About how long a course takes, from its lessons' minutes. */
 const duration = (minutes) => (minutes < 90 ? `${minutes} min` : `about ${Math.round(minutes / 30) / 2} hours`.replace(".5 hours", "½ hours"));
 const levels = (ls) => [...new Set(ls.map((l) => l.level))].join(" to ");
@@ -265,14 +376,21 @@ const ready = (c) => c.lessons.filter((l) => l.ready);
 const lessonCount = (c) => (ready(c).length === c.lessons.length ? `${c.lessons.length} lessons` : `${ready(c).length} of ${c.lessons.length} lessons ready`);
 const words = (l) => [l.title, l.summary, l.category, ...l.tags, ...(l.references ?? []).map((o) => o.tool), ...(l.names?.rows ?? []).flat(), ...(l.words ?? [])].join(" ").toLowerCase();
 const row = (l, kind) => `<li data-category="${html(sorted(l).category)}" data-words="${html(words(l))}"><a href="${l.path}"><b>${html(l.title)}</b><span>${html(l.category)}</span><span>${kind}</span><span>${html(l.level)}</span><span>${l.time ?? `${l.minutes} min`}</span><i>${html(l.summary)}</i></a></li>`;
-const listed = JSON.parse(read(here, "listed.json"));
+// An entry for a tutorial of this site points at its page, or, while it has none, at where it was before.
+const listed = JSON.parse(read(here, "listed.json")).map((l) => {
+  const t = l.tutorial && tutorialList.find((x) => x.name === l.tutorial);
+  if (l.tutorial && !t) throw new Error(`listed.json: no tutorial ${l.tutorial}`);
+  // A draft has nowhere to go before it is published: it is left out.
+  return t ? (t.ready ? { ...l, path: `tutorials/${t.name}/index.html` } : t.facts.draft ? null : { ...l, path: t.facts.from }) : l;
+}).filter(Boolean);
+const first = tutorialList.find((t) => t.name === "hello-genomics");
 write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main><h1>Learn bioinformatics</h1>
 <p class="lead">Real analyses in BioLang, Python, R and five more languages, checked against the original tools.</p>
 <p class="search"><label for="search">Search lessons</label><input id="search" type="search" placeholder="Topic, function or tool, such as DESeq2"></p>
 <p class="filter" id="categories" role="group" aria-label="Category" data-few="${made.flatMap(ready).length + listed.length < 15}" hidden><button type="button" data-filter="" aria-pressed="true">All</button>${
   categories.map((c) => [c, [...made.flatMap(ready), ...listed].filter((l) => l.category === c).length]).filter(([, n]) => n)
     .map(([c, n]) => `<button type="button" data-filter="${html(c)}" aria-pressed="false">${html(c)} (${n})</button>`).join("")}</p>
-<p>New here? <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">Start with a first analysis</a>.</p>
+<p>New here? <a href="${first?.ready ? "tutorials/hello-genomics/index.html" : "https://www.biolang.dev/docs/tutorials/hello-genomics.html"}">Start with a first analysis</a>, or see <a href="tutorials/index.html">all tutorials</a>.</p>
 <section><h2>Courses</h2><p class="note">Each course is a series of lessons on one study, in order.</p><ul class="list">${made.map((c) => `<li id="${c.id}" data-category="${html([...new Set(c.lessons.map((l) => l.category))].join("|"))}" data-words="${html([c.title, c.summary, ...c.lessons.map(words)].join(" ").toLowerCase())}"><a href="${c.id}/index.html"><b>${html(c.title)}</b><span>${html(c.lessons[0]?.category ?? "")}</span><span>${lessonCount(c)}</span><span>${html(levels(c.lessons))}</span><span>${duration(c.minutes)}</span><i>${html(c.summary)}</i></a></li>`).join("")}</ul></section>
 <section id="lessons" data-results hidden><h2>Lessons</h2><ul class="list">${made.flatMap((c) => ready(c).map((l) => row({ ...l, summary: `${l.summary} In the course ${c.title}.` }, "Lesson"))).join("")}</ul></section>
 <section><h2>Tutorials, books and practice</h2><ul class="list" data-few="8">${listed.map((l) => row(l, l.type)).join("")}</ul><p><button type="button" id="more" hidden>Show all ${listed.length}</button></p></section>
@@ -284,4 +402,4 @@ writeFileSync(join(out, "404.html"), page("Not found - BioLang Learn", "There is
 <p><a href="/index.html">All courses and lessons</a></p></main>`).replaceAll('="ROOT/', '="/'));
 cpSync(join(here, "design"), join(out, "design"), { recursive: true });
 for (const f of ["learn.css", "learn.js", "favicon.svg"]) copyFileSync(join(here, f), join(out, f));
-console.log(`${made.flatMap(ready).length} of ${made.flatMap((c) => c.lessons).length} lessons with a page, ${listed.length} other entries in ${out}`);
+console.log(`${made.flatMap(ready).length} of ${made.flatMap((c) => c.lessons).length} lessons and ${tutorialList.filter((t) => t.ready).length} of ${tutorialList.length} tutorials with a page, ${listed.length} other entries in ${out}`);

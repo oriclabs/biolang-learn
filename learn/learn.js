@@ -3,7 +3,10 @@ const choose = document.getElementById("language"), beside = document.getElement
 if (choose) {
   const remembered = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const has = (select, value) => [...select.options].some((o) => o.value === value);
-  if (has(choose, remembered("language"))) choose.value = remembered("language");
+  // A link can ask for a language (?language=python), as the old pages of each language do when they move here.
+  const asked = new URLSearchParams(location.search).get("language");
+  if (has(choose, asked)) choose.value = asked;
+  else if (has(choose, remembered("language"))) choose.value = remembered("language");
   // At first the tool the course itself uses is beside.
   if (remembered("beside") === null) beside.value = beside.querySelector("[data-first]")?.value ?? "";
   else if (has(beside, remembered("beside"))) beside.value = remembered("beside");
@@ -39,6 +42,8 @@ if (choose) {
       c.prepend(tabs);
       pick(shown.some((s) => s.dataset.code === c.dataset.tab) ? c.dataset.tab : choose.value);
     }
+    // What the text says for one language only is shown to those who read it.
+    for (const n of document.querySelectorAll("[data-only]")) n.hidden = n.dataset.only !== choose.value;
     try { localStorage.setItem("language", choose.value); localStorage.setItem("beside", beside.value); } catch { /* not kept */ }
   };
   narrow.addEventListener("change", show);

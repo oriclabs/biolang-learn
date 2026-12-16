@@ -6,8 +6,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { problems, review } from "./check.mjs";
+import { problems, review, reviewTutorial } from "./check.mjs";
 import { compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, unzipMember, zip } from "./lib.mjs";
+import { codeSteps, compareText, tutorials } from "./tutorials.mjs";
 
 const table = (rows) => parseCsv("gene,log2fc,pvalue,padj\n" + rows.map((r) => r.join(",")).join("\n") + "\n");
 const GOOD = [["A", 1, 0.001, 0.003], ["B", -2, 0.01, 0.02], ["C", 0.5, 0.5, 0.6], ["D", 0, "NA", "NA"]];
@@ -282,4 +283,107 @@ test("a draft shows what its results lack as notes, and is never released", () =
   assert.match(problems(l.folder, { strict: true }).join("\n"), /bioconductor: t\.csv log2fc/);
   l.write("lesson.json", JSON.stringify({ ...facts, draft: "" }));
   assert.match(problems(l.folder).join("\n"), /say why the lesson is a draft/);
+});
+
+// Tutorials: one program in every language and in the usual tools, which must all print what BioLang prints.
+test("what two programs print is compared as biolang-samples compares it", () => {
+  assert.equal(compareText("gc 0.5294\nn 3\n", "gc 0.5294\nn 3").state, "SAME");
+  assert.equal(compareText("gc 0.5294", "gc 0.529412").state, "CLOSE", "the less precise number's rounding");
+  assert.equal(compareText("n 3", "n 3.0").state, "CLOSE", "3 and 3.0 are the same");
+  assert.equal(compareText("gc 0.5294", "gc 0.5296").state, "DIFFERENT");
+  assert.equal(compareText("n 3", "n 4").state, "DIFFERENT", "two whole numbers must be equal");
+  assert.equal(compareText("gc high", "gc low").state, "DIFFERENT");
+  assert.equal(compareText("a\nb", "a").state, "DIFFERENT");
+});
+
+test("a program is cut at its step comments, in every language", () => {
+  assert.deepEqual(codeSteps("let a = 1\n\n# Step 1: read\nread()\n# Step 2: count\ncount()\n"), { 0: "let a = 1", 1: "# Step 1: read\nread()", 2: "# Step 2: count\ncount()" });
+  assert.deepEqual(Object.keys(codeSteps("int x;\n    // Step 1: a\n/* Step 2: b */\n")), ["0", "1", "2"]);
+});
+
+const TUTORIAL_LANGUAGES = [["biolang", "t.bl", "bl run t.bl"], ["python", "t.py", "python t.py"], ["r", "t.R", "Rscript t.R"], ["javascript", "t.mjs", "node t.mjs"],
+  ["dart", "t.dart", "dart run t.dart"], ["dotnet", "T.cs", "dotnet run"], ["go", "t.go", "go run t.go"], ["c", "t.c", "./t"]];
+/** A tutorial whose BioLang, Python and reference programs are small Node scripts; the other languages are never run. */
+function tutorial(change = {}) {
+  const folder = mkdtempSync(join(tmpdir(), "tutorial-test-"));
+  made.push(folder);
+  const write = (name, text) => { mkdirSync(join(folder, name, ".."), { recursive: true }); writeFileSync(join(folder, name), text); };
+  const program = (gc = "0.5294") => `function println(x) { console.log(x); }\n// Step 1: read\nprintln("read " + process.getBuiltinModule("fs").readFileSync("data/d.txt", "utf8").trim());\n// Step 2: count\nprintln("gc ${gc}");\n`;
+  for (const [id, file] of TUTORIAL_LANGUAGES) write(`code/${file}`, id === "biolang" ? program() : id === "python" ? change.python ?? program() : "// Step 1: read\n// Step 2: count\n");
+  write("reference/ref.R", change.reference ?? program("0.529412"));
+  write("ATTRIBUTION.md", "x");
+  write("tutorial.md", "# T\n\nAbout it.\n\n## Step 1: Read\n\nRead it.\n\n{python} In Python.\n\n## Step 2: Count\n\nCount it.\n");
+  write("tutorial.json", JSON.stringify({
+    schema: 1, id: "t", order: 1, title: "T", summary: "S", category: "Sequences", tags: ["x"], level: "Beginner", minutes: 5, biolang: "1.0.0", from: "https://example.org/t.html",
+    source: { text: "Ours." }, sample: { url: "https://example.org" },
+    datasets: [{ path: "data/d.txt", title: "d", url: "https://example.org/d.txt", page: "https://example.org", bytes: 5, sha256: createHash("sha256").update("data\n").digest("hex") }],
+    implementations: TUTORIAL_LANGUAGES.map(([id, file, run]) => ({ id, name: id, file: `code/${file}`, run })),
+    references: [{ id: "bioconductor", name: "R", tool: "Bioconductor", file: "reference/ref.R", run: "Rscript ref.R", package: "Biostrings", needs: "R" }],
+  }));
+  return { folder, write, results: () => JSON.parse(readFileSync(join(folder, "results.json"), "utf8")) };
+}
+const runTutorial = (t, args = ["biolang", "python", "bioconductor"], env = {}) => spawnSync(process.execPath, [join(here, "run-tutorial.mjs"), t.folder, ...args], {
+  encoding: "utf8", env: { ...process.env, LEARN_TEST_STAND_IN: "1", LEARN_TEST_VERSION: "1.0.0", BIOLANG_LEARN_DATA: dataCacheDir, BIOLANG_CLI: process.execPath, PYTHON: process.execPath, RSCRIPT: process.execPath, ...env },
+});
+
+test("a tutorial is run whole and step by step, and its reference may round", () => {
+  const t = tutorial(), ran = runTutorial(t);
+  assert.equal(ran.status, 0, ran.stdout + ran.stderr);
+  const r = t.results();
+  assert.deepEqual(r.steps, { 1: "read data", 2: "gc 0.5294" });
+  assert.equal(r.comparisons.python.state, "SAME");
+  assert.equal(r.comparisons.bioconductor.state, "CLOSE");
+  const found = reviewTutorial(t.folder);
+  assert.deepEqual(found.wrong, [], "the languages not run are not run yet, which only the release check refuses");
+  assert.match(reviewTutorial(t.folder, { strict: true }).wrong.join("\n"), /go: no result with the published packages/);
+});
+
+test("a tutorial program that prints something else fails, now and in later checks", () => {
+  const t = tutorial({ python: "console.log('read data'); console.log('gc 0.6');" }), ran = runTutorial(t);
+  assert.equal(ran.status, 1);
+  assert.match(ran.stdout, /python: prints something else than BioLang from line 2/);
+  assert.equal(t.results().comparisons.python.state, "DIFFERENT");
+  assert.match(reviewTutorial(t.folder).wrong.join("\n"), /python: it prints something else than BioLang/);
+});
+
+test("a tutorial's results go stale when a program or its rules change, and steps must match the text", () => {
+  const t = tutorial();
+  assert.equal(runTutorial(t).status, 0);
+  t.write("code/t.py", "function println(x) { console.log(x); }\n// Step 1: read\nprintln('read data');\n// Step 2: count\nprintln('gc 0.5294');\n");
+  assert.match(reviewTutorial(t.folder).wrong.join("\n"), /the result of python is of an older t\.py/);
+  t.write("code/t.go", "// Step 1: read\n");
+  assert.match(reviewTutorial(t.folder).wrong.join("\n"), /code\/t\.go has no "Step 2:" comment/);
+  t.write("tutorial.md", "# T\n\n## Step 1: Read\n\n{perl} No.\n");
+  assert.match(reviewTutorial(t.folder).wrong.join("\n"), /a note for "perl"/);
+});
+
+test("a failed BioLang run of a tutorial leaves nothing to compare with", () => {
+  const t = tutorial();
+  assert.equal(runTutorial(t).status, 0);
+  t.write("code/t.bl", "process.exit(2)");
+  assert.equal(runTutorial(t).status, 1);
+  const r = t.results();
+  assert.equal(r.runs.biolang.state, "ERROR");
+  assert.equal(r.runs.python.state, "NOT_RUN");
+  assert.match(reviewTutorial(t.folder).wrong.join("\n"), /BioLang's own run did not pass/);
+});
+
+test("every tutorial passes its check, and the published site links only to tutorials that pass the release check", () => {
+  for (const t of tutorials()) assert.deepEqual(reviewTutorial(t.folder).wrong, [], t.name);
+  const site = mkdtempSync(join(tmpdir(), "learn-site-"));
+  made.push(site);
+  const built = spawnSync(process.execPath, [join(here, "build.mjs"), site, "--released"], { encoding: "utf8" });
+  assert.equal(built.status, 0, built.stderr);
+  const home = readFileSync(join(site, "index.html"), "utf8"), list = readFileSync(join(site, "tutorials", "index.html"), "utf8");
+  for (const t of tutorials()) {
+    const passes = reviewTutorial(t.folder, { strict: true }).wrong.length === 0;
+    assert.equal(existsSync(join(site, "tutorials", t.name, "index.html")), passes, t.name);
+    assert.equal(list.includes(`${t.name}/index.html`), passes, `${t.name} in the list of tutorials`);
+    if (!passes && !t.facts.draft) assert.ok(list.includes(t.facts.from), `${t.name} links to its old page while it has none here`);
+    if (JSON.parse(readFileSync(join(here, "listed.json"), "utf8")).some((l) => l.tutorial === t.name)) {
+      const where = passes ? `tutorials/${t.name}/index.html` : t.facts.draft ? null : t.facts.from;
+      assert.equal(home.includes(`tutorials/${t.name}/index.html`), passes, `${t.name} on the home page`);
+      if (where) assert.ok(home.includes(where), `${t.name} on the home page`);
+    }
+  }
 });
