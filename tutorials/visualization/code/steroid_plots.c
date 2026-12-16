@@ -95,7 +95,7 @@ int main(void) {
     numbers(changes, change, genes);
     for (int i = 0; i < genes; i++) small += fabs(change[i]) < 1;
     printf("less than doubled or halved %d\n", small);
-    save(call("histogram", "[%s, {\"title\": \"Most genes hardly change\"}]", changes), "out/c-histogram.svg");
+    save(call("histogram", "[%s, {\"bins\": 20, \"bin_rule\": \"span\", \"title\": \"Most genes hardly change\"}]", changes), "out/c-histogram.svg");
 
     /* Step 3: draw a volcano plot */
     char *certain = call("filter_by", "[%s, \"padj\", \"<\", 0.05]", results);
@@ -152,7 +152,7 @@ int main(void) {
         free(values);
     }
     save(call("layered_plot",
-              "[%s, {\"x\": \"group\", \"y\": \"level\", \"title\": \"PER1\","
+              "[%s, {\"x\": \"group\", \"y\": \"level\", \"x_levels\": [\"untreated\", \"treated\"], \"title\": \"PER1\","
               " \"layers\": [{\"geom\": \"boxplot\"}, {\"geom\": \"point\"}]}]",
               one),
          "out/c-boxplot.svg");

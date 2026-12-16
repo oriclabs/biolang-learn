@@ -41,7 +41,7 @@ func main() {
 		}
 	}
 	fmt.Printf("less than doubled or halved %d\n", small)
-	histogram := must(s.Histogram(changes, options{"title": "Most genes hardly change"}))
+	histogram := must(s.Histogram(changes, options{"bins": 20, "bin_rule": "span", "title": "Most genes hardly change"}))
 	must(s.SaveSvg(histogram, "out/go-histogram.svg"))
 
 	// Step 3: draw a volcano plot
@@ -84,7 +84,7 @@ func main() {
 		fmt.Printf("PER1 %s: median %.2f\n", group, must(s.Median(values)))
 	}
 	boxplot := must(s.LayeredPlot(one, options{
-		"x": "group", "y": "level", "title": "PER1",
+		"x": "group", "y": "level", "x_levels": []string{"untreated", "treated"}, "title": "PER1",
 		"layers": []options{{"geom": "boxplot"}, {"geom": "point"}},
 	}))
 	must(s.SaveSvg(boxplot, "out/go-boxplot.svg"))

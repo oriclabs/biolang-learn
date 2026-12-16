@@ -10,7 +10,7 @@ print(f"genes {bl.nrow(results)}")
 changes = bl.col(results, "log2fc")
 small = bl.filter_by(bl.filter_by(results, "log2fc", ">", -1), "log2fc", "<", 1)
 print(f"less than doubled or halved {bl.nrow(small)}")
-bl.save_svg(bl.histogram(changes, {"title": "Most genes hardly change"}), "out/python-histogram.svg")
+bl.save_svg(bl.histogram(changes, {"bins": 20, "bin_rule": "span", "title": "Most genes hardly change"}), "out/python-histogram.svg")
 
 # Step 3: draw a volcano plot
 certain = bl.filter_by(results, "padj", "<", 0.05)
@@ -35,5 +35,5 @@ table = bl.table({"group": [s.split("_")[0] for s in samples], "level": [row[s] 
 for group in ["untreated", "treated"]:
     values = bl.col(bl.filter_by(table, "group", "==", group), "level")
     print(f"PER1 {group}: median {bl.median(values):.2f}")
-picture = bl.layered_plot(table, {"x": "group", "y": "level", "title": "PER1", "layers": [{"geom": "boxplot"}, {"geom": "point"}]})
+picture = bl.layered_plot(table, {"x": "group", "y": "level", "x_levels": ["untreated", "treated"], "title": "PER1", "layers": [{"geom": "boxplot"}, {"geom": "point"}]})
 bl.save_svg(picture, "out/python-boxplot.svg")

@@ -8,7 +8,7 @@ cat(sprintf("genes %d\n", nrow(results)))
 
 # Step 2: draw a histogram of the changes
 cat(sprintf("less than doubled or halved %d\n", sum(abs(results$log2fc) < 1)))
-picture <- bl$histogram(results$log2fc, list(title = "Most genes hardly change"))
+picture <- bl$histogram(results$log2fc, list(bins = 20, bin_rule = "span", title = "Most genes hardly change"))
 invisible(bl$save_svg(picture, "out/r-histogram.svg"))
 
 # Step 3: draw a volcano plot
@@ -32,5 +32,5 @@ for (group in c("untreated", "treated")) {
   cat(sprintf("PER1 %s: median %.2f\n", group, bl$median(one$level[one$group == group])))
 }
 layers <- list(list(geom = "boxplot"), list(geom = "point"))
-picture <- bl$layered_plot(one, list(x = "group", y = "level", title = "PER1", layers = layers))
+picture <- bl$layered_plot(one, list(x = "group", y = "level", x_levels = c("untreated", "treated"), title = "PER1", layers = layers))
 invisible(bl$save_svg(picture, "out/r-boxplot.svg"))

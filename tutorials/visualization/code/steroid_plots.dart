@@ -13,7 +13,7 @@ void main() {
   // Step 2: draw a histogram of the changes
   final changes = results.column('log2fc').cast<double>();
   print('less than doubled or halved ${changes.where((x) => x.abs() < 1).length}');
-  final histogram = bl.histogram(changes, {'title': 'Most genes hardly change'});
+  final histogram = bl.histogram(changes, {'bins': 20, 'bin_rule': 'span', 'title': 'Most genes hardly change'});
   bl.saveSvg(histogram, 'out/dart-histogram.svg');
 
   // Step 3: draw a volcano plot
@@ -48,6 +48,7 @@ void main() {
   final boxplot = bl.layeredPlot(one, {
     'x': 'group',
     'y': 'level',
+    'x_levels': ['untreated', 'treated'],
     'title': 'PER1',
     'layers': [
       {'geom': 'boxplot'},

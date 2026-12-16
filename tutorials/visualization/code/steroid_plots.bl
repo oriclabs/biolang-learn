@@ -9,7 +9,7 @@ println(f"genes {nrow(results)}")
 let changes = col(results, "log2fc")
 let small = results |> filter(|r| abs(r.log2fc) < 1)
 println(f"less than doubled or halved {nrow(small)}")
-histogram(changes, {title: "Most genes hardly change"}) |> save_svg("out/bl-histogram.svg")
+histogram(changes, {bins: 20, bin_rule: "span", title: "Most genes hardly change"}) |> save_svg("out/bl-histogram.svg")
 
 # Step 3: draw a volcano plot
 let certain = results |> filter(|r| r.padj < 0.05)
@@ -33,5 +33,5 @@ let one = table({group: samples |> map(|s| split(s, "_")[0]), level: samples |> 
     let values = one |> filter(|r| r.group == g) |> col("level")
     println(f"PER1 {g}: median {median(values):.2f}")
 })
-layered_plot(one, {x: "group", y: "level", title: "PER1", layers: [{geom: "boxplot"}, {geom: "point"}]})
+layered_plot(one, {x: "group", y: "level", x_levels: ["untreated", "treated"], title: "PER1", layers: [{geom: "boxplot"}, {geom: "point"}]})
     |> save_svg("out/bl-boxplot.svg")
