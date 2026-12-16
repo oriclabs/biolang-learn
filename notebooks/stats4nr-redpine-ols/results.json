@@ -1,12 +1,33 @@
 {
   "schema": 1,
   "run": {
-    "state": "NOT_RUN",
+    "state": "RAN",
     "date": "2026-12-16",
-    "why": "its data could not be had"
+    "version": "1.9.1",
+    "system": "win32 x64"
   },
-  "parts": {},
-  "problems": [
-    "data: data/redpine.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/ecology/stats4nr-redpine-ols/data/redpine.csv has checksum 8d9aac9f2e95683b9e52763f95b473adcc7295c914ecc9c7de2ae9517a2da99f, not 00064da150d57852cca4082bebd93e872a3a256c2f3ccc14d2c464a033b3d878"
-  ]
+  "parts": {
+    "stats4nr-redpine-ols": {
+      "inputs": "f00f30b86e29f516",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{correlation: 0.7681069659085659, model: {intercept: 31.155162273586853, p_value: 0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000009043284496335541, pvalue: 0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000009043284496335541, r_squared: 0.5899883110772601, slope: 3.0492554053410945, std_error: 0.12009673777425298}, observations: 450}"
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{aic: 3676.1423451280957, residual_sum_squares: 91788.50899410414}"
+        },
+        {
+          "n": 3,
+          "type": "Str",
+          "display": "Exact real field data and OLS outputs verified."
+        }
+      ]
+    }
+  },
+  "problems": []
 }

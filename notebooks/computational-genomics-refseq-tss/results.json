@@ -1,13 +1,33 @@
 {
   "schema": 1,
   "run": {
-    "state": "NOT_RUN",
+    "state": "RAN",
     "date": "2026-12-16",
-    "why": "its data could not be had"
+    "version": "1.9.1",
+    "system": "win32 x64"
   },
-  "parts": {},
-  "problems": [
-    "data: refseq.hg19.chr21.bed: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/genomics/computational-genomics-refseq-tss/refseq.hg19.chr21.bed has checksum d7b3a184a03115079f79012d73014e1bc1e864de530a3f5b8f760d32e3fe8c34, not d9d49a50d9b9688741be6d3188e6a96439d9548432ff5be77e7ec500c1325b75",
-    "data: refseq.hg19.chr21.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/genomics/computational-genomics-refseq-tss/refseq.hg19.chr21.csv has checksum 8539ae53a53c2adb96f451d11ac85fc6e866c299e8a9353e33f06978074cda52, not e3fe41c3e982aa5532c5605b0a4db58e7e2a5fe5968c74bebdb62663ad374705"
-  ]
+  "parts": {
+    "computational-genomics-refseq-tss": {
+      "inputs": "9d121f61799e4e73",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{fields: 12, first_rows: Table: 5 rows x 12 cols\n chrom | start    | end      | name         | score | strand | thick_start | thick_end | item_rgb | block_count | block_sizes                              | block_starts                            \n <str> | <int>    | <int>    | <str>        | <int> | <str>  | <int>       | <int>     | <int>    | <int>       | <str>                                    | <str>                                   \n ------+----------+----------+--------------+-------+--------+-------------+-----------+----------+-------------+------------------------------------------+-----------------------------------------\n chr21 | 41384342 | 42219039 | NR_073202    | 0     | -      | 42219039    | 42219039  | 0        | 33          | 971,303,198,150,116,31,17,260,189,99,16~ | 0,29955,31662,39542,43309,50453,62621,6~\n chr21 | 41384342 | 42219039 | NM_001389    | 0     | -      | 41384960    | 42218587  | 0        | 33          | 971,303,198,150,116,31,177,291,189,99,1~ | 0,29955,31662,39542,43309,50453,62621,6~\n chr21 | 41384342 | 42219039 | NM_001271534 | 0     | -      | 41384960    | 42218587  | 0        | 33          | 917,303,198,150,116,31,177,291,189,99,1~ | 0,29955,31662,39542,43309,50453,62621,6~\n chr21 | 17442841 | 17982094 | NR_027790    | 0     | +      | 17982094    | 17982094  | 0        | 8           | 27,285,97,60,49,61,115,2781,             | 0,592,111069,160534,416968,466857,52381~\n chr21 | 17566698 | 17982094 | NR_027791    | 0     | +      | 17982094    | 17982094  | 0        | 6           | 255,60,72,49,61,2781,                    | 0,36677,197235,293111,343000,412615,    \n, transcripts: 571}"
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{duplicate_tss_rows: 193, minus_strand: 301, plus_strand: 270, transcript_rows: 571, unique_tss: 378}"
+        },
+        {
+          "n": 3,
+          "type": "Str",
+          "display": "Exact RefSeq file and strand-aware TSS transformation verified."
+        }
+      ]
+    }
+  },
+  "problems": []
 }

@@ -1,12 +1,121 @@
 {
   "schema": 1,
   "run": {
-    "state": "NOT_RUN",
+    "state": "RAN",
     "date": "2026-12-16",
-    "why": "its data could not be had"
+    "version": "1.9.1",
+    "system": "win32 x64"
   },
-  "parts": {},
-  "problems": [
-    "data: data/blood_storage.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/biostatistics/rmrwr-blood-storage-columns/data/blood_storage.csv has checksum e3a1c6b83de9ddae8380ef2a92ce995fe927c5a176c589039d8b6089dae812b9, not 299e519c195b9145673781a207dee30b679146d1d672a5953f41211716d23d98"
-  ]
+  "parts": {
+    "rmrwr-blood-storage-columns": {
+      "inputs": "c3d18da27de179cc",
+      "seconds": 0.4,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{first_rows: Table: 6 rows x 20 cols\n RBC.Age.Group | Median.RBC.Age | Age   | AA    | FamHx | PVol  | TVol  | T.Stage | bGS   | BN+   | OrganConfined | PreopPSA | PreopTherapy | Units | sGS   | AnyAdjTherapy | AdjRadTherapy | Recurrence | Censor | TimeToRecurrence\n <int>         | <int>          | <dbl> | <int> | <int> | <dbl> | <int> | <int>   | <int> | <int> | <int>         | <dbl>    | <int>        | <int> | <int> | <int>         | <int>         | <int>      | <int>  | <dbl>           \n --------------+----------------+-------+-------+-------+-------+-------+---------+-------+-------+---------------+----------+--------------+-------+-------+---------------+---------------+------------+--------+-----------------\n 3             | 25             | 72.1  | 0     | 0     | 54    | 3     | 1       | 3     | 0     | 0             | 14.08    | 1            | 6     | 1     | 0             | 0             | 1          | 0      | 2.67            \n 3             | 25             | 73.6  | 0     | 0     | 43.2  | 3     | 2       | 2     | 0     | 1             | 10.5     | 0            | 2     | 3     | 0             | 0             | 1          | 0      | 47.63           \n 3             | 25             | 67.5  | 0     | 0     | 102.7 | 1     | 1       | 3     | 0     | 1             | 6.98     | 1            | 1     | 1     | 0             | 0             | 0          | 1      | 14.1            \n 2             | 15             | 65.8  | 0     | 0     | 46    | 1     | 1       | 1     | 0     | 1             | 4.4      | 0            | 2     | 3     | 0             | 0             | 0          | 1      | 59.47           \n 2             | 15             | 63.2  | 0     | 0     | 60    | 2     | 1       | 2     | 0     | 1             | 21.4     | 0            | 3     | 3     | 0             | 0             | 0          | 1      | 1.23            \n 3             | 25             | 65.4  | 0     | 0     | 45.9  | 2     | 1       | 1     | 0     | 0             | 5.1      | 0            | 1     | 3     | 0             | 0             | 0          | 1      | 74.7            \n, patients: 316, variables: 20}"
+        },
+        {
+          "n": 2,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "RBC.Age.Group",
+              "bGS",
+              "BN+",
+              "OrganConfined",
+              "PreopPSA",
+              "PreopTherapy",
+              "Units",
+              "sGS",
+              "Age",
+              "AA"
+            ],
+            "rows": [
+              [
+                3,
+                3,
+                0,
+                0,
+                14.08,
+                1,
+                6,
+                1,
+                72.1,
+                0
+              ],
+              [
+                3,
+                2,
+                0,
+                1,
+                10.5,
+                0,
+                2,
+                3,
+                73.6,
+                0
+              ],
+              [
+                3,
+                3,
+                0,
+                1,
+                6.98,
+                1,
+                1,
+                1,
+                67.5,
+                0
+              ],
+              [
+                2,
+                1,
+                0,
+                1,
+                4.4,
+                0,
+                2,
+                3,
+                65.8,
+                0
+              ],
+              [
+                2,
+                2,
+                0,
+                1,
+                21.4,
+                0,
+                3,
+                3,
+                63.2,
+                0
+              ],
+              [
+                3,
+                1,
+                0,
+                0,
+                5.1,
+                0,
+                1,
+                3,
+                65.4,
+                0
+              ]
+            ],
+            "nrow": 6
+          }
+        },
+        {
+          "n": 3,
+          "type": "Str",
+          "display": "Exact clinical object and source column selection verified."
+        }
+      ]
+    }
+  },
+  "problems": []
 }

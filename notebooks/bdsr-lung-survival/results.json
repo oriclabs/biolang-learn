@@ -1,16 +1,489 @@
 {
   "schema": 1,
   "run": {
-    "state": "NOT_RUN",
+    "state": "RAN",
     "date": "2026-12-16",
-    "why": "its data could not be had"
+    "version": "1.9.1",
+    "system": "win32 x64"
   },
-  "parts": {},
-  "problems": [
-    "data: lung.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/biostatistics/bdsr-lung-survival/lung.csv has checksum edc3bbde3e355fb7ee6a7d0cabbe907b99b16cc327112ec2d641529b30df75c6, not 0c1214a74b2c7580b947cc82dbd1f69d3f018cbfb6f0edb778276715a8729971",
-    "data: colon.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/biostatistics/bdsr-lung-survival/colon.csv has checksum 784cf1c4b2708241e733eb38af5fac3aa357b0986060c1b277b772622cfb8718, not f9ce0ec8512e93050cefba3031e58cfbed1353e635fd4aa76eec38b2d7a6436a",
-    "data: tcga-clinical.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/biostatistics/bdsr-lung-survival/tcga-clinical.csv has checksum 15de6b8d3a8e41e836846872a8c3b492f9e6175ccfc837429eb23bcd802abcb9, not 93f6a1a5a21c305f2758c1326c40b2753f48d4959185af48416e773daff57f7f",
-    "data: tcga-expression.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/biostatistics/bdsr-lung-survival/tcga-expression.csv has checksum c0257a0dbbf5332bb222b16d232119a01f01413532786cc1aa75fe1d84e566cd, not 37b4f78ddf8c30a976b4cd6d01c72dfff16ac88bb7a2ed83440e36ec528d6e1f",
-    "data: tcga-kidney.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/biostatistics/bdsr-lung-survival/tcga-kidney.csv has checksum 9829ba8496c99b18e69210cab4f8758b234dcec5987244cd13f813b06b1bacf1, not 33edb25f3848a99acbebcb00eebd91e4c67629d699660d916c129251dea737bd"
-  ]
+  "parts": {
+    "bdsr-lung-survival": {
+      "inputs": "9f40948cb3128e31",
+      "seconds": 4.5,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{columns: 9, preview: Table: 6 rows x 9 cols\n time  | event | sex   | age   | ph_ecog | ph_karno | pat_karno | meal_cal | wt_loss\n <int> | <int> | <str> | <int> | <int>   | <int>    | <int>     | <int>    | <int>  \n ------+-------+-------+-------+---------+----------+-----------+----------+--------\n 306   | 1     | Male  | 74    | 1       | 90       | 100       | 1175     | nil    \n 455   | 1     | Male  | 68    | 0       | 90       | 90        | 1225     | 15     \n 1010  | 0     | Male  | 56    | 0       | 90       | 90        | nil      | 15     \n 210   | 1     | Male  | 57    | 1       | 90       | 60        | 1150     | 11     \n 883   | 1     | Male  | 60    | 0       | 100      | 90        | nil      | 0      \n 1022  | 0     | Male  | 74    | 1       | 50       | 80        | 513      | 0      \n, rows: 228}"
+        },
+        {
+          "n": 2,
+          "type": "Record",
+          "display": "{censored: 63, events: 165, follow_up_days: {count: 228, max: 1022.0, mean: 305.2324561403509, median: 255.5, min: 5.0, sd: 210.64554314070384}, people: 228}"
+        },
+        {
+          "n": 3,
+          "type": "Record",
+          "display": "{event_times: 139, last_estimated_survival: 0.0503455680708105, median_days: 310.0}"
+        },
+        {
+          "n": 4,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "group_index",
+              "group",
+              "sample_count",
+              "event_count",
+              "censor_count",
+              "median_survival"
+            ],
+            "rows": [
+              [
+                0,
+                "Male",
+                138,
+                112,
+                26,
+                270
+              ],
+              [
+                1,
+                "Female",
+                90,
+                53,
+                37,
+                426
+              ]
+            ],
+            "nrow": 2
+          }
+        },
+        {
+          "n": 5,
+          "type": "Record",
+          "display": "{events: 452, people: 929, treatment_groups: [Lev+5FU, Obs, Lev]}"
+        },
+        {
+          "n": 6,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-6.png"
+        },
+        {
+          "n": 7,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-7.png"
+        },
+        {
+          "n": 8,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-8.png"
+        },
+        {
+          "n": 9,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-9.png"
+        },
+        {
+          "n": 10,
+          "type": "Record",
+          "display": "{chi2: 10.326741954885662, df: 1, groups: Table: 2 rows x 5 cols\n group   | n     | observed | expected          | observed_minus_expected\n <str>   | <int> | <dbl>    | <dbl>             | <dbl>                  \n --------+-------+----------+-------------------+------------------------\n group_a | 138   | 112.0    | 91.58173902957276 | 20.41826097042724      \n group_b | 90    | 53.0     | 73.41826097042723 | -20.418260970427227    \n, p_value: 0.0013111645203554702, statistic: 10.326741954885662}"
+        },
+        {
+          "n": 11,
+          "type": "Record",
+          "display": "{columns: 8, preview: Table: 6 rows x 8 cols\n time  | event | sex    | rx      | age   | nodes | differentiation | node4       \n <int> | <int> | <str>  | <str>   | <int> | <int> | <str>           | <str>       \n ------+-------+--------+---------+-------+-------+-----------------+-------------\n 1521  | 1     | Male   | Lev+5FU | 43    | 5     | Moderate        | 4 or more   \n 3087  | 0     | Male   | Lev+5FU | 63    | 1     | Moderate        | Fewer than 4\n 963   | 1     | Female | Obs     | 71    | 7     | Moderate        | 4 or more   \n 293   | 1     | Female | Lev+5FU | 66    | 6     | Moderate        | 4 or more   \n 659   | 1     | Male   | Obs     | 69    | 22    | Moderate        | 4 or more   \n 1767  | 1     | Female | Lev+5FU | 57    | 9     | Moderate        | 4 or more   \n, rows: 929}"
+        },
+        {
+          "n": 12,
+          "type": "Record",
+          "display": "{event_rule: 1 = death observed; 0 = censored, sex_counts: Table: 2 rows x 3 cols\n sex    | 0     | 1    \n <str>  | <int> | <int>\n -------+-------+------\n Female | 230   | 215  \n Male   | 247   | 237  \n}"
+        },
+        {
+          "n": 13,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "day",
+              "female_at_risk",
+              "female_survival",
+              "male_at_risk",
+              "male_survival"
+            ],
+            "rows": [
+              [
+                0,
+                445,
+                1,
+                484,
+                1
+              ],
+              [
+                500,
+                381,
+                0.856179775280899,
+                418,
+                0.8656589312327017
+              ],
+              [
+                1000,
+                306,
+                0.6876404494382028,
+                335,
+                0.6937697176147251
+              ],
+              [
+                1500,
+                265,
+                0.5977276538655052,
+                287,
+                0.5983954322630507
+              ],
+              [
+                2000,
+                218,
+                0.5472749979816456,
+                238,
+                0.5453415538493784
+              ]
+            ],
+            "nrow": 5
+          }
+        },
+        {
+          "n": 14,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-14.png"
+        },
+        {
+          "n": 15,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-15.png"
+        },
+        {
+          "n": 16,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-16.png"
+        },
+        {
+          "n": 17,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-17.png"
+        },
+        {
+          "n": 18,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-18.png"
+        },
+        {
+          "n": 19,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-19.png"
+        },
+        {
+          "n": 20,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-20.png"
+        },
+        {
+          "n": 21,
+          "type": "List",
+          "display": "[{estimate: -0.5310235400057669, hazard_ratio: 0.5880028171604617, hazard_ratio_lower: 0.4237178292843426, hazard_ratio_upper: 0.815984811336839, name: sex[Female], p_value: 0.0014912291383765936, standard_error: 0.16717858330116214, z_value: -3.1763849741994763}]"
+        },
+        {
+          "n": 22,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-22.png"
+        },
+        {
+          "n": 23,
+          "type": "Record",
+          "display": "{coefficients: Table: 7 rows x 8 cols\n estimate              | hazard_ratio       | hazard_ratio_lower | hazard_ratio_upper | name        | p_value              | standard_error         | z_value            \n <dbl>                 | <dbl>              | <dbl>              | <dbl>              | <str>       | <dbl>                | <dbl>                  | <dbl>              \n ----------------------+--------------------+--------------------+--------------------+-------------+----------------------+------------------------+--------------------\n 0.010649191489708904  | 1.0107060959454988 | 0.9879647957103463 | 1.0339708629465023 | age         | 0.35906225730501495  | 0.01161113439350671    | 0.9171534088576433 \n 0.0000332902534259576 | 1.0000332908075527 | 0.9995248573817306 | 1.000541982860808  | meal_cal    | 0.8979095839092703   | 0.00025946690435611704 | 0.12830250358352793\n -0.012416551331604573 | 0.9876602159849532 | 0.9721915665824217 | 1.0033749888085917 | pat_karno   | 0.12316288884518722  | 0.008054157000822838   | -1.5416326414218222\n 0.734176691635842     | 2.0837657043514404 | 1.3452417259184806 | 3.2277318098103494 | ph_ecog     | 0.001008025386346462 | 0.22327092554218383    | 3.288277189934118  \n 0.02245506373863789   | 1.022709076409514  | 1.000425383558922  | 1.0454891210872583 | ph_karno    | 0.04573814828899078  | 0.011239885428212018   | 1.9978018354418339 \n -0.5508521453505966   | 0.576458374699097  | 0.388882676853057  | 0.854510312595613  | sex[Female] | 0.006091093543008064 | 0.20083299516171196    | -2.7428368775113223\n -0.01433061216998852  | 0.9857715823003977 | 0.9708705530862859 | 1.000901314167952  | wt_loss     | 0.06517778115299475  | 0.007771326676597768   | -1.8440367734306031\n, complete_rows: 168, events: 121, excluded_rows: 60, likelihood_ratio_p: 0.00019184211887200074}"
+        },
+        {
+          "n": 24,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "treatment",
+              "indicator_lev",
+              "indicator_lev_plus_5fu"
+            ],
+            "rows": [
+              [
+                "Obs",
+                0,
+                0
+              ],
+              [
+                "Lev",
+                1,
+                0
+              ],
+              [
+                "Lev+5FU",
+                0,
+                1
+              ]
+            ],
+            "nrow": 3
+          }
+        },
+        {
+          "n": 25,
+          "type": "List",
+          "display": "Table: 2 rows x 8 cols\n estimate              | hazard_ratio       | hazard_ratio_lower | hazard_ratio_upper | name        | p_value               | standard_error      | z_value            \n <dbl>                 | <dbl>              | <dbl>              | <dbl>              | <str>       | <dbl>                 | <dbl>               | <dbl>              \n ----------------------+--------------------+--------------------+--------------------+-------------+-----------------------+---------------------+--------------------\n -0.026637462867408476 | 0.9737141850915234 | 0.7844053836427481 | 1.2087108707049157 | rx[Lev]     | 0.8091743051063662    | 0.11030399544678021 | -0.2414913690072142\n -0.37171027791319     | 0.6895539926085262 | 0.5463672882976354 | 0.8702656965497861 | rx[Lev+5FU] | 0.0017475490209940216 | 0.11875399962658592 | -3.1300863893595863\n"
+        },
+        {
+          "n": 26,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-26.png"
+        },
+        {
+          "n": 27,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-27.png"
+        },
+        {
+          "n": 28,
+          "type": "List",
+          "display": "Table: 5 rows x 8 cols\n estimate              | hazard_ratio       | hazard_ratio_lower | hazard_ratio_upper | name        | p_value                                  | standard_error       | z_value             \n <dbl>                 | <dbl>              | <dbl>              | <dbl>              | <str>       | <dbl>                                    | <dbl>                | <dbl>               \n ----------------------+--------------------+--------------------+--------------------+-------------+------------------------------------------+----------------------+---------------------\n 0.0053332000762849885 | 1.0053474469036119 | 0.9974077653365269 | 1.0133503308494807 | age         | 0.18738878633196387                      | 0.004045380660163305 | 1.3183431979105016  \n 0.09275481273975017   | 1.0971926846172264 | 1.0782811278876883 | 1.116435923844663  | nodes       | 0.0000000000000000000000001373790415042~ | 0.008870871021734129 | 10.456111075507208  \n -0.08007245675771131  | 0.9230494627922997 | 0.7416853006790342 | 1.1487625681419116 | rx[Lev]     | 0.4731208584862364                       | 0.11161316933488902  | -0.7174104743630961 \n -0.40252710235190864  | 0.6686282172833501 | 0.5279369807122009 | 0.8468126107483703 | rx[Lev+5FU] | 0.0008395805950006493                    | 0.12053856939340106  | -3.3394050085179225 \n -0.02825709549459911  | 0.9721384022668963 | 0.8058317220953635 | 1.1727672754116212 | sex         | 0.7678553199051885                       | 0.09572790407280624  | -0.29518138695597124\n"
+        },
+        {
+          "n": 29,
+          "type": "List",
+          "display": "[{estimate: 0.018720179205501848, hazard_ratio: 1.0188965002958295, hazard_ratio_lower: 1.0006903035018764, hazard_ratio_upper: 1.0374339340374579, name: age, p_value: 0.041853131331803906, standard_error: 0.00919920671793782, z_value: 2.034977556162401}]"
+        },
+        {
+          "n": 30,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-30.png"
+        },
+        {
+          "n": 31,
+          "type": "Plot",
+          "warnings": "histogram(): unknown option 'color' is ignored\nhistogram(): unknown option 'x_label' is ignored; did you mean 'xlabel'?\nhistogram(): unknown option 'y_label' is ignored; did you mean 'ylabel'?\nhistogram(): unknown option 'format' is ignored",
+          "figure": "output/bdsr-lung-survival-31.png"
+        },
+        {
+          "n": 32,
+          "type": "Plot",
+          "warnings": "histogram(): unknown option 'color' is ignored\nhistogram(): unknown option 'x_label' is ignored; did you mean 'xlabel'?\nhistogram(): unknown option 'y_label' is ignored; did you mean 'ylabel'?\nhistogram(): unknown option 'format' is ignored",
+          "figure": "output/bdsr-lung-survival-32.png"
+        },
+        {
+          "n": 33,
+          "type": "Record",
+          "display": "{age_70_cut: {chi2: 4.640368555159452, df: 1, groups: Table: 2 rows x 5 cols\n group         | n     | observed | expected           | observed_minus_expected\n <str>         | <int> | <dbl>    | <dbl>              | <dbl>                  \n --------------+-------+----------+--------------------+------------------------\n Above 70      | 46    | 38.0     | 27.701032546662262 | 10.298967453337738     \n 70 or younger | 182   | 127.0    | 137.29896745333772 | -10.298967453337724    \n, p_value: 0.031228295267656712, statistic: 4.640368555159452}, mean_age: 62.44736842105263, mean_cut: {chi2: 0.7360945657392428, df: 1, groups: Table: 2 rows x 5 cols\n group            | n     | observed | expected          | observed_minus_expected\n <str>            | <int> | <dbl>    | <dbl>             | <dbl>                  \n -----------------+-------+----------+-------------------+------------------------\n Above mean       | 122   | 92.0     | 86.51022104667214 | 5.489778953327857      \n At or below mean | 106   | 73.0     | 78.48977895332786 | -5.489778953327857     \n, p_value: 0.39091480729671013, statistic: 0.7360945657392428}}"
+        },
+        {
+          "n": 34,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-34.png"
+        },
+        {
+          "n": 35,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-35.png"
+        },
+        {
+          "n": 36,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-36.png"
+        },
+        {
+          "n": 37,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-37.png"
+        },
+        {
+          "n": 38,
+          "type": "Record",
+          "display": "{event_counts: Table: 3 rows x 3 cols\n disease | 0     | 1    \n <str>   | <int> | <int>\n --------+-------+------\n brca    | 994   | 104  \n gbm     | 149   | 446  \n ov      | 279   | 297  \n, rows: 2269}"
+        },
+        {
+          "n": 39,
+          "type": "Record",
+          "display": "{analysis_rows: 2267, excluded_negative_times: 2}"
+        },
+        {
+          "n": 40,
+          "type": "Record",
+          "display": "{chi2: 1090.0481317409353, df: 2, groups: Table: 3 rows x 5 cols\n group | n     | observed | expected          | observed_minus_expected\n <str> | <int> | <dbl>    | <dbl>             | <dbl>                  \n ------+-------+----------+-------------------+------------------------\n brca  | 1096  | 104.0    | 437.8082219343097 | -333.8082219343097     \n gbm   | 595   | 446.0    | 128.6971213291717 | 317.3028786708283      \n ov    | 576   | 297.0    | 280.494656736518  | 16.50534326348202      \n, p_value: 0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000019909286120617215, statistic: 1090.0481317409353}"
+        },
+        {
+          "n": 41,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-41.png"
+        },
+        {
+          "n": 42,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-42.png"
+        },
+        {
+          "n": 43,
+          "type": "List",
+          "display": "Table: 2 rows x 8 cols\n estimate           | hazard_ratio       | hazard_ratio_lower | hazard_ratio_upper | name         | p_value                                  | standard_error      | z_value           \n <dbl>              | <dbl>              | <dbl>              | <dbl>              | <str>        | <dbl>                                    | <dbl>               | <dbl>             \n -------------------+--------------------+--------------------+--------------------+--------------+------------------------------------------+---------------------+-------------------\n 2.8874567691920205 | 17.947606603504465 | 14.384771147611389 | 22.392888944058377 | disease[gbm] | 0.0000000000000000000000000000000000000~ | 0.11290344269563449 | 25.57456796934029 \n 1.5469839673677408 | 4.697281642080171  | 3.747498261348656  | 5.887782538178629  | disease[ov]  | 0.0000000000000000000000000000000000000~ | 0.11525491391919736 | 13.422282094213324\n"
+        },
+        {
+          "n": 44,
+          "type": "Record",
+          "display": "{columns: 5, datasets: [BRCA.mRNA, OV.mRNA, UCEC.mRNA], preview: Table: 6 rows x 5 cols\n barcode                      | dataset   | PAX8     | GATA3    | ESR1             \n <str>                        | <str>     | <dbl>    | <dbl>    | <dbl>            \n -----------------------------+-----------+----------+----------+------------------\n TCGA-A1-A0SD-01A-11R-A115-07 | BRCA.mRNA | -0.54225 | 2.8705   | 3.08425          \n TCGA-A1-A0SE-01A-11R-A084-07 | BRCA.mRNA | -0.59475 | 2.16625  | 2.386            \n TCGA-A1-A0SH-01A-11R-A084-07 | BRCA.mRNA | 0.49975  | 1.3235   | 0.79125          \n TCGA-A1-A0SJ-01A-11R-A084-07 | BRCA.mRNA | -0.5885  | 1.841625 | 2.49541666666667 \n TCGA-A1-A0SK-01A-12R-A084-07 | BRCA.mRNA | -0.96475 | -6.02525 | -4.86066666666667\n TCGA-A1-A0SM-01A-11R-A084-07 | BRCA.mRNA | 0.57275  | 1.8045   | 2.797            \n, rows: 1205}"
+        },
+        {
+          "n": 45,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-45.png"
+        },
+        {
+          "n": 46,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-46.png"
+        },
+        {
+          "n": 47,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-47.png"
+        },
+        {
+          "n": 48,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-48.png"
+        },
+        {
+          "n": 49,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-49.png"
+        },
+        {
+          "n": 50,
+          "type": "Record",
+          "display": "{matched_profiles: 590, preview: Table: 6 rows x 7 cols\n time  | event | disease | barcode      | PAX8     | GATA3    | ESR1             \n <int> | <int> | <str>   | <str>        | <dbl>    | <dbl>    | <dbl>            \n ------+-------+---------+--------------+----------+----------+------------------\n 437   | 0     | brca    | TCGA-A1-A0SD | -0.54225 | 2.8705   | 3.08425          \n 1321  | 0     | brca    | TCGA-A1-A0SE | -0.59475 | 2.16625  | 2.386            \n 1437  | 0     | brca    | TCGA-A1-A0SH | 0.49975  | 1.3235   | 0.79125          \n 416   | 0     | brca    | TCGA-A1-A0SJ | -0.5885  | 1.841625 | 2.49541666666667 \n 967   | 1     | brca    | TCGA-A1-A0SK | -0.96475 | -6.02525 | -4.86066666666667\n 242   | 0     | brca    | TCGA-A1-A0SM | 0.57275  | 1.8045   | 2.797            \n}"
+        },
+        {
+          "n": 51,
+          "type": "Record",
+          "display": "{analysis_rows: 935, events: 203, excluded_negative_times: 2, preview: Table: 6 rows x 5 cols\n time  | event | disease | sex    | barcode     \n <int> | <int> | <str>   | <str>  | <str>       \n ------+-------+---------+--------+-------------\n 1158  | 1     | kich    | female | TCGA-KL-8323\n 4311  | 0     | kich    | female | TCGA-KL-8324\n 725   | 1     | kich    | female | TCGA-KL-8325\n 3322  | 0     | kich    | male   | TCGA-KL-8326\n 3553  | 0     | kich    | female | TCGA-KL-8327\n 3127  | 0     | kich    | male   | TCGA-KL-8328\n, source_rows: 937}"
+        },
+        {
+          "n": 52,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "disease",
+              "female",
+              "male"
+            ],
+            "rows": [
+              [
+                "kich",
+                51,
+                61
+              ],
+              [
+                "kirc",
+                191,
+                346
+              ],
+              [
+                "kirp",
+                76,
+                212
+              ]
+            ],
+            "nrow": 3
+          }
+        },
+        {
+          "n": 53,
+          "type": "List",
+          "display": "Table: 3 rows x 8 cols\n estimate             | hazard_ratio       | hazard_ratio_lower | hazard_ratio_upper | name          | p_value                  | standard_error     | z_value             \n <dbl>                | <dbl>              | <dbl>              | <dbl>              | <str>         | <dbl>                    | <dbl>              | <dbl>               \n ---------------------+--------------------+--------------------+--------------------+---------------+--------------------------+--------------------+---------------------\n 1.5928843259848677   | 4.917913356377921  | 2.5010213833868487 | 9.670397838857411  | disease[kirc] | 0.0000038919086293348955 | 0.3449987497346037 | 4.617072749423648   \n 0.9962028430468916   | 2.707979657571911  | 1.284115142327675  | 5.710666889676816  | disease[kirp] | 0.008874406250229857     | 0.3806870804642498 | 2.61685487679807    \n -0.06282287123239948 | 0.9391098023198322 | 0.7020828653425824 | 1.2561583031696073 | sex[male]     | 0.6720747619106189       | 0.1484113846918581 | -0.42330223764731145\n"
+        },
+        {
+          "n": 54,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-54.png"
+        },
+        {
+          "n": 55,
+          "type": "Plot",
+          "figure": "output/bdsr-lung-survival-55.png"
+        },
+        {
+          "n": 56,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "day",
+              "kich_at_risk",
+              "kich_survival",
+              "kirc_at_risk",
+              "kirc_survival",
+              "kirp_at_risk",
+              "kirp_survival"
+            ],
+            "rows": [
+              [
+                0,
+                111,
+                1,
+                536,
+                1,
+                288,
+                1
+              ],
+              [
+                365,
+                86,
+                0.9795232594770555,
+                385,
+                0.8954300305554798,
+                145,
+                0.9411307338941991
+              ],
+              [
+                730,
+                72,
+                0.9541779087752139,
+                313,
+                0.816189085820402,
+                100,
+                0.8766406443321031
+              ],
+              [
+                1095,
+                54,
+                0.9101905235475494,
+                250,
+                0.744365218761618,
+                67,
+                0.8532129059136938
+              ],
+              [
+                1460,
+                44,
+                0.8926868596331734,
+                181,
+                0.6784887581869432,
+                54,
+                0.8095709624816677
+              ],
+              [
+                1825,
+                38,
+                0.8714324105942883,
+                112,
+                0.6058067523966336,
+                36,
+                0.7270548114891346
+              ]
+            ],
+            "nrow": 6
+          }
+        }
+      ]
+    }
+  },
+  "problems": []
 }

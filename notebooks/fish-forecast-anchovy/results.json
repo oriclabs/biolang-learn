@@ -1,12 +1,57 @@
 {
   "schema": 1,
   "run": {
-    "state": "NOT_RUN",
+    "state": "RAN",
     "date": "2026-12-16",
-    "why": "its data could not be had"
+    "version": "1.9.1",
+    "system": "win32 x64"
   },
-  "parts": {},
-  "problems": [
-    "data: data/Landings_in_Hellenic_Waters.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/ecology/fish-forecast-anchovy/data/Landings_in_Hellenic_Waters.csv has checksum 159624afb848fc8f2909e1ea11a2d7508b5545a202cfe155c0a0adf7b2386f5e, not 5259edda8f2db3b3a25dd860440d4abf92af37d3813ebe84472a69b3c9ca16dd"
-  ]
+  "parts": {
+    "fish-forecast-anchovy": {
+      "inputs": "1a60a27758ae3247",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{first_year: 1964, last_year: 1987, source_columns: 32, source_rows: 44, training_rows: 24}"
+        },
+        {
+          "n": 2,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "quantity",
+              "value"
+            ],
+            "rows": [
+              [
+                "intercept",
+                8.361430853160096
+              ],
+              [
+                "slope",
+                0.05818942250559716
+              ],
+              [
+                "1988 log forecast",
+                9.816166415800025
+              ],
+              [
+                "1988 forecast (metric tons)",
+                18327.65528410893
+              ]
+            ],
+            "nrow": 4
+          }
+        },
+        {
+          "n": 3,
+          "type": "Str",
+          "display": "Exact data, model, forecast, and canonical figures verified."
+        }
+      ]
+    }
+  },
+  "problems": []
 }

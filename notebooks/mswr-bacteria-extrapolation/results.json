@@ -1,12 +1,57 @@
 {
   "schema": 1,
   "run": {
-    "state": "NOT_RUN",
+    "state": "RAN",
     "date": "2026-12-16",
-    "why": "its data could not be had"
+    "version": "1.9.1",
+    "system": "win32 x64"
   },
-  "parts": {},
-  "problems": [
-    "data: data/bacteria.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/microbiology/mswr-bacteria-extrapolation/data/bacteria.csv has checksum a57ef257563d4a270b8c9ab54e8cde7b08ad7890aa29b11a1b88a6177decceb9, not a323bb04dcad72b57079b38e54e28733153a43817eba24370e4025226ce032db"
-  ]
+  "parts": {
+    "mswr-bacteria-extrapolation": {
+      "inputs": "40c68d7a5dd83b6b",
+      "seconds": 0.6,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{first_training_time: 03:00:23, last_training_time: 06:00:23, source_rows: 241, training_rows: 46}"
+        },
+        {
+          "n": 2,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "quantity",
+              "value"
+            ],
+            "rows": [
+              [
+                "slope per second",
+                0.000045676087822054155
+              ],
+              [
+                "intercept at midnight",
+                -0.4242471620090763
+              ],
+              [
+                "prediction at first measurement",
+                -0.4122800269996981
+              ],
+              [
+                "prediction at last measurement",
+                2.2187083076384435
+              ]
+            ],
+            "nrow": 4
+          }
+        },
+        {
+          "n": 3,
+          "type": "Str",
+          "display": "Exact source data, training rows, and model geometry verified."
+        }
+      ]
+    }
+  },
+  "problems": []
 }
