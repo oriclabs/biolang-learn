@@ -45,25 +45,31 @@ export const referenceSetup = (r) => ({ needs: r.needs, install: r.install, chec
 const how = (facts, p) => (facts.implementations.includes(p) ? setup[p.id] : referenceSetup(p));
 
 /** The files of the tutorial's download: every program, its project files, and how to get the data. */
+/** Whether the programs save files in a folder out/, which the download then has. */
+export const writesOut = (programs) => programs.some((p) => /["'`]out\//.test(p.code ?? ""));
+
 export function tutorialBundle(folder, facts, version = facts.biolang) {
   const files = {};
   const put = (name, content) => {
     if (files[name] !== undefined && files[name] !== content) throw new Error(`two files of the download are called ${name}`);
     files[name] = content;
   };
+  const out = writesOut(tutorialPrograms(facts).map((p) => ({ code: read(folder, p.file) })));
   for (const p of tutorialPrograms(facts)) {
     put(base(p.file), read(folder, p.file));
     if (facts.implementations.includes(p)) for (const [name, text] of Object.entries(tutorialProjectFiles(p, version))) put(name, text);
   }
   const plain = (s) => s.replace(/<[^>]+>/g, "").replaceAll("{version}", version);
   put("README.txt", `${facts.title}\n${facts.summary}\n\n${facts.datasets.length ? `First get the data into a folder data/ here:\n${
-    facts.datasets.map((d) => `  ${d.path}: ${dataHow(d)}`).join("\n")}\n\n` : ""}Open a terminal in this folder and make a folder out/ in it: the programs save their files there.\n\n${
+    facts.datasets.map((d) => `  ${d.path}: ${dataHow(d)}`).join("\n")}\n\n` : ""}Open a terminal in this folder.${out ? " The programs save their files in the folder out/ here." : ""}\n\n${
     tutorialPrograms(facts).map((p) => {
       const s = how(facts, p);
       return [`${p.tool ? `${p.tool} (${p.name})` : p.name}: ${base(p.file)}`, `  Needs: ${s.needs}.`, ...(s.text ? [`  First: ${plain(s.text)}`] : []),
         ...(s.install ? [`  Install:`, ...plain(s.install).split("\n").map((l) => `    ${l}`)] : []), `  Run: ${p.run}`].join("\n");
     }).join("\n\n")}\n\n${facts.source.text}\n`);
   put("ATTRIBUTION.md", read(folder, "ATTRIBUTION.md"));
+  // The programs write into out/ without making it: the download has it.
+  if (out) put("out/README.txt", "The programs save their files here.\n");
   return files;
 }
 
