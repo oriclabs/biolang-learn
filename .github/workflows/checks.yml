@@ -1,0 +1,28 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Test the runner, the check and the builder
+        run: node --test learn/test.mjs
+      - name: Check every lesson and its stored results
+        run: node learn/check.mjs
+      - name: Check the shared design copy
+        run: node learn/design/check.mjs
+      - name: Build every page, drafts marked
+        run: node learn/build.mjs "$RUNNER_TEMP/learn"
+      - name: Build the published site, and say which lessons it leaves out
+        run: node learn/build.mjs "$RUNNER_TEMP/learn-released" --released
