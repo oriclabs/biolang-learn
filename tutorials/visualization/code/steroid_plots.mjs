@@ -12,7 +12,7 @@ console.log(`genes ${bl.nrow(results)}`);
 // Step 2: draw a histogram of the changes
 const changes = bl.col(results, "log2fc");
 console.log(`less than doubled or halved ${changes.filter((x) => Math.abs(x) < 1).length}`);
-writeFileSync("out/javascript-histogram.svg", bl.histogram(changes, { title: "Most genes hardly change" }));
+writeFileSync("out/javascript-histogram.svg", bl.histogram(changes, { bins: 20, bin_rule: "span", title: "Most genes hardly change" }));
 
 // Step 3: draw a volcano plot
 const certain = bl.filterBy(results, "padj", "<", 0.05);
@@ -39,6 +39,6 @@ for (const group of ["untreated", "treated"]) {
   console.log(`PER1 ${group}: median ${bl.median(values).toFixed(2)}`);
 }
 const layers = [{ geom: "boxplot" }, { geom: "point" }];
-const boxplot = bl.layeredPlot(one, { x: "group", y: "level", title: "PER1", layers });
+const boxplot = bl.layeredPlot(one, { x: "group", y: "level", x_levels: ["untreated", "treated"], title: "PER1", layers });
 writeFileSync("out/javascript-boxplot.svg", boxplot);
 bl.dispose();

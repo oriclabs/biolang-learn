@@ -9,7 +9,7 @@ cat(sprintf("genes %d\n", nrow(results)))
 # Step 2: draw a histogram of the changes
 cat(sprintf("less than doubled or halved %d\n", sum(abs(results$log2fc) < 1)))
 picture <- ggplot(results, aes(log2fc)) +
-  geom_histogram(bins = 20) +
+  geom_histogram(breaks = seq(min(results$log2fc), max(results$log2fc), length.out = 21)) +
   labs(title = "Most genes hardly change")
 ggsave("out/bioconductor-histogram.png", picture, width = 8, height = 6)
 
@@ -39,7 +39,8 @@ picture <- ggplot(long, aes(Var2, Var1, fill = Freq)) +
 ggsave("out/bioconductor-heatmap.png", picture, width = 8, height = 6)
 
 # Step 5: look at one gene
-one <- data.frame(group = sub("_.*", "", names(levels)), level = unlist(levels["PER1", ]))
+one <- data.frame(group = factor(sub("_.*", "", names(levels)), levels = c("untreated", "treated")),
+                  level = unlist(levels["PER1", ]))
 for (group in c("untreated", "treated")) {
   cat(sprintf("PER1 %s: median %.2f\n", group, median(one$level[one$group == group])))
 }
