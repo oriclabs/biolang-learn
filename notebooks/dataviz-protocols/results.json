@@ -1,14 +1,258 @@
 {
   "schema": 1,
   "run": {
-    "state": "NOT_RUN",
+    "state": "RAN",
     "date": "2026-12-16",
-    "why": "its data could not be had"
+    "version": "1.9.1",
+    "system": "win32 x64"
   },
-  "parts": {},
-  "problems": [
-    "data: data/protocol_1.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/visualization/dataviz-protocols/data/protocol_1.csv has checksum 564a298a07254e5610aa7f3dec3b5f11751a928c042371cb619f82ab30e3062e, not 67c2107ba8f6bb6738bc8f56d4f81267fc0dd2f36b646c1c7687610f52633f00",
-    "data: data/protocol_14.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/visualization/dataviz-protocols/data/protocol_14.csv has checksum f4eecf1009a892c3ecd2a2239ac4ba88b4b552b2276ab31c52e06af4d5d14873, not 3cc3d1db9224b92ead52b86bba7b40442c648e94eb2579321fec2a324d51b642",
-    "data: data/protocol_16.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/visualization/dataviz-protocols/data/protocol_16.csv has checksum 1ed8d283f4160bce955cc4fad0abc9e6fcb3c6cb0e3d0269d5b9674bbff02187, not 40129fa28fc005253655aaeee5f3e6c91df5cae231eb8c43c1cccde43cd24109"
-  ]
+  "parts": {
+    "fluorescent-protein-spectra": {
+      "inputs": "ac65336f20cace94",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{columns: 4, maximum_normalized_intensity: 1, maximum_wavelength_nm: 811, minimum_normalized_intensity: 0, minimum_wavelength_nm: 300, rows: 1824}"
+        },
+        {
+          "n": 2,
+          "type": "Str",
+          "display": "Exact source table and canonical PNG verified."
+        }
+      ]
+    },
+    "volcano-plot": {
+      "inputs": "bf50c51da21efc47",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Record",
+          "display": "{decreased: 12, genes: 3001, increased: 8, unchanged: 2981}"
+        },
+        {
+          "n": 2,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "Gene",
+              "baseMean",
+              "log2_FoldChange",
+              "FC",
+              "lfcSE",
+              "stat",
+              "pvalue",
+              "padj",
+              "minus_log10_pvalue",
+              "Change",
+              "distance"
+            ],
+            "rows": [
+              [
+                "Osbpl3",
+                388.2561844,
+                -1.634422093,
+                0.322099406,
+                0.169825921,
+                -9.624102652,
+                6.33e-22,
+                8.07e-18,
+                21.19859629,
+                "Decreased",
+                22.833018383000002
+              ],
+              [
+                "Spp1",
+                2547.554074,
+                -1.927234704,
+                0.262932666,
+                0.219106649,
+                -8.79587503,
+                1.42e-18,
+                9.06e-15,
+                17.84771166,
+                "Decreased",
+                19.774946364
+              ],
+              [
+                "Cyp2c69",
+                245.5327771,
+                2.387005981,
+                5.23070708,
+                0.277382146,
+                8.605478107,
+                7.6e-18,
+                1.81e-14,
+                17.11918641,
+                "Increased",
+                19.506192391000003
+              ],
+              [
+                "Syngr1",
+                98.78360189,
+                -2.16469265,
+                0.223029639,
+                0.251511805,
+                -8.606723852,
+                7.52e-18,
+                1.81e-14,
+                17.12378216,
+                "Decreased",
+                19.28847481
+              ],
+              [
+                "Fabp5",
+                636.7506091,
+                -1.919849608,
+                0.264282058,
+                0.22343354,
+                -8.592486192,
+                8.51e-18,
+                1.81e-14,
+                17.07007044,
+                "Decreased",
+                18.989920048
+              ],
+              [
+                "Cyp2b9",
+                2336.524903,
+                1.648192734,
+                3.134407455,
+                0.190838818,
+                8.636569596,
+                5.79e-18,
+                1.81e-14,
+                17.23732144,
+                "Increased",
+                18.885514173999997
+              ],
+              [
+                "Ces1f",
+                748.7505049,
+                1.804461249,
+                3.492986941,
+                0.211379811,
+                8.536582767,
+                1.38e-17,
+                2.52e-14,
+                16.86012091,
+                "Increased",
+                18.664582159
+              ],
+              [
+                "Mrgpre",
+                52.09785101,
+                -2.144443149,
+                0.226182129,
+                0.275296412,
+                -7.789578986,
+                6.72e-15,
+                9.53e-12,
+                14.17263073,
+                "Decreased",
+                16.317073879
+              ],
+              [
+                "Elovl3",
+                71.16455286,
+                2.162302226,
+                4.47628603,
+                0.292168182,
+                7.400881965,
+                1.35e-13,
+                1.44e-10,
+                12.86966623,
+                "Increased",
+                15.031968456
+              ],
+              [
+                "Lrtm2",
+                214.4669463,
+                -1.95389093,
+                0.258119147,
+                0.262819375,
+                -7.4343489,
+                1.05e-13,
+                1.22e-10,
+                12.9788107,
+                "Decreased",
+                14.93270163
+              ]
+            ],
+            "nrow": 10
+          }
+        },
+        {
+          "n": 3,
+          "type": "Str",
+          "display": "Exact thresholds, hit ranking, source table, and canonical PNG verified."
+        }
+      ]
+    },
+    "coexpression-correlations": {
+      "inputs": "9e77ffef96032a21",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "system",
+              "order",
+              "n",
+              "r_squared"
+            ],
+            "rows": [
+              [
+                "Dual-promotor",
+                "CFP first",
+                734,
+                0.4834484739233093
+              ],
+              [
+                "Dual-promotor",
+                "YFP first",
+                338,
+                0.6126857410503357
+              ],
+              [
+                "IRES",
+                "CFP first",
+                294,
+                0.8729062033118875
+              ],
+              [
+                "IRES",
+                "YFP first",
+                497,
+                0.7847245309949493
+              ],
+              [
+                "2A-peptide",
+                "CFP first",
+                629,
+                0.943847505644933
+              ],
+              [
+                "2A-peptide",
+                "YFP first",
+                840,
+                0.9682657626483849
+              ]
+            ],
+            "nrow": 6
+          }
+        },
+        {
+          "n": 2,
+          "type": "Str",
+          "display": "Exact complete-pair counts, Pearson R-squared values, source table, and canonical PNG verified."
+        }
+      ]
+    }
+  },
+  "problems": []
 }

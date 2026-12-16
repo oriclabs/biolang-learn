@@ -1,12 +1,81 @@
 {
   "schema": 1,
   "run": {
-    "state": "NOT_RUN",
+    "state": "RAN",
     "date": "2026-12-16",
-    "why": "its data could not be had"
+    "version": "1.9.1",
+    "system": "win32 x64"
   },
-  "parts": {},
-  "problems": [
-    "data: data/birdkeeping.csv: the file from https://raw.githubusercontent.com/oriclabs/biolang-lessons/main/lessons/epidemiology/beyondmlr-birdkeeping/data/birdkeeping.csv has checksum 56288e438aa15857333056a719c5e3f99d800beb5b13ee6792098f6a9a50e146, not 841b2c03325142d50e7f213bba1b89b8c2414023583b3822739609edc70b77da"
-  ]
+  "parts": {
+    "beyondmlr-birdkeeping": {
+      "inputs": "8691fbf292e79bf4",
+      "seconds": 0.1,
+      "cells": [
+        {
+          "n": 1,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "birdkeeping",
+              "cancer",
+              "control"
+            ],
+            "rows": [
+              [
+                "yes",
+                33,
+                34
+              ],
+              [
+                "no",
+                16,
+                64
+              ]
+            ],
+            "nrow": 2
+          }
+        },
+        {
+          "n": 2,
+          "type": "Float",
+          "display": "3.8823529411764706"
+        },
+        {
+          "n": 3,
+          "type": "Table",
+          "table": {
+            "columns": [
+              "term",
+              "coefficient",
+              "p_value"
+            ],
+            "rows": [
+              [
+                "intercept",
+                -3.180155446359423,
+                5.827565854620034e-7
+              ],
+              [
+                "yrsmoke",
+                0.058249723555554446,
+                0.0005446822142780739
+              ],
+              [
+                "bird",
+                1.475551510786762,
+                0.0001935936017340842
+              ]
+            ],
+            "nrow": 3
+          }
+        },
+        {
+          "n": 4,
+          "type": "Str",
+          "display": "Exact source data and requested model verified."
+        }
+      ]
+    }
+  },
+  "problems": []
 }
