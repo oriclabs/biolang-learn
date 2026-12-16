@@ -91,7 +91,7 @@
             "log2fc"
           ],
           "reason": "SEARCH",
-          "least": 0.96
+          "least": 0.99
         },
         {
           "tables": [
@@ -101,7 +101,7 @@
             "se"
           ],
           "reason": "SEARCH",
-          "least": 0.9
+          "least": 0.99
         },
         {
           "tables": [
@@ -111,7 +111,7 @@
             "stat"
           ],
           "reason": "SEARCH",
-          "least": 0.87
+          "least": 0.99
         },
         {
           "tables": [
@@ -122,7 +122,7 @@
             "padj"
           ],
           "reason": "SEARCH",
-          "least": 0.98
+          "least": 0.999
         },
         {
           "tables": [
@@ -133,27 +133,6 @@
           ],
           "reason": "SEARCH",
           "least": 0.3
-        },
-        {
-          "tables": [
-            "Day8vsDay0.csv"
-          ],
-          "columns": [
-            "list"
-          ],
-          "reason": "SEARCH",
-          "least": 0.99
-        },
-        {
-          "tables": [
-            "top_genes.csv"
-          ],
-          "columns": [
-            "pvalue",
-            "padj"
-          ],
-          "reason": "SEARCH",
-          "least": 0.6
         }
       ]
     },
@@ -392,10 +371,10 @@
     }
   ],
   "explained": [
-    "**DESeq2:** the same model and the same tests. The counts of genes found are DESeq2's exactly for day 8 against day 0; for male against female BioLang finds 69 genes lower in males where DESeq2 finds 70, and without independent filtering 4,322 higher where DESeq2 finds 4,324. Each gene's dispersion comes from a search, and the two programs stop it at slightly different points. The fold changes then agree for 97% of genes, the p-values for more than 99%, and the list of genes found for 99.9%.",
-    "The top six genes are the same and in the same order; their p-values agree in the first digit or two (7.10e-79 against 6.71e-79 for *Asl*).",
+    "**DESeq2:** the same model and the same tests. The counts of genes found are DESeq2's exactly, for both tests and without independent filtering. Each gene's dispersion comes from the same search as DESeq2's, and they differ only for a few genes where DESeq2 takes a value from a coarse grid. The fold changes then agree for 99.7% of genes, the p-values for 99.99%, and the lists of genes found at day 8 are the same 8,754.",
+    "The top six genes are the same and in the same order; their p-values agree to two or three digits (6.729e-79 against 6.712e-79 for *Asl*).",
     "The shrunken changes agree to about 0.0001 on the log2 scale; most of those that differ are changes near 0, where a tiny difference is a large share.",
-    "**PyDESeq2:** it fits the dispersions and their trend another way, and its shrinkage uses another prior. It finds 4,496 genes higher and 4,306 lower, and its list of genes found is 98.9% the same; the top six genes are the same, with p-values up to three times smaller."
+    "**PyDESeq2:** it fits the dispersions and their trend another way, and its shrinkage uses another prior. It finds 4,496 genes higher and 4,306 lower, and its list of genes found is 99.1% the same; the top six genes are the same, with p-values within a factor of three of BioLang's."
   ],
   "exercises": {
     "file": "exercises.bl",

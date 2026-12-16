@@ -78,7 +78,7 @@ Each point is a gene. The plot looks right when:
 
 That is what this study shows. The pull toward the curve is strong, because the knockdown
 has only two samples. Along the bottom lie the genes whose own estimate is at the floor,
-0.00000001: about half of them, 10,403 of 19,748. Their reads vary no more than counting
+0.00000001: about half of them, 10,401 of 19,748. Their reads vary no more than counting
 noise alone would make them, which happens often with so few samples, so they say nothing
 about the curve and are left out of its fit.
 

@@ -5,20 +5,20 @@
       "state": "RAN",
       "date": "2026-12-16",
       "version": "1.9.1",
-      "build": "BioLang main before 1.10, local build",
+      "build": "BioLang course-parts-brs 3b416f25 (DESeq2's dispersion search), local build",
       "system": "win32 x64",
       "inputs": "db485ad7df4ba260",
-      "seconds": 3.5,
-      "output": "genes 27430 samples 22\ncoefficients [(Intercept), sexMale, timeDay4, timeDay8]\nday 8 against day 0: up 4472 down 4282 outliers 10 low mean 3723\n  Asl mean 701.3 log2fc 1.117 p 7.101e-79\n  Apod mean 18765.1 log2fc 1.447 p 3.098e-72\n  Cyp2d22 mean 2550.5 log2fc 0.91 p 3.054e-60\n  Klk6 mean 546.5 log2fc -1.672 p 2.598e-56\n  Fcrls mean 184.2 log2fc -1.947 p 1.907e-52\n  A330076C08Rik mean 107.2 log2fc -1.75 p 8.421e-52\nmale against female: up 51 down 69 outliers 10 low mean 8504\nday 8, nothing left out: up 4322 down 4129 outliers 10 low mean 0\nsaved Day8vsDay0.csv, top_genes.csv and the plots",
-      "tables": "fbd4205a9b18c2b2"
+      "seconds": 4.2,
+      "output": "genes 27430 samples 22\ncoefficients [(Intercept), sexMale, timeDay4, timeDay8]\nday 8 against day 0: up 4472 down 4282 outliers 10 low mean 3723\n  Asl mean 701.3 log2fc 1.117 p 6.729e-79\n  Apod mean 18765.1 log2fc 1.447 p 3.132e-72\n  Cyp2d22 mean 2550.5 log2fc 0.91 p 3.112e-60\n  Klk6 mean 546.5 log2fc -1.672 p 2.591e-56\n  Fcrls mean 184.2 log2fc -1.947 p 1.802e-52\n  A330076C08Rik mean 107.2 log2fc -1.75 p 7.636e-52\nmale against female: up 51 down 70 outliers 10 low mean 8504\nday 8, nothing left out: up 4324 down 4129 outliers 10 low mean 0\nsaved Day8vsDay0.csv, top_genes.csv and the plots",
+      "tables": "d708860564f30b10"
     },
     "bioconductor": {
       "state": "RAN",
       "date": "2026-12-16",
       "version": "1.50.2",
       "system": "win32 x64",
-      "inputs": "245ca17a827c6a5d",
-      "seconds": 32.5,
+      "inputs": "e5587b3ab722b764",
+      "seconds": 29,
       "output": "genes 27430 samples 22\ncoefficients [Intercept, sex_Male_vs_Female, time_Day4_vs_Day0, time_Day8_vs_Day0]\n\nout of 27430 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 4472, 16%\nLFC < 0 (down)     : 4282, 16%\noutliers [1]       : 10, 0.036%\nlow counts [2]     : 3723, 14%\n(mean count < 1)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\nday 8 against day 0: up 4472 down 4282 outliers 10 low mean 3723\n  Asl mean 701.3 log2fc 1.117 p 6.712e-79\n  Apod mean 18765.1 log2fc 1.447 p 3.132e-72\n  Cyp2d22 mean 2550.5 log2fc 0.91 p 3.107e-60\n  Klk6 mean 546.5 log2fc -1.672 p 2.593e-56\n  Fcrls mean 184.2 log2fc -1.947 p 1.805e-52\n  A330076C08Rik mean 107.2 log2fc -1.75 p 7.634e-52\nmale against female: up 51 down 70 outliers 10 low mean 8504\nday 8, nothing left out: up 4324 down 4129 outliers 10 low mean 0\nsaved Day8vsDay0.csv, top_genes.csv and the plots",
       "tables": "683ea2dc0f7e79f5"
     },
@@ -28,7 +28,7 @@
       "version": "3.11.2",
       "system": "win32 x64",
       "inputs": "593c78e480d46134",
-      "seconds": 115.3,
+      "seconds": 121.7,
       "output": "genes 27430 samples 22\ncoefficients [Intercept, sex[T.Male], time[T.Day4], time[T.Day8]]\nday 8 against day 0: up 4496 down 4306 outliers 10 low mean 4255\n  Asl mean 701.3 log2fc 1.117 p 1.318e-78\n  Apod mean 18765.1 log2fc 1.447 p 7.417e-72\n  Cyp2d22 mean 2550.5 log2fc 0.91 p 7.590e-60\n  Klk6 mean 546.5 log2fc -1.672 p 2.295e-56\n  Fcrls mean 184.2 log2fc -1.947 p 7.570e-53\n  A330076C08Rik mean 107.2 log2fc -1.75 p 2.789e-52\nmale against female: up 50 down 68 outliers 10 low mean 7972\nday 8, nothing left out: up 4354 down 4145 outliers 10 low mean 0\nsaved Day8vsDay0.csv, top_genes.csv and the plots",
       "tables": "5396edbe00d92b49"
     }
@@ -48,12 +48,12 @@
         "table": "Day8vsDay0.csv",
         "column": "log2fc",
         "rows": 27430,
-        "same": 26669,
-        "share": 0.9722566532993073,
-        "typical": 0.000011065757947305745,
+        "same": 27341,
+        "share": 0.9967553773240977,
+        "typical": 0.0000015881061464328802,
         "worst": {
           "row": "Gm5859",
-          "ours": 0.004343684460223261,
+          "ours": 0.004343723010294881,
           "theirs": 0
         },
         "state": "DIFFERENT",
@@ -63,13 +63,13 @@
         "table": "Day8vsDay0.csv",
         "column": "se",
         "rows": 27430,
-        "same": 25102,
-        "share": 0.9151294203426905,
-        "typical": 0.0004397231050720419,
+        "same": 27420,
+        "share": 0.999635435654393,
+        "typical": 0.000007699812853163035,
         "worst": {
-          "row": "Cdhr4",
-          "ours": 0.24331389830937206,
-          "theirs": 0.276297804405691
+          "row": "Npsr1",
+          "ours": 0.5245236517244317,
+          "theirs": 0.519677488421616
         },
         "state": "DIFFERENT",
         "reason": "SEARCH"
@@ -78,12 +78,12 @@
         "table": "Day8vsDay0.csv",
         "column": "stat",
         "rows": 27430,
-        "same": 24388,
-        "share": 0.8890995260663507,
-        "typical": 0.00038831836400885514,
+        "same": 27328,
+        "share": 0.9962814436748086,
+        "typical": 0.000009188484841899736,
         "worst": {
           "row": "Gm5859",
-          "ours": 0.0017921956487610983,
+          "ours": 0.0017947869852046787,
           "theirs": 0
         },
         "state": "DIFFERENT",
@@ -93,13 +93,13 @@
         "table": "Day8vsDay0.csv",
         "column": "pvalue",
         "rows": 27430,
-        "same": 27295,
-        "share": 0.9950783813343055,
-        "typical": 0.0006288513124808212,
+        "same": 27428,
+        "share": 0.9999270871308786,
+        "typical": 0.000021553752082586884,
         "worst": {
-          "row": "Gkn3",
-          "ours": 2.2174421992815883e-19,
-          "theirs": 1.73769733277237e-15
+          "row": "Npsr1",
+          "ours": 0.0036364574399251025,
+          "theirs": 0.00331425249125626
         },
         "state": "DIFFERENT",
         "reason": "SEARCH"
@@ -108,13 +108,13 @@
         "table": "Day8vsDay0.csv",
         "column": "padj",
         "rows": 27430,
-        "same": 27314,
-        "share": 0.9957710535909589,
-        "typical": 0.0006196720839202699,
+        "same": 27428,
+        "share": 0.9999270871308786,
+        "typical": 0.000022869115250198956,
         "worst": {
-          "row": "Gkn3",
-          "ours": 2.6673465886485178e-17,
-          "theirs": 1.16652163441096e-13
+          "row": "Npsr1",
+          "ours": 0.01478098318248802,
+          "theirs": 0.01368731984756
         },
         "state": "DIFFERENT",
         "reason": "SEARCH"
@@ -123,12 +123,12 @@
         "table": "Day8vsDay0.csv",
         "column": "shrunk",
         "rows": 27430,
-        "same": 8837,
-        "share": 0.32216551221290557,
-        "typical": 0.002070788096353366,
+        "same": 10647,
+        "share": 0.3881516587677725,
+        "typical": 0.0015945123432333163,
         "worst": {
           "row": "Epha4",
-          "ours": -0.00001280804128041159,
+          "ours": -0.000012816881065327406,
           "theirs": 0.0000460303429892223
         },
         "state": "DIFFERENT",
@@ -137,14 +137,13 @@
       {
         "table": "Day8vsDay0.csv",
         "column": "list",
-        "ours": 7393,
+        "ours": 7400,
         "theirs": 7400,
-        "shared": 7393,
+        "shared": 7400,
         "rows": 7400,
-        "same": 7393,
-        "share": 0.999054054054054,
-        "state": "DIFFERENT",
-        "reason": "SEARCH"
+        "same": 7400,
+        "share": 1,
+        "state": "MATCH"
       },
       {
         "table": "top_genes.csv",
@@ -161,38 +160,26 @@
         "rows": 10,
         "same": 10,
         "share": 1,
-        "typical": 3.491219949272388e-7,
+        "typical": 1.1090244504615096e-7,
         "state": "MATCH"
       },
       {
         "table": "top_genes.csv",
         "column": "pvalue",
         "rows": 10,
-        "same": 7,
-        "share": 0.7,
-        "typical": 0.021546077298011928,
-        "worst": {
-          "row": "A330076C08Rik",
-          "ours": 8.421404401296823e-52,
-          "theirs": 7.6343414511804e-52
-        },
-        "state": "DIFFERENT",
-        "reason": "SEARCH"
+        "same": 10,
+        "share": 1,
+        "typical": 0.0009397423043545476,
+        "state": "MATCH"
       },
       {
         "table": "top_genes.csv",
         "column": "padj",
         "rows": 10,
-        "same": 7,
-        "share": 0.7,
-        "typical": 0.021546077298010374,
-        "worst": {
-          "row": "A330076C08Rik",
-          "ours": 3.32603366829218e-48,
-          "theirs": 3.0151831561437e-48
-        },
-        "state": "DIFFERENT",
-        "reason": "SEARCH"
+        "same": 10,
+        "share": 1,
+        "typical": 0.0009397423043504056,
+        "state": "MATCH"
       },
       {
         "table": "top_genes.csv",
@@ -220,12 +207,12 @@
         "table": "Day8vsDay0.csv",
         "column": "log2fc",
         "rows": 27430,
-        "same": 20871,
-        "share": 0.760882245716369,
-        "typical": 0.00013662125472935525,
+        "same": 21081,
+        "share": 0.7685380969741159,
+        "typical": 0.0001309871871409092,
         "worst": {
           "row": "0610043K17Rik",
-          "ours": -0.0002571648302104954,
+          "ours": -0.00024049005127204506,
           "theirs": 0.00001616705442770314
         },
         "state": "DIFFERENT",
@@ -235,12 +222,12 @@
         "table": "Day8vsDay0.csv",
         "column": "se",
         "rows": 27430,
-        "same": 2186,
-        "share": 0.07969376594969012,
-        "typical": 0.0073093559032223,
+        "same": 2226,
+        "share": 0.08115202333211811,
+        "typical": 0.00688721460410442,
         "worst": {
           "row": "LOC105244895",
-          "ours": 2.2830188130415325,
+          "ours": 2.280199929453905,
           "theirs": 3.5170511779585154
         },
         "state": "DIFFERENT",
@@ -250,12 +237,12 @@
         "table": "Day8vsDay0.csv",
         "column": "stat",
         "rows": 27430,
-        "same": 2248,
-        "share": 0.08195406489245352,
-        "typical": 0.006399427018106203,
+        "same": 2297,
+        "share": 0.08374043018592782,
+        "typical": 0.0061162058729927705,
         "worst": {
           "row": "0610043K17Rik",
-          "ours": -0.0010143293439442702,
+          "ours": -0.0009491439316760988,
           "theirs": 0.0000644081788307689
         },
         "state": "DIFFERENT",
@@ -265,12 +252,12 @@
         "table": "Day8vsDay0.csv",
         "column": "pvalue",
         "rows": 27430,
-        "same": 17679,
-        "share": 0.6445133065986146,
-        "typical": 0.012713402320816542,
+        "same": 17966,
+        "share": 0.6549763033175355,
+        "typical": 0.012217458658762665,
         "worst": {
           "row": "Chil3",
-          "ours": 2.0577508639813392e-19,
+          "ours": 2.01789647783733e-19,
           "theirs": 4.129271556045361e-15
         },
         "state": "DIFFERENT",
@@ -280,12 +267,12 @@
         "table": "Day8vsDay0.csv",
         "column": "padj",
         "rows": 27430,
-        "same": 17686,
-        "share": 0.6447685016405396,
-        "typical": 0.015858247720960405,
+        "same": 17880,
+        "share": 0.6518410499453153,
+        "typical": 0.015542112145990907,
         "worst": {
           "row": "LOC102632599",
-          "ours": 0.8323568847805777,
+          "ours": 0.8323026856159218,
           "theirs": null
         },
         "state": "DIFFERENT",
@@ -295,12 +282,12 @@
         "table": "Day8vsDay0.csv",
         "column": "shrunk",
         "rows": 27430,
-        "same": 9813,
-        "share": 0.35774699234414875,
-        "typical": 0.005020355229012769,
+        "same": 9905,
+        "share": 0.36110098432373317,
+        "typical": 0.004812781710437048,
         "worst": {
           "row": "Epha4",
-          "ours": -0.00001280804128041159,
+          "ours": -0.000012816881065327406,
           "theirs": 0.00001701354045041948
         },
         "state": "DIFFERENT",
@@ -309,12 +296,12 @@
       {
         "table": "Day8vsDay0.csv",
         "column": "list",
-        "ours": 7393,
+        "ours": 7400,
         "theirs": 7464,
-        "shared": 7386,
+        "shared": 7393,
         "rows": 7471,
-        "same": 7386,
-        "share": 0.9886226743407843,
+        "same": 7393,
+        "share": 0.9895596305715433,
         "state": "DIFFERENT",
         "reason": "METHOD"
       },
@@ -333,7 +320,7 @@
         "rows": 10,
         "same": 10,
         "share": 1,
-        "typical": 0.0000025434110233845787,
+        "typical": 0.000002470756942786871,
         "state": "MATCH"
       },
       {
@@ -342,10 +329,10 @@
         "rows": 10,
         "same": 0,
         "share": 0,
-        "typical": 0.4651046520817737,
+        "typical": 0.48936666648350247,
         "worst": {
           "row": "A330076C08Rik",
-          "ours": 8.421404401296823e-52,
+          "ours": 7.636014241840041e-52,
           "theirs": 2.789095324508665e-52
         },
         "state": "DIFFERENT",
@@ -357,10 +344,10 @@
         "rows": 10,
         "same": 0,
         "share": 0,
-        "typical": 0.44874672243736013,
+        "typical": 0.4776396242460418,
         "worst": {
           "row": "A330076C08Rik",
-          "ours": 3.32603366829218e-48,
+          "ours": 3.0158438248147244e-48,
           "theirs": 1.0768232198707206e-48
         },
         "state": "DIFFERENT",

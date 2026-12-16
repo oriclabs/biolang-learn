@@ -19,7 +19,6 @@
     "Running a script in one of the languages below"
   ],
   "biolang": "1.10.0",
-  "draft": "Run on 16 December 2026 with BioLang's main branch, the gene dispersions agree with PyDESeq2 for 84.8% of the genes, below the 95% the lesson allows, and exercise 2 gives 5151 genes, not 5150. To be checked again with BioLang 1.10.",
   "series": {
     "id": "rnaseq-mov10",
     "title": "RNA-seq: which genes change",
@@ -108,21 +107,11 @@
             "dispersions.csv"
           ],
           "columns": [
-            "gene_dispersion"
-          ],
-          "reason": "SEARCH",
-          "least": 0.75
-        },
-        {
-          "tables": [
-            "dispersions.csv"
-          ],
-          "columns": [
-            "trend_dispersion",
+            "gene_dispersion",
             "dispersion"
           ],
           "reason": "SEARCH",
-          "least": 0.1
+          "least": 0.99
         }
       ],
       "gives": [
@@ -136,7 +125,7 @@
       "file": "reference/python.py",
       "run": "python python.py",
       "made": "Written by us",
-      "note": "Biopython has no RNA-seq tools. PyDESeq2 is the Python version of DESeq2.",
+      "note": "Biopython has no RNA-seq tools. PyDESeq2 is the Python version of DESeq2. Its search for each gene's own dispersion goes on to the top of the likelihood, where DESeq2 and BioLang stop earlier, so about a quarter of the genes' own estimates differ.",
       "differences": [
         {
           "tables": [
@@ -146,7 +135,7 @@
             "gene_dispersion"
           ],
           "reason": "METHOD",
-          "least": 0.95
+          "least": 0.75
         },
         {
           "tables": [
@@ -360,17 +349,17 @@
     }
   ],
   "explained": [
-    "**DESeq2:** the same size factors and normalized counts, to ten digits. The dispersions differ in one step: the search for each gene's own estimate, which DESeq2 stops earlier on (see the first lesson). A typical gene's own estimate is 0.2% apart.",
-    "The curve is fitted to those estimates, so it moves with them: by 1% for a typical gene, and 3.4% at most. The final values follow, by 0.9% for a typical gene. Two genes, ARL5B and HNRNPU-AS1, lie on the line between keeping their own value and being pulled to the curve, and land on different sides of it.",
-    "Given DESeq2's own estimates, BioLang's curve is DESeq2's to six digits, and its final values are DESeq2's to 0.1% for 99.7% of the genes.",
-    "**PyDESeq2:** its own estimates are BioLang's, except for 148 genes whose reads vary no more than counting noise: BioLang and DESeq2 put them at the floor, PyDESeq2 gives them a small value. It fits the curve another way, as in the first lesson, so its curve is 9% away for a typical gene, and its final values 6%.",
+    "**DESeq2:** the same size factors and normalized counts, to ten digits, and the same search for each gene's own estimate. The estimates agree for all but 61 of the 19,748 genes. For 54 of these DESeq2's search did not settle, and it took the best value on a coarse grid instead: the same few values recur, such as 0.00288. The other 7 have few reads or two peaks, and the two searches end in different places.",
+    "The curve is fitted to those estimates, so it moves with them: by 0.05% for a typical gene, and 0.08% at most. The final values follow, within 0.1% for 99.4% of the genes. The same 53 genes keep their own value in both.",
+    "Given DESeq2's own estimates, BioLang's curve is DESeq2's to six digits, and its final values are DESeq2's to 0.1% for all genes but one.",
+    "**PyDESeq2:** its search for each gene's own estimate goes on to the top of the likelihood, where DESeq2 stops earlier, and BioLang does as DESeq2. So its own estimates are BioLang's to 0.1% for 72% of the genes with reads, and for most of the rest PyDESeq2's is a little higher. About 140 genes whose reads vary no more than counting noise are at the floor in BioLang and DESeq2; PyDESeq2 gives them a small value. It fits the curve another way, as in the first lesson, so its curve is 8% away for a typical gene, and its final values 5.5%.",
     "None of this changes what the plot says: dispersion falls as the level rises, and the genes scatter around the curve."
   ],
   "exercises": {
     "file": "exercises.bl",
     "answers": [
       "2.4 times",
-      "5150 genes"
+      "5146 genes"
     ]
   },
   "proof": {
