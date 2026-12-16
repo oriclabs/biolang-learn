@@ -1,6 +1,7 @@
 // Shows the code in the reader's language, and searches the list. Without it every language is shown.
 const choose = document.getElementById("language"), beside = document.getElementById("beside");
 if (choose) {
+  // BioLang is saved too when chosen, so a reset is not undone by an older choice kept in this browser.
   // The choice is shared with biolang.dev: a cookie for every biolang.dev site (one for this host elsewhere), with the
   // same language ids. "none" beside is a choice of nothing; no cookie is no choice yet. A choice kept by an older
   // version of this page, in this browser's storage, counts until a new one is made.
@@ -85,13 +86,13 @@ if (choose) {
     carry();
   };
   narrow.addEventListener("change", show);
-  choose.addEventListener("change", () => { pinned = false; keep("language", choose.value === first ? null : choose.value); show(); });
+  choose.addEventListener("change", () => { pinned = false; keep("language", choose.value); show(); });
   // Back to the start: BioLang, with nothing beside it.
   document.getElementById("only-biolang")?.addEventListener("click", () => {
     choose.value = first;
     pinned = false;
     beside.value = "";
-    keep("language", null);
+    keep("language", first);
     share("beside", "none");
     show();
   });
