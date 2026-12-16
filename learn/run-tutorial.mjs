@@ -37,7 +37,7 @@ function attempt(p, file = p.file) {
       mkdirSync(dirname(join(work, name)), { recursive: true });
       writeFileSync(join(work, name), content);
     }
-    mkdirSync(join(work, "out"));
+    mkdirSync(join(work, "out"), { recursive: true });
     if (isSdk(p)) how[p.id].prepare?.(work);
     const [program, ...rest] = shown(p, work);
     const began = performance.now();
@@ -111,7 +111,7 @@ const steps = {};
   try {
     writeFileSync(join(work, "marked.bl"), Object.entries(marked).map(([n, code]) => (n === "0" ? code : `println("${MARK}${n}")\n${code}`)).join("\n\n") + "\n");
     for (const [name, content] of Object.entries(data)) { mkdirSync(dirname(join(work, name)), { recursive: true }); writeFileSync(join(work, name), content); }
-    mkdirSync(join(work, "out"));
+    mkdirSync(join(work, "out"), { recursive: true });
     const said = command(work, ...shown({ ...own, run: "bl run marked.bl" }, work)).replace(/\r\n/g, "\n");
     let now = "0";
     for (const line of `${said}`.split("\n")) {

@@ -84,7 +84,7 @@ const write = (path, text) => {
  * that is not in its download, the download, and one line per data download
  * (a file and where to save it, or an archive and the files to copy out of it).
  */
-function filesBox(kind, packs, datasets, { out = false, internet = false } = {}) {
+function filesBox(kind, packs, datasets, { out = false, internet = false, requires = "" } = {}) {
   const fetched = new Map(datasets.map((d) => [d.url, d.archive ? d.archive.bytes : d.bytes]));
   const total = [...fetched.values()].reduce((n, b) => n + b, 0);
   const needs = datasets.length
@@ -94,9 +94,11 @@ function filesBox(kind, packs, datasets, { out = false, internet = false } = {})
     ? `<li>Data: <a href="${group[0].url}">one archive</a>, ${size(group[0].archive.bytes)}. Unpack it, then copy ${group.length === 1 ? "this file" : `these ${group.length} files`} out of it:<ul>${
       group.map((d) => `<li><code>${html(d.archive.member)}</code> to <code>${html(d.path)}</code></li>`).join("")}</ul></li>`
     : `<li>Data: <a href="${group[0].url}">${html(group[0].title)}</a>, ${size(group[0].bytes)}. Save it as <code>${html(group[0].path)}</code>.</li>`).join("");
+  // What must be installed and running before the programs can work, such as Docker: said before anything else.
+  const before = requires ? `<p class="needs"><strong>This ${kind} needs ${html(requires)}.</strong> Without it the programs stop at their first step.</p>` : "";
   const one = packs.one.map((d) => `<a href="${d.file}" download>${html(programName(d.p))}</a> (${size(d.bytes)})`).join(", ");
   const holds = `the program, the project files its language needs${datasets.length ? ", <code>get_data</code> for the data" : ""}${out ? ", a folder <code>out</code> where it saves its files" : ""} and a README with the steps`;
-  return `<section class="files" aria-labelledby="files"><h2 id="files">Files</h2>${needs}<ul><li>Download this ${kind} for one language: ${one}. Each has ${holds}.</li><li>Or <a href="${packs.all.file}" download>every language</a> (${size(packs.all.bytes)}), a folder each.</li>${data}</ul>${
+  return `<section class="files" aria-labelledby="files"><h2 id="files">Files</h2>${before}${needs}<ul><li>Download this ${kind} for one language: ${one}. Each has ${holds}.</li><li>Or <a href="${packs.all.file}" download>every language</a> (${size(packs.all.bytes)}), a folder each.</li>${data}</ul>${
     datasets.length ? `<p>Where the data comes from, and how to check it, is under <a href="#data">Data</a>.${internet ? " The programs also ask public databases, so they need the internet." : ""}</p>` : ""}</section>`;
 }
 
@@ -358,7 +360,7 @@ function tutorialPage(t, list, checked) {
   if (section("Want to know more?")) body.push(`<h2>Want to know more?</h2>${tutorialMarkdown(section("Want to know more?").text, names)}`);
   body.push(`<h2 id="comparison">Comparison</h2>${tutorialComparison(facts, results)}`);
   body.push(`<h2 id="script">The whole program</h2><p>Each one runs from the folder of its language's download, under <a href="#files">Files</a>, which has the project file it needs.</p>${code(null)}`);
-  body.push(`<h2>Source</h2><p>${html(facts.source.text)} <a href="${facts.sample.url}">The programs on GitHub</a>.</p>`);
+  body.push(`<h2>Source</h2><p>${html(facts.source.text)}${facts.sample ? ` <a href="${facts.sample.url}">The programs on GitHub</a>.` : ""}</p>`);
   const choose = `<label class="choose">Show the code in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${
     facts.references.map((i) => `<option value="${i.id}">${html(i.tool)} (${html(i.name)})</option>`).join("")}</optgroup></select></label>
 <label class="choose">beside it <select id="beside"><option value="">nothing</option>${
@@ -375,7 +377,7 @@ function tutorialPage(t, list, checked) {
   write(`tutorials/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
     `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><p class="up">Tutorial ${at + 1} of ${list.length}: <a href="../index.html">all tutorials</a></p>${checked ? "" : `<p class="draft"><strong>Draft.</strong> ${facts.draft ? `${html(facts.draft)} ` : ""}This tutorial does not yet pass the release check: its results are not yet from the published BioLang ${html(facts.biolang)} and its packages, so they may change. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. BioLang ${html(facts.biolang)}.</p>
 <p class="tags">Tags: ${facts.tags.map((x) => `<a href="ROOT/index.html?q=${encodeURIComponent(x)}">${html(x)}</a>`).join(", ")}</p>
-${tutorialMarkdown(text.intro, names)}${filesBox("tutorial", packs, facts.datasets, { out: writesOut(all), internet: facts.internet })}<p class="choosing">Pick the language the code is shown in, and one to show beside it for comparison: the same program in another language, or the tool the original analysis used. Your choice is kept for every page of this site.</p><div class="bar">${choose}</div>${joined}${pager}</article></main>`));
+${tutorialMarkdown(text.intro, names)}${filesBox("tutorial", packs, facts.datasets, { out: writesOut(all), internet: facts.internet, requires: facts.requires })}<p class="choosing">Pick the language the code is shown in, and one to show beside it for comparison: the same program in another language, or the tool the original analysis used. Your choice is kept for every page of this site.</p><div class="bar">${choose}</div>${joined}${pager}</article></main>`));
   for (const [file, bytes] of Object.entries(packs.zips)) writeFileSync(join(out, "tutorials", name, file), bytes);
   if (existsSync(join(folder, "figures"))) cpSync(join(folder, "figures"), join(out, "tutorials", name, "figures"), { recursive: true });
   for (const p of all) writeFileSync(join(out, "tutorials", name, base(p.file)), p.code);
