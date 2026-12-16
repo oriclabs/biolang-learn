@@ -1,7 +1,22 @@
 // Shows the code in the reader's language, and searches the list. Without it every language is shown.
 const choose = document.getElementById("language"), beside = document.getElementById("beside");
 if (choose) {
-  const remembered = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+  // BioLang is saved too when chosen, so a reset is not undone by an older choice kept in this browser.
+  // The choice is shared with biolang.dev: a cookie for every biolang.dev site (one for this host elsewhere), with the
+  // same language ids. "none" beside is a choice of nothing; no cookie is no choice yet. A choice kept by an older
+  // version of this page, in this browser's storage, counts until a new one is made.
+  const remembered = (key) => {
+    const kept = document.cookie.match(new RegExp(`(?:^|; )biolang_${key}=([^;]*)`));
+    if (kept) { try { const v = decodeURIComponent(kept[1]); return key === "beside" && v === "none" ? "" : v; } catch { return null; } }
+    try { return localStorage.getItem(key); } catch { return null; }
+  };
+  const share = (key, value) => {
+    let text = `biolang_${key}=${encodeURIComponent(value ?? "")}; Path=/; SameSite=Lax; Max-Age=${value == null ? 0 : 31536000}`;
+    if (location.protocol === "https:") text += "; Secure";
+    if (/(^|\.)biolang\.dev$/.test(location.hostname)) text += "; Domain=.biolang.dev";
+    document.cookie = text;
+    try { localStorage.removeItem(key); } catch { /* nothing kept there */ }
+  };
   const has = (select, value) => [...select.options].some((o) => o.value === value);
   // The language is a setting of the site: one chosen here is kept in the browser and every page opens in it. A link
   // that asks for a language (?language=python), as the old pages of each language do, wins on the page it opens
@@ -14,7 +29,7 @@ if (choose) {
   let pinned = has(choose, asked);
   if (pinned) choose.value = asked;
   else if (has(choose, remembered("language"))) choose.value = remembered("language");
-  const keep = (key, value) => { try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* not kept */ } };
+  const keep = (key, value) => share(key, value || null);
   const carry = () => {
     const language = choose.value === first && !pinned ? null : choose.value;
     const here = new URL(location.href);
@@ -31,8 +46,9 @@ if (choose) {
     }
   };
   // At first the tool the course itself uses is beside.
-  if (remembered("beside") === null) beside.value = beside.querySelector("[data-first]")?.value ?? "";
-  else if (has(beside, remembered("beside"))) beside.value = remembered("beside");
+  // A tool chosen on another page that this one does not have leaves that same default.
+  if (has(beside, remembered("beside"))) beside.value = remembered("beside");
+  else beside.value = beside.querySelector("[data-first]")?.value ?? "";
   // Two languages are side by side, except the whole scripts and on a phone, where they are tabs:
   // a long line needs the whole width.
   const narrow = matchMedia("(max-width: 42rem)");
@@ -67,20 +83,20 @@ if (choose) {
     }
     // What the text says for one language only is shown to those who read it.
     for (const n of document.querySelectorAll("[data-only]")) n.hidden = n.dataset.only !== choose.value;
-    try { localStorage.setItem("beside", beside.value); } catch { /* not kept */ }
     carry();
   };
   narrow.addEventListener("change", show);
-  choose.addEventListener("change", () => { pinned = false; keep("language", choose.value === first ? null : choose.value); show(); });
+  choose.addEventListener("change", () => { pinned = false; keep("language", choose.value); show(); });
   // Back to the start: BioLang, with nothing beside it.
   document.getElementById("only-biolang")?.addEventListener("click", () => {
     choose.value = first;
     pinned = false;
     beside.value = "";
-    keep("language", null);
+    keep("language", first);
+    share("beside", "none");
     show();
   });
-  beside.addEventListener("change", show);
+  beside.addEventListener("change", () => { share("beside", beside.value || "none"); show(); });
   show();
 }
 const search = document.getElementById("search");
