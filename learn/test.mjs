@@ -269,7 +269,7 @@ test("the published site has pages only for lessons that pass the release check"
     if (!passes) assert.match(readFileSync(join(site, course, "index.html"), "utf8"), /Coming (with BioLang [0-9.]+|soon)/);
   }
   // Every link of the home and tutorials pages that stays on the site leads to a page.
-  for (const page of ["index.html", join("tutorials", "index.html")]) {
+  for (const page of ["index.html", join("tutorials", "index.html"), join("courses", "index.html")]) {
     const text = readFileSync(join(site, page), "utf8");
     for (const [, href] of text.matchAll(/href="([^"]+)"/g)) {
       if (/^(https?:|mailto:|#)/.test(href)) continue;

@@ -70,7 +70,7 @@ const page = (title, description, body) => `<!doctype html>
 <script src="ROOT/design/theme.js"></script>
 <link rel="stylesheet" href="ROOT/design/tokens.css"><link rel="stylesheet" href="ROOT/design/base.css"><link rel="stylesheet" href="ROOT/learn.css"></head>
 <body><header class="top"><nav><a class="brand" href="ROOT/index.html"><img src="ROOT/favicon.svg" alt="" width="26" height="26">BioLang Learn</a>
-<span class="sections"><a href="ROOT/tutorials/index.html">Tutorials</a>${NOTEBOOKS_PUBLISHED ? `<a href="ROOT/notebooks/index.html">Notebooks</a>` : ""}<a href="ROOT/index.html#courses">Courses</a><a href="https://www.biolang.dev/docs/">Docs</a></span><a class="far" href="https://www.biolang.dev">biolang.dev</a><button id="theme" type="button" hidden>Dark</button></nav></header>
+<span class="sections"><a href="ROOT/tutorials/index.html">Tutorials</a>${NOTEBOOKS_PUBLISHED ? `<a href="ROOT/notebooks/index.html">Notebooks</a>` : ""}<a href="ROOT/courses/index.html">Courses</a><a href="https://www.biolang.dev/docs/">Docs</a></span><a class="far" href="https://www.biolang.dev">biolang.dev</a><button id="theme" type="button" hidden>Dark</button></nav></header>
 ${body}
 <script src="ROOT/learn.js"></script></body></html>
 `;
@@ -439,30 +439,31 @@ const notebookList = NOTEBOOKS_PUBLISHED ? notebookPages({ write, page, out, rel
 // Until then, the address of the notebook lessons says where they are going.
 if (!NOTEBOOKS_PUBLISHED) write("notebooks/index.html", page("Notebook lessons - BioLang Learn", "Notebook lessons open with BioLang Notebook.", `<main><p class="up"><a href="../index.html">Learn home</a></p><h1>Notebook lessons</h1>
 <p>Chapters of open textbooks and courses as BioLang notebooks will be here when BioLang Notebook opens at notebook.biolang.dev, and each one will open there.</p>
-<p>Until then, the <a href="../tutorials/index.html">tutorials</a> and <a href="../index.html#courses">courses</a> run in BioLang, Python, R and five more languages.</p></main>`));
+<p>Until then, the <a href="../tutorials/index.html">tutorials</a> and <a href="../courses/index.html">courses</a> run in BioLang, Python, R and five more languages.</p></main>`));
 const first = tutorialList.find((t) => t.name === "hello-genomics");
 const shownTutorials = tutorialList.filter((t) => t.ready || !t.facts.draft);
 const shownNotebooks = notebookList.filter((n) => n.ready);
 const notebookTopics = [...new Set(shownNotebooks.map((n) => n.facts.topic))];
 const courseStatus = (c) => (ready(c).length ? lessonCount(c) : coming(c.lessons.map((l) => l.biolang).reduce((m, v) => (newer(v, m) ? v : m), "0.0.0")));
-const courseRow = (c) => `<li id="${c.id}" data-category="${html([...new Set(c.lessons.map((l) => l.category))].join("|"))}" data-words="${html([c.title, c.summary, ...c.lessons.map(words)].join(" ").toLowerCase())}"><a href="${c.id}/index.html"><b>${html(c.title)}</b><span>${html(c.lessons[0]?.category ?? "")}</span><span>${html(levels(c.lessons))}</span><span>${courseStatus(c)}</span><i>${html(c.summary)}</i></a></li>`;
+const courseRow = (c, prefix = "") => `<li id="${c.id}" data-category="${html([...new Set(c.lessons.map((l) => l.category))].join("|"))}" data-words="${html([c.title, c.summary, ...c.lessons.map(words)].join(" ").toLowerCase())}"><a href="${prefix}${c.id}/index.html"><b>${html(c.title)}</b><span>${html(c.lessons[0]?.category ?? "")}</span><span>${html(levels(c.lessons))}</span><span>${courseStatus(c)}</span><i>${html(c.summary)}</i></a></li>`;
 const notebookRow = (n) => `<li data-category="" data-words="${html([n.manifest.title, n.manifest.summary, topicName(n.facts.topic)].join(" ").toLowerCase())}"><a href="notebooks/${n.name}/index.html"><b>${html(n.manifest.title)}</b><span>${html(topicName(n.facts.topic))}</span><span>Notebook</span><span></span><i>${html(n.manifest.summary)}</i></a></li>`;
-const coursesFirst = made.some((c) => ready(c).length);
-const coursesSection = `<section id="courses"><h2>Courses</h2><p class="note">Each course follows a published course episode by episode, on its own data, in BioLang and every language beside the course's own code.</p><ul class="list">${made.map(courseRow).join("")}</ul></section>
+const courseShort = (c) => `<li data-category="${html([...new Set(c.lessons.map((l) => l.category))].join("|"))}" data-words="${html([c.title, c.summary, ...c.lessons.map(words)].join(" ").toLowerCase())}"><a href="${c.id}/index.html"><b>${html(c.title)}</b><span>${courseStatus(c)}</span></a></li>`;
+const tutorialShort = (t) => `<li data-category="${html(t.facts.category)}" data-words="${html([t.facts.title, t.facts.summary, t.facts.category, t.facts.level, ...(t.tags ?? [])].join(" ").toLowerCase())}"><a href="${t.ready ? `tutorials/${t.name}/index.html` : t.facts.from}"><b>${html(t.facts.title)}</b><span>${t.facts.minutes} min</span></a></li>`;
+const coursesNote = "Each course follows a published course episode by episode, on its own data, in BioLang and every language beside the course's own code.";
+write("courses/index.html", page("Courses - BioLang Learn", coursesNote, `<main><p class="up"><a href="../index.html">Learn home</a></p><h1>Courses</h1>
+<p class="lead">${coursesNote}</p>
+<section><ul class="list">${made.map((c) => courseRow(c, "../")).join("")}</ul></section></main>`));
+const coursesSection = `<div class="overview"><section id="courses"><h2>Courses <small><a href="courses/index.html">all ${made.length}</a></small></h2><p class="note">Published courses, episode by episode.</p><ul class="list short stacked">${made.map(courseShort).join("")}</ul></section>
+<section id="tutorials"><h2>Tutorials <small><a href="tutorials/index.html">all ${shownTutorials.length}, in order</a></small></h2><p class="note">Short programs, one topic each.</p><ol class="list steps short">${shownTutorials.map(tutorialShort).join("")}</ol></section>
+${shownNotebooks.length ? `<section id="notebooks"><h2>Notebooks <small><a href="notebooks/index.html">all ${shownNotebooks.length}</a></small></h2><p class="note">Open textbooks and courses, as notebooks.</p><ul class="list short">${notebookTopics.map((t) => { const ns = shownNotebooks.filter((n) => n.facts.topic === t); return `<li data-browse data-category="" data-words="${html([topicName(t), ...ns.map((n) => n.manifest.title)].join(" ").toLowerCase())}"><a href="notebooks/index.html#${html(t)}"><b>${html(topicName(t))}</b><span>${ns.length} ${ns.length === 1 ? "lesson" : "lessons"}</span></a></li>`; }).join("")}</ul></section>` : ""}</div>
 <section data-results hidden><h2>Course lessons</h2><ul class="list">${made.flatMap((c) => ready(c).map((l) => row({ ...l, summary: `${l.summary} In the course ${c.title}.` }, "Lesson"))).join("")}</ul></section>`;
 write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main class="home"><h1>Learn bioinformatics</h1>
-<p class="lead">Real analyses in BioLang, Python, R and five more languages, checked against the original tools.</p>
-<p>New here? ${first?.ready ? `Start with <a href="tutorials/hello-genomics/index.html">${html(first.facts.title)}</a>, a first analysis in ${first.facts.minutes} minutes.` : `Start with <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">a first analysis</a>.`} Every page can be read in BioLang, Python, R, JavaScript, Dart, .NET, Go or C: pick yours on any of them and every page keeps it.</p>
+<p class="lead">Real analyses in BioLang, Python, R, JavaScript, Dart, .NET, Go and C, checked against the original tools. New here? ${first?.ready ? `Start with <a href="tutorials/hello-genomics/index.html">${html(first.facts.title)}</a>, ${first.facts.minutes} minutes.` : `Start with <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">a first analysis</a>.`}</p>
 <p class="search"><label for="search">Search tutorials${shownNotebooks.length ? ", notebooks" : ""} and courses</label><input id="search" type="search" placeholder="Topic, function or tool, such as DESeq2"></p>
 ${filterButtons([...shownTutorials.map((t) => t.facts.category), ...made.map((c) => [...new Set(c.lessons.map((l) => l.category))].join("|"))], "Topic")}
-${coursesFirst ? coursesSection : ""}
-<section id="tutorials"><h2>Tutorials <small><a href="tutorials/index.html">all ${shownTutorials.length}, in order</a></small></h2><p class="note">Short programs, one topic each, about ${Math.round(shownTutorials.reduce((n, t) => n + t.facts.minutes, 0) / shownTutorials.length / 5) * 5} minutes apiece.</p>
-<ol class="list steps tutorials">${shownTutorials.map((t) => tutorialRow(t, "tutorials/")).join("")}</ol></section>
-${shownNotebooks.length ? `<section id="notebooks"><h2>Notebook lessons <small><a href="notebooks/index.html">all ${shownNotebooks.length}</a></small></h2><p class="note">Chapters of open textbooks and courses as BioLang notebooks, to read here or run in Studio.</p>
-<ul class="list topics">${notebookTopics.map((t) => { const ns = shownNotebooks.filter((n) => n.facts.topic === t); return `<li data-browse data-category="" data-words="${html([topicName(t), ...ns.map((n) => n.manifest.title)].join(" ").toLowerCase())}"><a href="notebooks/index.html#${html(t)}"><b>${html(topicName(t))}</b><span>${ns.length} ${ns.length === 1 ? "lesson" : "lessons"}</span><i>${ns.slice(0, 3).map((n) => html(n.manifest.title)).join(", ")}${ns.length > 3 ? ", and more" : ""}</i></a></li>`; }).join("")}</ul></section>
-<section data-results hidden><h2>Notebooks</h2><ul class="list">${shownNotebooks.map(notebookRow).join("")}</ul></section>` : ""}
+${coursesSection}
+${shownNotebooks.length ? `<section data-results hidden><h2>Notebooks</h2><ul class="list">${shownNotebooks.map(notebookRow).join("")}</ul></section>` : ""}
 ${listed.length ? `<section><h2>Books and practice</h2><ul class="list">${listed.map((l) => row(l, l.type)).join("")}</ul></section>` : ""}
-${coursesFirst ? "" : coursesSection}
 <p id="none" hidden>Nothing found. Try another word, or look in the <a href="https://www.biolang.dev/docs/">documentation</a>.</p></main>`));
 // Cloudflare Pages answers an address it has no page for with the home page, unless there is a 404.html.
 // Its links start at the root, since it is shown at any depth.

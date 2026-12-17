@@ -153,7 +153,10 @@ for (const pre of document.querySelectorAll("pre")) {
 }
 const theme = document.getElementById("theme");
 if (theme && window.BioLangTheme) {
-  const name = () => { theme.textContent = BioLangTheme.get() === "dark" ? "Light" : "Dark"; theme.setAttribute("aria-label", `Use the ${theme.textContent.toLowerCase()} colours`); };
+  // A moon offers the dark colours, a sun the light ones.
+  const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>';
+  const name = () => { const dark = BioLangTheme.get() === "dark"; theme.innerHTML = dark ? sun : moon; const label = dark ? "Use the light colours" : "Use the dark colours"; theme.setAttribute("aria-label", label); theme.title = label; };
   theme.hidden = false;
   theme.addEventListener("click", () => BioLangTheme.toggle());
   document.addEventListener("biolang:theme", name);
@@ -179,7 +182,11 @@ if (contents) {
   mark();
 }
 // The header marks the part of the site the page is in.
+// Paths are read from the site's root, the brand link's folder, so a copy in another folder marks the same.
+const root = new URL(".", document.querySelector(".top .brand")?.href ?? location.href).pathname;
+const inSite = (path) => (path.startsWith(root) ? path.slice(root.length) : path).split("/").filter(Boolean);
 for (const a of document.querySelectorAll(".top .sections a")) {
-  const part = new URL(a.href).pathname.split("/").filter(Boolean)[0];
-  if (part && part !== "index.html" && location.pathname.split("/").includes(part)) a.setAttribute("aria-current", "page");
+  if (new URL(a.href).origin !== location.origin) continue;
+  const part = inSite(new URL(a.href).pathname)[0];
+  if (part && part !== "index.html" && inSite(location.pathname)[0] === part) a.setAttribute("aria-current", "page");
 }
