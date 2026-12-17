@@ -100,6 +100,41 @@ if (choose) {
   show();
 }
 const search = document.getElementById("search");
+// Home: tabs show one list at a time; a search shows what it finds in every list.
+const tabs = [...document.querySelectorAll("[data-tab]")];
+let openTab = tabs.some((t) => `#${t.dataset.tab}` === location.hash) ? location.hash.slice(1) : tabs[0]?.dataset.tab;
+const showTabs = (asking) => {
+  if (!tabs.length) return;
+  const list = tabs[0].parentElement;
+  list.hidden = false;
+  document.querySelector("main").classList.toggle("tabbed", !asking);
+  for (const t of tabs) {
+    const on = t.dataset.tab === openTab, panel = document.getElementById(t.dataset.tab);
+    t.setAttribute("aria-selected", String(on && !asking));
+    t.tabIndex = on ? 0 : -1;
+    if (!asking) panel.hidden = !on;
+    // While searching, each tab counts what it found.
+    const count = t.querySelector("span");
+    count.dataset.all ??= count.textContent;
+    const found = [panel, ...document.querySelectorAll(`[data-for="${t.dataset.tab}"]`)].reduce((n, part) => n + part.querySelectorAll("[data-words]:not([hidden])").length, 0);
+    count.textContent = asking ? String(found) : count.dataset.all;
+  }
+};
+for (const t of tabs) {
+  t.addEventListener("click", () => {
+    openTab = t.dataset.tab;
+    if (search?.value) { search.value = ""; search.dispatchEvent(new Event("input")); }
+    try { history.replaceState(null, "", `${location.pathname}${location.search}#${openTab}`); } catch { /* opened from disk */ }
+    showTabs(false);
+  });
+  t.addEventListener("keydown", (e) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const next = tabs[(tabs.indexOf(t) + step + tabs.length) % tabs.length];
+    next.focus(); next.click();
+  });
+}
+showTabs(false);
 if (search) {
   const filters = [...document.querySelectorAll("[data-filter]")], asked = new URLSearchParams(location.search);
   let category = filters.some((f) => f.dataset.filter === asked.get("category")) ? asked.get("category") : "";
@@ -126,12 +161,13 @@ if (search) {
       part.hidden = !part.querySelector("[data-words]:not([hidden])") || (part.dataset.results !== undefined && !asking);
     }
     for (const f of filters) f.setAttribute("aria-pressed", String(f.dataset.filter === category));
+    showTabs(asking);
     document.getElementById("none").hidden = document.querySelectorAll("[data-words]:not([hidden])").length > 0;
     // The address keeps the search, so that it can be shared.
     const now = new URLSearchParams();
     if (search.value.trim()) now.set("q", search.value.trim());
     if (category) now.set("category", category);
-    try { history.replaceState(null, "", `${now.size ? `?${now}` : location.pathname}`); } catch { /* opened from disk */ }
+    try { history.replaceState(null, "", `${now.size ? `?${now}` : location.pathname}${location.hash}`); } catch { /* opened from disk */ }
   };
   const more = document.getElementById("more");
   more?.addEventListener("click", () => { more.closest("section").querySelector("[data-few]").dataset.all = "yes"; find(); });
