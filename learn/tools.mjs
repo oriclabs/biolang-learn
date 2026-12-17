@@ -145,6 +145,7 @@ const how = {
   dplyr: r(tool("RSCRIPT", "Rscript"), "dplyr"),
   "base-r": r(tool("RSCRIPT", "Rscript"), "base"),
   readxl: r(tool("RSCRIPT", "Rscript"), "readxl"),
+  lubridate: r(tool("RSCRIPT", "Rscript"), "lubridate"),
   tidyverse: r(tool("RSCRIPT", "Rscript"), "dplyr"),
   "plain-python": { version: () => command(".", tool("PYTHON", "python"), "-c", "import platform; print(platform.python_version())") },
   pandas: python(tool("PYTHON", "python"), "pandas"),
