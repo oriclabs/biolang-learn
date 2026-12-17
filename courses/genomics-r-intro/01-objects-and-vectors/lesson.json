@@ -1,0 +1,171 @@
+{
+  "schema": 3,
+  "id": "genomics-r-intro-objects-and-vectors",
+  "type": "lesson",
+  "title": "Objects, types and vectors",
+  "summary": "Name values, find their types, do arithmetic, and pick, add and remove values of vectors of SNP names and positions, as the course's first R episode does.",
+  "category": "Variants",
+  "tags": [
+    "basics",
+    "vectors",
+    "types"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "genomics-r-intro",
+    "title": "Data Analysis and Visualization in R for Genomics, in every language",
+    "order": 1
+  },
+  "source": {
+    "title": "Data Analysis and Visualization with R for Genomics",
+    "authors": "Data Carpentry",
+    "url": "https://datacarpentry.github.io/genomics-r-intro/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episode \"Introduction to R\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "base-r",
+      "name": "R",
+      "tool": "base R",
+      "file": "reference/r-basics.R",
+      "run": "Rscript r-basics.R",
+      "made": "The course's own code",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Introduction to R",
+      "url": "https://github.com/datacarpentry/genomics-r-intro/blob/main/episodes/01-r-basics.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R"
+    ],
+    "rows": [
+      [
+        "Give a value a name",
+        "let x = 1",
+        "x <- 1"
+      ],
+      [
+        "Type of a value",
+        "typeof(x)",
+        "mode(x), class(x), typeof(x)"
+      ],
+      [
+        "A vector",
+        "[\"OXTR\", \"AR\"]",
+        "c(\"OXTR\", \"AR\")"
+      ],
+      [
+        "The third value",
+        "x[2] (counted from 0)",
+        "x[3] (counted from 1)"
+      ],
+      [
+        "First to third",
+        "x[0..3]",
+        "x[1:3]"
+      ],
+      [
+        "Values that pass a test",
+        "x |> filter(|p| p > 100)",
+        "x[x > 100]"
+      ],
+      [
+        "Missing value",
+        "nil",
+        "NA"
+      ],
+      [
+        "Is it in the list?",
+        "g in xs",
+        "g %in% xs"
+      ],
+      [
+        "Named list",
+        "{genes: g, position: p}",
+        "list(genes = g, position = p)"
+      ]
+    ]
+  },
+  "tables": [],
+  "figures": [],
+  "checks": [
+    {
+      "what": "Twice the human chromosome number",
+      "pattern": "human_diploid_chr_num (\\d+)"
+    },
+    {
+      "what": "SNP positions above 100 Mb",
+      "pattern": "above 100 Mb ([\\d ]+)"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "27",
+      "rs1815739 rs6152 rs1799971"
+    ]
+  }
+}

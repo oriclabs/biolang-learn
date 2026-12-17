@@ -1,0 +1,83 @@
+# Objects, types and vectors: the first steps of the course, in BioLang.
+# No data file: every value is typed in, as the course does.
+
+# Create objects.
+# `let` gives a value a name. The course writes `first_value <- 1`.
+let first_value = 1
+let human_chr_number = 23
+let gene_name = "pten"
+let ensemble_url = "ftp://ftp.ensemblgenomes.org/pub/bacteria/release-39/fasta/bacteria_5_collection/escherichia_coli_b_str_rel606/"
+let human_diploid_chr_num = 2 * human_chr_number
+println(f"human_diploid_chr_num {human_diploid_chr_num}")
+# A name can be given a new value; the old one is gone.
+let gene_name = "tp53"
+println(f"gene_name {gene_name}")
+
+# Find the type of an object.
+# typeof() names it: Str, Float, Str (a number in quotes is text) and Bool.
+let chromosome_name = "chr02"
+let od_600_value = 0.47
+let chr_position = "1001701"
+let spock = true
+println(f"types {typeof(chromosome_name)} {typeof(od_600_value)} {typeof(chr_position)} {typeof(spock)}")
+
+# Do arithmetic.
+let golden = (1 + (5 ** 0.5)) / 2
+println(f"golden ratio {golden:.6f}")
+println(f"human_chr_number times 2 {human_chr_number * 2}")
+println(f"rounded {round((1 + sqrt(5)) / 2, 3)}")
+
+# Make vectors.
+# R's vector is a BioLang list: [ ... ] instead of c( ... ).
+let snp_genes = ["OXTR", "ACTN3", "AR", "OPRM1"]
+println(f"snp_genes {len(snp_genes)}: {snp_genes |> join(\" \")}")
+let snps = ["rs53576", "rs1815739", "rs6152", "rs1799971"]
+let snp_chromosomes = ["3", "11", "X", "6"]
+let snp_positions = [8762685, 66560624, 67545785, 154039662]
+
+# Pick values by their position.
+# BioLang counts from 0, R from 1: R's snps[3] is snps[2] here.
+println(f"third {snps[2]}")
+println(f"first to third {snps[0..3] |> join(\" \")}")
+println(f"first, third and fourth {[0, 2, 3] |> map(|i| snps[i]) |> join(\" \")}")
+
+# Add and remove values.
+let snp_genes = snp_genes + ["CYP1A1", "APOA5"]
+println(f"added {snp_genes |> join(\" \")}")
+# R's snp_genes[-6] leaves out the sixth value.
+let snp_genes = snp_genes[0..5]
+println(f"removed {snp_genes |> join(\" \")}")
+# R fills the gap with NA when it puts a value at position 7: BioLang's missing value is nil.
+let snp_genes = snp_genes + [nil, "APOA5"]
+println(f"with a gap {snp_genes |> map(|g| g ?? \"NA\") |> join(\" \")}")
+
+# Pick values by a test.
+println(f"above 100 Mb {snp_positions |> filter(|p| p > 100000000) |> join(\" \")}")
+println(f"tests {snp_positions |> map(|p| p > 100000000) |> join(\" \")}")
+let above = range(0, len(snp_positions)) |> filter(|i| snp_positions[i] > 100000000)
+println(f"position of those {above |> map(|i| i + 1) |> join(\" \")} (counted from 1, as R does)")
+let snp_marker_cutoff = 100000000
+println(f"above the cutoff {snp_positions |> filter(|p| p > snp_marker_cutoff) |> join(\" \")}")
+
+# Find missing values and members.
+println(f"missing {snp_genes |> map(|g| g == nil) |> join(\" \")}")
+println(f"in snp_genes {[\"ACTN3\", \"APOA5\", \"actn3\"] |> map(|g| g in snp_genes) |> join(\" \")}")
+
+# Grow the vectors together.
+let snps = snps + ["rs662799"]
+let snp_chromosomes = snp_chromosomes + ["11"]
+let snp_positions = snp_positions + [116792991]
+println(f"snps {snps |> join(\" \")}")
+println(f"snp_chromosomes {snp_chromosomes |> join(\" \")}")
+println(f"snp_positions {snp_positions |> join(\" \")}")
+let snp_genes = (snp_genes |> enumerate() |> filter(|p| p[0] != 4) |> map(|p| p[1])) + [nil, nil]
+println(f"snp_genes {snp_genes |> map(|g| g ?? \"NA\") |> join(\" \")}")
+# R turns a mix of text and numbers into text; a BioLang list keeps each value's type.
+let combined = [snp_genes[0], snps[0], snp_chromosomes[0], snp_positions[0]]
+println(f"combined {combined |> join(\" \")}")
+
+# Keep related vectors together.
+# R's named list is a BioLang record: each field is reached by its name.
+let snp_data = {genes: snp_genes, refference_snp: snps, chromosome: snp_chromosomes, position: snp_positions}
+println(f"position {snp_data.position |> join(\" \")}")
+println(f"first position {snp_data.position[0]}")

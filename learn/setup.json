@@ -74,5 +74,15 @@
     "needs": "Python 3.11 or later",
     "install": "pip install pandas matplotlib matplotlib-venn",
     "check": "python -c \"import matplotlib; print(matplotlib.__version__)\""
+  },
+  "base-r": {
+    "needs": "R 4.5 or later",
+    "install": "nothing: base R only",
+    "check": "Rscript -e \"R.version.string\""
+  },
+  "readxl": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(\"readxl\")",
+    "check": "Rscript -e \"packageVersion('readxl')\""
   }
 }
