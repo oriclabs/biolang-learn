@@ -1,0 +1,6 @@
+# 1. How many rows of the table are from female mice infected with influenza A?
+let rna = read_csv("data/rnaseq.csv")
+println(f"1. {rna |> filter(|r| r.sex == \"Female\" && r.infection == \"InfluenzaA\") |> nrow()}")
+
+# 2. How many days lie between 1985-05-24 and 2002-03-13?
+println(f"2. {date_diff(\"2002-03-13\", \"1985-05-24\", \"days\")}")
