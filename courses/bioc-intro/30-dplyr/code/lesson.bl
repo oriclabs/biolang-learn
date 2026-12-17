@@ -1,0 +1,159 @@
+# Manipulating and analysing data: the RNA-seq table of mouse genes, cut down to the columns
+# and rows wanted, summarised by group, pivoted wide and long, and joined to gene descriptions,
+# as the course's dplyr and tidyr episode does it.
+# Expression of 1,474 genes in 22 samples of mouse cerebellum and spinal cord, after
+# influenza infection (Blackmore and others, 2017). One row per gene and sample.
+
+# Read the table.
+let rna = read_csv("data/rnaseq.csv")
+println(f"rna {nrow(rna)} rows, {ncol(rna)} columns")
+
+# Pick columns.
+println(f"gene, sample, tissue, expression: {ncol(rna |> select(\"gene\", \"sample\", \"tissue\", \"expression\"))} columns")
+println(f"without tissue and organism: {ncol(rna |> drop_cols(\"tissue\", \"organism\"))} columns")
+
+# Pick rows.
+println(f"male rows {nrow(rna |> filter(|r| r.sex == \"Male\"))}")
+println(f"male and not infected {nrow(rna |> filter(|r| r.sex == \"Male\" && r.infection == \"NonInfected\"))}")
+let genes = rna |> select("gene", "hsapiens_homolog_associated_gene_name")
+let no_human = genes |> filter(|r| r.hsapiens_homolog_associated_gene_name == nil)
+println(f"no human gene named {nrow(no_human)}, named {nrow(genes) - nrow(no_human)}")
+
+# Join steps with pipes.
+# |> passes the table on to the next step, as R's |> and %>% do.
+let rna3 = rna |> filter(|r| r.sex == "Male") |> select("gene", "sample", "tissue", "expression")
+println(f"rna3 {nrow(rna3)} rows, {ncol(rna3)} columns")
+let high = rna
+    |> filter(|r| r.expression > 50000 && r.sex == "Female" && r.time == 0)
+    |> select("gene", "sample", "time", "expression", "age")
+println(f"above 50000 in females on day 0: {nrow(high)} rows; genes {high.gene |> unique() |> join(\" \")}")
+
+# Make new columns.
+let hours = rna
+    |> mutate("time_hours", |r| r.time * 24)
+    |> mutate("time_mn", |r| r.time_hours * 60)
+    |> select("time", "time_hours", "time_mn")
+println(f"first row: day {hours.time[0]}, {hours.time_hours[0]} hours, {hours.time_mn[0]} minutes")
+let sex_genes = rna
+    |> mutate("expression", |r| log(r.expression))
+    |> select("gene", "chromosome_name", "phenotype_description", "sample", "expression")
+    |> filter(|r| r.chromosome_name == "X" || r.chromosome_name == "Y")
+    |> filter(|r| r.phenotype_description != nil)
+    |> filter(|r| r.expression > 5)
+println(f"X or Y, described, log expression above 5: {nrow(sex_genes)} rows")
+
+# Summarise groups.
+# group_by() takes one column; for several, a key made of their values groups the rows.
+let by_gene = rna |> group_by("gene") |> summarize(|key, rows| {gene: key, mean_expression: mean(rows.expression)})
+println(f"by gene {nrow(by_gene)} rows; first {by_gene.gene[0]} {by_gene.mean_expression[0]:.2f}")
+let by_sample = rna |> group_by("sample") |> summarize(|key, rows| {sample: key, mean_expression: mean(rows.expression)})
+println(f"by sample {nrow(by_sample)} rows; first {by_sample.sample[0]} {by_sample.mean_expression[0]:.2f}")
+let by_three = rna
+    |> group_by(|r| f"{r.gene} {r.infection} {r.time}")
+    |> summarize(|key, rows| {group: key, mean_expression: mean(rows.expression), median_expression: median(rows.expression)})
+println(f"by gene, infection and day {nrow(by_three)} rows; first {by_three.group[0]} mean {by_three.mean_expression[0]:.2f} median {by_three.median_expression[0]:.1f}")
+let dok3 = rna |> filter(|r| r.gene == "Dok3") |> group_by("time") |> summarize(|key, rows| {time: rows.time[0], mean: mean(rows.expression)})
+println(f"Dok3 by day {range(0, nrow(dok3)) |> map(|i| f\"{dok3.time[i]}: {dok3.mean[i]:.1f}\") |> join(\", \")}")
+write_csv(dok3, "dok3.csv")
+
+# Count.
+let infection = rna |> count_by("infection")
+println(f"by infection {infection |> map(|c| f\"{c.key} {c.count}\") |> join(\", \")}")
+let counts = rna
+    |> group_by(|r| f"{r.infection} {r.time}")
+    |> summarize(|key, rows| {time: rows.time[0], infection: rows.infection[0], n: nrow(rows)})
+    |> arrange("-n")
+println(f"by infection and day {range(0, nrow(counts)) |> map(|i| f\"{counts.infection[i]} {counts.time[i]} {counts.n[i]}\") |> join(\", \")}")
+write_csv(counts, "infection_counts.csv")
+let per_sample = rna |> count_by("sample") |> map(|c| c.count) |> unique()
+println(f"rows per sample {per_sample |> join(\" \")}")
+let seq_depth = rna
+    |> group_by("sample")
+    |> summarize(|key, rows| {sample: key, seq_depth: sum(rows.expression)})
+    |> arrange("-seq_depth")
+println(f"deepest {seq_depth.sample[0]} {seq_depth.seq_depth[0]}, shallowest {seq_depth.sample[21]} {seq_depth.seq_depth[21]}")
+write_csv(seq_depth, "seq_depth.csv")
+let biotypes = rna
+    |> filter(|r| r.sample == "GSM2545336")
+    |> group_by("gene_biotype")
+    |> summarize(|key, rows| {gene_biotype: key, n: nrow(rows)})
+    |> arrange("-n")
+println(f"biotypes in GSM2545336 {nrow(biotypes)}; most {biotypes.gene_biotype[0]} {biotypes.n[0]}")
+write_csv(biotypes, "biotypes.csv")
+let methylation = rna
+    |> filter(|r| r.phenotype_description == "abnormal DNA methylation")
+    |> group_by(|r| f"{r.gene} {r.time}")
+    |> summarize(|key, rows| {group: key, mean_expression: mean(rows.expression |> map(|e| log(e)))})
+println(f"abnormal DNA methylation genes by day {nrow(methylation)} rows; first {methylation.group[0]} {methylation.mean_expression[0]:.3f}")
+
+# Pivot wider.
+# pivot_wider() turns the samples into columns, one row per gene.
+let rna_exp = rna |> select("gene", "sample", "expression")
+let rna_wide = rna_exp |> pivot_wider("sample", "expression")
+println(f"rna_wide {nrow(rna_wide)} rows, {ncol(rna_wide)} columns")
+let three_genes = ["Asl", "Apod", "Cyp2d22"]
+let three_samples = ["GSM2545336", "GSM2545337", "GSM2545338"]
+let rna_with_missing_values = rna_exp
+    |> filter(|r| three_genes |> contains(r.gene))
+    |> filter(|r| three_samples |> contains(r.sample))
+    |> arrange("sample")
+    |> filter(|r| !(r.gene == "Cyp2d22" && r.sample != "GSM2545338"))
+println(f"with missing values {nrow(rna_with_missing_values)} rows")
+let wide_with_nil = rna_with_missing_values |> pivot_wider("sample", "expression")
+let missing = three_samples |> map(|s| wide_with_nil[s] |> filter(|v| v == nil) |> len()) |> sum()
+println(f"wide {nrow(wide_with_nil)} rows, {missing} missing")
+# values_fill = 0 in R: missing cells become 0.
+let filled = three_samples |> reduce(|t, s| t |> mutate(s, |r| if r[s] == nil { 0 } else { r[s] }), wide_with_nil)
+println(f"Cyp2d22 filled {three_samples |> map(|s| str(filled[s][2])) |> join(\" \")}")
+write_csv(filled, "wide_filled.csv")
+
+# Pivot longer.
+let samples = columns(rna_wide) |> filter(|c| c != "gene")
+let rna_long = rna_wide |> pivot_longer(samples, "sample", "expression")
+println(f"rna_long {nrow(rna_long)} rows, {ncol(rna_long)} columns")
+let back = wide_with_nil |> pivot_longer(three_samples, "sample", "expression")
+println(f"missing values back to long {nrow(back)} rows, {back.expression |> filter(|v| v == nil) |> len()} missing")
+let rna1 = rna |> select("gene", "mouse", "expression") |> pivot_wider("mouse", "expression")
+let mice = columns(rna1) |> filter(|c| c != "gene")
+println(f"rna1 {nrow(rna1)} rows, {ncol(rna1)} columns; long again {nrow(rna1 |> pivot_longer(mice, \"mouse_id\", \"counts\"))} rows")
+let sex_chromosomes = rna
+    |> filter(|r| r.chromosome_name == "Y" || r.chromosome_name == "X")
+    |> group_by(|r| f"{r.sex} {r.chromosome_name}")
+    |> summarize(|key, rows| {sex: rows.sex[0], chromosome_name: rows.chromosome_name[0], mean: mean(rows.expression)})
+    |> pivot_wider("sex", "mean")
+    |> select("chromosome_name", "Female", "Male")
+println(f"mean on X: female {sex_chromosomes.Female[0]:.2f} male {sex_chromosomes.Male[0]:.2f}; on Y: female {sex_chromosomes.Female[1]:.2f} male {sex_chromosomes.Male[1]:.2f}")
+write_csv(sex_chromosomes, "sex_chromosomes.csv")
+println(f"long again {nrow(sex_chromosomes |> pivot_longer([\"Female\", \"Male\"], \"gender\", \"mean\"))} rows")
+
+# Compare the times.
+let rna_time = rna
+    |> group_by(|r| f"{r.gene} {r.time}")
+    |> summarize(|key, rows| {gene: rows.gene[0], time: f"time{rows.time[0]}", mean_exp: mean(rows.expression)})
+    |> pivot_wider("time", "mean_exp")
+println(f"rna_time {nrow(rna_time)} rows, columns {columns(rna_time) |> join(\" \")}")
+let fold = rna_time
+    |> mutate("time_8_vs_0", |r| r.time8 / r.time0)
+    |> mutate("time_8_vs_4", |r| r.time8 / r.time4)
+println(f"{fold.gene[0]}: day 8 / day 0 {fold.time_8_vs_0[0]:.3f}, day 8 / day 4 {fold.time_8_vs_4[0]:.3f}")
+let fold_long = fold |> pivot_longer(["time_8_vs_0", "time_8_vs_4"], "comparisons", "Fold_changes")
+println(f"fold changes long {nrow(fold_long)} rows")
+write_csv(fold, "rna_time.csv")
+
+# Join tables.
+let rna_mini = rna_exp |> head(10)
+let annot1 = read_csv("data/annot1.csv")
+let joined = outer_join(rna_mini, annot1, "gene")
+println(f"rna_mini joined to annot1 {nrow(joined)} rows, {ncol(joined)} columns")
+write_csv(joined, "joined.csv")
+# annot2 names its gene column external_gene_name: rename it to join on gene.
+let annot2 = read_csv("data/annot2.csv") |> rename("external_gene_name", "gene")
+println(f"joined to annot2 {nrow(outer_join(rna_mini, annot2, \"gene\"))} rows")
+let annot3 = read_csv("data/annot3.csv")
+let joined3 = outer_join(rna_mini, annot3, "gene")
+let no_sample = joined3 |> filter(|r| r.sample == nil)
+println(f"joined to annot3 {nrow(joined3)} rows; only in annot3: {no_sample.gene |> join(\" \")}")
+
+# Save the table.
+write_csv(rna_wide, "rna_wide.csv")
+println("saved dok3.csv infection_counts.csv seq_depth.csv biotypes.csv wide_filled.csv sex_chromosomes.csv rna_time.csv joined.csv rna_wide.csv")
