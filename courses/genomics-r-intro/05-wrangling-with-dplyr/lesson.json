@@ -1,0 +1,231 @@
+{
+  "schema": 3,
+  "id": "genomics-r-intro-wrangling-with-dplyr",
+  "type": "lesson",
+  "title": "Wrangling a table of variant calls",
+  "summary": "Pick columns and rows, chain steps with pipes, add a column, count and sum up each sample, and reshape the table between long and wide, as the course's dplyr and tidyr episode does.",
+  "category": "Variants",
+  "tags": [
+    "tables",
+    "dplyr",
+    "reshaping"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The second lesson of this course"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "genomics-r-intro",
+    "title": "Data Analysis and Visualization in R for Genomics, in every language",
+    "order": 3
+  },
+  "source": {
+    "title": "Data Analysis and Visualization with R for Genomics",
+    "authors": "Data Carpentry",
+    "url": "https://datacarpentry.github.io/genomics-r-intro/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episode \"Data Wrangling and Analyses with Tidyverse\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/combined_tidy_vcf.csv",
+      "title": "Variant calls of three E. coli samples, one row per variant (the course's file)",
+      "url": "https://raw.githubusercontent.com/datacarpentry/genomics-r-intro/main/episodes/data/combined_tidy_vcf.csv",
+      "page": "https://datacarpentry.github.io/genomics-r-intro/05-dplyr.html",
+      "bytes": 172202,
+      "sha256": "af55d5614bda36379f857120c8fcd17c23a526bc5d022c3b0270529e96d41985"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "tidyverse",
+      "name": "R",
+      "tool": "dplyr, tidyr and readr",
+      "file": "reference/dplyr.R",
+      "run": "Rscript dplyr.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "differences": []
+    },
+    {
+      "id": "pandas",
+      "name": "Python reference",
+      "tool": "pandas",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Data Wrangling and Analyses with Tidyverse",
+      "url": "https://github.com/datacarpentry/genomics-r-intro/blob/main/episodes/05-dplyr.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "dplyr",
+      "pandas"
+    ],
+    "rows": [
+      [
+        "Keep columns",
+        "select(t, \"REF\", \"ALT\")",
+        "select(t, REF, ALT)",
+        "t[[\"REF\", \"ALT\"]]"
+      ],
+      [
+        "Drop a column",
+        "drop_cols(t, \"CHROM\")",
+        "select(t, -CHROM)",
+        "t.drop(columns=\"CHROM\")"
+      ],
+      [
+        "Keep rows",
+        "filter(t, |v| v.QUAL >= 100)",
+        "filter(t, QUAL >= 100)",
+        "t[t[\"QUAL\"] >= 100]"
+      ],
+      [
+        "Rows by position",
+        "slice(t, 0, 6)",
+        "slice(t, 1:6)",
+        "t.iloc[0:6]"
+      ],
+      [
+        "Add a column",
+        "mutate(t, \"P\", |v| ...)",
+        "mutate(t, P = ...)",
+        "t.assign(P=...)"
+      ],
+      [
+        "Count each value",
+        "count_by(t, \"sample_id\")",
+        "count(t, sample_id)",
+        "t[\"sample_id\"].value_counts()"
+      ],
+      [
+        "Sum up groups",
+        "group_by(t, \"sample_id\") |> summarize(...)",
+        "group_by(sample_id) %>% summarize(...)",
+        "t.groupby(\"sample_id\").agg(...)"
+      ],
+      [
+        "Long to wide",
+        "pivot_wider(t, \"sample_id\", \"mean_DP\")",
+        "pivot_wider(names_from = sample_id, values_from = mean_DP)",
+        "t.pivot(columns=\"sample_id\", values=\"mean_DP\")"
+      ],
+      [
+        "Wide to long",
+        "pivot_longer(t, cols, \"sample_id\", \"mean_DP\")",
+        "pivot_longer(-CHROM, names_to = \"sample_id\", values_to = \"mean_DP\")",
+        "t.melt(id_vars=\"CHROM\")"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "depth.csv",
+      "rows": "samples",
+      "what": "Read depth of each sample",
+      "columns": [
+        "mean_DP",
+        "median_DP",
+        "min_DP",
+        "max_DP"
+      ]
+    },
+    {
+      "file": "variants_wide.csv",
+      "rows": "chromosomes",
+      "what": "Mean read depth of each sample, one column for each sample",
+      "columns": [
+        "SRR2584863",
+        "SRR2584866",
+        "SRR2589044"
+      ]
+    }
+  ],
+  "figures": [],
+  "columns": {
+    "sample_id": "Sample",
+    "mean_DP": "Mean depth",
+    "median_DP": "Median depth",
+    "min_DP": "Lowest depth",
+    "max_DP": "Highest depth",
+    "CHROM": "Chromosome"
+  },
+  "checks": [
+    {
+      "what": "Calls with QUAL of 100 or more",
+      "pattern": "QUAL >= 100 (\\d+)"
+    },
+    {
+      "what": "Indels",
+      "pattern": "indels (\\d+)"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "46",
+      "131.1 84.9 155.2"
+    ]
+  }
+}
