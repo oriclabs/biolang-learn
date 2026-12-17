@@ -110,7 +110,8 @@ if (search) {
     // Single lessons are listed only for a search or a category; otherwise the courses stand for them.
     const asking = words.length > 0 || category !== "";
     for (const item of document.querySelectorAll("[data-words]")) {
-      item.hidden = (category !== "" && !item.dataset.category.split("|").includes(category)) || !words.every((w) => item.dataset.words.includes(w));
+      // A row for browsing (a topic of notebooks) gives way to the single entries while searching.
+      item.hidden = (item.dataset.browse !== undefined && asking) || (category !== "" && !item.dataset.category.split("|").includes(category)) || !words.every((w) => item.dataset.words.includes(w));
       if (!item.hidden) shown += 1;
     }
     // A long list shows its first few until asked for all, or until a search narrows it.
@@ -118,11 +119,14 @@ if (search) {
       const few = Number(list.dataset.few), items = [...list.children].filter((i) => !i.hidden);
       const cut = !asking && !list.dataset.all && items.length > few;
       items.forEach((i, n) => { if (cut && n >= few) i.hidden = true; });
-      more.hidden = !cut;
+      if (more) more.hidden = !cut;
     }
-    for (const part of document.querySelectorAll("main section")) part.hidden = !part.querySelector("[data-words]:not([hidden])") || (part.dataset.results !== undefined && !asking);
+    for (const part of document.querySelectorAll("main section")) {
+      if (!part.querySelector("[data-words]")) continue;
+      part.hidden = !part.querySelector("[data-words]:not([hidden])") || (part.dataset.results !== undefined && !asking);
+    }
     for (const f of filters) f.setAttribute("aria-pressed", String(f.dataset.filter === category));
-    document.getElementById("none").hidden = shown > 0;
+    document.getElementById("none").hidden = document.querySelectorAll("[data-words]:not([hidden])").length > 0;
     // The address keeps the search, so that it can be shared.
     const now = new URLSearchParams();
     if (search.value.trim()) now.set("q", search.value.trim());
@@ -132,7 +136,6 @@ if (search) {
   const more = document.getElementById("more");
   more?.addEventListener("click", () => { more.closest("section").querySelector("[data-few]").dataset.all = "yes"; find(); });
   for (const f of filters) f.addEventListener("click", () => { category = f.dataset.filter; find(); });
-  document.getElementById("categories").hidden = document.getElementById("categories").dataset.few === "true" && !category;
   search.addEventListener("input", find);
   find();
 }
@@ -174,4 +177,9 @@ if (contents) {
   };
   addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true });
   mark();
+}
+// The header marks the part of the site the page is in.
+for (const a of document.querySelectorAll(".top .sections a")) {
+  const part = new URL(a.href).pathname.split("/").filter(Boolean)[0];
+  if (part && part !== "index.html" && location.pathname.split("/").includes(part)) a.setAttribute("aria-current", "page");
 }

@@ -159,9 +159,9 @@ ${data}</main>`));
     }
   }
   const topics = [...new Set(all.map((l) => l.facts.topic))];
-  write("notebooks/index.html", page("Notebook lessons - BioLang Learn", "Lessons from open textbooks and courses, as BioLang notebooks that run in Studio.", `<main><p class="up"><a href="../index.html">All courses and lessons</a></p><h1>Notebook lessons</h1>
+  write("notebooks/index.html", page("Notebook lessons - BioLang Learn", "Lessons from open textbooks and courses, as BioLang notebooks that run in Studio.", `<main><p class="up"><a href="../index.html">Learn home</a></p><h1>Notebook lessons</h1>
 <p class="lead">Chapters of open textbooks and courses, written again as BioLang notebooks. Each page shows every cell with its result, and opens in Studio to run it yourself. Each lesson keeps the licence of its source; several allow only non-commercial use.</p>
-${topics.map((t) => `<section><h2>${html(topicName(t))}</h2><ul class="list steps">${all.filter((l) => l.facts.topic === t).map((l) => l.ready
+${topics.map((t) => `<section id="${html(t)}"><h2>${html(topicName(t))}</h2><ul class="list steps">${all.filter((l) => l.facts.topic === t).map((l) => l.ready
     ? `<li><a href="${l.name}/index.html"><b>${html(l.manifest.title)}</b><span>${html(licenceParts(l.facts.licence)[0])}</span><i>${html(l.manifest.summary)}</i></a></li>`
     : `<li class="waiting"><b>${html(l.manifest.title)}</b><span>${html(licenceParts(l.facts.licence)[0])}</span><i>${html(l.manifest.summary)} Not published here yet: it does not pass the check.</i></li>`).join("")}</ul></section>`).join("\n")}</main>`));
   return all;
