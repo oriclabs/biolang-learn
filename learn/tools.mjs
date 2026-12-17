@@ -149,6 +149,8 @@ const how = {
   "ggplot2-patchwork": r(tool("RSCRIPT", "Rscript"), "patchwork"),
   summarizedexperiment: r(tool("RSCRIPT", "Rscript"), "SummarizedExperiment"),
   "bioc-annotation": r(tool("RSCRIPT", "Rscript"), "hgu95av2.db"),
+  "pydeseq2-design": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "bioconductor-design": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "ExploreModelMatrix"),
   tidyverse: r(tool("RSCRIPT", "Rscript"), "dplyr"),
   "plain-python": { version: () => command(".", tool("PYTHON", "python"), "-c", "import platform; print(platform.python_version())") },
   pandas: python(tool("PYTHON", "python"), "pandas"),

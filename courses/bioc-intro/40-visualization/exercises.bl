@@ -1,0 +1,9 @@
+# 1. How many genes more than doubled from day 0 to day 8 (a change in mean log2 expression above 1)?
+let rna = read_csv("data/rnaseq.csv") |> mutate("expression_log", |r| log2(r.expression + 1))
+let by_day = |rows, day| mean(rows |> filter(|r| r.time == day) |> map(|r| r.expression_log))
+let change = rna |> group_by("gene") |> summarize(|key, rows| {gene: key, change: by_day(rows, 8) - by_day(rows, 0)})
+println(f"1. {change |> filter(|r| r.change > 1) |> nrow()}")
+
+# 2. On which chromosome does mean log expression rise most from day 0 to day 8?
+let chromosomes = rna |> group_by("chromosome_name") |> summarize(|key, rows| {chromosome: key, change: by_day(rows, 8) - by_day(rows, 0)}) |> arrange("-change")
+println(f"2. {chromosomes.chromosome[0]}")

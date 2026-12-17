@@ -1,0 +1,13 @@
+# 1. How many columns has the design ~ tissue * time for all 45 samples?
+let meta = read_csv("data/GSE96870_coldata_all.csv")
+println(f"1. {len(colnames(model_matrix(meta, \"~ tissue * time\", {rows: \"sample\"})))}")
+
+# 2. With ~ sex + time on the cerebellum, how many genes change between day 4 and day 0
+#    (adjusted p below 0.1, up and down together)?
+let coldata = read_csv("data/GSE96870_coldata_cerebellum.csv")
+let names = coldata.sample
+let counts = read_csv("data/GSE96870_counts_cerebellum.csv")
+    |> filter(|g| sum(names |> map(|s| g[s])) > 5) |> select("gene", ...names)
+let fit = nb_fit(counts, model_matrix(coldata, "~ sex + time", {rows: "sample"}))
+let s = nb_test(fit, {factor: "time", level: "Day4", versus: "Day0"}).summary
+println(f"2. {s.up + s.down}")

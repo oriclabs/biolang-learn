@@ -119,5 +119,15 @@
     "needs": "R 4.5 or later and Bioconductor 3.22",
     "install": "BiocManager::install(c(\"SummarizedExperiment\", \"AnnotationDbi\", \"org.Mm.eg.db\", \"hgu95av2.db\"))",
     "check": "Rscript -e \"packageVersion('hgu95av2.db')\""
+  },
+  "pydeseq2-design": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 formulaic==1.2.2",
+    "check": "python -c \"import formulaic; print(formulaic.__version__)\""
+  },
+  "bioconductor-design": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"DESeq2\", \"ExploreModelMatrix\", \"SummarizedExperiment\")); install.packages(\"dplyr\")",
+    "check": "Rscript -e \"packageVersion('ExploreModelMatrix')\""
   }
 }

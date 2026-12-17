@@ -1,0 +1,79 @@
+# Next steps: the counts of the RNA-seq table kept together with what is known about the
+# samples and the genes, as Bioconductor's SummarizedExperiment keeps them, subset as one,
+# then worked on as one long table, as tidySummarizedExperiment does.
+# Expression of 1,474 genes in 22 samples of mouse cerebellum and spinal cord, after
+# influenza infection (Blackmore and others, 2017).
+
+# Read the three tables.
+# The counts, one row per gene and one column per sample; the samples; the genes.
+let counts = read_csv("data/count_matrix.csv") |> rename("", "gene")
+let samples = columns(counts) |> filter(|c| c != "gene")
+let count_matrix = matrix_from_table(counts, samples)
+println(f"count_matrix {nrow(count_matrix)} genes x {ncol(count_matrix)} samples")
+let first_rows = range(0, 5) |> map(|i| f"{counts.gene[i]} {count_matrix[i] |> head(3) |> map(|v| str(int(v))) |> join(\" \")}")
+println(f"first five genes, first three samples: {first_rows |> join(\"; \")}")
+let sample_metadata = read_csv("data/sample_metadata.csv")
+println(f"sample_metadata {nrow(sample_metadata)} rows, {ncol(sample_metadata)} columns: {columns(sample_metadata) |> join(\" \")}")
+let gene_metadata = read_csv("data/gene_metadata.csv")
+println(f"gene_metadata {nrow(gene_metadata)} rows, {ncol(gene_metadata)} columns")
+
+# Put them together.
+# The genes of the counts must be the genes of gene_metadata, in order, and the samples
+# the samples of sample_metadata: then row i and column j mean the same in all three.
+println(f"genes in the same order {counts.gene == gene_metadata.gene}; samples in the same order {samples == sample_metadata.sample}")
+let se = {assay: counts, col_data: sample_metadata, row_data: gene_metadata}
+let describe = |e| f"{nrow(e.assay)} genes x {nrow(e.col_data)} samples"
+println(f"se {describe(se)}; assay columns {ncol(se.assay) - 1}, colData {ncol(se.col_data)} columns, rowData {ncol(se.row_data)} columns")
+
+# Take a subset.
+# Keep genes (rows) and samples (columns) by position or by a test: all three parts follow.
+let subset = |e, keep_gene, keep_sample| {
+    let rows = range(0, nrow(e.assay)) |> filter(|i| keep_gene(i, e.row_data))
+    let cols = range(0, nrow(e.col_data)) |> filter(|j| keep_sample(j, e.col_data))
+    let names = cols |> map(|j| e.col_data.sample[j])
+    {
+        assay: rows |> map(|i| e.assay |> slice(i, i + 1)) |> reduce(|a, b| concat(a, b)) |> select(["gene"] |> concat(names)),
+        col_data: cols |> map(|j| e.col_data |> slice(j, j + 1)) |> reduce(|a, b| concat(a, b)),
+        row_data: rows |> map(|i| e.row_data |> slice(i, i + 1)) |> reduce(|a, b| concat(a, b))
+    }
+}
+let se1 = subset(se, |i, g| i < 5, |j, s| j < 3)
+println(f"se[1:5, 1:3] {describe(se1)}: genes {se1.row_data.gene |> join(\" \")}; samples {se1.col_data.sample |> join(\" \")}")
+let mirna = subset(se, |i, g| g.gene_biotype[i] == "miRNA", |j, s| s.infection[j] == "NonInfected")
+println(f"miRNA genes in samples not infected: {describe(mirna)}; genes {mirna.row_data.gene |> join(\" \")}")
+write_csv(mirna.assay, "mirna_noninfected.csv")
+# The first three genes in the samples of days 0 and 8.
+let not_day4 = subset(se, |i, g| i < 3, |j, s| s.time[j] != 4)
+println(f"first three genes, not day 4: {describe(not_day4)}")
+write_csv(not_day4.assay, "first_genes_not_day4.csv")
+
+# The same from the long table.
+let rna = read_csv("data/rnaseq.csv")
+let long_way = rna |> filter(|r| ["Asl", "Apod", "Cyd2d22"] |> contains(r.gene)) |> filter(|r| r.time != 4) |> select("expression")
+println(f"from rnaseq.csv: {nrow(long_way)} values (Cyd2d22 is a typo in the course, so only Asl and Apod)")
+
+# Add sample information.
+let se = {...se, col_data: se.col_data |> mutate("center", |r| "University of Illinois")}
+println(f"colData now {ncol(se.col_data)} columns, the last {columns(se.col_data)[9]}: {se.col_data.center[0]}")
+
+# Work on it as one long table.
+# tidySummarizedExperiment shows the experiment as one row per gene and sample, with the
+# sample's and the gene's information on each row.
+let long = se.assay
+    |> pivot_longer(samples, "sample", "counts")
+    |> left_join(se.col_data, "sample")
+println(f"as a long table {nrow(long)} rows, {ncol(long)} columns")
+println(f"sample GSM2545336: {nrow(long |> filter(|r| r.sample == \"GSM2545336\"))} rows; females: {nrow(long |> filter(|r| r.sex == \"Female\"))} rows")
+println(f"sample and sex only: {ncol(long |> select(\"sample\", \"sex\"))} columns")
+let moved = long |> mutate("center", |r| "Heidelberg University")
+println(f"center changed to {moved.center[0]}")
+let total_counts = long |> group_by("sample") |> summarize(|key, rows| {sample: key, total_counts: sum(rows.counts)})
+println(f"total counts: most {total_counts |> arrange(\"-total_counts\") |> head(1) |> map(|r| f\"{r.sample} {r.total_counts}\") |> join(\"\")}, least {total_counts |> arrange(\"total_counts\") |> head(1) |> map(|r| f\"{r.sample} {r.total_counts}\") |> join(\"\")}")
+write_csv(total_counts, "total_counts.csv")
+
+# Draw the counts of each sample.
+# One density curve of counts + 1 for each sample, on a log scale, coloured by infection.
+let plus_one = long |> mutate("counts1", |r| r.counts + 1)
+save_svg(layered_plot(plus_one, {x: "counts1", group: "sample", color_by: "infection", x_scale: "log10", theme: "bw",
+    xlabel: "counts + 1", width: 504, height: 504, layers: [{geom: "density"}]}), "counts_density.svg")
+println("saved mirna_noninfected.csv first_genes_not_day4.csv total_counts.csv counts_density.svg")
