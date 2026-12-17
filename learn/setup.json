@@ -104,5 +104,20 @@
     "needs": "R 4.5 or later",
     "install": "install.packages(\"lubridate\")",
     "check": "Rscript -e \"packageVersion('lubridate')\""
+  },
+  "ggplot2-patchwork": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"tidyr\", \"ggplot2\", \"hexbin\", \"patchwork\", \"gridExtra\"))",
+    "check": "Rscript -e \"packageVersion('patchwork')\""
+  },
+  "summarizedexperiment": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"SummarizedExperiment\", \"tidySummarizedExperiment\")); install.packages(c(\"dplyr\", \"ggplot2\", \"readr\"))",
+    "check": "Rscript -e \"packageVersion('SummarizedExperiment')\""
+  },
+  "bioc-annotation": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"SummarizedExperiment\", \"AnnotationDbi\", \"org.Mm.eg.db\", \"hgu95av2.db\"))",
+    "check": "Rscript -e \"packageVersion('hgu95av2.db')\""
   }
 }

@@ -1,0 +1,8 @@
+# 1. How many genes have no reads in any of the 22 samples?
+let counts = read_csv("data/GSE96870_counts_cerebellum.csv")
+let samples = columns(counts) |> filter(|c| c != "gene")
+println(f"1. {counts |> filter(|g| samples |> all(|s| g[s] == 0)) |> nrow()}")
+
+# 2. How many of the genes are tRNA genes on chromosome 1?
+let genes = read_tsv("data/GSE96870_rowranges.tsv")
+println(f"2. {genes |> filter(|g| g.gbkey == \"tRNA\" && str(g.seqnames) == \"1\") |> nrow()}")
