@@ -10,4 +10,4 @@ and the lesson's other authors. https://carpentries-incubator.github.io/bioc-int
 reference is the course's own code. The text, the exercises, the BioLang code and the code for
 the other languages are ours.
 
-**Data:** `rnaseq.csv`, `annot1.csv`, `annot2.csv` and `annot3.csv` from the course's repository: part of the data of Blackmore and others (2017), "The effect of upper-respiratory infection on transcriptomic changes in the CNS", https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5544260/ (GEO GSE96870).
+**Data:** `rnaseq.csv`, `annot1.csv`, `annot2.csv` and `annot3.csv` from the course's repository: part of the data of Blackmore and others (2017), "Influenza infection triggers disease in a genetic model of experimental autoimmune encephalomyelitis", PNAS 2017, 114(30):E6107-E6116, https://doi.org/10.1073/pnas.1620415114 (GEO GSE96870).
