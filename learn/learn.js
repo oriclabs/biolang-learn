@@ -101,28 +101,28 @@ if (choose) {
 }
 const search = document.getElementById("search");
 // Home: tabs show one list at a time; a search shows what it finds in every list.
-const tabs = [...document.querySelectorAll("[data-tab]")];
-let openTab = tabs.some((t) => `#${t.dataset.tab}` === location.hash) ? location.hash.slice(1) : tabs[0]?.dataset.tab;
+const tabs = [...document.querySelectorAll(".kinds [data-kind]")];
+let openTab = tabs.some((t) => `#${t.dataset.kind}` === location.hash) ? location.hash.slice(1) : tabs[0]?.dataset.kind;
 const showTabs = (asking) => {
   if (!tabs.length) return;
   const list = tabs[0].parentElement;
   list.hidden = false;
   document.querySelector("main").classList.toggle("tabbed", !asking);
   for (const t of tabs) {
-    const on = t.dataset.tab === openTab, panel = document.getElementById(t.dataset.tab);
+    const on = t.dataset.kind === openTab, panel = document.getElementById(t.dataset.kind);
     t.setAttribute("aria-selected", String(on && !asking));
     t.tabIndex = on ? 0 : -1;
     if (!asking) panel.hidden = !on;
     // While searching, each tab counts what it found.
     const count = t.querySelector("span");
     count.dataset.all ??= count.textContent;
-    const found = [panel, ...document.querySelectorAll(`[data-for="${t.dataset.tab}"]`)].reduce((n, part) => n + part.querySelectorAll("[data-words]:not([hidden])").length, 0);
+    const found = [panel, ...document.querySelectorAll(`[data-for="${t.dataset.kind}"]`)].reduce((n, part) => n + part.querySelectorAll("[data-words]:not([hidden])").length, 0);
     count.textContent = asking ? String(found) : count.dataset.all;
   }
 };
 for (const t of tabs) {
   t.addEventListener("click", () => {
-    openTab = t.dataset.tab;
+    openTab = t.dataset.kind;
     if (search?.value) { search.value = ""; search.dispatchEvent(new Event("input")); }
     try { history.replaceState(null, "", `${location.pathname}${location.search}#${openTab}`); } catch { /* opened from disk */ }
     showTabs(false);
