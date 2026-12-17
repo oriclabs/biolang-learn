@@ -409,7 +409,7 @@ const filterButtons = (items, label) => {
 <p>They are in a suggested order, from a first sequence to whole studies; each one also stands alone. ${out.length} tutorials, about ${Math.round(out.reduce((n, t) => n + t.facts.minutes, 0) / 60)} hours in all.</p>
 <p class="search"><label for="search">Search tutorials</label><input id="search" type="search" placeholder="Topic, function or tool, such as volcano plot"></p>
 ${filterButtons(out.map((t) => t.facts.category), "Topic")}
-<section><ol class="list steps tutorials">${out.map(tutorialRow).join("")}</ol></section>
+<section><ol class="list steps tutorials">${out.map((t) => tutorialRow(t)).join("")}</ol></section>
 <p id="none" hidden>No tutorial matches. Try another word, or search the <a href="https://www.biolang.dev/docs/">documentation</a>.</p>
 ${later.length ? `<section class="later"><h2>Coming soon</h2><ul class="list">${later.map((t) => `<li class="waiting"><b>${html(t.facts.title)}</b><span>${coming(t.facts.biolang)}</span><i>${html(t.facts.summary)}</i></li>`).join("")}</ul></section>` : ""}</main>`));
 }

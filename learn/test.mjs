@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { problems, review, reviewTutorial } from "./check.mjs";
 import { compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, unzipMember, zip } from "./lib.mjs";
@@ -267,6 +267,16 @@ test("the published site has pages only for lessons that pass the release check"
     assert.equal(existsSync(join(site, course, name, "index.html")), passes, `${course}/${name}`);
     assert.equal(home.includes(`${course}/${name}/index.html`), passes, `${course}/${name} on the home page`);
     if (!passes) assert.match(readFileSync(join(site, course, "index.html"), "utf8"), /Coming (with BioLang [0-9.]+|soon)/);
+  }
+  // Every link of the home and tutorials pages that stays on the site leads to a page.
+  for (const page of ["index.html", join("tutorials", "index.html")]) {
+    const text = readFileSync(join(site, page), "utf8");
+    for (const [, href] of text.matchAll(/href="([^"]+)"/g)) {
+      if (/^(https?:|mailto:|#)/.test(href)) continue;
+      const path = href.split(/[?#]/)[0];
+      if (!path) continue;
+      assert.ok(existsSync(join(site, dirname(page), path)), `${page} links to ${href}, which is not there`);
+    }
   }
 });
 
