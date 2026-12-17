@@ -84,5 +84,20 @@
     "needs": "R 4.5 or later",
     "install": "install.packages(\"readxl\")",
     "check": "Rscript -e \"packageVersion('readxl')\""
+  },
+  "plain-python": {
+    "needs": "Python 3.9 or later",
+    "install": "nothing: Python only",
+    "check": "python --version"
+  },
+  "pandas": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas openpyxl matplotlib",
+    "check": "python -c \"import pandas; print(pandas.__version__)\""
+  },
+  "tidyverse": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"tidyr\", \"readr\"))",
+    "check": "Rscript -e \"packageVersion('dplyr')\""
   }
 }

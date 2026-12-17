@@ -87,6 +87,15 @@
       "run": "Rscript r-basics.R",
       "made": "The course's own code",
       "differences": []
+    },
+    {
+      "id": "plain-python",
+      "name": "Python reference",
+      "tool": "Python",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
     }
   ],
   "upstream": [
@@ -98,53 +107,63 @@
   "names": {
     "columns": [
       "BioLang",
-      "R"
+      "R",
+      "Python"
     ],
     "rows": [
       [
         "Give a value a name",
         "let x = 1",
-        "x <- 1"
+        "x <- 1",
+        "x = 1"
       ],
       [
         "Type of a value",
         "typeof(x)",
-        "mode(x), class(x), typeof(x)"
+        "mode(x), class(x), typeof(x)",
+        "type(x).__name__"
       ],
       [
         "A vector",
         "[\"OXTR\", \"AR\"]",
-        "c(\"OXTR\", \"AR\")"
+        "c(\"OXTR\", \"AR\")",
+        "[\"OXTR\", \"AR\"]"
       ],
       [
         "The third value",
         "x[2] (counted from 0)",
-        "x[3] (counted from 1)"
+        "x[3] (counted from 1)",
+        "x[2] (counted from 0)"
       ],
       [
         "First to third",
         "x[0..3]",
-        "x[1:3]"
+        "x[1:3]",
+        "x[0:3]"
       ],
       [
         "Values that pass a test",
         "x |> filter(|p| p > 100)",
-        "x[x > 100]"
+        "x[x > 100]",
+        "[p for p in x if p > 100]"
       ],
       [
         "Missing value",
         "nil",
-        "NA"
+        "NA",
+        "None"
       ],
       [
         "Is it in the list?",
         "g in xs",
-        "g %in% xs"
+        "g %in% xs",
+        "g in xs"
       ],
       [
         "Named list",
         "{genes: g, position: p}",
-        "list(genes = g, position = p)"
+        "list(genes = g, position = p)",
+        "{\"genes\": g, \"position\": p}"
       ]
     ]
   },

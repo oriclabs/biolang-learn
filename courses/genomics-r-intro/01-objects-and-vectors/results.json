@@ -8,7 +8,7 @@
       "build": "BioLang course-parts-brs, local build",
       "system": "win32 x64",
       "inputs": "e37bdda192b6d543",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "output": "human_diploid_chr_num 46\ngene_name tp53\ntypes Str Float Str Bool\ngolden ratio 1.618034\nhuman_chr_number times 2 46\nrounded 1.618\nsnp_genes 4: OXTR ACTN3 AR OPRM1\nthird rs6152\nfirst to third rs53576 rs1815739 rs6152\nfirst, third and fourth rs53576 rs6152 rs1799971\nadded OXTR ACTN3 AR OPRM1 CYP1A1 APOA5\nremoved OXTR ACTN3 AR OPRM1 CYP1A1\nwith a gap OXTR ACTN3 AR OPRM1 CYP1A1 NA APOA5\nabove 100 Mb 154039662\ntests false false false true\nposition of those 4 (counted from 1, as R does)\nabove the cutoff 154039662\nmissing false false false false false true false\nin snp_genes true true false\nsnps rs53576 rs1815739 rs6152 rs1799971 rs662799\nsnp_chromosomes 3 11 X 6 11\nsnp_positions 8762685 66560624 67545785 154039662 116792991\nsnp_genes OXTR ACTN3 AR OPRM1 NA APOA5 NA NA\ncombined OXTR rs53576 3 8762685\nposition 8762685 66560624 67545785 154039662 116792991\nfirst position 8762685",
       "tables": "e3b0c44298fc1c14"
     },
@@ -98,6 +98,16 @@
       "seconds": 0.3,
       "output": "[1] 46\n[1] \"character\" \"numeric\"   \"character\" \"logical\"  \n[1] \"character\" \"numeric\"   \"character\" \"logical\"  \n[1] \"character\"\n[1] \"character\"\n[1] 1.618034\n[1] 46\n[1] 1.618\n[1] \"character\"\n[1] 4\n chr [1:4] \"OXTR\" \"ACTN3\" \"AR\" \"OPRM1\"\n[1] \"rs6152\"\n[1] \"rs53576\"   \"rs1815739\" \"rs6152\"   \n[1] \"rs53576\"   \"rs6152\"    \"rs1799971\"\n[1] \"rs53576\"   \"rs1815739\" \"rs6152\"    \"rs1799971\"\n[1] \"OXTR\"   \"ACTN3\"  \"AR\"     \"OPRM1\"  \"CYP1A1\" \"APOA5\" \n[1] \"OXTR\"   \"ACTN3\"  \"AR\"     \"OPRM1\"  \"CYP1A1\"\n[1] \"OXTR\"   \"ACTN3\"  \"AR\"     \"OPRM1\"  \"CYP1A1\"\n[1] \"OXTR\"   \"ACTN3\"  \"AR\"     \"OPRM1\"  \"CYP1A1\" NA       \"APOA5\" \n[1] 154039662\n[1] FALSE FALSE FALSE  TRUE\n[1] 154039662\n[1] 4\n[1] 154039662\n[1] FALSE FALSE FALSE FALSE FALSE  TRUE FALSE\n[1]  TRUE  TRUE FALSE\n[1] \"character\" \"character\" \"numeric\"  \n[1] \"rs53576\"   \"rs1815739\" \"rs6152\"    \"rs1799971\" \"rs662799\" \n[1] \"3\"  \"11\" \"X\"  \"6\"  \"11\"\n[1]   8762685  66560624  67545785 154039662 116792991\n[1] \"OXTR\"  \"ACTN3\" \"AR\"    \"OPRM1\" NA      \"APOA5\" NA      NA     \n[1] \"OXTR\"    \"rs53576\" \"3\"       \"8762685\"\n[1] \"character\"\nList of 4\n $ genes         : chr [1:8] \"OXTR\" \"ACTN3\" \"AR\" \"OPRM1\" ...\n $ refference_snp: chr [1:5] \"rs53576\" \"rs1815739\" \"rs6152\" \"rs1799971\" ...\n $ chromosome    : chr [1:5] \"3\" \"11\" \"X\" \"6\" ...\n $ position      : num [1:5] 8.76e+06 6.66e+07 6.75e+07 1.54e+08 1.17e+08\n[1]   8762685  66560624  67545785 154039662 116792991\n[1] 8762685",
       "tables": "e3b0c44298fc1c14"
+    },
+    "plain-python": {
+      "state": "RAN",
+      "date": "2026-12-17",
+      "version": "3.13.14",
+      "system": "win32 x64",
+      "inputs": "bca645c3dacc7041",
+      "seconds": 0.1,
+      "output": "46\n['str', 'float', 'str', 'bool']\n1.618033988749895\n46\n1.618\nlist 4 ['OXTR', 'ACTN3', 'AR', 'OPRM1']\nrs6152\n['rs53576', 'rs1815739', 'rs6152']\n['rs53576', 'rs6152', 'rs1799971']\n['OXTR', 'ACTN3', 'AR', 'OPRM1', 'CYP1A1', 'APOA5']\n['OXTR', 'ACTN3', 'AR', 'OPRM1', 'CYP1A1']\n['OXTR', 'ACTN3', 'AR', 'OPRM1', 'CYP1A1', None, 'APOA5']\n[154039662]\n[False, False, False, True]\n[4]\n[154039662]\n[False, False, False, False, False, True, False]\n[True, True, False]\n['rs53576', 'rs1815739', 'rs6152', 'rs1799971', 'rs662799'] ['3', '11', 'X', '6', '11'] [8762685, 66560624, 67545785, 154039662, 116792991]\n['OXTR', 'ACTN3', 'AR', 'OPRM1', None, 'APOA5', None, None]\n['OXTR', 'rs53576', '3', 8762685] ['str', 'str', 'str', 'int']\n[8762685, 66560624, 67545785, 154039662, 116792991]\n8762685",
+      "tables": "e3b0c44298fc1c14"
     }
   },
   "comparisons": {
@@ -108,7 +118,8 @@
     "dotnet": [],
     "go": [],
     "c": [],
-    "base-r": []
+    "base-r": [],
+    "plain-python": []
   },
   "figures": {},
   "proof": null,

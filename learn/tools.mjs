@@ -145,6 +145,9 @@ const how = {
   dplyr: r(tool("RSCRIPT", "Rscript"), "dplyr"),
   "base-r": r(tool("RSCRIPT", "Rscript"), "base"),
   readxl: r(tool("RSCRIPT", "Rscript"), "readxl"),
+  tidyverse: r(tool("RSCRIPT", "Rscript"), "dplyr"),
+  "plain-python": { version: () => command(".", tool("PYTHON", "python"), "-c", "import platform; print(platform.python_version())") },
+  pandas: python(tool("PYTHON", "python"), "pandas"),
   chippeakanno: r(tool("RSCRIPT", "Rscript"), "ChIPpeakAnno"),
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };
