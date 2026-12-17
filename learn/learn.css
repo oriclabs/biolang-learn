@@ -55,13 +55,6 @@ main .list { list-style: none; padding: 0; margin: 0.8rem 0; max-width: none; }
 .steps { counter-reset: step; } .steps li { counter-increment: step; }
 .steps a { grid-template-columns: 2rem 1fr 5rem; } .steps a::before { content: counter(step); grid-row: 1 / span 2; font-weight: 700; color: var(--bl-muted); font-variant-numeric: tabular-nums; }
 .steps i { grid-column: 2; }
-.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; margin: 1.5rem 0 1.75rem; max-width: 44rem; }
-.kinds button { text-align: left; color: var(--bl-text); background: var(--bl-panel); border: 1px solid var(--bl-border-strong); border-radius: var(--bl-radius); padding: 0.8rem 1rem; }
-.kinds button:hover { border-color: var(--bl-accent); }
-.kinds [aria-selected="true"] { background: var(--bl-accent-soft); border-color: var(--bl-accent); box-shadow: inset 0 0 0 1px var(--bl-accent); }
-.kinds b { font-size: 1.2rem; } .kinds span { font-size: 1.2rem; color: var(--bl-accent); font-weight: 600; margin-left: 0.25rem; }
-.kinds small { display: block; color: var(--bl-dim); font-size: 0.92rem; margin-top: 0.15rem; }
-.tabbed [data-panel] > h2 { display: none; } [data-panel] > .note { margin-top: 1rem; } main:not(.tabbed) .note .all { display: none; }
 @media (min-width: 70rem) {
   .lesson { max-width: 76rem; display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; }
   .toc { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: 0.9rem; }
@@ -130,3 +123,14 @@ h2 small { font-size: 0.95rem; margin-left: 0.6rem; }
   #courses .list a, .topics a { grid-template-columns: auto auto 1fr; } #courses .list b, #courses .list i, .topics b, .topics i { grid-column: 1 / -1; }
   .later .waiting { grid-template-columns: 1fr; }
 }
+
+/* Home: one list, each row labelled with its kind. */
+.mixed a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; }
+.mixed b { flex-basis: 100%; font-size: 1.08rem; } .mixed i { flex-basis: 100%; max-width: 46rem; margin-top: 0.1rem; } .mixed span:empty { display: none; }
+.mixed .kind { font-size: 0.85rem; font-weight: 600; padding: 0.05rem 0.5rem; border-radius: var(--bl-radius); }
+.mixed .kind.courses { color: var(--bl-accent); background: var(--bl-accent-soft); }
+.mixed .kind.tutorials { color: var(--bl-text); background: var(--bl-green-soft); }
+.mixed .kind.notebooks { color: var(--bl-text); background: var(--bl-blue-soft); }
+.filter.show { align-items: center; } .filter.show span { font-weight: 600; margin-right: 0.25rem; }
+.pager { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; }
+.pager span { color: var(--bl-dim); }
