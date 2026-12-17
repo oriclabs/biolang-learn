@@ -8,6 +8,7 @@ a { color: var(--bl-accent); text-underline-offset: 0.15em; }
 .top nav { max-width: 76rem; margin: 0 auto; padding: 0.7rem 1.25rem; display: flex; align-items: center; gap: 1.5rem; }
 .top a { color: var(--bl-dim); text-decoration: none; } .top a:hover { color: var(--bl-accent); }
 .top .brand { display: flex; align-items: center; gap: 0.5rem; color: var(--bl-text); font-weight: 700; font-size: 1.1rem; margin-right: auto; }
+.top .sections { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; } .top [aria-current] { color: var(--bl-text); font-weight: 600; }
 button { font: inherit; font-size: 0.85rem; color: var(--bl-dim); background: var(--bl-panel-soft); border: 1px solid var(--bl-border); border-radius: var(--bl-radius); padding: 0.25rem 0.7rem; cursor: pointer; }
 button:hover { color: var(--bl-text); border-color: var(--bl-border-strong); }
 main { max-width: 62rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
@@ -103,3 +104,20 @@ blockquote { margin: 0 0 1rem; padding: 0.1rem 0 0.1rem 1rem; border-left: 3px s
 .files .needs { padding: 0.6rem 0.8rem; background: var(--bl-amber-soft); border-left: 3px solid var(--bl-amber); border-radius: var(--bl-radius); }
 .files .needs.none { background: var(--bl-green-soft); border-left-color: var(--bl-green); }
 .files ul { padding-left: 1.2rem; } .files li { margin: 0.3rem 0; }
+/* The home page and the tutorials: what can be read now first, each list in full. */
+h2 small { font-size: 0.95rem; margin-left: 0.6rem; }
+.tutorials a { grid-template-columns: 2rem 1fr 9rem 7rem 4.5rem; }
+.tutorials a::before { grid-row: 1 / span 2; } .tutorials i { grid-column: 2; }
+.facts { display: contents; }
+#courses .list a { grid-template-columns: 1fr 9rem 7rem 12rem; }
+.topics a { grid-template-columns: 1fr 8rem; }
+.later .waiting { display: grid; grid-template-columns: 1fr 14rem; gap: 0 1rem; padding: 0.8rem 0; color: var(--bl-dim); }
+.later .waiting i { grid-column: 1; font-style: normal; } .later .waiting span { font-size: 0.92rem; }
+.home .filter { margin-top: 1rem; }
+@media (max-width: 42rem) {
+  .top nav { flex-wrap: wrap; row-gap: 0.4rem; } .top .sections { order: 3; flex-basis: 100%; gap: 0.3rem 1.1rem; }
+  .tutorials a { grid-template-columns: 2rem 1fr; } .tutorials b, .tutorials i { grid-column: 2; }
+  .tutorials .facts { display: flex; flex-wrap: wrap; gap: 0 0.9rem; grid-column: 2; }
+  #courses .list a, .topics a { grid-template-columns: auto auto 1fr; } #courses .list b, #courses .list i, .topics b, .topics i { grid-column: 1 / -1; }
+  .later .waiting { grid-template-columns: 1fr; }
+}

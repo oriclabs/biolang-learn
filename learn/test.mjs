@@ -266,7 +266,7 @@ test("the published site has pages only for lessons that pass the release check"
     const passes = problems(join(courses, course, name), { strict: true }).length === 0;
     assert.equal(existsSync(join(site, course, name, "index.html")), passes, `${course}/${name}`);
     assert.equal(home.includes(`${course}/${name}/index.html`), passes, `${course}/${name} on the home page`);
-    if (!passes) assert.match(readFileSync(join(site, course, "index.html"), "utf8"), /Not published yet/);
+    if (!passes) assert.match(readFileSync(join(site, course, "index.html"), "utf8"), /Coming (with BioLang [0-9.]+|soon)/);
   }
 });
 
