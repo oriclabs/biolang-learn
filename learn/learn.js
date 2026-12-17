@@ -100,45 +100,15 @@ if (choose) {
   show();
 }
 const search = document.getElementById("search");
-// Home: tabs show one list at a time; a search shows what it finds in every list.
-const tabs = [...document.querySelectorAll(".kinds [data-kind]")];
-let openTab = tabs.some((t) => `#${t.dataset.kind}` === location.hash) ? location.hash.slice(1) : tabs[0]?.dataset.kind;
-const showTabs = (asking) => {
-  if (!tabs.length) return;
-  const list = tabs[0].parentElement;
-  list.hidden = false;
-  document.querySelector("main").classList.toggle("tabbed", !asking);
-  for (const t of tabs) {
-    const on = t.dataset.kind === openTab, panel = document.getElementById(t.dataset.kind);
-    t.setAttribute("aria-selected", String(on && !asking));
-    t.tabIndex = on ? 0 : -1;
-    if (!asking) panel.hidden = !on;
-    // While searching, each tab counts what it found.
-    const count = t.querySelector("span");
-    count.dataset.all ??= count.textContent;
-    const found = [panel, ...document.querySelectorAll(`[data-for="${t.dataset.kind}"]`)].reduce((n, part) => n + part.querySelectorAll("[data-words]:not([hidden])").length, 0);
-    count.textContent = asking ? String(found) : count.dataset.all;
-  }
-};
-for (const t of tabs) {
-  t.addEventListener("click", () => {
-    openTab = t.dataset.kind;
-    if (search?.value) { search.value = ""; search.dispatchEvent(new Event("input")); }
-    try { history.replaceState(null, "", `${location.pathname}${location.search}#${openTab}`); } catch { /* opened from disk */ }
-    showTabs(false);
-  });
-  t.addEventListener("keydown", (e) => {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    const next = tabs[(tabs.indexOf(t) + step + tabs.length) % tabs.length];
-    next.focus(); next.click();
-  });
-}
-showTabs(false);
 if (search) {
   const filters = [...document.querySelectorAll("[data-filter]")], asked = new URLSearchParams(location.search);
   let category = filters.some((f) => f.dataset.filter === asked.get("category")) ? asked.get("category") : "";
   search.value = asked.get("q") ?? "";
+  // Home: the kinds shown, and the page of the one list.
+  const kinds = [...document.querySelectorAll("[data-show]")], results = document.getElementById("results"), size = 10;
+  const off = new Set((asked.get("hide") ?? "").split(",").filter((k) => kinds.some((b) => b.dataset.show === k)));
+  let page = Math.max(0, Number(asked.get("page") ?? 1) - 1) || 0;
+  if (kinds.length) kinds[0].parentElement.hidden = false;
   const find = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
@@ -146,7 +116,7 @@ if (search) {
     const asking = words.length > 0 || category !== "";
     for (const item of document.querySelectorAll("[data-words]")) {
       // A row for browsing (a topic of notebooks) gives way to the single entries while searching.
-      item.hidden = (item.dataset.browse !== undefined && asking) || (category !== "" && !item.dataset.category.split("|").includes(category)) || !words.every((w) => item.dataset.words.includes(w));
+      item.hidden = (item.dataset.browse !== undefined && asking) || (item.dataset.lesson !== undefined && !asking) || off.has(item.dataset.kind) || (category !== "" && !item.dataset.category.split("|").includes(category)) || !words.every((w) => item.dataset.words.includes(w));
       if (!item.hidden) shown += 1;
     }
     // A long list shows its first few until asked for all, or until a search narrows it.
@@ -161,18 +131,47 @@ if (search) {
       part.hidden = !part.querySelector("[data-words]:not([hidden])") || (part.dataset.results !== undefined && !asking);
     }
     for (const f of filters) f.setAttribute("aria-pressed", String(f.dataset.filter === category));
-    showTabs(asking);
+    if (results) {
+      const found = [...results.children].filter((i) => !i.hidden), pages = Math.max(1, Math.ceil(found.length / size));
+      page = Math.min(page, pages - 1);
+      found.forEach((i, n) => { i.hidden = n < page * size || n >= (page + 1) * size; });
+      document.getElementById("count").textContent = found.length ? `${found.length} ${asking ? "found" : "in all"}${pages > 1 ? `, ${page * size + 1} to ${Math.min(found.length, (page + 1) * size)} shown` : ""}` : "";
+      document.getElementById("pager").hidden = pages < 2;
+      document.getElementById("page").textContent = `Page ${page + 1} of ${pages}`;
+      document.getElementById("previous").disabled = page === 0;
+      document.getElementById("next").disabled = page >= pages - 1;
+      for (const b of kinds) b.setAttribute("aria-pressed", String(!off.has(b.dataset.show)));
+      // Each topic counts what it would show, with the kinds and the search as they are.
+      const counted = [...results.children].filter((i) => !off.has(i.dataset.kind) && (i.dataset.lesson === undefined || words.length > 0) && words.every((w) => i.dataset.words.includes(w)));
+      for (const f of filters) {
+        if (!f.dataset.filter) continue;
+        f.dataset.name ??= f.textContent.replace(/ \(\d+\)$/, "");
+        const n = counted.filter((i) => i.dataset.category.split("|").includes(f.dataset.filter)).length;
+        f.textContent = `${f.dataset.name} (${n})`;
+        f.hidden = n === 0 && f.dataset.filter !== category;
+      }
+    }
     document.getElementById("none").hidden = document.querySelectorAll("[data-words]:not([hidden])").length > 0;
     // The address keeps the search, so that it can be shared.
     const now = new URLSearchParams();
     if (search.value.trim()) now.set("q", search.value.trim());
     if (category) now.set("category", category);
+    if (off.size) now.set("hide", [...off].join(","));
+    if (page > 0) now.set("page", String(page + 1));
     try { history.replaceState(null, "", `${now.size ? `?${now}` : location.pathname}${location.hash}`); } catch { /* opened from disk */ }
   };
   const more = document.getElementById("more");
   more?.addEventListener("click", () => { more.closest("section").querySelector("[data-few]").dataset.all = "yes"; find(); });
-  for (const f of filters) f.addEventListener("click", () => { category = f.dataset.filter; find(); });
-  search.addEventListener("input", find);
+  for (const f of filters) f.addEventListener("click", () => { category = f.dataset.filter; page = 0; find(); });
+  // A kind button shows or hides its kind; the last one shown stays.
+  for (const b of kinds) b.addEventListener("click", () => {
+    if (off.has(b.dataset.show)) off.delete(b.dataset.show); else if (off.size < kinds.length - 1) off.add(b.dataset.show);
+    page = 0; find();
+  });
+  const turn = (step) => { page += step; find(); results.scrollIntoView({ block: "start" }); };
+  document.getElementById("previous")?.addEventListener("click", () => turn(-1));
+  document.getElementById("next")?.addEventListener("click", () => turn(1));
+  search.addEventListener("input", () => { page = 0; find(); });
   find();
 }
 for (const pre of document.querySelectorAll("pre")) {

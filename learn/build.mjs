@@ -451,21 +451,28 @@ const coursesNote = "Each course follows a published course episode by episode, 
 write("courses/index.html", page("Courses - BioLang Learn", coursesNote, `<main><p class="up"><a href="../index.html">Learn home</a></p><h1>Courses</h1>
 <p class="lead">${coursesNote}</p>
 <section><ul class="list">${made.map((c) => courseRow(c, "../")).join("")}</ul></section></main>`));
-// Home: one list at a time under tabs, each list at full width. Without a script every list shows, one after another.
-const tabsOf = [["tutorials", "Tutorials", shownTutorials.length, "Start here: one topic at a time"], ["courses", "Courses", made.length, "Whole courses, lesson by lesson"], ...(shownNotebooks.length ? [["notebooks", "Notebooks", shownNotebooks.length, "Textbooks, chapter by chapter"]] : [])];
-const tabBar = `<div class="kinds" role="tablist" aria-label="Tutorials, courses and notebooks" hidden>${tabsOf.map(([id, name, n, what]) => `<button type="button" role="tab" id="tab-${id}" aria-controls="${id}" data-kind="${id}"><b>${name}</b> <span>${n}</span><small>${what}</small></button>`).join("")}</div>`;
-const coursesSection = `<section id="tutorials" role="tabpanel" aria-labelledby="tab-tutorials" data-panel><h2>Tutorials <small><a href="tutorials/index.html">all ${shownTutorials.length}, in order</a></small></h2><p class="note">Short programs, one topic each, about ${Math.round(shownTutorials.reduce((n, t) => n + t.facts.minutes, 0) / shownTutorials.length / 5) * 5} minutes apiece. <a class="all" href="tutorials/index.html">All ${shownTutorials.length}, in order</a></p>
-<ol class="list steps tutorials">${shownTutorials.map((t) => tutorialRow(t, "tutorials/")).join("")}</ol></section>
-<section id="courses" role="tabpanel" aria-labelledby="tab-courses" data-panel><h2>Courses <small><a href="courses/index.html">all ${made.length}</a></small></h2><p class="note">${coursesNote} <a class="all" href="courses/index.html">All ${made.length} courses</a></p><ul class="list">${made.map((c) => courseRow(c)).join("")}</ul></section>
-${shownNotebooks.length ? `<section id="notebooks" role="tabpanel" aria-labelledby="tab-notebooks" data-panel><h2>Notebooks <small><a href="notebooks/index.html">all ${shownNotebooks.length}</a></small></h2><p class="note">Chapters of open textbooks and courses as BioLang notebooks. <a class="all" href="notebooks/index.html">All ${shownNotebooks.length}</a></p><ul class="list topics">${notebookTopics.map((t) => { const ns = shownNotebooks.filter((n) => n.facts.topic === t); return `<li data-browse data-category="" data-words="${html([topicName(t), ...ns.map((n) => n.manifest.title)].join(" ").toLowerCase())}"><a href="notebooks/index.html#${html(t)}"><b>${html(topicName(t))}</b><span>${ns.length} ${ns.length === 1 ? "lesson" : "lessons"}</span></a></li>`; }).join("")}</ul></section>` : ""}
-<section data-results data-for="courses" hidden><h2>Course lessons</h2><ul class="list">${made.flatMap((c) => ready(c).map((l) => row({ ...l, summary: `${l.summary} In the course ${c.title}.` }, "Lesson"))).join("")}</ul></section>`;
+// Home: one list of courses, tutorials (and notebooks), each row labelled with what it is. The search, the
+// topics and the kind buttons all narrow the same list; the script shows it ten at a time.
+const entry = (kind, label, href, title, summary, facts, words, category, extra = "") => `<li data-kind="${kind}"${extra} data-category="${html(category)}" data-words="${html(words.toLowerCase())}"><a href="${href}"><b>${html(title)}</b><span class="kind ${kind}">${label}</span>${facts.map((f) => `<span>${f}</span>`).join("")}<i>${html(summary)}</i></a></li>`;
+const homeRows = [
+  ...made.map((c) => entry("courses", "Course", `${c.id}/index.html`, c.title, c.summary, [html(c.lessons[0]?.category ?? ""), html(levels(c.lessons)), courseStatus(c)], ["course", c.title, c.summary, ...c.lessons.map(words)].join(" "), [...new Set(c.lessons.map((l) => l.category))].join("|"))),
+  ...shownTutorials.map((t) => entry("tutorials", "Tutorial", t.ready ? `tutorials/${t.name}/index.html` : t.facts.from, t.facts.title, `${t.facts.summary}${t.ready ? "" : " On biolang.dev while it is checked here."}`, [html(t.facts.category), html(t.facts.level), `${t.facts.minutes} min`], ["tutorial", t.facts.title, t.facts.summary, t.facts.category, t.facts.level, ...(t.tags ?? [])].join(" "), t.facts.category)),
+  ...shownNotebooks.map((n) => entry("notebooks", "Notebook", `notebooks/${n.name}/index.html`, n.manifest.title, n.manifest.summary, [html(topicName(n.facts.topic)), "", ""], ["notebook", n.manifest.title, n.manifest.summary, topicName(n.facts.topic)].join(" "), "")),
+  // A course's single lessons are listed only for a search or a topic; otherwise the course stands for them.
+  ...made.flatMap((c) => ready(c).map((l) => entry("courses", "Course lesson", l.path, l.title, `${l.summary} In the course ${c.title}.`, [html(l.category), html(l.level), l.time ?? `${l.minutes} min`], words(l), sorted(l).category, " data-lesson hidden"))),
+];
+const kindButtons = [["courses", "Courses", made.length], ["tutorials", "Tutorials", shownTutorials.length], ...(shownNotebooks.length ? [["notebooks", "Notebooks", shownNotebooks.length]] : [])];
+const showRow = `<p class="filter show" role="group" aria-label="Show" hidden><span>Show</span>${kindButtons.map(([id, name, n]) => `<button type="button" data-show="${id}" aria-pressed="true">${name} (${n})</button>`).join("")}</p>`;
+const coursesSection = `<p id="count" class="note" aria-live="polite"></p>
+<ul class="list mixed" id="results">${homeRows.join("")}</ul>
+<nav class="pager" id="pager" aria-label="Pages" hidden><button type="button" id="previous">Previous</button><span id="page"></span><button type="button" id="next">Next</button></nav>
+<p class="note">Or see all <a href="tutorials/index.html">${shownTutorials.length} tutorials in order</a> and all <a href="courses/index.html">${made.length} courses</a>.</p>`;
 write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main class="home"><h1>Learn bioinformatics</h1>
 <p class="lead">Real analyses in BioLang, Python, R, JavaScript, Dart, .NET, Go and C, checked against the original tools. New here? ${first?.ready ? `Start with <a href="tutorials/hello-genomics/index.html">${html(first.facts.title)}</a>, ${first.facts.minutes} minutes.` : `Start with <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">a first analysis</a>.`}</p>
-${tabBar}
 <p class="search"><label for="search">Search tutorials${shownNotebooks.length ? ", notebooks" : ""} and courses</label><input id="search" type="search" placeholder="Topic, function or tool, such as DESeq2"></p>
+${showRow}
 ${filterButtons([...shownTutorials.map((t) => t.facts.category), ...made.map((c) => [...new Set(c.lessons.map((l) => l.category))].join("|"))], "Topic")}
 ${coursesSection}
-${shownNotebooks.length ? `<section data-results data-for="notebooks" hidden><h2>Notebooks</h2><ul class="list">${shownNotebooks.map(notebookRow).join("")}</ul></section>` : ""}
 ${listed.length ? `<section><h2>Books and practice</h2><ul class="list">${listed.map((l) => row(l, l.type)).join("")}</ul></section>` : ""}
 <p id="none" hidden>Nothing found. Try another word, or look in the <a href="https://www.biolang.dev/docs/">documentation</a>.</p></main>`));
 // Cloudflare Pages answers an address it has no page for with the home page, unless there is a 404.html.
