@@ -6,7 +6,8 @@ name: learn-pages
 
 on:
   push:
-    branches: [main]
+    # main is learn.biolang.dev; next goes to next.biolang-learn.pages.dev.
+    branches: [main, next]
     paths:
       - "learn/**"
       - "courses/**"
@@ -19,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: learn-pages
+  group: learn-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -45,9 +46,9 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, so the site was built but not published."
       - name: Publish to Cloudflare Pages
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && github.ref == 'refs/heads/main'
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/next')
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ${{ runner.temp }}/learn --project-name=biolang-learn --branch=main
+          command: pages deploy ${{ runner.temp }}/learn --project-name=biolang-learn --branch=${{ github.ref_name }}
