@@ -405,7 +405,9 @@ for (const c of made) {
 <p class="lead">${html(c.summary)}</p><p class="meta">${c.lessons.length} lessons, ${duration(minutes)}, ${html(levels(c.lessons).toLowerCase())}.${s ? ` Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>.` : ""}</p>
 <ol class="list steps">${c.lessons.map((l) => l.ready ? `<li><a href="${l.path.slice(c.id.length + 1)}"><b>${html(l.title)}</b><span>${l.minutes} min</span><i>${html(l.summary)}</i></a></li>`
   : `<li class="waiting"><b>${html(l.title)}</b><span>${l.minutes} min</span><i>${html(l.summary)} Not published yet: it is not yet checked with the published BioLang ${html(l.biolang)} and its packages.</i></li>`).join("")}</ol>
-${c.lessons[0]?.ready ? `<p><a href="${c.lessons[0].path.slice(c.id.length + 1)}">Start with lesson 1: ${html(c.lessons[0].title)}</a></p>` : ""}</main>`));
+${c.lessons[0]?.ready ? `<p><a href="${c.lessons[0].path.slice(c.id.length + 1)}">Start with lesson 1: ${html(c.lessons[0].title)}</a></p>` : ""}
+${c.after ? `<section class="after"><h2>${html(c.after.title)}</h2>
+${tutorialMarkdown(c.after.text, {})}</section>` : ""}</main>`));
   c.minutes = minutes;
 }
 const ready = (c) => c.lessons.filter((l) => l.ready);

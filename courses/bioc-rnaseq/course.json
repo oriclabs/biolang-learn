@@ -1,5 +1,9 @@
 {
  "id": "bioc-rnaseq",
  "title": "RNA-seq analysis with Bioconductor, in every language",
- "summary": "The Carpentries Incubator's bioc-rnaseq, episode by episode: import and annotate the counts of mouse cerebellum, check the samples, find the genes that change, designs, and gene sets, in BioLang and every SDK beside the course's own R."
+ "summary": "The Carpentries Incubator's bioc-rnaseq, episode by episode: import and annotate the counts of mouse cerebellum, check the samples, find the genes that change, designs, and gene sets, in BioLang and every SDK beside the course's own R.",
+ "after": {
+  "title": "After this course",
+  "text": "The course ends with a short reading, [\"Next steps\"](https://carpentries-incubator.github.io/bioc-rnaseq/08-next-steps.html), with no code. In short:\n\n- **Transcripts, not genes.** Every lesson here counted reads per gene. Salmon, kallisto and RSEM also estimate each transcript of a gene; those estimates can be tested directly, but they are noisier, since the transcripts of a gene are much alike. Methods made for them include swish and catchSalmon.\n\n- **Differential transcript usage.** Splicing questions ask whether the *share* of each transcript within a gene changes, so the transcripts are tested together, not one by one. The Bioconductor workflow \"Swimming downstream\" (Love and others, 2018) teaches it.\n\n- **Assembling transcripts.** When the annotation is incomplete, the reads themselves can be assembled into transcripts, guided by a genome or de novo. It needs deep sequencing; long reads can cover whole molecules and avoid assembly.\n\nThe keypoint of the course: plan the analysis first, so that there is enough data, and so that the right features (genes, transcripts or exons) are counted."
+ }
 }

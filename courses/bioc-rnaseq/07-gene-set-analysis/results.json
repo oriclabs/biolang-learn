@@ -1,0 +1,945 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-18",
+      "version": "1.9.1",
+      "build": "BioLang course-parts-brs, local build",
+      "system": "win32 x64",
+      "inputs": "ead530f9df02368c",
+      "seconds": 92.8,
+      "output": "genes 21198, changed between the sexes 54\nfirst: Lgr6 Myoc Fibcd1 Kcna4 Ctxn2 S100a9\ngenes on X and Y 1134\nfirst: Gm21950 Gm14346 Gm14345 Gm14351 Spin2-ps1 Gm3701\n13 41 54\n1121 20023 21144\n1134 20064 21198\nFisher p 3.90590e-06, odds ratio 5.66248e+00\nthe course's other table: p 3.90590e-06\nhypergeometric p 3.90590e-06, upper tail 3.90590e-06, turned 3.90590e-06\nTable: 10 rows x 2 cols\n gene_set   | gene  \n <str>      | <str> \n -----------+-------\n gene_set_1 | gene_1\n gene_set_1 | gene_2\n gene_set_1 | gene_3\n gene_set_2 | gene_1\n gene_set_2 | gene_3\n gene_set_2 | gene_4\n gene_set_2 | gene_5\n gene_set_2 | gene_6\n gene_set_3 | gene_4\n gene_set_3 | gene_7\n\ngene_set_1: gene_1 gene_2 gene_3\ngene_set_2: gene_1 gene_3 gene_4 gene_5 gene_6\ngene_set_3: gene_4 gene_7\ngo_bp go_bp_all go_cc go_cc_all go_mf go_mf_all\nBP terms with a gene directly 34775\nfirst: GO:0002764 GO:0001869 GO:0048863 GO:0006805 GO:0006953 GO:0006954\nBP gene sets 34775, 12285 terms\nTable: 6 rows x 2 cols\n gene  | pathway \n <str> | <str>   \n ------+---------\n 10327 | hsa00010\n 124   | hsa00010\n 125   | hsa00010\n 126   | hsa00010\n 127   | hsa00010\n 128   | hsa00010\n\nTable: 6 rows x 2 cols\n pathway  | name                                    \n <str>    | <str>                                   \n ---------+-----------------------------------------\n hsa01100 | Metabolic pathways - Homo sapiens (huma~\n hsa01200 | Carbon metabolism - Homo sapiens (human)\n hsa01210 | 2-Oxocarboxylic acid metabolism - Homo ~\n hsa01212 | Fatty acid metabolism - Homo sapiens (h~\n hsa01230 | Biosynthesis of amino acids - Homo sapi~\n hsa01232 | Nucleotide metabolism - Homo sapiens (h~\n\nTable: 6 rows x 2 cols\n gs_name               | gene_symbol\n <str>                 | <str>      \n ----------------------+------------\n HALLMARK_ADIPOGENESIS | Abca1      \n HALLMARK_ADIPOGENESIS | Abcb8      \n HALLMARK_ADIPOGENESIS | Acaa2      \n HALLMARK_ADIPOGENESIS | Acadl      \n HALLMARK_ADIPOGENESIS | Acadm      \n HALLMARK_ADIPOGENESIS | Acads      \n\nhallmark sets 50\nchanged between day 0 and day 8 1134\nfirst: 3110035E14Rik Sgk3 Kcnb2 Sbspon Gsta3 Lman2l\nGO terms below the cut-offs 623\nGO terms tested 5071, universe 25730, genes in it 954\nTable: 6 rows x 6 cols\n ID         | Description                       | GeneRatio | BgRatio   | pvalue    | p.adjust \n <str>      | <str>                             | <str>     | <str>     | <dbl>     | <dbl>    \n -----------+-----------------------------------+-----------+-----------+-----------+----------\n GO:0050900 | leukocyte migration               | 52/954    | 414/25730 | 1.544e-14 | 6.622e-11\n GO:0006935 | chemotaxis                        | 56/954    | 479/25730 | 3.282e-14 | 6.622e-11\n GO:0042330 | taxis                             | 56/954    | 481/25730 | 3.918e-14 | 6.622e-11\n GO:0030595 | leukocyte chemotaxis              | 37/954    | 238/25730 | 1.523e-13 | 1.93e-10 \n GO:0060326 | cell chemotaxis                   | 43/954    | 333/25730 | 1.173e-12 | 1.189e-9 \n GO:0002685 | regulation of leukocyte migration | 35/954    | 249/25730 | 1.339e-11 | 1.026e-8 \n\nEntrez IDs 1012\nTable: 6 rows x 6 cols\n ID       | Description                              | GeneRatio | BgRatio  | pvalue   | p.adjust              \n <str>    | <str>                                    | <str>     | <str>    | <dbl>    | <dbl>                 \n ---------+------------------------------------------+-----------+----------+----------+-----------------------\n mmu00590 | Arachidonic acid metabolism              | 16/468    | 89/11299 | 6.29e-7  | 0.00020189475931607843\n mmu00591 | Linoleic acid metabolism                 | 12/468    | 55/11299 | 1.915e-6 | 0.0003073948981385392 \n mmu00565 | Ether lipid metabolism                   | 11/468    | 49/11299 | 3.826e-6 | 0.00037990450294418893\n mmu00592 | alpha-Linolenic acid metabolism          | 8/468     | 25/11299 | 4.734e-6 | 0.00037990450294418893\n mmu04913 | Ovarian steroidogenesis                  | 12/468    | 64/11299 | 1.021e-5 | 0.0006557078576350536 \n mmu04061 | Viral protein interaction with cytokine~ | 14/468    | 95/11299 | 3.385e-5 | 0.0018111976678459203 \n\nTable: 6 rows x 5 cols\n ID                              | GeneRatio | BgRatio  | pvalue                 | p.adjust              \n <str>                           | <str>     | <str>    | <dbl>                  | <dbl>                 \n --------------------------------+-----------+----------+------------------------+-----------------------\n HALLMARK_MYOGENESIS             | 31/278    | 199/4291 | 2.838e-6               | 0.00013624061902846955\n HALLMARK_COMPLEMENT             | 25/278    | 185/4291 | 0.0002951560763981401  | 0.005194780441374164  \n HALLMARK_COAGULATION            | 20/278    | 134/4291 | 0.00032467377758588526 | 0.005194780441374164  \n HALLMARK_ALLOGRAFT_REJECTION    | 21/278    | 192/4291 | 0.011604531231762446   | 0.13925437478114935   \n HALLMARK_INFLAMMATORY_RESPONSE  | 21/278    | 197/4291 | 0.015264454885737116   | 0.1465387669030763    \n HALLMARK_ESTROGEN_RESPONSE_LATE | 20/278    | 194/4291 | 0.024581744910533044   | 0.1859348937213389    \n\nTable: 6 rows x 7 cols\n gene_set                     | hits  | n_genes | gene_set_size | n_total | p_value               | p_adjust            \n <str>                        | <int> | <int>   | <int>         | <int>   | <dbl>                 | <dbl>               \n -----------------------------+-------+---------+---------------+---------+-----------------------+---------------------\n HALLMARK_ADIPOGENESIS        | 9     | 1134    | 183           | 21198   | 0.6497055067312771    | 0.8548756667516805  \n HALLMARK_ALLOGRAFT_REJECTION | 21    | 1134    | 177           | 21198   | 0.0005251678844859775 | 0.006564598556074719\n HALLMARK_ANDROGEN_RESPONSE   | 6     | 1134    | 90            | 21198   | 0.35050563725400163   | 0.5653316729903253  \n HALLMARK_ANGIOGENESIS        | 4     | 1134    | 36            | 21198   | 0.12435105769993049   | 0.29607394690459643 \n HALLMARK_APICAL_JUNCTION     | 14    | 1134    | 184           | 21198   | 0.11735613646070298   | 0.29607394690459643 \n HALLMARK_APICAL_SURFACE      | 3     | 1134    | 41            | 21198   | 0.3769151286476443    | 0.5889298885119443  \n\nuniverses 4291 21198 111972\nup 656, down 478; GO terms 4208 and 3688",
+      "tables": "8760f7476faf0d06"
+    },
+    "bioconductor-genesets": {
+      "state": "RAN",
+      "date": "2026-12-18",
+      "version": "4.18.4",
+      "system": "win32 x64",
+      "inputs": "eb971dbc2bd7c657",
+      "seconds": 109.4,
+      "output": "genes 21198, changed between the sexes 54\nfirst: Lgr6 Myoc Fibcd1 Kcna4 Ctxn2 S100a9 \ngenes on X and Y 1134\nfirst: Gm21950 Gm14346 Gm14345 Gm14351 Spin2-ps1 Gm3701 \n     [,1]  [,2]  [,3]\n[1,]   13    41    54\n[2,] 1121 20023 21144\n[3,] 1134 20064 21198\nFisher p 3.90590e-06, odds ratio 5.66249e+00\nthe course's other table: p 3.90590e-06\nhypergeometric p 3.90590e-06, upper tail 3.90590e-06, turned 3.90590e-06\n     gene_set   gene\n1  gene_set_1 gene_1\n2  gene_set_1 gene_2\n3  gene_set_1 gene_3\n4  gene_set_2 gene_1\n5  gene_set_2 gene_3\n6  gene_set_2 gene_4\n7  gene_set_2 gene_5\n8  gene_set_2 gene_6\n9  gene_set_3 gene_4\n10 gene_set_3 gene_7\n$gene_set_1\n[1] \"gene_1\" \"gene_2\" \"gene_3\"\n\n$gene_set_2\n[1] \"gene_1\" \"gene_3\" \"gene_4\" \"gene_5\" \"gene_6\"\n\n$gene_set_3\n[1] \"gene_4\" \"gene_7\"\n\n [1] \"ACCNUM\"       \"ALIAS\"        \"ENSEMBL\"      \"ENSEMBLPROT\"  \"ENSEMBLTRANS\"\n [6] \"ENTREZID\"     \"ENZYME\"       \"EVIDENCE\"     \"EVIDENCEALL\"  \"GENENAME\"    \n[11] \"GENETYPE\"     \"GO\"           \"GOALL\"        \"IPI\"          \"MAP\"         \n[16] \"OMIM\"         \"ONTOLOGY\"     \"ONTOLOGYALL\"  \"PATH\"         \"PFAM\"        \n[21] \"PMID\"         \"PROSITE\"      \"REFSEQ\"       \"SYMBOL\"       \"UCSCKG\"      \n[26] \"UNIPROT\"     \nBP terms with a gene directly 34775\nBP gene sets 34775, 12285 terms\n     V1       V2\n1 10327 hsa00010\n2   124 hsa00010\n3   125 hsa00010\n4   126 hsa00010\n5   127 hsa00010\n6   128 hsa00010\n        V1                                                     V2\n1 hsa01100              Metabolic pathways - Homo sapiens (human)\n2 hsa01200               Carbon metabolism - Homo sapiens (human)\n3 hsa01210 2-Oxocarboxylic acid metabolism - Homo sapiens (human)\n4 hsa01212           Fatty acid metabolism - Homo sapiens (human)\n5 hsa01230     Biosynthesis of amino acids - Homo sapiens (human)\n6 hsa01232           Nucleotide metabolism - Homo sapiens (human)\n                gs_name gene_symbol\n1 HALLMARK_ADIPOGENESIS       Abca1\n2 HALLMARK_ADIPOGENESIS       Abcb8\n3 HALLMARK_ADIPOGENESIS       Acaa2\n4 HALLMARK_ADIPOGENESIS       Acadl\n5 HALLMARK_ADIPOGENESIS       Acadm\n6 HALLMARK_ADIPOGENESIS       Acads\nhallmark sets 50\nchanged between day 0 and day 8 1134\nfirst: 3110035E14Rik Sgk3 Kcnb2 Sbspon Gsta3 Lman2l \nGO terms below the cut-offs 623\nGO terms tested 5071, universe 25730, genes in it 954\n                   ID                       Description GeneRatio   BgRatio\nGO:0050900 GO:0050900               leukocyte migration    52/954 414/25730\nGO:0006935 GO:0006935                        chemotaxis    56/954 479/25730\nGO:0042330 GO:0042330                             taxis    56/954 481/25730\nGO:0030595 GO:0030595              leukocyte chemotaxis    37/954 238/25730\nGO:0060326 GO:0060326                   cell chemotaxis    43/954 333/25730\nGO:0002685 GO:0002685 regulation of leukocyte migration    35/954 249/25730\n                 pvalue     p.adjust\nGO:0050900 1.544498e-14 6.622355e-11\nGO:0006935 3.281626e-14 6.622355e-11\nGO:0042330 3.917781e-14 6.622355e-11\nGO:0030595 1.522653e-13 1.930343e-10\nGO:0060326 1.172757e-12 1.189410e-09\nGO:0002685 1.339390e-11 1.026246e-08\nEntrez IDs 1012\n               ID                                                   Description\nmmu00590 mmu00590                                   Arachidonic acid metabolism\nmmu00591 mmu00591                                      Linoleic acid metabolism\nmmu00565 mmu00565                                        Ether lipid metabolism\nmmu00592 mmu00592                               alpha-Linolenic acid metabolism\nmmu04913 mmu04913                                       Ovarian steroidogenesis\nmmu04061 mmu04061 Viral protein interaction with cytokine and cytokine receptor\n         GeneRatio  BgRatio       pvalue     p.adjust\nmmu00590    16/468 89/11299 6.289556e-07 0.0002018948\nmmu00591    12/468 55/11299 1.915233e-06 0.0003073949\nmmu00565    11/468 49/11299 3.825584e-06 0.0003799045\nmmu00592     8/468 25/11299 4.734012e-06 0.0003799045\nmmu04913    12/468 64/11299 1.021352e-05 0.0006557079\nmmu04061    14/468 95/11299 3.385416e-05 0.0018111977\n                                                             ID GeneRatio\nHALLMARK_MYOGENESIS                         HALLMARK_MYOGENESIS    31/278\nHALLMARK_COMPLEMENT                         HALLMARK_COMPLEMENT    25/278\nHALLMARK_COAGULATION                       HALLMARK_COAGULATION    20/278\nHALLMARK_ALLOGRAFT_REJECTION       HALLMARK_ALLOGRAFT_REJECTION    21/278\nHALLMARK_INFLAMMATORY_RESPONSE   HALLMARK_INFLAMMATORY_RESPONSE    21/278\nHALLMARK_ESTROGEN_RESPONSE_LATE HALLMARK_ESTROGEN_RESPONSE_LATE    20/278\n                                 BgRatio       pvalue     p.adjust\nHALLMARK_MYOGENESIS             199/4291 2.838346e-06 0.0001362406\nHALLMARK_COMPLEMENT             185/4291 2.951561e-04 0.0051947804\nHALLMARK_COAGULATION            134/4291 3.246738e-04 0.0051947804\nHALLMARK_ALLOGRAFT_REJECTION    192/4291 1.160453e-02 0.1392543748\nHALLMARK_INFLAMMATORY_RESPONSE  197/4291 1.526445e-02 0.1465387669\nHALLMARK_ESTROGEN_RESPONSE_LATE 194/4291 2.458174e-02 0.1859348937\n                                                 gene_set hits n_genes\nHALLMARK_ADIPOGENESIS               HALLMARK_ADIPOGENESIS    9    1134\nHALLMARK_ALLOGRAFT_REJECTION HALLMARK_ALLOGRAFT_REJECTION   21    1134\nHALLMARK_ANDROGEN_RESPONSE     HALLMARK_ANDROGEN_RESPONSE    6    1134\nHALLMARK_ANGIOGENESIS               HALLMARK_ANGIOGENESIS    4    1134\nHALLMARK_APICAL_JUNCTION         HALLMARK_APICAL_JUNCTION   14    1134\nHALLMARK_APICAL_SURFACE           HALLMARK_APICAL_SURFACE    3    1134\n                             gene_set_size n_total      p_value    p_adjust\nHALLMARK_ADIPOGENESIS                  183   21198 0.6497055067 0.854875667\nHALLMARK_ALLOGRAFT_REJECTION           177   21198 0.0005251679 0.006564599\nHALLMARK_ANDROGEN_RESPONSE              90   21198 0.3505056372 0.565331673\nHALLMARK_ANGIOGENESIS                   36   21198 0.1243510577 0.296073947\nHALLMARK_APICAL_JUNCTION               184   21198 0.1173561365 0.296073947\nHALLMARK_APICAL_SURFACE                 41   21198 0.3769151286 0.588929889\nuniverses 4291 21198 111972\nup 656, down 478; GO terms 4208 and 3688",
+      "tables": "cd26000d19f940c7"
+    },
+    "pydeseq2-genesets": {
+      "state": "RAN",
+      "date": "2026-12-18",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "6de68ad76d424676",
+      "seconds": 230.9,
+      "output": "genes 21198, changed between the sexes 45\nfirst: Lgr6 Myoc Kcna4 Ctxn2 Lor Tchh\ngenes on X and Y 1134\nfirst: Gm21950 Gm14346 Gm14345 Gm14351 Spin2-ps1 Gm3701\n[[   12    33    45]\n [ 1122 20031 21153]\n [ 1134 20064 21198]]\nFisher p 2.88154e-06, odds ratio 6.49068e+00\nthe course's other table: p 3.90590e-06\nhypergeometric p 2.88154e-06, upper tail 2.88154e-06, turned 2.88154e-06\n     gene_set    gene\n0  gene_set_1  gene_1\n1  gene_set_1  gene_2\n2  gene_set_1  gene_3\n3  gene_set_2  gene_1\n4  gene_set_2  gene_3\n5  gene_set_2  gene_4\n6  gene_set_2  gene_5\n7  gene_set_2  gene_6\n8  gene_set_3  gene_4\n9  gene_set_3  gene_7\n{'gene_set_1': ['gene_1', 'gene_2', 'gene_3'], 'gene_set_2': ['gene_1', 'gene_3', 'gene_4', 'gene_5', 'gene_6'], 'gene_set_3': ['gene_4', 'gene_7']}\nBP terms with a gene directly 34775\nfirst: GO:0002764 GO:0001869 GO:0048863 GO:0006805 GO:0006953 GO:0006954\nBP gene sets 34775, 12285 terms\n    gene   pathway\n0  10327  hsa00010\n1    124  hsa00010\n2    125  hsa00010\n3    126  hsa00010\n4    127  hsa00010\n5    128  hsa00010\n    pathway                                               name\n0  hsa01100          Metabolic pathways - Homo sapiens (human)\n1  hsa01200           Carbon metabolism - Homo sapiens (human)\n2  hsa01210  2-Oxocarboxylic acid metabolism - Homo sapiens...\n3  hsa01212       Fatty acid metabolism - Homo sapiens (human)\n4  hsa01230  Biosynthesis of amino acids - Homo sapiens (hu...\n5  hsa01232       Nucleotide metabolism - Homo sapiens (human)\n                 gs_name gene_symbol\n0  HALLMARK_ADIPOGENESIS       Abca1\n1  HALLMARK_ADIPOGENESIS       Abcb8\n2  HALLMARK_ADIPOGENESIS       Acaa2\n3  HALLMARK_ADIPOGENESIS       Acadl\n4  HALLMARK_ADIPOGENESIS       Acadm\n5  HALLMARK_ADIPOGENESIS       Acads\nhallmark sets 50\nchanged between day 0 and day 8 1152\nfirst: 3110035E14Rik Sgk3 Kcnb2 Sbspon Gsta3 Lman2l\nGO terms below the cut-offs 627\nGO terms tested 5093, universe 25730, genes in it 969\n           ID  ...      p.adjust\n0  GO:0050900  ...  1.269583e-10\n1  GO:0006935  ...  1.269583e-10\n2  GO:0042330  ...  1.269583e-10\n3  GO:0030595  ...  3.102583e-10\n4  GO:0060326  ...  1.998733e-09\n5  GO:0002685  ...  1.556021e-08\n\n[6 rows x 6 columns]\nEntrez IDs 1027\n         ID  ...  p.adjust\n0  mmu00590  ...  0.000246\n1  mmu00591  ...  0.000359\n2  mmu00565  ...  0.000424\n3  mmu00592  ...  0.000424\n4  mmu04913  ...  0.000762\n5  mmu04061  ...  0.002131\n\n[6 rows x 6 columns]\n                                ID GeneRatio   BgRatio    pvalue  p.adjust\n0              HALLMARK_MYOGENESIS    31/283  199/4291  0.000004  0.000199\n1              HALLMARK_COMPLEMENT    25/283  185/4291  0.000389  0.006576\n2             HALLMARK_COAGULATION    20/283  134/4291  0.000411  0.006576\n3     HALLMARK_ALLOGRAFT_REJECTION    21/283  192/4291  0.014028  0.168337\n4   HALLMARK_INFLAMMATORY_RESPONSE    21/283  197/4291  0.018351  0.176171\n5  HALLMARK_ESTROGEN_RESPONSE_LATE    20/283  194/4291  0.029101  0.219642\n                       gene_set  hits  ...   p_value  p_adjust\n0         HALLMARK_ADIPOGENESIS    10  ...  0.539014  0.770020\n1  HALLMARK_ALLOGRAFT_REJECTION    21  ...  0.000644  0.008045\n2    HALLMARK_ANDROGEN_RESPONSE     6  ...  0.364275  0.587541\n3         HALLMARK_ANGIOGENESIS     4  ...  0.129675  0.308750\n4      HALLMARK_APICAL_JUNCTION    15  ...  0.076740  0.225705\n5       HALLMARK_APICAL_SURFACE     3  ...  0.386531  0.603955\n\n[6 rows x 7 columns]\nuniverses 4291 21198 111972\nup 666, down 486; GO terms 4228 and 3705",
+      "tables": "39640f17071e10b8"
+    }
+  },
+  "comparisons": {
+    "bioconductor-genesets": [
+      {
+        "table": "numbers.csv",
+        "column": "value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 4.337197029269442e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_bp_human.csv",
+        "column": "genes",
+        "rows": 12285,
+        "same": 12285,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kegg_human.csv",
+        "column": "genes",
+        "rows": 373,
+        "same": 373,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kegg_human.csv",
+        "column": "name",
+        "rows": 373,
+        "same": 373,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "hallmark_sets.csv",
+        "column": "genes",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "Description",
+        "rows": 5071,
+        "same": 5071,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "Count",
+        "rows": 5071,
+        "same": 5071,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "BgRatio",
+        "rows": 5071,
+        "same": 5071,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "pvalue",
+        "rows": 5071,
+        "same": 5071,
+        "share": 1,
+        "typical": 3.2048354105021763e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "qvalue",
+        "rows": 5071,
+        "same": 5071,
+        "share": 1,
+        "typical": 3.251475307271868e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "Description",
+        "rows": 321,
+        "same": 321,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "Count",
+        "rows": 321,
+        "same": 321,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "BgRatio",
+        "rows": 321,
+        "same": 321,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "pvalue",
+        "rows": 321,
+        "same": 321,
+        "share": 1,
+        "typical": 5.97959333255927e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "qvalue",
+        "rows": 321,
+        "same": 321,
+        "share": 1,
+        "typical": 7.935497284255921e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_hallmark.csv",
+        "column": "Count",
+        "rows": 48,
+        "same": 48,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_hallmark.csv",
+        "column": "BgRatio",
+        "rows": 48,
+        "same": 48,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_hallmark.csv",
+        "column": "pvalue",
+        "rows": 48,
+        "same": 48,
+        "share": 1,
+        "typical": 1.8114912789782812e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_hallmark.csv",
+        "column": "qvalue",
+        "rows": 48,
+        "same": 48,
+        "share": 1,
+        "typical": 1.9992104958682626e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "hits",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "gene_set_size",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "p_hallmark",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": 5.232691064251704e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "p_coding",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": 2.9078241021788978e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "p_all",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": 9.583206060498516e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_metrics.csv",
+        "column": "DE_Ratio",
+        "rows": 5071,
+        "same": 5071,
+        "share": 1,
+        "typical": 4.059252933785727e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_metrics.csv",
+        "column": "GS_size",
+        "rows": 5071,
+        "same": 5071,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_metrics.csv",
+        "column": "log2_Enrichment",
+        "rows": 5071,
+        "same": 5071,
+        "share": 1,
+        "typical": 5.73884449826047e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_metrics.csv",
+        "column": "zScore",
+        "rows": 5071,
+        "same": 5071,
+        "share": 1,
+        "typical": 7.475280633617688e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_up.csv",
+        "column": "Count",
+        "rows": 4208,
+        "same": 4208,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_up.csv",
+        "column": "pvalue",
+        "rows": 4208,
+        "same": 4208,
+        "share": 1,
+        "typical": 2.6516825189815584e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_up.csv",
+        "column": "log2_Enrichment",
+        "rows": 4208,
+        "same": 4208,
+        "share": 1,
+        "typical": 5.716298633403079e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_down.csv",
+        "column": "Count",
+        "rows": 3688,
+        "same": 3688,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_down.csv",
+        "column": "pvalue",
+        "rows": 3688,
+        "same": 3688,
+        "share": 1,
+        "typical": 1.7917249952463382e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "go_down.csv",
+        "column": "log2_Enrichment",
+        "rows": 3688,
+        "same": 3688,
+        "share": 1,
+        "typical": 5.657341217229407e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-genesets": [
+      {
+        "table": "numbers.csv",
+        "column": "value",
+        "rows": 10,
+        "same": 3,
+        "share": 0.3,
+        "typical": 0.16666666666666666,
+        "worst": {
+          "row": "phyper_p",
+          "ours": 0.000003905900246570226,
+          "theirs": 0.0000028815414937488626
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_bp_human.csv",
+        "column": "genes",
+        "rows": 12285,
+        "same": 12285,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kegg_human.csv",
+        "column": "genes",
+        "rows": 373,
+        "same": 373,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kegg_human.csv",
+        "column": "name",
+        "rows": 373,
+        "same": 373,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "hallmark_sets.csv",
+        "column": "genes",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "Description",
+        "rows": 5093,
+        "same": 5071,
+        "share": 0.9956803455723542,
+        "typical": null,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": "intracellular ph elevation"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "Count",
+        "rows": 5093,
+        "same": 4795,
+        "share": 0.9414883172982526,
+        "typical": 0,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 1
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "BgRatio",
+        "rows": 5093,
+        "same": 5071,
+        "share": 0.9956803455723542,
+        "typical": null,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": "10/25730"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "pvalue",
+        "rows": 5093,
+        "same": 2045,
+        "share": 0.40153151384252894,
+        "typical": 0.02698048688423766,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 0.31883204669685616
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_go.csv",
+        "column": "qvalue",
+        "rows": 5093,
+        "same": 2989,
+        "share": 0.5868839583742391,
+        "typical": 0.018474767071714398,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 0.44276358172819635
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "Description",
+        "rows": 321,
+        "same": 321,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "Count",
+        "rows": 321,
+        "same": 303,
+        "share": 0.9439252336448598,
+        "typical": 0,
+        "worst": {
+          "row": "mmu03272",
+          "ours": 3,
+          "theirs": 5
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "BgRatio",
+        "rows": 321,
+        "same": 321,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "pvalue",
+        "rows": 321,
+        "same": 110,
+        "share": 0.3426791277258567,
+        "typical": 0.03790451457772896,
+        "worst": {
+          "row": "mmu03272",
+          "ours": 0.3543697125786432,
+          "theirs": 0.06202418884840427
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_kegg.csv",
+        "column": "qvalue",
+        "rows": 321,
+        "same": 187,
+        "share": 0.5825545171339563,
+        "typical": 0.01806991324422146,
+        "worst": {
+          "row": "mmu03272",
+          "ours": 0.49645614657262704,
+          "theirs": 0.17218976661211133
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_hallmark.csv",
+        "column": "Count",
+        "rows": 48,
+        "same": 43,
+        "share": 0.8958333333333334,
+        "typical": 0,
+        "worst": {
+          "row": "HALLMARK_ADIPOGENESIS",
+          "ours": 9,
+          "theirs": 10
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_hallmark.csv",
+        "column": "BgRatio",
+        "rows": 48,
+        "same": 48,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrich_hallmark.csv",
+        "column": "pvalue",
+        "rows": 48,
+        "same": 15,
+        "share": 0.3125,
+        "typical": 0.053330323350803344,
+        "worst": {
+          "row": "HALLMARK_MYOGENESIS",
+          "ours": 0.0000028383462297597825,
+          "theirs": 0.00000415460243711409
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "enrich_hallmark.csv",
+        "column": "qvalue",
+        "rows": 48,
+        "same": 5,
+        "share": 0.10416666666666667,
+        "typical": 0.05073416513745779,
+        "worst": {
+          "row": "HALLMARK_MYOGENESIS",
+          "ours": 0.00011652158206382264,
+          "theirs": 0.00017493062893111957
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "hits",
+        "rows": 50,
+        "same": 45,
+        "share": 0.9,
+        "typical": 0,
+        "worst": {
+          "row": "HALLMARK_ADIPOGENESIS",
+          "ours": 9,
+          "theirs": 10
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "gene_set_size",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "p_hallmark",
+        "rows": 50,
+        "same": 5,
+        "share": 0.1,
+        "typical": 0.04961586721387337,
+        "worst": {
+          "row": "HALLMARK_MYOGENESIS",
+          "ours": 0.000002838346229827593,
+          "theirs": 0.000004154602437078658
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "p_coding",
+        "rows": 50,
+        "same": 6,
+        "share": 0.12,
+        "typical": 0.06449323733282607,
+        "worst": {
+          "row": "HALLMARK_UV_RESPONSE_UP",
+          "ours": 0.09568556516468918,
+          "theirs": 0.057292834738738585
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "ora_hallmark.csv",
+        "column": "p_all",
+        "rows": 50,
+        "same": 28,
+        "share": 0.56,
+        "typical": 0.09134098788069724,
+        "worst": {
+          "row": "HALLMARK_ADIPOGENESIS",
+          "ours": 0.00009844060791142084,
+          "theirs": 0.000018925538993186386
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_metrics.csv",
+        "column": "DE_Ratio",
+        "rows": 5093,
+        "same": 4795,
+        "share": 0.9414883172982526,
+        "typical": 0,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 0.1
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_metrics.csv",
+        "column": "GS_size",
+        "rows": 5093,
+        "same": 5071,
+        "share": 0.9956803455723542,
+        "typical": 0,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 10
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_metrics.csv",
+        "column": "log2_Enrichment",
+        "rows": 5093,
+        "same": 0,
+        "share": 0,
+        "typical": 0.025138455932229607,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 0.9765632003909779
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_metrics.csv",
+        "column": "zScore",
+        "rows": 5093,
+        "same": 0,
+        "share": 0,
+        "typical": 0.02561498951892201,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 1.0357009073029586
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_up.csv",
+        "column": "Count",
+        "rows": 4228,
+        "same": 4044,
+        "share": 0.956480605487228,
+        "typical": 0,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 1
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_up.csv",
+        "column": "pvalue",
+        "rows": 4228,
+        "same": 2207,
+        "share": 0.521996215704825,
+        "typical": 0.021250054908319847,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 0.2887853742065861
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_up.csv",
+        "column": "log2_Enrichment",
+        "rows": 4228,
+        "same": 0,
+        "share": 0,
+        "typical": 0.028590248000961552,
+        "worst": {
+          "row": "GO:0051454",
+          "ours": null,
+          "theirs": 1.0937784423977932
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_down.csv",
+        "column": "Count",
+        "rows": 3705,
+        "same": 3582,
+        "share": 0.9668016194331984,
+        "typical": 0,
+        "worst": {
+          "row": "GO:0010992",
+          "ours": null,
+          "theirs": 1
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_down.csv",
+        "column": "pvalue",
+        "rows": 3705,
+        "same": 2452,
+        "share": 0.661808367071525,
+        "typical": 0.01284495251621081,
+        "worst": {
+          "row": "GO:0010992",
+          "ours": null,
+          "theirs": 0.2448230101581373
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "go_down.csv",
+        "column": "log2_Enrichment",
+        "rows": 3705,
+        "same": 0,
+        "share": 0,
+        "typical": 0.02698026263483341,
+        "worst": {
+          "row": "GO:0010992",
+          "ours": null,
+          "theirs": 1.2831410038545399
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "venn.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/venn.svg"
+      },
+      "bioconductor-genesets": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-genesets-venn.svg"
+      },
+      "pydeseq2-genesets": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-genesets-venn.svg"
+      }
+    },
+    "hypergeometric.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/hypergeometric.svg"
+      },
+      "bioconductor-genesets": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-genesets-hypergeometric.svg"
+      },
+      "pydeseq2-genesets": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-genesets-hypergeometric.svg"
+      }
+    },
+    "compare_universes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/compare_universes.svg"
+      },
+      "bioconductor-genesets": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-genesets-compare_universes.svg"
+      },
+      "pydeseq2-genesets": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-genesets-compare_universes.svg"
+      }
+    },
+    "go_barplot.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/go_barplot.svg"
+      },
+      "bioconductor-genesets": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-genesets-go_barplot.svg"
+      },
+      "pydeseq2-genesets": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-genesets-go_barplot.svg"
+      }
+    },
+    "go_dotplot.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/go_dotplot.svg"
+      },
+      "bioconductor-genesets": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-genesets-go_dotplot.svg"
+      },
+      "pydeseq2-genesets": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-genesets-go_dotplot.svg"
+      }
+    },
+    "enrichment_bars.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/enrichment_bars.svg"
+      },
+      "bioconductor-genesets": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-genesets-enrichment_bars.svg"
+      },
+      "pydeseq2-genesets": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-genesets-enrichment_bars.svg"
+      }
+    },
+    "z_scores.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/z_scores.svg"
+      },
+      "bioconductor-genesets": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-genesets-z_scores.svg"
+      },
+      "pydeseq2-genesets": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-genesets-z_scores.svg"
+      }
+    },
+    "enrichment_padj.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/enrichment_padj.png"
+      },
+      "bioconductor-genesets": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-genesets-enrichment_padj.png"
+      },
+      "pydeseq2-genesets": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-genesets-enrichment_padj.png"
+      }
+    },
+    "up_down.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/up_down.svg"
+      },
+      "bioconductor-genesets": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-genesets-up_down.svg"
+      },
+      "pydeseq2-genesets": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-genesets-up_down.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-18",
+    "inputs": "ee63cb0e0c287aa5"
+  },
+  "problems": []
+}

@@ -151,6 +151,8 @@ const how = {
   "bioc-annotation": r(tool("RSCRIPT", "Rscript"), "hgu95av2.db"),
   "pydeseq2-design": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   "bioconductor-design": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "ExploreModelMatrix"),
+  "pydeseq2-genesets": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "bioconductor-genesets": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "clusterProfiler"),
   tidyverse: r(tool("RSCRIPT", "Rscript"), "dplyr"),
   "plain-python": { version: () => command(".", tool("PYTHON", "python"), "-c", "import platform; print(platform.python_version())") },
   pandas: python(tool("PYTHON", "python"), "pandas"),
