@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFile
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deflateRawSync, inflateRawSync, crc32 } from "node:zlib";
+import { deflateRawSync, gunzipSync, inflateRawSync, crc32 } from "node:zlib";
 
 export const here = dirname(fileURLToPath(import.meta.url));
 export const courses = join(here, "..", "courses");
@@ -130,6 +130,29 @@ export function unzipMember(zipBytes, member) {
   throw new Error(`the archive has no ${member}`);
 }
 
+/** The bytes of one ordinary file of a tar archive, gzip-compressed (.tar.gz) or not. */
+export function untarMember(tarBytes, member) {
+  const tar = tarBytes[0] === 0x1f && tarBytes[1] === 0x8b ? gunzipSync(tarBytes) : tarBytes;
+  const text = (at, length) => tar.toString("utf8", at, at + length).replace(/\0[\s\S]*$/, "");
+  let longName = null;
+  for (let at = 0; at + 512 <= tar.length;) {
+    if (tar.subarray(at, at + 512).every((b) => b === 0)) break;
+    const size = parseInt(text(at + 124, 12).trim() || "0", 8);
+    const type = String.fromCharCode(tar[at + 156] || 0x30);
+    const prefix = text(at + 345, 155);
+    const name = longName ?? (prefix ? `${prefix}/${text(at, 100)}` : text(at, 100));
+    const start = at + 512;
+    longName = null;
+    if (type === "L") longName = tar.toString("utf8", start, start + size).replace(/\0[\s\S]*$/, "");
+    else if ((type === "0" || type === "\0") && name === member) return Buffer.from(tar.subarray(start, start + size));
+    at = start + Math.ceil(size / 512) * 512;
+  }
+  throw new Error(`the archive has no ${member}`);
+}
+
+/** One member of an archive, zip unless the dataset says "tar.gz". */
+export const archiveMember = (bytes, archive) => (archive.format === "tar.gz" ? untarMember : unzipMember)(bytes, archive.member);
+
 /** A dataset's bytes: from the cache, or from its source (taken out of its archive when it has one), always checked. */
 export async function fetchDataset(d) {
   const file = join(dataCache(), d.sha256);
@@ -143,7 +166,7 @@ export async function fetchDataset(d) {
       if (sha(whole) !== d.archive.sha256) throw new Error(`${d.url} has checksum ${sha(whole)}, not ${d.archive.sha256}`);
       cache(d.archive.sha256, whole);
     }
-    bytes = unzipMember(whole, d.archive.member);
+    bytes = archiveMember(whole, d.archive);
   } else bytes = await download(d.url);
   if (sha(bytes) !== d.sha256) throw new Error(`${d.path}: the file from ${d.url} has checksum ${sha(bytes)}, not ${d.sha256}`);
   cache(d.sha256, bytes);

@@ -37,6 +37,7 @@ export function review(folder, { strict = false } = {}) {
     must(/^[0-9a-f]{64}$/.test(d.sha256 ?? ""), `${d.path}: sha256 is missing`);
     for (const f of ["title", "url", "page", "bytes"]) must(d[f], `${d.path}: ${f} is missing`);
     if (d.archive) for (const f of ["member", "sha256", "bytes"]) must(d.archive[f], `${d.path}: archive.${f} is missing`);
+    if (d.archive) must([undefined, "zip", "tar.gz"].includes(d.archive.format), `${d.path}: archive.format is zip or tar.gz, not ${d.archive.format}`);
   }
   const ids = facts.implementations.map((p) => p.id);
   for (const id of LANGUAGES) must(ids.includes(id) || facts.missing?.[id], `no program for ${id}, and no reason in "missing"`);

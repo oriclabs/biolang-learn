@@ -6,8 +6,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { gzipSync } from "node:zlib";
 import { problems, review, reviewTutorial } from "./check.mjs";
-import { compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, unzipMember, zip } from "./lib.mjs";
+import { compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, untarMember, unzipMember, zip } from "./lib.mjs";
 import { codeSteps, compareText, tutorials } from "./tutorials.mjs";
 
 const table = (rows) => parseCsv("gene,log2fc,pvalue,padj\n" + rows.map((r) => r.join(",")).join("\n") + "\n");
@@ -152,6 +153,46 @@ test("a member of a zip archive comes out whole", () => {
   const packed = zip("project", { "data/peaks.bed": text, "README.txt": "hello" });
   assert.equal(unzipMember(packed, "project/data/peaks.bed").toString(), text);
   assert.throws(() => unzipMember(packed, "project/none.txt"), /no project\/none\.txt/);
+});
+
+/** A .tar.gz of files (name to text), as tar writes it; a name over 100 bytes gets a GNU long-name entry. */
+function tarGz(files) {
+  const header = (name, size, type) => {
+    const h = Buffer.alloc(512);
+    h.write(name.slice(0, 100), 0);
+    h.write("0000644\0", 100);
+    h.write(size.toString(8).padStart(11, "0") + "\0", 124);
+    h.write(" ".repeat(8), 148);
+    h.write(type, 156);
+    h.write("ustar\0" + "00", 257);
+    h.write((h.reduce((a, b) => a + b, 0).toString(8).padStart(6, "0")) + "\0 ", 148);
+    return h;
+  };
+  const pad = (b) => Buffer.concat([b, Buffer.alloc((512 - (b.length % 512)) % 512)]);
+  const parts = [];
+  for (const [name, text] of Object.entries(files)) {
+    const body = Buffer.from(text);
+    if (name.length > 100) parts.push(header("././@LongLink", name.length + 1, "L"), pad(Buffer.from(name + "\0")));
+    parts.push(header(name, body.length, "0"), pad(body));
+  }
+  return gzipSync(Buffer.concat([...parts, Buffer.alloc(1024)]));
+}
+
+test("a member of a tar.gz archive comes out whole, long names too", () => {
+  const long = `pkg/${"deep/".repeat(25)}counts.tsv`;
+  const packed = tarGz({ "pkg/DESCRIPTION": "Package: pkg\n", "pkg/data/a.rda": "x".repeat(700), [long]: "gene\t1\n" });
+  assert.equal(untarMember(packed, "pkg/data/a.rda").toString(), "x".repeat(700));
+  assert.equal(untarMember(packed, long).toString(), "gene\t1\n");
+  assert.throws(() => untarMember(packed, "pkg/none"), /no pkg\/none/);
+});
+
+test("an archive's format is zip or tar.gz", () => {
+  const l = lesson();
+  const file = join(l.folder, "lesson.json"), facts = JSON.parse(readFileSync(file, "utf8"));
+  facts.datasets.push({ path: "data/t.rda", title: "t", url: "https://x/p.tar.gz", page: "https://x/", bytes: 1, sha256: "a".repeat(64),
+    archive: { member: "p/t.rda", sha256: "b".repeat(64), bytes: 2, format: "tar.bz2" } });
+  writeFileSync(file, JSON.stringify(facts));
+  assert.match(problems(l.folder).join("\n"), /archive\.format is zip or tar\.gz, not tar\.bz2/);
 });
 
 test("the program reads its data from the cache, not from the lesson's folder", () => {
@@ -460,7 +501,8 @@ test("the JavaScript fetcher gets the files, takes members out of an archive, re
   const { fetcher } = await import("./fetchers.mjs");
   const sha = (x) => createHash("sha256").update(x).digest("hex");
   const archive = zip("p", { "b.txt": "member b\n", "c.txt": "member c\n" });
-  const files = { "/a.txt": Buffer.from("plain\n"), "/p.zip": archive };
+  const tarball = tarGz({ "q/d.txt": "member d\n" });
+  const files = { "/a.txt": Buffer.from("plain\n"), "/p.zip": archive, "/q.tar.gz": tarball };
   const server = createServer((request, answer) => {
     const body = files[request.url];
     answer.writeHead(body ? 200 : 404).end(body ?? "");
@@ -472,6 +514,8 @@ test("the JavaScript fetcher gets the files, takes members out of an archive, re
     { path: "data/a.txt", url: `${at}/a.txt`, page: at, bytes: 6, sha256: sha("plain\n") },
     { path: "data/b.txt", url: `${at}/p.zip`, page: at, bytes: 9, sha256: sha("member b\n"), archive: { ...whole, member: "p/b.txt" } },
     { path: "data/c.txt", url: `${at}/p.zip`, page: at, bytes: 9, sha256: sha("member c\n"), archive: { ...whole, member: "p/c.txt" } },
+    { path: "data/d.txt", url: `${at}/q.tar.gz`, page: at, bytes: 9, sha256: sha("member d\n"),
+      archive: { sha256: sha(tarball), bytes: tarball.length, member: "q/d.txt", format: "tar.gz" } },
     { path: "data/gone.txt", url: `${at}/gone.txt`, page: at, bytes: 1, sha256: "0".repeat(64) },
   ];
   const folder = mkdtempSync(join(tmpdir(), "get-data-"));
@@ -485,7 +529,8 @@ test("the JavaScript fetcher gets the files, takes members out of an archive, re
   try {
     let got = await run();
     assert.equal(got.code, 1);
-    for (const f of ["a", "b", "c"]) assert.match(got.out, new RegExp(`^ok  data/${f}.txt$`, "m"));
+    for (const f of ["a", "b", "c", "d"]) assert.match(got.out, new RegExp(`^ok  data/${f}.txt$`, "m"));
+    assert.equal(readFileSync(join(folder, "data/d.txt"), "utf8"), "member d\n");
     assert.match(got.out, /FAILED  data\/gone.txt: HTTP 404\n  Get it by hand: download http:\/\/127.0.0.1:\d+\/gone.txt\n  and save it as data\/gone.txt/);
     assert.equal(readFileSync(join(folder, "data/b.txt"), "utf8"), "member b\n");
     writeFileSync(join(folder, "data/a.txt"), "changed\n");
