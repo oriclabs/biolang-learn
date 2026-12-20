@@ -1,0 +1,87 @@
+# The rnaseqGene workflow's "Differential expression analysis": the airway genes tested for
+# a change with dexamethasone, DESeq2's way, more strictly, between two cell lines, and the
+# p-values adjusted for testing thousands of genes at once.
+
+# The DESeqDataSet of the earlier lessons, with the genes that have enough reads: whole
+# counts, Salmon's transcript lengths, and the design ~ cell + dex with untreated as the
+# reference.
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let assays = gse.assays.data.listData
+let col_data = gse.colData.listData
+let samples = colnames(assays.counts)
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = col_data.condition.values |> map(|v| renamed[v])
+let cell = col_data.donor.values
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N052611", dex: "untrt"}})
+let counts_all = to_table(assays.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let lengths_all = to_table(assays.length) |> rename("name", "gene")
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= 4
+})
+let counts = select_rows(counts_all, keep)
+let lengths = select_rows(lengths_all, keep)
+println(f"genes: {len(counts)}")
+
+let show = |name, test| {
+    let s = test.summary
+    println(f"{name}: up {s.up} down {s.down} outliers {s.outliers} low counts {s.low_mean} (mean count < {round(test.filter_threshold)})")
+}
+let columns = |t| t.results |> select("gene", "base_mean", "log2fc", "se", "stat", "pvalue", "padj")
+let first_rows = |t| t.results |> head(5) |> each(|g|
+    println(f"  {g.gene} {g.base_mean:.4f} {g.log2fc:.6f} {g.se:.6f} {g.stat:.6f} {g.pvalue:.5e}"))
+
+# Run the differential expression pipeline.
+# One call does it all, as DESeq does: size factors (here with the transcript lengths), each
+# gene's dispersion shrunk towards a trend, and a model fitted to each gene.
+let fit = nb_fit(counts, design, {lengths: lengths})
+
+# Build the results table.
+# The coefficient dextrt is treated over untreated, in each cell line; the same comparison
+# named by its factor and levels gives the same table.
+let res = nb_test(fit, {factor: "dex", level: "trt", versus: "untrt"})
+println(res.contrast)
+first_rows(res)
+show("dex trt vs untrt, padj < 0.1", res)
+write_csv(columns(res), "results.csv")
+
+# Lower the false discovery rate.
+# Telling the test the stricter level lets it choose the genes it leaves out for it.
+let res05 = nb_test(fit, "dextrt", {alpha: 0.05})
+let below = |t, level| t.results |> filter(|g| g.padj != nil && g.padj < level) |> len()
+let tested = |t| t.results |> filter(|g| g.padj != nil) |> len()
+println(f"padj < 0.05 with alpha 0.05: {below(res05, 0.05)} TRUE, {tested(res05) - below(res05, 0.05)} FALSE")
+
+# Raise the fold change threshold.
+# A test of whether the change is larger than 2 times either way, not merely different from 0.
+let lfc1 = nb_test(fit, "dextrt", {threshold: 1})
+println(f"padj < 0.1 with lfcThreshold 1: {below(lfc1, 0.1)} TRUE, {tested(lfc1) - below(lfc1, 0.1)} FALSE")
+write_csv(columns(lfc1), "lfc1.csv")
+
+# Compare two cell lines.
+# Any two levels of a factor: cell line N061011 over N61311.
+let by_cell = nb_test(fit, {factor: "cell", level: "N061011", versus: "N61311"})
+println(by_cell.contrast)
+first_rows(by_cell)
+show("cell N061011 vs N61311, padj < 0.1", by_cell)
+write_csv(columns(by_cell), "cell.csv")
+
+# Correct for multiple testing.
+# Of the genes with a p-value, how many lie below 0.05, how many of those chance alone would
+# give, and how many stay below 0.1 after Benjamini and Hochberg's adjustment.
+let with_p = res.results |> filter(|g| g.pvalue != nil)
+let low_p = with_p |> filter(|g| g.pvalue < 0.05) |> len()
+println(f"p below 0.05: {low_p} of {len(with_p)} tested")
+println(f"by chance alone up to {round(len(with_p) * 0.05)}, {round(len(with_p) * 0.05 / low_p * 100)}% of them")
+println(f"padj below 0.1: {below(res, 0.1)}")
+
+# Find the strongest changes.
+# The significant genes sorted by their change: the strongest down, then the strongest up.
+let sig = res.results |> filter(|g| g.padj != nil && g.padj < 0.1)
+let down = sig |> sort_by(|g| g.log2fc) |> head(6) |> mutate("direction", |g| "down")
+let up = sig |> sort_by(|g| 0 - g.log2fc) |> head(6) |> mutate("direction", |g| "up")
+let strongest = concat(down, up)
+strongest |> each(|g| println(f"  {g.direction} {g.gene} {g.base_mean:.4f} {g.log2fc:.5f} padj {g.padj:.5e}"))
+write_csv(strongest |> select("gene", "direction", "base_mean", "log2fc", "padj"), "strongest.csv")
+println("saved results.csv, lfc1.csv, cell.csv and strongest.csv")
