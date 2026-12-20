@@ -1,0 +1,460 @@
+{
+ "schema": 3,
+ "id": "rnaseq-gene-plotting-results",
+ "type": "lesson",
+ "title": "How do the results look?",
+ "summary": "How do the results look? Draw the counts of the gene that changes most surely, MA-plots of every gene's change before and after shrinking it, the p-values, a heatmap of the genes that vary most, and see why genes with few reads are left out of the test.",
+ "category": "RNA-seq",
+ "tags": [
+  "MA-plot",
+  "LFC shrinkage",
+  "apeglm",
+  "heatmap",
+  "independent filtering"
+ ],
+ "level": "Intermediate",
+ "minutes": 30,
+ "needs": [
+  "Which genes does dexamethasone change?, the fourth lesson of this course"
+ ],
+ "biolang": "1.10.0",
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "rnaseq-gene",
+  "title": "The Bioconductor RNA-seq workflow, in every language",
+  "order": 5
+ },
+ "source": {
+  "title": "RNA-seq workflow: gene-level exploratory analysis and differential expression (rnaseqGene 1.34.0)",
+  "authors": "authors of the rnaseqGene workflow, Michael I. Love, Simon Anders, Vladislav Kim and Wolfgang Huber",
+  "url": "https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html",
+  "licence": "Artistic-2.0",
+  "licenceUrl": "https://opensource.org/license/artistic-2-0",
+  "changed": "The steps follow the workflow's section \"Plotting results\" one by one; the R reference is the workflow's own code, loading gse from data/, saving each plot at the workflow's size and writing the tables the other programs write. The text and the other code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/gse.rda",
+   "title": "The whole experiment summarized to genes, as the airway package keeps it",
+   "url": "https://bioconductor.org/packages/3.22/data/experiment/src/contrib/airway_1.30.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/data/experiment/html/airway.html",
+   "bytes": 6197323,
+   "sha256": "95e1e05c9d4b54034417a64ec07d4be9e315a427d09e78c4f424fe7ceb645602",
+   "archive": {
+    "format": "tar.gz",
+    "sha256": "78f2179b25983313d5450876236f92b58c10d0845d62b7a832329e32c871cad1",
+    "bytes": 24756052,
+    "member": "airway/data/gse.rda"
+   }
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "rnaseqGene workflow (Bioconductor 3.22)",
+   "url": "https://bioconductor.org/packages/3.22/workflows/html/rnaseqGene.html"
+  }
+ ],
+ "references": [
+  {
+   "id": "bioconductor-plotting",
+   "name": "R",
+   "tool": "DESeq2, apeglm, ggplot2, ggbeeswarm, genefilter and pheatmap",
+   "file": "reference/bioconductor.R",
+   "run": "Rscript bioconductor.R",
+   "made": "The workflow's own code, loading gse from data/, each plot saved at the workflow's size, with the tables the other programs write",
+   "differences": [
+    {
+     "tables": [
+      "shrunken.csv"
+     ],
+     "columns": [
+      "log2fc"
+     ],
+     "reason": "SEARCH",
+     "least": 0.3
+    },
+    {
+     "tables": [
+      "shrunken.csv"
+     ],
+     "columns": [
+      "se"
+     ],
+     "reason": "SEARCH",
+     "least": 0.96
+    },
+    {
+     "tables": [
+      "shrunken.csv"
+     ],
+     "columns": [
+      "pvalue",
+      "padj",
+      "list"
+     ],
+     "reason": "SEARCH",
+     "least": 0.999
+    },
+    {
+     "tables": [
+      "pvalues.csv"
+     ],
+     "columns": [
+      "genes"
+     ],
+     "reason": "SEARCH",
+     "least": 0.6
+    }
+   ]
+  },
+  {
+   "id": "pydeseq2-plotting",
+   "name": "Python reference",
+   "tool": "PyDESeq2, scipy, matplotlib and rdata",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us: PyDESeq2's fit, tests and apeglm shrinkage, scipy's clustering and matplotlib's plots",
+   "note": "PyDESeq2 takes no transcript lengths, so its size factors, means and every test differ from DESeq2's here, and its most surely changed gene is another.",
+   "differences": [
+    {
+     "tables": [
+      "counts.csv"
+     ],
+     "columns": [
+      "count"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    },
+    {
+     "tables": [
+      "shrunken.csv"
+     ],
+     "columns": [
+      "base_mean",
+      "log2fc",
+      "se",
+      "pvalue",
+      "padj",
+      "list"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    },
+    {
+     "tables": [
+      "pvalues.csv"
+     ],
+     "columns": [
+      "genes"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    },
+    {
+     "tables": [
+      "top_variable.csv"
+     ],
+     "columns": [
+      "SRR1039508",
+      "SRR1039509",
+      "SRR1039512",
+      "SRR1039513",
+      "SRR1039516",
+      "SRR1039517",
+      "SRR1039520",
+      "SRR1039521"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    },
+    {
+     "tables": [
+      "filtering.csv"
+     ],
+     "columns": [
+      "fraction"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    }
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "file": "counts.csv",
+   "rows": "samples",
+   "what": "The normalized counts of the gene with the smallest adjusted p-value, plus 0.5",
+   "columns": [
+    "dex",
+    "cell",
+    "count"
+   ]
+  },
+  {
+   "file": "shrunken.csv",
+   "rows": "genes",
+   "what": "Each gene's change with dexamethasone, shrunk with apeglm's prior, and its p-values",
+   "columns": [
+    "base_mean",
+    "log2fc",
+    "se",
+    "pvalue",
+    "padj"
+   ]
+  },
+  {
+   "file": "pvalues.csv",
+   "rows": "bins",
+   "what": "How many genes with a mean count above 1 have a p-value in each twentieth from 0 to 1",
+   "columns": [
+    "to",
+    "genes"
+   ]
+  },
+  {
+   "file": "top_variable.csv",
+   "rows": "genes",
+   "what": "The 20 genes whose VST values vary most, each as its difference from its own mean",
+   "columns": [
+    "SRR1039508",
+    "SRR1039509",
+    "SRR1039512",
+    "SRR1039513",
+    "SRR1039516",
+    "SRR1039517",
+    "SRR1039520",
+    "SRR1039521"
+   ]
+  },
+  {
+   "file": "filtering.csv",
+   "rows": "bins",
+   "what": "For seven bins of mean count, the fraction of genes with p < 0.05 in the test of a change larger than 2 times",
+   "columns": [
+    "fraction"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "counts.svg",
+   "what": "The normalized counts of the gene with the smallest adjusted p-value, by treatment",
+   "step": "Plot the counts of one gene.",
+   "references": {
+    "bioconductor-plotting": "counts.svg",
+    "pydeseq2-plotting": "counts.svg"
+   },
+   "notes": {
+    "bioconductor-plotting": "plotCounts spreads the points sideways at random: each program draws its own.",
+    "pydeseq2-plotting": "Another gene: PyDESeq2's most surely changed gene, and its own random spread."
+   },
+   "numbers": "counts.csv"
+  },
+  {
+   "file": "counts_beeswarm.svg",
+   "what": "The same counts coloured by cell line, as a beeswarm",
+   "step": "Plot the counts of one gene.",
+   "references": {
+    "bioconductor-plotting": "counts_beeswarm.svg",
+    "pydeseq2-plotting": "counts_beeswarm.svg"
+   },
+   "notes": {
+    "pydeseq2-plotting": "Another gene, PyDESeq2's."
+   },
+   "numbers": "counts.csv"
+  },
+  {
+   "file": "counts_lines.svg",
+   "what": "The same counts, each cell line's two samples joined",
+   "step": "Plot the counts of one gene.",
+   "references": {
+    "bioconductor-plotting": "counts_lines.svg",
+    "pydeseq2-plotting": "counts_lines.svg"
+   },
+   "notes": {
+    "pydeseq2-plotting": "Another gene, PyDESeq2's."
+   },
+   "numbers": "counts.csv"
+  },
+  {
+   "file": "ma_shrunken.svg",
+   "what": "MA-plot of the shrunken changes with dexamethasone, genes with padj < 0.1 in blue",
+   "step": "Shrink the fold changes, and draw the MA-plot.",
+   "references": {
+    "bioconductor-plotting": "ma_shrunken.svg",
+    "pydeseq2-plotting": "ma_shrunken.svg"
+   },
+   "numbers": "shrunken.csv"
+  },
+  {
+   "file": "ma.svg",
+   "what": "MA-plot of the changes before shrinking",
+   "step": "Shrink the fold changes, and draw the MA-plot.",
+   "references": {
+    "bioconductor-plotting": "ma.svg",
+    "pydeseq2-plotting": "ma.svg"
+   }
+  },
+  {
+   "file": "ma_labelled.svg",
+   "what": "The shrunken MA-plot with the gene of the counts plot circled and named",
+   "step": "Label one gene on the plot.",
+   "references": {
+    "bioconductor-plotting": "ma_labelled.svg",
+    "pydeseq2-plotting": "ma_labelled.svg"
+   },
+   "notes": {
+    "pydeseq2-plotting": "Another gene, PyDESeq2's."
+   }
+  },
+  {
+   "file": "pvalues.svg",
+   "what": "Histogram of the p-values of the genes with a mean count above 1",
+   "step": "Draw the histogram of p-values.",
+   "references": {
+    "bioconductor-plotting": "pvalues.svg",
+    "pydeseq2-plotting": "pvalues.svg"
+   },
+   "numbers": "pvalues.csv"
+  },
+  {
+   "file": "genes_heatmap.svg",
+   "what": "The 20 most variable genes, centred and clustered, with treatment and cell line above",
+   "step": "Cluster the most variable genes.",
+   "references": {
+    "bioconductor-plotting": "genes_heatmap.svg",
+    "pydeseq2-plotting": "genes_heatmap.svg"
+   },
+   "notes": {
+    "bioconductor-plotting": "pheatmap's layout: the names of the annotations beside their bars and the legends beside the key; the cells, clusters and colours are the same."
+   },
+   "numbers": "top_variable.csv"
+  },
+  {
+   "file": "filtering.svg",
+   "what": "The fraction of small p-values in seven bins of mean count",
+   "step": "See why low counts are filtered.",
+   "references": {
+    "bioconductor-plotting": "filtering.svg",
+    "pydeseq2-plotting": "filtering.svg"
+   },
+   "numbers": "filtering.csv"
+  }
+ ],
+ "columns": {
+  "gene": "Gene",
+  "sample": "Sample",
+  "dex": "Treatment",
+  "cell": "Cell line",
+  "count": "Normalized count plus 0.5",
+  "base_mean": "Mean of normalized counts",
+  "log2fc": "Shrunken log2 fold change",
+  "se": "Its posterior standard deviation",
+  "pvalue": "p-value",
+  "padj": "Adjusted p-value (Benjamini-Hochberg)",
+  "from": "Bin from",
+  "to": "Bin to",
+  "genes": "Genes",
+  "bin": "Bin of mean count",
+  "fraction": "Fraction with p < 0.05",
+  "SRR1039508": "Sample SRR1039508, as the difference from the gene's mean",
+  "SRR1039509": "Sample SRR1039509, as the difference from the gene's mean",
+  "SRR1039512": "Sample SRR1039512, as the difference from the gene's mean",
+  "SRR1039513": "Sample SRR1039513, as the difference from the gene's mean",
+  "SRR1039516": "Sample SRR1039516, as the difference from the gene's mean",
+  "SRR1039517": "Sample SRR1039517, as the difference from the gene's mean",
+  "SRR1039520": "Sample SRR1039520, as the difference from the gene's mean",
+  "SRR1039521": "Sample SRR1039521, as the difference from the gene's mean"
+ },
+ "checks": [
+  {
+   "what": "The gene with the smallest adjusted p-value",
+   "pattern": "top gene: (\\S+)"
+  },
+  {
+   "what": "Fraction of small p-values among genes with a mean count near 17",
+   "pattern": "~17 (\\S+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "Bioconductor",
+   "Python"
+  ],
+  "rows": [
+   [
+    "A gene's normalized counts",
+    "fit.counts[i][j] / fit.normalization_factors[i][j]",
+    "plotCounts(dds, gene, returnData = TRUE)",
+    "dds.layers[\"normed_counts\"]"
+   ],
+   [
+    "A beeswarm",
+    "layered_plot(t, {layers: [{geom: \"beeswarm\", cex: 3}]})",
+    "geom_beeswarm(cex = 3)",
+    "(placed by hand)"
+   ],
+   [
+    "Shrink the changes",
+    "nb_shrink(fit, \"dextrt\")",
+    "lfcShrink(dds, coef, type = \"apeglm\")",
+    "DeseqStats.lfc_shrink(coeff)"
+   ],
+   [
+    "MA-plot",
+    "ma_plot(t, {alpha: 0.1, y_limits: [-5, 5], x_scale: \"log10\", theme: \"base\"})",
+    "plotMA(res, ylim = c(-5, 5))",
+    "(drawn with matplotlib)"
+   ],
+   [
+    "Circle and name a gene",
+    "ma_plot(t, {..., highlight: [gene]})",
+    "points() and text()",
+    "Axes.annotate"
+   ],
+   [
+    "Clustered heatmap",
+    "clustered_heatmap(t, {order: \"hierarchical\", column_annotations})",
+    "pheatmap(mat, annotation_col)",
+    "scipy.cluster.hierarchy and imshow"
+   ],
+   [
+    "Quantiles",
+    "quantile(values, probabilities)",
+    "quantile(x, probs)",
+    "numpy.quantile"
+   ]
+  ]
+ },
+ "explained": [
+  "**DESeq2:** the counts plot, the p-value histogram and the filtering bins are DESeq2's to every digit; the 20 most variable genes are the same, their VST values within 0.0001. The shrunken changes are apeglm's within 0.004 for 99% of genes. Two differ more: ENSG00000101342, whose untreated counts are 9, 0, 4 and 0 and treated 37 to 69, has two peaks under apeglm's heavy-tailed prior, one near 0 and one near 4; apeglm stops at the one nearer its start, 3.9, and BioLang keeps the higher, 0.16. ENSG00000179593, with no untreated reads at all, has a change so poorly known that the two searches stop at 11.0 and 11.0 apart by 0.03.",
+  "**PyDESeq2:** it takes no transcript lengths, so its size factors and every mean, change and test differ, and its most surely changed gene is ENSG00000152583 rather than ENSG00000189221."
+ ],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "ENSG00000109906.13 6.34",
+   "729 shrunk, 984 before"
+  ]
+ }
+}

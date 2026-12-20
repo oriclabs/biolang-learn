@@ -1,0 +1,109 @@
+# The rnaseqGene workflow's "Plotting results": the counts of the gene that changes most
+# surely, MA-plots of every gene's change before and after shrinking it, the p-values, a
+# heatmap of the genes that vary most, and why genes with few reads are left out of the test.
+
+# The fit and tests of the last lesson, and the VST of the one before.
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let assays = gse.assays.data.listData
+let col_data = gse.colData.listData
+let samples = colnames(assays.counts)
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = col_data.condition.values |> map(|v| renamed[v])
+let cell = col_data.donor.values
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N052611", dex: "untrt"}})
+let counts_all = to_table(assays.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let lengths_all = to_table(assays.length) |> rename("name", "gene")
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= 4
+})
+let counts = select_rows(counts_all, keep)
+let lengths = select_rows(lengths_all, keep)
+let genes = counts |> map(|r| r.gene)
+let fit = nb_fit(counts, design, {lengths: lengths})
+let res = nb_test(fit, {factor: "dex", level: "trt", versus: "untrt"})
+let lfc1 = nb_test(fit, "dextrt", {threshold: 1})
+let vsd = vst(counts, {design: design, lengths: lengths, nsub: 1000})
+
+# Plot the counts of one gene.
+# The gene with the smallest adjusted p-value, its counts divided by each sample's
+# normalization factor, plus 0.5 so a count of 0 can sit on a log scale.
+let top_gene = (res.results |> filter(|g| g.padj != nil) |> sort_by(|g| g.padj) |> head(1))[0].gene
+println(f"top gene: {top_gene}")
+let at = index_of(genes, top_gene)
+let gene_counts = table(range(0, len(samples)) |> map(|j| {sample: samples[j], dex: dex[j], cell: cell[j],
+    count: fit.counts[at][j] / fit.normalization_factors[at][j] + 0.5}))
+write_csv(gene_counts, "counts.csv")
+let by_dex = {x: "dex", y: "count", x_levels: ["untrt", "trt"], y_scale: "log10"}
+save_svg(layered_plot(gene_counts, {...by_dex, layers: [{geom: "jitter", jitter_width: 0.05, shape: "circle open"}],
+    theme: "base", title: top_gene, xlabel: "group", ylabel: "normalized count", width: 360, height: 360}), "counts.svg")
+save_svg(layered_plot(gene_counts, {...by_dex, color_by: "cell", layers: [{geom: "beeswarm", cex: 3}],
+    width: 384, height: 288}), "counts_beeswarm.svg")
+save_svg(layered_plot(gene_counts, {...by_dex, color_by: "cell", group: "cell",
+    layers: [{geom: "point", size: 3}, {geom: "line"}], width: 384, height: 288}), "counts_lines.svg")
+
+# Shrink the fold changes, and draw the MA-plot.
+# The change with dexamethasone, shrunk towards 0 as far as its genes' counts leave it unsure,
+# with a Cauchy prior as apeglm uses; the genes with padj < 0.1 in blue.
+println(fit.design.col_names)
+let shrunk = nb_shrink(fit, "dextrt")
+let padj_of = res.results |> map(|g| g.padj)
+let pvalue_of = res.results |> map(|g| g.pvalue)
+let shrunken = shrunk.results |> mutate("pvalue", |g| pvalue_of[index_of(genes, g.gene)])
+    |> mutate("padj", |g| padj_of[index_of(genes, g.gene)])
+write_csv(shrunken |> select("gene", "base_mean", "log2fc", "posterior_sd", "pvalue", "padj") |> rename("posterior_sd", "se"), "shrunken.csv")
+let ma = {alpha: 0.1, y_limits: [-5, 5], x_scale: "log10", theme: "base", width: 360, height: 360}
+save_svg(ma_plot(shrunken, ma), "ma_shrunken.svg")
+save_svg(ma_plot(res.results, ma), "ma.svg")
+
+# Label one gene on the plot.
+save_svg(ma_plot(shrunken, {...ma, highlight: [top_gene], highlight_color: "dodgerblue"}), "ma_labelled.svg")
+
+# Draw the histogram of p-values.
+# Genes with a mean count above 1, so genes with almost no reads do not pile up at 1.
+let tested = shrunken |> filter(|g| g.base_mean > 1 && g.pvalue != nil)
+let edges = range(0, 21) |> map(|i| i / 20)
+save_svg(layered_plot(tested, {x: "pvalue", layers: [{geom: "histogram", breaks: edges, fill: "grey50", color: "white"}],
+    theme: "base", title: "Histogram of p-values", xlabel: "p-value", ylabel: "Frequency", width: 360, height: 360}), "pvalues.svg")
+let pvalues = tested |> map(|g| g.pvalue)
+write_csv(table(range(0, 20) |> map(|i| {from: edges[i], to: edges[i + 1],
+    genes: pvalues |> filter(|p| (p > edges[i] || (i == 0 && p == 0)) && p <= edges[i + 1]) |> len()})), "pvalues.csv")
+
+# Cluster the most variable genes.
+# The 20 genes whose VST values vary most across the samples, each shown as its difference from
+# its own mean, clustered both ways, with the treatment and cell line above.
+let spread = range(0, len(genes)) |> map(|k| {k: k, v: variance(vsd[k])}) |> sort_by(|x| 0 - x.v) |> head(20)
+let rows = select_rows(to_table(vsd) |> rename("name", "gene"), spread |> map(|x| x.k))
+    |> mutate("mean", |r| mean(samples |> map(|s| r[s])))
+let centred = samples |> reduce(|t, s| t |> mutate(s, |r| r[s] - r.mean), rows) |> select("gene", ...samples)
+write_csv(centred, "top_variable.csv")
+# pheatmap picks the annotations' colours at random from a seeded sample; these are the ones it
+# picked for these levels.
+let by_column = |name| samples |> map(|s| (info |> filter(|r| r.sample == s))[0][name])
+save_svg(clustered_heatmap(centred, {order: "hierarchical", colors: "rdylbu", border: "grey60", title: "",
+    column_annotations: {dex: by_column("dex"), cell: by_column("cell")}, annotation_order: ["dex", "cell"],
+    annotation_colors: {dex: {untrt: "#D3BA00", trt: "#00DAE0"},
+        cell: {N052611: "#FF83FF", N061011: "#FF9289", N080611: "#82B7FF", N61311: "#00D65C"}},
+    row_labels_side: "right", column_label_angle: 90, width: 480, height: 480}), "genes_heatmap.svg")
+
+# See why low counts are filtered.
+# The genes in seven bins of mean count, and in each the fraction with p < 0.05 in the test of
+# a change larger than 2 times: genes with few reads almost never reach it.
+let means = lfc1.results |> filter(|g| g.base_mean > 0) |> map(|g| g.base_mean)
+let qs = concat([0], quantile(means, range(0, 7) |> map(|i| i / 6)))
+let signif2 = |x| {
+    let digits = 1 - floor(log10(abs(x)))
+    round(x, digits)
+}
+let bins = range(0, 7) |> map(|b| {
+    let inside = lfc1.results |> filter(|g| g.base_mean > qs[b] && g.base_mean <= qs[b + 1] && g.pvalue != nil)
+    {bin: f"~{round(signif2((qs[b] + qs[b + 1]) / 2))}",
+     fraction: (inside |> filter(|g| g.pvalue < 0.05) |> len()) / len(inside)}
+})
+write_csv(table(bins), "filtering.csv")
+bins |> each(|b| println(f"  {b.bin} {b.fraction:.6f}"))
+save_svg(layered_plot(table(bins), {x: "bin", y: "fraction", x_levels: bins |> map(|b| b.bin),
+    layers: [{geom: "col"}], theme: "base", xlabel: "mean normalized count", ylabel: "fraction of small p values",
+    width: 432, height: 360}), "filtering.svg")
+println("saved counts.csv, shrunken.csv, pvalues.csv, top_variable.csv and filtering.csv")
