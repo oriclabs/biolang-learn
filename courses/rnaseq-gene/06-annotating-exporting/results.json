@@ -1,0 +1,549 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-20",
+      "version": "1.9.2",
+      "build": "notebook-courses ff6e0030",
+      "system": "win32 x64",
+      "inputs": "5ef7e7dc839398af",
+      "seconds": 7.6,
+      "output": "tables: accessions alias chrlengths chromosome_locations chromosomes cytogenetic_locations ec ensembl ensembl2ncbi ensembl_prot ensembl_trans gene_info genes genetype go_bp go_bp_all go_cc go_cc_all go_mf go_mf_all kegg map_counts map_metadata metadata ncbi2ensembl omim pfam prosite pubmed refseq sqlite_stat1 sqlite_stat4 ucsc uniprot\nTable: 6 rows x 7 cols\n gene               | base_mean          | log2fc             | pvalue     | padj       | symbol   | entrez\n <str>              | <dbl>              | <dbl>              | <dbl>      | <dbl>      | <str>    | <str> \n -------------------+--------------------+--------------------+------------+------------+----------+-------\n ENSG00000189221.9  | 2371.265360577842  | 3.394261282027098  | 2.497e-138 | 3.992e-134 | MAOA     | 4128  \n ENSG00000120129.5  | 3417.255011177959  | 2.9699001241653717 | 3.489e-133 | 2.789e-129 | DUSP1    | 1843  \n ENSG00000101347.9  | 14106.719960958046 | 3.7493501054470384 | 1.696e-127 | 9.042e-124 | SAMHD1   | 25939 \n ENSG00000152583.12 | 973.4791558874458  | 4.5002204440349995 | 2.261e-115 | 9.039e-112 | SPARCL1  | 8404  \n ENSG00000196136.17 | 2708.309009269943  | 3.2432912237306772 | 1.243e-112 | 3.975e-109 | SERPINA3 | 12    \n ENSG00000211445.11 | 12502.88597627133  | 3.768055226096234  | 2.55e-111  | 6.796e-108 | GPX3     | 2878  \n\nnamed: 14570 of 16637\nwindow: chrX:42654907-44746824\nTable: 4 rows x 7 cols\n gene               | start    | end      | strand | log2fc             | group  | status\n <str>              | <int>    | <int>    | <str>  | <dbl>              | <str>  | <str> \n -------------------+----------+----------+--------+--------------------+--------+-------\n ENSG00000069509.5  | 44523639 | 44543001 | -      | 0.1177700617690236 | FUNDC1 | notsig\n ENSG00000069535.13 | 43766611 | 43882447 | -      | 1.1933661440080343 | MAOB   | sig   \n ENSG00000183690.12 | 44147882 | 44343672 | -      | 0.2516460234580126 | EFHC2  | notsig\n ENSG00000189221.9  | 43654907 | 43746824 | +      | 3.3835657360310973 | MAOA   | sig   \n\nsaved names.csv, results.csv, window.csv and tracks.svg",
+      "tables": "00c46f94e19840af"
+    },
+    "bioconductor-annotating": {
+      "state": "RAN",
+      "date": "2026-12-20",
+      "version": "1.54.0",
+      "system": "win32 x64",
+      "inputs": "6b97a3ea86d8c07d",
+      "seconds": 26.1,
+      "output": "columns: ACCNUM ALIAS ENSEMBL ENSEMBLPROT ENSEMBLTRANS ENTREZID ENZYME EVIDENCE EVIDENCEALL GENENAME GENETYPE GO GOALL IPI MAP OMIM ONTOLOGY ONTOLOGYALL PATH PFAM PMID PROSITE REFSEQ SYMBOL UCSCKG UNIPROT \nlog2 fold change (MLE): dex trt vs untrt \nWald test p-value: dex trt vs untrt \nDataFrame with 6 rows and 8 columns\n                    baseMean log2FoldChange     lfcSE      stat       pvalue\n                   <numeric>      <numeric> <numeric> <numeric>    <numeric>\nENSG00000189221.9   2371.265        3.39426  0.135575   25.0361 2.47518e-138\nENSG00000120129.5   3417.255        2.96990  0.120928   24.5593 3.44226e-133\nENSG00000101347.9  14106.720        3.74934  0.156084   24.0212 1.66892e-127\nENSG00000152583.12   973.479        4.50022  0.197111   22.8309 2.26145e-115\nENSG00000196136.17  2708.309        3.24329  0.143803   22.5538 1.23286e-112\nENSG00000211445.11 12502.886        3.76804  0.168068   22.4198 2.52549e-111\n                           padj      symbol      entrez\n                      <numeric> <character> <character>\nENSG00000189221.9  3.95806e-134        MAOA        4128\nENSG00000120129.5  2.75226e-129       DUSP1        1843\nENSG00000101347.9  8.89591e-124      SAMHD1       25939\nENSG00000152583.12 9.04071e-112     SPARCL1        8404\nENSG00000196136.17 3.94293e-109    SERPINA3          12\nENSG00000211445.11 6.73085e-108        GPX3        2878\nnamed: 14570 of 16637\nwindow: chrX:42654907-44746824, 4 genes",
+      "tables": "f330993135557e00"
+    },
+    "pydeseq2-plotting": {
+      "state": "RAN",
+      "date": "2026-12-20",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "a281b5342bc4def6",
+      "seconds": 55.4,
+      "output": "baseMean  log2FoldChange  ...    symbol entrez\nENSG00000152583.12    992.617907        4.559697  ...   SPARCL1   8404\nENSG00000101347.9   14133.090488        3.750477  ...    SAMHD1  25939\nENSG00000211445.11  12241.759642        3.726621  ...      GPX3   2878\nENSG00000120129.5    3380.259925        2.951707  ...     DUSP1   1843\nENSG00000189221.9    2330.673793        3.340071  ...      MAOA   4128\nENSG00000196136.17   2665.556423        3.214008  ...  SERPINA3     12\n\n[6 rows x 6 columns]\nnamed: 14570 of 16637\nwindow: chr4:86473335-88531061\n                       start       end  ...              group  status\nENSG00000109339.21  85990007  86594625  ...             MAPK10     sig\nENSG00000118762.7   88007668  88077777  ...               PKD2     sig\nENSG00000118777.11  88090264  88231322  ...              ABCG2  notsig\nENSG00000138642.14  88378739  88443111  ...              HERC6  notsig\nENSG00000138646.8   88457117  88506163  ...              HERC5     sig\nENSG00000145332.13  87160103  87240314  ...              KLHL8  notsig\nENSG00000145337.4   88520985  88523813  ...              PYURF     sig\nENSG00000152583.12  87473335  87531061  ...            SPARCL1     sig\nENSG00000163629.12  86594315  86815171  ...             PTPN13     sig\nENSG00000163633.11  86876205  86892422  ...            C4orf36     sig\nENSG00000163644.14  88257620  88284769  ...              PPM1K  notsig\nENSG00000170502.12  87422582  87459454  ...              NUDT9  notsig\nENSG00000170509.11  87303789  87322906  ...           HSD17B13  notsig\nENSG00000172493.20  86935002  87141054  ...               AFF1  notsig\nENSG00000198189.10  87336610  87391386  ...           HSD17B11     sig\nENSG00000284968.1   86924630  86936202  ...  ENSG00000284968.1  notsig\nENSG00000285458.1   86886472  86936178  ...  ENSG00000285458.1  notsig\n\n[17 rows x 6 columns]\nsaved names.csv, results.csv, window.csv and tracks.svg",
+      "tables": "d59c4b2eb23db606"
+    }
+  },
+  "comparisons": {
+    "bioconductor-annotating": [
+      {
+        "table": "names.csv",
+        "column": "symbol",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "names.csv",
+        "column": "entrez",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "base_mean",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 7.795625006447439e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "log2fc",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 6.613257104139685e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "se",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 0.0000219424220223692,
+        "state": "MATCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "stat",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 0.00002194300592802945,
+        "state": "MATCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "pvalue",
+        "rows": 100,
+        "same": 97,
+        "share": 0.97,
+        "typical": 0.004932757335854974,
+        "worst": {
+          "row": "ENSG00000124762.13",
+          "ours": 6.77806356061538e-44,
+          "theirs": 6.47295384007173e-44
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "padj",
+        "rows": 100,
+        "same": 97,
+        "share": 0.97,
+        "typical": 0.00493275733585384,
+        "worst": {
+          "row": "ENSG00000124762.13",
+          "ours": 1.8687588689275953e-41,
+          "theirs": 1.78463801476874e-41
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "symbol",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "entrez",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "list",
+        "ours": 100,
+        "theirs": 100,
+        "shared": 100,
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "window.csv",
+        "column": "chrom",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "window.csv",
+        "column": "start",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "window.csv",
+        "column": "end",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "window.csv",
+        "column": "strand",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "window.csv",
+        "column": "log2fc",
+        "rows": 4,
+        "same": 2,
+        "share": 0.5,
+        "typical": 0.001902905371879209,
+        "worst": {
+          "row": "ENSG00000069509.5",
+          "ours": 0.1177700617690236,
+          "theirs": 0.118399562437499
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "window.csv",
+        "column": "padj",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0.00033706333184162744,
+        "state": "MATCH"
+      },
+      {
+        "table": "window.csv",
+        "column": "group",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "window.csv",
+        "column": "status",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "window.csv",
+        "column": "list",
+        "ours": 2,
+        "theirs": 2,
+        "shared": 2,
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-plotting": [
+      {
+        "table": "names.csv",
+        "column": "symbol",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "names.csv",
+        "column": "entrez",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "base_mean",
+        "rows": 113,
+        "same": 8,
+        "share": 0.07079646017699115,
+        "typical": 0.008400945254645293,
+        "worst": {
+          "row": "ENSG00000233117.2",
+          "ours": 121.65432385919073,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "log2fc",
+        "rows": 113,
+        "same": 6,
+        "share": 0.05309734513274336,
+        "typical": 0.013933277158067765,
+        "worst": {
+          "row": "ENSG00000233117.2",
+          "ours": 4.8948713059508036,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "se",
+        "rows": 113,
+        "same": 0,
+        "share": 0,
+        "typical": 0.07645345532150931,
+        "worst": {
+          "row": "ENSG00000233117.2",
+          "ours": 0.29403264854082317,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "stat",
+        "rows": 113,
+        "same": 0,
+        "share": 0,
+        "typical": 0.08212640350244768,
+        "worst": {
+          "row": "ENSG00000233117.2",
+          "ours": 16.64737344727623,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "pvalue",
+        "rows": 113,
+        "same": 0,
+        "share": 0,
+        "typical": 0.9999999997300011,
+        "worst": {
+          "row": "ENSG00000233117.2",
+          "ours": 3.1617771214146325e-62,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "padj",
+        "rows": 113,
+        "same": 0,
+        "share": 0,
+        "typical": 0.9999999997752751,
+        "worst": {
+          "row": "ENSG00000233117.2",
+          "ours": 2.0223991179416557e-59,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "symbol",
+        "rows": 113,
+        "same": 87,
+        "share": 0.7699115044247787,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000233117.2",
+          "ours": null,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "entrez",
+        "rows": 113,
+        "same": 87,
+        "share": 0.7699115044247787,
+        "typical": 0,
+        "worst": {
+          "row": "ENSG00000233117.2",
+          "ours": null,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "list",
+        "ours": 100,
+        "theirs": 100,
+        "shared": 87,
+        "rows": 113,
+        "same": 87,
+        "share": 0.7699115044247787,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "window.csv",
+        "column": "chrom",
+        "rows": 21,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000069509.5",
+          "ours": "chrx",
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "window.csv",
+        "column": "start",
+        "rows": 21,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000069509.5",
+          "ours": 44523639,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "window.csv",
+        "column": "end",
+        "rows": 21,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000069509.5",
+          "ours": 44543001,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "window.csv",
+        "column": "strand",
+        "rows": 21,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000069509.5",
+          "ours": "-",
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "window.csv",
+        "column": "log2fc",
+        "rows": 21,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000069509.5",
+          "ours": 0.1177700617690236,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "window.csv",
+        "column": "padj",
+        "rows": 21,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000069509.5",
+          "ours": 0.6288928185440941,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "window.csv",
+        "column": "group",
+        "rows": 21,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000069509.5",
+          "ours": "fundc1",
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "window.csv",
+        "column": "status",
+        "rows": 21,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000069509.5",
+          "ours": "notsig",
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "window.csv",
+        "column": "list",
+        "ours": 2,
+        "theirs": 8,
+        "shared": 0,
+        "rows": 10,
+        "same": 0,
+        "share": 0,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "tracks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tracks.svg"
+      },
+      "bioconductor-annotating": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-annotating-tracks.svg"
+      },
+      "pydeseq2-plotting": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-plotting-tracks.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-20",
+    "inputs": "4a3f8597fae9952f"
+  },
+  "problems": []
+}

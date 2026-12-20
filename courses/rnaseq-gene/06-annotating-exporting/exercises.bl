@@ -1,0 +1,69 @@
+# Exercises for "Annotating and exporting results".
+
+# The fit and tests of the earlier lessons, and where each gene lies.
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let assays = gse.assays.data.listData
+let col_data = gse.colData.listData
+let samples = colnames(assays.counts)
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = col_data.condition.values |> map(|v| renamed[v])
+let cell = col_data.donor.values
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N052611", dex: "untrt"}})
+let counts_all = to_table(assays.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let lengths_all = to_table(assays.length) |> rename("name", "gene")
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= 4
+})
+let counts = select_rows(counts_all, keep)
+let lengths = select_rows(lengths_all, keep)
+let genes = counts |> map(|r| r.gene)
+let fit = nb_fit(counts, design, {lengths: lengths})
+let res = nb_test(fit, {factor: "dex", level: "trt", versus: "untrt"})
+let top_gene = (res.results |> filter(|g| g.padj != nil) |> sort_by(|g| g.padj) |> head(1))[0].gene
+# rowRanges keeps each gene's chromosome and strand run-length encoded: each value, and how
+# many genes in a row have it.
+let rr = gse.rowRanges
+let unrun = |rle| range(0, len(rle.values.values)) |> flat_map(|i| repeat([rle.values.values[i]], rle.lengths[i]))
+let chroms = unrun(rr.seqnames)
+let strands = unrun(rr.strand)
+let ranges = keep |> map(|i| {gene: rr.ranges.NAMES[i], chrom: chroms[i], start: rr.ranges.start[i],
+    end: rr.ranges.start[i] + rr.ranges.width[i] - 1, strand: strands[i]})
+
+# Name the genes.
+# Bioconductor's org.Hs.eg.db is a SQLite file inside the package: unpack it once and ask
+# it with SQL. mapIds(..., multiVals = "first") gives each key the first match in the order
+# the key's table lists them; SQLite's MIN() picks that row, and its other columns come from it.
+let unpack = |archive, member, file| {
+    if !file_exists(file) { untar(archive, "data", member) }
+    sqlite(file, {read_only: true})
+}
+let hs = unpack("data/org.Hs.eg.db_3.22.0.tar.gz", "org.Hs.eg.db/inst/extdata/", "data/org.Hs.eg.sqlite")
+let first_of = |table_name, field| {
+    let found = sql(hs, f"SELECT ensembl_id AS key, {field} AS value, MIN(ensembl.rowid) FROM ensembl JOIN {table_name} USING (_id) GROUP BY ensembl_id")
+    let by_key = {}
+    for r in found { by_key[r.key] = r.value }
+    by_key
+}
+let symbols = first_of("gene_info", "symbol")
+let entrez_ids = first_of("genes", "gene_id")
+# The Ensembl IDs carry a version after the dot, which the database does not use; a gene the
+# database does not know gets nil, as R's NA.
+let id = |gene| substr(gene, 0, 15)
+let symbol_of = |gene| if has_key(symbols, id(gene)) { symbols[id(gene)] } else { nil }
+let entrez_of = |gene| if has_key(entrez_ids, id(gene)) { entrez_ids[id(gene)] } else { nil }
+
+# 1. Of the genes with an adjusted p-value below 0.1, how many have no gene symbol, and
+#    how many of those go up with dexamethasone?
+let changed = res.results |> filter(|g| g.padj != nil && g.padj < 0.1)
+let unnamed = changed |> filter(|g| symbol_of(g.gene) == nil)
+println(f"1. {len(unnamed)} unnamed, {unnamed |> filter(|g| g.log2fc > 0) |> len()} up")
+
+# 2. Within 500,000 bases of DUSP1 on either side, how many genes were tested, and which
+#    of them has the smallest adjusted p-value after DUSP1 itself? Give its symbol.
+let dusp1 = genes |> filter(|g| symbol_of(g) == "DUSP1")
+let d = ranges[index_of(genes, dusp1[0])]
+let near = range(0, len(genes)) |> filter(|i| ranges[i].chrom == d.chrom && ranges[i].start <= d.end + 500000 && ranges[i].end >= d.start - 500000)
+let others = near |> filter(|i| genes[i] != dusp1[0] && res.results[i].padj != nil) |> sort_by(|i| res.results[i].padj)
+println(f"2. {len(near)} genes, then {symbol_of(genes[others[0]])}")
