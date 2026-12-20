@@ -1,0 +1,174 @@
+# The rnaseqGene workflow's "Exploratory analysis and visualization": the airway genes
+# with enough reads, their counts made comparable by the VST and the rlog, and the samples
+# compared by distances, PCA, generalized PCA and MDS.
+
+# The DESeqDataSet of the last lesson: whole counts, Salmon's transcript lengths, and the
+# samples named for the design ~ cell + dex with untreated as the reference.
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let assays = gse.assays.data.listData
+let col_data = gse.colData.listData
+let samples = colnames(assays.counts)
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = col_data.condition.values |> map(|v| renamed[v])
+let cell = col_data.donor.values
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N052611", dex: "untrt"}})
+let counts_all = to_table(assays.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let lengths_all = to_table(assays.length) |> rename("name", "gene")
+
+# Pre-filter the dataset.
+# A gene stays if at least 4 samples, the smallest group, have 10 reads or more.
+println(f"genes before: {len(counts_all)}")
+let smallest_group_size = 4
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= smallest_group_size
+})
+let counts = select_rows(counts_all, keep)
+let lengths = select_rows(lengths_all, keep)
+let genes = counts.gene
+println(f"genes kept: {len(counts)}")
+
+# See how the spread of counts grows with their mean.
+# Poisson counts with means from 0.1 to 100, 100 of each: their standard deviation grows with
+# the mean; after log2(x + 1) it is largest for the smallest counts. meanSdPlot of vsn draws
+# each row's standard deviation against its mean, counted in hexagons, with the running
+# median in red.
+set_seed(1)
+let lambda = range(0, 1000) |> map(|i| 10 ** (-1 + 3 * i / 999))
+let cts = lambda |> map(|l| rpois(100, l))
+fn mean_sd(rows, file) {
+    let spread = rows |> map(|r| {mean: mean(r), sd: stdev(r)}) |> table()
+    # The running median: rows ranked by mean, the median sd in windows of a tenth of them,
+    # every fortieth, placed at that quantile of the means.
+    let ranked_sd = (spread |> sort_by(|r| r.mean)).sd
+    let n = len(spread)
+    let line = range(1, 40) |> map(|i| {
+        let mid = i * 0.025
+        let window = range(0, n) |> filter(|k| abs((k + 1) / n - mid) <= 0.05) |> map(|k| ranked_sd[k])
+        {mean: quantile(spread.mean, mid), sd: median(window)}
+    }) |> table()
+    save_svg(layered_plot(spread, {x: "mean", y: "sd", fill_scale: "log", legend_title: "count",
+        layers: [{geom: "hex", bins: 50}, {geom: "line", data: line, color: "red"}], width: 576, height: 432}), file)
+}
+mean_sd(cts, "mean_sd_poisson.svg")
+mean_sd(cts |> map(|r| r |> map(|x| log2(x + 1))), "mean_sd_log.svg")
+
+# Transform the counts.
+# The VST and the rlog, each knowing the design (blind = FALSE) and Salmon's transcript
+# lengths, as DESeq2 takes them from tximeta. The VST fits its curve to 1000 genes spread
+# over the range of means.
+let vsd = vst(counts, {design: design, lengths: lengths, nsub: 1000})
+let rld = rlog(counts, {design: design, lengths: lengths})
+let first_three = |m, name| {
+    println(name)
+    for i in range(0, 3) { println(f"  {genes[i]} " + (m[i] |> map(|x| f"{x:.6f}") |> join(" "))) }
+}
+first_three(vsd, "vst")
+first_three(rld, "rlog")
+write_csv(to_table(vsd) |> rename("name", "gene"), "vst.csv")
+write_csv(to_table(rld) |> rename("name", "gene"), "rlog.csv")
+
+# Compare two samples after each transformation.
+# The first two samples against each other: log2 of normalized counts plus 1, the VST and
+# the rlog. The log spreads genes with few reads widely; the VST and the rlog pull them in.
+let factors = normalization_factors(counts, lengths)
+let n = len(genes)
+let pairs = |name, at| range(0, n) |> map(|i| {x: at(i, 0), y: at(i, 1), transformation: name})
+let normalized = |i, j| counts[i][samples[j]] / factors[i][j]
+let both = [
+    ...pairs("log2(x + 1)", |i, j| log2(normalized(i, j) + 1)),
+    ...pairs("vst", |i, j| vsd[i][j]),
+    ...pairs("rlog", |i, j| rld[i][j]),
+] |> table()
+save_svg(layered_plot(both, {x: "x", y: "y", layers: [{geom: "hex", bins: 80}], coord_fixed: true,
+    facet_by: "transformation", facet_levels: ["log2(x + 1)", "vst", "rlog"], facet_layout: "columns",
+    width: 576, height: 240}), "transform.svg")
+
+# Measure the distances between samples.
+# Euclidean distances between the samples' VST levels, clustered and drawn as pheatmap draws
+# them, darker for closer, each row named by treatment and cell line.
+let by_sample = vsd |> transpose()
+let apart = dist_matrix(by_sample, "euclidean")
+let labels = range(0, len(samples)) |> map(|j| f"{dex[j]} - {cell[j]}")
+let blues = ["#F7FBFF", "#DEEBF7", "#C6DBEF", "#9ECAE1", "#6BAED6", "#4292C6", "#2171B5", "#08519C", "#08306B"]
+let colors = color_ramp(reverse(blues), 255)
+let square = |m| table(range(0, len(samples)) |> map(|i| {
+    let row = {sample: samples[i]}
+    for j in range(0, len(samples)) { row[samples[j]] = m[i][j] }
+    row
+}))
+let heat = |m, file| save_svg(clustered_heatmap(m, {order: "hierarchical", distance: "given", linkage: "complete",
+    row_labels: labels, col_labels: false, row_labels_side: "right", title: "", colors: colors, border: "grey60",
+    width: 586, height: 432}), file)
+heat(apart, "distances.svg")
+write_csv(square(apart), "distances.csv")
+let nearest = |m, i| range(0, len(samples)) |> filter(|j| j != i) |> sort_by(|j| m[i][j]) |> first()
+println("nearest by VST distance: " + (range(0, len(samples)) |> map(|i| f"{samples[i]}>{samples[nearest(apart, i)]}") |> join(" ")))
+
+# Measure the Poisson distances.
+# Witten's Poisson distance works on the raw counts, raised to the power under which they fit
+# a Poisson model best.
+let poisd = poisson_distance(counts)
+println(f"Poisson distances on counts to the power {poisd.alpha:.4f}")
+heat(poisd.distances, "poisson_distances.svg")
+write_csv(square(poisd.distances), "poisson_distances.csv")
+
+# Draw the PCA plot.
+# plotPCA's way: the 500 genes whose VST levels vary most, centred, and the samples on the
+# first two components. A component's sign means nothing; each is turned as R turns it here,
+# SRR1039508 on the negative side.
+let spread = range(0, n) |> map(|i| {i: i, v: variance(vsd[i])}) |> sort_by(|g| 0 - g.v) |> head(500)
+let top = spread |> map(|g| vsd[g.i])
+let p = matrix(top) |> transpose() |> pca(2)
+let share = p.explained_variance_ratio
+let turn = |c| if p.scores[0][c] > 0 { -1.0 } else { 1.0 }
+let pc = |j, c| p.scores[j][c] * turn(c)
+let pct = |x| round(x * 100)
+println(f"PC1 {share[0] * 100:.1f}% PC2 {share[1] * 100:.1f}% of the variance")
+let places = info
+    |> mutate("group", |s| f"{s.dex}:{s.cell}")
+    |> mutate("PC1", |s| pc(index_of(samples, s.sample), 0))
+    |> mutate("PC2", |s| pc(index_of(samples, s.sample), 1))
+let axes = {xlabel: f"PC1: {pct(share[0])}% variance", ylabel: f"PC2: {pct(share[1])}% variance",
+    coord_fixed: true, layers: [{geom: "point", size: 3}], width: 576, height: 432}
+save_svg(layered_plot(places, {x: "PC1", y: "PC2", color_by: "group", ...axes}), "pca_groups.svg")
+let by_dex_cell = {color_by: "dex", color_levels: ["untrt", "trt"], shape_by: "cell"}
+save_svg(layered_plot(places, {x: "PC1", y: "PC2", ...by_dex_cell, ...axes, title: "PCA with VST data"}), "pca.svg")
+
+# Draw the generalized PCA plot.
+# GLM-PCA models the raw counts as Poisson, so nothing needs transforming. Its factors are on
+# their principal axes, each turned so that its loadings sum to more than 0.
+let gpca = glm_pca(counts, 2)
+println(f"GLM-PCA deviance {gpca.deviance:.1f}")
+let glm = info
+    |> mutate("dim1", |s| gpca.factors[index_of(samples, s.sample)][0])
+    |> mutate("dim2", |s| gpca.factors[index_of(samples, s.sample)][1])
+let points = {coord_fixed: true, layers: [{geom: "point", size: 3}], width: 576, height: 432}
+save_svg(layered_plot(glm, {x: "dim1", y: "dim2", ...by_dex_cell, ...points, title: "glmpca - Generalized PCA"}), "glmpca.svg")
+
+# Draw the MDS plots.
+# Classical multidimensional scaling places the samples so that their distances on the page
+# are as near the measured ones as two dimensions allow: from the VST distances and from the
+# Poisson distances. Each axis is turned as R's cmdscale turns it here.
+let mds_of = |d| {
+    let pts = cmdscale(d, 2).points
+    let sign = [if pts[0][0] > 0 { -1.0 } else { 1.0 }, if pts[0][1] < 0 { -1.0 } else { 1.0 }]
+    pts |> map(|r| [r[0] * sign[0], r[1] * sign[1]])
+}
+let mds_vst = mds_of(apart)
+let mds_pois = mds_of(poisd.distances)
+let placed = |pts| info |> mutate("1", |s| pts[index_of(samples, s.sample)][0])
+    |> mutate("2", |s| pts[index_of(samples, s.sample)][1])
+save_svg(layered_plot(placed(mds_vst), {x: "1", y: "2", ...by_dex_cell, ...points, title: "MDS with VST data"}), "mds_vst.svg")
+save_svg(layered_plot(placed(mds_pois), {x: "1", y: "2", ...by_dex_cell, ...points, title: "MDS with PoissonDistances"}), "mds_poisson.svg")
+
+let at = |s| index_of(samples, s.sample)
+write_csv(info
+    |> mutate("PC1", |s| pc(at(s), 0)) |> mutate("PC2", |s| pc(at(s), 1))
+    |> mutate("glm_dim1", |s| gpca.factors[at(s)][0]) |> mutate("glm_dim2", |s| gpca.factors[at(s)][1])
+    |> mutate("mds_vst_1", |s| mds_vst[at(s)][0]) |> mutate("mds_vst_2", |s| mds_vst[at(s)][1])
+    |> mutate("mds_poisson_1", |s| mds_pois[at(s)][0]) |> mutate("mds_poisson_2", |s| mds_pois[at(s)][1])
+    |> select("sample", "dex", "cell", "PC1", "PC2", "glm_dim1", "glm_dim2", "mds_vst_1", "mds_vst_2", "mds_poisson_1", "mds_poisson_2"),
+    "samples.csv")
+println("saved vst.csv, rlog.csv, distances.csv, poisson_distances.csv, samples.csv and the plots")
