@@ -122,6 +122,11 @@ so `bl notebook prepare` or the notebook page's Data panel fetches it, and `less
 which has the other languages, the references and the comparison. Exercises get an empty cell, and their
 answers are shown but do not run.
 
+Each reference program gets a notebook of its own beside the page, with the same text: Jupyter for Python
+(`lesson-pydeseq2.ipynb`) and R Markdown for R (`lesson-bioconductor.Rmd`), which RStudio and Quarto run.
+`learn/test.mjs` checks that every notebook's cells, put together, are its program, line for line, so
+each one runs what `learn/run.mjs` tested.
+
 ```sh
 node learn/check-bln.mjs                                    # every notebook
 node learn/check-bln.mjs courses/<course>/<lesson> tutorials/<name> --write <folder>

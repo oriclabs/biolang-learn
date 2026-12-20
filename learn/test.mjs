@@ -595,3 +595,31 @@ test("every lesson and tutorial becomes a notebook: a cell per step, its data as
     assert.ok(!/^\{(python|r|javascript|dotnet|go|dart|c)\} /m.test(text), `${t.name}: notes for other languages are left out`);
   }
 });
+
+test("each notebook's cells are its program, whole and in order, for BioLang and every reference", async () => {
+  const { codeOf, referenceNotebooks } = await import("./bln.mjs");
+  // Blank lines, the step comments the cells are cut at, and the line that makes out/ do not count.
+  const lines = (text, markers) => text.replace(/\r\n/g, "\n").split("\n").map((l) => l.trimEnd())
+    .filter((l) => l.trim() && !markers(l) && !/# where this notebook saves its files$/.test(l));
+  const check = (label, made, markers) => {
+    const program = readFileSync(join(made.folder, made.program.file), "utf8");
+    assert.deepEqual(lines(made.cells.join("\n"), () => false), lines(program, markers), `${label} ${made.program.id}`);
+  };
+  for (const [course, name] of lessons()) {
+    const folder = join(courses, course, name), facts = JSON.parse(readFileSync(join(folder, "lesson.json"), "utf8"));
+    const titles = readFileSync(join(folder, "lesson.md"), "utf8").replace(/\r\n/g, "\n").split("\n").filter((l) => l.startsWith("## Step: ")).map((l) => l.slice(9));
+    const marker = (l) => titles.includes(l.replace(/^\s*(#+|\/\/|\/\*)\s*/, "").replace(/\s*\*\/\s*$/, "").trim());
+    for (const p of [facts.implementations[0], ...facts.references]) check(`${course}/${name}`, { folder, ...codeOf("lesson", folder, course, name, p.id) }, marker);
+    for (const [file, text] of Object.entries(referenceNotebooks("lesson", folder, course, name))) {
+      if (file.endsWith(".ipynb")) {
+        const nb = JSON.parse(text);
+        assert.equal(nb.nbformat, 4, file);
+        assert.ok(nb.cells.some((c) => c.cell_type === "code"), `${course}/${name} ${file} has code`);
+      } else assert.ok(/^---\ntitle: /.test(text) && /^```\{r [a-z0-9-]+\}$/m.test(text), `${course}/${name} ${file}`);
+    }
+  }
+  for (const t of tutorials()) {
+    for (const p of [t.facts.implementations[0], ...(t.facts.references ?? [])]) check(t.name, { folder: t.folder, ...codeOf("tutorial", t.folder, t.name, p.id) }, () => false);
+    assert.ok(Object.keys(referenceNotebooks("tutorial", t.folder, t.name)).length >= 1, `${t.name} has a reference notebook`);
+  }
+});

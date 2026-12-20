@@ -8,7 +8,7 @@ import { NOTEBOOKS_PUBLISHED } from "./notebooks.mjs";
 import { base, categories, courses, here, inputs, listed as hasList, platforms, programs, projectFiles, read, setup } from "./lib.mjs";
 import { languageFiles, packDownloads, programName } from "./downloads.mjs";
 import { fetcher } from "./fetchers.mjs";
-import { lessonNotebook, steps, tutorialNotebook } from "./bln.mjs";
+import { lessonNotebook, referenceNotebooks, steps, tutorialNotebook } from "./bln.mjs";
 import { codeSteps, referenceSetup, tutorialInputs, tutorialProjectFiles, tutorialPrograms, tutorialText, tutorials, writesOut } from "./tutorials.mjs";
 
 // --released: only the lessons that pass the release check (node learn/check.mjs --released) get a page; the others
@@ -74,7 +74,7 @@ const write = (path, text) => {
  * that is not in its download, the download, and one line per data download
  * (a file and where to save it, or an archive and the files to copy out of it).
  */
-function filesBox(kind, packs, datasets, { out = false, internet = false, requires = "", notebook = null } = {}) {
+function filesBox(kind, packs, datasets, { out = false, internet = false, requires = "", notebook = null, others = [] } = {}) {
   const fetched = new Map(datasets.map((d) => [d.url, d.archive ? d.archive.bytes : d.bytes]));
   const total = [...fetched.values()].reduce((n, b) => n + b, 0);
   const needs = datasets.length
@@ -89,7 +89,8 @@ function filesBox(kind, packs, datasets, { out = false, internet = false, requir
   const one = packs.one.map((d) => `<a href="${d.file}" download>${html(programName(d.p))}</a> (${size(d.bytes)})`).join(", ");
   const holds = `the program, the project files its language needs${datasets.length ? ", <code>get_data</code> for the data" : ""}${out ? ", a folder <code>out</code> where it saves its files" : ""} and a README with the steps`;
   return `<section class="files" aria-labelledby="files"><h2 id="files">Files</h2>${before}${needs}<ul><li>Download this ${kind} for one language: ${one}. Each has ${holds}.</li><li>Or <a href="${packs.all.file}" download>every language</a> (${size(packs.all.bytes)}), a folder each.</li>${
-    notebook ? `<li>Or the BioLang program as a notebook, <a href="${notebook}" download>${notebook}</a>, a cell for each step with this page's text. Open it with <code>bl notebook serve</code>; its Data panel, or <code>bl notebook prepare ${notebook}</code>, fetches the data.</li>` : ""}${data}</ul>${
+    notebook ? `<li>Or the BioLang program as a notebook, <a href="${notebook}" download>${notebook}</a>, a cell for each step with this page's text. Open it with <code>bl notebook serve</code>; its Data panel, or <code>bl notebook prepare ${notebook}</code>, fetches the data.</li>` : ""}${
+    others.length ? `<li>The original tools' code as notebooks, with the same text: ${others.map((f) => `<a href="${f}" download>${f}</a>`).join(", ")} (Jupyter for Python, R Markdown for R).</li>` : ""}${data}</ul>${
     datasets.length ? `<p>Where the data comes from, and how to check it, is under <a href="#data">Data</a>.${internet ? " The programs also ask public databases, so they need the internet." : ""}</p>` : ""}</section>`;
 }
 
@@ -183,13 +184,14 @@ function lesson(course, name, where, checked) {
   write(`${course}/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
     `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article>${where.top}${checked ? "" : `<p class="draft"><strong>Draft.</strong> ${facts.draft ? `${html(facts.draft)} ` : ""}This lesson does not yet pass the release check: its results are not yet from the published BioLang ${html(facts.biolang)} and its packages, so they may change. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
 <p class="tags">Tags: ${facts.tags.map((t) => `<a href="ROOT/index.html?q=${encodeURIComponent(t)}">${html(t)}</a>`).join(", ")}</p>
-${markdown(intro)}${filesBox("lesson", packs, facts.datasets ?? [], { out: writesOut(all), notebook: "lesson.bln" })}<p class="choosing">Pick the language the code is shown in, and one to show beside it for comparison: the same program in another language, or the tool the original analysis used. Your choice is kept for every page of this site.</p><div class="bar">${choose}</div>${text}${where.end}</article></main>`));
+${markdown(intro)}${filesBox("lesson", packs, facts.datasets ?? [], { out: writesOut(all), notebook: "lesson.bln", others: Object.keys(referenceNotebooks("lesson", folder, course, name)) })}<p class="choosing">Pick the language the code is shown in, and one to show beside it for comparison: the same program in another language, or the tool the original analysis used. Your choice is kept for every page of this site.</p><div class="bar">${choose}</div>${text}${where.end}</article></main>`));
   for (const [file, bytes] of Object.entries(packs.zips)) writeFileSync(join(out, course, name, file), bytes);
   if (existsSync(join(folder, "figures"))) cpSync(join(folder, "figures"), join(out, course, name, "figures"), { recursive: true });
   // Each whole script on its own, beside the page.
   for (const i of all) writeFileSync(join(out, course, name, base(i.file)), i.code);
   // The BioLang program as a notebook, with the page's text: made from the same files.
   writeFileSync(join(out, course, name, "lesson.bln"), lessonNotebook(folder, course, name));
+  for (const [file, text] of Object.entries(referenceNotebooks("lesson", folder, course, name))) writeFileSync(join(out, course, name, file), text);
   return { ...facts, path: `${course}/${name}/index.html` };
 }
 
@@ -373,11 +375,12 @@ function tutorialPage(t, list, checked) {
   write(`tutorials/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
     `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><p class="up">Tutorial ${at + 1} of ${list.length}: <a href="../index.html">all tutorials</a></p>${checked ? "" : `<p class="draft"><strong>Draft.</strong> ${facts.draft ? `${html(facts.draft)} ` : ""}This tutorial does not yet pass the release check: its results are not yet from the published BioLang ${html(facts.biolang)} and its packages, so they may change. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. BioLang ${html(facts.biolang)}.</p>
 <p class="tags">Tags: ${facts.tags.map((x) => `<a href="ROOT/index.html?q=${encodeURIComponent(x)}">${html(x)}</a>`).join(", ")}</p>
-${tutorialMarkdown(text.intro, names)}${filesBox("tutorial", packs, facts.datasets, { out: writesOut(all), internet: facts.internet, requires: facts.requires, notebook: `${name}.bln` })}<p class="choosing">Pick the language the code is shown in, and one to show beside it for comparison: the same program in another language, or the tool the original analysis used. Your choice is kept for every page of this site.</p><div class="bar">${choose}</div>${joined}${pager}</article></main>`));
+${tutorialMarkdown(text.intro, names)}${filesBox("tutorial", packs, facts.datasets, { out: writesOut(all), internet: facts.internet, requires: facts.requires, notebook: `${name}.bln`, others: Object.keys(referenceNotebooks("tutorial", folder, name)) })}<p class="choosing">Pick the language the code is shown in, and one to show beside it for comparison: the same program in another language, or the tool the original analysis used. Your choice is kept for every page of this site.</p><div class="bar">${choose}</div>${joined}${pager}</article></main>`));
   for (const [file, bytes] of Object.entries(packs.zips)) writeFileSync(join(out, "tutorials", name, file), bytes);
   if (existsSync(join(folder, "figures"))) cpSync(join(folder, "figures"), join(out, "tutorials", name, "figures"), { recursive: true });
   for (const p of all) writeFileSync(join(out, "tutorials", name, base(p.file)), p.code);
   writeFileSync(join(out, "tutorials", name, `${name}.bln`), tutorialNotebook(folder, name));
+  for (const [file, text] of Object.entries(referenceNotebooks("tutorial", folder, name))) writeFileSync(join(out, "tutorials", name, file), text);
 }
 
 // The tutorials: each with a page when it passes the release check (or always, but for the published site).
