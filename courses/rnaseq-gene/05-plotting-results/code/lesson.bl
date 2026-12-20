@@ -54,11 +54,11 @@ let shrunken = shrunk.results |> mutate("pvalue", |g| pvalue_of[index_of(genes, 
     |> mutate("padj", |g| padj_of[index_of(genes, g.gene)])
 write_csv(shrunken |> select("gene", "base_mean", "log2fc", "posterior_sd", "pvalue", "padj") |> rename("posterior_sd", "se"), "shrunken.csv")
 let ma = {alpha: 0.1, y_limits: [-5, 5], x_scale: "log10", theme: "base", width: 360, height: 360}
-save_svg(ma_plot(shrunken, ma), "ma_shrunken.svg")
-save_svg(ma_plot(res.results, ma), "ma.svg")
+save_png(ma_plot(shrunken, ma), "ma_shrunken.png")
+save_png(ma_plot(res.results, ma), "ma.png")
 
 # Label one gene on the plot.
-save_svg(ma_plot(shrunken, {...ma, highlight: [top_gene], highlight_color: "dodgerblue"}), "ma_labelled.svg")
+save_png(ma_plot(shrunken, {...ma, highlight: [top_gene], highlight_color: "dodgerblue"}), "ma_labelled.png")
 
 # Draw the histogram of p-values.
 # Genes with a mean count above 1, so genes with almost no reads do not pile up at 1.

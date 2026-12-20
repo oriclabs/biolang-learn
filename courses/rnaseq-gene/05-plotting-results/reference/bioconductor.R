@@ -19,7 +19,8 @@ save <- function(plot, file, width = 5, height = 5) {
   invisible(dev.off())
 }
 drawn <- function(file, draw, width = 5, height = 5) {
-  svg(file, width = width, height = height)
+  if (endsWith(file, ".png")) png(file, width = width, height = height, units = "in", res = 144)
+  else svg(file, width = width, height = height)
   draw()
   invisible(dev.off())
 }
@@ -58,12 +59,12 @@ res <- lfcShrink(dds, coef="dex_trt_vs_untrt", type="apeglm")
 write.csv(data.frame(gene = rownames(res), base_mean = res$baseMean, log2fc = res$log2FoldChange,
                      se = res$lfcSE, pvalue = res$pvalue, padj = res$padj),
           "shrunken.csv", row.names = FALSE, na = "")
-drawn("ma_shrunken.svg", function() plotMA(res, ylim = c(-5, 5)))
+drawn("ma_shrunken.png", function() plotMA(res, ylim = c(-5, 5)))
 res.noshr <- results(dds, name="dex_trt_vs_untrt")
-drawn("ma.svg", function() plotMA(res.noshr, ylim = c(-5, 5)))
+drawn("ma.png", function() plotMA(res.noshr, ylim = c(-5, 5)))
 
 # Label one gene on the plot.
-drawn("ma_labelled.svg", function() {
+drawn("ma_labelled.png", function() {
   plotMA(res, ylim = c(-5,5))
   topGene <- rownames(res)[which.min(res$padj)]
   with(res[topGene, ], {

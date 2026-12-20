@@ -20,7 +20,10 @@ from scipy.cluster.hierarchy import dendrogram, linkage
 
 
 def save(fig, file):
-    fig.savefig(file, format="svg")
+    if file.endswith(".png"):
+        fig.savefig(file, dpi=144)
+    else:
+        fig.savefig(file, format="svg")
     plt.close(fig)
 
 
@@ -141,11 +144,11 @@ def ma_plot(table, file, label=None):
     save(fig, file)
 
 
-ma_plot(shrunken, "ma_shrunken.svg")
-ma_plot(unshrunk, "ma.svg")
+ma_plot(shrunken, "ma_shrunken.png")
+ma_plot(unshrunk, "ma.png")
 
 # Label one gene on the plot.
-ma_plot(shrunken, "ma_labelled.svg", label=shrunken["padj"].idxmin())
+ma_plot(shrunken, "ma_labelled.png", label=shrunken["padj"].idxmin())
 
 # Draw the histogram of p-values.
 # Genes with a mean count above 1, so genes with almost no reads do not pile up at 1.
