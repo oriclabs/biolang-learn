@@ -567,3 +567,31 @@ test("each language's download runs on its own, and the .NET project leaves the 
   assert.deepEqual(Object.keys(packs.zips), ["t-dotnet.zip", "t.zip"]);
   assert.equal(packs.one[0].file, "t-dotnet.zip");
 });
+
+test("every lesson and tutorial becomes a notebook: a cell per step, its data as inputs, a link to its page", async () => {
+  const { lessonNotebook, tutorialNotebook, lessonUrl } = await import("./bln.mjs");
+  const cellsOf = (text) => [...text.matchAll(/^```bl \{id=([a-z0-9-]+)\}\n/gm)].map((m) => m[1]);
+  for (const [course, name] of lessons()) {
+    const folder = join(courses, course, name), facts = JSON.parse(readFileSync(join(folder, "lesson.json"), "utf8"));
+    const text = lessonNotebook(folder, course, name), ids = cellsOf(text);
+    const steps = readFileSync(join(folder, "lesson.md"), "utf8").match(/^## Step: /gm)?.length ?? 0;
+    assert.ok(text.startsWith("---\nbln: 1\n"), `${course}/${name}`);
+    assert.ok(text.includes(`\nlesson: ${lessonUrl(course, name)}\n`), `${course}/${name} links to its page`);
+    assert.equal(new Set(ids).size, ids.length, `${course}/${name}: cell ids are unique`);
+    assert.ok(ids.length >= steps, `${course}/${name}: ${ids.length} cells for ${steps} steps`);
+    for (const d of facts.datasets ?? []) {
+      assert.ok(text.includes(`    path: "${d.path}"`) && text.includes(`    sha256: ${d.sha256}`), `${course}/${name}: input ${d.path}`);
+      if (d.archive) assert.ok(text.includes(`    member: "${d.archive.member}"`), `${course}/${name}: ${d.path} comes out of its archive`);
+    }
+    // The exercises' program is shown, not run: indented code is text in a notebook.
+    const answers = text.split("<details>")[1]?.split("</details>")[0] ?? "";
+    if (facts.exercises && /^## Exercises$/m.test(readFileSync(join(folder, "lesson.md"), "utf8"))) assert.ok(answers.includes(facts.exercises.answers[0]) && !/^```/m.test(answers), `${course}/${name}: the answers are shown and do not run`);
+  }
+  for (const t of tutorials()) {
+    const text = tutorialNotebook(t.folder, t.name), ids = cellsOf(text);
+    const steps = readFileSync(join(t.folder, "tutorial.md"), "utf8").match(/^## Step \d+:/gm)?.length ?? 0;
+    assert.ok(text.includes(`\nlesson: https://learn.biolang.dev/tutorials/${t.name}/\n`), t.name);
+    assert.ok(ids.filter((i) => i.startsWith("step-")).length === steps, `${t.name}: a cell for each of its ${steps} steps`);
+    assert.ok(!/^\{(python|r|javascript|dotnet|go|dart|c)\} /m.test(text), `${t.name}: notes for other languages are left out`);
+  }
+});

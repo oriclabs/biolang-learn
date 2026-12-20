@@ -20,6 +20,8 @@ is taken from the tested files, numbers and figures from `results.json`, which t
 | `learn/run-tutorial.mjs` | Runs a tutorial in every language and writes its `results.json` |
 | `learn/check.mjs` | Checks every lesson and tutorial without running it |
 | `learn/test.mjs` | Tests the runner, the check and the builder |
+| `learn/bln.mjs` | Makes each lesson and tutorial a BioLang notebook (`.bln`) |
+| `learn/check-bln.mjs` | Runs each notebook and its BioLang program, and checks they give the same |
 | `learn/projects/` | The project files each language's download needs |
 | `learn/listed.json` | Entries that live elsewhere: tutorials, books, practice |
 | `learn/design/` | The shared BioLang design, copied from biolang-website; do not edit it here |
@@ -109,6 +111,27 @@ once with a mark before each step, which gives the output each step shows on the
 
 `learn/listed.json` lists the tutorials on the home page by their id (`"tutorial"`); while a tutorial has
 no page on the published site, its entry links to where it was before, or, for a draft, is left out.
+
+## Lessons as notebooks
+
+Every lesson and tutorial is also a BioLang notebook, made when the site is built and put beside its page
+(`lesson.bln`, or `<tutorial>.bln`), with a link under Files. It has the page's text and a cell for each step:
+the BioLang program cut where the page cuts it. Its front matter lists the data as inputs, with the address,
+size and SHA-256 the lesson gives (and for a file inside an archive, the archive and the file's path in it),
+so `bl notebook prepare` or the notebook page's Data panel fetches it, and `lesson:` links back to the page,
+which has the other languages, the references and the comparison. Exercises get an empty cell, and their
+answers are shown but do not run.
+
+```sh
+node learn/check-bln.mjs                                    # every notebook
+node learn/check-bln.mjs courses/<course>/<lesson> tutorials/<name> --write <folder>
+```
+
+The check runs each notebook with `bl notebook` and the lesson's program with `bl run`, each in a new folder
+with the data. Every line the program prints must come out of the notebook in the same order (a notebook
+may print more, as a cell shows its last value), and every file the program writes must be the same, byte
+for byte. It needs a `bl` that knows notebook inputs inside archives (BioLang 1.10), from `BIOLANG_CLI` or
+the `PATH`.
 
 ## Notebook lessons
 
