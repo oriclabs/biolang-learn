@@ -104,13 +104,19 @@ if (search) {
   const filters = [...document.querySelectorAll("[data-filter]")], asked = new URLSearchParams(location.search);
   let category = filters.some((f) => f.dataset.filter === asked.get("category")) ? asked.get("category") : "";
   search.value = asked.get("q") ?? "";
+  // Home: the kinds shown, and the page of the one list.
+  const kinds = [...document.querySelectorAll("[data-show]")], results = document.getElementById("results"), size = 10;
+  const off = new Set((asked.get("hide") ?? "").split(",").filter((k) => kinds.some((b) => b.dataset.show === k)));
+  let page = Math.max(0, Number(asked.get("page") ?? 1) - 1) || 0;
+  if (kinds.length) kinds[0].parentElement.hidden = false;
   const find = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
     // Single lessons are listed only for a search or a category; otherwise the courses stand for them.
     const asking = words.length > 0 || category !== "";
     for (const item of document.querySelectorAll("[data-words]")) {
-      item.hidden = (category !== "" && !item.dataset.category.split("|").includes(category)) || !words.every((w) => item.dataset.words.includes(w));
+      // A row for browsing (a topic of notebooks) gives way to the single entries while searching.
+      item.hidden = (item.dataset.browse !== undefined && asking) || (item.dataset.lesson !== undefined && !asking) || off.has(item.dataset.kind) || (category !== "" && !item.dataset.category.split("|").includes(category)) || !words.every((w) => item.dataset.words.includes(w));
       if (!item.hidden) shown += 1;
     }
     // A long list shows its first few until asked for all, or until a search narrows it.
@@ -118,22 +124,54 @@ if (search) {
       const few = Number(list.dataset.few), items = [...list.children].filter((i) => !i.hidden);
       const cut = !asking && !list.dataset.all && items.length > few;
       items.forEach((i, n) => { if (cut && n >= few) i.hidden = true; });
-      more.hidden = !cut;
+      if (more) more.hidden = !cut;
     }
-    for (const part of document.querySelectorAll("main section")) part.hidden = !part.querySelector("[data-words]:not([hidden])") || (part.dataset.results !== undefined && !asking);
+    for (const part of document.querySelectorAll("main section")) {
+      if (!part.querySelector("[data-words]")) continue;
+      part.hidden = !part.querySelector("[data-words]:not([hidden])") || (part.dataset.results !== undefined && !asking);
+    }
     for (const f of filters) f.setAttribute("aria-pressed", String(f.dataset.filter === category));
-    document.getElementById("none").hidden = shown > 0;
+    if (results) {
+      const found = [...results.children].filter((i) => !i.hidden), pages = Math.max(1, Math.ceil(found.length / size));
+      page = Math.min(page, pages - 1);
+      found.forEach((i, n) => { i.hidden = n < page * size || n >= (page + 1) * size; });
+      document.getElementById("count").textContent = found.length ? `${found.length} ${asking ? "found" : "in all"}${pages > 1 ? `, ${page * size + 1} to ${Math.min(found.length, (page + 1) * size)} shown` : ""}` : "";
+      document.getElementById("pager").hidden = pages < 2;
+      document.getElementById("page").textContent = `Page ${page + 1} of ${pages}`;
+      document.getElementById("previous").disabled = page === 0;
+      document.getElementById("next").disabled = page >= pages - 1;
+      for (const b of kinds) b.setAttribute("aria-pressed", String(!off.has(b.dataset.show)));
+      // Each topic counts what it would show, with the kinds and the search as they are.
+      const counted = [...results.children].filter((i) => !off.has(i.dataset.kind) && (i.dataset.lesson === undefined || words.length > 0) && words.every((w) => i.dataset.words.includes(w)));
+      for (const f of filters) {
+        if (!f.dataset.filter) continue;
+        f.dataset.name ??= f.textContent.replace(/ \(\d+\)$/, "");
+        const n = counted.filter((i) => i.dataset.category.split("|").includes(f.dataset.filter)).length;
+        f.textContent = `${f.dataset.name} (${n})`;
+        f.hidden = n === 0 && f.dataset.filter !== category;
+      }
+    }
+    document.getElementById("none").hidden = document.querySelectorAll("[data-words]:not([hidden])").length > 0;
     // The address keeps the search, so that it can be shared.
     const now = new URLSearchParams();
     if (search.value.trim()) now.set("q", search.value.trim());
     if (category) now.set("category", category);
-    try { history.replaceState(null, "", `${now.size ? `?${now}` : location.pathname}`); } catch { /* opened from disk */ }
+    if (off.size) now.set("hide", [...off].join(","));
+    if (page > 0) now.set("page", String(page + 1));
+    try { history.replaceState(null, "", `${now.size ? `?${now}` : location.pathname}${location.hash}`); } catch { /* opened from disk */ }
   };
   const more = document.getElementById("more");
   more?.addEventListener("click", () => { more.closest("section").querySelector("[data-few]").dataset.all = "yes"; find(); });
-  for (const f of filters) f.addEventListener("click", () => { category = f.dataset.filter; find(); });
-  document.getElementById("categories").hidden = document.getElementById("categories").dataset.few === "true" && !category;
-  search.addEventListener("input", find);
+  for (const f of filters) f.addEventListener("click", () => { category = f.dataset.filter; page = 0; find(); });
+  // A kind button shows or hides its kind; the last one shown stays.
+  for (const b of kinds) b.addEventListener("click", () => {
+    if (off.has(b.dataset.show)) off.delete(b.dataset.show); else if (off.size < kinds.length - 1) off.add(b.dataset.show);
+    page = 0; find();
+  });
+  const turn = (step) => { page += step; find(); results.scrollIntoView({ block: "start" }); };
+  document.getElementById("previous")?.addEventListener("click", () => turn(-1));
+  document.getElementById("next")?.addEventListener("click", () => turn(1));
+  search.addEventListener("input", () => { page = 0; find(); });
   find();
 }
 for (const pre of document.querySelectorAll("pre")) {
@@ -150,7 +188,10 @@ for (const pre of document.querySelectorAll("pre")) {
 }
 const theme = document.getElementById("theme");
 if (theme && window.BioLangTheme) {
-  const name = () => { theme.textContent = BioLangTheme.get() === "dark" ? "Light" : "Dark"; theme.setAttribute("aria-label", `Use the ${theme.textContent.toLowerCase()} colours`); };
+  // A moon offers the dark colours, a sun the light ones.
+  const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>';
+  const name = () => { const dark = BioLangTheme.get() === "dark"; theme.innerHTML = dark ? sun : moon; const label = dark ? "Use the light colours" : "Use the dark colours"; theme.setAttribute("aria-label", label); theme.title = label; };
   theme.hidden = false;
   theme.addEventListener("click", () => BioLangTheme.toggle());
   document.addEventListener("biolang:theme", name);
@@ -174,4 +215,13 @@ if (contents) {
   };
   addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true });
   mark();
+}
+// The header marks the part of the site the page is in.
+// Paths are read from the site's root, the brand link's folder, so a copy in another folder marks the same.
+const root = new URL(".", document.querySelector(".top .brand")?.href ?? location.href).pathname;
+const inSite = (path) => (path.startsWith(root) ? path.slice(root.length) : path).split("/").filter(Boolean);
+for (const a of document.querySelectorAll(".top .sections a")) {
+  if (new URL(a.href).origin !== location.origin) continue;
+  const part = inSite(new URL(a.href).pathname)[0];
+  if (part && part !== "index.html" && inSite(location.pathname)[0] === part) a.setAttribute("aria-current", "page");
 }

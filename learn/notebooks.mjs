@@ -13,6 +13,13 @@ import { here, read } from "./lib.mjs";
 export const notebooksFolder = join(here, "..", "notebooks");
 export const STUDIO = "https://studio.biolang.dev/?lesson=oriclabs/";
 
+/**
+ * Notebook lessons are published once BioLang Notebook opens at notebook.biolang.dev, and then open there:
+ * studio.biolang.dev's lesson format is being retired. Until then the published site has no notebook pages, and
+ * LEARN_NOTEBOOKS=1 builds them for a preview. The lessons are still imported, run and checked as before.
+ */
+export const NOTEBOOKS_PUBLISHED = process.env.LEARN_NOTEBOOKS === "1";
+
 /** The notebook lessons, by topic and then name. */
 export function notebookLessons(root = notebooksFolder) {
   if (!existsSync(root)) return [];
