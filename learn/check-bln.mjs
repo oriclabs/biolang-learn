@@ -4,8 +4,8 @@
 // program prints must come out of the notebook, in the same order: a notebook may print more, as a cell shows its last
 // value. Every file the program writes (tables, figures) must be written by the notebook too, byte for byte.
 // --write <folder> keeps each notebook there, as <course>/<lesson>.bln. bl is BIOLANG_CLI, or bl from the PATH.
-// A tutorial that needs something this computer lacks (its "requires", such as Docker) is not checked when its own
-// program stops too, and is listed as not checked. Exit code 1 when a notebook cannot be made, fails, or gives
+// A tutorial that needs something this computer lacks (its "requires", such as Docker) is checked as far as its own
+// program goes when that stops too: the same printed lines, then the same error. It is listed as checked in part. Exit code 1 when a notebook cannot be made, fails, or gives
 // something else.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -56,15 +56,16 @@ function attempt(data, file, text, command, folders = []) {
     }
     writeFileSync(join(work, file), text);
     const before = new Set(Object.keys(files(work)));
-    let output, failed = null;
+    let output, failed = null, stderr = "";
     try {
       output = execFileSync(bl, [...command, file], { cwd: work, env, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
     } catch (error) {
       output = error.stdout ?? "";
-      failed = (error.stderr || error.message || "").trim().split("\n").slice(-6).join("\n");
+      stderr = String(error.stderr || error.message || "").replace(/\r\n/g, "\n");
+      failed = stderr.trim().split("\n").slice(-6).join("\n");
     }
     const written = Object.fromEntries(Object.entries(files(work)).filter(([p]) => !before.has(p) && !p.startsWith(".biolang/")));
-    return { output: output.replace(/\r\n/g, "\n"), written, failed };
+    return { output: output.replace(/\r\n/g, "\n"), written, failed, stderr };
   } finally {
     rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
@@ -121,8 +122,17 @@ for (const x of chosen) {
   const notebook = attempt(data, "lesson.bln", text, ["notebook", "--export", "md"]);
   const seconds = Math.round((performance.now() - began) / 1000);
   if (program.failed && x.facts.requires) {
-    // Its own program cannot run here either, so there is nothing to compare with.
-    console.log(`not checked: ${x.id} needs ${x.facts.requires}, and its program stops without it here`);
+    // Its own program stops here too: the notebook is checked as far as the program goes. What the program
+    // printed must come out of the notebook, and the notebook must stop with the program's error.
+    const stop = program.stderr.split("\n").find((l) => /^Error[: ]/.test(l)) ?? program.failed.split("\n")[0];
+    const shownHere = cellOutput(notebook.output);
+    const want = program.output.trimEnd().split("\n").filter((l) => l.trim());
+    const missing = missingLines(want, shownHere);
+    const wrong = [];
+    if (missing.length) wrong.push(`${missing.length} of ${want.length} printed lines are not in the notebook's output, first: ${JSON.stringify(missing[0])}`);
+    if (!shownHere.some((l) => l.includes(stop.replace(/^Error:\s*/, ""))) && !notebook.stderr.includes(stop)) wrong.push(`the notebook does not stop with the program's error: ${JSON.stringify(stop)}`);
+    console.log(`${wrong.length ? "FAIL" : "part"} ${x.id} (${seconds} s; needs ${x.facts.requires}: checked as far as its program goes here, ${want.length} lines, then the same stop: ${JSON.stringify(stop)})${wrong.length ? `\n     ${wrong.join("\n     ")}` : ""}`);
+    problems.push(...wrong.map((w) => `${x.id}: ${w}`));
     unchecked.push(x.id);
     continue;
   }
@@ -143,5 +153,5 @@ for (const x of chosen) {
   problems.push(...wrong.map((w) => `${x.id}: ${w}`));
 }
 const checked = chosen.length - unchecked.length;
-console.log(problems.length ? `\n${problems.length} problems` : `\nAll ${checked} notebooks checked give what their programs give.${unchecked.length ? ` Not checked: ${unchecked.join(", ")}.` : ""}`);
+console.log(problems.length ? `\n${problems.length} problems` : `\nAll ${checked} notebooks checked give what their programs give.${unchecked.length ? ` Checked only as far as their programs go here (they need something this computer lacks): ${unchecked.join(", ")}.` : ""}`);
 process.exit(problems.length ? 1 : 0);
