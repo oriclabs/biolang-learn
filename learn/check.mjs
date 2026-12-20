@@ -60,6 +60,10 @@ export function review(folder, { strict = false } = {}) {
   }
   if (there(facts.exercises.file)) must(facts.exercises.answers.length, "the exercises have no answers");
   if (facts.proof) there(facts.proof.file);
+  // The page names each compared column, so each needs its words in "columns".
+  for (const t of facts.tables ?? []) {
+    for (const c of t.columns ?? []) must(facts.columns?.[c], `${t.file}: say what the column ${c} is, in "columns"`);
+  }
   const steps = [...read(folder, "lesson.md").matchAll(/^## Step: (.*)$/gm)].map((m) => m[1]);
   for (const f of facts.figures ?? []) {
     must(/\.(png|svg)$/.test(f.file), `${f.file}: a figure is a PNG or an SVG`);

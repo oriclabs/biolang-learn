@@ -1,0 +1,73 @@
+# The rnaseqGene workflow's "The DESeqDataSet object, sample information and the design
+# formula": the airway experiment's samples named and ordered for the model, and the counts,
+# samples and design kept together, from the experiment and from a count matrix.
+
+# A factor as R prints it: its values, then its levels in order.
+let show = |f| println(join(f.values, " ") + "\nLevels: " + join(f.levels, " "))
+
+# Look at the samples.
+# The airway package keeps the experiment as gse; factors keep their levels.
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let col_data = gse.colData.listData
+println(f"sample columns: {keys(col_data) |> join(\" \")}")
+show(col_data.donor)
+show(col_data.condition)
+
+# Rename the columns.
+# cell for the donor's cell line and dex for the treatment.
+let cell = col_data.donor
+let dex = col_data.condition
+
+# Rename the levels.
+# New names in the same order: renaming must never reorder.
+println("levels: " + join(dex.levels, " "))
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = {levels: dex.levels |> map(|l| renamed[l]), values: dex.values |> map(|v| renamed[v])}
+
+# Choose the reference level.
+# The first level is the one the others are compared with: untreated.
+let relevel = |f, ref| {levels: [ref, ...(f.levels |> filter(|l| l != ref))], values: f.values}
+let dex = relevel(dex, "untrt")
+show(dex)
+
+# Count the reads.
+# Millions of fragments Salmon assigned to genes, per sample.
+let counts = gse.assays.data.listData.counts
+let samples = colnames(counts)
+let millions = col_sums(counts) |> map(|n| round(n / 1e6, 1))
+println(range(0, len(samples)) |> map(|j| f"{samples[j]} {millions[j]}") |> join("  "))
+
+# Make the DESeqDataSet.
+# DESeq2 needs whole counts: Salmon's estimates are rounded, an exact half to the even
+# neighbour as R rounds. The design ~ cell + dex tests the treatment while allowing for each
+# cell line's own level.
+let whole = |m| m |> mat_map(|x| round(x, {half: "even"}))
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell.values[j], dex: dex.values[j]}))
+let reference = {cell: cell.levels[0], dex: dex.levels[0]}
+let deseq_dataset = |counts, info| {
+    counts: whole(counts),
+    col_data: info,
+    design: model_matrix(info, "~ cell + dex", {rows: "sample", reference: reference}),
+}
+let dds = deseq_dataset(counts, info)
+println(f"dds: {nrow(dds.counts)} genes x {ncol(dds.counts)} samples, design ~ cell + dex")
+println(f"coefficients [{colnames(dds.design) |> join(\", \")}]")
+println(dds.design)
+write_csv(info, "samples.csv")
+let terms = colnames(dds.design)
+write_csv(table(range(0, len(samples)) |> map(|j| {
+    let row = {sample: samples[j]}
+    for k in range(0, len(terms)) { row[terms[k]] = dds.design[j][k] }
+    row
+})), "design.csv")
+
+# Start from a count matrix.
+# The same object from a table of counts and a table of samples, whose order must match.
+let count_data = whole(counts)
+let names = rownames(count_data)
+for i in range(0, 3) { println(f"  {names[i]} " + (count_data[i] |> map(|x| f"{x:.0f}") |> join(" "))) }
+println(f"columns match the samples: {colnames(count_data) == info.sample}")
+let dds_mat = deseq_dataset(count_data, info)
+println(f"the same counts: {dds_mat.counts == dds.counts}")
+let total = col_sums(dds.counts)
+println("whole reads: " + (range(0, len(samples)) |> map(|j| f"{samples[j]} {total[j]:.0f}") |> join(", ")))

@@ -148,6 +148,7 @@ const how = {
   lubridate: r(tool("RSCRIPT", "Rscript"), "lubridate"),
   "ggplot2-patchwork": r(tool("RSCRIPT", "Rscript"), "patchwork"),
   summarizedexperiment: r(tool("RSCRIPT", "Rscript"), "SummarizedExperiment"),
+  tximeta: r(tool("RSCRIPT", "Rscript"), "tximeta"),
   "bioc-annotation": r(tool("RSCRIPT", "Rscript"), "hgu95av2.db"),
   "pydeseq2-design": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   "bioconductor-design": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "ExploreModelMatrix"),
@@ -156,6 +157,8 @@ const how = {
   tidyverse: r(tool("RSCRIPT", "Rscript"), "dplyr"),
   "plain-python": { version: () => command(".", tool("PYTHON", "python"), "-c", "import platform; print(platform.python_version())") },
   pandas: python(tool("PYTHON", "python"), "pandas"),
+  "pandas-rdata": python(tool("PYTHON", "python"), "rdata"),
+  "pydeseq2-rdata": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   chippeakanno: r(tool("RSCRIPT", "Rscript"), "ChIPpeakAnno"),
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };

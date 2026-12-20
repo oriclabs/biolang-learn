@@ -1,0 +1,185 @@
+{
+ "schema": 3,
+ "id": "rnaseq-gene-deseq-dataset",
+ "type": "lesson",
+ "title": "Counts, samples and a design, kept together",
+ "summary": "Name the airway samples for the model, keep their levels in order, choose untreated as the reference, and make DESeq2's object with whole counts and the design ~ cell + dex, from the experiment and from a count matrix.",
+ "category": "RNA-seq",
+ "tags": [
+  "DESeq2",
+  "design formula",
+  "factors"
+ ],
+ "level": "Beginner",
+ "minutes": 25,
+ "needs": [],
+ "biolang": "1.10.0",
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "rnaseq-gene",
+  "title": "The Bioconductor RNA-seq workflow, in every language",
+  "order": 2
+ },
+ "source": {
+  "title": "RNA-seq workflow: gene-level exploratory analysis and differential expression (rnaseqGene 1.34.0)",
+  "authors": "authors of the rnaseqGene workflow, Michael I. Love, Simon Anders, Vladislav Kim and Wolfgang Huber",
+  "url": "https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html",
+  "licence": "Artistic-2.0",
+  "licenceUrl": "https://opensource.org/license/artistic-2-0",
+  "changed": "The steps follow the workflow's section \"The DESeqDataSet object, sample information and the design formula\" one by one; the R reference is the workflow's own code, loading gse from data/ rather than from the installed airway package. The text and the other code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/gse.rda",
+   "title": "The whole experiment summarized to genes, as the airway package keeps it",
+   "url": "https://bioconductor.org/packages/3.22/data/experiment/src/contrib/airway_1.30.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/data/experiment/html/airway.html",
+   "bytes": 6197323,
+   "sha256": "95e1e05c9d4b54034417a64ec07d4be9e315a427d09e78c4f424fe7ceb645602",
+   "archive": {
+    "format": "tar.gz",
+    "sha256": "78f2179b25983313d5450876236f92b58c10d0845d62b7a832329e32c871cad1",
+    "bytes": 24756052,
+    "member": "airway/data/gse.rda"
+   }
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "references": [
+  {
+   "id": "bioconductor",
+   "name": "R",
+   "tool": "DESeq2 and SummarizedExperiment",
+   "file": "reference/bioconductor.R",
+   "run": "Rscript bioconductor.R",
+   "made": "The workflow's own code, loading gse from data/, with the tables the other programs write",
+   "differences": []
+  },
+  {
+   "id": "pydeseq2-rdata",
+   "name": "Python reference",
+   "tool": "PyDESeq2, pandas and rdata",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us: PyDESeq2's DeseqDataSet with the same design",
+   "differences": []
+  }
+ ],
+ "upstream": [
+  {
+   "title": "rnaseqGene workflow (Bioconductor 3.22)",
+   "url": "https://bioconductor.org/packages/3.22/workflows/html/rnaseqGene.html"
+  }
+ ],
+ "tables": [
+  {
+   "file": "samples.csv",
+   "rows": "samples",
+   "what": "Each sample's cell line and treatment, named for the model",
+   "columns": [
+    "cell",
+    "dex"
+   ]
+  },
+  {
+   "file": "design.csv",
+   "rows": "samples",
+   "what": "The design matrix of ~ cell + dex",
+   "columns": [
+    "(Intercept)",
+    "cellN061011",
+    "cellN080611",
+    "cellN61311",
+    "dextrt"
+   ]
+  }
+ ],
+ "figures": [],
+ "columns": {
+  "sample": "Sample",
+  "cell": "Cell line",
+  "dex": "Treatment",
+  "(Intercept)": "Intercept",
+  "cellN061011": "Cell line N061011",
+  "cellN080611": "Cell line N080611",
+  "cellN61311": "Cell line N61311",
+  "dextrt": "Treated"
+ },
+ "checks": [
+  {
+   "what": "Genes",
+   "pattern": "dds: (\\d+) genes"
+  },
+  {
+   "what": "Reads of SRR1039508, whole",
+   "pattern": "whole reads: SRR1039508 (\\d+)"
+  },
+  {
+   "what": "Reads of SRR1039517, whole",
+   "pattern": "SRR1039517 (\\d+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "Bioconductor",
+   "Python"
+  ],
+  "rows": [
+   [
+    "A factor's levels",
+    "read_rdata(path, {factors: \"levels\"})",
+    "levels(gse$dex)",
+    "dex.cat.categories"
+   ],
+   [
+    "Rename the levels",
+    "map each level to its new name",
+    "levels(gse$dex) <- c(\"untrt\", \"trt\")",
+    "dex.cat.rename_categories(...)"
+   ],
+   [
+    "The reference level",
+    "model_matrix(..., {reference: {dex: \"untrt\"}})",
+    "relevel(gse$dex, \"untrt\")",
+    "dex.cat.reorder_categories(...)"
+   ],
+   [
+    "Whole counts",
+    "mat_map(|x| round(x, {half: \"even\"}))",
+    "round(assay(gse))",
+    "np.rint(counts)"
+   ],
+   [
+    "The design",
+    "model_matrix(info, \"~ cell + dex\")",
+    "DESeqDataSet(gse, design = ~ cell + dex)",
+    "DeseqDataSet(..., design=\"~ cell + dex\")"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "22721 genes",
+   "(Intercept), cellN052611, cellN061011, cellN080611, dextrt"
+  ]
+ }
+}
