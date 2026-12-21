@@ -4,16 +4,19 @@
 
 # Read the metadata.
 let meta = read_csv("data/Ecoli_metadata_composite.csv")
+
 println(f"rows {nrow(meta)} columns {ncol(meta)}")
 println(f"columns {columns(meta) |> join(\" \")}")
 
 # How many generations are there?
 let generations = meta |> count_by("generation") |> table() |> sort_by(|g| int(g.key))
+
 println(f"generations {nrow(generations)}, from {generations.key[0]} to {generations.key[nrow(generations) - 1]}")
 
 # How many clones use citrate, and how many are mutators?
 let cit = meta |> filter(|m| m.cit == "plus") |> nrow()
 let mutators = meta |> filter(|m| m.mutator == "plus") |> nrow()
+
 println(f"citrate+ {cit}")
 println(f"mutators {mutators}")
 
@@ -21,8 +24,10 @@ println(f"mutators {mutators}")
 let runs = ["SRR2589044", "SRR2584863", "SRR2584866"]
 let three = meta |> filter(|m| m.run in runs) |> sort_by(|m| m.generation)
     |> select("run", "strain", "generation", "mutator", "cit", "read_type", "read_length", "sequencing_depth")
+
 three |> each(|m| println(f"{m.run} {m.strain} generation {m.generation} mutator {m.mutator} {m.read_type} {m.read_length} bp depth {m.sequencing_depth}"))
 
 # Save the results.
 write_csv(generations |> map(|g| {generation: int(g.key), clones: g.count}) |> table(), "generations.csv")
+
 write_csv(three, "samples.csv")
