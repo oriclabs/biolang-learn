@@ -681,3 +681,26 @@ test("an app lesson without its run is a draft, which the release check refuses;
     rmSync(named, { recursive: true, force: true });
   }
 });
+
+test("a web app lesson wants one browser run whose checks all pass", () => {
+  const a = apps().find((x) => x.name === "streamlit"), named = join(tmpdir(), `streamlit-${Date.now()}`);
+  mkdirSync(named);
+  for (const f of ["app.json", "app.md"]) writeFileSync(join(named, f), readFileSync(join(a.folder, f)));
+  const facts = JSON.parse(readFileSync(join(named, "app.json"), "utf8"));
+  facts.id = named.split(/[\\/]/).at(-1);
+  writeFileSync(join(named, "app.json"), JSON.stringify(facts));
+  try {
+    const draft = reviewApp(named);
+    assert.deepEqual(draft.wrong, []);
+    assert.ok(draft.notes.some((n) => n.includes('results/web.json: bring in a "Web apps" run')));
+    assert.ok(!draft.notes.some((n) => n.includes("android") || n.includes("ios")));
+    mkdirSync(join(named, "results"));
+    const run = { app: facts.id, checks: [{ name: "the counts", ok: true }, { name: "every tab draws", ok: false }], versions: { engine: facts.biolang } };
+    writeFileSync(join(named, "results", "web.json"), JSON.stringify(run));
+    assert.ok(reviewApp(named).wrong.some((w) => w.includes("not every check passed: every tab draws")));
+    writeFileSync(join(named, "results", "web.json"), JSON.stringify({ ...run, checks: [{ name: "the counts", ok: true }] }));
+    assert.deepEqual(reviewApp(named).wrong, []);
+  } finally {
+    rmSync(named, { recursive: true, force: true });
+  }
+});

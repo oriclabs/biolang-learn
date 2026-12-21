@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync, copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { problems, reviewApp, reviewNotebook, reviewTutorial } from "./check.mjs";
-import { SYSTEMS, appRun, appText, apps, codeLink } from "./apps.mjs";
+import { appRun, appText, apps, codeLink, systemsOf, tally } from "./apps.mjs";
 import { notebookPages, topicName } from "./build-notebooks.mjs";
 import { NOTEBOOKS_PUBLISHED } from "./notebooks.mjs";
 import { base, categories, courses, here, inputs, listed as hasList, platforms, programs, projectFiles, read, setup } from "./lib.mjs";
@@ -465,24 +465,27 @@ if (!NOTEBOOKS_PUBLISHED) write("notebooks/index.html", page("Notebook lessons -
 // behind it, then how to build it and the run's results.
 function appPage(a, list) {
   const { folder, name, facts } = a, text = appText(folder);
-  const runs = Object.fromEntries(SYSTEMS.map(([s]) => [s, appRun(folder, s)]));
+  const systems = systemsOf(facts), web = facts.kind === "web";
+  const runs = Object.fromEntries(systems.map(([s]) => [s, appRun(folder, s)]));
   const section = (title) => text.sections.find((s) => s.heading === title);
   const shot = (system, label, screen) => existsSync(join(folder, "screens", `${system}-${screen.name}.png`))
     ? `<figure><img src="screens/${system}-${screen.name}.png" alt="${html(`${screen.title}, on ${label}`)}" loading="lazy"><figcaption>${runs[system] ? `${html(runs[system].system)}, ${html(runs[system].device)}` : label}</figcaption></figure>`
-    : `<figure class="none"><p>No picture yet: it comes from the next run of the app on ${label}.</p></figure>`;
+    : `<figure class="none"><p>No picture yet: it comes from the next run of the app ${web ? "in a browser" : `on ${label}`}.</p></figure>`;
   const code = (files) => `<p class="code-links">The code: ${files.map((f) => `<a href="${codeLink(facts, f)}">${html(f.slice(facts.source.folder.length + 1))}</a>`).join(", ")}.</p>`;
   const body = [];
-  for (const screen of facts.screens) body.push(`<h2 id="${screen.name}">${html(screen.title)}</h2>${markdown(section(screen.title)?.text ?? "")}${code(screen.code)}<div class="phones">${SYSTEMS.map(([s, label]) => shot(s, label, screen)).join("")}</div>`);
+  for (const screen of facts.screens) body.push(`<h2 id="${screen.name}">${html(screen.title)}</h2>${markdown(section(screen.title)?.text ?? "")}${code(screen.code)}<div class="${web ? "browser" : "phones"}">${systems.map(([s, label]) => shot(s, label, screen)).join("")}</div>`);
   const build = section("Build and run it");
-  body.push(`<h2 id="build">Build and run it</h2>${build ? markdown(build.text) : ""}<p>${html(facts.needs)}</p>${SYSTEMS.map(([s, label]) => `<h3>${label}</h3><pre><code>${html(facts.build[s].join("\n"))}</code></pre>`).join("")}`);
+  body.push(`<h2 id="build">Build and run it</h2>${build ? markdown(build.text) : ""}<p>${html(facts.needs)}</p>${systems.map(([s, label]) => `${web ? "" : `<h3>${label}</h3>`}<pre><code>${html(facts.build[s].join("\n"))}</code></pre>`).join("")}`);
   const row = ([s, label]) => {
     const r = runs[s];
     if (!r) return `<tr><td>${label}</td><td colspan="4">Not yet run</td></tr>`;
-    const statuses = r.samples.map((x) => x.results?.[facts.id]?.status), within = statuses.filter((x) => x === "match-within-tolerance").length;
-    const passed = statuses.filter((x) => x === "match" || x === "match-within-tolerance").length;
-    return `<tr><td>${label}</td><td>${html(r.system)}, ${html(r.device)}${r.simulator ? (s === "android" ? " (emulator)" : " (simulator)") : ""}</td><td>${html(r.versions?.engine ?? "")}</td><td>${passed} of ${r.samples.length}${within ? `, ${within} within rounding` : ""}</td><td><a href="${html(r.run)}">${html(r.run_date.slice(0, 10))}</a> (<a href="results/${s}.json">results</a>)</td></tr>`;
+    const [passed, of, within] = tally(r, facts.id);
+    return `<tr><td>${label}</td><td>${html(r.system)}, ${html(r.device)}${r.simulator ? (s === "android" ? " (emulator)" : " (simulator)") : ""}</td><td>${html(r.versions?.engine ?? "")}</td><td>${passed} of ${of}${within ? `, ${within} within rounding` : ""}</td><td><a href="${html(r.run)}">${html(r.run_date.slice(0, 10))}</a> (<a href="results/${s}.json">results</a>)</td></tr>`;
   };
-  body.push(`<h2 id="results">The results</h2><p>Every sample's output is compared with the same expected output the desktop run is compared with. The pictures above come from these runs, which kept them; a picture never decides whether a run passed.</p><div class="scroll"><table><tr><th>System</th><th>Device</th><th>BioLang</th><th>Samples that pass</th><th>Run</th></tr>${SYSTEMS.map(row).join("")}</table></div>`);
+  const checked = web
+    ? `The app's tests run it without a browser: its numbers are the desktop sample's expected output, they follow the controls, and every plot draws.${runs.web ? ` They checked: ${runs.web.checks.map((c) => html(c.name)).join("; ")}.` : ""}`
+    : "Every sample's output is compared with the same expected output the desktop run is compared with.";
+  body.push(`<h2 id="results">The results</h2><p>${checked} The pictures above come from ${systems.length > 1 ? "these runs" : "this run"}; a picture never decides whether a run passed.</p><div class="scroll"><table><tr><th>System</th><th>${web ? "Browser" : "Device"}</th><th>BioLang</th><th>${web ? "Checks" : "Samples"} that pass</th><th>Run</th></tr>${systems.map(row).join("")}</table></div>`);
   body.push(`<h2 id="source">Source</h2><p>The app is in <a href="https://github.com/${facts.source.repo}/tree/${facts.source.commit}/${facts.source.folder}">${html(facts.source.repo)}/${html(facts.source.folder)}</a>, at commit <code>${facts.source.commit.slice(0, 7)}</code>, under the licence of that repository. ${html(facts.package.name)}: <a href="${html(facts.package.page)}">its page</a>.</p>`);
   const contents = body.map((b) => /<h2 id="([^"]+)">(.*?)<\/h2>/.exec(b)).map(([, id, title]) => `<li><a href="#${id}">${title}</a></li>`).join("");
   const at = list.findIndex((x) => x.name === name);

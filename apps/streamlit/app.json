@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "streamlit",
+  "kind": "web",
+  "order": 2,
+  "title": "BioLang in a Streamlit app",
+  "summary": "A Streamlit dashboard on the Python package that explores a study's differential expression results: volcano plot, genes that pass, heatmap, reads.",
+  "framework": "Streamlit",
+  "language": "Python",
+  "level": "Beginner",
+  "category": "Apps",
+  "minutes": 15,
+  "biolang": "1.9.2",
+  "package": {
+    "name": "biolang (Python)",
+    "install": "pip install biolang streamlit",
+    "page": "https://pypi.org/project/biolang/"
+  },
+  "source": {
+    "repo": "oriclabs/biolang-samples",
+    "commit": "c12fa738fc7b8c5147f26c4eb1a5b8b081175755",
+    "folder": "apps/streamlit"
+  },
+  "needs": "Python 3.10 or later with the packages in apps/streamlit/requirements.txt.",
+  "build": {
+    "web": [
+      "git clone https://github.com/oriclabs/biolang-samples",
+      "cd biolang-samples",
+      "python -m pip install -r apps/streamlit/requirements.txt",
+      "streamlit run apps/streamlit/app.py",
+      "# its tests:",
+      "python -m pytest apps/streamlit"
+    ]
+  },
+  "screens": [
+    {
+      "name": "volcano",
+      "title": "The volcano plot",
+      "code": [
+        "apps/streamlit/app.py"
+      ]
+    },
+    {
+      "name": "changes",
+      "title": "How much the genes change",
+      "code": [
+        "apps/streamlit/app.py"
+      ]
+    },
+    {
+      "name": "genes",
+      "title": "The genes that pass",
+      "code": [
+        "apps/streamlit/app.py"
+      ]
+    },
+    {
+      "name": "top",
+      "title": "The top genes in each sample",
+      "code": [
+        "apps/streamlit/app.py"
+      ]
+    },
+    {
+      "name": "reads",
+      "title": "The reads of a FASTQ file",
+      "code": [
+        "apps/streamlit/app.py"
+      ]
+    }
+  ],
+  "draft": "The pictures and results come from the first run of the \"Web apps\" workflow."
+}

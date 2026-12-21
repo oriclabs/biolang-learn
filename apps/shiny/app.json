@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "shiny",
+  "kind": "web",
+  "order": 1,
+  "title": "BioLang in a Shiny app",
+  "summary": "A Shiny dashboard on the R package that explores a study's differential expression results: volcano plot, genes that pass, heatmap, reads.",
+  "framework": "Shiny",
+  "language": "R",
+  "level": "Beginner",
+  "category": "Apps",
+  "minutes": 15,
+  "biolang": "1.9.2",
+  "package": {
+    "name": "biolang (R)",
+    "install": "install.packages(\"biolang\", repos = c(\"https://oriclabs.r-universe.dev\", \"https://cloud.r-project.org\"))",
+    "page": "https://oriclabs.r-universe.dev/biolang"
+  },
+  "source": {
+    "repo": "oriclabs/biolang-samples",
+    "commit": "c12fa738fc7b8c5147f26c4eb1a5b8b081175755",
+    "folder": "apps/shiny"
+  },
+  "needs": "R 4.4 or later with the shiny, bslib and biolang packages.",
+  "build": {
+    "web": [
+      "install.packages(c(\"shiny\", \"bslib\"))",
+      "install.packages(\"biolang\", repos = c(\"https://oriclabs.r-universe.dev\", \"https://cloud.r-project.org\"))",
+      "# from a copy of https://github.com/oriclabs/biolang-samples",
+      "shiny::runApp(\"apps/shiny\")",
+      "# its tests, from a shell: Rscript apps/shiny/test_app.R"
+    ]
+  },
+  "screens": [
+    {
+      "name": "volcano",
+      "title": "The volcano plot",
+      "code": [
+        "apps/shiny/app.R"
+      ]
+    },
+    {
+      "name": "changes",
+      "title": "How much the genes change",
+      "code": [
+        "apps/shiny/app.R"
+      ]
+    },
+    {
+      "name": "genes",
+      "title": "The genes that pass",
+      "code": [
+        "apps/shiny/app.R"
+      ]
+    },
+    {
+      "name": "top",
+      "title": "The top genes in each sample",
+      "code": [
+        "apps/shiny/app.R"
+      ]
+    },
+    {
+      "name": "reads",
+      "title": "The reads of a FASTQ file",
+      "code": [
+        "apps/shiny/app.R"
+      ]
+    }
+  ],
+  "draft": "The pictures and results come from the first run of the \"Web apps\" workflow."
+}
