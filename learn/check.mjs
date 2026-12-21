@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { REASONS, base, bundle, categories, courses, exerciseInputs, inputs, judge, lessons, programs, proofInputs, read, setup } from "./lib.mjs";
 import { codeSteps, compareText, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
+import { steps as cut } from "./bln.mjs";
 import { NOTEBOOK_LICENCES, codeCells, fileSha, licenceParts, notebookInputs, notebookLessons, parts } from "./notebooks.mjs";
 
 const released = process.argv.includes("--released");
@@ -74,6 +75,20 @@ export function review(folder, { strict = false } = {}) {
     for (const id of Object.keys(f.references ?? {})) must(facts.references.some((p) => p.id === id), `${f.file}: no reference ${id}`);
   }
   try { bundle(folder, facts); } catch (error) { wrong.push(error.message); }
+  // "pairs": the page sets each step's pieces, the parts between blank lines, beside the same pieces of the
+  // other program, so every program cuts each step into as many pieces as BioLang does.
+  if (facts.pairs) {
+    const pieces = (text) => (text ? text.split(/\n[ \t]*\n/).length : 0);
+    const each = (p) => { try { return cut(read(folder, p.file), steps); } catch { return {}; } };
+    const own = each(facts.implementations[0]);
+    for (const p of programs(facts).slice(1).filter((p) => existsSync(join(folder, p.file)))) {
+      const theirs = each(p);
+      for (const t of steps) {
+        if (!theirs[t]) continue;
+        must(pieces(theirs[t]) === pieces(own[t]), `${base(p.file)}, step "${t}": ${pieces(theirs[t])} pieces, BioLang ${pieces(own[t])}; a blank line ends a piece, and "pairs" sets them side by side`);
+      }
+    }
+  }
 
   if (facts.draft !== undefined) {
     must(typeof facts.draft === "string" && facts.draft.trim(), "say why the lesson is a draft, in \"draft\"");

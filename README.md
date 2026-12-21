@@ -83,7 +83,10 @@ The runner exits with 1 when anything fails or differs without a reason. What it
    - `lesson.json` (schema 3): title, level, minutes, category (one of `learn/categories.json`), one to
      five tags, the source and its licence, each dataset with its URL and checksum, the programs with the
      command that runs each, the tables and checks that are compared, and for each reference tool every
-     expected difference with its reason and the least share of rows that must still agree.
+     expected difference with its reason and the least share of rows that must still agree. With
+     `"pairs": true` the page sets each step's pieces, the parts between blank lines, beside the same
+     pieces of the other program, line for line; the check then wants every program to cut each step into
+     as many pieces as BioLang.
    - `ATTRIBUTION.md`: the source, its authors and licence, and what was changed.
 3. Run it with `learn/run.mjs ... --all`, then `node learn/check.mjs`. Commit the programs, `results.json`
    and `figures/`, never data.

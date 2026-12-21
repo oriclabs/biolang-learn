@@ -81,10 +81,28 @@ if (choose) {
       c.prepend(tabs);
       pick(shown.some((s) => s.dataset.code === c.dataset.tab) ? c.dataset.tab : choose.value);
     }
+    level();
     // What the text says for one language only is shown to those who read it.
     for (const n of document.querySelectorAll("[data-only]")) n.hidden = n.dataset.only !== choose.value;
     carry();
   };
+  // Two programs side by side start level: their headings take the same height, and in a lesson of "pairs" each
+  // piece of a step takes the height of the taller of it and the same piece of the other, so they stay beside
+  // each other however their lines wrap.
+  const level = () => {
+    for (const c of document.querySelectorAll(".code")) {
+      const shown = [...c.querySelectorAll(":scope > section")].filter((s) => !s.hidden);
+      const heads = shown.map((s) => s.querySelector("h4")), cols = shown.map((s) => [...s.querySelectorAll(".piece")]);
+      for (const e of [...heads, ...cols.flat()]) if (e) e.style.minHeight = "";
+      if (!c.classList.contains("two") || shown.length !== 2) continue;
+      const even = (a, b) => { const h = Math.max(a.offsetHeight, b.offsetHeight); a.style.minHeight = b.style.minHeight = `${h}px`; };
+      if (heads[0] && heads[1]) even(heads[0], heads[1]);
+      if (cols[0].length === cols[1].length) cols[0].forEach((p, k) => even(p, cols[1][k]));
+    }
+  };
+  let waiting = false;
+  addEventListener("resize", () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; level(); }); } });
+  document.fonts?.ready.then(level);
   narrow.addEventListener("change", show);
   choose.addEventListener("change", () => { pinned = false; keep("language", choose.value); show(); });
   // Back to the start: BioLang, with nothing beside it.

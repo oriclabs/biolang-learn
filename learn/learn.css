@@ -42,6 +42,10 @@ main h2, main h3 { scroll-margin-top: 4.5rem; }
 .code { display: grid; gap: 0 1rem; } .code.two { grid-template-columns: 1fr 1fr; } .code section { min-width: 0; }
 /* Side by side, a long line wraps rather than hiding past the edge of its half; it keeps its indent. */
 .code.two pre { white-space: pre-wrap; overflow-wrap: anywhere; } .code.two pre .l { display: block; padding-left: 4ch; text-indent: -4ch; }
+/* "pairs": each piece of a step a block, a line apart; side by side, a piece starts level with the same piece of
+   the other program (learn.js sets their heights) and a faint rule marks where each pair begins. */
+pre .piece { display: block; box-sizing: border-box; } pre .gap { display: none; } pre .gap + .piece { margin-top: 1lh; }
+.code.pairs.two pre .gap + .piece { margin-top: 0.5lh; padding-top: 0.5lh; border-top: 1px dashed var(--bl-border); }
 .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--bl-border); margin-top: 1rem; }
 .tabs button { font: inherit; padding: 0.4rem 0.9rem; border: 1px solid transparent; border-bottom: none; border-radius: 0.4rem 0.4rem 0 0; background: none; color: inherit; cursor: pointer; margin-bottom: -1px; }
 .tabs button[aria-selected="true"] { border-color: var(--bl-border); background: var(--bl-panel); font-weight: 600; }
