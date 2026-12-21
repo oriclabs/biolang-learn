@@ -1,8 +1,8 @@
 name: learn-pages
 
 # Publishes learn.biolang.dev: the Cloudflare Pages project biolang-learn.
-# Only lessons and tutorials that pass the release check (node learn/check.mjs --released) get a page; the build lists the
-# others as not published yet, and its log says why.
+# On main only lessons and tutorials that pass the release check (node learn/check.mjs --released) get a page; the build
+# lists the others as not published yet, and its log says why. The next preview gives the drafts a page too.
 
 on:
   push:
@@ -40,8 +40,10 @@ jobs:
         run: node learn/check.mjs
       - name: Check the shared design copy
         run: node learn/design/check.mjs
-      - name: Build the published site, with only the lessons that pass the release check
-        run: node learn/build.mjs "$RUNNER_TEMP/learn" --released
+      # main publishes only the lessons that pass the release check; the next preview shows the drafts too, each
+      # marked as a draft at its top, so unfinished lessons can be read before they are released.
+      - name: Build the site (main with only the lessons that pass the release check, next with the drafts too)
+        run: node learn/build.mjs "$RUNNER_TEMP/learn" ${{ github.ref_name == 'next' && '' || '--released' }}
       - name: Say why nothing is published
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, so the site was built but not published."
