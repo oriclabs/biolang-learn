@@ -1,0 +1,71 @@
+# The RNAseq123 workflow's "Gene set testing with camera": which of MSigDB's curated gene sets
+# change between the cell types, each compared with the other genes, and a barcode plot of two of
+# them.
+
+# Read, filter and normalise the counts, and fit the model.
+# As in the lessons before: the nine count files of GEO GSE63310 side by side, the genes with too
+# few reads left out and the libraries scaled by TMM. The model has a mean for each cell type and
+# an effect for each lane, fitted to voom's log counts with its weights; each contrast compares
+# two cell types.
+let files = ["GSM1545535_10_6_5_11.txt", "GSM1545536_9_6_5_11.txt", "GSM1545538_purep53.txt",
+    "GSM1545539_JMS8-2.txt", "GSM1545540_JMS8-3.txt", "GSM1545541_JMS8-4.txt",
+    "GSM1545542_JMS8-5.txt", "GSM1545544_JMS9-P7c.txt", "GSM1545545_JMS9-P8c.txt"]
+let tables = files |> map(|f| read_tsv("data/" + f + ".gz"))
+let genes = tables[0].EntrezID |> map(|g| str(g))
+let samples = files |> map(|f| replace(slice(f, 11, len(f)), ".txt", ""))
+let rows = range(0, len(genes)) |> map(|i| {
+    let row = {gene: genes[i]}
+    for j in range(0, len(samples)) { row[samples[j]] = tables[j].Count[i] }
+    row
+})
+let group = ["LP", "ML", "Basal", "Basal", "ML", "LP", "Basal", "ML", "LP"]
+let lane = ["L004", "L004", "L004", "L006", "L006", "L006", "L006", "L008", "L008"]
+let keep = filter_by_expr(table(rows), {group: group})
+let kept_rows = range(0, len(rows)) |> filter(|i| keep[i]) |> map(|i| rows[i])
+let x = table(kept_rows)
+let kept = kept_rows |> map(|r| r.gene)
+let tmm = tmm_factors(x)
+println(f"genes: {len(kept)}")
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], group: group[j], lane: lane[j]}))
+let design = model_matrix(info, "~ 0 + group + lane")
+let contrasts = {BasalvsLP: [1, -1, 0, 0, 0], BasalvsML: [1, 0, -1, 0, 0], LPvsML: [0, 1, -1, 0, 0]}
+let v = voom(x, design, {norm_factors: tmm.factors})
+let fit = gene_lm_fit(v, design)
+
+# Read the gene sets.
+# The c2 collection of MSigDB, curated gene sets of pathways, publications and experts, with the
+# human genes changed to their mouse Entrez IDs by WEHI. The workflow's package has them as R
+# data; read_rdata() reads the file as R saved it.
+let c2 = read_rdata("data/mouse_c2_v5p1.rda")["Mm.c2"]
+println(f"gene sets: {len(keys(c2))}")
+let present = {}
+for g in kept { present[g] = true }
+let found = keys(c2) |> filter(|k| len(c2[k] |> filter(|g| has_key(present, g))) > 0)
+println(f"gene sets with a gene of the data: {len(found)}")
+
+# Test each gene set with camera.
+# camera asks whether a set's genes rank higher or lower in a comparison than the other genes. It
+# turns each gene's moderated t into a normal deviate, compares the set's mean with the rest's,
+# and widens the set's variance for the correlation between its genes (0.01 unless given).
+let cam = {}
+for n in keys(contrasts) {
+    cam[n] = camera(v, c2, design, {contrast: contrasts[n]}).results
+    println(n)
+    println(head(cam[n], 5))
+}
+
+# Draw a barcode plot.
+# The genes ranked by their moderated t in LP against ML, lowest on the left, along a bed shaded
+# where t is below -sqrt(2) (blue) or above sqrt(2) (pink). A bar marks each gene of Lim et al.'s
+# mature luminal sets, up genes above in red and down genes below in blue, and each worm shows
+# how much more often the set's genes are found there than by chance. The sets go the other way
+# here because the contrast is LP against ML.
+let lp_ml = gene_lm_test(fit, contrasts.LPvsML).results
+barcode_plot(lp_ml, c2.LIM_MAMMARY_LUMINAL_MATURE_UP, {set2: c2.LIM_MAMMARY_LUMINAL_MATURE_DN,
+    title: "LPvsML", width: 432, height: 432}) |> save_svg("barcode.svg")
+
+# Save the results.
+for pair in [["BasalvsLP", "camera_basal_vs_lp.csv"], ["BasalvsML", "camera_basal_vs_ml.csv"],
+    ["LPvsML", "camera_lp_vs_ml.csv"]] {
+    write_csv(cam[pair[0]], pair[1])
+}
