@@ -71,6 +71,9 @@ function attempt(data, file, text, command, folders = []) {
   }
 }
 
+/** A file's text without the run's date that tools such as bcftools add to its header lines ("##...; Date=..."). */
+const undated = (bytes) => bytes.toString("utf8").replace(/^(##[^\n]*?); Date=[^\n]*$/gm, "$1");
+
 /** What the cells printed, in order, from the notebook's Markdown: each output block after a code block. */
 function cellOutput(markdown) {
   const lines = markdown.split("\n"), out = [];
@@ -147,7 +150,7 @@ for (const x of chosen) {
   for (const [path, bytes] of Object.entries(program.written)) {
     const theirs = notebook.written[path];
     if (!theirs) wrong.push(`the notebook does not write ${path}`);
-    else if (!bytes.equals(theirs)) wrong.push(`the notebook writes another ${path}`);
+    else if (!bytes.equals(theirs) && undated(bytes) !== undated(theirs)) wrong.push(`the notebook writes another ${path}`);
   }
   const shown = Object.keys(program.written).length;
   console.log(`${wrong.length ? "FAIL" : "ok  "} ${x.id} (${seconds} s; ${want.length} lines, ${shown} files the same)${wrong.length ? `\n     ${wrong.join("\n     ")}` : ""}`);

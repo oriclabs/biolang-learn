@@ -1,0 +1,295 @@
+{
+ "schema": 3,
+ "id": "wrangling-genomics-variant-calling",
+ "type": "lesson",
+ "title": "Where do the clones differ from their ancestor?",
+ "summary": "Where do the clones differ from their ancestor? The reads of the 50,000-generation clone aligned to REL606 with bwa and its variants called with bcftools, as the course runs them, each tool in its BioContainers image, with BioLang checking their counts and drawing IGV's view of one variant.",
+ "category": "Variants",
+ "tags": [
+  "alignment",
+  "BAM",
+  "variant calling",
+  "VCF",
+  "BioContainers"
+ ],
+ "level": "Intermediate",
+ "minutes": 60,
+ "needs": [
+  "The trimmed reads, from this course's third lesson",
+  "What a FASTA file holds",
+  "A container runtime, Docker or Podman, installed and started"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "wrangling-genomics",
+  "title": "From reads to variants, in every language",
+  "order": 4
+ },
+ "source": {
+  "title": "Data Wrangling and Processing for Genomics (wrangling-genomics)",
+  "authors": "Data Carpentry, edited by Josh Herr, Ming Tang, Lex Nederbragt and Fotis Psomopoulos",
+  "url": "https://datacarpentry.github.io/wrangling-genomics/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the course's episode \"Variant Calling Workflow\": the genome and the small trimmed reads downloaded, bwa index and bwa mem, samtools view, sort, flagstat and index, bcftools mpileup and call, vcfutils.pl varFilter, bcftools stats, and samtools tview, with the same commands and versions. The tools run in BioContainers images instead of on the course's cloud machine, and vcfutils.pl in a Perl image, as the bcftools image has no Perl. IGV is a desktop program, so its view of a variant is drawn from the same files instead. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/ecoli_rel606.fasta.gz",
+   "title": "The genome of E. coli B REL606, the ancestor of the experiment (GenBank CP000819.1, assembly GCA_000017985.1)",
+   "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/017/985/GCA_000017985.1_ASM1798v1/GCA_000017985.1_ASM1798v1_genomic.fna.gz",
+   "page": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000017985.1/",
+   "bytes": 1375449,
+   "sha256": "070a03fc2e2813853d5327608ee3ebcb4b0b2fe7faa239169921b3362b24adfa"
+  },
+  {
+   "path": "data/sub.tar.gz",
+   "title": "The course's small trimmed reads: 175,000 pairs of each of the three clones",
+   "url": "https://ndownloader.figshare.com/files/14418248",
+   "page": "https://datacarpentry.github.io/wrangling-genomics/04-variant_calling.html",
+   "bytes": 115114554,
+   "sha256": "0b5ac76b6dd9b6a930fdae90b4e8397fae01a368d1503a6f477b5e6971b89d3d"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Variant Calling Workflow",
+   "url": "https://github.com/datacarpentry/wrangling-genomics/blob/d965cc44ece0804d9b74bdfbad6e2e840132acbb/episodes/04-variant_calling.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "variant-calling-r",
+   "name": "R",
+   "tool": "bwa 0.7.17, samtools 1.9, bcftools 1.8, Rsamtools, VariantAnnotation and Gviz",
+   "file": "reference/variant_calling.R",
+   "run": "Rscript variant_calling.R",
+   "made": "The course's own tools run in the same BioContainers images; their files read with Rsamtools, GenomicAlignments and VariantAnnotation and the view drawn with Gviz. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "variant-calling-pandas",
+   "name": "Python reference",
+   "tool": "bwa 0.7.17, samtools 1.9, bcftools 1.8, pandas and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "The course's own tools run in the same BioContainers images; the BAM file read with gzip and struct as the SAM/BAM specification lays it out, the VCF files with pandas, and the view drawn with matplotlib. The Python code is ours",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "flagstat.csv",
+   "rows": "measures",
+   "what": "samtools flagstat's counts of the sorted alignments, beside the same counts from the BAM file's flags read directly",
+   "columns": [
+    "samtools",
+    "read"
+   ]
+  },
+  {
+   "file": "tstv.csv",
+   "rows": "files",
+   "what": "Transitions and transversions among the SNPs before and after filtering, and their ratio, beside bcftools stats' ratio",
+   "columns": [
+    "ts",
+    "tv",
+    "ratio",
+    "bcftools_ratio"
+   ]
+  },
+  {
+   "file": "variants.csv",
+   "rows": "variants",
+   "what": "The 766 variants left after filtering: position, alleles, QUAL, read depth and mapping quality",
+   "columns": [
+    "chrom",
+    "ref",
+    "alt",
+    "qual",
+    "dp",
+    "mq"
+   ]
+  },
+  {
+   "file": "filtered_out.csv",
+   "rows": "variants",
+   "what": "The variants varFilter removed, each with fewer than 2 reads that hold the other base",
+   "columns": [
+    "ref",
+    "alt",
+    "qual",
+    "dp",
+    "alt_reads"
+   ]
+  },
+  {
+   "file": "coverage.csv",
+   "rows": "positions",
+   "what": "The read depth at each position from 4,377,215 to 4,377,315, around the variant at 4,377,265",
+   "columns": [
+    "depth"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "igv.svg",
+   "what": "IGV's view of the variant at 4,377,265 drawn from the same files: the filtered variants on top, the read depth at each position, then the reads as arrows along their strand, stacked in rows",
+   "step": "Draw the alignment as IGV shows it.",
+   "references": {
+    "variant-calling-r": "igv.svg",
+    "variant-calling-pandas": "igv.svg"
+   },
+   "numbers": "coverage.csv"
+  }
+ ],
+ "columns": {
+  "measure": "Count",
+  "samtools": "samtools flagstat",
+  "read": "From the flags",
+  "file": "File",
+  "ts": "Transitions",
+  "tv": "Transversions",
+  "ratio": "Ts/Tv",
+  "bcftools_ratio": "Ts/Tv by bcftools",
+  "pos": "Position",
+  "chrom": "Sequence",
+  "ref": "Reference",
+  "alt": "Alternate",
+  "qual": "QUAL",
+  "dp": "Depth",
+  "mq": "Mapping quality",
+  "alt_reads": "Reads with the alternate base",
+  "depth": "Depth"
+ },
+ "checks": [
+  {
+   "what": "Alignments in total",
+   "pattern": "\n(\\d+) \\+ 0 in total"
+  },
+  {
+   "what": "Alignments properly paired",
+   "pattern": "\n(\\d+) \\+ 0 properly paired"
+  },
+  {
+   "what": "Mean depth",
+   "pattern": "mean depth ([\\d.]+)"
+  },
+  {
+   "what": "Positions covered",
+   "pattern": "mean depth [\\d.]+, (\\d+) of"
+  },
+  {
+   "what": "Variants called",
+   "pattern": "variants called (\\d+)"
+  },
+  {
+   "what": "SNPs called",
+   "pattern": "variants called \\d+: (\\d+) SNPs"
+  },
+  {
+   "what": "Variants after filtering",
+   "pattern": "variants after filtering (\\d+)"
+  },
+  {
+   "what": "Ts/Tv after filtering, by bcftools",
+   "pattern": "SRR2584866_final_variants\\.vcf: bcftools ts \\d+ tv \\d+ ts/tv ([\\d.]+)"
+  },
+  {
+   "what": "Reads with G at 4,377,265",
+   "pattern": "4377265: reference \\w, reads A \\d+ C \\d+ G (\\d+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Unpack a gzipped file",
+    "gunzip(from, to)",
+    "writeLines(readLines(gzfile(from)), to)",
+    "shutil.copyfileobj(gzip.open(from), open(to, \"wb\"))"
+   ],
+   [
+    "Unpack a tar archive",
+    "untar(archive, folder)",
+    "untar(archive, exdir = folder)",
+    "tarfile.open(archive).extractall(folder)"
+   ],
+   [
+    "Run a tool in a container",
+    "container_run(image, command)",
+    "system2(\"docker\", c(\"run\", ...))",
+    "subprocess.run([\"docker\", \"run\", ...])"
+   ],
+   [
+    "Read a BAM file",
+    "read_bam(path)",
+    "scanBam(path)",
+    "gzip and struct, as the SAM/BAM specification lays it out"
+   ],
+   [
+    "Count the alignments' flags",
+    "flagstat(reads)",
+    "bitwAnd(flag, bit)",
+    "flag & bit"
+   ],
+   [
+    "Depth at each position",
+    "pileup(bam, region, options)",
+    "coverage(readGAlignments(bam))",
+    "numpy.cumsum over the CIGAR's aligned blocks"
+   ],
+   [
+    "Read a VCF file",
+    "read_vcf(path)",
+    "readVcf(path)",
+    "pandas on the lines that do not start with #"
+   ],
+   [
+    "Transitions over transversions",
+    "tstv_ratio(variants)",
+    "counting A<>G and C<>T",
+    "counting A<>G and C<>T"
+   ],
+   [
+    "Draw genome tracks",
+    "track_plot(tracks, options)",
+    "plotTracks(tracks)",
+    "matplotlib"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "CP000819.1 Escherichia coli B str. REL606, complete genome",
+   "766 variants",
+   "G in 16 of 16 reads; the genome has A"
+  ]
+ }
+}
