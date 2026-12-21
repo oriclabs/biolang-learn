@@ -79,9 +79,10 @@ export function review(folder, { strict = false } = {}) {
     must(typeof facts.draft === "string" && facts.draft.trim(), "say why the lesson is a draft, in \"draft\"");
     must(!strict, `a draft is not published: ${facts.draft}`);
   }
-  const before = wrong.length;
+  const before = wrong.length, unrun = [];
   const done = () => {
     if (facts.draft && !strict) notes = wrong.splice(before);
+    wrong.push(...unrun);
     return { wrong, notes, draft: facts.draft };
   };
 
@@ -95,9 +96,13 @@ export function review(folder, { strict = false } = {}) {
   must(own?.state === "RAN", `BioLang's own run did not pass (${own?.state}${own?.why ? `: ${own.why}` : ""}): nothing is compared with it`);
   for (const p of programs(facts)) {
     const run = results.runs[p.id];
-    must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
+    if (!facts.references.includes(p)) must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
     if (run?.state === "RAN") must(run.inputs === inputs(folder, facts, p), `the result of ${p.id} is of an older ${base(p.file)} or older rules: run learn/run.mjs again`);
     if (strict) must(run?.state === "RAN" && !run.build, `${p.id}: no result with the published packages`);
+    // The SDK programs of a draft may wait for the next SDK build; the references never wait, or the page has
+    // nothing to show beside BioLang's tables and figures.
+    if (facts.references.includes(p) && run?.state !== "RAN") unrun.push(run?.state === "ERROR" ? `${p.id} failed: ${run.why}`
+      : `${p.id} has not run since BioLang's results changed (${run?.why ?? "no result"}): run learn/run.mjs with ${p.id}`);
     // BioLang and the SDKs: the engine each run reported must be the one the lesson is for, or a named local build.
     if (facts.implementations.includes(p) && run?.state === "RAN") {
       const on = `${p.id} ran on BioLang ${run.version}${run.build ? ` (${run.build})` : ""}`;
@@ -175,9 +180,10 @@ export function reviewTutorial(folder, { strict = false } = {}) {
     must(typeof facts.draft === "string" && facts.draft.trim(), "say why the tutorial is a draft, in \"draft\"");
     must(!strict, `a draft is not published: ${facts.draft}`);
   }
-  const before = wrong.length;
+  const before = wrong.length, unrun = [];
   const done = () => {
     if (facts.draft && !strict) notes = wrong.splice(before);
+    wrong.push(...unrun);
     return { wrong, notes, draft: facts.draft };
   };
 
@@ -191,9 +197,13 @@ export function reviewTutorial(folder, { strict = false } = {}) {
   for (const s of text.steps) must(results.steps?.[s.n] !== undefined, `step ${s.n}: what BioLang prints in it is missing`);
   for (const p of tutorialPrograms(facts)) {
     const run = results.runs[p.id];
-    must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
+    if (!facts.references.includes(p)) must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
     if (run?.state === "RAN") must(run.inputs === tutorialInputs(folder, facts, p), `the result of ${p.id} is of an older ${base(p.file)} or older rules: run learn/run-tutorial.mjs again`);
     if (strict) must(run?.state === "RAN" && !run.build, `${p.id}: no result with the published packages`);
+    // The SDK programs of a draft may wait for the next SDK build; the references never wait, or the page has
+    // nothing to show beside BioLang's tables and figures.
+    if (facts.references.includes(p) && run?.state !== "RAN") unrun.push(run?.state === "ERROR" ? `${p.id} failed: ${run.why}`
+      : `${p.id} has not run since BioLang's results changed (${run?.why ?? "no result"}): run learn/run-tutorial.mjs with ${p.id}`);
     if (facts.implementations.includes(p) && run?.state === "RAN") {
       const on = `${p.id} ran on BioLang ${run.version}${run.build ? ` (${run.build})` : ""}`;
       if (strict) must(!run.build && run.version === facts.biolang, `${on}, but the tutorial is for ${facts.biolang}`);
