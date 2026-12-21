@@ -18,8 +18,10 @@ export function tools(env, version) {
 const tool = (name, usual) => env[name] ?? usual;
 const win = platform() === "win32", exe = win ? ".exe" : "";
 function command(work, program, ...rest) {
-  // npm is a script on Windows, which needs a shell; its arguments here have no spaces.
-  const ran = spawnSync(program, rest, { cwd: work, env, encoding: "utf8", timeout: 1_200_000, maxBuffer: 1 << 28, shell: win && program === "npm" });
+  // npm is a script on Windows, as is FastQC when it is run from a .bat or .cmd file: scripts need a shell. Their
+  // arguments here have no spaces.
+  const script = win && (program === "npm" || /\.(bat|cmd)$/i.test(program));
+  const ran = spawnSync(script && /\s/.test(program) ? `"${program}"` : program, rest, { cwd: work, env, encoding: "utf8", timeout: 1_200_000, maxBuffer: 1 << 28, shell: script });
   if (ran.error?.code === "ENOENT") throw new Missing(`${program} is not installed`);
   if (ran.error) throw ran.error;
   if (ran.status !== 0) throw new Error(`${program} ${rest.join(" ")}\n${ran.stdout}\n${ran.stderr}`.trim());
@@ -169,6 +171,9 @@ const how = {
   "bioconductor-batch": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "RUVSeq"),
   "pydeseq2-plotting": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   chippeakanno: r(tool("RSCRIPT", "Rscript"), "ChIPpeakAnno"),
+  // The course's own tool, run by both references: their version is FastQC's ("FastQC v0.12.1").
+  "fastqc-r": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
+  "fastqc-pandas": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };
 /** The command that runs a program: the one its page shows. */
