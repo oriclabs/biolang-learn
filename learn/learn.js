@@ -88,16 +88,22 @@ if (choose) {
   };
   // Two programs side by side start level: their headings take the same height, and in a lesson of "pairs" each
   // piece of a step takes the height of the taller of it and the same piece of the other, so they stay beside
-  // each other however their lines wrap.
+  // each other however their lines wrap. Two setups side by side are levelled row by row the same way: what
+  // each needs, installs, checks, downloads, fetches and runs.
   const level = () => {
     for (const c of document.querySelectorAll(".code")) {
       const shown = [...c.querySelectorAll(":scope > section")].filter((s) => !s.hidden);
       const heads = shown.map((s) => s.querySelector("h4")), cols = shown.map((s) => [...s.querySelectorAll(".piece")]);
-      for (const e of [...heads, ...cols.flat()]) if (e) e.style.minHeight = "";
+      const rows = shown.map((s) => [...s.querySelectorAll(":scope > [data-row]")]);
+      for (const e of [...heads, ...cols.flat(), ...rows.flat()]) if (e) e.style.minHeight = "";
       if (!c.classList.contains("two") || shown.length !== 2) continue;
       const even = (a, b) => { const h = Math.max(a.offsetHeight, b.offsetHeight); a.style.minHeight = b.style.minHeight = `${h}px`; };
       if (heads[0] && heads[1]) even(heads[0], heads[1]);
       if (cols[0].length === cols[1].length) cols[0].forEach((p, k) => even(p, cols[1][k]));
+      for (const r of rows[0]) {
+        const other = rows[1].find((x) => x.dataset.row === r.dataset.row);
+        if (other) even(r, other);
+      }
     }
   };
   let waiting = false;

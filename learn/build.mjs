@@ -166,9 +166,7 @@ function lesson(course, name, where, checked) {
     const title = section.split("\n")[0], text = section.slice(title.length);
     if (title === "Data") {
       body.push(`<h2 id="setup">Setup</h2><p>Download this lesson for the language you work in, from <a href="#files">Files</a>, unpack it and open a terminal in its folder. Its program <code>get_data</code> fetches the data into the folder <code>data</code>; the links under <a href="#data">Data</a> are for getting it by hand.</p><p>Install only what the language you work in needs. The <code>bl</code> program is for BioLang code; the packages for the other languages carry BioLang themselves.</p>` + `<div class="code">${all.map((i) => {
-        const s = setup[i.id], v = (t) => html(t.replaceAll("{version}", facts.biolang));
-        return `<section data-code="${i.id}"><h4>${html(i.name)}</h4><p>${html(s.needs)}.${i.note ? ` ${html(i.note)}` : ""}</p>${s.text ? `<p>${s.text.replaceAll("{version}", facts.biolang)}</p>` : ""}${s.install ? `<pre><code>${v(s.install)}</code></pre>` : ""}`
-          + (s.check ? `<p>Check it: <code>${v(s.check)}</code></p>` : "") + fetching(i, facts.datasets ?? [], name) + `<p>Run the lesson: <code>${html(i.run)}</code></p></section>`;
+        return setupBox(i, html(i.name), setup[i.id], facts.biolang, i.note, facts.datasets ?? [], name, "Run the lesson");
       }).join("")}</div>`);
       body.push(`<h2 id="data">Data</h2>${markdown(text)}${facts.datasets.map((d) => d.archive
         ? `<p>${html(d.title)}, ${size(d.bytes)}: the file <code>${html(d.archive.member)}</code> of <a href="${d.url}">this archive</a> (${size(d.archive.bytes)}), from <a href="${d.page}">its own page</a>. Unpack the archive once and copy the file to <code>${html(d.path)}</code>.</p>`
@@ -218,7 +216,25 @@ ${markdown(intro)}${filesBox("lesson", packs, facts.datasets ?? [], { out: write
 /** In a language's Setup: its own download, and the command that gets the data. */
 function fetching(p, datasets, name) {
   const get = fetcher(p.file, datasets);
-  return `<p><a href="${name}-${p.id}.zip" download>Download the ${html(programName(p))} version</a>.</p>${get ? `<p>Get the data, from its folder:</p><pre><code>${get.build ? `${html(get.build)}\n` : ""}${html(get.run)}</code></pre>` : ""}`;
+  return [`<p><a href="${name}-${p.id}.zip" download>Download the ${html(programName(p))} version</a>.</p>`,
+    get ? `<p>Get the data, from its folder:</p><pre><code>${get.build ? `${html(get.build)}\n` : ""}${html(get.run)}</code></pre>` : ""];
+}
+
+// How to set up one language: the same rows in every language, empty where it has nothing to say, so that two
+// side by side line up row by row (learn.js levels each row with the same one of the other language).
+const SETUP_ROWS = ["needs", "text", "install", "check", "download", "data", "run"];
+function setupBox(p, title, s, version, note, datasets, name, run) {
+  const v = (t) => html(t.replaceAll("{version}", version));
+  const [download, data] = fetching(p, datasets, name);
+  const rows = {
+    needs: `<p>${html(s.needs)}.${note ? ` ${html(note)}` : ""}</p>`,
+    text: s.text ? `<p>${s.text.replaceAll("{version}", version)}</p>` : "",
+    install: s.install ? `<pre><code>${v(s.install)}</code></pre>` : "",
+    check: s.check ? `<p>Check it: <code>${v(s.check)}</code></p>` : "",
+    download, data,
+    run: `<p>${run}: <code>${html(p.run)}</code></p>`,
+  };
+  return `<section data-code="${p.id}"><h4>${title}</h4>${SETUP_ROWS.map((r) => `<div class="row" data-row="${r}">${rows[r]}</div>`).join("")}</section>`;
 }
 
 const size = (bytes) => (bytes < 1024 ? `${bytes} bytes` : bytes < 1e6 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`);
@@ -363,9 +379,8 @@ function tutorialPage(t, list, checked) {
     how: setupOf(p), out: writesOut([p]), facts, version: facts.biolang, source: facts.source.text, attribution: read(folder, "ATTRIBUTION.md") }) })));
   const body = [];
   const install = (p) => {
-    const s = facts.implementations.includes(p) ? setup[p.id] : referenceSetup(p), v = (x) => html(x.replaceAll("{version}", facts.biolang));
-    return `<section data-code="${p.id}"><h4>${html(p.tool ? `${p.tool} (${p.name})` : p.name)}</h4><p>${html(s.needs)}.</p>${s.text ? `<p>${s.text.replaceAll("{version}", facts.biolang)}</p>` : ""}${s.install ? `<pre><code>${v(s.install)}</code></pre>` : ""}`
-      + (s.check ? `<p>Check it: <code>${v(s.check)}</code></p>` : "") + fetching(p, facts.datasets, name) + `<p>Run the program: <code>${html(p.run)}</code></p></section>`;
+    const s = facts.implementations.includes(p) ? setup[p.id] : referenceSetup(p);
+    return setupBox(p, html(p.tool ? `${p.tool} (${p.name})` : p.name), s, facts.biolang, "", facts.datasets, name, "Run the program");
   };
   const section = (title) => text.sections.find((s) => s.title === title);
   body.push(`<h2 id="setup">Setup</h2><p>Download this tutorial for the language you work in, from <a href="#files">Files</a>: the program and the project files it needs. Unpack it and open a terminal in its folder${facts.datasets.length ? ". Its program <code>get_data</code> fetches the data into the folder <code>data</code>; the links under <a href=\"#data\">Data</a> are for getting it by hand" : ""}${writesOut(all) ? ". The program saves its files in its folder <code>out</code>" : ""}.${facts.internet ? " The program asks public databases, so it needs the internet, and their answers can change." : ""}</p><p>Install only what the language you work in needs. The <code>bl</code> program is for BioLang code; the packages for the other languages carry BioLang themselves.</p><div class="code">${all.map(install).join("")}</div>${section("Installing") ? tutorialMarkdown(section("Installing").text, names) : ""}`);
