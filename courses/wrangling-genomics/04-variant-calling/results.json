@@ -1,0 +1,389 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses ae5e9596",
+      "system": "win32 x64",
+      "inputs": "e5b38b069610fb4e",
+      "seconds": 238.9,
+      "output": "CP000819.1 Escherichia coli B str. REL606, complete genome 4629812 bases\nSRR2584863_1.trim.sub.fastq 57.5M\nSRR2584863_2.trim.sub.fastq 52.4M\nSRR2584866_1.trim.sub.fastq 54.3M\nSRR2584866_2.trim.sub.fastq 56.2M\nSRR2589044_1.trim.sub.fastq 57.6M\nSRR2589044_2.trim.sub.fastq 53.0M\nruntime: docker\nquay.io/biocontainers/bwa:0.7.17--he4a0461_11\nquay.io/biocontainers/samtools:1.9--h10a08f8_12\nquay.io/biocontainers/bcftools:1.8--h4da6232_3\nquay.io/biocontainers/perl:5.32\n[main] Version: 0.7.17-r1188\n[main] CMD: bwa index data/ref_genome/ecoli_rel606.fasta\necoli_rel606.fasta.amb\necoli_rel606.fasta.ann\necoli_rel606.fasta.bwt\necoli_rel606.fasta.pac\necoli_rel606.fasta.sa\n[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (48, 36728, 21, 61)\n[main] Version: 0.7.17-r1188\nSAM records: 351169\nSAM 124.5M, BAM 41.6M\nfirst five positions 1 1 1 1 1; last 4629743\n66 unmapped reads at the end\n351169 + 0 in total (QC-passed reads + QC-failed reads)\n0 + 0 secondary\n1169 + 0 supplementary\n0 + 0 duplicates\n351103 + 0 mapped (99.98% : N/A)\n350000 + 0 paired in sequencing\n175000 + 0 read1\n175000 + 0 read2\n346688 + 0 properly paired (99.05% : N/A)\n349876 + 0 with itself and mate mapped\n58 + 0 singletons (0.02% : N/A)\n0 + 0 with mate mapped to a different chr\n0 + 0 with mate mapped to a different chr (mapQ>=5)\nflagstat the same: true\nraw BCF 73.9M\nmean depth 9.97, 4306683 of 4629812 positions covered (93.02%)\nvariants called 777: 686 SNPs, 91 indels\nvariants after filtering 766\nat least 2 alternate reads: 766; the same as varFilter's: true\ndropped 176902 C>T QUAL 5.75677 DP 2 DP4 0,0,1,0\ndropped 634174 G>A QUAL 4.89682 DP 2 DP4 0,1,0,1\ndropped 1238005 C>T QUAL 8.99921 DP 1 DP4 0,0,1,0\ndropped 1607042 G>T QUAL 10.7923 DP 1 DP4 0,0,0,1\ndropped 2055773 C>T QUAL 6.51248 DP 1 DP4 0,0,1,0\ndropped 2086836 T>G QUAL 3.7766 DP 1 DP4 0,0,0,1\ndropped 2792367 T>A QUAL 30.4183 DP 2 DP4 0,0,1,0\ndropped 3038245 T>C QUAL 9.88514 DP 1 DP4 0,0,1,0\ndropped 3553254 T>C QUAL 9.88514 DP 1 DP4 0,0,1,0\ndropped 4083881 G>T QUAL 30.4183 DP 2 DP4 0,0,1,0\ndropped 4348311 C>T QUAL 10.7923 DP 1 DP4 0,0,1,0\nSRR2584866_variants.vcf: bcftools ts 628 tv 58 ts/tv 10.83; BioLang ts 628 tv 58 ts/tv 10.83\nSRR2584866_final_variants.vcf: bcftools ts 621 tv 54 ts/tv 11.5; BioLang ts 621 tv 54 ts/tv 11.50\n##fileformat=VCFv4.2\n##bcftoolsVersion=1.8+htslib-1.8\n##contig=<ID=CP000819.1,length=4629812>\n28 header lines\nTable: 12 rows x 7 cols\n pos   | chrom      | ref   | alt   | qual  | dp    | mq   \n <int> | <str>      | <str> | <str> | <dbl> | <int> | <int>\n ------+------------+-------+-------+-------+-------+------\n 1521  | CP000819.1 | C     | T     | 207.0 | 9     | 60   \n 1612  | CP000819.1 | A     | G     | 225.0 | 13    | 60   \n 9092  | CP000819.1 | A     | G     | 225.0 | 14    | 60   \n 9972  | CP000819.1 | T     | G     | 214.0 | 10    | 60   \n 10563 | CP000819.1 | G     | A     | 225.0 | 11    | 60   \n 22257 | CP000819.1 | C     | T     | 127.0 | 5     | 60   \n 38971 | CP000819.1 | A     | G     | 225.0 | 14    | 60   \n 42306 | CP000819.1 | A     | G     | 225.0 | 15    | 60   \n 45277 | CP000819.1 | A     | G     | 225.0 | 15    | 60   \n 56613 | CP000819.1 | C     | G     | 183.0 | 12    | 60   \n 62118 | CP000819.1 | A     | G     | 225.0 | 19    | 59   \n 64042 | CP000819.1 | G     | A     | 225.0 | 18    | 60   \n\nindex SRR2584866.aligned.sorted.bam.bai 13152 bytes\n      4377241   4377251   4377261   4377271   4377281   4377291   4377301   4377311   4377321   4377331   4377341   4377351       \nATTGCGCAGTGGATTGCACGAAATCTGATGAGCGAACATGCGCAGTGGTCAATGGCACAGGCCATAACCCTGCTGGCGGACGTGGAACGGTTATGTCCGCAACTTGTGAAAACGCCGCCGGGTGGTCTGT\n..............................G...................................................................................................\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,,,,,,,,,,,    ..................................................................     \n..............................G.......                .......................................................................     \n.....                ,,,,,,,,,g,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,                                   ....................................................\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,                                            .........................................\n..............................G..............................                                       ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,                                                              \n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,                                                                                       \n..............................G........................................................................................           \n4377265: reference A, reads A 0 C 0 G 16 T 0\n25 reads drawn, 1 variant\nsaved flagstat.csv, tstv.csv, variants.csv, filtered_out.csv, coverage.csv and igv.svg",
+      "tables": "0b1147f8b9e190d7"
+    },
+    "variant-calling-r": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "2.26.0",
+      "system": "win32 x64",
+      "inputs": "83673692c9b5e1e6",
+      "seconds": 222.4,
+      "output": "CP000819.1 Escherichia coli B str. REL606, complete genome 4629812 bases\nSRR2584863_1.trim.sub.fastq 57.5M\nSRR2584863_2.trim.sub.fastq 52.4M\nSRR2584866_1.trim.sub.fastq 54.3M\nSRR2584866_2.trim.sub.fastq 56.2M\nSRR2589044_1.trim.sub.fastq 57.6M\nSRR2589044_2.trim.sub.fastq 53.0M\nruntime: docker\nquay.io/biocontainers/bwa:0.7.17--he4a0461_11\nquay.io/biocontainers/samtools:1.9--h10a08f8_12\nquay.io/biocontainers/bcftools:1.8--h4da6232_3\nquay.io/biocontainers/perl:5.32\n[main] Version: 0.7.17-r1188\n[main] CMD: bwa index data/ref_genome/ecoli_rel606.fasta\necoli_rel606.fasta.amb\necoli_rel606.fasta.ann\necoli_rel606.fasta.bwt\necoli_rel606.fasta.pac\necoli_rel606.fasta.sa\n[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (48, 36728, 21, 61)\n[main] Version: 0.7.17-r1188\nSAM records: 351169\nSAM 124.5M, BAM 41.6M\nfirst five positions 1 1 1 1 1; last 4629743\n66 unmapped reads at the end\n351169 + 0 in total (QC-passed reads + QC-failed reads)\n0 + 0 secondary\n1169 + 0 supplementary\n0 + 0 duplicates\n351103 + 0 mapped (99.98% : N/A)\n350000 + 0 paired in sequencing\n175000 + 0 read1\n175000 + 0 read2\n346688 + 0 properly paired (99.05% : N/A)\n349876 + 0 with itself and mate mapped\n58 + 0 singletons (0.02% : N/A)\n0 + 0 with mate mapped to a different chr\n0 + 0 with mate mapped to a different chr (mapQ>=5)\nflagstat the same: true\nraw BCF 73.9M\nmean depth 9.97, 4306683 of 4629812 positions covered (93.02%)\nvariants called 777: 686 SNPs, 91 indels\nvariants after filtering 766\nat least 2 alternate reads: 766; the same as varFilter's: true\ndropped 176902 C>T QUAL 5.75677 DP 2 DP4 0,0,1,0\ndropped 634174 G>A QUAL 4.89682 DP 2 DP4 0,1,0,1\ndropped 1238005 C>T QUAL 8.99921 DP 1 DP4 0,0,1,0\ndropped 1607042 G>T QUAL 10.7923 DP 1 DP4 0,0,0,1\ndropped 2055773 C>T QUAL 6.51248 DP 1 DP4 0,0,1,0\ndropped 2086836 T>G QUAL 3.7766 DP 1 DP4 0,0,0,1\ndropped 2792367 T>A QUAL 30.4183 DP 2 DP4 0,0,1,0\ndropped 3038245 T>C QUAL 9.88514 DP 1 DP4 0,0,1,0\ndropped 3553254 T>C QUAL 9.88514 DP 1 DP4 0,0,1,0\ndropped 4083881 G>T QUAL 30.4183 DP 2 DP4 0,0,1,0\ndropped 4348311 C>T QUAL 10.7923 DP 1 DP4 0,0,1,0\nSRR2584866_variants.vcf: bcftools ts 628 tv 58 ts/tv 10.83; R ts 628 tv 58 ts/tv 10.83\nSRR2584866_final_variants.vcf: bcftools ts 621 tv 54 ts/tv 11.5; R ts 621 tv 54 ts/tv 11.50\n##fileformat=VCFv4.2\n##bcftoolsVersion=1.8+htslib-1.8\n##contig=<ID=CP000819.1,length=4629812>\n28 header lines\n   pos      chrom ref alt qual dp mq\n  1521 CP000819.1   C   T  207  9 60\n  1612 CP000819.1   A   G  225 13 60\n  9092 CP000819.1   A   G  225 14 60\n  9972 CP000819.1   T   G  214 10 60\n 10563 CP000819.1   G   A  225 11 60\n 22257 CP000819.1   C   T  127  5 60\n 38971 CP000819.1   A   G  225 14 60\n 42306 CP000819.1   A   G  225 15 60\n 45277 CP000819.1   A   G  225 15 60\n 56613 CP000819.1   C   G  183 12 60\n 62118 CP000819.1   A   G  225 19 59\n 64042 CP000819.1   G   A  225 18 60\nindex SRR2584866.aligned.sorted.bam.bai 13152 bytes\n      4377241   4377251   4377261   4377271   4377281   4377291   4377301   4377311   4377321   4377331   4377341   4377351       \nATTGCGCAGTGGATTGCACGAAATCTGATGAGCGAACATGCGCAGTGGTCAATGGCACAGGCCATAACCCTGCTGGCGGACGTGGAACGGTTATGTCCGCAACTTGTGAAAACGCCGCCGGGTGGTCTGT\n..............................G...................................................................................................\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,,,,,,,,,,,    ..................................................................     \n..............................G.......                .......................................................................     \n.....                ,,,,,,,,,g,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,                                   ....................................................\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,                                            .........................................\n..............................G..............................                                       ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,                                                              \n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,                                                                                       \n..............................G........................................................................................           \n4377265: reference A, reads A 0 C 0 G 16 T 0\n25 reads drawn, 1 variant\nsaved flagstat.csv, tstv.csv, variants.csv, filtered_out.csv, coverage.csv and igv.svg",
+      "tables": "52e031e88020129c"
+    },
+    "variant-calling-pandas": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "3.0.5",
+      "system": "win32 x64",
+      "inputs": "5354749a80c37703",
+      "seconds": 220.4,
+      "output": "CP000819.1 Escherichia coli B str. REL606, complete genome 4629812 bases\nSRR2584863_1.trim.sub.fastq 57.5M\nSRR2584863_2.trim.sub.fastq 52.4M\nSRR2584866_1.trim.sub.fastq 54.3M\nSRR2584866_2.trim.sub.fastq 56.2M\nSRR2589044_1.trim.sub.fastq 57.6M\nSRR2589044_2.trim.sub.fastq 53.0M\nruntime: docker\nquay.io/biocontainers/bwa:0.7.17--he4a0461_11\nquay.io/biocontainers/samtools:1.9--h10a08f8_12\nquay.io/biocontainers/bcftools:1.8--h4da6232_3\nquay.io/biocontainers/perl:5.32\n[main] Version: 0.7.17-r1188\n[main] CMD: bwa index data/ref_genome/ecoli_rel606.fasta\necoli_rel606.fasta.amb\necoli_rel606.fasta.ann\necoli_rel606.fasta.bwt\necoli_rel606.fasta.pac\necoli_rel606.fasta.sa\n[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (48, 36728, 21, 61)\n[main] Version: 0.7.17-r1188\nSAM records: 351169\nSAM 124.5M, BAM 41.6M\nfirst five positions 1 1 1 1 1; last 4629743\n66 unmapped reads at the end\n351169 + 0 in total (QC-passed reads + QC-failed reads)\n0 + 0 secondary\n1169 + 0 supplementary\n0 + 0 duplicates\n351103 + 0 mapped (99.98% : N/A)\n350000 + 0 paired in sequencing\n175000 + 0 read1\n175000 + 0 read2\n346688 + 0 properly paired (99.05% : N/A)\n349876 + 0 with itself and mate mapped\n58 + 0 singletons (0.02% : N/A)\n0 + 0 with mate mapped to a different chr\n0 + 0 with mate mapped to a different chr (mapQ>=5)\nflagstat the same: true\nraw BCF 73.9M\nmean depth 9.97, 4306683 of 4629812 positions covered (93.02%)\nvariants called 777: 686 SNPs, 91 indels\nvariants after filtering 766\nat least 2 alternate reads: 766; the same as varFilter's: true\ndropped 176902 C>T QUAL 5.75677 DP 2 DP4 0,0,1,0\ndropped 634174 G>A QUAL 4.89682 DP 2 DP4 0,1,0,1\ndropped 1238005 C>T QUAL 8.99921 DP 1 DP4 0,0,1,0\ndropped 1607042 G>T QUAL 10.7923 DP 1 DP4 0,0,0,1\ndropped 2055773 C>T QUAL 6.51248 DP 1 DP4 0,0,1,0\ndropped 2086836 T>G QUAL 3.7766 DP 1 DP4 0,0,0,1\ndropped 2792367 T>A QUAL 30.4183 DP 2 DP4 0,0,1,0\ndropped 3038245 T>C QUAL 9.88514 DP 1 DP4 0,0,1,0\ndropped 3553254 T>C QUAL 9.88514 DP 1 DP4 0,0,1,0\ndropped 4083881 G>T QUAL 30.4183 DP 2 DP4 0,0,1,0\ndropped 4348311 C>T QUAL 10.7923 DP 1 DP4 0,0,1,0\nSRR2584866_variants.vcf: bcftools ts 628 tv 58 ts/tv 10.83; Python ts 628 tv 58 ts/tv 10.83\nSRR2584866_final_variants.vcf: bcftools ts 621 tv 54 ts/tv 11.5; Python ts 621 tv 54 ts/tv 11.50\n##fileformat=VCFv4.2\n##bcftoolsVersion=1.8+htslib-1.8\n##contig=<ID=CP000819.1,length=4629812>\n28 header lines\n  pos      chrom ref alt  qual  dp  mq\n 1521 CP000819.1   C   T 207.0   9  60\n 1612 CP000819.1   A   G 225.0  13  60\n 9092 CP000819.1   A   G 225.0  14  60\n 9972 CP000819.1   T   G 214.0  10  60\n10563 CP000819.1   G   A 225.0  11  60\n22257 CP000819.1   C   T 127.0   5  60\n38971 CP000819.1   A   G 225.0  14  60\n42306 CP000819.1   A   G 225.0  15  60\n45277 CP000819.1   A   G 225.0  15  60\n56613 CP000819.1   C   G 183.0  12  60\n62118 CP000819.1   A   G 225.0  19  59\n64042 CP000819.1   G   A 225.0  18  60\nindex SRR2584866.aligned.sorted.bam.bai 13152 bytes\n      4377241   4377251   4377261   4377271   4377281   4377291   4377301   4377311   4377321   4377331   4377341   4377351       \nATTGCGCAGTGGATTGCACGAAATCTGATGAGCGAACATGCGCAGTGGTCAATGGCACAGGCCATAACCCTGCTGGCGGACGTGGAACGGTTATGTCCGCAACTTGTGAAAACGCCGCCGGGTGGTCTGT\n..............................G...................................................................................................\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,,,,,,,,,,,    ..................................................................     \n..............................G.......                .......................................................................     \n.....                ,,,,,,,,,g,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,                                   ....................................................\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,                                            .........................................\n..............................G..............................                                       ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,                                                              \n,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,                                                                                       \n..............................G........................................................................................           \n4377265: reference A, reads A 0 C 0 G 16 T 0\n25 reads drawn, 1 variant\nsaved flagstat.csv, tstv.csv, variants.csv, filtered_out.csv, coverage.csv and igv.svg",
+      "tables": "b7c62e67ee1f82d7"
+    }
+  },
+  "comparisons": {
+    "variant-calling-r": [
+      {
+        "table": "flagstat.csv",
+        "column": "samtools",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "flagstat.csv",
+        "column": "read",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tstv.csv",
+        "column": "ts",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tstv.csv",
+        "column": "tv",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tstv.csv",
+        "column": "ratio",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tstv.csv",
+        "column": "bcftools_ratio",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "chrom",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "ref",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "alt",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "qual",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "dp",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "mq",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "ref",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "alt",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "qual",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "dp",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "alt_reads",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coverage.csv",
+        "column": "depth",
+        "rows": 101,
+        "same": 101,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "variant-calling-pandas": [
+      {
+        "table": "flagstat.csv",
+        "column": "samtools",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "flagstat.csv",
+        "column": "read",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tstv.csv",
+        "column": "ts",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tstv.csv",
+        "column": "tv",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tstv.csv",
+        "column": "ratio",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tstv.csv",
+        "column": "bcftools_ratio",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "chrom",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "ref",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "alt",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "qual",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "dp",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "variants.csv",
+        "column": "mq",
+        "rows": 766,
+        "same": 766,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "ref",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "alt",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "qual",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "dp",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "filtered_out.csv",
+        "column": "alt_reads",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coverage.csv",
+        "column": "depth",
+        "rows": 101,
+        "same": 101,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "igv.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/igv.svg"
+      },
+      "variant-calling-r": {
+        "state": "SAVED",
+        "file": "figures/variant-calling-r-igv.svg"
+      },
+      "variant-calling-pandas": {
+        "state": "SAVED",
+        "file": "figures/variant-calling-pandas-igv.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-21",
+    "inputs": "3ab42595346e84f8"
+  },
+  "problems": []
+}

@@ -177,6 +177,9 @@ const how = {
   // Trimmomatic, then FastQC: their version is Trimmomatic's ("0.39").
   "trimmomatic-r": { version: () => command(".", tool("TRIMMOMATIC", "trimmomatic"), "-version") },
   "trimmomatic-pandas": { version: () => command(".", tool("TRIMMOMATIC", "trimmomatic"), "-version") },
+  // bwa, samtools and bcftools run in pinned images; the version is the library that reads their files.
+  "variant-calling-r": r(tool("RSCRIPT", "Rscript"), "Rsamtools"),
+  "variant-calling-pandas": python(tool("PYTHON", "python"), "pandas"),
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };
 /** The command that runs a program: the one its page shows. */

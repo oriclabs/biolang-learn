@@ -223,5 +223,17 @@
     "text": "Download <a href=\"https://github.com/usadellab/Trimmomatic/releases/tag/v0.39\">Trimmomatic 0.39</a> and <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a>. Put a <code>trimmomatic</code> program that runs <code>java -jar trimmomatic-0.39.jar</code> (as Bioconda's does) and FastQC's <code>fastqc</code> on the PATH, or name them in the TRIMMOMATIC and FASTQC environment variables.",
     "install": "pip install pandas matplotlib",
     "check": "trimmomatic -version"
+  },
+  "variant-calling-r": {
+    "needs": "R 4.5 or later with Bioconductor, and Docker or Podman",
+    "text": "The tools run in their BioContainers images, which the program pulls: bwa 0.7.17, samtools 1.9, bcftools 1.8 and Perl 5.32 (for bcftools' <code>vcfutils.pl</code>). Install <a href=\"https://docs.docker.com/get-docker/\">Docker</a> or <a href=\"https://podman.io/\">Podman</a> and start it before running.",
+    "install": "BiocManager::install(c(\"Rsamtools\", \"GenomicAlignments\", \"VariantAnnotation\", \"Gviz\"))",
+    "check": "docker version"
+  },
+  "variant-calling-pandas": {
+    "needs": "Python 3.11 or later, and Docker or Podman",
+    "text": "The tools run in their BioContainers images, which the program pulls: bwa 0.7.17, samtools 1.9, bcftools 1.8 and Perl 5.32 (for bcftools' <code>vcfutils.pl</code>). Install <a href=\"https://docs.docker.com/get-docker/\">Docker</a> or <a href=\"https://podman.io/\">Podman</a> and start it before running.",
+    "install": "pip install pandas numpy matplotlib biopython",
+    "check": "docker version"
   }
 }
