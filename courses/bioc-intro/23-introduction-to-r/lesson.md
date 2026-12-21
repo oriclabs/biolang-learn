@@ -1,4 +1,4 @@
-# Introduction to R: values, vectors and random numbers
+# First steps: values, vectors and random numbers
 
 **The question.** Before an RNA-seq table, a program works with single values and short lists:
 a weight, some molecule names, a few heights with gaps in them. How do you compute with them,
