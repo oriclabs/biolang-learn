@@ -49,7 +49,17 @@ const coloured = (code, language) => {
     text += html(code.slice(done, m.index)) + `<span class="${m[1] ? "s" : "c"}">${html(m[0])}</span>`;
     done = m.index + m[0].length;
   }
-  return text + html(code.slice(done));
+  return byLine(text + html(code.slice(done)));
+};
+/** Each line in its own element, so a long line that wraps keeps a hanging indent; a coloured span that runs over
+ * several lines (a long string or comment) is closed at each line's end and opened again on the next. */
+const byLine = (text) => {
+  let open = null;
+  return text.split("\n").map((line, i, all) => {
+    const start = open ? `<span class="${open}">` : "";
+    for (const m of line.matchAll(/<span class="(\w+)">|<\/span>/g)) open = m[1] ?? null;
+    return `<span class="l">${start}${line}${open ? "</span>" : ""}${i < all.length - 1 ? "\n" : ""}</span>`;
+  }).join("");
 };
 const slug = (t) => t.replace(/<[^>]+>/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
