@@ -41,9 +41,10 @@ jobs:
       - name: Check the shared design copy
         run: node learn/design/check.mjs
       # main publishes only the lessons that pass the release check; the next preview shows the drafts too, each
-      # marked as a draft at its top, so unfinished lessons can be read before they are released.
+      # marked as a draft at its top, so unfinished lessons can be read before they are released. (An empty string is
+      # false in an expression, so `next && '' || '--released'` would always give --released.)
       - name: Build the site (main with only the lessons that pass the release check, next with the drafts too)
-        run: node learn/build.mjs "$RUNNER_TEMP/learn" ${{ github.ref_name == 'next' && '' || '--released' }}
+        run: node learn/build.mjs "$RUNNER_TEMP/learn" ${{ github.ref_name == 'main' && '--released' || '' }}
       - name: Say why nothing is published
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, so the site was built but not published."
