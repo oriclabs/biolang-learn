@@ -145,15 +145,22 @@ the `PATH`.
 
 ## App lessons
 
-BioLang inside a phone app: one lesson for each of the Flutter, React Native and .NET MAUI apps of
-[biolang-samples](https://github.com/oriclabs/biolang-samples/tree/main/mobile). Each app runs the samples
-unattended and shows a list of screens in turn (`TOUR` in its `mobile/tools/port_samples.py`); the lesson
-has a section for each, with the code behind it and the picture of it on Android and on an iPhone. The
-pictures and results come from that repository's "Mobile apps" workflow, which runs every app on an Android
-emulator and an iOS simulator: `node learn/import-app-run.mjs <run id>` downloads the run's artifacts with
-`gh`, copies `screen-<name>.png` to `apps/<id>/screens/<android|ios>-<name>.png` and `results.json` to
-`apps/<id>/results/<android|ios>.json`, and sets the lesson's commit to the one the run built. The check
-wants every picture and both results, every sample passing, from the BioLang the lesson names.
+BioLang inside an app, one lesson for each app of
+[biolang-samples](https://github.com/oriclabs/biolang-samples):
+
+- web apps (`"kind": "web"` in `app.json`): the Shiny and Streamlit dashboards of its `apps/`, a section for
+  each tab with a picture of it in a browser. Their pictures and results come from its "Web apps" workflow,
+  which runs each app's tests and takes a picture of each tab in Chromium; the results are the checks the
+  tests made.
+- phone apps: the Flutter, React Native and .NET MAUI apps of its `mobile/`. Each runs the samples
+  unattended and shows a list of screens in turn (`TOUR` in its `mobile/tools/port_samples.py`); the lesson
+  has a section for each, with the picture of it on Android and on an iPhone. Their pictures and results
+  come from its "Mobile apps" workflow, which runs every app on an Android emulator and an iOS simulator.
+
+`node learn/import-app-run.mjs <run id>` downloads a run's artifacts with `gh`, copies `screen-<name>.png`
+to `apps/<id>/screens/<system>-<name>.png` and `results.json` to `apps/<id>/results/<system>.json` (the
+system is `web`, `android` or `ios`), and sets the lesson's commit to the one the run built. The check wants
+every picture and every result, everything passing, from the BioLang the lesson names.
 
 ## Notebook lessons
 
