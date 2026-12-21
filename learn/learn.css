@@ -59,6 +59,8 @@ main .list { list-style: none; padding: 0; margin: 0.8rem 0; max-width: none; }
   .lesson { max-width: 76rem; display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; }
   .toc { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: 0.9rem; }
   .toc summary { display: none; }
+  /* A line between the step list and the lesson, only when there is a lesson beside it. */
+  .lesson > .toc:not(:last-child) { border-right: 1px solid var(--bl-border); padding-right: 1rem; }
 }
 .toc ul { list-style: none; padding: 0; margin: 0; } .toc a { display: block; padding: 0.25rem 0; color: var(--bl-dim); text-decoration: none; line-height: 1.35; } .toc a:hover { color: var(--bl-accent); } .toc a { border-left: 2px solid transparent; padding-left: 0.6rem; } .toc a[aria-current] { color: var(--bl-accent); border-left-color: var(--bl-accent); }
 @media (max-width: 42rem) {

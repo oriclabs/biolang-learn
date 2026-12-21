@@ -104,7 +104,7 @@ def tmm(y, lib, trim_m=0.3, trim_a=0.05):
         a, b = a[both], b[both]
         pa, pb = a / lib[k], b / lib[ref]
         m_ = np.log2(pa / pb)
-        a_ = 0.5 * np.log2(pa * pb)
+        a_ = (np.log2(pa) + np.log2(pb)) / 2
         var = (lib[k] - a) / (lib[k] * a) + (lib[ref] - b) / (lib[ref] * b)
         if np.all(np.abs(m_) < 1e-6):
             return 1.0
