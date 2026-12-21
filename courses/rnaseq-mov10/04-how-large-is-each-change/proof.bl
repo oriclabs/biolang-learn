@@ -11,7 +11,7 @@ let samples = table({
 let theirs = read_csv("dispersions.csv").dispersion |> map(|d| if d == nil { nil } else { float(d) })
 let design = model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}})
 let fit = nb_fit(counts, design, {dispersions: theirs})
-let test = nb_test(fit, "groupoverexpression", {alpha: 0.05})
+let test = nb_test(fit, {factor: "group", level: "overexpression", versus: "control"}, {alpha: 0.05})
 let shrunk = nb_shrink(fit, "groupoverexpression")
 let genes = test.results |> bind_cols(shrunk.results
     |> select("log2fc", "posterior_sd")

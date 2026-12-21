@@ -1,0 +1,25 @@
+# Exercises for "Time course experiments".
+
+# The time course and its fit, as in the lesson.
+let fission = read_rdata("data/fission.RData", {factors: "levels"}).fission
+let col_data = fission.colData.listData
+let counts = to_table(fission.assays.data.listData.counts) |> rename("name", "gene")
+let samples = colnames(fission.assays.data.listData.counts)
+let strain = col_data.strain.values
+let minute = col_data.minute.values |> map(|m| int(m))
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], strain: strain[j], minute: minute[j]}))
+    |> set_measure("minute", "nominal")
+let design = model_matrix(info, "~ strain + minute + strain:minute", {rows: "sample", reference: {strain: "wt"}})
+let fit = nb_fit(counts, design)
+let found = |test| test.results |> filter(|g| g.padj != nil && g.padj < 0.1)
+
+# 1. The lesson's test misses genes that change over time the same way in both strains. Test
+#    instead against ~ strain, leaving out every term with minute: how many genes change over
+#    time in either strain, with an adjusted p-value below 0.1?
+let over_time = nb_test(fit, {reduced: model_matrix(info, "~ strain", {rows: "sample", reference: {strain: "wt"}})})
+println(f"1. {len(found(over_time))}")
+
+# 2. Test the strain difference at time 0, the coefficient strainmut. How many genes differ,
+#    and which has the smallest adjusted p-value?
+let at_zero = found(nb_test(fit, "strainmut")) |> sort_by(|g| g.padj)
+println(f"2. {len(at_zero)} {at_zero[0].gene}")

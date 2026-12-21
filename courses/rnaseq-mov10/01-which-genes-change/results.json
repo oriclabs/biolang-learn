@@ -3,14 +3,14 @@
   "runs": {
     "biolang": {
       "state": "RAN",
-      "date": "2026-12-16",
-      "version": "1.9.1",
-      "build": "BioLang course-parts-brs 3b416f25 (DESeq2's dispersion search), local build",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses 8ed6a723",
       "system": "win32 x64",
-      "inputs": "9ac6012c9e57ef35",
-      "seconds": 0.9,
+      "inputs": "a074094ee3e6ebce",
+      "seconds": 1,
       "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\noverexpression: 6512 genes change, 3104 up and 3408 down\nknockdown: 4909 genes change, 2668 up and 2241 down\nany difference: 9533 genes\ngene log2fc stat\nMOV10 5.086 46.2\nH1F0 1.553 27.5\nHIST1H1C 1.530 21.7\nTXNIP 1.426 20.5\nNEAT1 0.920 19.7\nsaved overexpression.csv knockdown.csv any.csv",
-      "tables": "12acafb554d76f17"
+      "tables": "d9e4e439a2abaa41"
     },
     "python": {
       "state": "NOT_RUN",
@@ -42,23 +42,17 @@
     },
     "bioconductor": {
       "state": "RAN",
-      "date": "2026-12-16",
+      "date": "2026-12-21",
       "version": "1.50.2",
       "system": "win32 x64",
       "inputs": "62bf44192c0c8727",
-      "seconds": 17.2,
+      "seconds": 24,
       "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\noverexpression: 6511 genes change, 3103 up and 3408 down\nknockdown: 4909 genes change, 2668 up and 2241 down\nany difference: 9535 genes\ngene log2fc stat\nMOV10 5.086 46.2\nH1F0 1.553 27.5\nHIST1H1C 1.530 21.7\nTXNIP 1.426 20.5\nNEAT1 0.920 19.7\nsaved overexpression.csv knockdown.csv any.csv",
       "tables": "38e745c9df2d350f"
     },
     "pydeseq2": {
-      "state": "RAN",
-      "date": "2026-12-16",
-      "version": "0.7.0",
-      "system": "win32 x64",
-      "inputs": "1990ed7202befb81",
-      "seconds": 38.9,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\noverexpression: 6567 genes change, 3150 up and 3417 down\nknockdown: 4970 genes change, 2689 up and 2281 down\ngene log2fc stat\nMOV10 5.088 68.1\nH1F0 1.553 27.0\nHIST1H1C 1.530 21.6\nTXNIP 1.426 20.3\nNEAT1 0.920 19.3\nsaved overexpression.csv knockdown.csv",
-      "tables": "dc56ab9011304017"
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
     }
   },
   "comparisons": {
@@ -308,207 +302,13 @@
         "state": "DIFFERENT",
         "reason": "SEARCH"
       }
-    ],
-    "pydeseq2": [
-      {
-        "table": "overexpression.csv",
-        "column": "base_mean",
-        "rows": 23368,
-        "same": 23368,
-        "share": 1,
-        "typical": 0,
-        "state": "MATCH"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "log2fc",
-        "rows": 23368,
-        "same": 14495,
-        "share": 0.6202927079767203,
-        "typical": 0.0007685151649458103,
-        "worst": {
-          "row": "ADCYAP1",
-          "ours": 0,
-          "theirs": -0.041106221721172814
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "se",
-        "rows": 23368,
-        "same": 4979,
-        "share": 0.21306915439917837,
-        "typical": 0.01817629434734375,
-        "worst": {
-          "row": "TDRD9",
-          "ours": 1.9047336150685845,
-          "theirs": 3.3093604605503226
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "stat",
-        "rows": 23368,
-        "same": 4754,
-        "share": 0.20344060253337898,
-        "typical": 0.01782804444236385,
-        "worst": {
-          "row": "ADCYAP1",
-          "ours": 0,
-          "theirs": -0.010073798031064245
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "pvalue",
-        "rows": 23368,
-        "same": 11686,
-        "share": 0.500085587127696,
-        "typical": 0.03457692801547104,
-        "worst": {
-          "row": "HNRNPU-AS1",
-          "ours": 1.4594129280474856e-7,
-          "theirs": 4.946551377656385e-15
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "padj",
-        "rows": 23368,
-        "same": 13834,
-        "share": 0.5920061622731941,
-        "typical": 0.035838182889120954,
-        "worst": {
-          "row": "ABCA13",
-          "ours": null,
-          "theirs": 0.3993520123899063
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "list",
-        "ours": 6512,
-        "theirs": 6567,
-        "shared": 6490,
-        "rows": 6589,
-        "same": 6490,
-        "share": 0.9849749582637729,
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "knockdown.csv",
-        "column": "base_mean",
-        "rows": 23368,
-        "same": 23368,
-        "share": 1,
-        "typical": 0,
-        "state": "MATCH"
-      },
-      {
-        "table": "knockdown.csv",
-        "column": "log2fc",
-        "rows": 23368,
-        "same": 14983,
-        "share": 0.641175967134543,
-        "typical": 0.0006107070526497982,
-        "worst": {
-          "row": "A4GNT",
-          "ours": 0,
-          "theirs": -0.3771898896078184
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "knockdown.csv",
-        "column": "se",
-        "rows": 23368,
-        "same": 4963,
-        "share": 0.2123844573776104,
-        "typical": 0.01853604322167107,
-        "worst": {
-          "row": "ATCAY",
-          "ours": 2.2787093340031013,
-          "theirs": 3.9367081481689774
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "knockdown.csv",
-        "column": "stat",
-        "rows": 23368,
-        "same": 4778,
-        "share": 0.20446764806573092,
-        "typical": 0.017823617538597424,
-        "worst": {
-          "row": "A4GNT",
-          "ours": 0,
-          "theirs": -0.0860557298476431
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "knockdown.csv",
-        "column": "pvalue",
-        "rows": 23368,
-        "same": 12131,
-        "share": 0.5191287230400548,
-        "typical": 0.03131713655529828,
-        "worst": {
-          "row": "MOV10",
-          "ours": 0.0000010596800993439023,
-          "theirs": 2.3461554856289324e-12
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "knockdown.csv",
-        "column": "padj",
-        "rows": 23368,
-        "same": 14480,
-        "share": 0.6196508045190003,
-        "typical": 0.03117118604443722,
-        "worst": {
-          "row": "MOV10",
-          "ours": 0.00001390618105095195,
-          "theirs": 9.668270899376159e-11
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "knockdown.csv",
-        "column": "list",
-        "ours": 4909,
-        "theirs": 4970,
-        "shared": 4895,
-        "rows": 4984,
-        "same": 4895,
-        "share": 0.9821428571428571,
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      }
     ]
   },
   "figures": {},
   "proof": {
     "state": "PROVED",
-    "date": "2026-12-16",
-    "inputs": "18f4d742f4b2db0f",
+    "date": "2026-12-21",
+    "inputs": "73e831d9905acab2",
     "rows": [
       {
         "table": "overexpression.csv",
@@ -734,8 +534,8 @@
   },
   "exercises": {
     "state": "MATCH",
-    "date": "2026-12-16",
-    "inputs": "8fbf3c0ee1d78b45"
+    "date": "2026-12-21",
+    "inputs": "e6a483423eae5578"
   },
   "problems": []
 }
