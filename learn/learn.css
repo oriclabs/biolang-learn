@@ -165,3 +165,5 @@ h2 small { font-size: 0.95rem; margin-left: 0.6rem; }
 .browser img { display: block; width: 100%; height: auto; border: 1px solid var(--bl-border); border-radius: var(--bl-radius-panel); }
 .browser figcaption { font-size: 0.9rem; margin-top: 0.4rem; color: var(--bl-muted); }
 .browser .none { display: flex; align-items: center; min-height: 8rem; padding: 1rem; border: 1px dashed var(--bl-border); border-radius: var(--bl-radius-panel); color: var(--bl-muted); font-size: 0.9rem; }
+/* A row of a setup: it holds its own margins, so two rows side by side measure the same way when levelled. */
+.code [data-row] { display: flow-root; }
