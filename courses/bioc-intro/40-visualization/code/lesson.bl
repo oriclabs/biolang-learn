@@ -8,8 +8,9 @@
 let rna = read_csv("data/rnaseq.csv")
 println(f"rna {nrow(rna)} rows")
 # A plot of every sample's genes (32,000 points) is saved as PNG, the others as SVG.
+# Sizes are in pixels, 100 to the inch, as text sizes are: the course's 7 inches are 700.
 let save = |t, options, file| {
-    let p = layered_plot(t, {width: 504, height: 504, ...options})
+    let p = layered_plot(t, {width: 700, height: 700, ...options})
     if ends_with(file, ".png") { save_png(p, file) } else { save_svg(p, file) }
 }
 
@@ -68,9 +69,10 @@ save(rna, {...by_sample, layers: [points, boxes]}, "samples_jitter_boxplot.png")
 save(rna, {...by_sample, layers: [boxes, points]}, "samples_boxplot_jitter.png")
 save(rna, {...by_sample, ...turned, layers: [points, boxes]}, "samples_turned.png")
 # Colour by day: as a number the colours run from dark to light blue; as categories, three hues.
-save(rna, {...by_sample, ...turned, color_by: "time", layers: [{geom: "jitter", alpha: 0.2}, boxes]}, "samples_time_number.png")
+# Only the points are coloured, as aes(color) in geom_jitter() colours only them: the boxes stay dark.
+save(rna, {...by_sample, ...turned, layers: [{geom: "jitter", alpha: 0.2, color_by: "time"}, boxes]}, "samples_time_number.png")
 let rna = rna |> mutate("day", |r| str(r.time))
-save(rna, {...by_sample, ...turned, color_by: "day", legend_title: "as.factor(time)", layers: [{geom: "jitter", alpha: 0.2}, boxes]}, "samples_time_factor.png")
+save(rna, {...by_sample, ...turned, legend_title: "as.factor(time)", layers: [{geom: "jitter", alpha: 0.2, color_by: "day"}, boxes]}, "samples_time_factor.png")
 # Violins show the shape of each spread.
 save(rna, {...by_sample, ...turned, fill_by: "day", legend_title: "as.factor(time)", layers: [{geom: "violin"}]}, "violin_time.png")
 save(rna, {...by_sample, ...turned, fill_by: "sex", layers: [{geom: "violin"}]}, "violin_sex.png")
@@ -146,23 +148,23 @@ let exp_boxplot_sex = layered_plot(rna, {
     xlabel: "time", ylabel: "Mean gene exp",
     layers: [{geom: "boxplot", fill: "none"}], format: "spec"})
 save_svg(layered_plot(gene_chromosome, {x: "chromosome_name", x_levels: chromosomes, y_scale: "log10",
-    xlabel: "chromosome", ylabel: "log10(n genes)", width: 504, height: 504,
+    xlabel: "chromosome", ylabel: "log10(n genes)", width: 700, height: 700,
     layers: [{geom: "bar", fill: "seagreen"}]}), "genes_per_chromosome.svg")
 save_svg(layered_plot(rna, {x: "day", y: "expression_log", color_by: "sex", legend: false,
-    xlabel: "time", ylabel: "Mean gene exp", width: 504, height: 504,
+    xlabel: "time", ylabel: "Mean gene exp", width: 700, height: 700,
     layers: [{geom: "boxplot", fill: "none"}]}), "boxplot_sex.svg")
 # Panels carry no letters, as patchwork draws them by default.
 let untagged = |plots| repeat([""], len(plots))
 # patchwork's a + b, a / b, and a column of a, (a | b) and b.
 let both = [count_gene_chromosome, exp_boxplot_sex]
-save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 2, panel_width: 252, panel_height: 504}), "side_by_side.svg")
-save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 1, panel_width: 504, panel_height: 252}), "stacked.svg")
-save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 1, panel_width: 504, panel_height: 252}), "stacked_ncol.svg")
+save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 2, panel_width: 350, panel_height: 700}), "side_by_side.svg")
+save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 1, panel_width: 700, panel_height: 350}), "stacked.svg")
+save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 1, panel_width: 700, panel_height: 350}), "stacked_ncol.svg")
 let four = [count_gene_chromosome, count_gene_chromosome, exp_boxplot_sex, exp_boxplot_sex]
-save_svg(plot_grid(four, {panel_labels: untagged(four), layout: ["AA", "BC", "DD"], panel_width: 252, panel_height: 168}), "four.svg")
-save_svg(plot_grid(four, {panel_labels: untagged(four), layout: ["AA", "BC", "DD"], panel_width: 252, panel_height: 168}), "four_nested.svg")
+save_svg(plot_grid(four, {panel_labels: untagged(four), layout: ["AA", "BC", "DD"], panel_width: 350, panel_height: 233}), "four.svg")
+save_svg(plot_grid(four, {panel_labels: untagged(four), layout: ["AA", "BC", "DD"], panel_width: 350, panel_height: 233}), "four_nested.svg")
 # gridExtra's grid.arrange(), two side by side, 10 inches wide.
-save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 2, panel_width: 360, panel_height: 504}), "grid_arrange.svg")
+save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 2, panel_width: 500, panel_height: 700}), "grid_arrange.svg")
 
 # Draw with base graphics.
 # R's own plots are painted layer on layer: points, then a line, then a rectangle.
@@ -177,7 +179,7 @@ let painted = [
     layered_plot(twenty, {...base, title: "First layer, produced with plot(1:20)", layers: [dots], format: "spec"}),
     layered_plot(twenty, {...base, title: "A horizontal red line, added with abline(h = 10)", layers: [dots, red_line], format: "spec"}),
     layered_plot(twenty, {...base, title: "A rectangle, added with rect(5, 5, 15, 15)", layers: [dots, red_line, rectangle], format: "spec"})]
-save_svg(plot_grid(painted, {panel_labels: untagged(painted), columns: 3, panel_width: 288, panel_height: 288}), "painter.svg")
+save_svg(plot_grid(painted, {panel_labels: untagged(painted), columns: 3, panel_width: 400, panel_height: 400}), "painter.svg")
 # Boxplots and histograms of 100 random numbers, alone and as a matrix of 10 columns.
 set_seed(1)
 let draws = rnorm(100)
@@ -188,7 +190,7 @@ let base_methods = [
     layered_plot(ten, {x: "column", x_levels: range(1, 11) |> map(|i| f"V{i}"), y: "value", theme: "base", title: "Boxplot of matrix(rnorm(100), ncol = 10)", xlabel: "", ylabel: "", layers: [{geom: "boxplot"}], format: "spec"}),
     layered_plot(one, {x: "value", theme: "base", title: "Histogram of rnorm(100)", xlabel: "rnorm(100)", ylabel: "Frequency", layers: [{geom: "histogram", breaks: "Sturges"}], format: "spec"}),
     layered_plot(ten, {x: "value", theme: "base", title: "Histogram of matrix(rnorm(100), ncol = 10)", xlabel: "matrix(rnorm(100), ncol = 10)", ylabel: "Frequency", layers: [{geom: "histogram", breaks: "Sturges"}], format: "spec"})]
-save_svg(plot_grid(base_methods, {panel_labels: untagged(base_methods), columns: 2, panel_width: 288, panel_height: 288}), "base_methods.svg")
+save_svg(plot_grid(base_methods, {panel_labels: untagged(base_methods), columns: 2, panel_width: 400, panel_height: 400}), "base_methods.svg")
 println(f"100 draws: mean {mean(draws):.3f}, sd {stdev(draws):.3f}")
 
 # Save the summaries.

@@ -1,0 +1,7 @@
+# 1. How many clones were sequenced as paired-end reads?
+let meta = read_csv("data/Ecoli_metadata_composite.csv")
+println(f"1. {meta |> filter(|m| m.read_type == \"paired\") |> nrow()}")
+
+# 2. Which clone is the first that uses citrate, and from which generation is it?
+let first = meta |> filter(|m| m.cit == "plus") |> sort_by(|m| m.generation) |> head(1)
+println(f"2. {first.strain[0]} {first.generation[0]}")

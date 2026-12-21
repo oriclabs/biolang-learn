@@ -549,7 +549,7 @@
     "**PyDESeq2:** it fits the dispersions and their trend another way, so its lists of changed genes differ a little: 45 genes between the sexes against 54, and 1,152 by day 8 against 1,134. Every test that starts from a list differs with it: a few sets gain or lose a gene, and the p-values, the shares found, the log enrichments and the z-scores (which use the list's size) move with them. What does not start from a list is the same: the GO, KEGG and hallmark gene sets, the set sizes, and the p-value of the course's own 2 x 2 table.",
     "**KEGG:** the pathways come from KEGG's REST service when the lesson runs, as the course's enrichKEGG takes them, so their genes can change between runs; every program reads them at the same time.",
     "**MSigDB:** the course reads the hallmark sets through the msigdb package (release 7.4); every program here reads MSigDB's own file of release 2025.1, so the symbols are today's.",
-    "**The plots:** enrichplot draws its dot plot's colour on a log scale and outlines its points; the bar and dot plots here use the same colours, order and sizes on a plain scale."
+    "**The plots:** the bar and dot plots are drawn as enrichplot draws them: its text sizes, its colour bar turned over (the lowest adjusted p at the top), its terms wrapped as it wraps them, and in the dot plot the colour on a log scale and the points outlined and sized 3 to 8."
   ],
   "exercises": {
     "file": "exercises.bl",

@@ -106,6 +106,17 @@ set_seed(1)
 let n01 = rnorm(1000)
 let n100 = rnorm(1000, 100, 5)
 println(f"N(0, 1) mean {mean(n01):.2f} sd {stdev(n01):.2f}; N(100, 5) mean {mean(n100):.1f} sd {stdev(n100):.1f}")
-save_svg(density(n01, {title: "", xlab: "N(0, 1)", theme: "base"}), "normal_0_1.svg")
-save_svg(density(n100, {title: "", xlab: "N(100, 5)", theme: "base"}), "normal_100_5.svg")
+# plot(density(x), main = "", sub = ...): R's density() curve as a line, its x axis titled with
+# the number of values and the bandwidth (4 significant digits), the sub line under it; 6 inches,
+# 432 pixels at base graphics' 72 to the inch.
+let signif4 = |v| round(v, 3 - int(floor(log10(abs(v)))))
+let density_plot = |values, sub, file| {
+    let d = kernel_density(values)
+    let curve = table({x: d.x, y: d.y})
+    save_svg(layered_plot(curve, {x: "x", y: "y", theme: "base", width: 432, height: 432,
+        xlabel: f"N = {len(values)}   Bandwidth = {signif4(d.bw)}", ylabel: "Density", subtitle: sub,
+        layers: [{geom: "line"}]}), file)
+}
+density_plot(n01, "N(0, 1)", "normal_0_1.svg")
+density_plot(n100, "N(100, 5)", "normal_100_5.svg")
 println("saved normal_0_1.svg normal_100_5.svg")

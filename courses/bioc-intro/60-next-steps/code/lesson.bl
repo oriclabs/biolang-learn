@@ -75,5 +75,5 @@ write_csv(total_counts, "total_counts.csv")
 # One density curve of counts + 1 for each sample, on a log scale, coloured by infection.
 let plus_one = long |> mutate("counts1", |r| r.counts + 1)
 save_svg(layered_plot(plus_one, {x: "counts1", group: "sample", color_by: "infection", x_scale: "log10", theme: "bw",
-    xlabel: "counts + 1", width: 504, height: 504, layers: [{geom: "density"}]}), "counts_density.svg")
+    xlabel: "counts + 1", width: 700, height: 700, layers: [{geom: "density"}]}), "counts_density.svg")
 println("saved mirna_noninfected.csv first_genes_not_day4.csv total_counts.csv counts_density.svg")
