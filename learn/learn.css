@@ -147,6 +147,15 @@ h2 small { font-size: 0.95rem; margin-left: 0.6rem; }
 .mixed .kind.courses { color: var(--bl-accent); background: var(--bl-accent-soft); }
 .mixed .kind.tutorials { color: var(--bl-text); background: var(--bl-green-soft); }
 .mixed .kind.notebooks { color: var(--bl-text); background: var(--bl-blue-soft); }
+.mixed .kind.apps { color: var(--bl-text); background: var(--bl-panel); border: 1px solid var(--bl-border); }
 .filter.show { align-items: center; } .filter.show span { font-weight: 600; margin-right: 0.25rem; }
 .pager { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; }
 .pager span { color: var(--bl-dim); }
+/* An app lesson: each screen on Android and on an iPhone, side by side, at a phone's own width. */
+.phones { display: grid; grid-template-columns: repeat(2, minmax(0, 17rem)); gap: 1.5rem; margin: 0.8rem 0 1.6rem; }
+.phones figure { margin: 0; }
+.phones img { display: block; width: 100%; height: auto; border: 1px solid var(--bl-border); border-radius: 1.2rem; }
+.phones figcaption { font-size: 0.9rem; margin-top: 0.4rem; color: var(--bl-muted); }
+.phones .none { display: flex; align-items: center; min-height: 12rem; padding: 1rem; border: 1px dashed var(--bl-border); border-radius: 1.2rem; color: var(--bl-muted); font-size: 0.9rem; }
+.code-links { font-size: 0.95rem; }
+@media (max-width: 30rem) { .phones { gap: 0.8rem; } }

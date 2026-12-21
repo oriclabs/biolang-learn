@@ -6,6 +6,9 @@ import { join } from "node:path";
 import { REASONS, base, bundle, categories, courses, exerciseInputs, inputs, judge, lessons, programs, proofInputs, read, setup } from "./lib.mjs";
 import { codeSteps, compareText, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
 import { steps as cut } from "./bln.mjs";
+import { apps, reviewApp } from "./apps.mjs";
+
+export { reviewApp };
 import { NOTEBOOK_LICENCES, codeCells, fileSha, licenceParts, notebookInputs, notebookLessons, parts } from "./notebooks.mjs";
 
 const released = process.argv.includes("--released");
@@ -313,6 +316,11 @@ if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll(
     const { wrong: found, notes, waiting } = reviewNotebook(n.folder, { strict: released });
     bad += found.length;
     console.log(`${found.length ? "WRONG" : waiting ? "wait " : "ok   "} notebooks/${n.name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (waits) ${f}`).join("")}`);
+  }
+  for (const a of apps()) {
+    const { wrong: found, notes, draft } = reviewApp(a.folder, { strict: released });
+    bad += found.length;
+    console.log(`${found.length ? "WRONG" : draft ? "draft" : "ok   "} apps/${a.name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (draft) ${f}`).join("")}`);
   }
   process.exit(bad ? 1 : 0);
 }
