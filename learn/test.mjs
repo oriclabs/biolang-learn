@@ -661,6 +661,7 @@ test("an app lesson without its run is a draft, which the release check refuses;
   for (const f of ["app.json", "app.md"]) writeFileSync(join(named, f), readFileSync(join(a.folder, f)));
   const facts = JSON.parse(readFileSync(join(named, "app.json"), "utf8"));
   facts.id = named.split(/[\\/]/).at(-1);
+  facts.draft = "Waiting for its run, in this test.";
   writeFileSync(join(named, "app.json"), JSON.stringify(facts));
   try {
     const draft = reviewApp(named);
@@ -688,6 +689,7 @@ test("a web app lesson wants one browser run whose checks all pass", () => {
   for (const f of ["app.json", "app.md"]) writeFileSync(join(named, f), readFileSync(join(a.folder, f)));
   const facts = JSON.parse(readFileSync(join(named, "app.json"), "utf8"));
   facts.id = named.split(/[\\/]/).at(-1);
+  facts.draft = "Waiting for its run, in this test.";
   writeFileSync(join(named, "app.json"), JSON.stringify(facts));
   try {
     const draft = reviewApp(named);
