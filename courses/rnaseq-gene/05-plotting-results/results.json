@@ -3,666 +3,85 @@
   "runs": {
     "biolang": {
       "state": "RAN",
-      "date": "2026-12-20",
+      "date": "2026-12-21",
       "version": "1.9.2",
-      "build": "notebook-courses 3e2d56c9",
+      "build": "notebook-courses 5440b99a",
       "system": "win32 x64",
       "inputs": "d1ada793f835da6e",
-      "seconds": 22.7,
+      "seconds": 3.9,
       "output": "top gene: ENSG00000189221.9\n[(Intercept), cellN061011, cellN080611, cellN61311, dextrt]\n  ~3 1.000000\n  ~17 0.020563\n  ~70 0.031374\n  ~210 0.032816\n  ~480 0.017677\n  ~1100 0.020916\n  ~160000 0.037865\nsaved counts.csv, shrunken.csv, pvalues.csv, top_variable.csv and filtering.csv",
-      "tables": "cbad53b7955ec2e1"
+      "tables": "dd56f8cd822f4e98"
     },
     "bioconductor-plotting": {
-      "state": "RAN",
-      "date": "2026-12-20",
-      "version": "1.32.0",
-      "system": "win32 x64",
-      "inputs": "4b37b91ee47438e1",
-      "seconds": 15.6,
-      "output": "top gene: ENSG00000189221.9\n[1] \"Intercept\"               \"cell_N061011_vs_N052611\"\n[3] \"cell_N080611_vs_N052611\" \"cell_N61311_vs_N052611\" \n[5] \"dex_trt_vs_untrt\"       \n        ~3        ~17        ~70       ~210       ~480      ~1100    ~160000 \n1.00000000 0.02056277 0.03137396 0.03281644 0.01767677 0.02091598 0.03786513",
-      "tables": "4abc740fd1a23728"
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
     },
     "pydeseq2-plotting": {
-      "state": "RAN",
-      "date": "2026-12-20",
-      "version": "0.7.0",
-      "system": "win32 x64",
-      "inputs": "54a9fc14969ff7f9",
-      "seconds": 68.7,
-      "output": "top gene: ENSG00000152583.12\n['Intercept', 'cell[T.N061011]', 'cell[T.N080611]', 'cell[T.N61311]', 'dex[T.trt]']\n  ~3 0.000000\n  ~17 0.016234\n  ~69 0.027047\n  ~210 0.027047\n  ~480 0.016595\n  ~1100 0.019473\n  ~160000 0.035341\nsaved counts.csv, shrunken.csv, pvalues.csv, top_variable.csv and filtering.csv",
-      "tables": "75fc2f79e437e721"
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
     }
   },
-  "comparisons": {
-    "bioconductor-plotting": [
-      {
-        "table": "counts.csv",
-        "column": "dex",
-        "rows": 8,
-        "same": 8,
-        "share": 1,
-        "typical": null,
-        "state": "MATCH"
-      },
-      {
-        "table": "counts.csv",
-        "column": "cell",
-        "rows": 8,
-        "same": 8,
-        "share": 1,
-        "typical": null,
-        "state": "MATCH"
-      },
-      {
-        "table": "counts.csv",
-        "column": "count",
-        "rows": 8,
-        "same": 8,
-        "share": 1,
-        "typical": 6.704270311478578e-16,
-        "state": "MATCH"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "base_mean",
-        "rows": 16637,
-        "same": 16637,
-        "share": 1,
-        "typical": 7.113887053934865e-16,
-        "state": "MATCH"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "log2fc",
-        "rows": 16637,
-        "same": 5205,
-        "share": 0.3128568852557552,
-        "typical": 0.002025530145807576,
-        "worst": {
-          "row": "ENSG00000059122.16",
-          "ours": -0.0018118559404095393,
-          "theirs": 0.0000984761491977981
-        },
-        "state": "DIFFERENT",
-        "reason": "SEARCH"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "se",
-        "rows": 16637,
-        "same": 16121,
-        "share": 0.9689847929314179,
-        "typical": 0.00010530095713413003,
-        "worst": {
-          "row": "ENSG00000101342.9",
-          "ours": 0.3767209765751237,
-          "theirs": 2.26854822648138
-        },
-        "state": "DIFFERENT",
-        "reason": "SEARCH"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "pvalue",
-        "rows": 16637,
-        "same": 16633,
-        "share": 0.9997595720382281,
-        "typical": 0.00009047093315212231,
-        "worst": {
-          "row": "ENSG00000124762.13",
-          "ours": 6.778063560329645e-44,
-          "theirs": 6.47295384007173e-44
-        },
-        "state": "DIFFERENT",
-        "reason": "SEARCH"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "padj",
-        "rows": 16637,
-        "same": 16634,
-        "share": 0.9998196790286711,
-        "typical": 0.00007864482722313061,
-        "worst": {
-          "row": "ENSG00000124762.13",
-          "ours": 1.8687588688488163e-41,
-          "theirs": 1.78463801476874e-41
-        },
-        "state": "DIFFERENT",
-        "reason": "SEARCH"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "list",
-        "ours": 3607,
-        "theirs": 3608,
-        "shared": 3607,
-        "rows": 3608,
-        "same": 3607,
-        "share": 0.9997228381374723,
-        "state": "DIFFERENT",
-        "reason": "SEARCH"
-      },
-      {
-        "table": "pvalues.csv",
-        "column": "to",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0,
-        "state": "MATCH"
-      },
-      {
-        "table": "pvalues.csv",
-        "column": "genes",
-        "rows": 20,
-        "same": 13,
-        "share": 0.65,
-        "typical": 0,
-        "worst": {
-          "row": "0.55",
-          "ours": 536,
-          "theirs": 534
-        },
-        "state": "DIFFERENT",
-        "reason": "SEARCH"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039508",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0.00001220540571684511,
-        "state": "MATCH"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039509",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0.000012447002822007337,
-        "state": "MATCH"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039512",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0.000012324098458748683,
-        "state": "MATCH"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039513",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0.000012486473414389115,
-        "state": "MATCH"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039516",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0.000011046818311091503,
-        "state": "MATCH"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039517",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0.000012410124958150913,
-        "state": "MATCH"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039520",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0.000013448890189987198,
-        "state": "MATCH"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039521",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0.00001409395352969829,
-        "state": "MATCH"
-      },
-      {
-        "table": "filtering.csv",
-        "column": "fraction",
-        "rows": 7,
-        "same": 7,
-        "share": 1,
-        "typical": 9.16264418834988e-16,
-        "state": "MATCH"
-      }
-    ],
-    "pydeseq2-plotting": [
-      {
-        "table": "counts.csv",
-        "column": "dex",
-        "rows": 8,
-        "same": 8,
-        "share": 1,
-        "typical": null,
-        "state": "MATCH"
-      },
-      {
-        "table": "counts.csv",
-        "column": "cell",
-        "rows": 8,
-        "same": 8,
-        "share": 1,
-        "typical": null,
-        "state": "MATCH"
-      },
-      {
-        "table": "counts.csv",
-        "column": "count",
-        "rows": 8,
-        "same": 0,
-        "share": 0,
-        "typical": 0.7036301742015592,
-        "worst": {
-          "row": "SRR1039508",
-          "ours": 443.7640872112098,
-          "theirs": 61.710015583302486
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "base_mean",
-        "rows": 16637,
-        "same": 869,
-        "share": 0.052232974694957024,
-        "typical": 0.00500557293566899,
-        "worst": {
-          "row": "ENSG00000214940.8",
-          "ours": 79.6592807297998,
-          "theirs": 37.16614115691632
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "log2fc",
-        "rows": 16637,
-        "same": 79,
-        "share": 0.004748452244996093,
-        "typical": 0.17645284002814365,
-        "worst": {
-          "row": "ENSG00000001461.16",
-          "ours": 0.006837664450561503,
-          "theirs": -0.03964485412975259
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "se",
-        "rows": 16637,
-        "same": 286,
-        "share": 0.017190599266694716,
-        "typical": 0.04062129412852255,
-        "worst": {
-          "row": "ENSG00000101342.9",
-          "ours": 0.3767209765751237,
-          "theirs": 2.898602378466681
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "pvalue",
-        "rows": 16637,
-        "same": 1174,
-        "share": 0.07056560678006853,
-        "typical": 0.31056545554889137,
-        "worst": {
-          "row": "ENSG00000013293.5",
-          "ours": 8.657999247591321e-16,
-          "theirs": 3.2723930985971418e-40
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "padj",
-        "rows": 16637,
-        "same": 2381,
-        "share": 0.14311474424475568,
-        "typical": 0.21404683343482606,
-        "worst": {
-          "row": "ENSG00000011332.19",
-          "ours": 0.6941415741177273,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "shrunken.csv",
-        "column": "list",
-        "ours": 3607,
-        "theirs": 3724,
-        "shared": 3211,
-        "rows": 4120,
-        "same": 3211,
-        "share": 0.779368932038835,
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "pvalues.csv",
-        "column": "to",
-        "rows": 20,
-        "same": 20,
-        "share": 1,
-        "typical": 0,
-        "state": "MATCH"
-      },
-      {
-        "table": "pvalues.csv",
-        "column": "genes",
-        "rows": 20,
-        "same": 0,
-        "share": 0,
-        "typical": 0.038112522686025406,
-        "worst": {
-          "row": "0.6",
-          "ours": 496,
-          "theirs": 569
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039508",
-        "rows": 22,
-        "same": 0,
-        "share": 0,
-        "typical": 0.05216474196784971,
-        "worst": {
-          "row": "ENSG00000115457.9",
-          "ours": -1.9624504607694195,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039509",
-        "rows": 22,
-        "same": 0,
-        "share": 0,
-        "typical": 0.04401000453967022,
-        "worst": {
-          "row": "ENSG00000115457.9",
-          "ours": -0.9028381370181222,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039512",
-        "rows": 22,
-        "same": 0,
-        "share": 0,
-        "typical": 0.062212027357300144,
-        "worst": {
-          "row": "ENSG00000115457.9",
-          "ours": 0.15351115417146488,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039513",
-        "rows": 22,
-        "same": 0,
-        "share": 0,
-        "typical": 0.05329694420746048,
-        "worst": {
-          "row": "ENSG00000115457.9",
-          "ours": 1.5251533830888775,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039516",
-        "rows": 22,
-        "same": 0,
-        "share": 0,
-        "typical": 0.050425141728727446,
-        "worst": {
-          "row": "ENSG00000115457.9",
-          "ours": -0.431150567977177,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039517",
-        "rows": 22,
-        "same": 0,
-        "share": 0,
-        "typical": 0.07293104507595616,
-        "worst": {
-          "row": "ENSG00000115457.9",
-          "ours": 1.653623988636637,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039520",
-        "rows": 22,
-        "same": 0,
-        "share": 0,
-        "typical": 0.058805024537066215,
-        "worst": {
-          "row": "ENSG00000115457.9",
-          "ours": -0.9571072369096818,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "top_variable.csv",
-        "column": "SRR1039521",
-        "rows": 22,
-        "same": 0,
-        "share": 0,
-        "typical": 0.05599608090600763,
-        "worst": {
-          "row": "ENSG00000115457.9",
-          "ours": 0.9212578767774176,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "filtering.csv",
-        "column": "fraction",
-        "rows": 8,
-        "same": 0,
-        "share": 0,
-        "typical": 0.1758241758241759,
-        "worst": {
-          "row": "~70",
-          "ours": 0.03137396321673278,
-          "theirs": null
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      }
-    ]
-  },
+  "comparisons": {},
   "figures": {
     "counts.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/counts.svg"
-      },
-      "bioconductor-plotting": {
-        "state": "SAVED",
-        "file": "figures/bioconductor-plotting-counts.svg"
-      },
-      "pydeseq2-plotting": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-plotting-counts.svg"
       }
     },
     "counts_beeswarm.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/counts_beeswarm.svg"
-      },
-      "bioconductor-plotting": {
-        "state": "SAVED",
-        "file": "figures/bioconductor-plotting-counts_beeswarm.svg"
-      },
-      "pydeseq2-plotting": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-plotting-counts_beeswarm.svg"
       }
     },
     "counts_lines.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/counts_lines.svg"
-      },
-      "bioconductor-plotting": {
-        "state": "SAVED",
-        "file": "figures/bioconductor-plotting-counts_lines.svg"
-      },
-      "pydeseq2-plotting": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-plotting-counts_lines.svg"
       }
     },
     "ma_shrunken.png": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/ma_shrunken.png"
-      },
-      "bioconductor-plotting": {
-        "state": "SAVED",
-        "file": "figures/bioconductor-plotting-ma_shrunken.png"
-      },
-      "pydeseq2-plotting": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-plotting-ma_shrunken.png"
       }
     },
     "ma.png": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/ma.png"
-      },
-      "bioconductor-plotting": {
-        "state": "SAVED",
-        "file": "figures/bioconductor-plotting-ma.png"
-      },
-      "pydeseq2-plotting": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-plotting-ma.png"
       }
     },
     "ma_labelled.png": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/ma_labelled.png"
-      },
-      "bioconductor-plotting": {
-        "state": "SAVED",
-        "file": "figures/bioconductor-plotting-ma_labelled.png"
-      },
-      "pydeseq2-plotting": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-plotting-ma_labelled.png"
       }
     },
     "pvalues.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/pvalues.svg"
-      },
-      "bioconductor-plotting": {
-        "state": "SAVED",
-        "file": "figures/bioconductor-plotting-pvalues.svg"
-      },
-      "pydeseq2-plotting": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-plotting-pvalues.svg"
       }
     },
     "genes_heatmap.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/genes_heatmap.svg"
-      },
-      "bioconductor-plotting": {
-        "state": "SAVED",
-        "file": "figures/bioconductor-plotting-genes_heatmap.svg"
-      },
-      "pydeseq2-plotting": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-plotting-genes_heatmap.svg"
       }
     },
     "filtering.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/filtering.svg"
-      },
-      "bioconductor-plotting": {
-        "state": "SAVED",
-        "file": "figures/bioconductor-plotting-filtering.svg"
-      },
-      "pydeseq2-plotting": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-plotting-filtering.svg"
       }
     }
   },
   "proof": null,
   "exercises": {
     "state": "MATCH",
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "inputs": "3c4fe5a48b0df50d"
   },
   "problems": []
