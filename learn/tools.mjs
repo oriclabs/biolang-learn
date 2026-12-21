@@ -174,6 +174,9 @@ const how = {
   // The course's own tool, run by both references: their version is FastQC's ("FastQC v0.12.1").
   "fastqc-r": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
   "fastqc-pandas": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
+  // Trimmomatic, then FastQC: their version is Trimmomatic's ("0.39").
+  "trimmomatic-r": { version: () => command(".", tool("TRIMMOMATIC", "trimmomatic"), "-version") },
+  "trimmomatic-pandas": { version: () => command(".", tool("TRIMMOMATIC", "trimmomatic"), "-version") },
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };
 /** The command that runs a program: the one its page shows. */

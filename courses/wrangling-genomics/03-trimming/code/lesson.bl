@@ -1,0 +1,69 @@
+# Trimming and filtering: the reads of the three clones cut where their quality falls and
+# where they run into the Nextera adapters, as the course does with Trimmomatic, and
+# FastQC's report on what is left.
+
+# Look at the Nextera adapters.
+# Trimmomatic comes with files of adapter sequences; the course copies the Nextera ones
+# next to the reads, where this lesson's download puts them too.
+let adapters = read_fasta("data/NexteraPE-PE.fa")
+adapters |> each(|a| println(f"{a.id} {len(a.seq)} {str(a.seq)}"))
+
+# Trim one pair of files.
+# The course's steps, in its order: cut each read where the mean quality of 4 bases falls
+# below 20, drop reads shorter than 25 bases, then clip the Nextera adapters.
+let steps = ["SLIDINGWINDOW:4:20", "MINLEN:25", "ILLUMINACLIP:data/NexteraPE-PE.fa:2:40:15"]
+let trim = |base| trim_fastq([f"data/{base}_1.fastq.gz", f"data/{base}_2.fastq.gz"],
+    [f"data/{base}_1.trim.fastq.gz", f"data/{base}_1un.trim.fastq.gz",
+     f"data/{base}_2.trim.fastq.gz", f"data/{base}_2un.trim.fastq.gz"], steps)
+let share = |n, r| f"{n / r.input_pairs * 100:.2f}"
+let report = |r| f"Input Read Pairs: {r.input_pairs} Both Surviving: {r.both_surviving} ({share(r.both_surviving, r)}%) Forward Only Surviving: {r.forward_only} ({share(r.forward_only, r)}%) Reverse Only Surviving: {r.reverse_only} ({share(r.reverse_only, r)}%) Dropped: {r.dropped} ({share(r.dropped, r)}%)"
+
+println(report(trim("SRR2589044")))
+
+# Look at the output files.
+list_dir("data") |> filter(|f| starts_with(f.name, "SRR2589044")) |> sort_by(|f| f.name)
+    |> each(|f| println(f"{f.name} {round(f.size / 1048576, 1)}M"))
+
+# Trim every pair with a loop.
+let trimmed = glob("data/*_1.fastq.gz") |> sort() |> map(|infile| {
+    let base = replace(basename(infile), "_1.fastq.gz", "")
+    let r = trim(base)
+    println(f"{base} {report(r)}")
+    {sample: base, ...r}
+}) |> table()
+
+# Move the trimmed files.
+mkdir("data/trimmed_fastq")
+glob("data/*.trim*") |> each(|f| rename_file(f, f"data/trimmed_fastq/{basename(f)}"))
+list_dir("data/trimmed_fastq") |> map(|f| f.name) |> sort() |> each(|n| println(n))
+
+# Check the trimmed reads with FastQC.
+# The course's bonus exercise: FastQC run again, on every trimmed file, its reports beside them.
+let reports = glob("data/trimmed_fastq/*.fastq.gz") |> sort() |> map(|f| fastq_qc(f))
+let name = |qc| replace(qc.file, ".fastq.gz", "")
+reports |> each(|qc| write_fastq_qc(qc, f"data/trimmed_fastq/{name(qc)}_fastqc"))
+
+reports |> each(|qc| println(f"{qc.file} reads {qc.reads} length {qc.min_length}-{qc.max_length} GC {qc.gc_percent}%"))
+
+# The quality at each position, and for one file the lengths and the adapters left.
+reports |> each(|qc| save_svg(fastq_qc_plot(qc, "per_base_quality"), f"per_base_quality_{name(qc)}.svg"))
+let one = reports |> filter(|qc| qc.file == "SRR2589044_1.trim.fastq.gz") |> first()
+["length_distribution", "adapter_content"] |> each(|m| save_svg(fastq_qc_plot(one, m), f"{m}.svg"))
+reports |> each(|qc| {
+    let worst = qc.per_base_quality |> sort_by(|r| r.lower_quartile) |> first()
+    println(f"{qc.file} lowest median {qc.per_base_quality.median |> min()}, lowest lower quartile {worst.lower_quartile} at {worst.base}")
+})
+
+let statuses = reports |> flat_map(|qc| qc.summary |> map(|r| {module: r.module, file: name(qc), status: r.status})) |> table()
+["PASS", "WARN", "FAIL"] |> each(|s| println(f"{s} {statuses |> filter(|r| r.status == s) |> nrow()}"))
+statuses |> filter(|r| r.module == "Adapter Content")
+    |> each(|r| println(f"{r.file} adapter content {r.status}"))
+
+# Save the results.
+write_csv(trimmed |> select("sample", "input_pairs", "both_surviving", "forward_only", "reverse_only", "dropped"), "trimming.csv")
+write_csv(reports |> map(|qc| {file: qc.file, reads: qc.reads,
+    length: if qc.min_length == qc.max_length { str(qc.max_length) } else { f"{qc.min_length}-{qc.max_length}" },
+    gc: qc.gc_percent}) |> table(), "statistics.csv")
+write_csv(reports |> flat_map(|qc| qc.per_base_quality |> map(|r| {position: f"{name(qc)} {r.base}", ...r}))
+    |> table() |> select("position", "mean", "median", "lower_quartile", "upper_quartile", "p10", "p90"), "per_base_quality.csv")
+write_csv(statuses |> pivot_wider("file", "status"), "summaries.csv")

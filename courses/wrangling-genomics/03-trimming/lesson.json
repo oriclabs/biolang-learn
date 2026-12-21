@@ -1,0 +1,493 @@
+{
+ "schema": 3,
+ "id": "wrangling-genomics-trimming",
+ "type": "lesson",
+ "title": "What is left of the reads after trimming?",
+ "summary": "What is left of the reads after trimming? Trimmomatic's steps on the three clones, as the course runs them: bases cut where the quality falls, short reads dropped and Nextera adapters clipped, one pair first and then every pair in a loop, and FastQC on what is left.",
+ "category": "Reads and quality",
+ "tags": [
+  "FASTQ",
+  "trimming",
+  "adapters",
+  "Trimmomatic",
+  "quality control"
+ ],
+ "level": "Beginner",
+ "minutes": 55,
+ "needs": [
+  "What a FASTQ file holds",
+  "The FastQC reports on the reads, from this course's second lesson"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "wrangling-genomics",
+  "title": "From reads to variants, in every language",
+  "order": 3
+ },
+ "source": {
+  "title": "Data Wrangling and Processing for Genomics (wrangling-genomics)",
+  "authors": "Data Carpentry, edited by Josh Herr, Ming Tang, Lex Nederbragt and Fotis Psomopoulos",
+  "url": "https://datacarpentry.github.io/wrangling-genomics/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the course's episode \"Trimming and Filtering\": the Nextera adapters copied next to the reads, one pair trimmed, then every pair in a loop, the trimmed files moved to their own folder and checked with FastQC, the course's bonus exercise. The course's shell commands become the references' calls of Trimmomatic and FastQC; the text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/SRR2584863_1.fastq.gz",
+   "title": "First reads of each pair of REL7179B, generation 15,000 (SRR2584863)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/003/SRR2584863/SRR2584863_1.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584863",
+   "bytes": 183292913,
+   "sha256": "c2b69fdbe3423a8ab9fb185cb57cff574874e32deb3cebd3396a0deb3eb2dcf9"
+  },
+  {
+   "path": "data/SRR2584863_2.fastq.gz",
+   "title": "Second reads of each pair of REL7179B, generation 15,000 (SRR2584863)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/003/SRR2584863/SRR2584863_2.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584863",
+   "bytes": 191090316,
+   "sha256": "7217256c7205660533af8a8ba1ebc9f4e72b8c029d372f305e13933d5f4bd014"
+  },
+  {
+   "path": "data/SRR2584866_1.fastq.gz",
+   "title": "First reads of each pair of REL11365, generation 50,000 (SRR2584866)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/006/SRR2584866/SRR2584866_1.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584866",
+   "bytes": 323891149,
+   "sha256": "8d4b950d8197c52d2a0dd2c6725344e9db064a44a433744e202a5a0b07f2b854"
+  },
+  {
+   "path": "data/SRR2584866_2.fastq.gz",
+   "title": "Second reads of each pair of REL11365, generation 50,000 (SRR2584866)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/006/SRR2584866/SRR2584866_2.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584866",
+   "bytes": 310299496,
+   "sha256": "8b9f1b7ee778bc13b03a197b53a9d9b5ac6dc02371db6b3f60cc2491c75fc362"
+  },
+  {
+   "path": "data/SRR2589044_1.fastq.gz",
+   "title": "First reads of each pair of REL2181A, generation 5,000 (SRR2589044)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/004/SRR2589044/SRR2589044_1.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2589044",
+   "bytes": 129138426,
+   "sha256": "50e2c6009f7f400dfd29257919777f5273c9f6770210e3e490127e157f2d4027"
+  },
+  {
+   "path": "data/SRR2589044_2.fastq.gz",
+   "title": "Second reads of each pair of REL2181A, generation 5,000 (SRR2589044)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/004/SRR2589044/SRR2589044_2.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2589044",
+   "bytes": 134214678,
+   "sha256": "df3a5813efd64f0966b79eb632b220f5cc97903b03841650bb333f3b01daa318"
+  },
+  {
+   "path": "data/NexteraPE-PE.fa",
+   "title": "Trimmomatic's Nextera adapters, for paired reads",
+   "url": "https://raw.githubusercontent.com/usadellab/Trimmomatic/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/NexteraPE-PE.fa",
+   "page": "https://github.com/usadellab/Trimmomatic/blob/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/NexteraPE-PE.fa",
+   "bytes": 239,
+   "sha256": "d6f0af2922d0dedf7d73ed6670dcfeaab36a51871368560f3d6cf0907b1cc25d"
+  },
+  {
+   "path": "data/TruSeq2-PE.fa",
+   "title": "Trimmomatic's TruSeq2 adapters (GAII machines), for paired reads",
+   "url": "https://raw.githubusercontent.com/usadellab/Trimmomatic/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq2-PE.fa",
+   "page": "https://github.com/usadellab/Trimmomatic/blob/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq2-PE.fa",
+   "bytes": 539,
+   "sha256": "c13587311247fc973f2f9c06a0eead3cad499bbab6c33bb07b21c16a52c83de3"
+  },
+  {
+   "path": "data/TruSeq2-SE.fa",
+   "title": "Trimmomatic's TruSeq2 adapters (GAII machines), for single reads",
+   "url": "https://raw.githubusercontent.com/usadellab/Trimmomatic/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq2-SE.fa",
+   "page": "https://github.com/usadellab/Trimmomatic/blob/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq2-SE.fa",
+   "bytes": 143,
+   "sha256": "1dce1baf8a833f03f50a265221d9dd9ad80acbbba45e1d55a173b83dee985994"
+  },
+  {
+   "path": "data/TruSeq3-PE-2.fa",
+   "title": "Trimmomatic's TruSeq3 adapters (HiSeq and MiSeq), for paired reads, with more sequences",
+   "url": "https://raw.githubusercontent.com/usadellab/Trimmomatic/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq3-PE-2.fa",
+   "page": "https://github.com/usadellab/Trimmomatic/blob/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq3-PE-2.fa",
+   "bytes": 259,
+   "sha256": "3c7fd890890a4cf5ea416a1cc99d3922a5901504df89ad99939c85b0c3d1e28e"
+  },
+  {
+   "path": "data/TruSeq3-PE.fa",
+   "title": "Trimmomatic's TruSeq3 adapters (HiSeq and MiSeq), for paired reads",
+   "url": "https://raw.githubusercontent.com/usadellab/Trimmomatic/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq3-PE.fa",
+   "page": "https://github.com/usadellab/Trimmomatic/blob/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq3-PE.fa",
+   "bytes": 93,
+   "sha256": "e08cac796e28738eacb05c1a9931192845dcef7269ad259a019fc0adb0ded870"
+  },
+  {
+   "path": "data/TruSeq3-SE.fa",
+   "title": "Trimmomatic's TruSeq3 adapters (HiSeq and MiSeq), for single reads",
+   "url": "https://raw.githubusercontent.com/usadellab/Trimmomatic/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq3-SE.fa",
+   "page": "https://github.com/usadellab/Trimmomatic/blob/07f05a8dfaac3ad6ffc3a170ef3d3fd8a0348e04/adapters/TruSeq3-SE.fa",
+   "bytes": 120,
+   "sha256": "9281691f36895e1b90e86552c9dc080a0fe8dcf8a52ab7dc7ad1825deb9df2e9"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Trimming and Filtering",
+   "url": "https://github.com/datacarpentry/wrangling-genomics/blob/d965cc44ece0804d9b74bdfbad6e2e840132acbb/episodes/03-trimming.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "trimmomatic-r",
+   "name": "R",
+   "tool": "Trimmomatic 0.39, FastQC 0.12.1 and fastqcr",
+   "file": "reference/trimmomatic.R",
+   "run": "Rscript trimmomatic.R",
+   "made": "The course's own tools, Trimmomatic and FastQC, run as the course runs them; FastQC's reports read with fastqcr. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "trimmomatic-pandas",
+   "name": "Python reference",
+   "tool": "Trimmomatic 0.39, FastQC 0.12.1, pandas and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "The course's own tools, Trimmomatic and FastQC, run as the course runs them; FastQC's reports read with pandas and the quality drawn with matplotlib. The Python code is ours",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "trimming.csv",
+   "rows": "samples",
+   "what": "Trimmomatic's counts for each pair of files: pairs read, pairs of which both reads were kept, only the first, only the second, and pairs dropped",
+   "columns": [
+    "input_pairs",
+    "both_surviving",
+    "forward_only",
+    "reverse_only",
+    "dropped"
+   ]
+  },
+  {
+   "file": "statistics.csv",
+   "rows": "files",
+   "what": "FastQC's basic statistics of each trimmed file",
+   "columns": [
+    "reads",
+    "length",
+    "gc"
+   ]
+  },
+  {
+   "file": "per_base_quality.csv",
+   "rows": "positions of each file",
+   "what": "The quality at each position, or group of positions, of each trimmed file",
+   "columns": [
+    "mean",
+    "median",
+    "lower_quartile",
+    "upper_quartile",
+    "p10",
+    "p90"
+   ]
+  },
+  {
+   "file": "summaries.csv",
+   "rows": "modules",
+   "what": "Each FastQC module's verdict on each trimmed file",
+   "columns": [
+    "SRR2584863_1.trim",
+    "SRR2584863_1un.trim",
+    "SRR2584863_2.trim",
+    "SRR2584863_2un.trim",
+    "SRR2584866_1.trim",
+    "SRR2584866_1un.trim",
+    "SRR2584866_2.trim",
+    "SRR2584866_2un.trim",
+    "SRR2589044_1.trim",
+    "SRR2589044_1un.trim",
+    "SRR2589044_2.trim",
+    "SRR2589044_2un.trim"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "per_base_quality_SRR2584863_1.trim.svg",
+   "what": "Quality at each position of SRR2584863_1.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2584863_1.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2584863_1.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584863_1un.trim.svg",
+   "what": "Quality at each position of SRR2584863_1un.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2584863_1un.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2584863_1un.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584863_2.trim.svg",
+   "what": "Quality at each position of SRR2584863_2.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2584863_2.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2584863_2.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584863_2un.trim.svg",
+   "what": "Quality at each position of SRR2584863_2un.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2584863_2un.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2584863_2un.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584866_1.trim.svg",
+   "what": "Quality at each position of SRR2584866_1.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2584866_1.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2584866_1.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584866_1un.trim.svg",
+   "what": "Quality at each position of SRR2584866_1un.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2584866_1un.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2584866_1un.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584866_2.trim.svg",
+   "what": "Quality at each position of SRR2584866_2.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2584866_2.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2584866_2.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584866_2un.trim.svg",
+   "what": "Quality at each position of SRR2584866_2un.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2584866_2un.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2584866_2un.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2589044_1.trim.svg",
+   "what": "Quality at each position of SRR2589044_1.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2589044_1.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2589044_1.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2589044_1un.trim.svg",
+   "what": "Quality at each position of SRR2589044_1un.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2589044_1un.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2589044_1un.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2589044_2.trim.svg",
+   "what": "Quality at each position of SRR2589044_2.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2589044_2.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2589044_2.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2589044_2un.trim.svg",
+   "what": "Quality at each position of SRR2589044_2un.trim.fastq.gz after trimming: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2589044_2un.trim_fastqc/Images/per_base_quality.svg",
+    "trimmomatic-pandas": "per_base_quality_SRR2589044_2un.trim.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "length_distribution.svg",
+   "what": "Sequence length distribution of SRR2589044_1.trim.fastq.gz: how many reads have each length after trimming",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2589044_1.trim_fastqc/Images/sequence_length_distribution.svg"
+   }
+  },
+  {
+   "file": "adapter_content.svg",
+   "what": "Adapter content of SRR2589044_1.trim.fastq.gz: the share of reads that still hold each adapter by each position",
+   "step": "Check the trimmed reads with FastQC.",
+   "references": {
+    "trimmomatic-r": "data/trimmed_fastq/SRR2589044_1.trim_fastqc/Images/adapter_content.svg"
+   }
+  }
+ ],
+ "columns": {
+  "sample": "Sample",
+  "input_pairs": "Pairs read",
+  "both_surviving": "Both kept",
+  "forward_only": "First only",
+  "reverse_only": "Second only",
+  "dropped": "Dropped",
+  "file": "File",
+  "reads": "Reads",
+  "length": "Read length",
+  "gc": "GC %",
+  "position": "Position",
+  "mean": "Mean",
+  "median": "Median",
+  "lower_quartile": "Lower quartile",
+  "upper_quartile": "Upper quartile",
+  "p10": "10th percentile",
+  "p90": "90th percentile",
+  "module": "Module",
+  "SRR2584863_1.trim": "SRR2584863_1.trim",
+  "SRR2584863_1un.trim": "SRR2584863_1un.trim",
+  "SRR2584863_2.trim": "SRR2584863_2.trim",
+  "SRR2584863_2un.trim": "SRR2584863_2un.trim",
+  "SRR2584866_1.trim": "SRR2584866_1.trim",
+  "SRR2584866_1un.trim": "SRR2584866_1un.trim",
+  "SRR2584866_2.trim": "SRR2584866_2.trim",
+  "SRR2584866_2un.trim": "SRR2584866_2un.trim",
+  "SRR2589044_1.trim": "SRR2589044_1.trim",
+  "SRR2589044_1un.trim": "SRR2589044_1un.trim",
+  "SRR2589044_2.trim": "SRR2589044_2.trim",
+  "SRR2589044_2un.trim": "SRR2589044_2un.trim"
+ },
+ "checks": [
+  {
+   "what": "Pairs of SRR2589044 read",
+   "pattern": "\nInput Read Pairs: (\\d+)"
+  },
+  {
+   "what": "Pairs of SRR2589044 of which both reads were kept",
+   "pattern": "\nInput Read Pairs: \\d+ Both Surviving: (\\d+)"
+  },
+  {
+   "what": "Pairs of SRR2589044 dropped (%)",
+   "pattern": "\nInput Read Pairs: .* Dropped: \\d+ \\(([\\d.]+)%\\)"
+  },
+  {
+   "what": "Pairs of SRR2584866 dropped",
+   "pattern": "SRR2584866 Input Read Pairs: .* Dropped: (\\d+)"
+  },
+  {
+   "what": "Reads in SRR2584866_2un.trim",
+   "pattern": "SRR2584866_2un\\.trim\\.fastq\\.gz reads (\\d+)"
+  },
+  {
+   "what": "Verdicts PASS",
+   "pattern": "PASS (\\d+)"
+  },
+  {
+   "what": "Verdicts WARN",
+   "pattern": "WARN (\\d+)"
+  },
+  {
+   "what": "Verdicts FAIL",
+   "pattern": "FAIL (\\d+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Copy a file",
+    "copy_file(from, to)",
+    "file.copy(from, to)",
+    "shutil.copy(from, to)"
+   ],
+   [
+    "Read a FASTA file",
+    "read_fasta(path)",
+    "readLines(path)",
+    "open(path).read().split()"
+   ],
+   [
+    "Trim a pair of files",
+    "trim_fastq([r1, r2], [four outputs], steps)",
+    "system2(\"trimmomatic\", c(\"PE\", ...))",
+    "subprocess.run([\"trimmomatic\", \"PE\", ...])"
+   ],
+   [
+    "The name of a file without its ending",
+    "replace(basename(f), \"_1.fastq.gz\", \"\")",
+    "sub(\"_1\\\\.fastq\\\\.gz$\", \"\", basename(f))",
+    "os.path.basename(f).removesuffix(\"_1.fastq.gz\")"
+   ],
+   [
+    "Move a file",
+    "rename_file(from, to)",
+    "file.rename(from, to)",
+    "shutil.move(from, to)"
+   ],
+   [
+    "FastQC's report on a file",
+    "fastq_qc(path)",
+    "system2(\"fastqc\", ...), then qc_read(dir)",
+    "subprocess.run([\"fastqc\", ...])"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "0.23% discarded",
+   "79.96% kept both",
+   "TruSeq2-PE.fa TruSeq2-SE.fa TruSeq3-PE-2.fa TruSeq3-PE.fa TruSeq3-SE.fa",
+   "SRR2589044_1 PASS 27.0, SRR2589044_2 FAIL 2.0, SRR2589044_1.trim PASS 31.0, SRR2589044_2.trim PASS 31.0"
+  ]
+ }
+}
