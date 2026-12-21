@@ -199,5 +199,17 @@
     "needs": "R 4.5 or later and Bioconductor 3.22",
     "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"limma\", \"Glimma\", \"edgeR\", \"Mus.musculus\"))\ninstall.packages(c(\"gplots\", \"RColorBrewer\", \"R.utils\"))",
     "check": "Rscript -e \"packageVersion('limma')\""
+  },
+  "fastqc-r": {
+    "needs": "R 4.5 or later, and FastQC 0.12.1 with Java 11 or later",
+    "text": "Download <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a> and put its <code>fastqc</code> program on the PATH, or name it in the FASTQC environment variable.",
+    "install": "install.packages(\"fastqcr\")",
+    "check": "fastqc --version"
+  },
+  "fastqc-pandas": {
+    "needs": "Python 3.11 or later, and FastQC 0.12.1 with Java 11 or later",
+    "text": "Download <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a> and put its <code>fastqc</code> program on the PATH, or name it in the FASTQC environment variable.",
+    "install": "pip install pandas matplotlib",
+    "check": "fastqc --version"
   }
 }

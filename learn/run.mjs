@@ -178,7 +178,10 @@ for (const p of programs(facts).slice(1)) {
   for (const f of facts.figures ?? []) {
     const mine = theirs.figures[f.file];
     if (!mine) continue;
-    if (!sdk) { results.figures[f.file][p.id] = { state: "SAVED", file: keep(`${p.id}-${mine.name}`, mine.bytes) }; continue; }
+    // A figure the reference writes in a folder, such as FastQC's Images/per_base_quality.svg of each file, is kept
+    // under the lesson's name for it, since several may share one file name.
+    const kept = mine.name.includes("/") ? f.file.replace(/\.[^.]+$/, mine.name.match(/\.[^.]+$/)?.[0] ?? "") : mine.name;
+    if (!sdk) { results.figures[f.file][p.id] = { state: "SAVED", file: keep(`${p.id}-${kept}`, mine.bytes) }; continue; }
     const same = sameFigure(ours.figures[f.file], mine);
     results.figures[f.file][p.id] = same ? { state: "SAME", as: mine.name } : { state: "DIFFERENT", as: mine.name, file: keep(`${p.id}-${mine.name}`, mine.bytes) };
     if (!same) problems.push(`${p.id}: ${mine.name} is not BioLang's figure`);

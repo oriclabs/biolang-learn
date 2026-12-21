@@ -1,0 +1,73 @@
+# Quality control: what the reads of the three clones look like, one read at a time and as
+# FastQC reports them, file by file, with each module's verdict.
+
+# Look at the first read.
+let first_read = fastq("data/SRR2584863_1.fastq.gz") |> first()
+
+println(f"@{first_read.id} {first_read.description}")
+println(str(first_read.seq))
+println(f"+")
+println(first_read.quality)
+
+# Decode its quality scores.
+# Each character is a score: its code minus 33 (Sanger and Illumina 1.8 onwards).
+let scores = parse_qual(first_read.quality)
+let bases = split(str(first_read.seq), "")
+let decoded = range(0, len(scores)) |> map(|i| {
+    position: i + 1,
+    base: bases[i],
+    symbol: substr(first_read.quality, i, 1),
+    score: scores[i],
+    error: 10.0 ** (-scores[i] / 10.0)
+}) |> table()
+
+println(f"scores {min(scores)} to {max(scores)}, mean {round(mean(scores), 1)}")
+println(f"score 2 (#) at {scores |> filter(|s| s == 2) |> len()} bases, below 20 at {scores |> filter(|s| s < 20) |> len()}")
+
+# Run FastQC on every file.
+let files = glob("data/*.fastq.gz")
+let out = "results/fastqc_untrimmed_reads"
+mkdir(out)
+
+let reports = files |> map(|f| fastq_qc(f))
+let name = |qc| replace(qc.file, ".fastq.gz", "")
+reports |> each(|qc| write_fastq_qc(qc, f"{out}/{name(qc)}_fastqc"))
+
+reports |> each(|qc| println(f"{qc.file} reads {qc.reads} length {qc.max_length} GC {qc.gc_percent}% {qc.encoding}"))
+
+# Look at the quality at each position.
+reports |> each(|qc| save_svg(fastq_qc_plot(qc, "per_base_quality"), f"per_base_quality_{name(qc)}.svg"))
+
+let per_base = reports |> flat_map(|qc| qc.per_base_quality |> map(|r| {position: f"{name(qc)} {r.base}", ...r}))
+    |> table() |> select("position", "mean", "median", "lower_quartile", "upper_quartile", "p10", "p90")
+
+reports |> each(|qc| {
+    let worst = qc.per_base_quality |> sort_by(|r| r.lower_quartile) |> first()
+    println(f"{qc.file} lowest median {qc.per_base_quality.median |> min()}, lowest lower quartile {worst.lower_quartile} at {worst.base}")
+})
+
+# Decode the other FastQC outputs.
+let one = reports |> filter(|qc| qc.file == "SRR2584863_1.fastq.gz") |> first()
+let modules = ["per_tile_quality", "per_sequence_quality", "per_base_content", "per_sequence_gc",
+    "per_base_n", "length_distribution", "duplication", "adapter_content"]
+modules |> each(|m| save_svg(fastq_qc_plot(one, m), f"{m}.svg"))
+
+println(f"deduplicated {round(one.deduplicated_percent, 2)}%, overrepresented {nrow(one.overrepresented)}")
+
+# Read the summary of one file.
+print(read_text(f"{out}/SRR2584863_1_fastqc/summary.txt"))
+
+# Put the summaries together.
+let summaries = glob(f"{out}/*/summary.txt") |> map(|f| read_text(f)) |> join("")
+mkdir("docs")
+write_text("docs/fastqc_summaries.txt", summaries)
+
+let statuses = reports |> flat_map(|qc| qc.summary |> map(|r| {module: r.module, file: name(qc), status: r.status})) |> table()
+["PASS", "WARN", "FAIL"] |> each(|s| println(f"{s} {statuses |> filter(|r| r.status == s) |> nrow()}"))
+
+# Save the results.
+write_csv(decoded, "first_read.csv")
+write_csv(reports |> map(|qc| {file: qc.file, encoding: qc.encoding, reads: qc.reads,
+    length: qc.max_length, gc: qc.gc_percent}) |> table(), "statistics.csv")
+write_csv(per_base, "per_base_quality.csv")
+write_csv(statuses |> pivot_wider("file", "status"), "summaries.csv")
