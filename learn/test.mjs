@@ -139,6 +139,19 @@ test("a reference that has not run fails the check, even in a draft, or its page
   assert.match(review(l.folder).wrong.join("\n"), /bioconductor has not run/);
 });
 
+test("a lesson of pairs cuts each step into as many pieces in every program, a blank line ending each", () => {
+  const l = lesson();
+  l.write("lesson.md", "# T\n\n## Step: Count\n");
+  l.write("lesson.bl", "// Count\nconst a = 1;\n\nconsole.log(a);\n");
+  l.write("ref.R", "// Count\nconst a = 1; console.log(a);\n");
+  const facts = JSON.parse(readFileSync(join(l.folder, "lesson.json"), "utf8"));
+  assert.doesNotMatch(review(l.folder).wrong.join("\n"), /pieces/, "only a lesson of pairs is held to them");
+  l.write("lesson.json", JSON.stringify({ ...facts, pairs: true }));
+  assert.match(review(l.folder).wrong.join("\n"), /ref\.R, step "Count": 1 pieces, BioLang 2/);
+  l.write("ref.R", "// Count\nconst a = 1;\n  \nconsole.log(a);\n");
+  assert.doesNotMatch(review(l.folder).wrong.join("\n"), /pieces/);
+});
+
 test("a wrong exercise answer fails", () => {
   const ran = run(lesson({ answer: "no" }));
   assert.equal(ran.status, 1);

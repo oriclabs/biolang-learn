@@ -128,9 +128,12 @@ function lesson(course, name, where, checked) {
   const results = existsSync(join(folder, "results.json")) ? JSON.parse(read(folder, "results.json")) : { runs: {}, comparisons: {} };
   // A result of another version of the program is not shown as this one's.
   for (const i of all) if (results.runs[i.id]?.state === "RAN" && results.runs[i.id].inputs !== inputs(folder, facts, i)) results.runs[i.id] = { state: "NOT_RUN" };
-  const code = (title) => `<div class="code${title === null ? " whole" : ""}">${all.map((i) => `<section data-code="${i.id}"><h4>${html(i.tool ?? i.name)}${i.made ? ` <small>${html(i.made.toLowerCase())}</small>` : ""}</h4>${
+  // "pairs": a step's pieces, the parts between blank lines, each a block the page sets beside the same piece of
+  // the other program; the blank line between them stays in the text that is copied.
+  const paired = (text, id) => (facts.pairs ? text.split(/\n[ \t]*\n/).map((piece) => `<span class="piece">${coloured(piece, id)}</span>`).join(`<span class="gap">\n\n</span>`) : coloured(text, id));
+  const code = (title) => `<div class="code${title === null ? " whole" : facts.pairs ? " pairs" : ""}">${all.map((i) => `<section data-code="${i.id}"><h4>${html(i.tool ?? i.name)}${i.made ? ` <small>${html(i.made.toLowerCase())}</small>` : ""}</h4>${
     title === null ? `<p><a href="${base(i.file)}" download>Download ${html(base(i.file))}</a></p>` : ""}<pre><code>${
-    title === null ? coloured(i.code, i.id) : i.steps[title] ? coloured(i.steps[title], i.id) : "Not available in this tool"}</code></pre></section>`).join("")}</div>`;
+    title === null ? coloured(i.code, i.id) : i.steps[title] ? paired(i.steps[title], i.id) : "Not available in this tool"}</code></pre></section>`).join("")}</div>`;
   // The figures of a step, in the chosen language: BioLang's for an SDK that draws the same, a reference's own.
   const own = facts.implementations[0], made = results.figures ?? {};
   // How the numbers a reference drew from agree with BioLang's, by the run's comparisons.
