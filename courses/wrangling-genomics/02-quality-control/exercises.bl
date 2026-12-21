@@ -1,0 +1,20 @@
+# 1. What is the last read of SRR2584863_1, and how confident can you be in it?
+let last_read = fastq("data/SRR2584863_1.fastq.gz") |> last()
+let scores = parse_qual(last_read.quality)
+println(f"1. {last_read.id} lowest {min(scores)} mean {round(mean(scores), 1)}")
+
+# 2. How big are the files? (ls -l -h rounds up to whole mebibytes.)
+let sizes = glob("data/*.fastq.gz") |> map(|f| {file: basename(f), mib: ceil(file_size(f) / 1048576)})
+    |> sort_by(|s| s.mib)
+println(f"2. {first(sizes).file} {first(sizes).mib}M {last(sizes).file} {last(sizes).mib}M")
+
+# 3. Which file looks best in per base sequence quality, and which worst? Compare the mean
+#    quality over all positions.
+let reports = glob("data/*.fastq.gz") |> map(|f| fastq_qc(f))
+let quality = reports |> map(|qc| {file: qc.file, mean: mean(qc.per_base_quality.mean)}) |> sort_by(|q| -q.mean)
+println(f"3. best {first(quality).file} {round(first(quality).mean, 1)} worst {last(quality).file} {round(last(quality).mean, 1)}")
+
+# 4. Which files failed at least one of FastQC's tests, and which tests?
+let failed = reports |> flat_map(|qc| qc.summary |> filter(|r| r.status == "FAIL") |> map(|r| r)) |> table()
+let per_file = failed |> count_by("file") |> map(|c| f"{replace(c.key, ".fastq.gz", "")} {c.count}") |> join(", ")
+println(f"4. {nrow(failed)} failures in {failed.file |> unique() |> len()} files: {per_file}")
