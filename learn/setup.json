@@ -211,5 +211,17 @@
     "text": "Download <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a> and put its <code>fastqc</code> program on the PATH, or name it in the FASTQC environment variable.",
     "install": "pip install pandas matplotlib",
     "check": "fastqc --version"
+  },
+  "trimmomatic-r": {
+    "needs": "R 4.5 or later, Trimmomatic 0.39 and FastQC 0.12.1, with Java 11 or later",
+    "text": "Download <a href=\"https://github.com/usadellab/Trimmomatic/releases/tag/v0.39\">Trimmomatic 0.39</a> and <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a>. Put a <code>trimmomatic</code> program that runs <code>java -jar trimmomatic-0.39.jar</code> (as Bioconda's does) and FastQC's <code>fastqc</code> on the PATH, or name them in the TRIMMOMATIC and FASTQC environment variables.",
+    "install": "install.packages(\"fastqcr\")",
+    "check": "trimmomatic -version"
+  },
+  "trimmomatic-pandas": {
+    "needs": "Python 3.11 or later, Trimmomatic 0.39 and FastQC 0.12.1, with Java 11 or later",
+    "text": "Download <a href=\"https://github.com/usadellab/Trimmomatic/releases/tag/v0.39\">Trimmomatic 0.39</a> and <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a>. Put a <code>trimmomatic</code> program that runs <code>java -jar trimmomatic-0.39.jar</code> (as Bioconda's does) and FastQC's <code>fastqc</code> on the PATH, or name them in the TRIMMOMATIC and FASTQC environment variables.",
+    "install": "pip install pandas matplotlib",
+    "check": "trimmomatic -version"
   }
 }

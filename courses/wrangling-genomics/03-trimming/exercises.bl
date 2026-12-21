@@ -1,0 +1,23 @@
+# 1. and 2. What share of the pairs of SRR2589044 was discarded, and of what share were both
+#    reads kept?
+let r = trim_fastq(["data/SRR2589044_1.fastq.gz", "data/SRR2589044_2.fastq.gz"],
+    ["data/SRR2589044_1.trim.fastq.gz", "data/SRR2589044_1un.trim.fastq.gz",
+     "data/SRR2589044_2.trim.fastq.gz", "data/SRR2589044_2un.trim.fastq.gz"],
+    ["SLIDINGWINDOW:4:20", "MINLEN:25", "ILLUMINACLIP:data/NexteraPE-PE.fa:2:40:15"])
+println(f"1. {r.dropped / r.input_pairs * 100:.2f}% discarded")
+println(f"2. {r.both_surviving / r.input_pairs * 100:.2f}% kept both")
+
+# 3. What other adapter files came with Trimmomatic?
+let others = glob("data/*.fa") |> map(|f| basename(f)) |> filter(|n| n != "NexteraPE-PE.fa") |> sort()
+println(f"3. {join(others, " ")}")
+
+# 4. (Bonus) Is the quality at each position higher after trimming? FastQC's verdict on
+#    per base sequence quality, and the lowest lower quartile, before and after.
+let before = ["data/SRR2589044_1.fastq.gz", "data/SRR2589044_2.fastq.gz"]
+let after = ["data/SRR2589044_1.trim.fastq.gz", "data/SRR2589044_2.trim.fastq.gz"]
+let verdict = |f| {
+    let qc = fastq_qc(f)
+    let status = qc.summary |> filter(|s| s.module == "Per base sequence quality") |> first()
+    f"{replace(qc.file, ".fastq.gz", "")} {status.status} {qc.per_base_quality.lower_quartile |> min()}"
+}
+println(f"4. {concat(before, after) |> map(verdict) |> join(", ")}")
