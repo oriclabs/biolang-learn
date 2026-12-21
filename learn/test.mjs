@@ -6,9 +6,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { problems, review, reviewTutorial } from "./check.mjs";
-import { compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, untarMember, unzipMember, zip } from "./lib.mjs";
+import { archiveMember, compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, untarMember, unzipMember, zip } from "./lib.mjs";
 import { codeSteps, compareText, tutorials } from "./tutorials.mjs";
 
 const table = (rows) => parseCsv("gene,log2fc,pvalue,padj\n" + rows.map((r) => r.join(",")).join("\n") + "\n");
@@ -186,13 +186,18 @@ test("a member of a tar.gz archive comes out whole, long names too", () => {
   assert.throws(() => untarMember(packed, "pkg/none"), /no pkg\/none/);
 });
 
-test("an archive's format is zip or tar.gz", () => {
+test("a member of a plain tar, as GEO's _RAW.tar files are, comes out whole", () => {
+  const plain = gunzipSync(tarGz({ "GSM1_a.txt.gz": "gz bytes", "GSM2_b.txt.gz": "other" }));
+  assert.equal(archiveMember(plain, { format: "tar", member: "GSM2_b.txt.gz" }).toString(), "other");
+});
+
+test("an archive's format is zip, tar.gz or tar", () => {
   const l = lesson();
   const file = join(l.folder, "lesson.json"), facts = JSON.parse(readFileSync(file, "utf8"));
   facts.datasets.push({ path: "data/t.rda", title: "t", url: "https://x/p.tar.gz", page: "https://x/", bytes: 1, sha256: "a".repeat(64),
     archive: { member: "p/t.rda", sha256: "b".repeat(64), bytes: 2, format: "tar.bz2" } });
   writeFileSync(file, JSON.stringify(facts));
-  assert.match(problems(l.folder).join("\n"), /archive\.format is zip or tar\.gz, not tar\.bz2/);
+  assert.match(problems(l.folder).join("\n"), /archive\.format is zip, tar\.gz or tar, not tar\.bz2/);
 });
 
 test("the program reads its data from the cache, not from the lesson's folder", () => {

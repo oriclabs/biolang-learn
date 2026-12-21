@@ -150,8 +150,8 @@ export function untarMember(tarBytes, member) {
   throw new Error(`the archive has no ${member}`);
 }
 
-/** One member of an archive, zip unless the dataset says "tar.gz". */
-export const archiveMember = (bytes, archive) => (archive.format === "tar.gz" ? untarMember : unzipMember)(bytes, archive.member);
+/** One member of an archive, zip unless the dataset says "tar.gz" or "tar". */
+export const archiveMember = (bytes, archive) => (["tar.gz", "tar"].includes(archive.format) ? untarMember : unzipMember)(bytes, archive.member);
 
 /** A dataset's bytes: from the cache, or from its source (taken out of its archive when it has one), always checked. */
 export async function fetchDataset(d) {

@@ -162,6 +162,7 @@ const how = {
   "bioconductor-exploratory": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DESeq2"),
   "pydeseq2-glmpca": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   "bioconductor-plotting": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "apeglm"),
+  "bioconductor-limma": r(tool("RSCRIPT", "Rscript"), "limma"),
   "bioconductor-annotating": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "Gviz"),
   "bioconductor-batch": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "RUVSeq"),
   "pydeseq2-plotting": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),

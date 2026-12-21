@@ -1,0 +1,25 @@
+# Exercises for "Data packaging".
+
+# The counts and the annotation, as in the lesson.
+let files = ["GSM1545535_10_6_5_11.txt", "GSM1545536_9_6_5_11.txt", "GSM1545538_purep53.txt",
+    "GSM1545539_JMS8-2.txt", "GSM1545540_JMS8-3.txt", "GSM1545541_JMS8-4.txt",
+    "GSM1545542_JMS8-5.txt", "GSM1545544_JMS9-P7c.txt", "GSM1545545_JMS9-P8c.txt"]
+let tables = files |> map(|f| read_tsv("data/" + f + ".gz"))
+let samples = files |> map(|f| replace(slice(f, 11, len(f)), ".txt", ""))
+let genes = tables[0].EntrezID |> map(|g| str(g))
+let tx = sqlite("data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite", {read_only: true})
+let first_chrom = {}
+for r in sql(tx, "SELECT g.gene_id AS gene, t.tx_chrom AS chrom, MIN(t._tx_id) AS first FROM gene g JOIN transcript t ON g._tx_id = t._tx_id GROUP BY g.gene_id, t.tx_chrom ORDER BY g.gene_id, first") {
+    if (first_chrom[r.gene] ?? nil) == nil { first_chrom[r.gene] = r.chrom }
+}
+
+# 1. Keeping each gene's first chromosome, which chromosome holds the most of the 27,179 genes,
+#    and how many?
+let per = genes |> map(|g| first_chrom[g] ?? nil) |> filter(|c| c != nil) |> frequencies()
+let most = keys(per) |> sort_by(|c| 0 - per[c]) |> first()
+println(f"1. {most} {per[most]}")
+
+# 2. Which sample has the largest library, and how many millions of reads were counted in it?
+let sizes = tables |> map(|t| sum(t.Count))
+let j = range(0, len(samples)) |> sort_by(|k| 0 - sizes[k]) |> first()
+println(f"2. {samples[j]} {round(sizes[j] / 1e6, 1)}")

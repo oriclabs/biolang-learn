@@ -85,12 +85,13 @@ function cellOutput(markdown) {
   return out;
 }
 
-/** The lines of `want` that are not found, in order, in `got`. */
+/** The lines of `want` that are not found, in order, in `got`; spaces at a line's end do not count, as a notebook trims a cell's output at its end. */
 function missingLines(want, got) {
   const missing = [];
+  const trimmed = got.map((line) => line.trimEnd());
   let at = 0;
   for (const line of want) {
-    const found = got.indexOf(line, at);
+    const found = trimmed.indexOf(line.trimEnd(), at);
     if (found < 0) missing.push(line);
     else at = found + 1;
   }
