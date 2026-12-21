@@ -1,0 +1,330 @@
+{
+ "schema": 3,
+ "id": "rnaseq123-gene-set-testing",
+ "type": "lesson",
+ "title": "Which gene sets change between basal, LP and ML cells?",
+ "summary": "Which gene sets change between basal, LP and ML cells? camera tests each of MSigDB's curated c2 sets against the other genes in each comparison, allowing for the correlation between a set's genes, and a barcode plot shows where two of them fall in the ranking.",
+ "category": "RNA-seq",
+ "tags": [
+  "camera",
+  "gene sets",
+  "MSigDB",
+  "barcode plot",
+  "limma"
+ ],
+ "level": "Intermediate",
+ "minutes": 20,
+ "needs": [],
+ "biolang": "1.10.0",
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "rnaseq123",
+  "title": "RNA-seq with limma, Glimma and edgeR, in every language",
+  "order": 4
+ },
+ "source": {
+  "title": "RNA-seq analysis is easy as 1-2-3 with limma, Glimma and edgeR (RNAseq123 1.34.0)",
+  "authors": "authors of the RNAseq123 workflow, Charity W. Law, Monther Alhamdoosh, Shian Su, Xueyi Dong, Luyi Tian, Gordon K. Smyth and Matthew E. Ritchie",
+  "url": "https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/limmaWorkflow.html",
+  "licence": "Artistic-2.0",
+  "licenceUrl": "https://opensource.org/license/artistic-2-0",
+  "changed": "The steps follow the workflow's section \"Gene set testing with camera\" one by one; the R reference is the workflow's own code, reading, filtering, normalising and fitting the counts from data/ as the lessons before do, reading the gene sets from the package's file in data/, saving the barcode plot at the workflow's size and writing the tables the other programs write. The text and the other code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/GSM1545535_10_6_5_11.txt.gz",
+   "title": "The gene counts of 10_6_5_11, a LP sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 178740,
+   "sha256": "86a0ab7dae3c82a843a29f9f2560bacc1f064c27acbcf66d992caf49c0191ac8",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545535_10_6_5_11.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545536_9_6_5_11.txt.gz",
+   "title": "The gene counts of 9_6_5_11, a ML sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 179754,
+   "sha256": "9c303254fe1ea6b790edcf0eef39a145eb1c545fddcfd27d27e415877cad2b7e",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545536_9_6_5_11.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545538_purep53.txt.gz",
+   "title": "The gene counts of purep53, a basal sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 182457,
+   "sha256": "f8ac0367ac30b600475903561da423b4624afa86a4ee3ccd348dd65190c69d51",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545538_purep53.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545539_JMS8-2.txt.gz",
+   "title": "The gene counts of JMS8-2, a basal sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 181725,
+   "sha256": "399c79362221f671e2c48c77e519ec57b0ee77cb038d5851f869b287f6cfffc1",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545539_JMS8-2.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545540_JMS8-3.txt.gz",
+   "title": "The gene counts of JMS8-3, a ML sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 183039,
+   "sha256": "ca69edbeaf9d856879c45242c564561c016bd8cd362045d622116a9308259ba0",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545540_JMS8-3.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545541_JMS8-4.txt.gz",
+   "title": "The gene counts of JMS8-4, a LP sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 181787,
+   "sha256": "28058437e15ab2edaabe5b88446ea3913465d1888f25522ae20d6314be8cfb58",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545541_JMS8-4.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545542_JMS8-5.txt.gz",
+   "title": "The gene counts of JMS8-5, a basal sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 181948,
+   "sha256": "ea620bc306a342ed324e6c222c955301cd38c1d25ea258849febd0fd04e5a450",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545542_JMS8-5.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545544_JMS9-P7c.txt.gz",
+   "title": "The gene counts of JMS9-P7c, a ML sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 177793,
+   "sha256": "8990a9f78e7cb08b723550615d59d9161546cd6edf0421f8ef538c2173af3d23",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545544_JMS9-P7c.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545545_JMS9-P8c.txt.gz",
+   "title": "The gene counts of JMS9-P8c, a LP sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 177071,
+   "sha256": "bb1b2d1ee9cd99bafc5761f468ce926119872a4b11be3718b4a87276631040b2",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545545_JMS9-P8c.txt.gz"
+   }
+  },
+  {
+   "path": "data/mouse_c2_v5p1.rda",
+   "title": "MSigDB's c2 gene sets (v5.1) with mouse Entrez IDs, as WEHI made them, from the RNAseq123 package",
+   "url": "https://bioconductor.org/packages/3.22/workflows/src/contrib/RNAseq123_1.34.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/workflows/html/RNAseq123.html",
+   "bytes": 2201033,
+   "sha256": "846870c82255c72996a9b545f50cb5bc7733a5b1799d2f9810875d467b7be0fe",
+   "archive": {
+    "format": "tar.gz",
+    "sha256": "15441078de0f0a5107da0e93e12fbaf74e9238d5b9e44186b2cc6e9b529c4246",
+    "bytes": 7258911,
+    "member": "RNAseq123/inst/extdata/mouse_c2_v5p1.rda"
+   }
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "RNAseq123 workflow (Bioconductor 3.22)",
+   "url": "https://bioconductor.org/packages/3.22/workflows/html/RNAseq123.html"
+  }
+ ],
+ "references": [
+  {
+   "id": "bioconductor-limma",
+   "name": "R",
+   "tool": "limma, edgeR and Mus.musculus",
+   "file": "reference/bioconductor.R",
+   "run": "Rscript bioconductor.R",
+   "made": "The workflow's own code, reading the files from data/, with the barcode plot saved and the tables the other programs write",
+   "differences": []
+  },
+  {
+   "id": "pandas-scipy-rdata",
+   "name": "Python reference",
+   "tool": "pandas, numpy, scipy, matplotlib and rdata",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us: voom and the moderated t tests as in the lesson before, camera from Wu & Smyth (2012) and limma's help pages with Hill's normal deviates (Hill 1970), and a matplotlib barcode plot laid out like limma's barcodeplot",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "camera_basal_vs_lp.csv",
+   "rows": "gene sets",
+   "what": "camera's test of each c2 set, basal against LP cells",
+   "columns": [
+    "size",
+    "direction",
+    "p_value",
+    "fdr"
+   ]
+  },
+  {
+   "file": "camera_basal_vs_ml.csv",
+   "rows": "gene sets",
+   "what": "camera's test of each c2 set, basal against ML cells",
+   "columns": [
+    "size",
+    "direction",
+    "p_value",
+    "fdr"
+   ]
+  },
+  {
+   "file": "camera_lp_vs_ml.csv",
+   "rows": "gene sets",
+   "what": "camera's test of each c2 set, LP against ML cells",
+   "columns": [
+    "size",
+    "direction",
+    "p_value",
+    "fdr"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "barcode.svg",
+   "what": "Where the genes of Lim et al.'s mature luminal sets fall when the genes are ranked by their t statistic of LP against ML, up genes in red above and down genes in blue below, with the enrichment worms",
+   "step": "Draw a barcode plot.",
+   "references": {
+    "bioconductor-limma": "barcode.svg",
+    "pandas-scipy-rdata": "barcode.svg"
+   }
+  }
+ ],
+ "columns": {
+  "term": "Gene set",
+  "size": "Genes of the set in the data",
+  "direction": "Up or Down",
+  "p_value": "p-value",
+  "fdr": "False discovery rate (Benjamini-Hochberg)"
+ },
+ "checks": [
+  {
+   "what": "Gene sets",
+   "pattern": "gene sets: (\\d+)"
+  },
+  {
+   "what": "Gene sets with a gene of the data",
+   "pattern": "gene sets with a gene of the data: (\\d+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "Bioconductor",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Read R data",
+    "read_rdata(\"mouse_c2_v5p1.rda\")",
+    "load(\"mouse_c2_v5p1.rda\")",
+    "rdata.read_rda(\"mouse_c2_v5p1.rda\")"
+   ],
+   [
+    "Gene sets as rows of the data",
+    "camera() matches the genes itself",
+    "ids2indices(Mm.c2, id = rownames(v))",
+    "a dict of row numbers"
+   ],
+   [
+    "Competitive gene set test",
+    "camera(v, sets, design, {contrast})",
+    "camera(v, idx, design, contrast = ...)",
+    "written from Wu & Smyth (2012)"
+   ],
+   [
+    "The same on statistics already computed",
+    "camera(results, sets)",
+    "cameraPR(statistic, idx)",
+    "the same function on the statistics"
+   ],
+   [
+    "Barcode plot",
+    "barcode_plot(results, set, {set2, title})",
+    "barcodeplot(t, index, index2, main)",
+    "matplotlib, laid out like barcodeplot"
+   ]
+  ]
+ },
+ "explained": [
+  "**Two programs of the same test:** camera turns each gene's moderated t into a normal deviate with Hill's approximation (Hill 1970) rather than exactly; BioLang and the Python reference do the same, so their p-values agree with limma's to rounding."
+ ],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "637 528",
+   "LIM_MAMMARY_LUMINAL_MATURE_DN Up"
+  ]
+ }
+}

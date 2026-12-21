@@ -158,6 +158,8 @@ const how = {
   "plain-python": { version: () => command(".", tool("PYTHON", "python"), "-c", "import platform; print(platform.python_version())") },
   pandas: python(tool("PYTHON", "python"), "pandas"),
   "pandas-rdata": python(tool("PYTHON", "python"), "rdata"),
+  "pandas-scipy": python(tool("PYTHON", "python"), "scipy"),
+  "pandas-scipy-rdata": python(tool("PYTHON", "python"), "rdata"),
   "pydeseq2-rdata": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   "bioconductor-exploratory": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DESeq2"),
   "pydeseq2-glmpca": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
