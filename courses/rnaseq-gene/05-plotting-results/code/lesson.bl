@@ -81,11 +81,11 @@ write_csv(centred, "top_variable.csv")
 # pheatmap picks the annotations' colours at random from a seeded sample; these are the ones it
 # picked for these levels.
 let by_column = |name| samples |> map(|s| (info |> filter(|r| r.sample == s))[0][name])
-save_svg(clustered_heatmap(centred, {order: "hierarchical", colors: "rdylbu", border: "grey60", title: "",
-    column_annotations: {dex: by_column("dex"), cell: by_column("cell")}, annotation_order: ["dex", "cell"],
+save_svg(clustered_heatmap(centred, {order: "hierarchical", style: "pheatmap",
+    column_annotations: {cell: by_column("cell"), dex: by_column("dex")}, annotation_order: ["cell", "dex"],
     annotation_colors: {dex: {untrt: "#D3BA00", trt: "#00DAE0"},
         cell: {N052611: "#FF83FF", N061011: "#FF9289", N080611: "#82B7FF", N61311: "#00D65C"}},
-    row_labels_side: "right", column_label_angle: 90, width: 480, height: 480}), "genes_heatmap.svg")
+    width: 480, height: 480}), "genes_heatmap.svg")
 
 # See why low counts are filtered.
 # The genes in seven bins of mean count, and in each the fraction with p < 0.05 in the test of

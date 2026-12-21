@@ -99,8 +99,7 @@ let square = |m| table(range(0, len(samples)) |> map(|i| {
     row
 }))
 let heat = |m, file| save_svg(clustered_heatmap(m, {order: "hierarchical", distance: "given", linkage: "complete",
-    row_labels: labels, col_labels: false, row_labels_side: "right", title: "", colors: colors, border: "grey60",
-    width: 586, height: 432}), file)
+    row_labels: labels, col_labels: false, style: "pheatmap", colors: colors, width: 586, height: 432}), file)
 heat(apart, "distances.svg")
 write_csv(square(apart), "distances.csv")
 let nearest = |m, i| range(0, len(samples)) |> filter(|j| j != i) |> sort_by(|j| m[i][j]) |> first()

@@ -86,6 +86,6 @@ let mat = table(top20 |> map(|g| {
     cut
 }))
 save_svg(clustered_heatmap(mat, {order: "hierarchical", dendrogram: "row", column_order: changes,
-    colors: "rdylbu", border: "grey60", title: "", row_labels_side: "right", column_label_angle: 90,
+    style: "pheatmap", breaks: range(0, 101) |> map(|i| -3 + 6 * i / 100),
     width: 480, height: 480}), "fission_heatmap.svg")
 write_csv(mat, "heatmap.csv")
