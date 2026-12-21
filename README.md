@@ -14,11 +14,13 @@ is taken from the tested files, numbers and figures from `results.json`, which t
 | `courses/<course>/` | A course: `course.json`, and one folder for each lesson, in order |
 | `courses/<course>/<lesson>/` | `lesson.json` (facts and rules), `lesson.md` (the text), `code/` (BioLang and the SDKs), `reference/` (the original tools), `exercises.bl`, `ATTRIBUTION.md`, `results.json` and `figures/` (written by the runner) |
 | `tutorials/<id>/` | A tutorial: `tutorial.json`, `tutorial.md`, `code/` (BioLang and the SDKs), `reference/` (the usual tools), `ATTRIBUTION.md`, `results.json` and `figures/` (written by the runner) |
+| `apps/<id>/` | A phone-app lesson: `app.json` (the app, its package, its code at one commit, how it is built, its screens), `app.md` (the text), `screens/` and `results/` (from a run of the apps, see below) |
 | `notebooks/<name>/` | A notebook lesson from biolang-lessons: `notebook.json`, `lesson/` (the lesson's own files, copied unchanged), `results.json` and `output/` (written by the runner) |
 | `learn/build.mjs` | Writes the site |
 | `learn/run.mjs` | Runs a lesson in every language and writes its `results.json` |
 | `learn/run-tutorial.mjs` | Runs a tutorial in every language and writes its `results.json` |
-| `learn/check.mjs` | Checks every lesson and tutorial without running it |
+| `learn/check.mjs` | Checks every lesson, tutorial and app lesson without running it |
+| `learn/import-app-run.mjs` | Brings a run of the phone apps into the app lessons |
 | `learn/test.mjs` | Tests the runner, the check and the builder |
 | `learn/bln.mjs` | Makes each lesson and tutorial a BioLang notebook (`.bln`) |
 | `learn/check-bln.mjs` | Runs each notebook and its BioLang program, and checks they give the same |
@@ -140,6 +142,18 @@ with the data. Every line the program prints must come out of the notebook in th
 may print more, as a cell shows its last value), and every file the program writes must be the same, byte
 for byte. It needs a `bl` that knows notebook inputs inside archives (BioLang 1.10), from `BIOLANG_CLI` or
 the `PATH`.
+
+## App lessons
+
+BioLang inside a phone app: one lesson for each of the Flutter, React Native and .NET MAUI apps of
+[biolang-samples](https://github.com/oriclabs/biolang-samples/tree/main/mobile). Each app runs the samples
+unattended and shows a list of screens in turn (`TOUR` in its `mobile/tools/port_samples.py`); the lesson
+has a section for each, with the code behind it and the picture of it on Android and on an iPhone. The
+pictures and results come from that repository's "Mobile apps" workflow, which runs every app on an Android
+emulator and an iOS simulator: `node learn/import-app-run.mjs <run id>` downloads the run's artifacts with
+`gh`, copies `screen-<name>.png` to `apps/<id>/screens/<android|ios>-<name>.png` and `results.json` to
+`apps/<id>/results/<android|ios>.json`, and sets the lesson's commit to the one the run built. The check
+wants every picture and both results, every sample passing, from the BioLang the lesson names.
 
 ## Notebook lessons
 

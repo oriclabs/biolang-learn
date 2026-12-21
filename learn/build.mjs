@@ -2,7 +2,8 @@
 // Code and results come from the tested files, never from the page text.
 import { existsSync, mkdirSync, readdirSync, writeFileSync, copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { problems, reviewNotebook, reviewTutorial } from "./check.mjs";
+import { problems, reviewApp, reviewNotebook, reviewTutorial } from "./check.mjs";
+import { SYSTEMS, appRun, appText, apps, codeLink } from "./apps.mjs";
 import { notebookPages, topicName } from "./build-notebooks.mjs";
 import { NOTEBOOKS_PUBLISHED } from "./notebooks.mjs";
 import { base, categories, courses, here, inputs, listed as hasList, platforms, programs, projectFiles, read, setup } from "./lib.mjs";
@@ -15,6 +16,12 @@ import { codeSteps, referenceSetup, tutorialInputs, tutorialProjectFiles, tutori
 // are listed as not yet checked, without a link. The published site is built this way.
 const released = process.argv.includes("--released");
 const out = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? join(here, "out");
+// The phone-app lessons: each with a page when it passes the release check (or always, but for the published site).
+const appList = apps().map((a) => {
+  const found = reviewApp(a.folder, { strict: true }).wrong;
+  if (released && found.length) console.log(`not published: apps/${a.name}: ${found.length} problems, such as: ${found[0]}`);
+  return { ...a, checked: !found.length, ready: !found.length || !released };
+});
 const html = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const inline = (s) => html(s)
   .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -69,7 +76,7 @@ const page = (title, description, body) => `<!doctype html>
 <script src="ROOT/design/theme.js"></script>
 <link rel="stylesheet" href="ROOT/design/tokens.css"><link rel="stylesheet" href="ROOT/design/base.css"><link rel="stylesheet" href="ROOT/learn.css"></head>
 <body><header class="top"><nav><a class="brand" href="ROOT/index.html"><img src="ROOT/favicon.svg" alt="" width="26" height="26">BioLang Learn</a>
-<span class="sections"><a href="ROOT/tutorials/index.html">Tutorials</a>${NOTEBOOKS_PUBLISHED ? `<a href="ROOT/notebooks/index.html">Notebooks</a>` : ""}<a href="ROOT/courses/index.html">Courses</a><a href="https://www.biolang.dev/docs/">Docs</a></span><a class="far" href="https://www.biolang.dev">biolang.dev</a><button id="theme" type="button" hidden>Dark</button></nav></header>
+<span class="sections"><a href="ROOT/tutorials/index.html">Tutorials</a>${NOTEBOOKS_PUBLISHED ? `<a href="ROOT/notebooks/index.html">Notebooks</a>` : ""}<a href="ROOT/courses/index.html">Courses</a>${appList.some((a) => a.ready) ? `<a href="ROOT/apps/index.html">Apps</a>` : ""}<a href="https://www.biolang.dev/docs/">Docs</a></span><a class="far" href="https://www.biolang.dev">biolang.dev</a><button id="theme" type="button" hidden>Dark</button></nav></header>
 ${body}
 <script src="ROOT/learn.js"></script></body></html>
 `;
@@ -454,6 +461,45 @@ const notebookList = NOTEBOOKS_PUBLISHED ? notebookPages({ write, page, out, rel
 if (!NOTEBOOKS_PUBLISHED) write("notebooks/index.html", page("Notebook lessons - BioLang Learn", "Notebook lessons open with BioLang Notebook.", `<main><p class="up"><a href="../index.html">Learn home</a></p><h1>Notebook lessons</h1>
 <p>Chapters of open textbooks and courses as BioLang notebooks will be here when BioLang Notebook opens at notebook.biolang.dev, and each one will open there.</p>
 <p>Until then, the <a href="../tutorials/index.html">tutorials</a> and <a href="../courses/index.html">courses</a> run in BioLang, Python, R and five more languages.</p></main>`));
+// An app lesson: BioLang in a phone app, each screen of its unattended run on Android and iOS beside the code
+// behind it, then how to build it and the run's results.
+function appPage(a, list) {
+  const { folder, name, facts } = a, text = appText(folder);
+  const runs = Object.fromEntries(SYSTEMS.map(([s]) => [s, appRun(folder, s)]));
+  const section = (title) => text.sections.find((s) => s.heading === title);
+  const shot = (system, label, screen) => existsSync(join(folder, "screens", `${system}-${screen.name}.png`))
+    ? `<figure><img src="screens/${system}-${screen.name}.png" alt="${html(`${screen.title}, on ${label}`)}" loading="lazy"><figcaption>${runs[system] ? `${html(runs[system].system)}, ${html(runs[system].device)}` : label}</figcaption></figure>`
+    : `<figure class="none"><p>No picture yet: it comes from the next run of the app on ${label}.</p></figure>`;
+  const code = (files) => `<p class="code-links">The code: ${files.map((f) => `<a href="${codeLink(facts, f)}">${html(f.slice(facts.source.folder.length + 1))}</a>`).join(", ")}.</p>`;
+  const body = [];
+  for (const screen of facts.screens) body.push(`<h2 id="${screen.name}">${html(screen.title)}</h2>${markdown(section(screen.title)?.text ?? "")}${code(screen.code)}<div class="phones">${SYSTEMS.map(([s, label]) => shot(s, label, screen)).join("")}</div>`);
+  const build = section("Build and run it");
+  body.push(`<h2 id="build">Build and run it</h2>${build ? markdown(build.text) : ""}<p>${html(facts.needs)}</p>${SYSTEMS.map(([s, label]) => `<h3>${label}</h3><pre><code>${html(facts.build[s].join("\n"))}</code></pre>`).join("")}`);
+  const row = ([s, label]) => {
+    const r = runs[s];
+    if (!r) return `<tr><td>${label}</td><td colspan="4">Not yet run</td></tr>`;
+    const statuses = r.samples.map((x) => x.results?.[facts.id]?.status), within = statuses.filter((x) => x === "match-within-tolerance").length;
+    const passed = statuses.filter((x) => x === "match" || x === "match-within-tolerance").length;
+    return `<tr><td>${label}</td><td>${html(r.system)}, ${html(r.device)}${r.simulator ? (s === "android" ? " (emulator)" : " (simulator)") : ""}</td><td>${html(r.versions?.engine ?? "")}</td><td>${passed} of ${r.samples.length}${within ? `, ${within} within rounding` : ""}</td><td><a href="${html(r.run)}">${html(r.run_date.slice(0, 10))}</a> (<a href="results/${s}.json">results</a>)</td></tr>`;
+  };
+  body.push(`<h2 id="results">The results</h2><p>Every sample's output is compared with the same expected output the desktop run is compared with. The pictures above come from these runs, which kept them; a picture never decides whether a run passed.</p><div class="scroll"><table><tr><th>System</th><th>Device</th><th>BioLang</th><th>Samples that pass</th><th>Run</th></tr>${SYSTEMS.map(row).join("")}</table></div>`);
+  body.push(`<h2 id="source">Source</h2><p>The app is in <a href="https://github.com/${facts.source.repo}/tree/${facts.source.commit}/${facts.source.folder}">${html(facts.source.repo)}/${html(facts.source.folder)}</a>, at commit <code>${facts.source.commit.slice(0, 7)}</code>, under the licence of that repository. ${html(facts.package.name)}: <a href="${html(facts.package.page)}">its page</a>.</p>`);
+  const contents = body.map((b) => /<h2 id="([^"]+)">(.*?)<\/h2>/.exec(b)).map(([, id, title]) => `<li><a href="#${id}">${title}</a></li>`).join("");
+  const at = list.findIndex((x) => x.name === name);
+  const pager = `<nav class="pager" aria-label="Apps">${at > 0 ? `<p>Before: <a href="../${list[at - 1].name}/index.html">${html(list[at - 1].facts.title)}</a></p>` : ""}${at + 1 < list.length ? `<p>Next: <a href="../${list[at + 1].name}/index.html">${html(list[at + 1].facts.title)}</a></p>` : "<p>This is the last app.</p>"}</nav>`;
+  write(`apps/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
+    `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><p class="up">App ${at + 1} of ${list.length}: <a href="../index.html">all apps</a></p>${a.checked ? "" : `<p class="draft"><strong>Draft.</strong> ${facts.draft ? `${html(facts.draft)} ` : ""}This lesson does not yet pass the release check. Run <code>node learn/check.mjs --released</code> to see why.</p>`}<h1>${html(facts.title)}</h1><p class="meta">${html(facts.framework)}, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. BioLang ${html(facts.biolang)}, ${html(facts.package.name)}.</p>
+${markdown(text.intro)}<pre><code>${html(facts.package.install)}</code></pre>${body.join("\n")}${pager}</article></main>`));
+  for (const dir of ["screens", "results"]) if (existsSync(join(folder, dir))) cpSync(join(folder, dir), join(out, "apps", name, dir), { recursive: true });
+}
+const shownApps = appList.filter((a) => a.ready);
+for (const a of shownApps) appPage(a, shownApps);
+const appRow = (a, prefix = "") => `<li><a href="${prefix}${a.name}/index.html"><b>${html(a.facts.title)}</b><span class="facts"><span>${html(a.facts.framework)}</span><span>${html(a.facts.level)}</span><span>${a.facts.minutes} min</span></span><i>${html(a.facts.summary)}</i></a></li>`;
+const appsNote = "BioLang inside a phone app, on Android and iOS: each app runs the same samples as the desktop and checks every output.";
+if (shownApps.length) write("apps/index.html", page("Apps - BioLang Learn", appsNote, `<main><p class="up"><a href="../index.html">Learn home</a></p><h1>Apps</h1>
+<p class="lead">${appsNote}</p>
+<section><ul class="list">${shownApps.map((a) => appRow(a)).join("")}</ul></section></main>`));
+
 const first = tutorialList.find((t) => t.name === "hello-genomics");
 const shownTutorials = tutorialList.filter((t) => t.ready || !t.facts.draft);
 const shownNotebooks = notebookList.filter((n) => n.ready);
@@ -471,16 +517,17 @@ const entry = (kind, label, href, title, summary, facts, words, category, extra 
 const homeRows = [
   ...made.map((c) => entry("courses", "Course", `${c.id}/index.html`, c.title, c.summary, [html(c.lessons[0]?.category ?? ""), html(levels(c.lessons)), courseStatus(c)], ["course", c.title, c.summary, ...c.lessons.map(words)].join(" "), [...new Set(c.lessons.map((l) => l.category))].join("|"))),
   ...shownTutorials.map((t) => entry("tutorials", "Tutorial", t.ready ? `tutorials/${t.name}/index.html` : t.facts.from, t.facts.title, `${t.facts.summary}${t.ready ? "" : " On biolang.dev while it is checked here."}`, [html(t.facts.category), html(t.facts.level), `${t.facts.minutes} min`], ["tutorial", t.facts.title, t.facts.summary, t.facts.category, t.facts.level, ...(t.tags ?? [])].join(" "), t.facts.category)),
+  ...shownApps.map((a) => entry("apps", "App", `apps/${a.name}/index.html`, a.facts.title, a.facts.summary, [html(a.facts.framework), html(a.facts.level), `${a.facts.minutes} min`], ["app", "phone", "mobile", "android", "ios", a.facts.framework, a.facts.title, a.facts.summary].join(" "), "")),
   ...shownNotebooks.map((n) => entry("notebooks", "Notebook", `notebooks/${n.name}/index.html`, n.manifest.title, n.manifest.summary, [html(topicName(n.facts.topic)), "", ""], ["notebook", n.manifest.title, n.manifest.summary, topicName(n.facts.topic)].join(" "), "")),
   // A course's single lessons are listed only for a search or a topic; otherwise the course stands for them.
   ...made.flatMap((c) => ready(c).map((l) => entry("courses", "Course lesson", l.path, l.title, `${l.summary} In the course ${c.title}.`, [html(l.category), html(l.level), l.time ?? `${l.minutes} min`], words(l), sorted(l).category, " data-lesson hidden"))),
 ];
-const kindButtons = [["courses", "Courses", made.length], ["tutorials", "Tutorials", shownTutorials.length], ...(shownNotebooks.length ? [["notebooks", "Notebooks", shownNotebooks.length]] : [])];
+const kindButtons = [["courses", "Courses", made.length], ["tutorials", "Tutorials", shownTutorials.length], ...(shownNotebooks.length ? [["notebooks", "Notebooks", shownNotebooks.length]] : []), ...(shownApps.length ? [["apps", "Apps", shownApps.length]] : [])];
 const showRow = `<p class="filter show" role="group" aria-label="Show" hidden><span>Show</span>${kindButtons.map(([id, name, n]) => `<button type="button" data-show="${id}" aria-pressed="true">${name} (${n})</button>`).join("")}</p>`;
 const coursesSection = `<p id="count" class="note" aria-live="polite"></p>
 <ul class="list mixed" id="results">${homeRows.join("")}</ul>
 <nav class="pager" id="pager" aria-label="Pages" hidden><button type="button" id="previous">Previous</button><span id="page"></span><button type="button" id="next">Next</button></nav>
-<p class="note">Or see all <a href="tutorials/index.html">${shownTutorials.length} tutorials in order</a> and all <a href="courses/index.html">${made.length} courses</a>.</p>`;
+<p class="note">Or see all <a href="tutorials/index.html">${shownTutorials.length} tutorials in order</a> and all <a href="courses/index.html">${made.length} courses</a>${shownApps.length ? `, or BioLang in <a href="apps/index.html">phone apps</a>` : ""}.</p>`;
 write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main class="home"><h1>Learn bioinformatics</h1>
 <p class="lead">Real analyses in BioLang, Python, R, JavaScript, Dart, .NET, Go and C, checked against the original tools. New here? ${first?.ready ? `Start with <a href="tutorials/hello-genomics/index.html">${html(first.facts.title)}</a>, ${first.facts.minutes} minutes.` : `Start with <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">a first analysis</a>.`}</p>
 <p class="search"><label for="search">Search tutorials${shownNotebooks.length ? ", notebooks" : ""} and courses</label><input id="search" type="search" placeholder="Topic, function or tool, such as DESeq2"></p>
@@ -496,4 +543,4 @@ writeFileSync(join(out, "404.html"), page("Not found - BioLang Learn", "There is
 <p><a href="/index.html">All courses and lessons</a></p></main>`).replaceAll('="ROOT/', '="/'));
 cpSync(join(here, "design"), join(out, "design"), { recursive: true });
 for (const f of ["learn.css", "learn.js", "favicon.svg"]) copyFileSync(join(here, f), join(out, f));
-console.log(`${made.flatMap(ready).length} of ${made.flatMap((c) => c.lessons).length} lessons and ${tutorialList.filter((t) => t.ready).length} of ${tutorialList.length} tutorials and ${notebookList.filter((n) => n.ready).length} of ${notebookList.length} notebook lessons with a page, ${listed.length} other entries in ${out}`);
+console.log(`${shownApps.length} of ${appList.length} app lessons, ${made.flatMap(ready).length} of ${made.flatMap((c) => c.lessons).length} lessons and ${tutorialList.filter((t) => t.ready).length} of ${tutorialList.length} tutorials and ${notebookList.filter((n) => n.ready).length} of ${notebookList.length} notebook lessons with a page, ${listed.length} other entries in ${out}`);

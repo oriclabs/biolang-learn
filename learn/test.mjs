@@ -7,7 +7,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { problems, review, reviewTutorial } from "./check.mjs";
+import { problems, review, reviewApp, reviewTutorial } from "./check.mjs";
+import { apps } from "./apps.mjs";
 import { archiveMember, compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, untarMember, unzipMember, zip } from "./lib.mjs";
 import { codeSteps, compareText, tutorials } from "./tutorials.mjs";
 
@@ -650,5 +651,33 @@ test("each notebook's cells are its program, whole and in order, for BioLang and
   for (const t of tutorials()) {
     for (const p of [t.facts.implementations[0], ...(t.facts.references ?? [])]) check(t.name, { folder: t.folder, ...codeOf("tutorial", t.folder, t.name, p.id) }, () => false);
     assert.ok(Object.keys(referenceNotebooks("tutorial", t.folder, t.name)).length >= 1, `${t.name} has a reference notebook`);
+  }
+});
+
+test("an app lesson without its run is a draft, which the release check refuses; a failed sample is wrong", () => {
+  // A copy beside the real one, with its own name, so the check finds its id in the folder's name.
+  const a = apps().find((x) => x.name === "maui"), named = join(tmpdir(), `maui-${Date.now()}`);
+  mkdirSync(named);
+  for (const f of ["app.json", "app.md"]) writeFileSync(join(named, f), readFileSync(join(a.folder, f)));
+  const facts = JSON.parse(readFileSync(join(named, "app.json"), "utf8"));
+  facts.id = named.split(/[\\/]/).at(-1);
+  writeFileSync(join(named, "app.json"), JSON.stringify(facts));
+  try {
+    const draft = reviewApp(named);
+    assert.deepEqual(draft.wrong, []);
+    assert.ok(draft.notes.some((n) => n.includes("results/ios.json")));
+    assert.ok(reviewApp(named, { strict: true }).wrong.some((w) => w.startsWith("a draft")));
+    mkdirSync(join(named, "results"));
+    const sample = (status) => ({ area: "formats", name: "fasta", results: { [facts.id]: { status } } });
+    const run = { app: facts.id, samples: [sample("mismatch")], device_check: { ok: true }, versions: { engine: facts.biolang } };
+    writeFileSync(join(named, "results", "android.json"), JSON.stringify(run));
+    assert.ok(reviewApp(named).wrong.some((w) => w.includes("not every sample passed") && w.includes("formats/fasta")));
+    writeFileSync(join(named, "results", "android.json"), JSON.stringify({ ...run, samples: [sample("match-within-tolerance")] }));
+    assert.deepEqual(reviewApp(named).wrong, []);
+    const md = readFileSync(join(named, "app.md"), "utf8");
+    writeFileSync(join(named, "app.md"), md.replace("## Reading a FASTA file", "## Reading FASTA"));
+    assert.ok(reviewApp(named).wrong.some((w) => w.includes('"## Reading a FASTA file"')));
+  } finally {
+    rmSync(named, { recursive: true, force: true });
   }
 });
