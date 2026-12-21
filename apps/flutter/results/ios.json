@@ -1,0 +1,530 @@
+{
+ "run_date": "2026-12-21",
+ "run": "https://github.com/oriclabs/biolang-samples/actions/runs/50841614214",
+ "app": "flutter",
+ "system": "iOS 26.4",
+ "device": "iPhone 17 Pro",
+ "simulator": true,
+ "versions": {
+  "sdks": {
+   "dart": "1.9.2"
+  },
+  "engine": "1.9.2"
+ },
+ "device_check": {
+  "ok": true,
+  "lines": [
+   [
+    "engine",
+    "1.9.2"
+   ],
+   [
+    "C interface",
+    "1"
+   ],
+   [
+    "ABI",
+    "ios_arm64"
+   ],
+   [
+    "OS",
+    "ios Version 26.4.1 (Build 23E254a)"
+   ],
+   [
+    "Dart",
+    "3.14.3"
+   ],
+   [
+    "1M-element list round trip",
+    "801.8 ms (set 547.3 ms, get 254.5 ms)"
+   ],
+   [
+    "100k-row table round trip",
+    "475.5 ms (set 308.8 ms, get 166.7 ms)"
+   ],
+   [
+    "interrupt a running eval",
+    "stopped in 7.6 ms (Interrupted); session still usable"
+   ]
+  ]
+ },
+ "samples": [
+  {
+   "area": "sequences",
+   "name": "hello-genomics",
+   "path": "catalogue/sequences/hello_genomics.json",
+   "note": "Hello Genomics: the ten steps of the first tutorial, from a DNA sequence to a small report",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 233.9
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "basics",
+   "path": "catalogue/sequences/basics.json",
+   "note": "DNA literal, validation, base counts, GC content, complements, transcription and translation",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 7.2
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "translation",
+   "path": "catalogue/sequences/translation.json",
+   "note": "Translation to and through stop codons, six frames, codon usage and a TTG start",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 8.2
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "kmers-motifs",
+   "path": "catalogue/sequences/kmers_motifs.json",
+   "note": "K-mer counts, motif positions, restriction sites and open reading frames",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 44.9
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "protein",
+   "path": "catalogue/sequences/protein.json",
+   "note": "Protein length, composition, integer peptide mass and mass spectra",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 7.5
+    }
+   }
+  },
+  {
+   "area": "sequences",
+   "name": "alignment",
+   "path": "catalogue/sequences/alignment.json",
+   "note": "Global and local pairwise alignment, linear and affine gaps, BLOSUM62, edit and Hamming distance",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 5.7
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "fasta",
+   "path": "catalogue/formats/fasta.json",
+   "note": "FASTA: per-record length, GC and N bases, totals and N50, filtering, writing and reading back",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 27.4
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "fastq",
+   "path": "catalogue/formats/fastq.json",
+   "note": "FASTQ quality: Phred decoding, mean quality per read, 3' quality trimming, mean-quality filter, summary",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 45.2
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "vcf",
+   "path": "catalogue/formats/vcf.json",
+   "note": "VCF: SNPs, indels and multi-allelic sites, FILTER values, QUAL and INFO DP filtering, Ti/Tv",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 21.8
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "intervals",
+   "path": "catalogue/formats/intervals.json",
+   "note": "BED and GFF intervals: overlaps, merging, nearest feature, covered bases, features per type, gene lengths",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 15.7
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "sam",
+   "path": "catalogue/formats/sam.json",
+   "note": "SAM: header, mapped and unmapped counts, flag decoding, primary/secondary/supplementary, MAPQ filter, per-chromosome counts, SAM to BED coordinates",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 20.5
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "genbank-alignments",
+   "path": "catalogue/formats/genbank_alignments.json",
+   "note": "GenBank features and proteins, a Stockholm alignment, and both written in another format and read back",
+   "reference": "biopython",
+   "references_agree": null,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 53.3
+    }
+   }
+  },
+  {
+   "area": "formats",
+   "name": "blast-protein",
+   "path": "catalogue/formats/blast_protein.json",
+   "note": "BLAST hits and the best of each query, protein properties as ProtParam reports them, primer melting temperatures",
+   "reference": "biopython",
+   "references_agree": null,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 14.2
+    }
+   }
+  },
+  {
+   "area": "tables",
+   "name": "verbs",
+   "path": "catalogue/tables/verbs.json",
+   "note": "Table verbs: filter, mutate, group_by + summarize, arrange, sort_by, select",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 8.5
+    }
+   }
+  },
+  {
+   "area": "tables",
+   "name": "joins-pivot-missing",
+   "path": "catalogue/tables/joins_pivot_missing.json",
+   "note": "Joins, pivot wider and longer, missing values, distinct and counts",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 10.6
+    }
+   }
+  },
+  {
+   "area": "stats",
+   "name": "descriptive",
+   "path": "catalogue/stats/descriptive.json",
+   "note": "Descriptive statistics: mean, median, sd, variance, quantiles, IQR, MAD, trimmed mean, skewness, kurtosis, summary",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 7.0
+    }
+   }
+  },
+  {
+   "area": "stats",
+   "name": "correlation-regression",
+   "path": "catalogue/stats/correlation_regression.json",
+   "note": "Pearson, Spearman and Kendall correlation; simple and multiple linear regression",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 8.4
+    }
+   }
+  },
+  {
+   "area": "stats",
+   "name": "tests",
+   "path": "catalogue/stats/tests.json",
+   "note": "t tests, rank tests, chi-square, Fisher's exact test, p-value adjustment and distribution functions",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 10.2
+    }
+   }
+  },
+  {
+   "area": "stats",
+   "name": "multivariate",
+   "path": "catalogue/stats/multivariate.json",
+   "note": "Matrix basics, PCA, k-means and a sparse matrix",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 15.2
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "diff-expr",
+   "path": "catalogue/workflows/diff_expr.json",
+   "note": "Differential expression gene by gene: CPM, Welch t-test, log2 fold change, Benjamini-Hochberg",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 4.9
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "variant-annotation",
+   "path": "catalogue/workflows/variant_annotation.json",
+   "note": "Variant annotation: gene overlap, SNP/indel, transition/transversion, counts per gene",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 12.8
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "enrichment",
+   "path": "catalogue/workflows/enrichment.json",
+   "note": "Over-representation analysis: hypergeometric upper tail and Benjamini-Hochberg",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 4.9
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "rnaseq-models",
+   "path": "catalogue/workflows/rnaseq_models.json",
+   "note": "RNA-seq models with a batch in the design: negative binomial fits and Wald tests, variance-stabilised counts, moderated linear models",
+   "reference": "bioconductor",
+   "references_agree": null,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 110.0
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "structures",
+   "path": "catalogue/workflows/structures.json",
+   "note": "Protein structures: backbone angles, disulfide bonds, contacts, solvent-accessible surface and the fit of two crystal structures",
+   "reference": "biopython",
+   "references_agree": null,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 30.0
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "trees",
+   "path": "catalogue/workflows/trees.json",
+   "note": "Phylogenetic trees: rooting on an outgroup, pruning, distances, neighbour joining and the Robinson-Foulds distance",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match-within-tolerance",
+     "max_diff": "4.27e-05",
+     "ms": 11.5
+    }
+   }
+  },
+  {
+   "area": "workflows",
+   "name": "graphs",
+   "path": "catalogue/workflows/graphs.json",
+   "note": "Knowledge graphs, the thirteenth tutorial: the proteins around p53 as a network, in ten steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 43.2
+    }
+   }
+  },
+  {
+   "area": "visualization",
+   "name": "plots",
+   "path": "catalogue/visualization/plots.json",
+   "note": "Plots: histogram, box plots, scatter with a fitted line, heatmap; the plotted data printed",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 56.0
+    }
+   }
+  },
+  {
+   "area": "visualization",
+   "name": "steroid-plots",
+   "path": "catalogue/visualization/steroid_plots.json",
+   "note": "Plots, the ninth tutorial: see what a steroid does to 14,981 genes, in five steps",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 364.9
+    }
+   }
+  },
+  {
+   "area": "core",
+   "name": "biolang-code",
+   "path": "catalogue/core/biolang_code.json",
+   "note": "Running BioLang code from an SDK: data in, results out, a BioLang function called like any other, and one table job both ways",
+   "reference": "none",
+   "references_agree": null,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 13.9
+    }
+   }
+  },
+  {
+   "area": "core",
+   "name": "errors-sessions",
+   "path": "catalogue/core/errors_sessions.json",
+   "note": "Errors caught, names kept apart in sessions, functions loaded from a script file",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 9.6
+    }
+   }
+  },
+  {
+   "area": "core",
+   "name": "streams",
+   "path": "catalogue/core/streams.json",
+   "note": "Streams: take, skip, batches and running totals over a 20,000-read FASTQ",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 335.6
+    }
+   }
+  },
+  {
+   "area": "core",
+   "name": "utilities",
+   "path": "catalogue/core/utilities.json",
+   "note": "Small builtins: strings, regex, hashes, base64, dates, JSON, records, types, maths, lists, sets, coordinates, ICD-10",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 27.2
+    }
+   }
+  },
+  {
+   "area": "core",
+   "name": "text-files",
+   "path": "catalogue/core/text_files.json",
+   "note": "Text and files: lines, wc, grep, cut, uniq_count, paste, paths, write, append and read back",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 12.3
+    }
+   }
+  },
+  {
+   "area": "singlecell",
+   "name": "qc-normalize",
+   "path": "catalogue/singlecell/qc_normalize.json",
+   "note": "Single-cell QC and normalisation: cell and gene QC, filtering, normalize_total + log1p, vst HVGs, pseudobulk",
+   "reference": "both",
+   "references_agree": true,
+   "results": {
+    "flutter": {
+     "status": "match",
+     "ms": 49.5
+    }
+   }
+  }
+ ]
+}
