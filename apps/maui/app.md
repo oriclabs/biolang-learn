@@ -1,5 +1,7 @@
 # BioLang in a .NET MAUI app
 
+**Where phones fit.** Phones do not run pipelines: whole genomes, large BAM files, RNA-seq, and anything that needs containers, Python or R stay on a computer, and a phone stops an app that uses too much memory. They fit where the work is away from a desk: small analyses beside a pocket sequencer such as Oxford Nanopore's MinION in the field, often with no internet; naming a species or a pathogen from a short sequence; quick sequence jobs at the lab bench; reading a QC report, a variant list or a gene's record; collecting case data during an outbreak; and analysing data that must not leave the device. The engine in the app is the one on the desktop, so an answer on the phone is the answer the lab gets.
+
 The app is a .NET MAUI app in C#. The `BioLang` package carries the engine for each platform: a shared library on Android and Windows, a static library linked into the app on iOS. Each sample is the C# sample of the desktop, with its files under the app's own folder. Samples run on a worker thread, and a running eval can be stopped from the screen.
 
 It runs 34 of the 46 samples of the BioLang samples repository, from every area: sequences, file formats, tables, statistics, plots, workflows, single cells and the core of the language. Run unattended, it shows the screens below in turn, and the same run on an Android emulator and an iPhone simulator took each picture.

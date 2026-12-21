@@ -1,5 +1,7 @@
 # BioLang in a React Native app
 
+**Where phones fit.** Phones do not run pipelines: whole genomes, large BAM files, RNA-seq, and anything that needs containers, Python or R stay on a computer, and a phone stops an app that uses too much memory. They fit where the work is away from a desk: small analyses beside a pocket sequencer such as Oxford Nanopore's MinION in the field, often with no internet; naming a species or a pathogen from a short sequence; quick sequence jobs at the lab bench; reading a QC report, a variant list or a gene's record; collecting case data during an outbreak; and analysing data that must not leave the device. The engine in the app is the one on the desktop, so an answer on the phone is the answer the lab gets.
+
 The app is a React Native app in TypeScript. `@biolang/react-native` is a native module with the engine inside, the same JavaScript interface as the browser and Node packages. Each sample is the JavaScript sample of the desktop, with its files read and written through BioLang instead of Node's `fs`, which a phone does not have. The samples run on the JavaScript thread, so the screen stands still while one runs.
 
 It runs 34 of the 46 samples of the BioLang samples repository, from every area: sequences, file formats, tables, statistics, plots, workflows, single cells and the core of the language. Run unattended, it shows the screens below in turn, and the same run on an Android emulator and an iPhone simulator took each picture.

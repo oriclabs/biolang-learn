@@ -1,5 +1,7 @@
 # BioLang in a Flutter app
 
+**Where phones fit.** Phones do not run pipelines: whole genomes, large BAM files, RNA-seq, and anything that needs containers, Python or R stay on a computer, and a phone stops an app that uses too much memory. They fit where the work is away from a desk: small analyses beside a pocket sequencer such as Oxford Nanopore's MinION in the field, often with no internet; naming a species or a pathogen from a short sequence; quick sequence jobs at the lab bench; reading a QC report, a variant list or a gene's record; collecting case data during an outbreak; and analysing data that must not leave the device. The engine in the app is the one on the desktop, so an answer on the phone is the answer the lab gets.
+
 The app is a Flutter app in Dart. It holds a BioLang session through the `biolang` package, whose build hook puts the engine library into the app for Android or iOS. Each sample is the Dart sample of the desktop, unchanged but for where its files are: the app copies the samples' data into its own folder first. Long runs go to a background isolate, so the screen stays live.
 
 It runs 34 of the 46 samples of the BioLang samples repository, from every area: sequences, file formats, tables, statistics, plots, workflows, single cells and the core of the language. Run unattended, it shows the screens below in turn, and the same run on an Android emulator and an iPhone simulator took each picture.
