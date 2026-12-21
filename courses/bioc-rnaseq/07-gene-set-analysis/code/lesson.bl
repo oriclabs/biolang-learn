@@ -266,14 +266,19 @@ save_svg(layered_plot(compared, {x: "x", y: "y", color_by: "universe", theme: "b
 # (DE_Ratio), the log of how many more genes than expected (log2_Enrichment,
 # the course's natural log), and the hypergeometric z-score.
 let top20 = go_time |> head(20)
-save_svg(layered_plot(top20, {x: "Description", y: "Count", x_levels: reverse(top20.Description), fill_by: "p.adjust",
-    fill_low: "#e06663", fill_high: "#327eba", flip: true, theme: "bw", width: 800, height: 800, xlabel: "", ylabel: "Count",
-    label_wrap: 30, layers: [{geom: "col"}]}), "go_barplot.svg")
+# enrichplot's look: theme_dose(12), its tick labels and axis titles 12 points (16.7 pixels) and
+# black; its colour bar reversed, the lowest p.adjust at the top.
+let dose = {theme: "bw", tick_size: 16.7, axis_size: 16.7, tick_color: "black", legend_reverse: true,
+    width: 800, height: 800, xlabel: "", label_wrap: 30, flip: true}
+save_svg(layered_plot(top20, {...dose, x: "Description", y: "Count", x_levels: reverse(top20.Description), fill_by: "p.adjust",
+    fill_low: "#e06663", fill_high: "#327eba", ylabel: "Count", layers: [{geom: "col"}]}), "go_barplot.svg")
 let ratio = |s| float(split(s, "/")[0]) / float(split(s, "/")[1])
-let dots = top20 |> mutate("ratio", |r| ratio(r.GeneRatio)) |> sort_by(|r| r.ratio)
-save_svg(layered_plot(dots, {x: "Description", y: "ratio", x_levels: dots.Description, color_by: "p.adjust", size_by: "Count",
-    color_low: "#e06663", color_high: "#327eba", flip: true, theme: "bw", width: 800, height: 800, xlabel: "", ylabel: "GeneRatio",
-    label_wrap: 30, legend_order: ["p.adjust", "Count"], layers: [{geom: "point"}]}), "go_dotplot.svg")
+# The dot plot orders the terms by GeneRatio, highest first (ties in the order they came), and
+# colours p.adjust on a log scale; its points are filled circles in an outline, sized 3 to 8.
+let dots = top20 |> mutate("ratio", |r| ratio(r.GeneRatio)) |> sort_by(|r| -r.ratio)
+save_svg(layered_plot(dots, {...dose, x: "Description", y: "ratio", x_levels: reverse(dots.Description), color_by: "p.adjust",
+    size_by: "Count", color_low: "#e06663", color_high: "#327eba", color_transform: "log10", size_range: [3, 8],
+    ylabel: "GeneRatio", legend_order: ["p.adjust", "Count"], layers: [{geom: "point", shape: "circle filled"}]}), "go_dotplot.svg")
 let in_list = float(split(go_time.GeneRatio[0], "/")[1])
 let universe_size = float(split(go_time.BgRatio[0], "/")[1])
 let set_size = |r| float(split(r.BgRatio, "/")[0])
