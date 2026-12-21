@@ -58,7 +58,7 @@ let ma = |column| {
     let sizes = genes |> filter(|g| g[column] != nil) |> map(|g| abs(g[column]))
     let edge = quantile(sizes, 0.99) * 1.1
     ma_plot(genes, {a: "base_mean", m: column, alpha: 0.1, x_scale: "log10", y_limits: [0 - edge, edge], title: "",
-        xlabel: "mean of normalized counts", ylabel: "log fold change", width: 700, height: 700})
+        theme: "base", width: 504, height: 504})
 }
 save_png(ma("log2fc"), "ma.png")
 save_png(ma("shrunk"), "ma_shrunk.png")

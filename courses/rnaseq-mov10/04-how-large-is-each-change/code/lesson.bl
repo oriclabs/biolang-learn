@@ -34,10 +34,11 @@ println(f"more than doubled or halved: {doubled("log2fc")} genes, {doubled("shru
 # Draw the changes against the mean level.
 # As DESeq2's plotMA draws them: genes with padj below 0.05 in blue,
 # and changes beyond 2 as triangles at the edge.
-let ma = |column, title| ma_plot(genes, {a: "base_mean", m: column, alpha: 0.05, y_limits: [-2, 2],
-    x_scale: "log10", xlabel: "mean of normalized counts", ylabel: "log2 fold change", title: title})
-save_png(ma("log2fc", "Overexpression against control"), "ma.png")
-save_png(ma("shrunk", "The same changes, shrunk"), "ma_shrunk.png")
+# R's base graphics at 1200 by 900 pixels and 150 to the inch: 8 by 6 inches, 576 by 432 here.
+let ma = |column| ma_plot(genes, {a: "base_mean", m: column, alpha: 0.05, y_limits: [-2, 2],
+    x_scale: "log10", theme: "base", width: 576, height: 432})
+save_png(ma("log2fc"), "ma.png")
+save_png(ma("shrunk"), "ma_shrunk.png")
 
 # Save the results.
 write_csv(genes |> select("gene", "base_mean", "log2fc", "se", "pvalue", "padj", "shrunk", "shrunk_sd"), "overexpression.csv")
