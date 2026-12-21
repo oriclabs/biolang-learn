@@ -1,0 +1,51 @@
+# Exercises for "Removing hidden batch effects".
+
+# The fit and tests of the earlier lessons.
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let assays = gse.assays.data.listData
+let col_data = gse.colData.listData
+let samples = colnames(assays.counts)
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = col_data.condition.values |> map(|v| renamed[v])
+let cell = col_data.donor.values
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N052611", dex: "untrt"}})
+let counts_all = to_table(assays.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let lengths_all = to_table(assays.length) |> rename("name", "gene")
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= 4
+})
+let counts = select_rows(counts_all, keep)
+let lengths = select_rows(lengths_all, keep)
+let fit = nb_fit(counts, design, {lengths: lengths})
+let res = nb_test(fit, {factor: "dex", level: "trt", versus: "untrt"})
+
+# Using SVA with DESeq2.
+# The normalized counts of the genes whose mean is above 1; a full design with dex alone and
+# a null design with the intercept alone, as if the cell lines were unknown.
+let normalized = to_table(normalized_counts(fit)) |> rename("name", "gene")
+let dat = normalized |> filter(|r| mean(samples |> map(|s| r[s])) > 1)
+let mod = model_matrix(info, "~ dex", {rows: "sample", reference: {dex: "untrt"}})
+let mod0 = model_matrix(info, "~ 1", {rows: "sample"})
+# A surrogate variable's sign means nothing; each is turned so the first sample's value is
+# positive.
+let svseq = svaseq(dat, mod, mod0, {n_sv: 2})
+
+let factors = info |> mutate("sv1", |r| svseq.sv[index_of(samples, r.sample)].sv1)
+    |> mutate("sv2", |r| svseq.sv[index_of(samples, r.sample)].sv2)
+
+# 1. Fit the model with the surrogate variables in place of the cell lines, ~ sv1 + sv2 + dex,
+#    and test dex. How many genes have an adjusted p-value below 0.1? And with ~ dex alone?
+let found = |d| nb_test(nb_fit(counts, d, {lengths: lengths}), {factor: "dex", level: "trt", versus: "untrt"}).results
+    |> filter(|g| g.padj != nil && g.padj < 0.1) |> len()
+let design_sva = model_matrix(factors, "~ sv1 + sv2 + dex", {rows: "sample", reference: {dex: "untrt"}})
+let design_dex = model_matrix(info, "~ dex", {rows: "sample", reference: {dex: "untrt"}})
+println(f"1. {found(design_sva)} with the surrogate variables, {found(design_dex)} with dex alone")
+
+# 2. Ask svaseq for three surrogate variables. Which cell line does the third set apart: the
+#    one whose two samples have the largest mean of sv3, in size?
+let three = svaseq(dat, mod, mod0, {n_sv: 3}).sv
+let lines = info |> map(|r| r.cell) |> unique() |> sort()
+let size = |c| abs(mean(info |> filter(|r| r.cell == c) |> map(|r| three[index_of(samples, r.sample)].sv3)))
+println(f"2. {lines |> sort_by(|c| -size(c)) |> head(1) |> join(\"\")}")
