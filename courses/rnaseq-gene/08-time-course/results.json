@@ -5,34 +5,981 @@
       "state": "RAN",
       "date": "2026-12-21",
       "version": "1.9.2",
-      "build": "notebook-courses 438f8f63",
+      "build": "notebook-courses 62d04af6",
       "system": "win32 x64",
       "inputs": "b1cd93f9dd4f2de6",
-      "seconds": 0.5,
+      "seconds": 1.2,
       "output": "genes: 7039 samples: 36\nTable: 4 rows x 6 cols\n gene         | symbol | base_mean          | stat               | pvalue    | padj                 \n <str>        | <str>  | <dbl>              | <dbl>              | <dbl>     | <dbl>                \n -------------+--------+--------------------+--------------------+-----------+----------------------\n SPBC2F12.09c | atf21  | 174.67116180257815 | 97.28324121224765  | 1.974e-19 | 1.335e-15            \n SPAC1002.18  | urg3   | 444.50495037569766 | 56.9539172418628   | 5.169e-11 | 1.747e-7             \n SPAC1002.19  | urg1   | 336.37320659655813 | 43.533681723548995 | 2.88e-8   | 6.49e-5              \n SPAC1002.17c | urg2   | 261.7731327334376  | 39.31563442084169  | 2.052e-7  | 0.0003467139968553035\n\nstrain-specific over time: 15\ntop gene: SPBC2F12.09c\n[(Intercept), strainmut, minute15, minute30, minute60, minute120, minute180, strainmut:minute15, strainmut:minute30, strainmut:minute60, strainmut:minute120, strainmut:minute180]\nTable: 1 rows x 8 cols\n gene         | base_mean          | log2fc              | se                 | stat               | pvalue   | padj                | status\n <str>        | <dbl>              | <dbl>               | <dbl>              | <dbl>              | <dbl>    | <dbl>               | <str> \n -------------+--------------------+---------------------+--------------------+--------------------+----------+---------------------+-------\n SPBC2F12.09c | 174.67116180257815 | -2.6004667810703794 | 0.6343432099444057 | -4.099463413974725 | 4.141e-5 | 0.27993776772956214 | tested\n\n[Intercept, strain_mut_vs_wt, minute_15_vs_0, minute_30_vs_0, minute_60_vs_0, minute_120_vs_0, minute_180_vs_0, strainmut.minute15, strainmut.minute30, strainmut.minute60, strainmut.minute120, strainmut.minute180]",
       "tables": "8041919ea38b0a2f"
     },
     "bioconductor-plotting": {
-      "state": "NOT_RUN",
-      "why": "The program or BioLang's results changed since"
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.32.0",
+      "system": "win32 x64",
+      "inputs": "70a1b99e69453db4",
+      "seconds": 24.1,
+      "output": "genes: 7039 samples: 36 \nlog2 fold change (MLE): strainmut.minute180 \nLRT p-value: '~ strain + minute + strain:minute' vs '~ strain + minute' \nDataFrame with 4 rows and 7 columns\n              baseMean log2FoldChange     lfcSE      stat      pvalue\n             <numeric>      <numeric> <numeric> <numeric>   <numeric>\nSPBC2F12.09c   174.671     -2.6567195  0.752261   97.2834 1.97415e-19\nSPAC1002.18    444.505     -0.0509321  0.204299   56.9536 5.16955e-11\nSPAC1002.19    336.373     -0.3927490  0.573494   43.5339 2.87980e-08\nSPAC1002.17c   261.773     -1.1387648  0.606129   39.3158 2.05137e-07\n                    padj      symbol\n               <numeric> <character>\nSPBC2F12.09c 1.33453e-15       atf21\nSPAC1002.18  1.74731e-07        urg3\nSPAC1002.19  6.48916e-05        urg1\nSPAC1002.17c 3.46682e-04        urg2\nstrain-specific over time: 15 \ntop gene: SPBC2F12.09c \n [1] \"Intercept\"           \"strain_mut_vs_wt\"    \"minute_15_vs_0\"     \n [4] \"minute_30_vs_0\"      \"minute_60_vs_0\"      \"minute_120_vs_0\"    \n [7] \"minute_180_vs_0\"     \"strainmut.minute15\"  \"strainmut.minute30\" \n[10] \"strainmut.minute60\"  \"strainmut.minute120\" \"strainmut.minute180\"\nlog2 fold change (MLE): strainmut.minute30 \nWald test p-value: strainmut.minute30 \nDataFrame with 1 row and 6 columns\n              baseMean log2FoldChange     lfcSE      stat      pvalue      padj\n             <numeric>      <numeric> <numeric> <numeric>   <numeric> <numeric>\nSPBC2F12.09c   174.671       -2.60047  0.634343  -4.09947 4.14099e-05  0.279931\n [1] \"Intercept\"           \"strain_mut_vs_wt\"    \"minute_15_vs_0\"     \n [4] \"minute_30_vs_0\"      \"minute_60_vs_0\"      \"minute_120_vs_0\"    \n [7] \"minute_180_vs_0\"     \"strainmut.minute15\"  \"strainmut.minute30\" \n[10] \"strainmut.minute60\"  \"strainmut.minute120\" \"strainmut.minute180\"",
+      "tables": "c7acf2b4dcf280a5"
     },
     "pydeseq2-plotting": {
-      "state": "NOT_RUN",
-      "why": "The program or BioLang's results changed since"
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "68f62cddf22fff53",
+      "seconds": 45.8,
+      "output": "genes: 7039 samples: 36\n        gene symbol  base_mean      stat       pvalue         padj\nSPBC2F12.09c  atf21 174.671162 97.193553 2.062044e-19 1.393942e-15\n SPAC1002.18   urg3 444.504950 56.745830 5.705196e-11 1.928356e-07\n SPAC1002.19   urg1 336.373207 43.584250 2.812875e-08 6.338346e-05\nSPAC1002.17c   urg2 261.773133 39.366413 2.003815e-07 3.386447e-04\nstrain-specific over time: 15\ntop gene: SPBC2F12.09c\n['Intercept', 'strain[T.mut]', 'minute[T.15]', 'minute[T.30]', 'minute[T.60]', 'minute[T.120]', 'minute[T.180]', 'strain[T.mut]:minute[T.15]', 'strain[T.mut]:minute[T.30]', 'strain[T.mut]:minute[T.60]', 'strain[T.mut]:minute[T.120]', 'strain[T.mut]:minute[T.180]']\n        gene  base_mean    log2fc       se      stat   pvalue     padj\nSPBC2F12.09c 174.671162 -2.600447 0.634479 -4.098553 0.000042 0.281041\n['Intercept', 'strain_mut_vs_wt', 'minute_15_vs_0', 'minute_30_vs_0', 'minute_60_vs_0', 'minute_120_vs_0', 'minute_180_vs_0', 'strainmut.minute15', 'strainmut.minute30', 'strainmut.minute60', 'strainmut.minute120', 'strainmut.minute180']",
+      "tables": "8577f25cf124c730"
     }
   },
-  "comparisons": {},
+  "comparisons": {
+    "bioconductor-plotting": [
+      {
+        "table": "time_course.csv",
+        "column": "symbol",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "base_mean",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 6.790991313360058e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "stat",
+        "rows": 7039,
+        "same": 7038,
+        "share": 0.9998579343656769,
+        "typical": 0.0000026790423923938764,
+        "worst": {
+          "row": "SPNCRNA.643",
+          "ours": 5.927473020545559,
+          "theirs": 5.91672471323662
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "pvalue",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 0.000001963354858954669,
+        "state": "MATCH"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "padj",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "list",
+        "ours": 4,
+        "theirs": 4,
+        "shared": 4,
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_gene_counts.csv",
+        "column": "minute",
+        "rows": 36,
+        "same": 36,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_gene_counts.csv",
+        "column": "strain",
+        "rows": 36,
+        "same": 36,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_gene_counts.csv",
+        "column": "count",
+        "rows": 36,
+        "same": 36,
+        "share": 1,
+        "typical": 1.313096711151614e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "base_mean",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 6.790991313360058e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "log2fc",
+        "rows": 7039,
+        "same": 7038,
+        "share": 0.9998579343656769,
+        "typical": 1.7164859964361905e-7,
+        "worst": {
+          "row": "SPNCRNA.42",
+          "ours": -0.010630972169319255,
+          "theirs": -0.0106520724904611
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "se",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 0.000001380658890743566,
+        "state": "MATCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "stat",
+        "rows": 7039,
+        "same": 7038,
+        "share": 0.9998579343656769,
+        "typical": 0.000001647833810100053,
+        "worst": {
+          "row": "SPNCRNA.42",
+          "ours": -0.014507783279725616,
+          "theirs": -0.0145366064358098
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "pvalue",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 9.99336442572699e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "padj",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 1.223645061329224e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "list",
+        "ours": 0,
+        "theirs": 0,
+        "shared": 0,
+        "rows": 0,
+        "same": 0,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "Intercept",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 1.1926140596857268e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strain_mut_vs_wt",
+        "rows": 7039,
+        "same": 7035,
+        "share": 0.9994317374627077,
+        "typical": 1.6816551316585305e-7,
+        "worst": {
+          "row": "SPNCRNA.1294",
+          "ours": 0.00009205605962823773,
+          "theirs": 0.0000935213912869495
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_15_vs_0",
+        "rows": 7039,
+        "same": 7033,
+        "share": 0.9991476061940616,
+        "typical": 1.731842549714798e-7,
+        "worst": {
+          "row": "SPNCRNA.575",
+          "ours": 0.002198055480235187,
+          "theirs": 0.00224729244760321
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_30_vs_0",
+        "rows": 7039,
+        "same": 7038,
+        "share": 0.9998579343656769,
+        "typical": 4.9369251847880094e-8,
+        "worst": {
+          "row": "SPNCRNA.1185",
+          "ours": 0.006190352305144356,
+          "theirs": 0.00620623355334106
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_60_vs_0",
+        "rows": 7039,
+        "same": 7037,
+        "share": 0.9997158687313539,
+        "typical": 9.471056603252157e-8,
+        "worst": {
+          "row": "SPNCRNA.99",
+          "ours": 0.0014148834182629488,
+          "theirs": 0.0014263431423331
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_120_vs_0",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 6.641462482498099e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_180_vs_0",
+        "rows": 7039,
+        "same": 7037,
+        "share": 0.9997158687313539,
+        "typical": 7.072371315735083e-8,
+        "worst": {
+          "row": "SPNCRNA.1233",
+          "ours": 0.040576705046769995,
+          "theirs": 0.0404531835572279
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute15",
+        "rows": 7039,
+        "same": 7031,
+        "share": 0.9988634749254155,
+        "typical": 4.151403567989935e-7,
+        "worst": {
+          "row": "SPNCRNA.952",
+          "ours": 0.000028630981452228582,
+          "theirs": 0.0000169841378172996
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute30",
+        "rows": 7039,
+        "same": 7038,
+        "share": 0.9998579343656769,
+        "typical": 1.7164859964361905e-7,
+        "worst": {
+          "row": "SPNCRNA.42",
+          "ours": -0.010630972169319255,
+          "theirs": -0.0106520724904611
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute60",
+        "rows": 7039,
+        "same": 7038,
+        "share": 0.9998579343656769,
+        "typical": 2.2016602296644134e-7,
+        "worst": {
+          "row": "SPNCRNA.1517",
+          "ours": -0.003417389504378267,
+          "theirs": -0.00342746926216516
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute120",
+        "rows": 7039,
+        "same": 7037,
+        "share": 0.9997158687313539,
+        "typical": 1.4207486779076937e-7,
+        "worst": {
+          "row": "SPAC22A12.02c",
+          "ours": 0.009176577301646257,
+          "theirs": 0.00915559149430194
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute180",
+        "rows": 7039,
+        "same": 7038,
+        "share": 0.9998579343656769,
+        "typical": 1.501190272418033e-7,
+        "worst": {
+          "row": "SPNCRNA.1176",
+          "ours": 0.00038201604548180603,
+          "theirs": 0.000380166963390364
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_15_vs_0",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.6192621435527622e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_30_vs_0",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 2.983002451159256e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_60_vs_0",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.4867710443727866e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_120_vs_0",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.877838210530967e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_180_vs_0",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.4521889445854662e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute15",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.851295862533938e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute30",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.6708037278013798e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute60",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.0225713823560917e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute120",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.397210434094499e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute180",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.7174365208477377e-7,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-plotting": [
+      {
+        "table": "time_course.csv",
+        "column": "symbol",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "base_mean",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 1.4905472320691592e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "stat",
+        "rows": 7039,
+        "same": 2534,
+        "share": 0.35999431737462706,
+        "typical": 0.0017004524919465305,
+        "worst": {
+          "row": "SPAC977.02",
+          "ours": 1.039915898886839,
+          "theirs": 0.7874509096671645
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "pvalue",
+        "rows": 7039,
+        "same": 6919,
+        "share": 0.9829521238812331,
+        "typical": 0.0012231795468534545,
+        "worst": {
+          "row": "SPRRNA.30",
+          "ours": 0.018549603875061226,
+          "theirs": 0.012164026551424222
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "padj",
+        "rows": 7039,
+        "same": 7006,
+        "share": 0.9953118340673391,
+        "typical": 0,
+        "worst": {
+          "row": "SPRRNA.30",
+          "ours": 0.6854218321617964,
+          "theirs": 0.5736404705409862
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "time_course.csv",
+        "column": "list",
+        "ours": 4,
+        "theirs": 4,
+        "shared": 4,
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_gene_counts.csv",
+        "column": "minute",
+        "rows": 36,
+        "same": 36,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_gene_counts.csv",
+        "column": "strain",
+        "rows": 36,
+        "same": 36,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_gene_counts.csv",
+        "column": "count",
+        "rows": 36,
+        "same": 36,
+        "share": 1,
+        "typical": 3.7876222298565064e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "base_mean",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 1.4905472320691592e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "log2fc",
+        "rows": 7039,
+        "same": 6754,
+        "share": 0.9595112942179287,
+        "typical": 0.000054396718497510205,
+        "worst": {
+          "row": "SPNCRNA.1060",
+          "ours": 0.00006030376638109968,
+          "theirs": 0.00008459246418829852
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "se",
+        "rows": 7039,
+        "same": 4005,
+        "share": 0.5689728654638443,
+        "typical": 0.000878352952475507,
+        "worst": {
+          "row": "SPAC977.02",
+          "ours": 8.850052514861753,
+          "theirs": 10.252496613205711
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "stat",
+        "rows": 7039,
+        "same": 3958,
+        "share": 0.5622957806506607,
+        "typical": 0.0008888943781481853,
+        "worst": {
+          "row": "SPNCRNA.1060",
+          "ours": 0.00009547005095736386,
+          "theirs": 0.00013387470143616013
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "pvalue",
+        "rows": 7039,
+        "same": 7003,
+        "share": 0.99488563716437,
+        "typical": 0.0005125649052203132,
+        "worst": {
+          "row": "SPBTRNAHIS.02",
+          "ours": 0.06368109398784927,
+          "theirs": 0.09323489759796277
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "padj",
+        "rows": 7039,
+        "same": 7039,
+        "share": 1,
+        "typical": 0.000018351914699510895,
+        "state": "MATCH"
+      },
+      {
+        "table": "minute30.csv",
+        "column": "list",
+        "ours": 0,
+        "theirs": 0,
+        "shared": 0,
+        "rows": 0,
+        "same": 0,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "Intercept",
+        "rows": 7039,
+        "same": 7014,
+        "share": 0.9964483591419235,
+        "typical": 8.225415623369824e-7,
+        "worst": {
+          "row": "SPNCRNA.156",
+          "ours": -0.009549906393230428,
+          "theirs": -0.009767603544755537
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strain_mut_vs_wt",
+        "rows": 7039,
+        "same": 6581,
+        "share": 0.9349339394800398,
+        "typical": 0.00008379876480669741,
+        "worst": {
+          "row": "SPNCRNA.1294",
+          "ours": 0.00009205605962823773,
+          "theirs": 0.000027511876572301088
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_15_vs_0",
+        "rows": 7039,
+        "same": 6779,
+        "share": 0.9630629350760052,
+        "typical": 0.00004916217934608428,
+        "worst": {
+          "row": "SPCC1919.06c",
+          "ours": -0.00027534714944447454,
+          "theirs": -0.00034884558998640416
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_30_vs_0",
+        "rows": 7039,
+        "same": 6933,
+        "share": 0.984941042761756,
+        "typical": 0.000020419460884543836,
+        "worst": {
+          "row": "SPAC22F3.07c",
+          "ours": 0.0005197837618960972,
+          "theirs": 0.00046719552926126947
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_60_vs_0",
+        "rows": 7039,
+        "same": 6767,
+        "share": 0.9613581474641284,
+        "typical": 0.00004469153501619938,
+        "worst": {
+          "row": "SPAC9.03c",
+          "ours": 0.000016642873987213253,
+          "theirs": 0.00002005453675006455
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_120_vs_0",
+        "rows": 7039,
+        "same": 6841,
+        "share": 0.9718710044040346,
+        "typical": 0.00003413231929939126,
+        "worst": {
+          "row": "SPAC4H3.12c",
+          "ours": 0.000277922048260499,
+          "theirs": 0.0003440346780674762
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "minute_180_vs_0",
+        "rows": 7039,
+        "same": 6812,
+        "share": 0.967751101008666,
+        "typical": 0.00003436124214451903,
+        "worst": {
+          "row": "SPCC338.10c",
+          "ours": -0.000027278551946436407,
+          "theirs": -0.000034200398452738256
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute15",
+        "rows": 7039,
+        "same": 6569,
+        "share": 0.9332291518681631,
+        "typical": 0.00007953076026003024,
+        "worst": {
+          "row": "SPNCRNA.952",
+          "ours": 0.000028630981452228582,
+          "theirs": 0.00008537478042470328
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute30",
+        "rows": 7039,
+        "same": 6754,
+        "share": 0.9595112942179287,
+        "typical": 0.000054396718497510205,
+        "worst": {
+          "row": "SPNCRNA.1060",
+          "ours": 0.00006030376638109968,
+          "theirs": 0.00008459246418829852
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute60",
+        "rows": 7039,
+        "same": 6572,
+        "share": 0.9336553487711322,
+        "typical": 0.00007988719846338614,
+        "worst": {
+          "row": "SPNCRNA.884",
+          "ours": -0.0013476217739761133,
+          "theirs": -0.0008232921584124178
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute120",
+        "rows": 7039,
+        "same": 6695,
+        "share": 0.9511294217928683,
+        "typical": 0.0000636411265164884,
+        "worst": {
+          "row": "SPBC11B10.01",
+          "ours": 0.000026900206028384562,
+          "theirs": 0.000003319599112988618
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "strainmut.minute180",
+        "rows": 7039,
+        "same": 6636,
+        "share": 0.9427475493678079,
+        "typical": 0.00006513777475338995,
+        "worst": {
+          "row": "SPAPB1E7.14",
+          "ours": 0.00029042478804140954,
+          "theirs": 0.0003244455166888375
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_15_vs_0",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000441690758821761,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_30_vs_0",
+        "rows": 20,
+        "same": 19,
+        "share": 0.95,
+        "typical": 0.0000167421803519956,
+        "worst": {
+          "row": "SPCC1494.01",
+          "ours": 0.023177704444355473,
+          "theirs": 0.023210149038089132
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_60_vs_0",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.00003070926327742349,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_120_vs_0",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.00004167034247947466,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "minute_180_vs_0",
+        "rows": 20,
+        "same": 19,
+        "share": 0.95,
+        "typical": 0.00010680121387028717,
+        "worst": {
+          "row": "SPAC1002.19",
+          "ours": -0.015087812855245209,
+          "theirs": -0.015071352272364075
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute15",
+        "rows": 20,
+        "same": 19,
+        "share": 0.95,
+        "typical": 0.00003837596197914211,
+        "worst": {
+          "row": "SPCC1235.14",
+          "ours": -0.0030615781935581527,
+          "theirs": -0.003043957445256982
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute30",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.00006988635073761254,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute60",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.00008128191282377933,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute120",
+        "rows": 20,
+        "same": 19,
+        "share": 0.95,
+        "typical": 0.00008486589993875189,
+        "worst": {
+          "row": "SPAC1002.18",
+          "ours": -0.04346251410153527,
+          "theirs": -0.04340156458483188
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "strainmut.minute180",
+        "rows": 20,
+        "same": 18,
+        "share": 0.9,
+        "typical": 0.00009587325661322811,
+        "worst": {
+          "row": "SPBC3B9.09",
+          "ours": -0.0006016426719971172,
+          "theirs": -0.0006474177164892703
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
   "figures": {
     "fission_counts.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/fission_counts.svg"
+      },
+      "bioconductor-plotting": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-plotting-fission_counts.svg"
+      },
+      "pydeseq2-plotting": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-plotting-fission_counts.svg"
       }
     },
     "fission_heatmap.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/fission_heatmap.svg"
+      },
+      "bioconductor-plotting": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-plotting-fission_heatmap.svg"
+      },
+      "pydeseq2-plotting": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-plotting-fission_heatmap.svg"
       }
     }
   },

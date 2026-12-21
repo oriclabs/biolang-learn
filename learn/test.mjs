@@ -128,6 +128,17 @@ test("a result not asked for again stays only while nothing it depends on change
   assert.equal(l.results().runs.bioconductor.state, "NOT_RUN");
 });
 
+test("a reference that has not run fails the check, even in a draft, or its page has nothing beside BioLang's", () => {
+  const l = lesson();
+  run(l);
+  l.write("ref.R", l.program(GOOD, 2) + "\n");
+  run(l, ["python"]);
+  assert.match(problems(l.folder).join("\n"), /bioconductor has not run since BioLang's results changed/);
+  const facts = JSON.parse(readFileSync(join(l.folder, "lesson.json"), "utf8"));
+  l.write("lesson.json", JSON.stringify({ ...facts, draft: "SDKs later" }));
+  assert.match(review(l.folder).wrong.join("\n"), /bioconductor has not run/);
+});
+
 test("a wrong exercise answer fails", () => {
   const ran = run(lesson({ answer: "no" }));
   assert.equal(ran.status, 1);

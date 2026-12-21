@@ -5,82 +5,983 @@
       "state": "RAN",
       "date": "2026-12-21",
       "version": "1.9.2",
-      "build": "notebook-courses 438f8f63",
+      "build": "notebook-courses 62d04af6",
       "system": "win32 x64",
       "inputs": "d654f2c2541acb14",
-      "seconds": 2.8,
+      "seconds": 4.5,
       "output": "genes before: 58294\ngenes kept: 16637\nvst\n  ENSG00000000003.14 10.082136 9.828022 10.152744 9.970656 10.410381 10.171964 10.300654 9.976202\n  ENSG00000000419.12 9.663449 9.900599 9.779905 9.775110 9.740439 9.848422 9.659429 9.817659\n  ENSG00000000457.13 9.417331 9.279952 9.333591 9.430392 9.250451 9.362966 9.450844 9.444246\nrlog\n  ENSG00000000003.14 9.479269 9.172985 9.561792 9.347933 9.853763 9.584202 9.730419 9.353456\n  ENSG00000000419.12 8.856678 9.150493 9.003391 8.997381 8.954031 9.088132 8.851860 9.049901\n  ENSG00000000457.13 8.352322 8.165581 8.239146 8.368682 8.122719 8.279322 8.396406 8.387639\nnearest by VST distance: SRR1039508>SRR1039520 SRR1039509>SRR1039513 SRR1039512>SRR1039520 SRR1039513>SRR1039521 SRR1039516>SRR1039512 SRR1039517>SRR1039516 SRR1039520>SRR1039512 SRR1039521>SRR1039513\nPoisson distances on counts to the power 0.5757\nPC1 51.6% PC2 21.9% of the variance\nGLM-PCA deviance 3150634.2\nsaved vst.csv, rlog.csv, distances.csv, poisson_distances.csv, samples.csv and the plots",
       "tables": "cdf6cc8bffeab789"
     },
     "bioconductor-exploratory": {
-      "state": "NOT_RUN",
-      "why": "The program or BioLang's results changed since"
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "068718a7a6523f09",
+      "seconds": 54.5,
+      "output": "genes before: 58294\ngenes kept: 16637\n                   SRR1039508 SRR1039509 SRR1039512 SRR1039513 SRR1039516\nENSG00000000003.14  10.082167   9.828058  10.152774   9.970690  10.410407\nENSG00000000419.12   9.663489   9.900634   9.779942   9.775148   9.740478\nENSG00000000457.13   9.417376   9.280001   9.333639   9.430438   9.250501\n                   SRR1039517 SRR1039520 SRR1039521\nENSG00000000003.14  10.171994  10.300682   9.976235\nENSG00000000419.12   9.848458   9.659469   9.817695\nENSG00000000457.13   9.363013   9.450889   9.444291\n                   SRR1039508 SRR1039509 SRR1039512 SRR1039513 SRR1039516\nENSG00000000003.14   9.479269   9.172988   9.561792   9.347935   9.853759\nENSG00000000419.12   8.856681   9.150490   9.003390   8.997381   8.954032\nENSG00000000457.13   8.352320   8.165586   8.239148   8.368679   8.122726\n                   SRR1039517 SRR1039520 SRR1039521\nENSG00000000003.14   9.584201   9.730416   9.353458\nENSG00000000419.12   9.088130   8.851863   9.049900\nENSG00000000457.13   8.279323   8.396402   8.387635\n           SRR1039508 SRR1039509 SRR1039512 SRR1039513 SRR1039516 SRR1039517\nSRR1039509   37.77776                                                       \nSRR1039512   30.25948   43.38127                                            \nSRR1039513   49.66501   34.84097   40.18573                                 \nSRR1039516   33.62914   46.11028   32.89674   50.61885                      \nSRR1039517   50.13559   39.95782   45.59332   38.73688   38.49412           \nSRR1039520   29.92878   45.27463   27.72834   46.25456   34.97574   48.96752\nSRR1039521   50.08387   35.35988   45.51074   28.48458   51.19216   39.62934\n           SRR1039520\nSRR1039509           \nSRR1039512           \nSRR1039513           \nSRR1039516           \nSRR1039517           \nSRR1039520           \nSRR1039521   41.45015\nPoisson distances on counts to the power 0.5757\n                  PC1       PC2         group       name      names   donor\nSRR1039508 -14.427794 -3.057906  untrt:N61311 SRR1039508 SRR1039508  N61311\nSRR1039509   8.144808 -1.422929    trt:N61311 SRR1039509 SRR1039509  N61311\nSRR1039512  -9.476223 -4.414224 untrt:N052611 SRR1039512 SRR1039512 N052611\nSRR1039513  14.628644 -4.290437   trt:N052611 SRR1039513 SRR1039513 N052611\nSRR1039516 -12.425251 11.397272 untrt:N080611 SRR1039516 SRR1039516 N080611\nSRR1039517   9.475669 15.097249   trt:N080611 SRR1039517 SRR1039517 N080611\nSRR1039520 -10.965862 -7.197057 untrt:N061011 SRR1039520 SRR1039520 N061011\nSRR1039521  15.046009 -6.111969   trt:N061011 SRR1039521 SRR1039521 N061011\n               condition    cell   dex\nSRR1039508     Untreated  N61311 untrt\nSRR1039509 Dexamethasone  N61311   trt\nSRR1039512     Untreated N052611 untrt\nSRR1039513 Dexamethasone N052611   trt\nSRR1039516     Untreated N080611 untrt\nSRR1039517 Dexamethasone N080611   trt\nSRR1039520     Untreated N061011 untrt\nSRR1039521 Dexamethasone N061011   trt\nPC1 51.6% PC2 21.9% of the variance\nGLM-PCA deviance 3150634.2",
+      "tables": "6f38120d91b82717"
     },
     "pydeseq2-glmpca": {
-      "state": "NOT_RUN",
-      "why": "The program or BioLang's results changed since"
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "4986afaff599b4e2",
+      "seconds": 47.6,
+      "output": "genes before: 58294\ngenes kept: 16637\nvst\n  ENSG00000000003.14 9.934239 9.641199 10.027140 9.831550 10.330578 10.049272 10.176870 9.835116\n  ENSG00000000419.12 9.492245 9.726629 9.616236 9.644013 9.579141 9.692328 9.483121 9.650808\n  ENSG00000000457.13 9.156531 9.135359 9.154388 9.226993 9.147416 9.153166 9.203206 9.152918\nrlog: not in PyDESeq2\nnearest by VST distance: SRR1039508>SRR1039520 SRR1039509>SRR1039521 SRR1039512>SRR1039520 SRR1039513>SRR1039521 SRR1039516>SRR1039512 SRR1039517>SRR1039516 SRR1039520>SRR1039512 SRR1039521>SRR1039513\nPoisson distances on counts to the power 0.5757\nPC1 49.8% PC2 22.8% of the variance\nGLM-PCA deviance 3150634.2\nsaved vst.csv, distances.csv, poisson_distances.csv, samples.csv and the plots",
+      "tables": "94ac0719f7f21cbf"
     }
   },
-  "comparisons": {},
+  "comparisons": {
+    "bioconductor-exploratory": [
+      {
+        "table": "vst.csv",
+        "column": "SRR1039508",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.000005079481772710048,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039509",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.000005132659099713808,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039512",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.000005131209016124254,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039513",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.000005144587589659469,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039516",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.000005126882308622576,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039517",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.000005159991271256932,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039520",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.000005110268309040657,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039521",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.000005144320789295249,
+        "state": "MATCH"
+      },
+      {
+        "table": "rlog.csv",
+        "column": "SRR1039508",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 4.944595130992171e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "rlog.csv",
+        "column": "SRR1039509",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 5.276572450726672e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "rlog.csv",
+        "column": "SRR1039512",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 4.5563784185050305e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "rlog.csv",
+        "column": "SRR1039513",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 5.084084374416945e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "rlog.csv",
+        "column": "SRR1039516",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 5.17916428138496e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "rlog.csv",
+        "column": "SRR1039517",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 5.472435730197599e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "rlog.csv",
+        "column": "SRR1039520",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 4.712923368686044e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "rlog.csv",
+        "column": "SRR1039521",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 5.272456453526171e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039508",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000017142283226382068,
+        "state": "MATCH"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039509",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000017772879453092194,
+        "state": "MATCH"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039512",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.00001752350219353502,
+        "state": "MATCH"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039513",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.00001760573740706834,
+        "state": "MATCH"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039516",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000017772879453092194,
+        "state": "MATCH"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039517",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000017478247493999803,
+        "state": "MATCH"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039520",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000017741300715477013,
+        "state": "MATCH"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039521",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000016959518634606854,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039508",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 7.649916427939435e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039509",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.0027539727364956e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039512",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.341920248153974e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039513",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 6.333223109600107e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039516",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.566527229329854e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039517",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1113202259146716e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039520",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.67596710086409e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039521",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.157761653775271e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "dex",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "cell",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000012262619084917049,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.00001742584726403515,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "glm_dim1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000001677872470425609,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "glm_dim2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000005420015713414387,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mds_vst_1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000015361392548679527,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mds_vst_2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000019573976336484255,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mds_poisson_1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.594191701229095e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mds_poisson_2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.0776757429283524e-14,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-glmpca": [
+      {
+        "table": "vst.csv",
+        "column": "SRR1039508",
+        "rows": 16637,
+        "same": 317,
+        "share": 0.01905391597042736,
+        "typical": 0.022748203689653395,
+        "worst": {
+          "row": "ENSG00000198838.13",
+          "ours": 8.728189240046037,
+          "theirs": 7.62756972099377
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039509",
+        "rows": 16637,
+        "same": 379,
+        "share": 0.02278054937789265,
+        "typical": 0.02297836944510428,
+        "worst": {
+          "row": "ENSG00000260908.1",
+          "ours": 8.617783857800278,
+          "theirs": 7.67069829965066
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039512",
+        "rows": 16637,
+        "same": 409,
+        "share": 0.024583759091182305,
+        "typical": 0.02280932171562785,
+        "worst": {
+          "row": "ENSG00000188501.11",
+          "ours": 8.627355034461653,
+          "theirs": 7.857309289721575
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039513",
+        "rows": 16637,
+        "same": 367,
+        "share": 0.022059265492576786,
+        "typical": 0.023540679078749342,
+        "worst": {
+          "row": "ENSG00000254681.6",
+          "ours": 8.807694580615252,
+          "theirs": 7.6707018691349615
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039516",
+        "rows": 16637,
+        "same": 376,
+        "share": 0.022600228406563682,
+        "typical": 0.023563483840830853,
+        "worst": {
+          "row": "ENSG00000214940.8",
+          "ours": 9.24823155274921,
+          "theirs": 8.194385207230333
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039517",
+        "rows": 16637,
+        "same": 390,
+        "share": 0.02344172627276552,
+        "typical": 0.02302701663882398,
+        "worst": {
+          "row": "ENSG00000274810.4",
+          "ours": 9.248996132237075,
+          "theirs": 8.190442099091417
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039520",
+        "rows": 16637,
+        "same": 294,
+        "share": 0.017671455190238626,
+        "typical": 0.022932694982621734,
+        "worst": {
+          "row": "ENSG00000215483.10",
+          "ours": 8.284826277047543,
+          "theirs": 7.515024141189513
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "SRR1039521",
+        "rows": 16637,
+        "same": 418,
+        "share": 0.0251247220051692,
+        "typical": 0.022550370902405116,
+        "worst": {
+          "row": "ENSG00000091513.15",
+          "ours": 8.844096129403745,
+          "theirs": 8.059414876625027
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039508",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.04930157171242109,
+        "worst": {
+          "row": "SRR1039513",
+          "ours": 49.66584803257884,
+          "theirs": 52.92316708780688
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039509",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.04641305997402981,
+        "worst": {
+          "row": "SRR1039513",
+          "ours": 34.84162465580019,
+          "theirs": 36.96600863285463
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039512",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.050208688388604,
+        "worst": {
+          "row": "SRR1039517",
+          "ours": 45.594108935378976,
+          "theirs": 48.2590143587749
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039513",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.05694242646532511,
+        "worst": {
+          "row": "SRR1039508",
+          "ours": 49.66584803257884,
+          "theirs": 52.92316708780688
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039516",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.05087455694116626,
+        "worst": {
+          "row": "SRR1039521",
+          "ours": 51.19303117354965,
+          "theirs": 54.376446078218024
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039517",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.052668623382621814,
+        "worst": {
+          "row": "SRR1039520",
+          "ours": 48.96837394399737,
+          "theirs": 51.862095809603495
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039520",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.04641305997402981,
+        "worst": {
+          "row": "SRR1039513",
+          "ours": 46.255369545607586,
+          "theirs": 49.157081067451074
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "distances.csv",
+        "column": "SRR1039521",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.051013156789299574,
+        "worst": {
+          "row": "SRR1039516",
+          "ours": 51.19303117354965,
+          "theirs": 54.376446078218024
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039508",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 4.373084728555621e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039509",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 9.662901919097144e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039512",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.157761653775271e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039513",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 3.866351439339087e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039516",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.393739366615093e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039517",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 9.326201913052495e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039520",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 3.866351439339087e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "poisson_distances.csv",
+        "column": "SRR1039521",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.157761653775271e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "dex",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "cell",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.0454989510872816,
+        "worst": {
+          "row": "SRR1039513",
+          "ours": 14.628829459764772,
+          "theirs": 15.644768516544062
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.08929058239163339,
+        "worst": {
+          "row": "SRR1039508",
+          "ours": -3.057961856889754,
+          "theirs": -3.4881643307203696
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "samples.csv",
+        "column": "glm_dim1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.482283695004136e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "glm_dim2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000003472397798639674,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mds_vst_1",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.057406435818148256,
+        "worst": {
+          "row": "SRR1039513",
+          "ours": 21.921410358528213,
+          "theirs": 23.635656095098852
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mds_vst_2",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.0794140231666013,
+        "worst": {
+          "row": "SRR1039521",
+          "ours": 9.154473543603592,
+          "theirs": 10.421035608929154
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mds_poisson_1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1225298744331013e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mds_poisson_2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.90573491583458e-14,
+        "state": "MATCH"
+      }
+    ]
+  },
   "figures": {
     "mean_sd_poisson.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/mean_sd_poisson.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-mean_sd_poisson.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-mean_sd_poisson.svg"
       }
     },
     "mean_sd_log.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/mean_sd_log.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-mean_sd_log.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-mean_sd_log.svg"
       }
     },
     "transform.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/transform.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-transform.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-transform.svg"
       }
     },
     "distances.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/distances.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-distances.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-distances.svg"
       }
     },
     "poisson_distances.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/poisson_distances.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-poisson_distances.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-poisson_distances.svg"
       }
     },
     "pca_groups.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/pca_groups.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-pca_groups.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-pca_groups.svg"
       }
     },
     "pca.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/pca.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-pca.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-pca.svg"
       }
     },
     "glmpca.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/glmpca.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-glmpca.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-glmpca.svg"
       }
     },
     "mds_vst.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/mds_vst.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-mds_vst.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-mds_vst.svg"
       }
     },
     "mds_poisson.svg": {
       "biolang": {
         "state": "SAVED",
         "file": "figures/mds_poisson.svg"
+      },
+      "bioconductor-exploratory": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-exploratory-mds_poisson.svg"
+      },
+      "pydeseq2-glmpca": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-glmpca-mds_poisson.svg"
       }
     }
   },

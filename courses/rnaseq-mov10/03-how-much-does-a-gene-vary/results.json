@@ -5,10 +5,10 @@
       "state": "RAN",
       "date": "2026-12-21",
       "version": "1.9.2",
-      "build": "notebook-courses 2a490d88",
+      "build": "notebook-courses 62d04af6",
       "system": "win32 x64",
       "inputs": "16e1716305d8e1d3",
-      "seconds": 1.6,
+      "seconds": 2.9,
       "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 53 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
       "tables": "ce2503e0e89c9243"
     },
@@ -46,13 +46,19 @@
       "version": "1.50.2",
       "system": "win32 x64",
       "inputs": "d42cea63db612253",
-      "seconds": 9.8,
+      "seconds": 19.4,
       "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 53 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
       "tables": "047cabea8cae01bf"
     },
     "pydeseq2": {
-      "state": "NOT_RUN",
-      "why": "The program or BioLang's results changed since"
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "5488f445e6d87ad1",
+      "seconds": 72.2,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 58 genes\ntypical dispersion: 0.0054\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "9d7f5763e73d864d"
     }
   },
   "comparisons": {
@@ -195,6 +201,152 @@
         "state": "DIFFERENT",
         "reason": "SEARCH"
       }
+    ],
+    "pydeseq2": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.389708649380282e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.5523527420796274e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.7173935302944972e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.274639518312748e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 18280,
+        "share": 0.78226634714139,
+        "typical": 0,
+        "worst": {
+          "row": "OVGP1",
+          "ours": 1e-8,
+          "theirs": 0.003302361479004123
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 3856,
+        "share": 0.16501198219787744,
+        "typical": 0.07660759867682407,
+        "worst": {
+          "row": "AGR2",
+          "ours": 18.353596654937633,
+          "theirs": 15.977525469951564
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 4727,
+        "share": 0.20228517630948306,
+        "typical": 0.05281804271887913,
+        "worst": {
+          "row": "ATCAY",
+          "ours": 1.97552672201008,
+          "theirs": 7.914713094706116
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
     ]
   },
   "figures": {
@@ -206,6 +358,10 @@
       "bioconductor": {
         "state": "SAVED",
         "file": "figures/bioconductor-counts.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-counts.svg"
       }
     },
     "mean_variance.png": {
@@ -216,6 +372,10 @@
       "bioconductor": {
         "state": "SAVED",
         "file": "figures/bioconductor-mean_variance.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-mean_variance.png"
       }
     },
     "dispersions.png": {
@@ -226,6 +386,10 @@
       "bioconductor": {
         "state": "SAVED",
         "file": "figures/bioconductor-dispersions.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-dispersions.png"
       }
     }
   },

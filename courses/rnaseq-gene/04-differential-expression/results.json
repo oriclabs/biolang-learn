@@ -5,23 +5,727 @@
       "state": "RAN",
       "date": "2026-12-21",
       "version": "1.9.2",
-      "build": "notebook-courses 2a490d88",
+      "build": "notebook-courses 62d04af6",
       "system": "win32 x64",
       "inputs": "24cdd0a0782b07d1",
-      "seconds": 1.8,
+      "seconds": 3.6,
       "output": "genes: 16637\ndex: trt versus untrt\n  ENSG00000000003.14 740.1093 -0.365327 0.107352 -3.403067 6.66340e-04\n  ENSG00000000419.12 511.6990 0.202232 0.127854 1.581747 1.13707e-01\n  ENSG00000000457.13 314.1680 0.033793 0.155203 0.217733 8.27637e-01\n  ENSG00000000460.16 79.7988 -0.120648 0.305502 -0.394915 6.92905e-01\n  ENSG00000000971.15 5715.3064 0.442983 0.090412 4.899593 9.60354e-07\ndex trt vs untrt, padj < 0.1: up 2361 down 2019 outliers 0 low counts 646 (mean count < 12)\npadj < 0.05 with alpha 0.05: 3602 TRUE, 12712 FALSE\npadj < 0.1 with lfcThreshold 1: 240 TRUE, 16397 FALSE\ncell: N061011 versus N61311\n  ENSG00000000003.14 740.1093 0.272592 0.152850 1.783398 7.45216e-02\n  ENSG00000000419.12 511.6990 -0.070790 0.181675 -0.389652 6.96794e-01\n  ENSG00000000457.13 314.1680 0.181652 0.220289 0.824605 4.09596e-01\n  ENSG00000000460.16 79.7988 -0.118049 0.428069 -0.275770 7.82725e-01\n  ENSG00000000971.15 5715.3064 0.823445 0.128138 6.426218 1.30818e-10\ncell N061011 vs N61311, padj < 0.1: up 843 down 620 outliers 0 low counts 968 (mean count < 13)\np below 0.05: 5069 of 16637 tested\nby chance alone up to 832, 16% of them\npadj below 0.1: 4380\n  down ENSG00000216490.3 42.3457 -5.72770 padj 9.13047e-04\n  down ENSG00000267339.5 30.5903 -5.39690 padj 2.74825e-11\n  down ENSG00000146006.7 61.6555 -4.48276 padj 9.80336e-11\n  down ENSG00000155897.9 23.9892 -3.87701 padj 2.25315e-05\n  down ENSG00000213240.8 12.1002 -3.79136 padj 1.14031e-02\n  down ENSG00000162692.11 505.5613 -3.67637 padj 1.99007e-71\n  up ENSG00000254692.1 62.1517 10.20272 padj 1.44209e-02\n  up ENSG00000179593.15 66.9666 9.50105 padj 4.22498e-17\n  up ENSG00000224712.12 35.5516 7.16449 padj 6.18685e-03\n  up ENSG00000109906.13 437.5025 6.37251 padj 1.19691e-90\n  up ENSG00000257663.1 24.3615 6.34084 padj 1.42134e-02\n  up ENSG00000250978.5 45.6682 5.91332 padj 4.31250e-15\nsaved results.csv, lfc1.csv, cell.csv and strongest.csv",
       "tables": "dd3fa674296583da"
     },
     "bioconductor": {
-      "state": "NOT_RUN",
-      "why": "The program or BioLang's results changed since"
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "c818001fecd135e2",
+      "seconds": 17.3,
+      "output": "genes: 16637\nlog2 fold change (MLE): dex trt vs untrt \nWald test p-value: dex trt vs untrt \nDataFrame with 16637 rows and 6 columns\n                    baseMean log2FoldChange     lfcSE      stat      pvalue\n                   <numeric>      <numeric> <numeric> <numeric>   <numeric>\nENSG00000000003.14  740.1093      -0.365327 0.1073385 -3.403501 6.65282e-04\nENSG00000000419.12  511.6990       0.202232 0.1278579  1.581694 1.13720e-01\nENSG00000000457.13  314.1680       0.033792 0.1552106  0.217717 8.27650e-01\nENSG00000000460.16   79.7988      -0.120633 0.3055270 -0.394836 6.92964e-01\nENSG00000000971.15 5715.3064       0.442982 0.0904089  4.899766 9.59508e-07\n...                      ...            ...       ...       ...         ...\nENSG00000285953.1    29.5747      -1.920562  0.649661 -2.956253  0.00311401\nENSG00000285967.1   181.1650      -0.325885  0.179340 -1.817132  0.06919688\nENSG00000285976.1   875.4424       0.262132  0.142980  1.833351  0.06675037\nENSG00000285979.1    38.3502       0.338383  0.348445  0.971124  0.33148631\nENSG00000285991.1    11.2772      -0.115472  0.723139 -0.159681  0.87313221\n                          padj\n                     <numeric>\nENSG00000000003.14 4.63552e-03\nENSG00000000419.12 2.88125e-01\nENSG00000000457.13 9.21718e-01\nENSG00000000460.16 8.48743e-01\nENSG00000000971.15 1.36387e-05\n...                        ...\nENSG00000285953.1    0.0171889\nENSG00000285967.1    0.2019448\nENSG00000285976.1    0.1965808\nENSG00000285979.1    0.5713913\nENSG00000285991.1           NA\nDataFrame with 6 rows and 2 columns\n                       type            description\n                <character>            <character>\nbaseMean       intermediate mean of normalized c..\nlog2FoldChange      results log2 fold change (ML..\nlfcSE               results standard error: dex ..\nstat                results Wald statistic: dex ..\npvalue              results Wald test p-value: d..\npadj                results   BH adjusted p-values\n\nout of 16637 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 2362, 14%\nLFC < 0 (down)     : 2019, 12%\noutliers [1]       : 0, 0%\nlow counts [2]     : 646, 3.9%\n(mean count < 12)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\n\nFALSE  TRUE \n12712  3602 \npadj < 0.05 with alpha 0.05: 3602 TRUE, 12712 FALSE\n\nFALSE  TRUE \n16397   240 \npadj < 0.1 with lfcThreshold 1: 240 TRUE, 16397 FALSE\nlog2 fold change (MLE): cell N061011 vs N61311 \nWald test p-value: cell N061011 vs N61311 \nDataFrame with 16637 rows and 6 columns\n                    baseMean log2FoldChange     lfcSE      stat      pvalue\n                   <numeric>      <numeric> <numeric> <numeric>   <numeric>\nENSG00000000003.14  740.1093      0.2725914  0.152831  1.783618 7.44857e-02\nENSG00000000419.12  511.6990     -0.0707901  0.181681 -0.389640 6.96803e-01\nENSG00000000457.13  314.1680      0.1816517  0.220300  0.824567 4.09618e-01\nENSG00000000460.16   79.7988     -0.1180515  0.428104 -0.275754 7.82737e-01\nENSG00000000971.15 5715.3064      0.8234461  0.128134  6.426459 1.30610e-10\n...                      ...            ...       ...       ...         ...\nENSG00000285953.1    29.5747      1.3094223  0.891768  1.468344   0.1420107\nENSG00000285967.1   181.1650     -0.5347871  0.254739 -2.099355   0.0357856\nENSG00000285976.1   875.4424     -0.0932084  0.202503 -0.460281   0.6453144\nENSG00000285979.1    38.3502      0.0604501  0.496866  0.121663   0.9031662\nENSG00000285991.1    11.2772     -0.8779643  1.010832 -0.868556   0.3850901\n                          padj\n                     <numeric>\nENSG00000000003.14 3.72420e-01\nENSG00000000419.12 9.34643e-01\nENSG00000000457.13 8.04500e-01\nENSG00000000460.16 9.57685e-01\nENSG00000000971.15 1.61144e-08\n...                        ...\nENSG00000285953.1     0.517887\nENSG00000285967.1     0.241459\nENSG00000285976.1     0.916522\nENSG00000285979.1     0.981312\nENSG00000285991.1           NA\n\nout of 16637 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 843, 5.1%\nLFC < 0 (down)     : 620, 3.7%\noutliers [1]       : 0, 0%\nlow counts [2]     : 968, 5.8%\n(mean count < 13)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\n[1] 5069\n[1] 16637\np below 0.05: 5069 of 16637 tested\n[1] 4381\npadj below 0.1: 4381\nlog2 fold change (MLE): dex trt vs untrt \nWald test p-value: dex trt vs untrt \nDataFrame with 6 rows and 6 columns\n                    baseMean log2FoldChange     lfcSE      stat      pvalue\n                   <numeric>      <numeric> <numeric> <numeric>   <numeric>\nENSG00000216490.3    42.3457       -5.72709  1.474282  -3.88466 1.02473e-04\nENSG00000267339.5    30.5903       -5.39692  0.754323  -7.15465 8.38861e-13\nENSG00000146006.7    61.6555       -4.48259  0.643341  -6.96767 3.22240e-12\nENSG00000155897.9    23.9892       -3.87698  0.809195  -4.79115 1.65824e-06\nENSG00000213240.8    12.1002       -3.79153  1.221385  -3.10429 1.90737e-03\nENSG00000162692.11  505.5613       -3.67636  0.201427 -18.25164 2.00779e-74\n                          padj\n                     <numeric>\nENSG00000216490.3  9.14426e-04\nENSG00000267339.5  2.76013e-11\nENSG00000146006.7  9.83385e-11\nENSG00000155897.9  2.25676e-05\nENSG00000213240.8  1.14064e-02\nENSG00000162692.11 2.00666e-71\nlog2 fold change (MLE): dex trt vs untrt \nWald test p-value: dex trt vs untrt \nDataFrame with 6 rows and 6 columns\n                    baseMean log2FoldChange     lfcSE      stat      pvalue\n                   <numeric>      <numeric> <numeric> <numeric>   <numeric>\nENSG00000254692.1    62.1517       10.20327  3.377058   3.02135 2.51651e-03\nENSG00000179593.15   66.9666        9.50105  1.070620   8.87435 7.03444e-19\nENSG00000224712.12   35.5516        7.16466  2.164701   3.30977 9.33725e-04\nENSG00000109906.13  437.5025        6.37252  0.309988  20.55731 6.62052e-94\nENSG00000257663.1    24.3615        6.34094  2.094868   3.02689 2.47081e-03\nENSG00000250978.5    45.6682        5.91333  0.710469   8.32314 8.56661e-17\n                          padj\n                     <numeric>\nENSG00000254692.1  1.44165e-02\nENSG00000179593.15 4.22886e-17\nENSG00000224712.12 6.18525e-03\nENSG00000109906.13 1.17632e-90\nENSG00000257663.1  1.42176e-02\nENSG00000250978.5  4.32141e-15",
+      "tables": "389647db84cc9d27"
     },
     "pydeseq2-rdata": {
-      "state": "NOT_RUN",
-      "why": "The program or BioLang's results changed since"
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "5fb6112afe1c1a67",
+      "seconds": 92.5,
+      "output": "genes: 16637\ndex: trt versus untrt\n  ENSG00000000003.14 738.8443 -0.377152 0.112665 -3.347560 8.15263e-04\n  ENSG00000000419.12 509.5631 0.201495 0.126018 1.598940 1.09834e-01\n  ENSG00000000457.13 311.7403 0.002490 0.143812 0.017312 9.86188e-01\n  ENSG00000000460.16 79.5929 -0.032800 0.264197 -0.124148 9.01198e-01\n  ENSG00000000971.15 5719.8609 0.429813 0.091390 4.703070 2.56278e-06\ndex trt vs untrt, padj < 0.1: up 2452 down 1970 low counts 646\npadj < 0.05 with alpha 0.05: 3709 TRUE, 12928 FALSE\npadj < 0.1 with lfcThreshold 1: 235 TRUE, 16402 FALSE\ncell: N061011 versus N61311\n  ENSG00000000003.14 738.8443 0.300995 0.160306 1.877624 6.04327e-02\n  ENSG00000000419.12 509.5631 -0.063354 0.179078 -0.353775 7.23507e-01\n  ENSG00000000457.13 311.7403 0.055269 0.204266 0.270575 7.86718e-01\n  ENSG00000000460.16 79.5929 0.185945 0.369184 0.503664 6.14498e-01\n  ENSG00000000971.15 5719.8609 0.895590 0.129516 6.914880 4.68258e-12\ncell N061011 vs N61311, padj < 0.1: up 806 down 553 low counts 646\np below 0.05: 5078 of 16637 tested\nby chance alone up to 832, 16% of them\npadj below 0.1: 4422\n  down ENSG00000216490.3 34.7867 -4.99707 padj 9.01532e-03\n  down ENSG00000267339.5 25.1446 -4.55649 padj 1.69056e-09\n  down ENSG00000146006.7 54.5268 -4.19810 padj 1.19277e-15\n  down ENSG00000155897.9 24.3348 -4.05201 padj 1.99010e-07\n  down ENSG00000162692.11 506.1486 -3.68193 padj 2.41374e-90\n  down ENSG00000285000.1 40.3066 -3.65289 padj 9.99169e-02\n  up ENSG00000179593.15 66.3230 9.48387 padj 1.74693e-17\n  up ENSG00000224712.12 34.7775 7.20361 padj 5.55338e-03\n  up ENSG00000257663.1 24.0566 6.30974 padj 1.38566e-02\n  up ENSG00000250978.5 49.7738 6.15166 padj 1.10255e-17\n  up ENSG00000109906.13 380.3554 6.00684 padj 8.37403e-107\n  up ENSG00000101342.9 33.8287 5.41476 padj 1.81172e-03\nsaved results.csv, lfc1.csv, cell.csv and strongest.csv",
+      "tables": "2886d0cc3787f083"
     }
   },
-  "comparisons": {},
+  "comparisons": {
+    "bioconductor": [
+      {
+        "table": "results.csv",
+        "column": "base_mean",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 7.113887053934865e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "log2fc",
+        "rows": 16637,
+        "same": 16417,
+        "share": 0.9867764621025426,
+        "typical": 0.000008675062948895265,
+        "worst": {
+          "row": "ENSG00000127903.13",
+          "ours": -0.000029139630203367556,
+          "theirs": -0.00000169997449715235
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "se",
+        "rows": 16637,
+        "same": 16635,
+        "share": 0.999879786019114,
+        "typical": 0.000053617684336186336,
+        "worst": {
+          "row": "ENSG00000065361.15",
+          "ours": 0.5611526967573536,
+          "theirs": 0.563456215705485
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "stat",
+        "rows": 16637,
+        "same": 16402,
+        "share": 0.9858748572458977,
+        "typical": 0.00005268680247034605,
+        "worst": {
+          "row": "ENSG00000127903.13",
+          "ours": -0.00003761109647714687,
+          "theirs": -0.00000219402094035984
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "pvalue",
+        "rows": 16637,
+        "same": 16633,
+        "share": 0.9997595720382281,
+        "typical": 0.0000904709327357797,
+        "worst": {
+          "row": "ENSG00000124762.13",
+          "ours": 6.77806356061538e-44,
+          "theirs": 6.47295384007173e-44
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "padj",
+        "rows": 16637,
+        "same": 16634,
+        "share": 0.9998196790286711,
+        "typical": 0.00007864482723782594,
+        "worst": {
+          "row": "ENSG00000124762.13",
+          "ours": 1.8687588689275953e-41,
+          "theirs": 1.78463801476874e-41
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "results.csv",
+        "column": "list",
+        "ours": 3607,
+        "theirs": 3608,
+        "shared": 3607,
+        "rows": 3608,
+        "same": 3607,
+        "share": 0.9997228381374723,
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "base_mean",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 7.113887053934865e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "log2fc",
+        "rows": 16637,
+        "same": 16417,
+        "share": 0.9867764621025426,
+        "typical": 0.000008675062948895265,
+        "worst": {
+          "row": "ENSG00000127903.13",
+          "ours": -0.000029139630203367556,
+          "theirs": -0.00000169997449715235
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "se",
+        "rows": 16637,
+        "same": 16635,
+        "share": 0.999879786019114,
+        "typical": 0.000053617684336186336,
+        "worst": {
+          "row": "ENSG00000065361.15",
+          "ours": 0.5611526967573536,
+          "theirs": 0.563456215705485
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "stat",
+        "rows": 16637,
+        "same": 0,
+        "share": 0,
+        "typical": 1,
+        "worst": {
+          "row": "ENSG00000000003.14",
+          "ours": 0,
+          "theirs": -3.40350090510879
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "pvalue",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 3.130096945547286e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "padj",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "list",
+        "ours": 213,
+        "theirs": 213,
+        "shared": 213,
+        "rows": 213,
+        "same": 213,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "cell.csv",
+        "column": "base_mean",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 7.113887053934865e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "cell.csv",
+        "column": "log2fc",
+        "rows": 16637,
+        "same": 16519,
+        "share": 0.9929073751277273,
+        "typical": 0.000004266942832844952,
+        "worst": {
+          "row": "ENSG00000145247.11",
+          "ours": -0.00009995764110792837,
+          "theirs": -0.0000831707895466383
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "cell.csv",
+        "column": "se",
+        "rows": 16637,
+        "same": 16635,
+        "share": 0.999879786019114,
+        "typical": 0.000052908251626016765,
+        "worst": {
+          "row": "ENSG00000065361.15",
+          "ours": 0.8799491504426423,
+          "theirs": 0.882768454517854
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "cell.csv",
+        "column": "stat",
+        "rows": 16637,
+        "same": 16498,
+        "share": 0.9916451283284246,
+        "typical": 0.00005119988343988951,
+        "worst": {
+          "row": "ENSG00000145247.11",
+          "ours": -0.00025692538585773224,
+          "theirs": -0.000213765828983214
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "cell.csv",
+        "column": "pvalue",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.00004978418358157954,
+        "state": "MATCH"
+      },
+      {
+        "table": "cell.csv",
+        "column": "padj",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0.00004364657530371215,
+        "state": "MATCH"
+      },
+      {
+        "table": "cell.csv",
+        "column": "list",
+        "ours": 1102,
+        "theirs": 1102,
+        "shared": 1102,
+        "rows": 1102,
+        "same": 1102,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "direction",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "base_mean",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 7.340224483017026e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "log2fc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0.000016686753031130367,
+        "state": "MATCH"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "padj",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0.0015980765420006962,
+        "state": "MATCH"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "list",
+        "ours": 12,
+        "theirs": 12,
+        "shared": 12,
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-rdata": [
+      {
+        "table": "results.csv",
+        "column": "base_mean",
+        "rows": 16637,
+        "same": 869,
+        "share": 0.052232974694957024,
+        "typical": 0.00500557293566899,
+        "worst": {
+          "row": "ENSG00000214940.8",
+          "ours": 79.6592807297998,
+          "theirs": 37.16614115691632
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "log2fc",
+        "rows": 16637,
+        "same": 109,
+        "share": 0.006551661958285749,
+        "typical": 0.15689440412941202,
+        "worst": {
+          "row": "ENSG00000001461.16",
+          "ours": 0.0076263791030907815,
+          "theirs": -0.043915839731070015
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "se",
+        "rows": 16637,
+        "same": 274,
+        "share": 0.016469315381378854,
+        "typical": 0.045230845724568466,
+        "worst": {
+          "row": "ENSG00000181090.20",
+          "ours": 0.3754178930914037,
+          "theirs": 0.10949651504082178
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "stat",
+        "rows": 16637,
+        "same": 69,
+        "share": 0.004147382340566208,
+        "typical": 0.17354467984481575,
+        "worst": {
+          "row": "ENSG00000001461.16",
+          "ours": 0.06867057141842585,
+          "theirs": -0.4280688845137845
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "pvalue",
+        "rows": 16637,
+        "same": 1174,
+        "share": 0.07056560678006853,
+        "typical": 0.31056545554883913,
+        "worst": {
+          "row": "ENSG00000013293.5",
+          "ours": 8.657999247599059e-16,
+          "theirs": 3.2723930985971418e-40
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "padj",
+        "rows": 16637,
+        "same": 2381,
+        "share": 0.14311474424475568,
+        "typical": 0.21404683343482606,
+        "worst": {
+          "row": "ENSG00000011332.19",
+          "ours": 0.6941415741177283,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "results.csv",
+        "column": "list",
+        "ours": 3607,
+        "theirs": 3724,
+        "shared": 3211,
+        "rows": 4120,
+        "same": 3211,
+        "share": 0.779368932038835,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "base_mean",
+        "rows": 16637,
+        "same": 869,
+        "share": 0.052232974694957024,
+        "typical": 0.00500557293566899,
+        "worst": {
+          "row": "ENSG00000214940.8",
+          "ours": 79.6592807297998,
+          "theirs": 37.16614115691632
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "log2fc",
+        "rows": 16637,
+        "same": 109,
+        "share": 0.006551661958285749,
+        "typical": 0.15689440412941202,
+        "worst": {
+          "row": "ENSG00000001461.16",
+          "ours": 0.0076263791030907815,
+          "theirs": -0.043915839731070015
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "se",
+        "rows": 16637,
+        "same": 274,
+        "share": 0.016469315381378854,
+        "typical": 0.045230845724568466,
+        "worst": {
+          "row": "ENSG00000181090.20",
+          "ours": 0.3754178930914037,
+          "theirs": 0.10949651504082178
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "stat",
+        "rows": 16637,
+        "same": 15299,
+        "share": 0.9195768467872814,
+        "typical": 0,
+        "worst": {
+          "row": "ENSG00000006210.6",
+          "ours": 0.38984115626957305,
+          "theirs": 0
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "pvalue",
+        "rows": 16637,
+        "same": 11638,
+        "share": 0.6995251547755004,
+        "typical": 0.00004518024587385483,
+        "worst": {
+          "row": "ENSG00000101347.9",
+          "ours": 9.624760013338334e-70,
+          "theirs": 3.7868232015729154e-90
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "padj",
+        "rows": 16637,
+        "same": 16242,
+        "share": 0.9762577387750195,
+        "typical": 0,
+        "worst": {
+          "row": "ENSG00000101347.9",
+          "ours": 5.337571078063663e-66,
+          "theirs": 3.1500688802284297e-86
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "lfc1.csv",
+        "column": "list",
+        "ours": 213,
+        "theirs": 216,
+        "shared": 196,
+        "rows": 233,
+        "same": 196,
+        "share": 0.8412017167381974,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "cell.csv",
+        "column": "base_mean",
+        "rows": 16637,
+        "same": 869,
+        "share": 0.052232974694957024,
+        "typical": 0.00500557293566899,
+        "worst": {
+          "row": "ENSG00000214940.8",
+          "ours": 79.6592807297998,
+          "theirs": 37.16614115691632
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "cell.csv",
+        "column": "log2fc",
+        "rows": 16637,
+        "same": 104,
+        "share": 0.006251127006070806,
+        "typical": 0.2158859589840843,
+        "worst": {
+          "row": "ENSG00000000460.16",
+          "ours": -0.11804866397143365,
+          "theirs": 0.18594453342844813
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "cell.csv",
+        "column": "se",
+        "rows": 16637,
+        "same": 271,
+        "share": 0.016288994410049887,
+        "typical": 0.04461330810131229,
+        "worst": {
+          "row": "ENSG00000181090.20",
+          "ours": 0.5310284088763843,
+          "theirs": 0.1549821253103951
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "cell.csv",
+        "column": "stat",
+        "rows": 16637,
+        "same": 63,
+        "share": 0.003786740397908277,
+        "typical": 0.22344583527676998,
+        "worst": {
+          "row": "ENSG00000000460.16",
+          "ours": -0.2757702243310855,
+          "theirs": 0.5036637292657448
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "cell.csv",
+        "column": "pvalue",
+        "rows": 16637,
+        "same": 1657,
+        "share": 0.09959728316403198,
+        "typical": 0.23236576659333216,
+        "worst": {
+          "row": "ENSG00000145681.10",
+          "ours": 4.0352735826350967e-51,
+          "theirs": 9.91594640565971e-71
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "cell.csv",
+        "column": "padj",
+        "rows": 16637,
+        "same": 4045,
+        "share": 0.24313277634188857,
+        "typical": 0.08601254613704234,
+        "worst": {
+          "row": "ENSG00000035499.12",
+          "ours": null,
+          "theirs": 0.6071531960401317
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "cell.csv",
+        "column": "list",
+        "ours": 1102,
+        "theirs": 1090,
+        "shared": 885,
+        "rows": 1307,
+        "same": 885,
+        "share": 0.677123182861515,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "direction",
+        "rows": 14,
+        "same": 10,
+        "share": 0.7142857142857143,
+        "typical": null,
+        "worst": {
+          "row": "ENSG00000213240.8",
+          "ours": "down",
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "base_mean",
+        "rows": 14,
+        "same": 0,
+        "share": 0,
+        "typical": 0.08248578896226956,
+        "worst": {
+          "row": "ENSG00000213240.8",
+          "ours": 12.100153363907209,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "log2fc",
+        "rows": 14,
+        "same": 0,
+        "share": 0,
+        "typical": 0.04318816177784547,
+        "worst": {
+          "row": "ENSG00000213240.8",
+          "ours": -3.7913643775766714,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "padj",
+        "rows": 14,
+        "same": 0,
+        "share": 0,
+        "typical": 0.9911674728498719,
+        "worst": {
+          "row": "ENSG00000213240.8",
+          "ours": 0.01140313325172833,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "strongest.csv",
+        "column": "list",
+        "ours": 12,
+        "theirs": 11,
+        "shared": 10,
+        "rows": 13,
+        "same": 10,
+        "share": 0.7692307692307693,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
   "figures": {},
   "proof": null,
   "exercises": {
