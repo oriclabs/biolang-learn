@@ -1,0 +1,199 @@
+# Data visualisation: the RNA-seq table of mouse genes drawn layer by layer, as the course's
+# ggplot2 episode draws it: histograms, scatter plots of fold changes, boxplots and violins
+# by sample, lines over time in panels, themes and colours, and plots put side by side.
+# Expression of 1,474 genes in 22 samples of mouse cerebellum and spinal cord, after
+# influenza infection (Blackmore and others, 2017). One row per gene and sample.
+
+# Read the table.
+let rna = read_csv("data/rnaseq.csv")
+println(f"rna {nrow(rna)} rows")
+# A plot of every sample's genes (32,000 points) is saved as PNG, the others as SVG.
+# Sizes are in pixels, 100 to the inch, as text sizes are: the course's 7 inches are 700.
+let save = |t, options, file| {
+    let p = layered_plot(t, {width: 700, height: 700, ...options})
+    if ends_with(file, ".png") { save_png(p, file) } else { save_svg(p, file) }
+}
+
+# Draw histograms.
+# A histogram counts the values of x in bins: ggplot's 30 by default, or as many as asked,
+# or bins of a set width.
+let expression = {x: "expression"}
+save(rna, {...expression, layers: [{geom: "histogram"}]}, "hist.svg")
+save(rna, {...expression, layers: [{geom: "histogram", bins: 15}]}, "hist_bins15.svg")
+save(rna, {...expression, layers: [{geom: "histogram", binwidth: 2000}]}, "hist_binwidth2000.svg")
+println(f"expression from {min(rna.expression)} to {max(rna.expression)}")
+
+# Transform the expression.
+# Counts are skewed: log2(count + 1) spreads them out, and keeps zeros at zero.
+let rna = rna |> mutate("expression_log", |r| log2(r.expression + 1))
+save(rna, {x: "expression_log", layers: [{geom: "histogram"}]}, "hist_log.svg")
+# A log10 axis drops the zeros, which have no logarithm.
+save(rna, {...expression, x_scale: "log10", layers: [{geom: "histogram"}]}, "hist_log10.svg")
+let zeros = rna |> filter(|r| r.expression == 0) |> nrow()
+println(f"zero counts {zeros}")
+
+# Compare fold changes in a scatter plot.
+# The mean log expression of each gene on each day; day 8 and day 4 less day 0.
+let rna_fc = rna
+    |> group_by(|r| f"{r.gene} {r.time}")
+    |> summarize(|key, rows| {gene: rows.gene[0], gene_biotype: rows.gene_biotype[0], time: f"t{rows.time[0]}", mean_exp: mean(rows.expression_log)})
+    |> pivot_wider("time", "mean_exp")
+    |> mutate("time_8_vs_0", |r| r.t8 - r.t0)
+    |> mutate("time_4_vs_0", |r| r.t4 - r.t0)
+println(f"rna_fc {nrow(rna_fc)} genes")
+let fc = {x: "time_4_vs_0", y: "time_8_vs_0"}
+save(rna_fc, {...fc, layers: [{geom: "point"}]}, "fc.svg")
+save(rna_fc, {...fc, layers: [{geom: "point", alpha: 0.3}]}, "fc_alpha.svg")
+save(rna_fc, {...fc, layers: [{geom: "point", alpha: 0.3, color: "blue"}]}, "fc_blue.svg")
+# Colour each gene by its type: mapped in the layer or for the whole plot, the same figure.
+let by_type = {...fc, color_by: "gene_biotype"}
+save(rna_fc, {...by_type, layers: [{geom: "point", alpha: 0.3}]}, "fc_biotype.svg")
+save(rna_fc, {...by_type, layers: [{geom: "point", alpha: 0.3}]}, "fc_biotype_plot.svg")
+# The diagonal: genes on it changed as much by day 4 as by day 8.
+save(rna_fc, {...by_type, layers: [{geom: "point", alpha: 0.3}, {geom: "abline", intercept: 0}]}, "fc_diagonal.svg")
+save(rna_fc, {...by_type, layers: [{geom: "jitter", alpha: 0.3}, {geom: "abline", intercept: 0}]}, "fc_jitter.svg")
+# Hexagons count the genes where they pile up.
+save(rna_fc, {...fc, layers: [{geom: "hex"}, {geom: "abline", intercept: 0}]}, "fc_hex.svg")
+let up = rna_fc |> filter(|r| r.time_8_vs_0 > r.time_4_vs_0) |> nrow()
+println(f"{up} genes rose more by day 8 than by day 4")
+
+# Compare the samples.
+# Every gene's log expression in each sample: points, then boxplots.
+let by_sample = {x: "sample", y: "expression_log"}
+let turned = {x_tick_angle: 90, x_tick_hjust: 0.5, x_tick_vjust: 0.5}
+save(rna, {...by_sample, color_by: "time", layers: [{geom: "point"}]}, "samples_points.png")
+save(rna, {...by_sample, layers: [{geom: "boxplot"}]}, "samples_boxplot.svg")
+let points = {geom: "jitter", alpha: 0.2, color: "tomato"}
+let boxes = {geom: "boxplot", fill: "none"}
+save(rna, {...by_sample, layers: [points, boxes]}, "samples_jitter_boxplot.png")
+save(rna, {...by_sample, layers: [boxes, points]}, "samples_boxplot_jitter.png")
+save(rna, {...by_sample, ...turned, layers: [points, boxes]}, "samples_turned.png")
+# Colour by day: as a number the colours run from dark to light blue; as categories, three hues.
+# Only the points are coloured, as aes(color) in geom_jitter() colours only them: the boxes stay dark.
+save(rna, {...by_sample, ...turned, layers: [{geom: "jitter", alpha: 0.2, color_by: "time"}, boxes]}, "samples_time_number.png")
+let rna = rna |> mutate("day", |r| str(r.time))
+save(rna, {...by_sample, ...turned, legend_title: "as.factor(time)", layers: [{geom: "jitter", alpha: 0.2, color_by: "day"}, boxes]}, "samples_time_factor.png")
+# Violins show the shape of each spread.
+save(rna, {...by_sample, ...turned, fill_by: "day", legend_title: "as.factor(time)", layers: [{geom: "violin"}]}, "violin_time.png")
+save(rna, {...by_sample, ...turned, fill_by: "sex", layers: [{geom: "violin"}]}, "violin_sex.png")
+let medians = rna |> group_by("sample") |> summarize(|key, rows| {sample: key, median: median(rows.expression_log)}) |> arrange("-median")
+println(f"highest median {medians.sample[0]} {medians.median[0]:.2f}, lowest {medians.sample[21]} {medians.median[21]:.2f}")
+
+# Draw lines over time.
+# The ten genes that rose most from day 0 to day 8, and their mean on each day.
+let genes_selected = rna_fc |> arrange("-time_8_vs_0") |> head(10) |> map(|r| r.gene)
+println(f"rose most {genes_selected |> join(\" \")}")
+let sub_rna = rna |> filter(|r| genes_selected |> contains(r.gene))
+let mean_exp_by_time = sub_rna
+    |> group_by(|r| f"{r.gene} {r.time}")
+    |> summarize(|key, rows| {gene: rows.gene[0], time: rows.time[0], mean_exp: mean(rows.expression_log)})
+println(f"mean_exp_by_time {nrow(mean_exp_by_time)} rows")
+let over_time = {x: "time", y: "mean_exp"}
+# Without groups, one line runs through every point in order of time.
+save(mean_exp_by_time, {...over_time, layers: [{geom: "line"}]}, "lines_one.svg")
+save(mean_exp_by_time, {...over_time, group: "gene", layers: [{geom: "line"}]}, "lines_genes.svg")
+save(mean_exp_by_time, {...over_time, color_by: "gene", layers: [{geom: "line"}]}, "lines_colours.svg")
+
+# Split into panels.
+# One panel per gene, with the same y scale, then each its own.
+let lines = {...over_time, layers: [{geom: "line"}], facet_by: "gene", facet_layout: "wrap"}
+save(mean_exp_by_time, lines, "facet_genes.svg")
+save(mean_exp_by_time, {...lines, facet_scales: "free_y"}, "facet_free_y.svg")
+let mean_exp_by_time_sex = sub_rna
+    |> group_by(|r| f"{r.gene} {r.time} {r.sex}")
+    |> summarize(|key, rows| {gene: rows.gene[0], time: rows.time[0], sex: rows.sex[0], mean_exp: mean(rows.expression_log)})
+println(f"mean_exp_by_time_sex {nrow(mean_exp_by_time_sex)} rows")
+let by_sex = {...lines, color_by: "sex", facet_scales: "free_y"}
+save(mean_exp_by_time_sex, by_sex, "facet_sex.svg")
+let plain = {...by_sex, theme: "bw", vertical_grid: false, horizontal_grid: false}
+save(mean_exp_by_time_sex, plain, "facet_sex_white.svg")
+let mean_exp_by_chromosome = rna
+    |> group_by(|r| f"{r.chromosome_name} {r.time}")
+    |> summarize(|key, rows| {chromosome_name: rows.chromosome_name[0], time: rows.time[0], mean_exp: mean(rows.expression_log)})
+save(mean_exp_by_chromosome, {...over_time, layers: [{geom: "line"}], facet_by: "chromosome_name", facet_layout: "wrap", facet_scales: "free_y", width: 700, height: 700}, "facet_chromosomes.svg")
+println(f"chromosomes {len(unique(mean_exp_by_chromosome.chromosome_name))}")
+# Panels in rows or columns, one for each sex, as facet_grid().
+let genes_by_sex = {...over_time, color_by: "gene", layers: [{geom: "line"}], facet_by: "sex"}
+save(mean_exp_by_time_sex, {...genes_by_sex, facet_layout: "rows"}, "facet_sex_rows.svg")
+save(mean_exp_by_time_sex, {...genes_by_sex, facet_layout: "columns"}, "facet_sex_columns.svg")
+
+# Name the axes and set the text.
+let labels = {title: "Mean gene expression by duration of the infection", xlabel: "Duration of the infection (in days)", ylabel: "Mean gene expression"}
+save(mean_exp_by_time_sex, {...plain, ...labels, width: 700, height: 500}, "labels.svg")
+save(mean_exp_by_time_sex, {...plain, ...labels, base_size: 16, width: 700, height: 500}, "labels_large.svg")
+# A blue theme: larger text, blue tick labels and grid lines, the legend on top.
+let blue_theme = {base_size: 16, tick_size: 12, tick_color: "royalblue4", grid_color: "lightsteelblue1"}
+save(mean_exp_by_time_sex, {...by_sex, theme: "bw", ...labels, ...blue_theme, legend_position: "top", width: 700, height: 500}, "labels_blue.svg")
+save(rna, {x: "expression_log", ...blue_theme, layers: [{geom: "histogram", bins: 20}]}, "hist_blue.svg")
+
+# Change the lines and colours.
+save(mean_exp_by_time_sex, plain, "facet_sex_plain.svg")
+save(mean_exp_by_time_sex, {...plain, layers: [{geom: "line", linewidth: 1.5}]}, "facet_sex_thick.svg")
+let renamed = {...plain, legend_title: "Gender", legend_labels: ["F", "M"]}
+save(mean_exp_by_time_sex, renamed, "facet_sex_renamed.svg")
+save(mean_exp_by_time_sex, {...renamed, palette: ["#1B9E77", "#D95F02"]}, "facet_sex_dark2.svg")
+save(mean_exp_by_time_sex, {...renamed, palette: ["royalblue", "deeppink"]}, "facet_sex_manual.svg")
+
+# Put plots together.
+# Genes per chromosome, on a log scale, and log expression by day for each sex.
+let chromosomes = range(1, 20) |> map(|i| str(i)) |> concat(["X", "Y"])
+let gene_chromosome = rna |> select("chromosome_name", "gene") |> distinct()
+println(f"genes per chromosome: {chromosomes |> map(|c| f\"{c} {gene_chromosome |> filter(|r| r.chromosome_name == c) |> nrow()}\") |> join(\", \")}")
+let count_gene_chromosome = layered_plot(gene_chromosome, {
+    x: "chromosome_name", x_levels: chromosomes, y_scale: "log10",
+    xlabel: "chromosome", ylabel: "log10(n genes)",
+    layers: [{geom: "bar", fill: "seagreen"}], format: "spec"})
+let exp_boxplot_sex = layered_plot(rna, {
+    x: "day", y: "expression_log", color_by: "sex", legend: false,
+    xlabel: "time", ylabel: "Mean gene exp",
+    layers: [{geom: "boxplot", fill: "none"}], format: "spec"})
+save_svg(layered_plot(gene_chromosome, {x: "chromosome_name", x_levels: chromosomes, y_scale: "log10",
+    xlabel: "chromosome", ylabel: "log10(n genes)", width: 700, height: 700,
+    layers: [{geom: "bar", fill: "seagreen"}]}), "genes_per_chromosome.svg")
+save_svg(layered_plot(rna, {x: "day", y: "expression_log", color_by: "sex", legend: false,
+    xlabel: "time", ylabel: "Mean gene exp", width: 700, height: 700,
+    layers: [{geom: "boxplot", fill: "none"}]}), "boxplot_sex.svg")
+# Panels carry no letters, as patchwork draws them by default.
+let untagged = |plots| repeat([""], len(plots))
+# patchwork's a + b, a / b, and a column of a, (a | b) and b.
+let both = [count_gene_chromosome, exp_boxplot_sex]
+save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 2, panel_width: 350, panel_height: 700}), "side_by_side.svg")
+save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 1, panel_width: 700, panel_height: 350}), "stacked.svg")
+save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 1, panel_width: 700, panel_height: 350}), "stacked_ncol.svg")
+let four = [count_gene_chromosome, count_gene_chromosome, exp_boxplot_sex, exp_boxplot_sex]
+save_svg(plot_grid(four, {panel_labels: untagged(four), layout: ["AA", "BC", "DD"], panel_width: 350, panel_height: 233}), "four.svg")
+save_svg(plot_grid(four, {panel_labels: untagged(four), layout: ["AA", "BC", "DD"], panel_width: 350, panel_height: 233}), "four_nested.svg")
+# gridExtra's grid.arrange(), two side by side, 10 inches wide.
+save_svg(plot_grid(both, {panel_labels: untagged(both), columns: 2, panel_width: 500, panel_height: 700}), "grid_arrange.svg")
+
+# Draw with base graphics.
+# R's own plots are painted layer on layer: points, then a line, then a rectangle.
+let twenty = table({index: range(1, 21), value: range(1, 21)})
+let base = {x: "index", y: "value", theme: "base", xlabel: "Index", ylabel: "1:20"}
+let dots = {geom: "point", shape: "circle open"}
+let red_line = {geom: "hline", yintercept: 10, color: "red"}
+let rectangle = {geom: "line", group: "side", linewidth: 3, data: table({
+    side: ["bottom", "bottom", "right", "right", "top", "top", "left", "left"],
+    index: [5, 15, 15, 15, 5, 15, 5, 5], value: [5, 5, 5, 15, 15, 15, 5, 15]})}
+let painted = [
+    layered_plot(twenty, {...base, title: "First layer, produced with plot(1:20)", layers: [dots], format: "spec"}),
+    layered_plot(twenty, {...base, title: "A horizontal red line, added with abline(h = 10)", layers: [dots, red_line], format: "spec"}),
+    layered_plot(twenty, {...base, title: "A rectangle, added with rect(5, 5, 15, 15)", layers: [dots, red_line, rectangle], format: "spec"})]
+save_svg(plot_grid(painted, {panel_labels: untagged(painted), columns: 3, panel_width: 400, panel_height: 400}), "painter.svg")
+# Boxplots and histograms of 100 random numbers, alone and as a matrix of 10 columns.
+set_seed(1)
+let draws = rnorm(100)
+let one = table({group: repeat(["1"], 100), value: draws})
+let ten = table({column: range(0, 100) |> map(|i| f"V{floor(i / 10) + 1}"), value: draws})
+let base_methods = [
+    layered_plot(one, {x: "group", y: "value", theme: "base", title: "Boxplot of rnorm(100)", xlabel: "", ylabel: "", layers: [{geom: "boxplot"}], format: "spec"}),
+    layered_plot(ten, {x: "column", x_levels: range(1, 11) |> map(|i| f"V{i}"), y: "value", theme: "base", title: "Boxplot of matrix(rnorm(100), ncol = 10)", xlabel: "", ylabel: "", layers: [{geom: "boxplot"}], format: "spec"}),
+    layered_plot(one, {x: "value", theme: "base", title: "Histogram of rnorm(100)", xlabel: "rnorm(100)", ylabel: "Frequency", layers: [{geom: "histogram", breaks: "Sturges"}], format: "spec"}),
+    layered_plot(ten, {x: "value", theme: "base", title: "Histogram of matrix(rnorm(100), ncol = 10)", xlabel: "matrix(rnorm(100), ncol = 10)", ylabel: "Frequency", layers: [{geom: "histogram", breaks: "Sturges"}], format: "spec"})]
+save_svg(plot_grid(base_methods, {panel_labels: untagged(base_methods), columns: 2, panel_width: 400, panel_height: 400}), "base_methods.svg")
+println(f"100 draws: mean {mean(draws):.3f}, sd {stdev(draws):.3f}")
+
+# Save the summaries.
+write_csv(rna_fc |> select("gene", "gene_biotype", "t0", "t4", "t8", "time_8_vs_0", "time_4_vs_0"), "rna_fc.csv")
+write_csv(medians, "sample_medians.csv")
+println("saved rna_fc.csv sample_medians.csv and 51 figures")

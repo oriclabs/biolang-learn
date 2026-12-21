@@ -1,0 +1,171 @@
+# Variant calling: the reads of SRR2584866 aligned to the genome of the ancestor, REL606, with
+# bwa, and the places where they differ from it called with bcftools, as the course does. The
+# course's tools run in BioContainers; BioLang reads what they write and checks their counts.
+
+# Download the reference genome.
+# The download is the gzipped FASTA from NCBI; the course unpacks it into data/ref_genome.
+mkdir("data/ref_genome")
+gunzip("data/ecoli_rel606.fasta.gz", "data/ref_genome/ecoli_rel606.fasta")
+let genome = read_fasta("data/ref_genome/ecoli_rel606.fasta") |> first()
+println(f"{genome.id} {genome.description} {len(genome.seq)} bases")
+
+# Unpack the small trimmed reads.
+# A subset of the trimmed reads of the last lesson, 175,000 pairs a sample, from the course's
+# figshare archive.
+untar("data/sub.tar.gz", "data/trimmed_fastq_small")
+list_dir("data/trimmed_fastq_small") |> sort_by(|f| f.name) |> each(|f| println(f"{f.name} {round(f.size / 1048576, 1)}M"))
+
+# Make the results folders.
+["sam", "bam", "bcf", "vcf"] |> each(|d| mkdir(f"results/{d}"))
+
+# Find the tools.
+# Each tool runs in its BioContainers image, at the versions the course's output shows.
+let runtime = container_available()
+if runtime.runtime == nil {
+    error("No container runtime found: install Docker or Podman, and start it.")
+}
+let pinned = {bwa: "0.7.17--he4a0461_11", samtools: "1.9--h10a08f8_12", bcftools: "1.8--h4da6232_3", perl: "5.32"}
+let image = {bwa: tool_pull("bwa", pinned.bwa).image, samtools: tool_pull("samtools", pinned.samtools).image,
+    bcftools: tool_pull("bcftools", pinned.bcftools).image, perl: tool_pull("perl", pinned.perl).image}
+let run = |tool, cmd| {
+    let r = container_run(image[tool], cmd)
+    if r.exit_code != 0 { error(f"{tool} failed: {r.stderr}") }
+    r
+}
+println(f"runtime: {runtime.runtime}")
+["bwa", "samtools", "bcftools", "perl"] |> each(|name| println(image[name]))
+
+# Index the reference genome.
+let indexed = run("bwa", "bwa index data/ref_genome/ecoli_rel606.fasta")
+split(trim(indexed.stderr), "\n") |> filter(|l| starts_with(l, "[main]") && !starts_with(l, "[main] Real time")) |> each(|l| println(l))
+glob("data/ref_genome/ecoli_rel606.fasta.*") |> map(|f| basename(f)) |> sort() |> each(|n| println(n))
+
+# Align the reads to the reference genome.
+let aligned = run("bwa", "bwa mem data/ref_genome/ecoli_rel606.fasta data/trimmed_fastq_small/SRR2584866_1.trim.sub.fastq data/trimmed_fastq_small/SRR2584866_2.trim.sub.fastq > results/sam/SRR2584866.aligned.sam")
+let said = split(trim(aligned.stderr), "\n")
+println(said |> filter(|l| contains(l, "candidate unique pairs")) |> first())
+println(said |> filter(|l| starts_with(l, "[main] Version")) |> first())
+let sam = read_sam("results/sam/SRR2584866.aligned.sam")
+println(f"SAM records: {nrow(sam)}")
+
+# Convert the SAM file to BAM.
+run("samtools", "samtools view -S -b results/sam/SRR2584866.aligned.sam > results/bam/SRR2584866.aligned.bam")
+println(f"SAM {round(file_size("results/sam/SRR2584866.aligned.sam") / 1048576, 1)}M, BAM {round(file_size("results/bam/SRR2584866.aligned.bam") / 1048576, 1)}M")
+
+# Sort the BAM file by coordinates.
+run("samtools", "samtools sort -o results/bam/SRR2584866.aligned.sorted.bam results/bam/SRR2584866.aligned.bam")
+let bam = "results/bam/SRR2584866.aligned.sorted.bam"
+let reads = read_bam(bam)
+let placed = reads |> filter(|r| r.is_mapped)
+println(f"first five positions {join(placed.pos |> take(5) |> map(|p| str(p)), " ")}; last {placed.pos[nrow(placed) - 1]}")
+println(f"{nrow(reads) - nrow(placed)} unmapped reads at the end")
+
+# Count the alignments with flagstat.
+# samtools' counts, then the same counts from BioLang reading the BAM file.
+let flags = run("samtools", f"samtools flagstat {bam}").stdout
+print(flags)
+let count = |what| split(split(flags, "\n") |> filter(|l| contains(l, what)) |> first(), " ")[0] |> int()
+let ours = flagstat(reads)
+let flagstats = to_table([
+    {measure: "in total", samtools: count(" in total"), read: ours.total},
+    {measure: "secondary", samtools: count(" secondary"), read: ours.secondary},
+    {measure: "supplementary", samtools: count(" supplementary"), read: ours.supplementary},
+    {measure: "duplicates", samtools: count(" duplicates"), read: ours.duplicates},
+    {measure: "mapped", samtools: count(" mapped ("), read: ours.mapped},
+    {measure: "paired in sequencing", samtools: count(" paired in sequencing"), read: ours.paired},
+    {measure: "read1", samtools: count(" read1"), read: ours.read1},
+    {measure: "read2", samtools: count(" read2"), read: ours.read2},
+    {measure: "properly paired", samtools: count(" properly paired"), read: ours.proper_pair}
+])
+println(f"flagstat the same: {flagstats |> filter(|r| r.samtools != r.read) |> nrow() == 0}")
+
+# Calculate the read coverage of positions in the genome.
+run("bcftools", f"bcftools mpileup -O b -o results/bcf/SRR2584866_raw.bcf -f data/ref_genome/ecoli_rel606.fasta {bam}")
+println(f"raw BCF {round(file_size("results/bcf/SRR2584866_raw.bcf") / 1048576, 1)}M")
+let depth = pileup(bam, nil, {zeros: true})
+let covered = depth |> filter(|r| r.depth > 0) |> nrow()
+println(f"mean depth {mean(depth.depth):.2f}, {covered} of {nrow(depth)} positions covered ({covered / nrow(depth) * 100:.2f}%)")
+
+# Detect the single nucleotide variants.
+run("bcftools", "bcftools call --ploidy 1 -m -v -o results/vcf/SRR2584866_variants.vcf results/bcf/SRR2584866_raw.bcf")
+let called = read_vcf("results/vcf/SRR2584866_variants.vcf")
+let kinds = called |> map(|v| variant_type(v))
+println(f"variants called {len(called)}: {kinds |> filter(|k| k == "Snp") |> len()} SNPs, {kinds |> filter(|k| k == "Indel") |> len()} indels")
+
+# Filter and report the SNV variants in variant calling format.
+# vcfutils.pl comes with bcftools and is a Perl script; the bcftools image has no Perl, so the
+# script is copied out of it and run in the Perl image.
+run("bcftools", "cp /usr/local/bin/vcfutils.pl results/vcfutils.pl")
+run("perl", "perl results/vcfutils.pl varFilter results/vcf/SRR2584866_variants.vcf > results/vcf/SRR2584866_final_variants.vcf")
+let final = read_vcf("results/vcf/SRR2584866_final_variants.vcf")
+println(f"variants after filtering {len(final)}")
+
+# Of varFilter's rules, the one these calls fail is its minimum of 2 reads with the other
+# base, from DP4's last two numbers (alternate reads on the forward and reverse strands).
+let alt_reads = |v| v.info.DP4[2] + v.info.DP4[3]
+let kept = called |> filter(|v| alt_reads(v) >= 2)
+let dropped = called |> filter(|v| alt_reads(v) < 2)
+println(f"at least 2 alternate reads: {len(kept)}; the same as varFilter's: {(kept |> map(|v| v.pos)) == (final |> map(|v| v.pos))}")
+dropped |> each(|v| println(f"dropped {v.pos} {v.ref}>{v.alt} QUAL {v.qual} DP {v.info.DP} DP4 {join(v.info.DP4 |> map(|x| str(x)), ",")}"))
+
+# Compare transitions and transversions.
+let tstv = |path| {
+    let line = split(run("bcftools", f"bcftools stats {path}").stdout, "\n") |> filter(|l| starts_with(l, "TSTV\t")) |> first()
+    let f = split(line, "\t")
+    {ts: int(f[2]), tv: int(f[3]), ratio: float(f[4])}
+}
+let ts_tv = [["SRR2584866_variants.vcf", called], ["SRR2584866_final_variants.vcf", final]] |> map(|p| {
+    let tool = tstv(f"results/vcf/{p[0]}")
+    let snps = p[1] |> filter(|v| is_snp(v))
+    let ts = snps |> filter(|v| is_transition(v)) |> len()
+    println(f"{p[0]}: bcftools ts {tool.ts} tv {tool.tv} ts/tv {tool.ratio}; BioLang ts {ts} tv {len(snps) - ts} ts/tv {tstv_ratio(p[1]):.2f}")
+    {file: p[0], ts: ts, tv: len(snps) - ts, ratio: round(tstv_ratio(p[1]), 2), bcftools_ratio: tool.ratio}
+}) |> table()
+
+# Explore the VCF format.
+let header = read_lines("results/vcf/SRR2584866_final_variants.vcf") |> filter(|l| starts_with(l, "##"))
+header |> filter(|l| starts_with(l, "##fileformat") || starts_with(l, "##contig") || starts_with(l, "##bcftoolsVersion")) |> each(|l| println(l))
+println(f"{len(header)} header lines")
+let rows = final |> map(|v| {pos: v.pos, chrom: v.chrom, ref: v.ref, alt: v.alt, qual: v.qual, dp: v.info.DP, mq: v.info.MQ})
+println(rows |> take(12) |> table())
+
+# Index the BAM file.
+run("samtools", f"samtools index {bam}")
+println(f"index {basename(bam)}.bai {file_size(bam + ".bai")} bytes")
+
+# View the alignment with tview.
+# tview is interactive; -d T prints one screen as text instead, from the position given.
+let view = container_run(image.samtools, f"samtools tview -d T -p CP000819.1:4377235 {bam} data/ref_genome/ecoli_rel606.fasta", {env: {COLUMNS: 130}})
+split(view.stdout, "\n") |> take(12) |> each(|l| println(l))
+
+# The bases the reads hold at 4377265, the course's exercise, and the genome's base there.
+let at = pileup(bam, "CP000819.1:4377265-4377265") |> first()
+let ref_base = substr(str(genome.seq), 4377264, 1)
+println(f"4377265: reference {ref_base}, reads A {at.A} C {at.C} G {at.G} T {at.T}")
+
+# Draw the alignment as IGV shows it.
+# IGV is a desktop program; this draws its view of the variant at 4377265 from the same files:
+# the depth at each position, the reads as arrows along their strand, and the filtered variants.
+let left = 4377215
+let right = 4377315
+let window = f"CP000819.1:{left}-{right}"
+let coverage = pileup(bam, window, {zeros: true}) |> map(|r| {start: r.pos, end: r.pos, depth: r.depth}) |> table()
+let shown = read_bam(bam, window) |> filter(|r| r.is_mapped && !r.is_secondary)
+    |> map(|r| {start: r.pos, end: r.end_pos, strand: if r.is_reverse { "-" } else { "+" }, kind: "read"}) |> table()
+let marks = final |> filter(|v| v.pos >= left && v.pos <= right)
+    |> map(|v| {start: v.pos, end: v.pos, strand: "*", label: f"{v.ref}>{v.alt}", kind: "variant"}) |> table()
+track_plot([
+    {type: "axis"},
+    {type: "annotation", data: marks, name: "variants", label: "label", feature: "kind", colors: {variant: "darkblue"}},
+    {type: "data", data: coverage, value: "depth", name: "coverage", color: "grey"},
+    {type: "annotation", data: shown, name: "reads", feature: "kind", colors: {read: "grey"}}
+], {from: left, to: right}) |> save_svg("igv.svg")
+println(f"{nrow(shown)} reads drawn, {nrow(marks)} variant")
+
+# Save the results.
+write_csv(flagstats, "flagstat.csv")
+write_csv(ts_tv, "tstv.csv")
+write_csv(rows |> table(), "variants.csv")
+write_csv(dropped |> map(|v| {pos: v.pos, chrom: v.chrom, ref: v.ref, alt: v.alt, qual: v.qual, dp: v.info.DP, alt_reads: alt_reads(v)}) |> table(), "filtered_out.csv")
+write_csv(coverage |> map(|r| {pos: r.start, depth: r.depth}) |> table(), "coverage.csv")
+println("saved flagstat.csv, tstv.csv, variants.csv, filtered_out.csv, coverage.csv and igv.svg")

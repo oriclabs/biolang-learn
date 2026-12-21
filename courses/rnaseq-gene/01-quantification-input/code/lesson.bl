@@ -1,0 +1,131 @@
+# Preparing quantification input: Salmon's estimates for two samples of the airway study read
+# and added up per gene, as tximeta does, then the whole experiment as the airway package keeps
+# it, a SummarizedExperiment read from its .rda file.
+# Study GSE52778 (Himes and others, 2014): airway smooth muscle cells of four donors, each
+# untreated and treated with dexamethasone.
+
+# Find the files.
+# The sample table, and Salmon's quant.sf for the first two samples.
+let samples = read_csv("data/sample_table.csv") |> rename("", "id")
+println(f"samples {nrow(samples)} x {ncol(samples) - 1} columns")
+println(samples |> select("id", "cell", "dex", "Run"))
+let two = samples |> head(2) |> mutate("files", |s| f"data/{s.Run}_quant.sf.gz")
+println(f"files: {two.files |> join(\" \")}")
+println(f"there: {two.files |> map(|f| file_exists(f)) |> join(\" \")}")
+
+# Read the transcripts.
+# One row per transcript: its length, effective length, TPM and estimated reads.
+let quants = two.Run |> map(|run| parse_salmon(read_text(f"data/{run}_quant.sf.gz")))
+let transcripts = quants[0].name
+println(f"transcripts {len(transcripts)} x {len(quants)} samples")
+println(f"first: {transcripts |> take(6) |> join(\" \")}")
+println(f"same transcripts in both: {quants[1].name == transcripts}")
+
+# Find each transcript's gene.
+# tximeta knows Salmon's index was made from GENCODE release 29 and reads its GTF; here the
+# GTF is read directly, its transcript lines giving each transcript's gene and place.
+# gtf() reads the 2.7 million lines one at a time and keeps only the transcripts.
+let tx = gtf("data/gencode.v29.annotation.gtf.gz")
+    |> filter(|r| r.type == "transcript")
+    |> map(|r| {transcript: r.attributes.transcript_id, gene: r.attributes.gene_id,
+        seqnames: r.seqid, start: r.start, end: r.end, strand: r.strand})
+    |> collect() |> table()
+println(f"GENCODE 29 transcripts {nrow(tx)}")
+let gene_of = {}
+for i in range(0, nrow(tx)) { gene_of[tx.transcript[i]] = tx.gene[i] }
+let unknown = transcripts |> filter(|t| !has_key(gene_of, t))
+println(f"transcripts without a gene in the GTF: {len(unknown)}")
+
+# Add them up per gene.
+# Reads and TPM add up. A gene's length is its transcripts' effective lengths weighted by their
+# TPM; in a sample where it has no TPM it takes its mean length in the samples where it has
+# some, and with none anywhere, the mean of its transcripts' mean lengths.
+let mean_length = range(0, len(transcripts)) |> map(|i| mean(quants |> map(|q| q.eff_length[i])))
+let rows = range(0, len(transcripts)) |> map(|i| {gene: gene_of[transcripts[i]], i: i})
+let by_gene = rows |> group_by(|r| r.gene)
+let genes = keys(by_gene) |> sort()
+println(f"genes {len(genes)} x {len(quants)} samples")
+println(f"first: {genes |> take(6) |> join(\" \")}")
+let gene_table = genes |> map(|g| {
+    let members = by_gene[g] |> map(|r| r.i)
+    let tpm = quants |> map(|q| sum(members |> map(|i| q.tpm[i])))
+    let weighted = range(0, len(quants)) |> map(|s| if tpm[s] > 0 {
+        sum(members |> map(|i| quants[s].tpm[i] * quants[s].eff_length[i])) / tpm[s]
+    } else { nil })
+    let known = weighted |> filter(|l| l != nil)
+    let fallback = if len(known) > 0 { mean(known) } else { mean(members |> map(|i| mean_length[i])) }
+    let row = {gene: g}
+    for s in range(0, len(quants)) {
+        let run = two.Run[s]
+        row["counts_" + run] = sum(members |> map(|i| quants[s].num_reads[i]))
+        row["abundance_" + run] = tpm[s]
+        row["length_" + run] = weighted[s] ?? fallback
+    }
+    row
+}) |> table()
+println(gene_table |> head(3))
+let total = |r| sum(gene_table["counts_" + r])
+println("reads per sample: " + (two.Run |> map(|r| f"{total(r):.0f}") |> join(" ")))
+
+# Where each gene lies.
+# tximeta gives each gene the whole range of its transcripts: the first start to the last end.
+let place = {}
+for i in range(0, nrow(tx)) {
+    let g = tx.gene[i]
+    let p = place[g] ?? nil
+    place[g] = if p == nil {
+        {seqnames: tx.seqnames[i], start: tx.start[i], end: tx.end[i], strand: tx.strand[i]}
+    } else {
+        {...p, start: min(p.start, tx.start[i]), end: max(p.end, tx.end[i])}
+    }
+}
+let gene_table = gene_table
+    |> mutate("seqnames", |r| place[r.gene].seqnames)
+    |> mutate("start", |r| place[r.gene].start)
+    |> mutate("end", |r| place[r.gene].end)
+    |> mutate("strand", |r| place[r.gene].strand)
+println(gene_table |> select("gene", "seqnames", "start", "end", "strand") |> head(3))
+write_csv(gene_table, "genes_two_samples.csv")
+
+# The whole experiment.
+# The airway package keeps all eight samples, summarized the same way, as gse: an R object read
+# here as it is stored, a record of its parts.
+let gse = read_rdata("data/gse.rda").gse
+println(f"gse is a {gse.class}")
+let assays = gse.assays.data.listData
+let assay_names = []
+for e in assays { assay_names = assay_names + [e.key] }
+let counts = assays.counts
+println(f"gse: {nrow(counts)} genes x {ncol(counts)} samples, assays {assay_names |> join(\" \")}")
+println(f"first genes: {rownames(counts) |> take(3) |> join(\" \")}")
+for i in range(0, 3) { println("  " + rownames(counts)[i] + " " + (counts[i] |> map(|x| f"{x:.3f}") |> join(" "))) }
+let reads = col_sums(counts)
+println("reads: " + (range(0, ncol(counts)) |> map(|j| f"{colnames(counts)[j]} {reads[j]:.0f}") |> join(", ")))
+
+# The parts of a SummarizedExperiment.
+# rowRanges: each gene's chromosome and strand, stored run-length encoded (values and how many
+# times each repeats), and its start and width.
+let rr = gse.rowRanges
+let unrun = |rle| {
+    let out = []
+    for i in range(0, len(rle.values)) { out = out + repeat([rle.values[i]], rle.lengths[i]) }
+    out
+}
+let ranges = table({
+    gene: rr.ranges.NAMES,
+    seqnames: unrun(rr.seqnames),
+    start: rr.ranges.start,
+    end: range(0, len(rr.ranges.start)) |> map(|i| rr.ranges.start[i] + rr.ranges.width[i] - 1),
+    strand: unrun(rr.strand),
+})
+println(ranges |> head(5))
+let info = rr.seqinfo
+println(f"seqinfo: {len(info.seqnames)} sequences ({len(info.is_circular |> filter(|c| c))} circular) from {info.genome[0]}")
+# colData: the samples.
+let cd = gse.colData.listData
+let samples_gse = table({sample: gse.colData.rownames, donor: cd.donor, condition: cd.condition})
+    |> mutate("reads", |s| reads[index_of(colnames(counts), s.sample)])
+println(samples_gse)
+write_csv(samples_gse, "samples.csv")
+write_csv(ranges, "gene_ranges.csv")
+println("saved genes_two_samples.csv, samples.csv and gene_ranges.csv")

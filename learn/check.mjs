@@ -5,6 +5,10 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { REASONS, base, bundle, categories, courses, exerciseInputs, inputs, judge, lessons, programs, proofInputs, read, setup } from "./lib.mjs";
 import { codeSteps, compareText, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
+import { steps as cut } from "./bln.mjs";
+import { apps, reviewApp } from "./apps.mjs";
+
+export { reviewApp };
 import { NOTEBOOK_LICENCES, codeCells, fileSha, licenceParts, notebookInputs, notebookLessons, parts } from "./notebooks.mjs";
 
 const released = process.argv.includes("--released");
@@ -37,6 +41,7 @@ export function review(folder, { strict = false } = {}) {
     must(/^[0-9a-f]{64}$/.test(d.sha256 ?? ""), `${d.path}: sha256 is missing`);
     for (const f of ["title", "url", "page", "bytes"]) must(d[f], `${d.path}: ${f} is missing`);
     if (d.archive) for (const f of ["member", "sha256", "bytes"]) must(d.archive[f], `${d.path}: archive.${f} is missing`);
+    if (d.archive) must([undefined, "zip", "tar.gz", "tar"].includes(d.archive.format), `${d.path}: archive.format is zip, tar.gz or tar, not ${d.archive.format}`);
   }
   const ids = facts.implementations.map((p) => p.id);
   for (const id of LANGUAGES) must(ids.includes(id) || facts.missing?.[id], `no program for ${id}, and no reason in "missing"`);
@@ -59,6 +64,10 @@ export function review(folder, { strict = false } = {}) {
   }
   if (there(facts.exercises.file)) must(facts.exercises.answers.length, "the exercises have no answers");
   if (facts.proof) there(facts.proof.file);
+  // The page names each compared column, so each needs its words in "columns".
+  for (const t of facts.tables ?? []) {
+    for (const c of t.columns ?? []) must(facts.columns?.[c], `${t.file}: say what the column ${c} is, in "columns"`);
+  }
   const steps = [...read(folder, "lesson.md").matchAll(/^## Step: (.*)$/gm)].map((m) => m[1]);
   for (const f of facts.figures ?? []) {
     must(/\.(png|svg)$/.test(f.file), `${f.file}: a figure is a PNG or an SVG`);
@@ -69,14 +78,29 @@ export function review(folder, { strict = false } = {}) {
     for (const id of Object.keys(f.references ?? {})) must(facts.references.some((p) => p.id === id), `${f.file}: no reference ${id}`);
   }
   try { bundle(folder, facts); } catch (error) { wrong.push(error.message); }
+  // "pairs": the page sets each step's pieces, the parts between blank lines, beside the same pieces of the
+  // other program, so every program cuts each step into as many pieces as BioLang does.
+  if (facts.pairs) {
+    const pieces = (text) => (text ? text.split(/\n[ \t]*\n/).length : 0);
+    const each = (p) => { try { return cut(read(folder, p.file), steps); } catch { return {}; } };
+    const own = each(facts.implementations[0]);
+    for (const p of programs(facts).slice(1).filter((p) => existsSync(join(folder, p.file)))) {
+      const theirs = each(p);
+      for (const t of steps) {
+        if (!theirs[t]) continue;
+        must(pieces(theirs[t]) === pieces(own[t]), `${base(p.file)}, step "${t}": ${pieces(theirs[t])} pieces, BioLang ${pieces(own[t])}; a blank line ends a piece, and "pairs" sets them side by side`);
+      }
+    }
+  }
 
   if (facts.draft !== undefined) {
     must(typeof facts.draft === "string" && facts.draft.trim(), "say why the lesson is a draft, in \"draft\"");
     must(!strict, `a draft is not published: ${facts.draft}`);
   }
-  const before = wrong.length;
+  const before = wrong.length, unrun = [];
   const done = () => {
     if (facts.draft && !strict) notes = wrong.splice(before);
+    wrong.push(...unrun);
     return { wrong, notes, draft: facts.draft };
   };
 
@@ -90,9 +114,13 @@ export function review(folder, { strict = false } = {}) {
   must(own?.state === "RAN", `BioLang's own run did not pass (${own?.state}${own?.why ? `: ${own.why}` : ""}): nothing is compared with it`);
   for (const p of programs(facts)) {
     const run = results.runs[p.id];
-    must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
+    if (!facts.references.includes(p)) must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
     if (run?.state === "RAN") must(run.inputs === inputs(folder, facts, p), `the result of ${p.id} is of an older ${base(p.file)} or older rules: run learn/run.mjs again`);
     if (strict) must(run?.state === "RAN" && !run.build, `${p.id}: no result with the published packages`);
+    // The SDK programs of a draft may wait for the next SDK build; the references never wait, or the page has
+    // nothing to show beside BioLang's tables and figures.
+    if (facts.references.includes(p) && run?.state !== "RAN") unrun.push(run?.state === "ERROR" ? `${p.id} failed: ${run.why}`
+      : `${p.id} has not run since BioLang's results changed (${run?.why ?? "no result"}): run learn/run.mjs with ${p.id}`);
     // BioLang and the SDKs: the engine each run reported must be the one the lesson is for, or a named local build.
     if (facts.implementations.includes(p) && run?.state === "RAN") {
       const on = `${p.id} ran on BioLang ${run.version}${run.build ? ` (${run.build})` : ""}`;
@@ -170,9 +198,10 @@ export function reviewTutorial(folder, { strict = false } = {}) {
     must(typeof facts.draft === "string" && facts.draft.trim(), "say why the tutorial is a draft, in \"draft\"");
     must(!strict, `a draft is not published: ${facts.draft}`);
   }
-  const before = wrong.length;
+  const before = wrong.length, unrun = [];
   const done = () => {
     if (facts.draft && !strict) notes = wrong.splice(before);
+    wrong.push(...unrun);
     return { wrong, notes, draft: facts.draft };
   };
 
@@ -186,9 +215,13 @@ export function reviewTutorial(folder, { strict = false } = {}) {
   for (const s of text.steps) must(results.steps?.[s.n] !== undefined, `step ${s.n}: what BioLang prints in it is missing`);
   for (const p of tutorialPrograms(facts)) {
     const run = results.runs[p.id];
-    must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
+    if (!facts.references.includes(p)) must(run?.state !== "ERROR", `${p.id} failed: ${run?.why}`);
     if (run?.state === "RAN") must(run.inputs === tutorialInputs(folder, facts, p), `the result of ${p.id} is of an older ${base(p.file)} or older rules: run learn/run-tutorial.mjs again`);
     if (strict) must(run?.state === "RAN" && !run.build, `${p.id}: no result with the published packages`);
+    // The SDK programs of a draft may wait for the next SDK build; the references never wait, or the page has
+    // nothing to show beside BioLang's tables and figures.
+    if (facts.references.includes(p) && run?.state !== "RAN") unrun.push(run?.state === "ERROR" ? `${p.id} failed: ${run.why}`
+      : `${p.id} has not run since BioLang's results changed (${run?.why ?? "no result"}): run learn/run-tutorial.mjs with ${p.id}`);
     if (facts.implementations.includes(p) && run?.state === "RAN") {
       const on = `${p.id} ran on BioLang ${run.version}${run.build ? ` (${run.build})` : ""}`;
       if (strict) must(!run.build && run.version === facts.biolang, `${on}, but the tutorial is for ${facts.biolang}`);
@@ -283,6 +316,11 @@ if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll(
     const { wrong: found, notes, waiting } = reviewNotebook(n.folder, { strict: released });
     bad += found.length;
     console.log(`${found.length ? "WRONG" : waiting ? "wait " : "ok   "} notebooks/${n.name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (waits) ${f}`).join("")}`);
+  }
+  for (const a of apps()) {
+    const { wrong: found, notes, draft } = reviewApp(a.folder, { strict: released });
+    bad += found.length;
+    console.log(`${found.length ? "WRONG" : draft ? "draft" : "ok   "} apps/${a.name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (draft) ${f}`).join("")}`);
   }
   process.exit(bad ? 1 : 0);
 }

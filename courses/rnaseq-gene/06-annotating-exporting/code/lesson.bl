@@ -1,0 +1,100 @@
+# The rnaseqGene workflow's "Annotating and exporting results": gene names for the Ensembl
+# IDs, the results saved for a spreadsheet, and the changes drawn along the genome around the
+# gene that changes most surely.
+
+# The fit and tests of the earlier lessons, and where each gene lies.
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let assays = gse.assays.data.listData
+let col_data = gse.colData.listData
+let samples = colnames(assays.counts)
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = col_data.condition.values |> map(|v| renamed[v])
+let cell = col_data.donor.values
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N052611", dex: "untrt"}})
+let counts_all = to_table(assays.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let lengths_all = to_table(assays.length) |> rename("name", "gene")
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= 4
+})
+let counts = select_rows(counts_all, keep)
+let lengths = select_rows(lengths_all, keep)
+let genes = counts |> map(|r| r.gene)
+let fit = nb_fit(counts, design, {lengths: lengths})
+let res = nb_test(fit, {factor: "dex", level: "trt", versus: "untrt"})
+let top_gene = (res.results |> filter(|g| g.padj != nil) |> sort_by(|g| g.padj) |> head(1))[0].gene
+# rowRanges keeps each gene's chromosome and strand run-length encoded: each value, and how
+# many genes in a row have it.
+let rr = gse.rowRanges
+let unrun = |rle| range(0, len(rle.values.values)) |> flat_map(|i| repeat([rle.values.values[i]], rle.lengths[i]))
+let chroms = unrun(rr.seqnames)
+let strands = unrun(rr.strand)
+let ranges = keep |> map(|i| {gene: rr.ranges.NAMES[i], chrom: chroms[i], start: rr.ranges.start[i],
+    end: rr.ranges.start[i] + rr.ranges.width[i] - 1, strand: strands[i]})
+
+# Name the genes.
+# Bioconductor's org.Hs.eg.db is a SQLite file inside the package: unpack it once and ask
+# it with SQL. mapIds(..., multiVals = "first") gives each key the first match in the order
+# the key's table lists them; SQLite's MIN() picks that row, and its other columns come from it.
+let unpack = |archive, member, file| {
+    if !file_exists(file) { untar(archive, "data", member) }
+    sqlite(file, {read_only: true})
+}
+let hs = unpack("data/org.Hs.eg.db_3.22.0.tar.gz", "org.Hs.eg.db/inst/extdata/", "data/org.Hs.eg.sqlite")
+println(f"tables: {sql_tables(hs) |> join(\" \")}")
+let first_of = |table_name, field| {
+    let found = sql(hs, f"SELECT ensembl_id AS key, {field} AS value, MIN(ensembl.rowid) FROM ensembl JOIN {table_name} USING (_id) GROUP BY ensembl_id")
+    let by_key = {}
+    for r in found { by_key[r.key] = r.value }
+    by_key
+}
+let symbols = first_of("gene_info", "symbol")
+let entrez_ids = first_of("genes", "gene_id")
+# The Ensembl IDs carry a version after the dot, which the database does not use; a gene the
+# database does not know gets nil, as R's NA.
+let id = |gene| substr(gene, 0, 15)
+let symbol_of = |gene| if has_key(symbols, id(gene)) { symbols[id(gene)] } else { nil }
+let entrez_of = |gene| if has_key(entrez_ids, id(gene)) { entrez_ids[id(gene)] } else { nil }
+let names = genes |> map(|g| {gene: g, symbol: symbol_of(g), entrez: entrez_of(g)}) |> table()
+let named = res.results |> mutate("symbol", |g| symbol_of(g.gene)) |> mutate("entrez", |g| entrez_of(g.gene))
+let ordered = named |> filter(|g| g.pvalue != nil) |> sort_by(|g| g.pvalue)
+println(ordered |> select("gene", "base_mean", "log2fc", "pvalue", "padj", "symbol", "entrez") |> head(6))
+println(f"named: {names |> filter(|g| g.symbol != nil) |> len()} of {len(names)}")
+write_csv(names, "names.csv")
+
+# Save the results.
+# The 100 genes with the smallest p-values, as a CSV file a spreadsheet opens.
+write_csv(ordered |> select("gene", "base_mean", "log2fc", "se", "stat", "pvalue", "padj", "symbol", "entrez")
+    |> head(100), "results.csv")
+
+# Plot the changes along the genome.
+# The shrunken changes, for the genes that overlap 1 million bases on either side of the top
+# gene; each is named by its symbol unless it has none or another gene here has it already.
+let shrunk = nb_shrink(fit, "dextrt").results
+let at = index_of(genes, top_gene)
+let top = ranges[at]
+let window = {chrom: top.chrom, start: top.start - 1000000, end: top.end + 1000000}
+println(f"window: {window.chrom}:{window.start}-{window.end}")
+let inside = range(0, len(genes)) |> filter(|i| ranges[i].chrom == window.chrom && ranges[i].start <= window.end && ranges[i].end >= window.start)
+let seen = []
+let nearby = inside |> map(|i| {
+    let symbol = symbol_of(genes[i])
+    let group = if symbol == nil || contains(seen, symbol) { genes[i] } else { symbol }
+    if symbol != nil { seen = seen + [symbol] }
+    let padj = res.results[i].padj
+    {...ranges[i], log2fc: shrunk[i].log2fc, padj: padj, group: group,
+     status: if padj != nil && padj < 0.05 { "sig" } else { "notsig" }}
+}) |> table()
+println(nearby |> select("gene", "start", "end", "strand", "log2fc", "group", "status"))
+write_csv(nearby, "window.csv")
+
+# Three tracks on one axis, as Gviz draws them: the genome's coordinates, each gene's change
+# as a bar from 0, and the genes as arrows along their strand, pink where padj < 0.05.
+track_plot([
+    {type: "axis"},
+    {type: "data", data: nearby, value: "log2fc", name: "log2 fold change", baseline: 0},
+    {type: "annotation", data: nearby, name: "gene ranges", label: "group", feature: "status",
+     colors: {sig: "hotpink", notsig: "grey"}}
+]) |> save_svg("tracks.svg")
+println("saved names.csv, results.csv, window.csv and tracks.svg")

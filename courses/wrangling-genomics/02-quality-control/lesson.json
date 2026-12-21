@@ -1,0 +1,416 @@
+{
+ "schema": 3,
+ "id": "wrangling-genomics-quality-control",
+ "type": "lesson",
+ "title": "How good are the reads of the three clones?",
+ "summary": "How good are the reads of the three clones? The quality scores of one read decoded by hand, then FastQC's report on all six files of reads: the quality at each position, the other modules, and which tests each file fails.",
+ "category": "Reads and quality",
+ "tags": [
+  "FASTQ",
+  "quality scores",
+  "FastQC",
+  "quality control",
+  "E. coli"
+ ],
+ "level": "Beginner",
+ "minutes": 30,
+ "needs": [
+  "What a FASTQ file holds",
+  "The three clones of this course's first lesson"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "wrangling-genomics",
+  "title": "From reads to variants, in every language",
+  "order": 2
+ },
+ "source": {
+  "title": "Data Wrangling and Processing for Genomics (wrangling-genomics)",
+  "authors": "Data Carpentry, edited by Josh Herr, Ming Tang, Lex Nederbragt and Fotis Psomopoulos",
+  "url": "https://datacarpentry.github.io/wrangling-genomics/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the course's episode \"Assessing Read Quality\": the first read is decoded by hand, FastQC is run on every file into the course's folder, and its reports are read, drawn and summarised. The course's shell commands become the references' calls of FastQC; the text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/SRR2584863_1.fastq.gz",
+   "title": "First reads of each pair of REL7179B, generation 15,000 (SRR2584863)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/003/SRR2584863/SRR2584863_1.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584863",
+   "bytes": 183292913,
+   "sha256": "c2b69fdbe3423a8ab9fb185cb57cff574874e32deb3cebd3396a0deb3eb2dcf9"
+  },
+  {
+   "path": "data/SRR2584863_2.fastq.gz",
+   "title": "Second reads of each pair of REL7179B, generation 15,000 (SRR2584863)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/003/SRR2584863/SRR2584863_2.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584863",
+   "bytes": 191090316,
+   "sha256": "7217256c7205660533af8a8ba1ebc9f4e72b8c029d372f305e13933d5f4bd014"
+  },
+  {
+   "path": "data/SRR2584866_1.fastq.gz",
+   "title": "First reads of each pair of REL11365, generation 50,000 (SRR2584866)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/006/SRR2584866/SRR2584866_1.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584866",
+   "bytes": 323891149,
+   "sha256": "8d4b950d8197c52d2a0dd2c6725344e9db064a44a433744e202a5a0b07f2b854"
+  },
+  {
+   "path": "data/SRR2584866_2.fastq.gz",
+   "title": "Second reads of each pair of REL11365, generation 50,000 (SRR2584866)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/006/SRR2584866/SRR2584866_2.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584866",
+   "bytes": 310299496,
+   "sha256": "8b9f1b7ee778bc13b03a197b53a9d9b5ac6dc02371db6b3f60cc2491c75fc362"
+  },
+  {
+   "path": "data/SRR2589044_1.fastq.gz",
+   "title": "First reads of each pair of REL2181A, generation 5,000 (SRR2589044)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/004/SRR2589044/SRR2589044_1.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2589044",
+   "bytes": 129138426,
+   "sha256": "50e2c6009f7f400dfd29257919777f5273c9f6770210e3e490127e157f2d4027"
+  },
+  {
+   "path": "data/SRR2589044_2.fastq.gz",
+   "title": "Second reads of each pair of REL2181A, generation 5,000 (SRR2589044)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/004/SRR2589044/SRR2589044_2.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2589044",
+   "bytes": 134214678,
+   "sha256": "df3a5813efd64f0966b79eb632b220f5cc97903b03841650bb333f3b01daa318"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Assessing Read Quality",
+   "url": "https://github.com/datacarpentry/wrangling-genomics/blob/d965cc44ece0804d9b74bdfbad6e2e840132acbb/episodes/02-quality-control.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "fastqc-r",
+   "name": "R",
+   "tool": "FastQC 0.12.1 and fastqcr",
+   "file": "reference/fastqc.R",
+   "run": "Rscript fastqc.R",
+   "made": "The course's own tool, FastQC, run as the course runs it; its reports read with fastqcr. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "fastqc-pandas",
+   "name": "Python reference",
+   "tool": "FastQC 0.12.1, pandas and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "The course's own tool, FastQC, run as the course runs it; its reports read with pandas and the quality drawn with matplotlib. The Python code is ours",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "first_read.csv",
+   "rows": "positions",
+   "what": "The first read of SRR2584863_1, base by base: its quality symbol, the score it stands for and the chance the base is wrong",
+   "columns": [
+    "base",
+    "symbol",
+    "score",
+    "error"
+   ]
+  },
+  {
+   "file": "statistics.csv",
+   "rows": "files",
+   "what": "FastQC's basic statistics of each file",
+   "columns": [
+    "encoding",
+    "reads",
+    "length",
+    "gc"
+   ]
+  },
+  {
+   "file": "per_base_quality.csv",
+   "rows": "positions of each file",
+   "what": "The quality at each position, or group of positions, of each file",
+   "columns": [
+    "mean",
+    "median",
+    "lower_quartile",
+    "upper_quartile",
+    "p10",
+    "p90"
+   ]
+  },
+  {
+   "file": "summaries.csv",
+   "rows": "modules",
+   "what": "Each module's verdict on each file",
+   "columns": [
+    "SRR2584863_1",
+    "SRR2584863_2",
+    "SRR2584866_1",
+    "SRR2584866_2",
+    "SRR2589044_1",
+    "SRR2589044_2"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "per_base_quality_SRR2584863_1.svg",
+   "what": "Quality at each position of SRR2584863_1: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Look at the quality at each position.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_1_fastqc/Images/per_base_quality.svg",
+    "fastqc-pandas": "per_base_quality_SRR2584863_1.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584863_2.svg",
+   "what": "Quality at each position of SRR2584863_2: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Look at the quality at each position.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_2_fastqc/Images/per_base_quality.svg",
+    "fastqc-pandas": "per_base_quality_SRR2584863_2.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584866_1.svg",
+   "what": "Quality at each position of SRR2584866_1: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Look at the quality at each position.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584866_1_fastqc/Images/per_base_quality.svg",
+    "fastqc-pandas": "per_base_quality_SRR2584866_1.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2584866_2.svg",
+   "what": "Quality at each position of SRR2584866_2: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Look at the quality at each position.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584866_2_fastqc/Images/per_base_quality.svg",
+    "fastqc-pandas": "per_base_quality_SRR2584866_2.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2589044_1.svg",
+   "what": "Quality at each position of SRR2589044_1: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Look at the quality at each position.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2589044_1_fastqc/Images/per_base_quality.svg",
+    "fastqc-pandas": "per_base_quality_SRR2589044_1.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_base_quality_SRR2589044_2.svg",
+   "what": "Quality at each position of SRR2589044_2: boxes from the lower to the upper quartile, whiskers from the 10th to the 90th percentile, the median in red and the mean in blue",
+   "step": "Look at the quality at each position.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2589044_2_fastqc/Images/per_base_quality.svg",
+    "fastqc-pandas": "per_base_quality_SRR2589044_2.svg"
+   },
+   "numbers": "per_base_quality.csv"
+  },
+  {
+   "file": "per_tile_quality.svg",
+   "what": "Per tile sequence quality: the mean quality of each tile of the flow cell at each position, against the mean of all tiles, for SRR2584863_1",
+   "step": "Decode the other FastQC outputs.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_1_fastqc/Images/per_tile_quality.svg"
+   }
+  },
+  {
+   "file": "per_sequence_quality.svg",
+   "what": "Per sequence quality scores: how many reads have each mean quality, for SRR2584863_1",
+   "step": "Decode the other FastQC outputs.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_1_fastqc/Images/per_sequence_quality.svg"
+   }
+  },
+  {
+   "file": "per_base_content.svg",
+   "what": "Per base sequence content: the share of A, C, G and T at each position, for SRR2584863_1",
+   "step": "Decode the other FastQC outputs.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_1_fastqc/Images/per_base_sequence_content.svg"
+   }
+  },
+  {
+   "file": "per_sequence_gc.svg",
+   "what": "Per sequence GC content: the reads' GC content against a normal distribution of the same mean and spread, for SRR2584863_1",
+   "step": "Decode the other FastQC outputs.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_1_fastqc/Images/per_sequence_gc_content.svg"
+   }
+  },
+  {
+   "file": "per_base_n.svg",
+   "what": "Per base N content: the share of N at each position, for SRR2584863_1",
+   "step": "Decode the other FastQC outputs.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_1_fastqc/Images/per_base_n_content.svg"
+   }
+  },
+  {
+   "file": "length_distribution.svg",
+   "what": "Sequence length distribution: how many reads have each length, for SRR2584863_1",
+   "step": "Decode the other FastQC outputs.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_1_fastqc/Images/sequence_length_distribution.svg"
+   }
+  },
+  {
+   "file": "duplication.svg",
+   "what": "Sequence duplication levels: the share of reads and of distinct sequences seen once, twice and more often, for SRR2584863_1",
+   "step": "Decode the other FastQC outputs.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_1_fastqc/Images/duplication_levels.svg"
+   }
+  },
+  {
+   "file": "adapter_content.svg",
+   "what": "Adapter content: the share of reads that hold each adapter by each position, for SRR2584863_1",
+   "step": "Decode the other FastQC outputs.",
+   "references": {
+    "fastqc-r": "results/fastqc_untrimmed_reads/SRR2584863_1_fastqc/Images/adapter_content.svg"
+   }
+  }
+ ],
+ "columns": {
+  "position": "Position",
+  "base": "Base",
+  "symbol": "Quality symbol",
+  "score": "Quality score",
+  "error": "Chance of an error",
+  "file": "File",
+  "encoding": "Encoding",
+  "reads": "Reads",
+  "length": "Read length",
+  "gc": "GC %",
+  "mean": "Mean",
+  "median": "Median",
+  "lower_quartile": "Lower quartile",
+  "upper_quartile": "Upper quartile",
+  "p10": "10th percentile",
+  "p90": "90th percentile",
+  "module": "Module",
+  "SRR2584863_1": "SRR2584863_1",
+  "SRR2584863_2": "SRR2584863_2",
+  "SRR2584866_1": "SRR2584866_1",
+  "SRR2584866_2": "SRR2584866_2",
+  "SRR2589044_1": "SRR2589044_1",
+  "SRR2589044_2": "SRR2589044_2"
+ },
+ "checks": [
+  {
+   "what": "Lowest score in the first read",
+   "pattern": "scores (\\d+) to"
+  },
+  {
+   "what": "Bases of the first read scored 2",
+   "pattern": "score 2 \\(#\\) at (\\d+) bases"
+  },
+  {
+   "what": "Reads in SRR2584866_1",
+   "pattern": "SRR2584866_1\\.fastq\\.gz reads (\\d+)"
+  },
+  {
+   "what": "Deduplicated reads of SRR2584863_1 (%)",
+   "pattern": "deduplicated ([\\d.]+)%"
+  },
+  {
+   "what": "Verdicts PASS",
+   "pattern": "PASS (\\d+)"
+  },
+  {
+   "what": "Verdicts WARN",
+   "pattern": "WARN (\\d+)"
+  },
+  {
+   "what": "Verdicts FAIL",
+   "pattern": "FAIL (\\d+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Read the records of a FASTQ file",
+    "fastq(\"r.fastq.gz\") |> first()",
+    "readLines(gzfile(path), n = 4)",
+    "gzip.open(path, \"rt\")"
+   ],
+   [
+    "Quality symbols to scores",
+    "parse_qual(read.quality)",
+    "utf8ToInt(q) - 33",
+    "[ord(c) - 33 for c in q]"
+   ],
+   [
+    "FastQC's report on a file",
+    "fastq_qc(path)",
+    "system2(\"fastqc\", ...), then qc_read(dir)",
+    "subprocess.run([\"fastqc\", ...])"
+   ],
+   [
+    "FastQC's report folder",
+    "write_fastq_qc(qc, dir)",
+    "fastqc --outdir, then unzip()",
+    "fastqc --outdir, then ZipFile.extractall()"
+   ],
+   [
+    "Draw one module",
+    "fastq_qc_plot(qc, \"per_base_quality\")",
+    "FastQC's Images/per_base_quality.svg",
+    "matplotlib, from fastqc_data.txt"
+   ],
+   [
+    "One column per file",
+    "pivot_wider(t, \"file\", \"status\")",
+    "a column per file, by match()",
+    "df.pivot(index=\"module\", columns=\"file\")"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "SRR2584863.1553259 lowest 22 mean 36.6",
+   "SRR2589044_1.fastq.gz 124M SRR2584866_1.fastq.gz 309M",
+   "best SRR2584866_2.fastq.gz 34.3 worst SRR2584863_2.fastq.gz 30.1",
+   "12 failures in 5 files: SRR2589044_2 4, SRR2584863_2 3, SRR2584866_1 3, SRR2584866_2 1, SRR2589044_1 1"
+  ]
+ }
+}

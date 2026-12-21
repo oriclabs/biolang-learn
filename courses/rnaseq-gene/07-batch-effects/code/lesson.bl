@@ -1,0 +1,81 @@
+# The rnaseqGene workflow's "Removing hidden batch effects": surrogate variables from sva's
+# svaseq and factors of unwanted variation from RUVSeq's RUVg, found without being told the
+# cell lines, then drawn over them and added to the design.
+
+# The fit and tests of the earlier lessons.
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let assays = gse.assays.data.listData
+let col_data = gse.colData.listData
+let samples = colnames(assays.counts)
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = col_data.condition.values |> map(|v| renamed[v])
+let cell = col_data.donor.values
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N052611", dex: "untrt"}})
+let counts_all = to_table(assays.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let lengths_all = to_table(assays.length) |> rename("name", "gene")
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= 4
+})
+let counts = select_rows(counts_all, keep)
+let lengths = select_rows(lengths_all, keep)
+let fit = nb_fit(counts, design, {lengths: lengths})
+let res = nb_test(fit, {factor: "dex", level: "trt", versus: "untrt"})
+
+# Using SVA with DESeq2.
+# The normalized counts of the genes whose mean is above 1; a full design with dex alone and
+# a null design with the intercept alone, as if the cell lines were unknown.
+let normalized = to_table(normalized_counts(fit)) |> rename("name", "gene")
+let dat = normalized |> filter(|r| mean(samples |> map(|s| r[s])) > 1)
+let mod = model_matrix(info, "~ dex", {rows: "sample", reference: {dex: "untrt"}})
+let mod0 = model_matrix(info, "~ 1", {rows: "sample"})
+# A surrogate variable's sign means nothing; each is turned so the first sample's value is
+# positive.
+let svseq = svaseq(dat, mod, mod0, {n_sv: 2})
+println(svseq.sv)
+println(f"sva genes: {len(dat)}")
+write_csv(svseq.weights, "sva_weights.csv")
+
+# Plot the surrogate variables over the cell lines.
+# A strip chart of each, one above the other, as R's stripchart draws them: the cell lines
+# along the bottom, each sample a square, a line at 0. The axis titles are those R takes from
+# its formula.
+let factors = info |> mutate("sv1", |r| svseq.sv[index_of(samples, r.sample)].sv1)
+    |> mutate("sv2", |r| svseq.sv[index_of(samples, r.sample)].sv2)
+let strip = |t, column, title, ylabel| layered_plot(t, {x: "cell", y: column, theme: "base",
+    title: title, xlabel: "", ylabel: ylabel, width: 360, height: 180,
+    margin: {left: 72, right: 14.4, top: 43.2, bottom: 43.2},
+    layers: [{geom: "point", shape: "square open"}, {geom: "hline", yintercept: 0}]})
+plot_grid([strip(factors, "sv1", "SV1", "svseq$sv[, i]"), strip(factors, "sv2", "SV2", "svseq$sv[, i]")],
+    {columns: 1, tight: true, width: 360, height: 360}) |> save_svg("sva.svg")
+
+# Add the surrogate variables to the design.
+# Each sample's values become columns of the sample table, and the design takes them in
+# before dex; fitting it would then control for them.
+let design_sva = model_matrix(factors, "~ sv1 + sv2 + dex", {rows: "sample", reference: {dex: "untrt"}})
+println(f"design with SV: {design_sva.col_names |> join(\" \")}")
+
+# Using RUV with DESeq2.
+# The genes with a count above 5 in at least two samples, scaled by each sample's upper
+# quartile, and as controls those whose p-value in the test of dex is above 0.1.
+let set_counts = counts |> filter(|r| (samples |> filter(|s| r[s] > 5) |> len()) >= 2)
+let scaled = between_lane_normalize(set_counts, {which: "upper"})
+let not_sig = res.results |> filter(|g| g.pvalue != nil && g.pvalue > 0.1) |> map(|g| g.gene)
+let in_set = set(set_counts |> map(|r| r.gene))
+let empirical = not_sig |> filter(|g| contains(in_set, g))
+# Each factor's sign is turned as above.
+let ruv = ruv_g(scaled, empirical, {k: 2})
+println(ruv.w)
+println(f"ruv genes: {len(set_counts)}, controls: {ruv.controls}")
+
+# Plot the factors over the cell lines.
+let factors_ruv = factors |> mutate("w1", |r| ruv.w[index_of(samples, r.sample)].w1)
+    |> mutate("w2", |r| ruv.w[index_of(samples, r.sample)].w2)
+plot_grid([strip(factors_ruv, "w1", "W1", "pData(set)[, i]"), strip(factors_ruv, "w2", "W2", "pData(set)[, i]")],
+    {columns: 1, tight: true, width: 360, height: 360}) |> save_svg("ruv.svg")
+write_csv(factors_ruv |> select("sample", "cell", "dex", "sv1", "sv2", "w1", "w2"), "factors.csv")
+
+# Add the factors to the design.
+let design_ruv = model_matrix(factors_ruv, "~ w1 + w2 + dex", {rows: "sample", reference: {dex: "untrt"}})
+println(f"design with W: {design_ruv.col_names |> join(\" \")}")

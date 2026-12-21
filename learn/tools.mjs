@@ -18,8 +18,10 @@ export function tools(env, version) {
 const tool = (name, usual) => env[name] ?? usual;
 const win = platform() === "win32", exe = win ? ".exe" : "";
 function command(work, program, ...rest) {
-  // npm is a script on Windows, which needs a shell; its arguments here have no spaces.
-  const ran = spawnSync(program, rest, { cwd: work, env, encoding: "utf8", timeout: 1_200_000, maxBuffer: 1 << 28, shell: win && program === "npm" });
+  // npm is a script on Windows, as is FastQC when it is run from a .bat or .cmd file: scripts need a shell. Their
+  // arguments here have no spaces.
+  const script = win && (program === "npm" || /\.(bat|cmd)$/i.test(program));
+  const ran = spawnSync(script && /\s/.test(program) ? `"${program}"` : program, rest, { cwd: work, env, encoding: "utf8", timeout: 1_200_000, maxBuffer: 1 << 28, shell: script });
   if (ran.error?.code === "ENOENT") throw new Missing(`${program} is not installed`);
   if (ran.error) throw ran.error;
   if (ran.status !== 0) throw new Error(`${program} ${rest.join(" ")}\n${ran.stdout}\n${ran.stderr}`.trim());
@@ -143,7 +145,41 @@ const how = {
   pydeseq2: python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   ggplot2: r(tool("RSCRIPT", "Rscript"), "ggplot2"),
   dplyr: r(tool("RSCRIPT", "Rscript"), "dplyr"),
+  "base-r": r(tool("RSCRIPT", "Rscript"), "base"),
+  readxl: r(tool("RSCRIPT", "Rscript"), "readxl"),
+  lubridate: r(tool("RSCRIPT", "Rscript"), "lubridate"),
+  "ggplot2-patchwork": r(tool("RSCRIPT", "Rscript"), "patchwork"),
+  summarizedexperiment: r(tool("RSCRIPT", "Rscript"), "SummarizedExperiment"),
+  tximeta: r(tool("RSCRIPT", "Rscript"), "tximeta"),
+  "bioc-annotation": r(tool("RSCRIPT", "Rscript"), "hgu95av2.db"),
+  "pydeseq2-design": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "bioconductor-design": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "ExploreModelMatrix"),
+  "pydeseq2-genesets": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "bioconductor-genesets": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "clusterProfiler"),
+  tidyverse: r(tool("RSCRIPT", "Rscript"), "dplyr"),
+  "plain-python": { version: () => command(".", tool("PYTHON", "python"), "-c", "import platform; print(platform.python_version())") },
+  pandas: python(tool("PYTHON", "python"), "pandas"),
+  "pandas-rdata": python(tool("PYTHON", "python"), "rdata"),
+  "pandas-scipy": python(tool("PYTHON", "python"), "scipy"),
+  "pandas-scipy-rdata": python(tool("PYTHON", "python"), "rdata"),
+  "pydeseq2-rdata": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "bioconductor-exploratory": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DESeq2"),
+  "pydeseq2-glmpca": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "bioconductor-plotting": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "apeglm"),
+  "bioconductor-limma": r(tool("RSCRIPT", "Rscript"), "limma"),
+  "bioconductor-annotating": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "Gviz"),
+  "bioconductor-batch": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "RUVSeq"),
+  "pydeseq2-plotting": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   chippeakanno: r(tool("RSCRIPT", "Rscript"), "ChIPpeakAnno"),
+  // The course's own tool, run by both references: their version is FastQC's ("FastQC v0.12.1").
+  "fastqc-r": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
+  "fastqc-pandas": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
+  // Trimmomatic, then FastQC: their version is Trimmomatic's ("0.39").
+  "trimmomatic-r": { version: () => command(".", tool("TRIMMOMATIC", "trimmomatic"), "-version") },
+  "trimmomatic-pandas": { version: () => command(".", tool("TRIMMOMATIC", "trimmomatic"), "-version") },
+  // bwa, samtools and bcftools run in pinned images; the version is the library that reads their files.
+  "variant-calling-r": r(tool("RSCRIPT", "Rscript"), "Rsamtools"),
+  "variant-calling-pandas": python(tool("PYTHON", "python"), "pandas"),
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };
 /** The command that runs a program: the one its page shows. */

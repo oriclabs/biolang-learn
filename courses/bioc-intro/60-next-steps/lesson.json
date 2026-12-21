@@ -1,0 +1,228 @@
+{
+  "schema": 3,
+  "id": "bioc-intro-next-steps",
+  "type": "lesson",
+  "title": "Next steps: counts, samples and genes kept together",
+  "summary": "Keep the course's counts with their sample and gene tables, as Bioconductor's SummarizedExperiment does, subset all three as one, then work on them as one long table, as tidySummarizedExperiment does.",
+  "category": "RNA-seq",
+  "tags": [
+    "SummarizedExperiment",
+    "tables"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "Data visualisation, the fourth lesson of this course"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "bioc-intro",
+    "title": "Introduction to data analysis with R and Bioconductor, in every language",
+    "order": 5
+  },
+  "source": {
+    "title": "Introduction to data analysis with R and Bioconductor",
+    "authors": "The Carpentries Incubator (Laurent Gatto and the lesson's other authors)",
+    "url": "https://carpentries-incubator.github.io/bioc-intro/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episode \"Next steps\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/count_matrix.csv",
+      "title": "Counts of 1,474 genes (rows) in 22 samples (columns), made by the course from rnaseq.csv",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/bioc-intro/main/episodes/data/count_matrix.csv",
+      "page": "https://carpentries-incubator.github.io/bioc-intro/60-next-steps.html",
+      "bytes": 142867,
+      "sha256": "6956b55bb94e93b03042f3a492970aee6ea99e99d91614e70ad1c751465c5fe4"
+    },
+    {
+      "path": "data/sample_metadata.csv",
+      "title": "The 22 samples: organism, age, sex, infection, strain, day, tissue and mouse",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/bioc-intro/main/episodes/data/sample_metadata.csv",
+      "page": "https://carpentries-incubator.github.io/bioc-intro/60-next-steps.html",
+      "bytes": 1816,
+      "sha256": "f3c29e352eb3156b7fca617f3fb8d54740fef99e08906b8c5add9e55035cd47a"
+    },
+    {
+      "path": "data/gene_metadata.csv",
+      "title": "The 1,474 genes: identifiers, product, chromosome, type, phenotype and human gene",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/bioc-intro/main/episodes/data/gene_metadata.csv",
+      "page": "https://carpentries-incubator.github.io/bioc-intro/60-next-steps.html",
+      "bytes": 219383,
+      "sha256": "b32f4d6eb2392539beb05089a6b4c67a58cea928c9a08a4689e6ef8de58fa05e"
+    },
+    {
+      "path": "data/rnaseq.csv",
+      "title": "Expression of 1,474 mouse genes in 22 samples of cerebellum and spinal cord, one row per gene and sample (the course's file, from Blackmore and others, 2017)",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/bioc-intro/main/episodes/data/rnaseq.csv",
+      "page": "https://carpentries-incubator.github.io/bioc-intro/25-starting-with-data.html",
+      "bytes": 7646302,
+      "sha256": "f440e816f2177e4294a9b81731937f62f11382643cf887a938a84e157001697c"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    }
+  ],
+  "missing": {
+    "javascript": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dart": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dotnet": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "go": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "c": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang."
+  },
+  "references": [
+    {
+      "id": "summarizedexperiment",
+      "name": "R",
+      "tool": "SummarizedExperiment and tidySummarizedExperiment",
+      "file": "reference/summarized-experiment.R",
+      "run": "Rscript summarized-experiment.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "differences": []
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "pandas and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Next steps",
+      "url": "https://github.com/carpentries-incubator/bioc-intro/blob/main/episodes/60-next-steps.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "SummarizedExperiment",
+      "pandas"
+    ],
+    "rows": [
+      [
+        "The experiment",
+        "{assay: counts, col_data: samples, row_data: genes}",
+        "SummarizedExperiment(assays, colData, rowData)",
+        "three DataFrames with shared labels"
+      ],
+      [
+        "The counts",
+        "se.assay",
+        "assay(se)",
+        "se[\"counts\"]"
+      ],
+      [
+        "Sample information",
+        "se.col_data",
+        "colData(se)",
+        "se[\"colData\"]"
+      ],
+      [
+        "Gene information",
+        "se.row_data",
+        "rowData(se)",
+        "se[\"rowData\"]"
+      ],
+      [
+        "Keep genes and samples",
+        "subset(se, keep_gene, keep_sample)",
+        "se[rows, cols]",
+        "counts.loc[rows, cols]"
+      ],
+      [
+        "One long table",
+        "pivot_longer then left_join",
+        "tidySummarizedExperiment",
+        "melt then merge"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "mirna_noninfected.csv",
+      "rows": "genes",
+      "what": "Counts of the miRNA genes in the samples not infected",
+      "columns": [
+        "GSM2545337"
+      ]
+    },
+    {
+      "file": "first_genes_not_day4.csv",
+      "rows": "genes",
+      "what": "Counts of the first three genes in the samples of days 0 and 8",
+      "columns": [
+        "GSM2545337"
+      ]
+    },
+    {
+      "file": "total_counts.csv",
+      "rows": "samples",
+      "what": "Total counts of each sample",
+      "columns": [
+        "total_counts"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "counts_density.svg",
+      "what": "Density of counts + 1 on a log scale, one curve per sample, coloured by infection",
+      "step": "Draw the counts of each sample.",
+      "references": {
+        "summarizedexperiment": "counts_density.svg",
+        "matplotlib": "counts_density.svg"
+      }
+    }
+  ],
+  "columns": {
+    "gene": "Gene",
+    "sample": "Sample",
+    "total_counts": "Total counts",
+    "GSM2545337": "GSM2545337"
+  },
+  "checks": [
+    {
+      "what": "Genes",
+      "pattern": "count_matrix (\\d+) genes"
+    },
+    {
+      "what": "miRNA genes not infected",
+      "pattern": "not infected: (\\d+) genes"
+    },
+    {
+      "what": "Long table rows",
+      "pattern": "long table (\\d+) rows"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "48",
+      "4"
+    ]
+  }
+}

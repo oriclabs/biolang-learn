@@ -1,0 +1,8 @@
+# 1. How many samples in the spreadsheet have an unknown citrate use (cit)?
+let meta = read_excel("data/Ecoli_metadata.xlsx")
+println(f"1. {meta |> filter(|s| s.cit == \"unknown\") |> nrow()}")
+
+# 2. How many variants of SRR2584863 have a read depth (DP) of 10 or more and REF longer than one base?
+let variants = read_csv("data/combined_tidy_vcf.csv")
+let n = variants |> filter(|v| v.sample_id == "SRR2584863" && v.DP >= 10 && len(v.REF) > 1) |> nrow()
+println(f"2. {n}")

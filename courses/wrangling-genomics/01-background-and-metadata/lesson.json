@@ -1,0 +1,186 @@
+{
+ "schema": 3,
+ "id": "wrangling-genomics-background-and-metadata",
+ "type": "lesson",
+ "title": "What do the records of the Ara-3 clones say?",
+ "summary": "What do the records of the Ara-3 clones say? The course's table of 62 clones of one population of the E. coli long-term evolution experiment: its generations, citrate users and mutators counted, and the three clones the course goes on to analyse picked out.",
+ "category": "Reads and quality",
+ "tags": [
+  "metadata",
+  "tables",
+  "E. coli",
+  "long-term evolution",
+  "counting"
+ ],
+ "level": "Beginner",
+ "minutes": 10,
+ "needs": [
+  "What a table of rows and columns is"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "wrangling-genomics",
+  "title": "From reads to variants, in every language",
+  "order": 1
+ },
+ "source": {
+  "title": "Data Wrangling and Processing for Genomics (wrangling-genomics)",
+  "authors": "Data Carpentry, edited by Josh Herr, Ming Tang, Lex Nederbragt and Fotis Psomopoulos",
+  "url": "https://datacarpentry.github.io/wrangling-genomics/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps answer the challenge of the course's episode \"Background and Metadata\" one by one. The course has no code for it, so the text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/Ecoli_metadata_composite.csv",
+   "title": "The course's table of the Ara-3 clones",
+   "url": "https://raw.githubusercontent.com/datacarpentry/wrangling-genomics/d965cc44ece0804d9b74bdfbad6e2e840132acbb/episodes/files/Ecoli_metadata_composite.csv",
+   "page": "https://github.com/datacarpentry/wrangling-genomics/blob/d965cc44ece0804d9b74bdfbad6e2e840132acbb/episodes/files/Ecoli_metadata_composite.csv",
+   "bytes": 5349,
+   "sha256": "9e00c660bd7ca4f63823cb526d2f0eb9d482592c29be02702681a4e7b4b31306"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Background and Metadata",
+   "url": "https://github.com/datacarpentry/wrangling-genomics/blob/d965cc44ece0804d9b74bdfbad6e2e840132acbb/episodes/01-background.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "base-r",
+   "name": "R",
+   "tool": "base R",
+   "file": "reference/base.R",
+   "run": "Rscript base.R",
+   "made": "Written by us: the course has no code for this episode",
+   "differences": []
+  },
+  {
+   "id": "pandas",
+   "name": "Python reference",
+   "tool": "pandas",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us: the course has no code for this episode",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "generations.csv",
+   "rows": "generations",
+   "what": "The number of clones frozen at each generation",
+   "columns": [
+    "clones"
+   ]
+  },
+  {
+   "file": "samples.csv",
+   "rows": "runs",
+   "what": "The three clones the course works with",
+   "columns": [
+    "strain",
+    "generation",
+    "mutator",
+    "cit",
+    "read_type",
+    "read_length",
+    "sequencing_depth"
+   ]
+  }
+ ],
+ "figures": [],
+ "columns": {
+  "generation": "Generation",
+  "clones": "Clones",
+  "run": "SRA run",
+  "strain": "Strain",
+  "mutator": "Mutator status",
+  "cit": "Citrate use",
+  "read_type": "Read type",
+  "read_length": "Read length",
+  "sequencing_depth": "Sequencing depth"
+ },
+ "checks": [
+  {
+   "what": "Distinct generations",
+   "pattern": "generations (\\d+),"
+  },
+  {
+   "what": "Citrate users",
+   "pattern": "citrate\\+ (\\d+)"
+  },
+  {
+   "what": "Mutators",
+   "pattern": "mutators (\\d+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Read a CSV file",
+    "read_csv(\"data/file.csv\")",
+    "read.csv(file)",
+    "pd.read_csv(file)"
+   ],
+   [
+    "Rows and columns",
+    "nrow(t), ncol(t)",
+    "nrow(m), ncol(m)",
+    "df.shape"
+   ],
+   [
+    "Rows of each value",
+    "count_by(t, \"generation\")",
+    "table(m$generation)",
+    "df[\"generation\"].value_counts()"
+   ],
+   [
+    "Rows that pass a test",
+    "filter(t, |m| m.cit == \"plus\")",
+    "m[m$cit == \"plus\", ]",
+    "df[df.cit == \"plus\"]"
+   ],
+   [
+    "Rows by their names",
+    "filter(t, |m| m.run in runs)",
+    "m[m$run %in% runs, ]",
+    "df[df.run.isin(runs)]"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "32",
+   "ZDB564 31500"
+  ]
+ }
+}

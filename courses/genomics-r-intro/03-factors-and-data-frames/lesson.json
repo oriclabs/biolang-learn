@@ -1,0 +1,270 @@
+{
+  "schema": 3,
+  "id": "genomics-r-intro-factors-and-data-frames",
+  "type": "lesson",
+  "title": "Factors and data frames",
+  "summary": "Read the course's table of variant calls, sum up its columns, count the bases the SNPs change to as a factor does, pick rows and columns, change types, sort, rename and save, and read the spreadsheet that describes the samples.",
+  "category": "Variants",
+  "tags": [
+    "tables",
+    "factors",
+    "spreadsheets"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The first lesson of this course"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "genomics-r-intro",
+    "title": "Data Analysis and Visualization in R for Genomics, in every language",
+    "order": 2
+  },
+  "source": {
+    "title": "Data Analysis and Visualization with R for Genomics",
+    "authors": "Data Carpentry",
+    "url": "https://datacarpentry.github.io/genomics-r-intro/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episode \"R Basics continued - factors and data frames\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/combined_tidy_vcf.csv",
+      "title": "Variant calls of three E. coli samples, one row per variant (the course's file)",
+      "url": "https://raw.githubusercontent.com/datacarpentry/genomics-r-intro/main/episodes/data/combined_tidy_vcf.csv",
+      "page": "https://datacarpentry.github.io/genomics-r-intro/03-basics-factors-dataframes.html",
+      "bytes": 172202,
+      "sha256": "af55d5614bda36379f857120c8fcd17c23a526bc5d022c3b0270529e96d41985"
+    },
+    {
+      "path": "data/Ecoli_metadata.xlsx",
+      "title": "The samples of the E. coli long-term evolution experiment: generation, clade, citrate use and genome size (the course's spreadsheet)",
+      "url": "https://raw.githubusercontent.com/datacarpentry/genomics-r-intro/main/episodes/Ecoli_metadata.xlsx",
+      "page": "https://datacarpentry.github.io/genomics-r-intro/03-basics-factors-dataframes.html",
+      "bytes": 11395,
+      "sha256": "d028d9b72991fea35c6bdd109b1e09fe7bbcdb81d4f9c5d75c9ab04535e8f969"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "readxl",
+      "name": "R",
+      "tool": "base R and readxl",
+      "file": "reference/factors-data-frames.R",
+      "run": "Rscript factors-data-frames.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "differences": []
+    },
+    {
+      "id": "pandas",
+      "name": "Python reference",
+      "tool": "pandas and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "R Basics continued - factors and data frames",
+      "url": "https://github.com/datacarpentry/genomics-r-intro/blob/main/episodes/03-basics-factors-dataframes.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "pandas"
+    ],
+    "rows": [
+      [
+        "Read a CSV file",
+        "read_csv(\"file.csv\")",
+        "read.csv(\"file.csv\")",
+        "pd.read_csv(\"file.csv\")"
+      ],
+      [
+        "Rows and columns",
+        "nrow(t), ncol(t)",
+        "dim(t)",
+        "t.shape"
+      ],
+      [
+        "Sum up a column",
+        "summary(t.DP)",
+        "summary(t)",
+        "t[\"DP\"].describe()"
+      ],
+      [
+        "Columns by position",
+        "select(t, [names[0], names[5]])",
+        "t[, c(1, 6)]",
+        "t.iloc[:, [0, 5]]"
+      ],
+      [
+        "One value",
+        "t[\"REF\"][1]",
+        "t[2, \"REF\"]",
+        "t.iloc[1][\"REF\"]"
+      ],
+      [
+        "Rows that pass a test",
+        "filter(t, |v| v.REF == \"A\")",
+        "t[t$REF == \"A\", ]",
+        "t[t[\"REF\"] == \"A\"]"
+      ],
+      [
+        "Sort",
+        "arrange(t, \"-DP\")",
+        "t[order(t$DP, decreasing = TRUE), ]",
+        "t.sort_values(\"DP\", ascending=False)"
+      ],
+      [
+        "Rename a column",
+        "rename(t, \"sample_id\", \"strain\")",
+        "colnames(t)[...] <- \"strain\"",
+        "t.rename(columns={\"sample_id\": \"strain\"})"
+      ],
+      [
+        "Read a spreadsheet",
+        "read_excel(\"file.xlsx\")",
+        "readxl::read_xlsx(\"file.xlsx\")",
+        "pd.read_excel(\"file.xlsx\")"
+      ],
+      [
+        "Write a CSV file",
+        "write_csv(t, \"file.csv\")",
+        "write.csv(t, \"file.csv\")",
+        "t.to_csv(\"file.csv\")"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "SRR2584863_variants.csv",
+      "rows": "positions",
+      "what": "The variants of sample SRR2584863",
+      "columns": [
+        "sample_id",
+        "REF",
+        "ALT",
+        "DP"
+      ]
+    },
+    {
+      "file": "exercise_solution.csv",
+      "rows": "samples",
+      "what": "The samples with their genome size in base pairs",
+      "columns": [
+        "generation",
+        "cit",
+        "genome_size_bp"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "snps.svg",
+      "what": "How many SNPs change to each base",
+      "step": "Count the bases the SNPs change to.",
+      "references": {
+        "readxl": "snps.svg",
+        "pandas": "snps.svg"
+      }
+    },
+    {
+      "file": "snps_ordered.svg",
+      "what": "The same, from the rarest base to the commonest",
+      "step": "Count the bases the SNPs change to.",
+      "references": {
+        "readxl": "snps_ordered.svg",
+        "pandas": "snps_ordered.svg"
+      }
+    }
+  ],
+  "columns": {
+    "sample_id": "Sample",
+    "POS": "Position",
+    "REF": "Reference",
+    "ALT": "Alternative",
+    "DP": "Read depth",
+    "generation": "Generation",
+    "cit": "Citrate use",
+    "genome_size_bp": "Genome size (bp)"
+  },
+  "checks": [
+    {
+      "what": "Variants",
+      "pattern": "dim (\\d+) 29"
+    },
+    {
+      "what": "Highest read depth",
+      "pattern": "max DP (\\d+)"
+    },
+    {
+      "what": "Median genome size (Mb)",
+      "pattern": "median genome_size ([\\d.]+)"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "12",
+      "3"
+    ]
+  }
+}

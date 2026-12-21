@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "id": "maui",
+  "order": 5,
+  "title": "BioLang in a .NET MAUI app",
+  "summary": "A .NET MAUI app that runs 34 BioLang samples on Android, iOS and Windows with the BioLang NuGet package and checks every output.",
+  "framework": ".NET MAUI",
+  "language": "C#",
+  "level": "Intermediate",
+  "category": "Apps",
+  "minutes": 20,
+  "biolang": "1.9.2",
+  "package": {
+    "name": "BioLang (NuGet)",
+    "install": "dotnet add package BioLang",
+    "page": "https://www.nuget.org/packages/BioLang"
+  },
+  "source": {
+    "repo": "oriclabs/biolang-samples",
+    "commit": "89f93647dd90bab345106af8f4d1e48e522f726d",
+    "folder": "mobile/maui"
+  },
+  "needs": ".NET 9 with the maui-android workload for Android; for iOS a Mac with Xcode 26 and .NET 10 with the maui-ios workload. The app also runs on Windows: dotnet build -f net9.0-windows10.0.19041.0.",
+  "build": {
+    "android": [
+      "git clone https://github.com/oriclabs/biolang-samples",
+      "cd biolang-samples",
+      "python mobile/tools/port_samples.py",
+      "cd mobile/maui",
+      "dotnet build -t:Run -f net9.0-android"
+    ],
+    "ios": [
+      "git clone https://github.com/oriclabs/biolang-samples",
+      "cd biolang-samples",
+      "python mobile/tools/port_samples.py",
+      "cd mobile/maui",
+      "echo '{ \"sdk\": { \"version\": \"10.0.400\", \"rollForward\": \"latestPatch\" } }' > global.json",
+      "dotnet workload install maui-ios --version 10.0.400",
+      "dotnet build -c Release -f net10.0-ios -r iossimulator-arm64 -p:ValidateXcodeVersion=false",
+      "xcrun simctl install booted bin/Release/net10.0-ios/iossimulator-arm64/BioLangMauiSamples.app"
+    ]
+  },
+  "screens": [
+    {
+      "name": "samples",
+      "title": "Every sample, checked",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs"
+      ]
+    },
+    {
+      "name": "formats",
+      "title": "Reading a FASTA file",
+      "sample": "formats/fasta",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs",
+        "mobile/maui/Samples/Formats/Fasta.cs"
+      ]
+    },
+    {
+      "name": "sequences",
+      "title": "Translating DNA",
+      "sample": "sequences/translation",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs",
+        "mobile/maui/Samples/Sequences/Translation.cs"
+      ]
+    },
+    {
+      "name": "tables",
+      "title": "Joining and pivoting tables",
+      "sample": "tables/joins_pivot_missing",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs",
+        "mobile/maui/Samples/Tables/JoinsPivotMissing.cs"
+      ]
+    },
+    {
+      "name": "stats",
+      "title": "Descriptive statistics",
+      "sample": "stats/descriptive",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs",
+        "mobile/maui/Samples/Stats/Descriptive.cs"
+      ]
+    },
+    {
+      "name": "plots",
+      "title": "Plots the engine draws",
+      "sample": "visualization/plots",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs",
+        "mobile/maui/Samples/Visualization/Plots.cs"
+      ]
+    },
+    {
+      "name": "steroid",
+      "title": "A study's plots",
+      "sample": "visualization/steroid_plots",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs",
+        "mobile/maui/Samples/Visualization/SteroidPlots.cs"
+      ]
+    },
+    {
+      "name": "graphs",
+      "title": "A protein network",
+      "sample": "workflows/graphs",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs",
+        "mobile/maui/Samples/Workflows/Graphs.cs"
+      ]
+    },
+    {
+      "name": "enrichment",
+      "title": "Gene set enrichment",
+      "sample": "workflows/enrichment",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs",
+        "mobile/maui/Samples/Workflows/Enrichment.cs"
+      ]
+    },
+    {
+      "name": "result",
+      "title": "One result in full",
+      "sample": "workflows/diff_expr",
+      "code": [
+        "mobile/maui/MainPage.cs",
+        "mobile/maui/Runner.cs",
+        "mobile/maui/Samples/Workflows/DiffExpr.cs"
+      ]
+    }
+  ]
+}

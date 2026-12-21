@@ -1,0 +1,176 @@
+# The RNAseq123 workflow's "Differential expression analysis": a linear model for each gene on
+# voom's log counts and precision weights, three comparisons of the cell types, moderated t tests,
+# a stricter test against a fold change of two, and the plots that show the results.
+
+# Read, filter and normalise the counts.
+# As in the lessons before: the nine count files of GEO GSE63310 side by side, the genes with too
+# few reads left out and the libraries scaled by TMM; the symbols and first chromosome of each
+# gene come from the annotation packages.
+let files = ["GSM1545535_10_6_5_11.txt", "GSM1545536_9_6_5_11.txt", "GSM1545538_purep53.txt",
+    "GSM1545539_JMS8-2.txt", "GSM1545540_JMS8-3.txt", "GSM1545541_JMS8-4.txt",
+    "GSM1545542_JMS8-5.txt", "GSM1545544_JMS9-P7c.txt", "GSM1545545_JMS9-P8c.txt"]
+let tables = files |> map(|f| read_tsv("data/" + f + ".gz"))
+let genes = tables[0].EntrezID |> map(|g| str(g))
+let samples = files |> map(|f| replace(slice(f, 11, len(f)), ".txt", ""))
+let rows = range(0, len(genes)) |> map(|i| {
+    let row = {gene: genes[i]}
+    for j in range(0, len(samples)) { row[samples[j]] = tables[j].Count[i] }
+    row
+})
+let group = ["LP", "ML", "Basal", "Basal", "ML", "LP", "Basal", "ML", "LP"]
+let lane = ["L004", "L004", "L004", "L006", "L006", "L006", "L006", "L008", "L008"]
+let keep = filter_by_expr(table(rows), {group: group})
+let kept_rows = range(0, len(rows)) |> filter(|i| keep[i]) |> map(|i| rows[i])
+let x = table(kept_rows)
+let kept = kept_rows |> map(|r| r.gene)
+let tmm = tmm_factors(x)
+let lcpm = cpm_matrix(x, {log: true, norm_factors: tmm.factors})
+let org = sqlite("data/org.Mm.eg.sqlite", {read_only: true})
+let tx = sqlite("data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite", {read_only: true})
+let symbol_of = {}
+for r in sql(org, "SELECT g.gene_id AS gene, i.symbol FROM genes g JOIN gene_info i ON g._id = i._id") {
+    symbol_of[r.gene] = r.symbol
+}
+let chrom_of = {}
+for r in sql(tx, "SELECT g.gene_id AS gene, t.tx_chrom AS chrom, MIN(t._tx_id) AS first FROM gene g JOIN transcript t ON g._tx_id = t._tx_id GROUP BY g.gene_id, t.tx_chrom ORDER BY g.gene_id, first DESC") {
+    chrom_of[r.gene] = r.chrom
+}
+println(f"genes: {len(kept)}")
+
+# Creating a design matrix and contrasts.
+# A mean for each cell type and an effect for each lane after the first. Each contrast is a
+# comparison of two cell types: a weight for each column of the design.
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], group: group[j], lane: lane[j]}))
+let design = model_matrix(info, "~ 0 + group + lane")
+println(colnames(design))
+println(design)
+let contrasts = {BasalvsLP: [1, -1, 0, 0, 0], BasalvsML: [1, 0, -1, 0, 0], LPvsML: [0, 1, -1, 0, 0]}
+let names = keys(contrasts)
+println(table(range(0, 5) |> map(|k| {
+    let row = {coefficient: ["Basal", "LP", "ML", "laneL006", "laneL008"][k]}
+    for n in names { row[n] = contrasts[n][k] }
+    row
+})))
+
+# Removing heteroscedascity from count data.
+# A gene's variance of log-CPM falls as its count rises. voom fits each gene, draws a lowess
+# trend of the square root of its standard deviation against its mean log count (left), and
+# weights each count by the trend at its fitted value. After the weighted fits and the
+# moderated variances, the trend is flat (right): the blue line is the prior variance's.
+let v = voom(x, design, {norm_factors: tmm.factors})
+println(f"voom span {round(v.span, 3)}, weights of the first gene: {range(0, 9) |> map(|j| round(v.weights[0][j], 2))}")
+let fit = gene_lm_fit(v, design)
+println(f"prior variance {fit.prior_variance:.4f} on {fit.prior_df:.2f} degrees of freedom")
+let base_margin = {left: 59.04, right: 30.24, top: 59.04, bottom: 73.44}
+let trend = layered_plot(v.xy, {x: "x", y: "y", theme: "base", title: "voom: Mean-variance trend",
+    xlabel: "log2( count size + 0.5 )", ylabel: "Sqrt( standard deviation )",
+    width: 288, height: 288, margin: base_margin, names: false,
+    layers: [{geom: "point", cex: 0.25, color: "black"},
+        {geom: "line", data: v.line, color: "red", linewidth: 0.75}]})
+let sa = layered_plot(fit.genes |> mutate("y", |r| sqrt(r.sigma)), {x: "mean", y: "y", theme: "base",
+    title: "Final model: Mean-variance trend", xlabel: "Average log-expression", ylabel: "sqrt(sigma)",
+    width: 288, height: 288, margin: base_margin, names: false,
+    layers: [{geom: "point", cex: 0.3, color: "black"},
+        {geom: "hline", yintercept: sqrt(sqrt(fit.prior_variance)), color: "blue", linewidth: 0.75}]})
+# The plots of 16,624 points are saved as pictures, at 100 pixels an inch as the references save them.
+let png = {scale: 100 / 72}
+plot_grid([trend, sa], {columns: 2, tight: true, width: 576, height: 288}) |> save_png("voom.png", png)
+
+# Examining the number of DE genes.
+# A gene is up or down in a comparison when its Benjamini-Hochberg adjusted p-value is below
+# 0.05. So many genes change that the stricter test, treat, asks for a log fold change beyond 1,
+# a doubling; 2782 genes change so in both comparisons of basal cells.
+let status = |res| res |> map(|r| if r.padj >= 0.05 { 0 } else if r.stat > 0 { 1 } else { -1 })
+let counted = |tests| table(["Down", "NotSig", "Up"] |> map(|s| {
+    let row = {status: s}
+    let want = {Down: -1, NotSig: 0, Up: 1}[s]
+    for n in names { row[n] = len(tests[n].status |> filter(|d| d == want)) }
+    row
+}))
+let efit = {}
+let tfit = {}
+for n in names {
+    let e = gene_lm_test(fit, contrasts[n]).results
+    let t = gene_lm_test(fit, contrasts[n], {lfc: 1}).results
+    efit[n] = {results: e, status: status(e)}
+    tfit[n] = {results: t, status: status(t)}
+}
+println(counted(efit))
+println(counted(tfit))
+let both = range(0, len(kept)) |> filter(|i| tfit.BasalvsLP.status[i] != 0 && tfit.BasalvsML.status[i] != 0)
+println(f"DE in both basal comparisons: {len(both)}")
+println(both |> take(20) |> map(|i| symbol_of[kept[i]] ?? "NA"))
+# limma's Venn diagram counts the genes changed in each comparison, in both, and in neither.
+let changed = table(range(0, len(kept)) |> map(|i| {BasalvsLP: tfit.BasalvsLP.status[i] != 0,
+    BasalvsML: tfit.BasalvsML.status[i] != 0}))
+venn(changed, {style: "limma", border: ["turquoise", "salmon"]}) |> save_svg("venn.svg")
+
+# Examining individual DE genes from top to bottom.
+# topTreat lists the genes of a comparison from the smallest p-value; the top genes are about
+# 30 to 90 times lower in basal cells than in the other two types.
+let top_of = |n| {
+    let res = tfit[n].results
+    table(range(0, len(kept)) |> map(|i| {gene: kept[i], symbol: symbol_of[kept[i]] ?? nil, chrom: chrom_of[kept[i]] ?? nil,
+        logFC: res[i].log2fc, AveExpr: res[i].mean, t: res[i].stat, P_Value: res[i].pvalue, adj_P_Val: res[i].padj}))
+        |> sort_by(|r| r.P_Value)
+}
+let basal_vs_lp = top_of("BasalvsLP")
+let basal_vs_ml = top_of("BasalvsML")
+println(basal_vs_lp |> head(6))
+println(basal_vs_ml |> head(6))
+
+# Useful graphical representations of differential expression results.
+# The mean-difference plot of basal against LP: each gene's log fold change against its mean
+# log-CPM, the genes up in red and down in blue.
+let md_rows = range(0, len(kept)) |> map(|i| {gene: kept[i], A: tfit.BasalvsLP.results[i].mean,
+    M: tfit.BasalvsLP.results[i].log2fc, status: ["Down", "NotSig", "Up"][tfit.BasalvsLP.status[i] + 1]})
+let md = table(md_rows)
+let only = |s| md |> filter(|r| r.status == s)
+layered_plot(md, {x: "A", y: "M", theme: "base", title: "BasalvsLP", xlabel: "Average log-expression",
+    ylabel: "log-fold-change", x_limits: [-8, 13], width: 504, height: 504, names: false,
+    margin: {left: 59.04, right: 30.24, top: 59.04, bottom: 73.44},
+    layers: [{geom: "point", data: only("NotSig"), cex: 0.3, color: "black"},
+        {geom: "point", data: only("Up"), cex: 1, color: "red"},
+        {geom: "point", data: only("Down"), cex: 1, color: "blue"}],
+    key: {position: "topright", labels: ["NotSig", "Up", "Down"], colors: ["black", "red", "blue"],
+        cex: [0.3, 0.9, 0.9]}}) |> save_png("md.png", png)
+# Glimma's page shows the same plot, each gene named when the pointer rests on it, beside the
+# log-CPM of the gene picked in each sample. Its view of the top gene, Clu, as one picture.
+let top_gene = basal_vs_lp[0].gene
+let top_row = kept |> find_index(|g| g == top_gene)
+let strip = table(range(0, len(samples)) |> map(|j| {group: group[j], sample: samples[j], lcpm: lcpm[top_row][j]}))
+plot_grid([layered_plot(md |> mutate("name", |r| symbol_of[r.gene] ?? r.gene), {x: "A", y: "M", color_by: "status",
+        palette: {Down: "blue", NotSig: "grey", Up: "red"}, theme: "bw", names: false,
+        xlabel: "Average log-expression", ylabel: "log-fold-change", width: 540, height: 400,
+        layers: [{geom: "point", size: 1}]}),
+    layered_plot(strip, {x: "group", y: "lcpm", color_by: "group", name_col: "sample", theme: "bw",
+        title: symbol_of[top_gene], xlabel: "Group", ylabel: "log-CPM", legend_position: "none",
+        width: 360, height: 400, layers: [{geom: "point", size: 3}]})],
+    {columns: 2, widths: [3, 2], panel_labels: ["", ""]}) |> save_png("md_glimma.png", png)
+
+# Draw a heatmap of the top genes.
+# The 100 genes at the top of basal against LP, as z-scores of each gene's log-CPM, from blue
+# through white to red. The samples cluster by cell type; the genes are clustered too, without
+# their tree drawn.
+let top100 = basal_vs_lp |> head(100) |> map(|r| r.gene)
+let chosen = range(0, len(kept)) |> filter(|i| top100 |> contains(kept[i]))
+let heat = table(chosen |> map(|i| {
+    let row = {gene: kept[i]}
+    for j in range(0, len(samples)) { row[samples[j]] = lcpm[i][j] }
+    row
+}))
+let blue_white_red = color_ramp(["blue", "white"], 500) + color_ramp(["white", "red"], 500)
+clustered_heatmap(heat, {style: "heatmap.2", order: "hierarchical", dendrogram: "column", scale: "row",
+    colors: blue_white_red, row_labels: chosen |> map(|i| symbol_of[kept[i]] ?? kept[i]), col_labels: group,
+    margins: [8, 6], lhei: [2, 10], width: 360, height: 576}) |> save_svg("heatmap.svg")
+
+# Save the results.
+let tests = |res, n| table(range(0, len(kept)) |> map(|i| {gene: kept[i], symbol: symbol_of[kept[i]] ?? nil,
+    logFC: res[n].results[i].log2fc, t: res[n].results[i].stat, p_value: res[n].results[i].pvalue,
+    adj_p_value: res[n].results[i].padj, status: res[n].status[i]}))
+write_csv(table(range(0, len(kept)) |> map(|i| {gene: kept[i], mean: fit.genes[i].mean, sigma: fit.genes[i].sigma})), "genes.csv")
+write_csv(tests(efit, "BasalvsLP") |> select("gene", "symbol", "logFC", "t", "p_value", "adj_p_value"), "basal_vs_lp.csv")
+for pair in [["BasalvsLP", "treat_basal_vs_lp.csv"], ["BasalvsML", "treat_basal_vs_ml.csv"], ["LPvsML", "treat_lp_vs_ml.csv"]] {
+    write_csv(tests(tfit, pair[0]), pair[1])
+}
+write_csv(table(range(0, 100) |> map(|k| {gene: top100[k], rank: k + 1})), "top100.csv")

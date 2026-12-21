@@ -17,8 +17,8 @@ println("size factors " + (fit.size_factors |> map(|f| f"{f:.4f}") |> join(" "))
 
 # How many genes change in each group?
 let results = {
-    overexpression: nb_test(fit, "groupoverexpression", {alpha: 0.05}).results,
-    knockdown: nb_test(fit, "groupknockdown", {alpha: 0.05}).results
+    overexpression: nb_test(fit, {factor: "group", level: "overexpression", versus: "control"}, {alpha: 0.05}).results,
+    knockdown: nb_test(fit, {factor: "group", level: "knockdown", versus: "control"}, {alpha: 0.05}).results
 }
 ["overexpression", "knockdown"] |> each(|group| {
     let found = results[group] |> filter(|g| g.padj != nil && g.padj < 0.05)

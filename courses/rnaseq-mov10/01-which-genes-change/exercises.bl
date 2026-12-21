@@ -6,7 +6,7 @@ let samples = table({
 })
 let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
 fn changed(group) {
-    nb_test(fit, "group" + group, {alpha: 0.05}).results |> filter(|g| g.padj != nil && g.padj < 0.05)
+    nb_test(fit, {factor: "group", level: group, versus: "control"}, {alpha: 0.05}).results |> filter(|g| g.padj != nil && g.padj < 0.05)
 }
 
 # 1. At least twofold is a log2fc of 1 or more, up or down.

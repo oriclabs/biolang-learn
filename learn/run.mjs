@@ -56,7 +56,7 @@ function attempt(p, extra = {}) {
     return { figures, run: { state: "RAN", date: today, version: how[p.id].version(work).trim().split(/\s+/).at(-1), ...(env.BIOLANG_BUILD && facts.implementations.includes(p) && { build: env.BIOLANG_BUILD }), system, inputs: inputs(folder, facts, p), seconds, output, tables: sums.digest("hex").slice(0, 16) }, tables, kept };
   } catch (error) {
     const missing = error instanceof Missing;
-    return { run: { state: missing ? "NOT_RUN" : "ERROR", date: today, why: missing ? error.message : error.message.slice(0, 2000) } };
+    return { run: { state: missing ? "NOT_RUN" : "ERROR", date: today, why: missing ? error.message : (error.message.length > 2000 ? `${error.message.slice(0, 300)}\n...\n${error.message.slice(-1700)}` : error.message) } };
   } finally {
     rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
@@ -178,7 +178,10 @@ for (const p of programs(facts).slice(1)) {
   for (const f of facts.figures ?? []) {
     const mine = theirs.figures[f.file];
     if (!mine) continue;
-    if (!sdk) { results.figures[f.file][p.id] = { state: "SAVED", file: keep(`${p.id}-${mine.name}`, mine.bytes) }; continue; }
+    // A figure the reference writes in a folder, such as FastQC's Images/per_base_quality.svg of each file, is kept
+    // under the lesson's name for it, since several may share one file name.
+    const kept = mine.name.includes("/") ? f.file.replace(/\.[^.]+$/, mine.name.match(/\.[^.]+$/)?.[0] ?? "") : mine.name;
+    if (!sdk) { results.figures[f.file][p.id] = { state: "SAVED", file: keep(`${p.id}-${kept}`, mine.bytes) }; continue; }
     const same = sameFigure(ours.figures[f.file], mine);
     results.figures[f.file][p.id] = same ? { state: "SAME", as: mine.name } : { state: "DIFFERENT", as: mine.name, file: keep(`${p.id}-${mine.name}`, mine.bytes) };
     if (!same) problems.push(`${p.id}: ${mine.name} is not BioLang's figure`);

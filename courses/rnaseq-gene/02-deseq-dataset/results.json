@@ -1,0 +1,176 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses 2a490d88",
+      "system": "win32 x64",
+      "inputs": "e64c1509d23d2233",
+      "seconds": 1.8,
+      "output": "sample columns: condition donor names\nN61311 N61311 N052611 N052611 N080611 N080611 N061011 N061011\nLevels: N052611 N061011 N080611 N61311\nUntreated Dexamethasone Untreated Dexamethasone Untreated Dexamethasone Untreated Dexamethasone\nLevels: Untreated Dexamethasone\nlevels: Untreated Dexamethasone\nuntrt trt untrt trt untrt trt untrt trt\nLevels: untrt trt\nSRR1039508 21.1  SRR1039509 19.3  SRR1039512 26.1  SRR1039513 15.7  SRR1039516 25.3  SRR1039517 31.9  SRR1039520 19.7  SRR1039521 21.8\ndds: 58294 genes x 8 samples, design ~ cell + dex\ncoefficients [(Intercept), cellN061011, cellN080611, cellN61311, dextrt]\nMatrix: 8x5\n [1.0000, 0.0000, 0.0000, 1.0000, 0.0000]\n [1.0000, 0.0000, 0.0000, 1.0000, 1.0000]\n [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]\n [1.0000, 0.0000, 0.0000, 0.0000, 1.0000]\n [1.0000, 0.0000, 1.0000, 0.0000, 0.0000]\n [1.0000, 0.0000, 1.0000, 0.0000, 1.0000]\n [1.0000, 1.0000, 0.0000, 0.0000, 0.0000]\n [1.0000, 1.0000, 0.0000, 0.0000, 1.0000]\n\n  ENSG00000000003.14 708 468 901 424 1188 1091 806 599\n  ENSG00000000005.5 0 0 0 0 0 0 0 0\n  ENSG00000000419.12 455 510 604 352 583 774 410 499\ncolumns match the samples: true\nthe same counts: true\nwhole reads: SRR1039508 21100700, SRR1039509 19298490, SRR1039512 26145377, SRR1039513 15688071, SRR1039516 25268507, SRR1039517 31891297, SRR1039520 19683603, SRR1039521 21813786",
+      "tables": "78de3c269bf3e72f"
+    },
+    "bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-20",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "b318cd3b219843ab",
+      "seconds": 6.5,
+      "output": "sample columns: condition donor names\n[1] N61311  N61311  N052611 N052611 N080611 N080611 N061011 N061011\nLevels: N052611 N061011 N080611 N61311\n[1] Untreated     Dexamethasone Untreated     Dexamethasone Untreated    \n[6] Dexamethasone Untreated     Dexamethasone\nLevels: Untreated Dexamethasone\n[1] \"Untreated\"     \"Dexamethasone\"\n[1] untrt trt   untrt trt   untrt trt   untrt trt  \nLevels: untrt trt\nSRR1039508 SRR1039509 SRR1039512 SRR1039513 SRR1039516 SRR1039517 SRR1039520 \n      21.1       19.3       26.1       15.7       25.3       31.9       19.7 \nSRR1039521 \n      21.8 \ndds: 58294 genes x 8 samples, design ~ cell + dex\ncoefficients [(Intercept), cellN061011, cellN080611, cellN61311, dextrt]\n           (Intercept) cellN061011 cellN080611 cellN61311 dextrt\nSRR1039508           1           0           0          1      0\nSRR1039509           1           0           0          1      1\nSRR1039512           1           0           0          0      0\nSRR1039513           1           0           0          0      1\nSRR1039516           1           0           1          0      0\nSRR1039517           1           0           1          0      1\nSRR1039520           1           1           0          0      0\nSRR1039521           1           1           0          0      1\nattr(,\"assign\")\n[1] 0 1 1 1 2\nattr(,\"contrasts\")\nattr(,\"contrasts\")$cell\n[1] \"contr.treatment\"\n\nattr(,\"contrasts\")$dex\n[1] \"contr.treatment\"\n\n                   SRR1039508 SRR1039509 SRR1039512 SRR1039513 SRR1039516\nENSG00000000003.14        708        468        901        424       1188\nENSG00000000005.5           0          0          0          0          0\nENSG00000000419.12        455        510        604        352        583\n                   SRR1039517 SRR1039520 SRR1039521\nENSG00000000003.14       1091        806        599\nENSG00000000005.5           0          0          0\nENSG00000000419.12        774        410        499\ncolumns match the samples: true\nthe same counts: true\nwhole reads: SRR1039508 21100700, SRR1039509 19298490, SRR1039512 26145377, SRR1039513 15688071, SRR1039516 25268507, SRR1039517 31891297, SRR1039520 19683603, SRR1039521 21813786",
+      "tables": "784abaa262088d60"
+    },
+    "pydeseq2-rdata": {
+      "state": "RAN",
+      "date": "2026-12-20",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "1b1dd06f89b72c67",
+      "seconds": 10.7,
+      "output": "sample columns: condition donor names\nN61311 N61311 N052611 N052611 N080611 N080611 N061011 N061011\nLevels: N052611 N061011 N080611 N61311\nUntreated Dexamethasone Untreated Dexamethasone Untreated Dexamethasone Untreated Dexamethasone\nLevels: Untreated Dexamethasone\nlevels: Untreated Dexamethasone\nuntrt trt untrt trt untrt trt untrt trt\nLevels: untrt trt\nSRR1039508 21.1  SRR1039509 19.3  SRR1039512 26.1  SRR1039513 15.7  SRR1039516 25.3  SRR1039517 31.9  SRR1039520 19.7  SRR1039521 21.8\ndds: 58294 genes x 8 samples, design ~ cell + dex\ncoefficients [Intercept, cell[T.N061011], cell[T.N080611], cell[T.N61311], dex[T.trt]]\n            Intercept  cell[T.N061011]  ...  cell[T.N61311]  dex[T.trt]\nsample                                  ...                            \nSRR1039508        1.0                0  ...               1           0\nSRR1039509        1.0                0  ...               1           1\nSRR1039512        1.0                0  ...               0           0\nSRR1039513        1.0                0  ...               0           1\nSRR1039516        1.0                0  ...               0           0\nSRR1039517        1.0                0  ...               0           1\nSRR1039520        1.0                1  ...               0           0\nSRR1039521        1.0                1  ...               0           1\n\n[8 rows x 5 columns]\n                    SRR1039508  SRR1039509  ...  SRR1039520  SRR1039521\nENSG00000000003.14         708         468  ...         806         599\nENSG00000000005.5            0           0  ...           0           0\nENSG00000000419.12         455         510  ...         410         499\n\n[3 rows x 8 columns]\ncolumns match the samples: true\nthe same counts: true\nwhole reads: SRR1039508 21100700, SRR1039509 19298490, SRR1039512 26145377, SRR1039513 15688071, SRR1039516 25268507, SRR1039517 31891297, SRR1039520 19683603, SRR1039521 21813786",
+      "tables": "e192783b272e118c"
+    }
+  },
+  "comparisons": {
+    "bioconductor": [
+      {
+        "table": "samples.csv",
+        "column": "cell",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "dex",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "(Intercept)",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "cellN061011",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "cellN080611",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "cellN61311",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "dextrt",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-rdata": [
+      {
+        "table": "samples.csv",
+        "column": "cell",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "dex",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "(Intercept)",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "cellN061011",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "cellN080611",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "cellN61311",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "dextrt",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-21",
+    "inputs": "a58500f397bc94bc"
+  },
+  "problems": []
+}

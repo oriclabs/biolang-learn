@@ -32,10 +32,20 @@ table { border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tab
 th, td { text-align: left; vertical-align: top; padding: 0.5rem 1.4rem 0.5rem 0; border-bottom: 1px solid var(--bl-border); }
 th { color: var(--bl-dim); font-weight: 600; border-bottom-color: var(--bl-border-strong); }
 label { font-weight: 600; } select, input { font: inherit; font-weight: 400; color: var(--bl-text); background: var(--bl-panel); border: 1px solid var(--bl-border-strong); border-radius: var(--bl-radius); padding: 0.4rem 0.6rem; max-width: 100%; }
-.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; background: var(--bl-bg); padding: 0.75rem 0; margin-top: 1.6rem; border-bottom: 1px solid var(--bl-border); }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; background: var(--bl-bg); padding: 0.45rem 0; margin-top: 1.6rem; border-bottom: 1px solid var(--bl-border); }
+/* The bar stays one row on a wide screen: long tool names are cut, and the whole name is in the list. */
+.bar label { display: flex; align-items: center; gap: 0.5rem; } .bar select { max-width: 17rem; text-overflow: ellipsis; }
+/* A heading the menu jumps to lands below the bar, not under it. */
+main h2, main h3 { scroll-margin-top: 4.5rem; }
 .choosing { margin: 1.6rem 0 0; color: var(--bl-dim); font-size: 0.95rem; } .choosing + .bar { margin-top: 0.4rem; }
 .bar .plain { align-self: end; font: inherit; font-size: 0.9rem; padding: 0.4rem 0.6rem; background: none; color: var(--bl-accent); border: 1px solid var(--bl-border); border-radius: var(--bl-radius); cursor: pointer; }
 .code { display: grid; gap: 0 1rem; } .code.two { grid-template-columns: 1fr 1fr; } .code section { min-width: 0; }
+/* Side by side, a long line wraps rather than hiding past the edge of its half; it keeps its indent. */
+.code.two pre { white-space: pre-wrap; overflow-wrap: anywhere; } .code.two pre .l { display: block; padding-left: 4ch; text-indent: -4ch; }
+/* "pairs": each piece of a step a block, a line apart; side by side, a piece starts level with the same piece of
+   the other program (learn.js sets their heights) and a faint rule marks where each pair begins. */
+pre .piece { display: block; box-sizing: border-box; } pre .gap { display: none; } pre .gap + .piece { margin-top: 1lh; }
+.code.pairs.two pre .gap + .piece { margin-top: 0.5lh; padding-top: 0.5lh; border-top: 1px dashed var(--bl-border); }
 .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--bl-border); margin-top: 1rem; }
 .tabs button { font: inherit; padding: 0.4rem 0.9rem; border: 1px solid transparent; border-bottom: none; border-radius: 0.4rem 0.4rem 0 0; background: none; color: inherit; cursor: pointer; margin-bottom: -1px; }
 .tabs button[aria-selected="true"] { border-color: var(--bl-border); background: var(--bl-panel); font-weight: 600; }
@@ -59,6 +69,12 @@ main .list { list-style: none; padding: 0; margin: 0.8rem 0; max-width: none; }
   .lesson { max-width: 76rem; display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; }
   .toc { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: 0.9rem; }
   .toc summary { display: none; }
+  /* A line between the step list and the lesson, only when there is a lesson beside it. */
+  .lesson > .toc:not(:last-child) { border-right: 1px solid var(--bl-border); padding-right: 1rem; }
+}
+/* On a wide screen the page grows so each of two programs gets about 70 characters a line. */
+@media (min-width: 92rem) {
+  .lesson { max-width: 90rem; grid-template-columns: 12rem minmax(0, 1fr); gap: 2.5rem; }
 }
 .toc ul { list-style: none; padding: 0; margin: 0; } .toc a { display: block; padding: 0.25rem 0; color: var(--bl-dim); text-decoration: none; line-height: 1.35; } .toc a:hover { color: var(--bl-accent); } .toc a { border-left: 2px solid transparent; padding-left: 0.6rem; } .toc a[aria-current] { color: var(--bl-accent); border-left-color: var(--bl-accent); }
 @media (max-width: 42rem) {
@@ -131,6 +147,23 @@ h2 small { font-size: 0.95rem; margin-left: 0.6rem; }
 .mixed .kind.courses { color: var(--bl-accent); background: var(--bl-accent-soft); }
 .mixed .kind.tutorials { color: var(--bl-text); background: var(--bl-green-soft); }
 .mixed .kind.notebooks { color: var(--bl-text); background: var(--bl-blue-soft); }
+.mixed .kind.apps { color: var(--bl-text); background: var(--bl-panel); border: 1px solid var(--bl-border); }
 .filter.show { align-items: center; } .filter.show span { font-weight: 600; margin-right: 0.25rem; }
 .pager { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; }
 .pager span { color: var(--bl-dim); }
+/* An app lesson: each screen on Android and on an iPhone, side by side, at a phone's own width. */
+.phones { display: grid; grid-template-columns: repeat(2, minmax(0, 17rem)); gap: 1.5rem; margin: 0.8rem 0 1.6rem; }
+.phones figure { margin: 0; }
+.phones img { display: block; width: 100%; height: auto; border: 1px solid var(--bl-border); border-radius: 1.2rem; }
+.phones figcaption { font-size: 0.9rem; margin-top: 0.4rem; color: var(--bl-muted); }
+.phones .none { display: flex; align-items: center; min-height: 12rem; padding: 1rem; border: 1px dashed var(--bl-border); border-radius: 1.2rem; color: var(--bl-muted); font-size: 0.9rem; }
+.code-links { font-size: 0.95rem; }
+@media (max-width: 30rem) { .phones { gap: 0.8rem; } }
+/* A web app's screen: one picture of the browser, the column's width. */
+.browser { margin: 0.8rem 0 1.6rem; }
+.browser figure { margin: 0; }
+.browser img { display: block; width: 100%; height: auto; border: 1px solid var(--bl-border); border-radius: var(--bl-radius-panel); }
+.browser figcaption { font-size: 0.9rem; margin-top: 0.4rem; color: var(--bl-muted); }
+.browser .none { display: flex; align-items: center; min-height: 8rem; padding: 1rem; border: 1px dashed var(--bl-border); border-radius: var(--bl-radius-panel); color: var(--bl-muted); font-size: 0.9rem; }
+/* A row of a setup: it holds its own margins, so two rows side by side measure the same way when levelled. */
+.code [data-row] { display: flow-root; }

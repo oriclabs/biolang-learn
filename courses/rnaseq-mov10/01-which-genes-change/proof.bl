@@ -11,6 +11,6 @@ let theirs = read_csv("dispersions.csv") |> col("dispersion")
     |> map(|d| if d == "NA" || d == nil { nil } else { float(d) })
 let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}),
     {dispersions: theirs})
-write_csv(nb_test(fit, "groupoverexpression", {alpha: 0.05}).results, "overexpression.csv")
-write_csv(nb_test(fit, "groupknockdown", {alpha: 0.05}).results, "knockdown.csv")
+write_csv(nb_test(fit, {factor: "group", level: "overexpression", versus: "control"}, {alpha: 0.05}).results, "overexpression.csv")
+write_csv(nb_test(fit, {factor: "group", level: "knockdown", versus: "control"}, {alpha: 0.05}).results, "knockdown.csv")
 write_csv(nb_test(fit, {reduced: model_matrix(samples, "~ 1", {rows: "sample"})}, {alpha: 0.05}).results, "any.csv")

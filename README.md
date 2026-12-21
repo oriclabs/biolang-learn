@@ -14,12 +14,16 @@ is taken from the tested files, numbers and figures from `results.json`, which t
 | `courses/<course>/` | A course: `course.json`, and one folder for each lesson, in order |
 | `courses/<course>/<lesson>/` | `lesson.json` (facts and rules), `lesson.md` (the text), `code/` (BioLang and the SDKs), `reference/` (the original tools), `exercises.bl`, `ATTRIBUTION.md`, `results.json` and `figures/` (written by the runner) |
 | `tutorials/<id>/` | A tutorial: `tutorial.json`, `tutorial.md`, `code/` (BioLang and the SDKs), `reference/` (the usual tools), `ATTRIBUTION.md`, `results.json` and `figures/` (written by the runner) |
+| `apps/<id>/` | A phone-app lesson: `app.json` (the app, its package, its code at one commit, how it is built, its screens), `app.md` (the text), `screens/` and `results/` (from a run of the apps, see below) |
 | `notebooks/<name>/` | A notebook lesson from biolang-lessons: `notebook.json`, `lesson/` (the lesson's own files, copied unchanged), `results.json` and `output/` (written by the runner) |
 | `learn/build.mjs` | Writes the site |
 | `learn/run.mjs` | Runs a lesson in every language and writes its `results.json` |
 | `learn/run-tutorial.mjs` | Runs a tutorial in every language and writes its `results.json` |
-| `learn/check.mjs` | Checks every lesson and tutorial without running it |
+| `learn/check.mjs` | Checks every lesson, tutorial and app lesson without running it |
+| `learn/import-app-run.mjs` | Brings a run of the phone apps into the app lessons |
 | `learn/test.mjs` | Tests the runner, the check and the builder |
+| `learn/bln.mjs` | Makes each lesson and tutorial a BioLang notebook (`.bln`) |
+| `learn/check-bln.mjs` | Runs each notebook and its BioLang program, and checks they give the same |
 | `learn/projects/` | The project files each language's download needs |
 | `learn/listed.json` | Entries that live elsewhere: tutorials, books, practice |
 | `learn/design/` | The shared BioLang design, copied from biolang-website; do not edit it here |
@@ -81,7 +85,10 @@ The runner exits with 1 when anything fails or differs without a reason. What it
    - `lesson.json` (schema 3): title, level, minutes, category (one of `learn/categories.json`), one to
      five tags, the source and its licence, each dataset with its URL and checksum, the programs with the
      command that runs each, the tables and checks that are compared, and for each reference tool every
-     expected difference with its reason and the least share of rows that must still agree.
+     expected difference with its reason and the least share of rows that must still agree. With
+     `"pairs": true` the page sets each step's pieces, the parts between blank lines, beside the same
+     pieces of the other program, line for line; the check then wants every program to cut each step into
+     as many pieces as BioLang.
    - `ATTRIBUTION.md`: the source, its authors and licence, and what was changed.
 3. Run it with `learn/run.mjs ... --all`, then `node learn/check.mjs`. Commit the programs, `results.json`
    and `figures/`, never data.
@@ -109,6 +116,51 @@ once with a mark before each step, which gives the output each step shows on the
 
 `learn/listed.json` lists the tutorials on the home page by their id (`"tutorial"`); while a tutorial has
 no page on the published site, its entry links to where it was before, or, for a draft, is left out.
+
+## Lessons as notebooks
+
+Every lesson and tutorial is also a BioLang notebook, made when the site is built and put beside its page
+(`lesson.bln`, or `<tutorial>.bln`), with a link under Files. It has the page's text and a cell for each step:
+the BioLang program cut where the page cuts it. Its front matter lists the data as inputs, with the address,
+size and SHA-256 the lesson gives (and for a file inside an archive, the archive and the file's path in it),
+so `bl notebook prepare` or the notebook page's Data panel fetches it, and `lesson:` links back to the page,
+which has the other languages, the references and the comparison. Exercises get an empty cell, and their
+answers are shown but do not run.
+
+Each reference program gets a notebook of its own beside the page, with the same text: Jupyter for Python
+(`lesson-pydeseq2.ipynb`) and R Markdown for R (`lesson-bioconductor.Rmd`), which RStudio and Quarto run.
+`learn/test.mjs` checks that every notebook's cells, put together, are its program, line for line, so
+each one runs what `learn/run.mjs` tested.
+
+```sh
+node learn/check-bln.mjs                                    # every notebook
+node learn/check-bln.mjs courses/<course>/<lesson> tutorials/<name> --write <folder>
+```
+
+The check runs each notebook with `bl notebook` and the lesson's program with `bl run`, each in a new folder
+with the data. Every line the program prints must come out of the notebook in the same order (a notebook
+may print more, as a cell shows its last value), and every file the program writes must be the same, byte
+for byte. It needs a `bl` that knows notebook inputs inside archives (BioLang 1.10), from `BIOLANG_CLI` or
+the `PATH`.
+
+## App lessons
+
+BioLang inside an app, one lesson for each app of
+[biolang-samples](https://github.com/oriclabs/biolang-samples):
+
+- web apps (`"kind": "web"` in `app.json`): the Shiny and Streamlit dashboards of its `apps/`, a section for
+  each tab with a picture of it in a browser. Their pictures and results come from its "Web apps" workflow,
+  which runs each app's tests and takes a picture of each tab in Chromium; the results are the checks the
+  tests made.
+- phone apps: the Flutter, React Native and .NET MAUI apps of its `mobile/`. Each runs the samples
+  unattended and shows a list of screens in turn (`TOUR` in its `mobile/tools/port_samples.py`); the lesson
+  has a section for each, with the picture of it on Android and on an iPhone. Their pictures and results
+  come from its "Mobile apps" workflow, which runs every app on an Android emulator and an iOS simulator.
+
+`node learn/import-app-run.mjs <run id>` downloads a run's artifacts with `gh`, copies `screen-<name>.png`
+to `apps/<id>/screens/<system>-<name>.png` and `results.json` to `apps/<id>/results/<system>.json` (the
+system is `web`, `android` or `ios`), and sets the lesson's commit to the one the run built. The check wants
+every picture and every result, everything passing, from the BioLang the lesson names.
 
 ## Notebook lessons
 

@@ -1,0 +1,356 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses 2a490d88",
+      "system": "win32 x64",
+      "inputs": "5353f20cbb4af32b",
+      "seconds": 23.6,
+      "output": "samples 8 x 9 columns\nTable: 8 rows x 4 cols\n id         | cell    | dex   | Run       \n <str>      | <str>   | <str> | <str>     \n -----------+---------+-------+-----------\n SRR1039508 | N61311  | untrt | SRR1039508\n SRR1039509 | N61311  | trt   | SRR1039509\n SRR1039512 | N052611 | untrt | SRR1039512\n SRR1039513 | N052611 | trt   | SRR1039513\n SRR1039516 | N080611 | untrt | SRR1039516\n SRR1039517 | N080611 | trt   | SRR1039517\n SRR1039520 | N061011 | untrt | SRR1039520\n SRR1039521 | N061011 | trt   | SRR1039521\n\nfiles: data/SRR1039508_quant.sf.gz data/SRR1039509_quant.sf.gz\nthere: true true\ntranscripts 205870 x 2 samples\nfirst: ENST00000456328.2 ENST00000450305.2 ENST00000488147.1 ENST00000619216.1 ENST00000473358.1 ENST00000469289.1\nsame transcripts in both: true\nGENCODE 29 transcripts 206694\ntranscripts without a gene in the GTF: 0\ngenes 58294 x 2 samples\nfirst: ENSG00000000003.14 ENSG00000000005.5 ENSG00000000419.12 ENSG00000000457.13 ENSG00000000460.16 ENSG00000000938.12\nTable: 3 rows x 7 cols\n gene               | counts_SRR1039508  | abundance_SRR1039508 | length_SRR1039508 | counts_SRR1039509 | abundance_SRR1039509 | length_SRR1039509\n <str>              | <dbl>              | <dbl>                | <dbl>             | <dbl>             | <dbl>                | <dbl>            \n -------------------+--------------------+----------------------+-------------------+-------------------+----------------------+------------------\n ENSG00000000003.14 | 708.164            | 25.290182            | 2052.313668969207 | 467.962           | 18.304444999999998   | 2025.386582926224\n ENSG00000000005.5  | 0.0                | 0.0                  | 784.0             | 0.0               | 0.0                  | 784.0            \n ENSG00000000419.12 | 455.00000000000006 | 37.253813            | 895.1637816347014 | 510.0             | 46.034374            | 877.6913683412312\n\nreads per sample: 21100805 19298584\nTable: 3 rows x 5 cols\n gene               | seqnames | start     | end       | strand\n <str>              | <str>    | <int>     | <int>     | <str> \n -------------------+----------+-----------+-----------+-------\n ENSG00000000003.14 | chrX     | 100627109 | 100639991 | -     \n ENSG00000000005.5  | chrX     | 100584802 | 100599885 | +     \n ENSG00000000419.12 | chr20    | 50934867  | 50958555  | -     \n\ngse is a RangedSummarizedExperiment\ngse: 58294 genes x 8 samples, assays counts abundance length\nfirst genes: ENSG00000000003.14 ENSG00000000005.5 ENSG00000000419.12\n  ENSG00000000003.14 708.164 467.962 900.992 424.368 1188.295 1090.668 805.929 599.337\n  ENSG00000000005.5 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000\n  ENSG00000000419.12 455.000 510.000 604.000 352.000 583.000 773.999 409.999 499.000\nreads: SRR1039508 21100805, SRR1039509 19298584, SRR1039512 26145537, SRR1039513 15688246, SRR1039516 25268618, SRR1039517 31891456, SRR1039520 19683767, SRR1039521 21813903\nTable: 5 rows x 5 cols\n gene               | seqnames | start     | end       | strand\n <str>              | <str>    | <int>     | <int>     | <str> \n -------------------+----------+-----------+-----------+-------\n ENSG00000000003.14 | chrX     | 100627109 | 100639991 | -     \n ENSG00000000005.5  | chrX     | 100584802 | 100599885 | +     \n ENSG00000000419.12 | chr20    | 50934867  | 50958555  | -     \n ENSG00000000457.13 | chr1     | 169849631 | 169894267 | -     \n ENSG00000000460.16 | chr1     | 169662007 | 169854080 | +     \n\nseqinfo: 25 sequences (1 circular) from hg38\nTable: 8 rows x 4 cols\n sample     | donor   | condition     | reads             \n <str>      | <str>   | <str>         | <dbl>             \n -----------+---------+---------------+-------------------\n SRR1039508 | N61311  | Untreated     | 21100804.92799984 \n SRR1039509 | N61311  | Dexamethasone | 19298583.89299973 \n SRR1039512 | N052611 | Untreated     | 26145536.859999906\n SRR1039513 | N052611 | Dexamethasone | 15688245.915000046\n SRR1039516 | N080611 | Untreated     | 25268617.983999904\n SRR1039517 | N080611 | Dexamethasone | 31891455.923999876\n SRR1039520 | N061011 | Untreated     | 19683766.82299989 \n SRR1039521 | N061011 | Dexamethasone | 21813902.973999828\n\nsaved genes_two_samples.csv, samples.csv and gene_ranges.csv",
+      "tables": "3cfa659be41abd13"
+    },
+    "tximeta": {
+      "state": "RAN",
+      "date": "2026-12-20",
+      "version": "1.28.3",
+      "system": "win32 x64",
+      "inputs": "3b1d69fb6765f73e",
+      "seconds": 38.1,
+      "output": "samples 8 x 9 columns\n              cell   dex        Run\nSRR1039508  N61311 untrt SRR1039508\nSRR1039509  N61311   trt SRR1039509\nSRR1039512 N052611 untrt SRR1039512\nSRR1039513 N052611   trt SRR1039513\nSRR1039516 N080611 untrt SRR1039516\nSRR1039517 N080611   trt SRR1039517\nSRR1039520 N061011 untrt SRR1039520\nSRR1039521 N061011   trt SRR1039521\nthere: true true\ntranscripts 205870 x 2 samples\nfirst: ENST00000456328.2 ENST00000450305.2 ENST00000488147.1 ENST00000619216.1 ENST00000473358.1 ENST00000469289.1\ntranscripts without a gene: 0\ngenes 58294 x 2 samples\nfirst: ENSG00000000003.14 ENSG00000000005.5 ENSG00000000419.12 ENSG00000000457.13 ENSG00000000460.16 ENSG00000000938.12\n                   SRR1039508 SRR1039509\nENSG00000000003.14    708.164    467.962\nENSG00000000005.5       0.000      0.000\nENSG00000000419.12    455.000    510.000\nreads per sample: 21100805 19298584\nGRanges object with 3 ranges and 2 metadata columns:\n                     seqnames              ranges strand |            gene_id\n                        <Rle>           <IRanges>  <Rle> |        <character>\n  ENSG00000000003.14     chrX 100627109-100639991      - | ENSG00000000003.14\n   ENSG00000000005.5     chrX 100584802-100599885      + |  ENSG00000000005.5\n  ENSG00000000419.12    chr20   50934867-50958555      - | ENSG00000000419.12\n                                                                        tx_ids\n                                                               <CharacterList>\n  ENSG00000000003.14 ENST00000612152.4,ENST00000373020.8,ENST00000614008.4,...\n   ENSG00000000005.5                       ENST00000373031.4,ENST00000485971.1\n  ENSG00000000419.12 ENST00000371588.9,ENST00000466152.5,ENST00000371582.8,...\n  -------\n  seqinfo: 25 sequences (1 circular) from hg38 genome\ngse: 58294 genes x 8 samples, assays counts abundance length\n                   SRR1039508 SRR1039509 SRR1039512 SRR1039513 SRR1039516\nENSG00000000003.14    708.164    467.962    900.992    424.368   1188.295\nENSG00000000005.5       0.000      0.000      0.000      0.000      0.000\nENSG00000000419.12    455.000    510.000    604.000    352.000    583.000\n                   SRR1039517 SRR1039520 SRR1039521\nENSG00000000003.14   1090.668    805.929    599.337\nENSG00000000005.5       0.000      0.000      0.000\nENSG00000000419.12    773.999    409.999    499.000\nSRR1039508 SRR1039509 SRR1039512 SRR1039513 SRR1039516 SRR1039517 SRR1039520 \n  21100805   19298584   26145537   15688246   25268618   31891456   19683767 \nSRR1039521 \n  21813903 \nGRanges object with 58294 ranges and 1 metadata column:\n                     seqnames              ranges strand |            gene_id\n                        <Rle>           <IRanges>  <Rle> |        <character>\n  ENSG00000000003.14     chrX 100627109-100639991      - | ENSG00000000003.14\n   ENSG00000000005.5     chrX 100584802-100599885      + |  ENSG00000000005.5\n  ENSG00000000419.12    chr20   50934867-50958555      - | ENSG00000000419.12\n  ENSG00000000457.13     chr1 169849631-169894267      - | ENSG00000000457.13\n  ENSG00000000460.16     chr1 169662007-169854080      + | ENSG00000000460.16\n                 ...      ...                 ...    ... .                ...\n   ENSG00000285990.1    chr14   19244904-19269380      - |  ENSG00000285990.1\n   ENSG00000285991.1     chr6 149817937-149896011      - |  ENSG00000285991.1\n   ENSG00000285992.1     chr8   47129262-47132628      + |  ENSG00000285992.1\n   ENSG00000285993.1    chr18   46409197-46410645      - |  ENSG00000285993.1\n   ENSG00000285994.1    chr10   12563151-12567351      + |  ENSG00000285994.1\n  -------\n  seqinfo: 25 sequences (1 circular) from hg38 genome\nSeqinfo object with 25 sequences (1 circular) from hg38 genome:\n  seqnames seqlengths isCircular genome\n  chr1      248956422      FALSE   hg38\n  chr2      242193529      FALSE   hg38\n  chr3      198295559      FALSE   hg38\n  chr4      190214555      FALSE   hg38\n  chr5      181538259      FALSE   hg38\n  ...             ...        ...    ...\n  chr21      46709983      FALSE   hg38\n  chr22      50818468      FALSE   hg38\n  chrX      156040895      FALSE   hg38\n  chrY       57227415      FALSE   hg38\n  chrM          16569       TRUE   hg38\nDataFrame with 8 rows and 3 columns\n                names    donor     condition\n             <factor> <factor>      <factor>\nSRR1039508 SRR1039508  N61311  Untreated    \nSRR1039509 SRR1039509  N61311  Dexamethasone\nSRR1039512 SRR1039512  N052611 Untreated    \nSRR1039513 SRR1039513  N052611 Dexamethasone\nSRR1039516 SRR1039516  N080611 Untreated    \nSRR1039517 SRR1039517  N080611 Dexamethasone\nSRR1039520 SRR1039520  N061011 Untreated    \nSRR1039521 SRR1039521  N061011 Dexamethasone\nsaved genes_two_samples.csv, samples.csv and gene_ranges.csv",
+      "tables": "602db153d129fbe3"
+    },
+    "pandas-rdata": {
+      "state": "RAN",
+      "date": "2026-12-20",
+      "version": "1.1.0",
+      "system": "win32 x64",
+      "inputs": "ac6ab773a1c328c1",
+      "seconds": 16.5,
+      "output": "samples 8 x 9 columns\n               cell    dex         Run\nSRR1039508   N61311  untrt  SRR1039508\nSRR1039509   N61311    trt  SRR1039509\nSRR1039512  N052611  untrt  SRR1039512\nSRR1039513  N052611    trt  SRR1039513\nSRR1039516  N080611  untrt  SRR1039516\nSRR1039517  N080611    trt  SRR1039517\nSRR1039520  N061011  untrt  SRR1039520\nSRR1039521  N061011    trt  SRR1039521\ntranscripts 205870 x 2 samples\nfirst: ENST00000456328.2 ENST00000450305.2 ENST00000488147.1 ENST00000619216.1 ENST00000473358.1 ENST00000469289.1\nGENCODE 29 transcripts 206694\ntranscripts without a gene in the GTF: 0\ngenes 58294 x 2 samples\nfirst: ENSG00000000003.14 ENSG00000000005.5 ENSG00000000419.12 ENSG00000000457.13 ENSG00000000460.16 ENSG00000000938.12\n                    counts_SRR1039508  ...  length_SRR1039509\ngene                                   ...                   \nENSG00000000003.14            708.164  ...        2025.386583\nENSG00000000005.5               0.000  ...         784.000000\nENSG00000000419.12            455.000  ...         877.691368\n\n[3 rows x 6 columns]\nreads per sample: 21100805 19298584\n                   seqnames      start        end strand\ngene                                                    \nENSG00000000003.14     chrX  100627109  100639991      -\nENSG00000000005.5      chrX  100584802  100599885      +\nENSG00000000419.12    chr20   50934867   50958555      -\ngse: 58294 genes x 8 samples, assays counts abundance length\n  ENSG00000000003.14 708.164 467.962 900.992 424.368 1188.295 1090.668 805.929 599.337\n  ENSG00000000005.5 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000\n  ENSG00000000419.12 455.000 510.000 604.000 352.000 583.000 773.999 409.999 499.000\nreads: SRR1039508 21100805, SRR1039509 19298584, SRR1039512 26145537, SRR1039513 15688246, SRR1039516 25268618, SRR1039517 31891456, SRR1039520 19683767, SRR1039521 21813903\n                 gene seqnames      start        end strand\n0  ENSG00000000003.14     chrX  100627109  100639991      -\n1   ENSG00000000005.5     chrX  100584802  100599885      +\n2  ENSG00000000419.12    chr20   50934867   50958555      -\n3  ENSG00000000457.13     chr1  169849631  169894267      -\n4  ENSG00000000460.16     chr1  169662007  169854080      +\nseqinfo: 25 sequences (1 circular) from hg38\n       sample    donor      condition         reads\n0  SRR1039508   N61311      Untreated  2.110080e+07\n1  SRR1039509   N61311  Dexamethasone  1.929858e+07\n2  SRR1039512  N052611      Untreated  2.614554e+07\n3  SRR1039513  N052611  Dexamethasone  1.568825e+07\n4  SRR1039516  N080611      Untreated  2.526862e+07\n5  SRR1039517  N080611  Dexamethasone  3.189146e+07\n6  SRR1039520  N061011      Untreated  1.968377e+07\n7  SRR1039521  N061011  Dexamethasone  2.181390e+07\nsaved genes_two_samples.csv, samples.csv and gene_ranges.csv",
+      "tables": "036f09f6a751e7ac"
+    }
+  },
+  "comparisons": {
+    "tximeta": [
+      {
+        "table": "genes_two_samples.csv",
+        "column": "counts_SRR1039508",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "abundance_SRR1039508",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "length_SRR1039508",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "counts_SRR1039509",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "abundance_SRR1039509",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "length_SRR1039509",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "seqnames",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "start",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "end",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "strand",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "donor",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "condition",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "reads",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.4884524708533485e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "gene_ranges.csv",
+        "column": "seqnames",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "gene_ranges.csv",
+        "column": "start",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "gene_ranges.csv",
+        "column": "end",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "gene_ranges.csv",
+        "column": "strand",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-rdata": [
+      {
+        "table": "genes_two_samples.csv",
+        "column": "counts_SRR1039508",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "abundance_SRR1039508",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "length_SRR1039508",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "counts_SRR1039509",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "abundance_SRR1039509",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "length_SRR1039509",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "seqnames",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "start",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "end",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes_two_samples.csv",
+        "column": "strand",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "donor",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "condition",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "reads",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.677709452606911e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "gene_ranges.csv",
+        "column": "seqnames",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "gene_ranges.csv",
+        "column": "start",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "gene_ranges.csv",
+        "column": "end",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "gene_ranges.csv",
+        "column": "strand",
+        "rows": 58294,
+        "same": 58294,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-21",
+    "inputs": "44518e37d289e1b0"
+  },
+  "problems": []
+}

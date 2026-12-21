@@ -1,0 +1,570 @@
+{
+  "schema": 3,
+  "id": "bioc-rnaseq-gene-set-analysis",
+  "type": "lesson",
+  "title": "Gene set enrichment: which kinds of genes change",
+  "summary": "Test the genes that change against gene sets: the genes on X and Y with Fisher's exact test, then Gene Ontology terms, KEGG pathways and MSigDB's hallmark sets with clusterProfiler's over-representation test, and draw the results.",
+  "category": "RNA-seq",
+  "tags": [
+    "gene sets",
+    "over-representation",
+    "Gene Ontology",
+    "KEGG",
+    "MSigDB"
+  ],
+  "level": "Intermediate",
+  "minutes": 60,
+  "needs": [
+    "Differential expression, the third lesson of this course"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "bioc-rnaseq",
+    "title": "RNA-seq analysis with Bioconductor, in every language",
+    "order": 5
+  },
+  "source": {
+    "title": "RNA-seq analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-rnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episode \"Gene set enrichment analysis\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE96870_counts_cerebellum.csv",
+      "title": "Reads of each gene in the 22 cerebellum samples (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_counts_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3032318,
+      "sha256": "d6dbc44f45f0d8735e3e087062b3ae5cab30d3a13bbeb06d20e7752e516de81f"
+    },
+    {
+      "path": "data/GSE96870_coldata_cerebellum.csv",
+      "title": "One row per sample: sex, day, infection, mouse",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_coldata_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 2339,
+      "sha256": "c599e76c822b61dd8f2c70f0d9b2ccf507eefebb72f73621c21bc439b735e15d"
+    },
+    {
+      "path": "data/GSE96870_rowranges.tsv",
+      "title": "One row per gene: place, Entrez ID, product and kind (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_rowranges.tsv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3384032,
+      "sha256": "2cf81af5a28abafc42857169ec427ec569396c41b642d35f2572bcff4e48d545"
+    },
+    {
+      "path": "data/mh.all.v2025.1.Mm.symbols.gmt",
+      "title": "MSigDB's 50 hallmark gene sets of mouse, as gene symbols (release 2025.1.Mm)",
+      "url": "https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2025.1.Mm/mh.all.v2025.1.Mm.symbols.gmt",
+      "page": "https://www.gsea-msigdb.org/gsea/msigdb/mouse/collections.jsp",
+      "bytes": 48008,
+      "sha256": "2909a73db35f66a538267fa88dd8260e864a5c8d84d3c49c5262fa6bdb6e0805"
+    },
+    {
+      "path": "data/org.Hs.eg.db_3.22.0.tar.gz",
+      "title": "Bioconductor's annotation of human genes: a SQLite file inside the package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Hs.eg.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Hs.eg.db.html",
+      "bytes": 104968958,
+      "sha256": "d1bddc418d000325874b86937f195399e58c68c029cc3c2ee1577adbef0d2a2e"
+    },
+    {
+      "path": "data/org.Mm.eg.db_3.22.0.tar.gz",
+      "title": "Bioconductor's annotation of mouse genes: a SQLite file inside the package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Mm.eg.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Mm.eg.db.html",
+      "bytes": 92817018,
+      "sha256": "63eb3ea5b0da0a1650007eaf6c27aa7de4738e7b3ff03c94851fbbb9da52919a"
+    },
+    {
+      "path": "data/GO.db_3.22.0.tar.gz",
+      "title": "The Gene Ontology's terms and their names: a SQLite file inside the package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/GO.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/GO.db.html",
+      "bytes": 25248437,
+      "sha256": "aec6fae909caaa323fde5cba15aedfc8a63ddfa3b47b0381550834c162a03ed2"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "r": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "javascript": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dart": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dotnet": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "go": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "c": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang."
+  },
+  "references": [
+    {
+      "id": "bioconductor-genesets",
+      "name": "R",
+      "tool": "DESeq2, clusterProfiler, enrichplot, org.Mm.eg.db, org.Hs.eg.db, GO.db, gplots and ggplot2",
+      "file": "reference/gene-sets.R",
+      "run": "Rscript gene-sets.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "differences": []
+    },
+    {
+      "id": "pydeseq2-genesets",
+      "name": "Python reference",
+      "tool": "PyDESeq2, SciPy, sqlite3, matplotlib and matplotlib-venn",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "PyDESeq2 fits the dispersions and their trend its own way, so it finds a few other genes, and the tests that start from them differ a little; the gene sets and the methods are the same.",
+      "differences": [
+        {
+          "tables": [
+            "numbers.csv"
+          ],
+          "columns": [
+            "value"
+          ],
+          "reason": "METHOD",
+          "least": 0.2
+        },
+        {
+          "tables": [
+            "enrich_go.csv"
+          ],
+          "columns": [
+            "Description",
+            "BgRatio"
+          ],
+          "reason": "METHOD",
+          "least": 0.95
+        },
+        {
+          "tables": [
+            "enrich_go.csv",
+            "enrich_kegg.csv",
+            "enrich_hallmark.csv",
+            "go_up.csv",
+            "go_down.csv"
+          ],
+          "columns": [
+            "Count"
+          ],
+          "reason": "METHOD",
+          "least": 0.8
+        },
+        {
+          "tables": [
+            "ora_hallmark.csv"
+          ],
+          "columns": [
+            "hits"
+          ],
+          "reason": "METHOD",
+          "least": 0.8
+        },
+        {
+          "tables": [
+            "go_metrics.csv"
+          ],
+          "columns": [
+            "DE_Ratio"
+          ],
+          "reason": "METHOD",
+          "least": 0.8
+        },
+        {
+          "tables": [
+            "go_metrics.csv"
+          ],
+          "columns": [
+            "GS_size"
+          ],
+          "reason": "METHOD",
+          "least": 0.95
+        },
+        {
+          "tables": [
+            "ora_hallmark.csv"
+          ],
+          "columns": [
+            "p_hallmark",
+            "p_coding",
+            "p_all"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "enrich_go.csv",
+            "enrich_kegg.csv",
+            "enrich_hallmark.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "qvalue"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "go_up.csv",
+            "go_down.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "log2_Enrichment"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "go_metrics.csv"
+          ],
+          "columns": [
+            "log2_Enrichment",
+            "zScore"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Gene set enrichment analysis",
+      "url": "https://github.com/carpentries-incubator/bioc-rnaseq/blob/main/episodes/07-gene-set-analysis.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Fisher's exact test, one side",
+        "fisher_exact(table, {alternative: \"greater\"})",
+        "fisher.test(t, alternative = \"greater\")",
+        "scipy.stats.fisher_exact(t, alternative=\"greater\")"
+      ],
+      [
+        "Hypergeometric upper tail",
+        "1 - phyper(k - 1, m, n, size)",
+        "1 - phyper(k - 1, m, n, size)",
+        "scipy.stats.hypergeom.sf(k - 1, N, K, n)"
+      ],
+      [
+        "Read a package's SQLite file",
+        "untar(archive, \"data\", folder); sqlite(file, {read_only: true})",
+        "library(org.Mm.eg.db)",
+        "tarfile + sqlite3.connect(\"file:...?mode=ro\", uri=True)"
+      ],
+      [
+        "KEGG's pathways of each gene",
+        "kegg_link(\"pathway\", \"hsa\")",
+        "clusterProfiler::download_KEGG(\"hsa\")",
+        "urllib: rest.kegg.jp/link/pathway/hsa"
+      ],
+      [
+        "Read a GMT file",
+        "read_gmt(path)",
+        "clusterProfiler::read.gmt(path)",
+        "a few lines of Python"
+      ],
+      [
+        "Over-representation test",
+        "enrich(genes, sets, background)",
+        "enrichGO(), enrichKEGG(), enricher()",
+        "scipy.stats.hypergeom, written out"
+      ],
+      [
+        "Benjamini-Hochberg",
+        "p_adjust(p, \"bh\")",
+        "p.adjust(p, \"BH\")",
+        "scipy.stats.false_discovery_control(p)"
+      ],
+      [
+        "Venn diagram",
+        "venn(sets)",
+        "gplots::venn(list(...))",
+        "matplotlib_venn.venn2(...)"
+      ],
+      [
+        "Point size from a column",
+        "layered_plot(t, {size_by: \"Count\"})",
+        "aes(size = Count)",
+        "ax.scatter(..., s=...)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "numbers.csv",
+      "rows": "numbers of the X and Y test",
+      "what": "Genes counted and the tests' p-values",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "go_bp_human.csv",
+      "rows": "Biological Process terms",
+      "what": "Human genes of each GO term",
+      "columns": [
+        "genes"
+      ]
+    },
+    {
+      "file": "kegg_human.csv",
+      "rows": "KEGG pathways",
+      "what": "Human genes of each KEGG pathway, and its name",
+      "columns": [
+        "genes",
+        "name"
+      ]
+    },
+    {
+      "file": "hallmark_sets.csv",
+      "rows": "hallmark sets",
+      "what": "Genes of each hallmark set",
+      "columns": [
+        "genes"
+      ]
+    },
+    {
+      "file": "enrich_go.csv",
+      "rows": "GO terms",
+      "what": "GO over-representation of the genes that change by day 8",
+      "columns": [
+        "Description",
+        "Count",
+        "BgRatio",
+        "pvalue",
+        "qvalue"
+      ]
+    },
+    {
+      "file": "enrich_kegg.csv",
+      "rows": "KEGG pathways",
+      "what": "KEGG over-representation of the same genes",
+      "columns": [
+        "Description",
+        "Count",
+        "BgRatio",
+        "pvalue",
+        "qvalue"
+      ]
+    },
+    {
+      "file": "enrich_hallmark.csv",
+      "rows": "hallmark sets",
+      "what": "Hallmark over-representation of the same genes",
+      "columns": [
+        "Count",
+        "BgRatio",
+        "pvalue",
+        "qvalue"
+      ]
+    },
+    {
+      "file": "ora_hallmark.csv",
+      "rows": "hallmark sets",
+      "what": "The course's own test with three universes",
+      "columns": [
+        "hits",
+        "gene_set_size",
+        "p_hallmark",
+        "p_coding",
+        "p_all"
+      ]
+    },
+    {
+      "file": "go_metrics.csv",
+      "rows": "GO terms",
+      "what": "The numbers behind the plots",
+      "columns": [
+        "DE_Ratio",
+        "GS_size",
+        "log2_Enrichment",
+        "zScore"
+      ]
+    },
+    {
+      "file": "go_up.csv",
+      "rows": "GO terms",
+      "what": "GO over-representation of the genes up by day 8",
+      "columns": [
+        "Count",
+        "pvalue",
+        "log2_Enrichment"
+      ]
+    },
+    {
+      "file": "go_down.csv",
+      "rows": "GO terms",
+      "what": "GO over-representation of the genes down by day 8",
+      "columns": [
+        "Count",
+        "pvalue",
+        "log2_Enrichment"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "venn.svg",
+      "what": "The genes that change between the sexes and the genes on X and Y",
+      "step": "The genes on X and Y.",
+      "references": {
+        "bioconductor-genesets": "venn.svg",
+        "pydeseq2-genesets": "venn.svg"
+      }
+    },
+    {
+      "file": "hypergeometric.svg",
+      "what": "The hypergeometric test as a picture: drawing the X and Y genes from all genes",
+      "step": "The hypergeometric distribution.",
+      "references": {
+        "bioconductor-genesets": "hypergeometric.svg",
+        "pydeseq2-genesets": "hypergeometric.svg"
+      }
+    },
+    {
+      "file": "compare_universes.svg",
+      "what": "Hallmark p-values with three universes",
+      "step": "Your own ORA.",
+      "references": {
+        "bioconductor-genesets": "compare_universes.svg",
+        "pydeseq2-genesets": "compare_universes.svg"
+      }
+    },
+    {
+      "file": "go_barplot.svg",
+      "what": "The 20 GO terms with the lowest adjusted p-values: genes of each",
+      "step": "Visualization.",
+      "references": {
+        "bioconductor-genesets": "go_barplot.svg",
+        "pydeseq2-genesets": "go_barplot.svg"
+      }
+    },
+    {
+      "file": "go_dotplot.svg",
+      "what": "The same terms: share of the genes, genes and adjusted p-value",
+      "step": "Visualization.",
+      "references": {
+        "bioconductor-genesets": "go_dotplot.svg",
+        "pydeseq2-genesets": "go_dotplot.svg"
+      }
+    },
+    {
+      "file": "enrichment_bars.svg",
+      "what": "Log enrichment of the top 10 terms, with their adjusted p-values",
+      "step": "Visualization.",
+      "references": {
+        "bioconductor-genesets": "enrichment_bars.svg",
+        "pydeseq2-genesets": "enrichment_bars.svg"
+      }
+    },
+    {
+      "file": "z_scores.svg",
+      "what": "z-scores of the top 10 terms",
+      "step": "Visualization.",
+      "references": {
+        "bioconductor-genesets": "z_scores.svg",
+        "pydeseq2-genesets": "z_scores.svg"
+      }
+    },
+    {
+      "file": "enrichment_padj.png",
+      "what": "Log enrichment against adjusted p-value for every term",
+      "step": "Visualization.",
+      "references": {
+        "bioconductor-genesets": "enrichment_padj.png",
+        "pydeseq2-genesets": "enrichment_padj.png"
+      }
+    },
+    {
+      "file": "up_down.svg",
+      "what": "The top 5 terms of the genes up and of the genes down",
+      "step": "Up and down separately.",
+      "references": {
+        "bioconductor-genesets": "up_down.svg",
+        "pydeseq2-genesets": "up_down.svg"
+      }
+    }
+  ],
+  "columns": {
+    "name": "Number",
+    "value": "Value",
+    "gene_set": "Gene set",
+    "gene": "Gene",
+    "go_id": "GO term",
+    "genes": "Genes",
+    "pathway": "Pathway",
+    "gs_name": "Hallmark set",
+    "ID": "Set",
+    "Description": "Description",
+    "Count": "Genes found",
+    "BgRatio": "Set size / background",
+    "pvalue": "p",
+    "qvalue": "q",
+    "hits": "Genes found",
+    "gene_set_size": "Set size",
+    "p_hallmark": "p, hallmark universe",
+    "p_coding": "p, protein-coding universe",
+    "p_all": "p, all genes",
+    "DE_Ratio": "Share found",
+    "GS_size": "Set size",
+    "log2_Enrichment": "Log enrichment",
+    "zScore": "z-score"
+  },
+  "checks": [
+    {
+      "what": "Genes changed between the sexes",
+      "pattern": "changed between the sexes (\\d+)"
+    },
+    {
+      "what": "Genes changed by day 8",
+      "pattern": "changed between day 0 and day 8 (\\d+)"
+    },
+    {
+      "what": "GO terms below the cut-offs",
+      "pattern": "GO terms below the cut-offs (\\d+)"
+    }
+  ],
+  "explained": [
+    "**PyDESeq2:** it fits the dispersions and their trend another way, so its lists of changed genes differ a little: 45 genes between the sexes against 54, and 1,152 by day 8 against 1,134. Every test that starts from a list differs with it: a few sets gain or lose a gene, and the p-values, the shares found, the log enrichments and the z-scores (which use the list's size) move with them. What does not start from a list is the same: the GO, KEGG and hallmark gene sets, the set sizes, and the p-value of the course's own 2 x 2 table.",
+    "**KEGG:** the pathways come from KEGG's REST service when the lesson runs, as the course's enrichKEGG takes them, so their genes can change between runs; every program reads them at the same time.",
+    "**MSigDB:** the course reads the hallmark sets through the msigdb package (release 7.4); every program here reads MSigDB's own file of release 2025.1, so the symbols are today's.",
+    "**The plots:** the bar and dot plots are drawn as enrichplot draws them: its text sizes, its colour bar turned over (the lowest adjusted p at the top), its terms wrapped as it wraps them, and in the dot plot the colour on a log scale and the points outlined and sized 3 to 8."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "28",
+      "158",
+      "3.906e-06"
+    ]
+  },
+  "words": [
+    "Fisher exact test",
+    "hypergeometric",
+    "clusterProfiler",
+    "enrichGO",
+    "enrichKEGG",
+    "enricher"
+  ]
+}

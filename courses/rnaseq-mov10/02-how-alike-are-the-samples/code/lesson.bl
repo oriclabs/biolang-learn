@@ -58,14 +58,13 @@ let least = range(0, 8)
     |> min()
 println(f"least alike in a group: {least:.4f}")
 # Each sample's group above its column, in pheatmap's colours and order.
-let marks = {column_annotations: {group: groups}, palette: "ggplot",
-    annotation_colors: {group: {control: "#00d65c", knockdown: "#ff9289", overexpression: "#82b7ff"}}}
-save_svg(clustered_heatmap(alike, {order: "hierarchical", title: "Correlation of the samples", ...marks,
-    theme: "ggplot", colors: "rdylbu", border: "#999999", row_labels_side: "right", column_label_angle: 90, width: 600, height: 600}), "heatmap.svg")
+let marks = {column_annotations: {sampletype: groups},
+    annotation_colors: {sampletype: {control: "#00d65c", knockdown: "#ff9289", overexpression: "#82b7ff"}}}
+save_svg(clustered_heatmap(alike, {order: "hierarchical", style: "pheatmap", ...marks, width: 672, height: 672}), "heatmap.svg")
 # The same in six blues without borders: the colours change how alike the samples look.
 let blues = ["#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c"]
-save_svg(clustered_heatmap(alike, {order: "hierarchical", title: "Correlation of the samples", ...marks,
-    theme: "ggplot", colors: blues, border: false, row_labels_side: "right", column_label_angle: 90, width: 600, height: 600}), "heatmap_blues.svg")
+save_svg(clustered_heatmap(alike, {order: "hierarchical", style: "pheatmap", ...marks, colors: blues, border: false,
+    width: 672, height: 672}), "heatmap_blues.svg")
 
 # Save the results.
 write_csv(places, "pca.csv")

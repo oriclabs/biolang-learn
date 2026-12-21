@@ -41,10 +41,9 @@ let within = names |> map(|a| names |> filter(|b| b != a && split(b, "_")[0] == 
     |> map(|b| pairs |> filter(|r| r.name == a) |> map(|r| r[b]))) |> flatten() |> flatten()
 println(f"least alike in a group: {min(within):.4f}")
 let yl_or_rd = ["#FFFFB2", "#FED976", "#FEB24C", "#FD8D3C", "#F03B20", "#BD0026"]
-save_svg(clustered_heatmap(alike, {order: "hierarchical", title: "", theme: "ggplot", colors: yl_or_rd, border: "#999999",
-    column_annotations: {genotype: genotype}, palette: "ggplot", legend_title: "",
-    annotation_colors: {genotype: {cKO: "#00DAE0", WT: "#FF9289"}},
-    row_labels_side: "right", column_label_angle: 90, width: 700, height: 600}), "heatmap.svg")
+save_svg(clustered_heatmap(alike, {order: "hierarchical", style: "pheatmap", colors: yl_or_rd,
+    column_annotations: {genotype: genotype}, annotation_colors: {genotype: {cKO: "#00DAE0", WT: "#FF9289"}},
+    width: 672, height: 576}), "heatmap.svg")
 
 # How strong are each sample's peaks?
 # Each sample's peaks, strongest first: the signal column of the narrowPeak file against its rank.

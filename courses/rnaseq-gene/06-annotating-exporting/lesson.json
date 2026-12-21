@@ -1,0 +1,301 @@
+{
+ "schema": 3,
+ "id": "rnaseq-gene-annotating-exporting",
+ "type": "lesson",
+ "title": "Which genes are these, and where do they lie?",
+ "summary": "Which genes are these, and where do they lie? Give each Ensembl ID its gene symbol and Entrez ID from Bioconductor's org.Hs.eg.db, save the results for a spreadsheet, and draw the changes along the genome around the gene that changes most surely.",
+ "category": "RNA-seq",
+ "tags": [
+  "gene annotation",
+  "org.Hs.eg.db",
+  "export",
+  "genome tracks",
+  "Gviz"
+ ],
+ "level": "Intermediate",
+ "minutes": 25,
+ "needs": [
+  "How do the results look?, the fifth lesson of this course"
+ ],
+ "biolang": "1.10.0",
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "rnaseq-gene",
+  "title": "The Bioconductor RNA-seq workflow, in every language",
+  "order": 6
+ },
+ "source": {
+  "title": "RNA-seq workflow: gene-level exploratory analysis and differential expression (rnaseqGene 1.34.0)",
+  "authors": "authors of the rnaseqGene workflow, Michael I. Love, Simon Anders, Vladislav Kim and Wolfgang Huber",
+  "url": "https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html",
+  "licence": "Artistic-2.0",
+  "licenceUrl": "https://opensource.org/license/artistic-2-0",
+  "changed": "The steps follow the workflow's section \"Annotating and exporting results\" one by one; the R reference is the workflow's own code, loading gse from data/, running the write.csv the workflow leaves unrun, with the column names the other programs use, and writing the tables the other programs write. The text and the other code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/gse.rda",
+   "title": "The whole experiment summarized to genes, as the airway package keeps it",
+   "url": "https://bioconductor.org/packages/3.22/data/experiment/src/contrib/airway_1.30.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/data/experiment/html/airway.html",
+   "bytes": 6197323,
+   "sha256": "95e1e05c9d4b54034417a64ec07d4be9e315a427d09e78c4f424fe7ceb645602",
+   "archive": {
+    "format": "tar.gz",
+    "sha256": "78f2179b25983313d5450876236f92b58c10d0845d62b7a832329e32c871cad1",
+    "bytes": 24756052,
+    "member": "airway/data/gse.rda"
+   }
+  },
+  {
+   "path": "data/org.Hs.eg.db_3.22.0.tar.gz",
+   "title": "Bioconductor's annotation of human genes: a SQLite file inside the package",
+   "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Hs.eg.db_3.22.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Hs.eg.db.html",
+   "bytes": 104968958,
+   "sha256": "d1bddc418d000325874b86937f195399e58c68c029cc3c2ee1577adbef0d2a2e"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "rnaseqGene workflow (Bioconductor 3.22)",
+   "url": "https://bioconductor.org/packages/3.22/workflows/html/rnaseqGene.html"
+  }
+ ],
+ "references": [
+  {
+   "id": "bioconductor-annotating",
+   "name": "R",
+   "tool": "DESeq2, apeglm, AnnotationDbi, org.Hs.eg.db and Gviz",
+   "file": "reference/bioconductor.R",
+   "run": "Rscript bioconductor.R",
+   "made": "The workflow's own code, loading gse from data/, with the tables the other programs write",
+   "differences": [
+    {
+     "tables": [
+      "results.csv"
+     ],
+     "columns": [
+      "pvalue",
+      "padj"
+     ],
+     "reason": "SEARCH",
+     "least": 0.95
+    },
+    {
+     "tables": [
+      "window.csv"
+     ],
+     "columns": [
+      "log2fc"
+     ],
+     "reason": "SEARCH",
+     "least": 0.5
+    }
+   ]
+  },
+  {
+   "id": "pydeseq2-plotting",
+   "name": "Python reference",
+   "tool": "PyDESeq2, sqlite3 and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us: PyDESeq2's fit, tests and apeglm shrinkage, org.Hs.eg.db's SQLite file read as mapIds reads it, and matplotlib's tracks",
+   "note": "PyDESeq2 takes no transcript lengths, so its means, changes and tests differ from DESeq2's, and its most surely changed gene is another, so the window around it is too.",
+   "differences": [
+    {
+     "tables": [
+      "results.csv"
+     ],
+     "columns": [
+      "list",
+      "base_mean",
+      "log2fc",
+      "se",
+      "stat",
+      "pvalue",
+      "padj",
+      "symbol",
+      "entrez"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    },
+    {
+     "tables": [
+      "window.csv"
+     ],
+     "columns": [
+      "list",
+      "chrom",
+      "start",
+      "end",
+      "strand",
+      "log2fc",
+      "padj",
+      "group",
+      "status"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    }
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "file": "names.csv",
+   "rows": "genes",
+   "what": "Each gene's symbol and Entrez ID, the first org.Hs.eg.db gives for its Ensembl ID",
+   "columns": [
+    "symbol",
+    "entrez"
+   ]
+  },
+  {
+   "file": "results.csv",
+   "rows": "genes",
+   "what": "The 100 genes with the smallest p-values, with their names",
+   "columns": [
+    "base_mean",
+    "log2fc",
+    "se",
+    "stat",
+    "pvalue",
+    "padj",
+    "symbol",
+    "entrez"
+   ]
+  },
+  {
+   "file": "window.csv",
+   "rows": "genes",
+   "what": "The genes within a million bases of the top gene, with their shrunken change and the name the plot gives them",
+   "columns": [
+    "chrom",
+    "start",
+    "end",
+    "strand",
+    "log2fc",
+    "padj",
+    "group",
+    "status"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "tracks.svg",
+   "what": "The shrunken changes of the genes around MAOA, under the genome's coordinates, with the genes as arrows, pink when padj < 0.05",
+   "step": "Plot the changes along the genome.",
+   "references": {
+    "bioconductor-annotating": "tracks.svg",
+    "pydeseq2-plotting": "tracks.svg"
+   },
+   "notes": {
+    "pydeseq2-plotting": "Another gene, PyDESeq2's: SPARCL1 on chromosome 4, with 17 genes around it."
+   },
+   "numbers": "window.csv"
+  }
+ ],
+ "columns": {
+  "gene": "Gene",
+  "symbol": "Gene symbol",
+  "entrez": "Entrez Gene ID",
+  "base_mean": "Mean of normalized counts",
+  "log2fc": "log2 fold change",
+  "se": "Its standard error",
+  "stat": "Wald statistic",
+  "pvalue": "p-value",
+  "padj": "Adjusted p-value (Benjamini-Hochberg)",
+  "chrom": "Chromosome",
+  "start": "Start",
+  "end": "End",
+  "strand": "Strand",
+  "group": "Name on the plot",
+  "status": "padj below 0.05"
+ },
+ "checks": [
+  {
+   "what": "Genes given a symbol",
+   "pattern": "named: (\\d+)"
+  },
+  {
+   "what": "The window around the top gene",
+   "pattern": "window: (\\S+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "Bioconductor",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Open org.Hs.eg.db",
+    "sqlite(file, {read_only: true})",
+    "library(org.Hs.eg.db)",
+    "sqlite3.connect(file)"
+   ],
+   [
+    "First symbol for each Ensembl ID",
+    "sql(hs, \"SELECT ... MIN(ensembl.rowid) ... GROUP BY ensembl_id\")",
+    "mapIds(org.Hs.eg.db, keys, \"SYMBOL\", \"ENSEMBL\", multiVals = \"first\")",
+    "the same SQL"
+   ],
+   [
+    "Order by p-value",
+    "sort_by(\\|g\\| g.pvalue)",
+    "res[order(res$pvalue), ]",
+    "DataFrame.sort_values(\"pvalue\")"
+   ],
+   [
+    "Save for a spreadsheet",
+    "write_csv(t, \"results.csv\")",
+    "write.csv(df, \"results.csv\")",
+    "DataFrame.to_csv(\"results.csv\")"
+   ],
+   [
+    "Genes near a gene",
+    "filter by chrom, start and end",
+    "resGR %over% (resGR[gene] + 1e6)",
+    "boolean masks"
+   ],
+   [
+    "Genome tracks",
+    "track_plot(tracks)",
+    "plotTracks(list(GenomeAxisTrack(), DataTrack(...), AnnotationTrack(...)))",
+    "matplotlib axes"
+   ]
+  ]
+ },
+ "explained": [
+  "**DESeq2:** every gene gets the same symbol and Entrez ID as mapIds gives it. The tests match DESeq2's in the first four digits or more, and the shrunken changes in the window within 0.001, as in the last lesson.",
+  "**PyDESeq2:** it takes no transcript lengths, so its tests differ and its most surely changed gene is SPARCL1 rather than MAOA; its names come from the same database by the same rule."
+ ],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "200 unnamed, 101 up",
+   "10 genes, then ERGIC1"
+  ]
+ }
+}

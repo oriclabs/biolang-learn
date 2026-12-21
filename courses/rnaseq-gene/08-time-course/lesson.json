@@ -1,0 +1,391 @@
+{
+ "schema": 3,
+ "id": "rnaseq-gene-time-course",
+ "type": "lesson",
+ "title": "Which genes answer stress differently without atf21?",
+ "summary": "Which genes answer stress differently without atf21? Fission yeast, wild type and an atf21 deletion, sampled six times over three hours of oxidative stress: a likelihood ratio test finds the genes whose change over time differs between the strains, then a Wald test looks at one time point and a heatmap clusters the genes by their fold changes.",
+ "category": "RNA-seq",
+ "tags": [
+  "time course",
+  "likelihood ratio test",
+  "interaction",
+  "fission yeast",
+  "heatmap"
+ ],
+ "level": "Advanced",
+ "minutes": 25,
+ "needs": [
+  "Can we find a batch effect nobody wrote down?, the seventh lesson of this course"
+ ],
+ "biolang": "1.10.0",
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "rnaseq-gene",
+  "title": "The Bioconductor RNA-seq workflow, in every language",
+  "order": 8
+ },
+ "source": {
+  "title": "RNA-seq workflow: gene-level exploratory analysis and differential expression (rnaseqGene 1.34.0)",
+  "authors": "authors of the rnaseqGene workflow, Michael I. Love, Simon Anders, Vladislav Kim and Wolfgang Huber",
+  "url": "https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html",
+  "licence": "Artistic-2.0",
+  "licenceUrl": "https://opensource.org/license/artistic-2-0",
+  "changed": "The steps follow the workflow's section \"Time course experiments\" one by one; the R reference is the workflow's own code, loading fission from data/ rather than from the installed fission package, with stat_summary's fun.y renamed fun as ggplot2 3.4 renamed it, saving each plot at the workflow's size and writing the tables the other programs write. The text and the other code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/fission.RData",
+   "title": "The fission yeast time course summarized to genes, as the fission package keeps it",
+   "url": "https://bioconductor.org/packages/3.22/data/experiment/src/contrib/fission_1.30.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/data/experiment/html/fission.html",
+   "bytes": 429436,
+   "sha256": "33d85d0c8f5f1394e2e1041479280b6b04f12f607b8a76f711a3c960f803ae34",
+   "archive": {
+    "format": "tar.gz",
+    "sha256": "9e44737854f7f4b69fbf6b2f71821e1510dc392ce0bad769cfcbc43c60d326cb",
+    "bytes": 437234,
+    "member": "fission/data/fission.RData"
+   }
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "rnaseqGene workflow (Bioconductor 3.22)",
+   "url": "https://bioconductor.org/packages/3.22/workflows/html/rnaseqGene.html"
+  }
+ ],
+ "references": [
+  {
+   "id": "bioconductor-plotting",
+   "name": "R",
+   "tool": "DESeq2, ggplot2 and pheatmap",
+   "file": "reference/bioconductor.R",
+   "run": "Rscript bioconductor.R",
+   "made": "The workflow's own code, loading fission from data/, with the tables the other programs write",
+   "differences": [
+    {
+     "tables": [
+      "time_course.csv"
+     ],
+     "columns": [
+      "stat"
+     ],
+     "reason": "SEARCH",
+     "least": 0.999
+    },
+    {
+     "tables": [
+      "minute30.csv"
+     ],
+     "columns": [
+      "log2fc",
+      "stat"
+     ],
+     "reason": "SEARCH",
+     "least": 0.999
+    },
+    {
+     "tables": [
+      "coefficients.csv"
+     ],
+     "columns": [
+      "strain_mut_vs_wt",
+      "minute_15_vs_0",
+      "minute_30_vs_0",
+      "minute_60_vs_0",
+      "minute_180_vs_0",
+      "strainmut.minute15",
+      "strainmut.minute30",
+      "strainmut.minute60",
+      "strainmut.minute120",
+      "strainmut.minute180"
+     ],
+     "reason": "SEARCH",
+     "least": 0.998
+    }
+   ],
+   "note": "DESeq2's search for each gene's final dispersion stops a little short of the maximum for about one gene in a hundred (by up to 0.3%), so those genes' coefficients and statistics differ from BioLang's in the fourth digit; the genes found are the same."
+  },
+  {
+   "id": "pydeseq2-plotting",
+   "name": "Python reference",
+   "tool": "PyDESeq2, scipy, matplotlib and rdata",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us: PyDESeq2's fit with the interaction, its likelihood ratio and Wald tests, scipy's clustering and matplotlib's plots",
+   "note": "PyDESeq2 estimates the dispersions a little differently from DESeq2, so its statistics and p-values differ in the last digits; the genes found are the same.",
+   "differences": [
+    {
+     "tables": [
+      "time_course.csv"
+     ],
+     "columns": [
+      "stat",
+      "pvalue",
+      "padj"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    },
+    {
+     "tables": [
+      "minute30.csv"
+     ],
+     "columns": [
+      "log2fc",
+      "se",
+      "stat",
+      "pvalue"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    },
+    {
+     "tables": [
+      "coefficients.csv"
+     ],
+     "columns": [
+      "Intercept",
+      "strain_mut_vs_wt",
+      "minute_15_vs_0",
+      "minute_30_vs_0",
+      "minute_60_vs_0",
+      "minute_120_vs_0",
+      "minute_180_vs_0",
+      "strainmut.minute15",
+      "strainmut.minute30",
+      "strainmut.minute60",
+      "strainmut.minute120",
+      "strainmut.minute180"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    },
+    {
+     "tables": [
+      "heatmap.csv"
+     ],
+     "columns": [
+      "minute_30_vs_0",
+      "minute_180_vs_0",
+      "strainmut.minute15",
+      "strainmut.minute120",
+      "strainmut.minute180"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    }
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "file": "time_course.csv",
+   "rows": "genes",
+   "what": "Each gene's likelihood ratio test of the strain:minute terms: its mean count, the statistic and p-values",
+   "columns": [
+    "symbol",
+    "base_mean",
+    "stat",
+    "pvalue",
+    "padj"
+   ]
+  },
+  {
+   "file": "top_gene_counts.csv",
+   "rows": "samples",
+   "what": "The normalized counts (plus 0.5) of the gene with the smallest adjusted p-value, with each sample's minute and strain",
+   "columns": [
+    "minute",
+    "strain",
+    "count"
+   ]
+  },
+  {
+   "file": "minute30.csv",
+   "rows": "genes",
+   "what": "Each gene's Wald test of strainmut.minute30: how much more the mutant's level changed by minute 30 than the wild type's",
+   "columns": [
+    "base_mean",
+    "log2fc",
+    "se",
+    "stat",
+    "pvalue",
+    "padj"
+   ]
+  },
+  {
+   "file": "coefficients.csv",
+   "rows": "genes",
+   "what": "Each gene's fitted coefficients, log2 fold changes named as DESeq2's resultsNames() names them",
+   "columns": [
+    "Intercept",
+    "strain_mut_vs_wt",
+    "minute_15_vs_0",
+    "minute_30_vs_0",
+    "minute_60_vs_0",
+    "minute_120_vs_0",
+    "minute_180_vs_0",
+    "strainmut.minute15",
+    "strainmut.minute30",
+    "strainmut.minute60",
+    "strainmut.minute120",
+    "strainmut.minute180"
+   ]
+  },
+  {
+   "file": "heatmap.csv",
+   "rows": "genes",
+   "what": "The fold changes over time of the 20 genes with the smallest adjusted p-values, cut at -3 and 3",
+   "columns": [
+    "minute_15_vs_0",
+    "minute_30_vs_0",
+    "minute_60_vs_0",
+    "minute_120_vs_0",
+    "minute_180_vs_0",
+    "strainmut.minute15",
+    "strainmut.minute30",
+    "strainmut.minute60",
+    "strainmut.minute120",
+    "strainmut.minute180"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "fission_counts.svg",
+   "what": "The normalized counts of the gene with the smallest adjusted p-value over time, by strain, with a line through each strain's means",
+   "step": "Plot the counts of the top gene over time.",
+   "references": {
+    "bioconductor-plotting": "fission_counts.svg",
+    "pydeseq2-plotting": "fission_counts.svg"
+   },
+   "numbers": "top_gene_counts.csv"
+  },
+  {
+   "file": "fission_heatmap.svg",
+   "what": "The fold changes over time of the 20 genes with the smallest adjusted p-values, the genes clustered",
+   "step": "Cluster the genes by their profiles.",
+   "references": {
+    "bioconductor-plotting": "fission_heatmap.svg",
+    "pydeseq2-plotting": "fission_heatmap.svg"
+   },
+   "numbers": "heatmap.csv"
+  }
+ ],
+ "columns": {
+  "gene": "Gene",
+  "sample": "Sample",
+  "symbol": "Gene symbol",
+  "base_mean": "Mean normalized count",
+  "stat": "Test statistic",
+  "pvalue": "p-value",
+  "padj": "Adjusted p-value",
+  "minute": "Minute",
+  "strain": "Strain",
+  "count": "Normalized count + 0.5",
+  "log2fc": "log2 fold change",
+  "se": "Standard error",
+  "Intercept": "Intercept",
+  "strain_mut_vs_wt": "Mutant vs wild type at minute 0",
+  "minute_15_vs_0": "Minute 15 vs 0, wild type",
+  "strainmut.minute15": "Extra change in the mutant by minute 15",
+  "minute_30_vs_0": "Minute 30 vs 0, wild type",
+  "strainmut.minute30": "Extra change in the mutant by minute 30",
+  "minute_60_vs_0": "Minute 60 vs 0, wild type",
+  "strainmut.minute60": "Extra change in the mutant by minute 60",
+  "minute_120_vs_0": "Minute 120 vs 0, wild type",
+  "strainmut.minute120": "Extra change in the mutant by minute 120",
+  "minute_180_vs_0": "Minute 180 vs 0, wild type",
+  "strainmut.minute180": "Extra change in the mutant by minute 180"
+ },
+ "checks": [
+  {
+   "what": "Genes with a strain-specific change over time",
+   "pattern": "strain-specific over time: (\\d+)"
+  },
+  {
+   "what": "The gene with the smallest adjusted p-value",
+   "pattern": "top gene: (\\S+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "Bioconductor",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Design with an interaction",
+    "model_matrix(info, \"~ strain + minute + strain:minute\")",
+    "DESeqDataSet(fission, ~ strain + minute + strain:minute)",
+    "DeseqDataSet(design=\"~ strain + minute + strain:minute\")"
+   ],
+   [
+    "Minutes as ordered categories",
+    "set_measure(info, \"minute\", \"nominal\")",
+    "factor minute (as stored)",
+    "pd.Categorical(categories=...)"
+   ],
+   [
+    "Likelihood ratio test",
+    "nb_test(fit, {reduced: model_matrix(info, \"~ strain + minute\")})",
+    "DESeq(dds, test = \"LRT\", reduced = ~ strain + minute)",
+    "DeseqStats(dds, reduced=\"~ strain + minute\")"
+   ],
+   [
+    "Wald test of one coefficient",
+    "nb_test(fit, \"strainmut:minute30\")",
+    "results(dds, name = \"strainmut.minute30\", test = \"Wald\")",
+    "DeseqStats(dds, contrast=weights)"
+   ],
+   [
+    "Fitted coefficients",
+    "fit.coefficients",
+    "coef(dds)",
+    "dds.varm[\"LFC\"] / log(2)"
+   ],
+   [
+    "Counts with a line through the means",
+    "layered_plot(..., layers: [{geom: \"point\"}, {geom: \"line\", data: means}])",
+    "geom_point() + stat_summary(fun = mean, geom = \"line\")",
+    "ax.scatter, ax.plot"
+   ],
+   [
+    "Heatmap clustered by rows",
+    "clustered_heatmap(mat, {dendrogram: \"row\", column_order: ...})",
+    "pheatmap(mat, cluster_col = FALSE)",
+    "scipy linkage, imshow"
+   ]
+  ]
+ },
+ "explained": [
+  "**DESeq2:** the gene-wise dispersions agree with DESeq2's to 13 digits. For about one gene in a hundred DESeq2's search for the final dispersion stops short of the maximum, by up to 0.3% (BioLang's value scores higher on the same posterior), so those genes' coefficients and statistics differ in the fourth digit; the same 15 genes are found.",
+  "**PyDESeq2:** it estimates the dispersions its own way, so its statistics differ in the third digit, and more for genes with few counts; the same 15 genes are found in the same order."
+ ],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "4700",
+   "2 SPNCRNA.1457"
+  ]
+ }
+}

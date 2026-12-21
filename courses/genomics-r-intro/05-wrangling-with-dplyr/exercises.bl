@@ -1,0 +1,8 @@
+# 1. How many SNPs (not indels) of SRR2584866 have a mapping quality (MQ) below 60?
+let variants = read_csv("data/combined_tidy_vcf.csv")
+println(f"1. {variants |> filter(|v| v.sample_id == \"SRR2584866\" && !v.INDEL && v.MQ < 60) |> nrow()}")
+
+# 2. What is the mean call quality (QUAL) of the indels of each sample, to one decimal, in the order of their names?
+let q = variants |> filter(|v| v.INDEL) |> group_by("sample_id") |> summarize(|id, rows| {sample_id: id, q: mean(rows.QUAL)})
+    |> sort_by(|s| s.sample_id) |> map(|s| f"{s.q:.1f}")
+println(f"2. {q |> join(\" \")}")

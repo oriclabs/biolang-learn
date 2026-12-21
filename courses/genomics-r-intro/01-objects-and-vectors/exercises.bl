@@ -1,0 +1,9 @@
+# 1. How many letters do the six gene names OXTR, ACTN3, AR, OPRM1, CYP1A1 and APOA5 have in all?
+let genes = ["OXTR", "ACTN3", "AR", "OPRM1", "CYP1A1", "APOA5"]
+println(f"1. {genes |> map(len) |> sum()}")
+
+# 2. Which of the SNPs rs53576, rs1815739, rs6152 and rs1799971 lie above 60 Mb?
+let snps = ["rs53576", "rs1815739", "rs6152", "rs1799971"]
+let positions = [8762685, 66560624, 67545785, 154039662]
+let above = range(0, len(snps)) |> filter(|i| positions[i] > 60000000) |> map(|i| snps[i])
+println(f"2. {above |> join(\" \")}")

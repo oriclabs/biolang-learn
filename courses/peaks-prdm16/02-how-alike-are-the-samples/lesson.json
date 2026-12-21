@@ -189,26 +189,10 @@
             "pca.csv"
           ],
           "columns": [
-            "PC1",
-            "PC2"
+            "PC1"
           ],
           "reason": "SEARCH",
           "least": 0
-        },
-        {
-          "tables": [
-            "vst.csv"
-          ],
-          "columns": [
-            "cKO_1",
-            "cKO_2",
-            "cKO_3",
-            "WT_1",
-            "WT_2",
-            "WT_3"
-          ],
-          "reason": "SEARCH",
-          "least": 0.05
         }
       ]
     },
@@ -426,7 +410,13 @@
     "PC2": "PC2",
     "peaks": "Peaks",
     "median_enrichment": "Median enrichment",
-    "above_4": "Enrichment of 4 or more"
+    "above_4": "Enrichment of 4 or more",
+    "cKO_1": "cKO 1",
+    "cKO_2": "cKO 2",
+    "cKO_3": "cKO 3",
+    "WT_1": "WT 1",
+    "WT_2": "WT 2",
+    "WT_3": "WT 3"
   },
   "checks": [
     {
@@ -451,9 +441,9 @@
     }
   ],
   "explained": [
-    "**DESeq2:** the same transformation, fitted to the same 1000 bins. Its curve of how much bins vary with their level comes from each bin's own estimate, and DESeq2's search for those stops at other values: over half of the bins sit at the lowest dispersion either tool allows, where the search has little to go on. So the two curves differ a little, and the transformed counts by 0.017 on the log2 scale for a typical bin, at most 0.032.",
-    "The correlations follow to four digits. The places on the components differ by up to 5%: cKO_3 sits at -0.82 on the first component here and at -0.78 in DESeq2.",
-    "**PyDESeq2:** it fits the curve another way, to every bin rather than to 1000 of them, so its transformed counts differ more, up to 0.14 for bins with few reads. The first component holds 33.3% of the variance there, against 33.0%.",
+    "**DESeq2:** the same transformation, fitted to the same 1000 bins, and the transformed counts agree with DESeq2's for every bin. Over half of the bins sit at the lowest dispersion either tool allows, where DESeq2's search for each bin's own estimate has little to go on and stops at slightly other values. That is too little to show in the transformed counts, but it shows in the fourth digit of the first component: cKO_3 sits at -0.7753 on it here and at -0.7764 in DESeq2.",
+    "The correlations follow to four digits, and the components hold the same shares of the variance: 32.9% and 22.2%.",
+    "**PyDESeq2:** it fits the curve another way, to every bin rather than to 1000 of them, so its transformed counts differ more, up to 0.18 for bins with few reads. The first component holds 33.3% of the variance there, against 32.9%.",
     "None of this changes the picture: in every tool the first component separates WT from cKO, and the peak tables, which need no fitting, are the same to the last digit."
   ],
   "exercises": {

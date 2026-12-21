@@ -1,0 +1,34 @@
+# 1. We saved the genome as data/ecoli_rel606.fasta.gz. What is its real name?
+mkdir("data/ref_genome")
+gunzip("data/ecoli_rel606.fasta.gz", "data/ref_genome/ecoli_rel606.fasta")
+let genome = read_fasta("data/ref_genome/ecoli_rel606.fasta") |> first()
+println(f"1. {genome.id} {genome.description}")
+
+# 2. How many variants are in the filtered VCF file? The course's whole workflow for SRR2584866,
+#    each tool in its BioContainers image.
+let image = |name, version| f"quay.io/biocontainers/{name}:{version}"
+let run = |tool, cmd| {
+    let r = container_run(tool, cmd)
+    if r.exit_code != 0 { error(r.stderr) }
+    r
+}
+let bwa = image("bwa", "0.7.17--he4a0461_11")
+let samtools = image("samtools", "1.9--h10a08f8_12")
+let bcftools = image("bcftools", "1.8--h4da6232_3")
+untar("data/sub.tar.gz", "data/trimmed_fastq_small")
+["sam", "bam", "bcf", "vcf"] |> each(|d| mkdir(f"results/{d}"))
+run(bwa, "bwa index data/ref_genome/ecoli_rel606.fasta")
+run(bwa, "bwa mem data/ref_genome/ecoli_rel606.fasta data/trimmed_fastq_small/SRR2584866_1.trim.sub.fastq data/trimmed_fastq_small/SRR2584866_2.trim.sub.fastq > results/sam/SRR2584866.aligned.sam")
+run(samtools, "samtools view -S -b results/sam/SRR2584866.aligned.sam > results/bam/SRR2584866.aligned.bam")
+run(samtools, "samtools sort -o results/bam/SRR2584866.aligned.sorted.bam results/bam/SRR2584866.aligned.bam")
+run(bcftools, "bcftools mpileup -O b -o results/bcf/SRR2584866_raw.bcf -f data/ref_genome/ecoli_rel606.fasta results/bam/SRR2584866.aligned.sorted.bam")
+run(bcftools, "bcftools call --ploidy 1 -m -v -o results/vcf/SRR2584866_variants.vcf results/bcf/SRR2584866_raw.bcf")
+run(bcftools, "cp /usr/local/bin/vcfutils.pl results/vcfutils.pl")
+run(image("perl", "5.32"), "perl results/vcfutils.pl varFilter results/vcf/SRR2584866_variants.vcf > results/vcf/SRR2584866_final_variants.vcf")
+let lines = read_lines("results/vcf/SRR2584866_final_variants.vcf") |> filter(|l| !starts_with(l, "#"))
+println(f"2. {len(lines)} variants")
+
+# 3. What variant is at position 4377265, and what is the genome's own base there?
+let at = pileup("results/bam/SRR2584866.aligned.sorted.bam", "CP000819.1:4377265-4377265") |> first()
+let seen = [["A", at.A], ["C", at.C], ["G", at.G], ["T", at.T]] |> sort_by(|b| -b[1]) |> first()
+println(f"3. {seen[0]} in {seen[1]} of {at.depth} reads; the genome has {substr(str(genome.seq), 4377264, 1)}")

@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "id": "react-native",
+  "order": 4,
+  "title": "BioLang in a React Native app",
+  "summary": "A React Native app that runs 34 BioLang samples on Android and iOS with @biolang/react-native and checks every output.",
+  "framework": "React Native",
+  "language": "JavaScript",
+  "level": "Intermediate",
+  "category": "Apps",
+  "minutes": 20,
+  "biolang": "1.9.2",
+  "package": {
+    "name": "@biolang/react-native",
+    "install": "npm install @biolang/react-native",
+    "page": "https://www.npmjs.com/package/@biolang/react-native"
+  },
+  "source": {
+    "repo": "oriclabs/biolang-samples",
+    "commit": "89f93647dd90bab345106af8f4d1e48e522f726d",
+    "folder": "mobile/react-native"
+  },
+  "needs": "Node 22.11 or later; for Android the Android SDK, NDK and JDK 17, for iOS a Mac with Xcode and CocoaPods.",
+  "build": {
+    "android": [
+      "git clone https://github.com/oriclabs/biolang-samples",
+      "cd biolang-samples",
+      "python mobile/tools/port_samples.py",
+      "cd mobile/react-native",
+      "npm install",
+      "npm run android -- --mode release"
+    ],
+    "ios": [
+      "git clone https://github.com/oriclabs/biolang-samples",
+      "cd biolang-samples",
+      "python mobile/tools/port_samples.py",
+      "cd mobile/react-native",
+      "npm install",
+      "bundle install && (cd ios && bundle exec pod install)",
+      "npm run ios -- --mode Release"
+    ]
+  },
+  "screens": [
+    {
+      "name": "samples",
+      "title": "Every sample, checked",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts"
+      ]
+    },
+    {
+      "name": "formats",
+      "title": "Reading a FASTA file",
+      "sample": "formats/fasta",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts",
+        "mobile/react-native/src/samples/formats_fasta.js"
+      ]
+    },
+    {
+      "name": "sequences",
+      "title": "Translating DNA",
+      "sample": "sequences/translation",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts",
+        "mobile/react-native/src/samples/sequences_translation.js"
+      ]
+    },
+    {
+      "name": "tables",
+      "title": "Joining and pivoting tables",
+      "sample": "tables/joins_pivot_missing",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts",
+        "mobile/react-native/src/samples/tables_joins_pivot_missing.js"
+      ]
+    },
+    {
+      "name": "stats",
+      "title": "Descriptive statistics",
+      "sample": "stats/descriptive",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts",
+        "mobile/react-native/src/samples/stats_descriptive.js"
+      ]
+    },
+    {
+      "name": "plots",
+      "title": "Plots the engine draws",
+      "sample": "visualization/plots",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts",
+        "mobile/react-native/src/samples/visualization_plots.js"
+      ]
+    },
+    {
+      "name": "steroid",
+      "title": "A study's plots",
+      "sample": "visualization/steroid_plots",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts",
+        "mobile/react-native/src/samples/visualization_steroid_plots.js"
+      ]
+    },
+    {
+      "name": "graphs",
+      "title": "A protein network",
+      "sample": "workflows/graphs",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts",
+        "mobile/react-native/src/samples/workflows_graphs.js"
+      ]
+    },
+    {
+      "name": "enrichment",
+      "title": "Gene set enrichment",
+      "sample": "workflows/enrichment",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts",
+        "mobile/react-native/src/samples/workflows_enrichment.js"
+      ]
+    },
+    {
+      "name": "result",
+      "title": "One result in full",
+      "sample": "workflows/diff_expr",
+      "code": [
+        "mobile/react-native/App.tsx",
+        "mobile/react-native/src/runner.ts",
+        "mobile/react-native/src/samples/workflows_diff_expr.js"
+      ]
+    }
+  ]
+}

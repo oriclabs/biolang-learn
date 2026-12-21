@@ -1,0 +1,442 @@
+{
+ "schema": 3,
+ "id": "rnaseq123-differential-expression",
+ "type": "lesson",
+ "title": "Which genes change between basal, LP and ML cells?",
+ "summary": "Which genes change between basal, LP and ML cells? voom's precision weights and a linear model for each gene, moderated t tests of three comparisons, treat for changes beyond a doubling, and the Venn diagram, MD plot and heatmap that show the results.",
+ "category": "RNA-seq",
+ "tags": [
+  "voom",
+  "limma",
+  "treat",
+  "differential expression",
+  "heatmap"
+ ],
+ "level": "Intermediate",
+ "minutes": 30,
+ "needs": [],
+ "biolang": "1.10.0",
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "rnaseq123",
+  "title": "RNA-seq with limma, Glimma and edgeR, in every language",
+  "order": 3
+ },
+ "source": {
+  "title": "RNA-seq analysis is easy as 1-2-3 with limma, Glimma and edgeR (RNAseq123 1.34.0)",
+  "authors": "authors of the RNAseq123 workflow, Charity W. Law, Monther Alhamdoosh, Shian Su, Xueyi Dong, Luyi Tian, Gordon K. Smyth and Matthew E. Ritchie",
+  "url": "https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/limmaWorkflow.html",
+  "licence": "Artistic-2.0",
+  "licenceUrl": "https://opensource.org/license/artistic-2-0",
+  "changed": "The steps follow the workflow's section \"Differential expression analysis\" one by one; the R reference is the workflow's own code, reading, filtering and normalising the counts from data/ as the lessons before do, saving the figures at the workflow's sizes (the MD plot too, which the workflow draws without showing) and writing the tables the other programs write. Glimma's interactive MD page is drawn as one picture of its view of the top gene. The text and the other code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/GSM1545535_10_6_5_11.txt.gz",
+   "title": "The gene counts of 10_6_5_11, a LP sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 178740,
+   "sha256": "86a0ab7dae3c82a843a29f9f2560bacc1f064c27acbcf66d992caf49c0191ac8",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545535_10_6_5_11.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545536_9_6_5_11.txt.gz",
+   "title": "The gene counts of 9_6_5_11, a ML sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 179754,
+   "sha256": "9c303254fe1ea6b790edcf0eef39a145eb1c545fddcfd27d27e415877cad2b7e",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545536_9_6_5_11.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545538_purep53.txt.gz",
+   "title": "The gene counts of purep53, a basal sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 182457,
+   "sha256": "f8ac0367ac30b600475903561da423b4624afa86a4ee3ccd348dd65190c69d51",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545538_purep53.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545539_JMS8-2.txt.gz",
+   "title": "The gene counts of JMS8-2, a basal sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 181725,
+   "sha256": "399c79362221f671e2c48c77e519ec57b0ee77cb038d5851f869b287f6cfffc1",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545539_JMS8-2.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545540_JMS8-3.txt.gz",
+   "title": "The gene counts of JMS8-3, a ML sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 183039,
+   "sha256": "ca69edbeaf9d856879c45242c564561c016bd8cd362045d622116a9308259ba0",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545540_JMS8-3.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545541_JMS8-4.txt.gz",
+   "title": "The gene counts of JMS8-4, a LP sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 181787,
+   "sha256": "28058437e15ab2edaabe5b88446ea3913465d1888f25522ae20d6314be8cfb58",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545541_JMS8-4.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545542_JMS8-5.txt.gz",
+   "title": "The gene counts of JMS8-5, a basal sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 181948,
+   "sha256": "ea620bc306a342ed324e6c222c955301cd38c1d25ea258849febd0fd04e5a450",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545542_JMS8-5.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545544_JMS9-P7c.txt.gz",
+   "title": "The gene counts of JMS9-P7c, a ML sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 177793,
+   "sha256": "8990a9f78e7cb08b723550615d59d9161546cd6edf0421f8ef538c2173af3d23",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545544_JMS9-P7c.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545545_JMS9-P8c.txt.gz",
+   "title": "The gene counts of JMS9-P8c, a LP sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 177071,
+   "sha256": "bb1b2d1ee9cd99bafc5761f468ce926119872a4b11be3718b4a87276631040b2",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545545_JMS9-P8c.txt.gz"
+   }
+  },
+  {
+   "path": "data/org.Mm.eg.sqlite",
+   "title": "The mouse gene database of org.Mm.eg.db 3.22.0: each Entrez ID's symbol",
+   "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Mm.eg.db_3.22.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Mm.eg.db.html",
+   "bytes": 398618624,
+   "sha256": "663501f1f2de03c1b2d4e30ad407607b65ec299242c9e0f4b3bced7e35c5b424",
+   "archive": {
+    "format": "tar.gz",
+    "sha256": "63eb3ea5b0da0a1650007eaf6c27aa7de4738e7b3ff03c94851fbbb9da52919a",
+    "bytes": 92817018,
+    "member": "org.Mm.eg.db/inst/extdata/org.Mm.eg.sqlite"
+   }
+  },
+  {
+   "path": "data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite",
+   "title": "The mouse transcript database of TxDb.Mmusculus.UCSC.mm10.knownGene: the chromosome of each gene's transcripts",
+   "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/data/annotation/html/TxDb.Mmusculus.UCSC.mm10.knownGene.html",
+   "bytes": 61276160,
+   "sha256": "938b1496ebe4e361c11d9e6e72a40588cbedf7136fc050fdf0b32eae308b30eb",
+   "archive": {
+    "format": "tar.gz",
+    "sha256": "696281749d01737c94894564d62093433045bc007a4528cc3d94f205edb54977",
+    "bytes": 24858207,
+    "member": "TxDb.Mmusculus.UCSC.mm10.knownGene/inst/extdata/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite"
+   }
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "RNAseq123 workflow (Bioconductor 3.22)",
+   "url": "https://bioconductor.org/packages/3.22/workflows/html/RNAseq123.html"
+  }
+ ],
+ "references": [
+  {
+   "id": "bioconductor-limma",
+   "name": "R",
+   "tool": "limma, edgeR, Glimma, gplots and Mus.musculus",
+   "file": "reference/bioconductor.R",
+   "run": "Rscript bioconductor.R",
+   "made": "The workflow's own code, reading the files from data/, with the figures saved and the tables the other programs write",
+   "differences": []
+  },
+  {
+   "id": "pandas-scipy",
+   "name": "Python reference",
+   "tool": "pandas, numpy, scipy and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us: voom from Law et al. (2014) and its help page, LOWESS from Cleveland (1979), the weighted fits, contrasts and moderated t tests from limma's help pages and Smyth (2004), and treat from McCarthy & Smyth (2009); the heatmap is matplotlib's, laid out like heatmap.2",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "genes.csv",
+   "rows": "genes",
+   "what": "Each gene's mean log-CPM and residual standard deviation of the weighted fit",
+   "columns": [
+    "mean",
+    "sigma"
+   ]
+  },
+  {
+   "file": "basal_vs_lp.csv",
+   "rows": "genes",
+   "what": "The moderated t test of basal against LP cells",
+   "columns": [
+    "logFC",
+    "t",
+    "p_value",
+    "adj_p_value"
+   ]
+  },
+  {
+   "file": "treat_basal_vs_lp.csv",
+   "rows": "genes",
+   "what": "treat of basal against LP cells, beyond a log2 fold change of 1",
+   "columns": [
+    "logFC",
+    "t",
+    "p_value",
+    "adj_p_value",
+    "status"
+   ]
+  },
+  {
+   "file": "treat_basal_vs_ml.csv",
+   "rows": "genes",
+   "what": "treat of basal against ML cells, beyond a log2 fold change of 1",
+   "columns": [
+    "logFC",
+    "t",
+    "p_value",
+    "adj_p_value",
+    "status"
+   ]
+  },
+  {
+   "file": "treat_lp_vs_ml.csv",
+   "rows": "genes",
+   "what": "treat of LP against ML cells, beyond a log2 fold change of 1",
+   "columns": [
+    "logFC",
+    "t",
+    "p_value",
+    "adj_p_value",
+    "status"
+   ]
+  },
+  {
+   "file": "top100.csv",
+   "rows": "genes",
+   "what": "The 100 genes at the top of treat between basal and LP cells, with their rank",
+   "columns": [
+    "rank"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "voom.png",
+   "what": "voom's mean-variance trend, and the flat trend of the final model with the prior variance in blue",
+   "step": "Removing heteroscedascity from count data.",
+   "references": {
+    "bioconductor-limma": "voom.png",
+    "pandas-scipy": "voom.png"
+   },
+   "numbers": "genes.csv"
+  },
+  {
+   "file": "venn.svg",
+   "what": "The genes changed beyond a doubling between basal and LP cells, between basal and ML cells, in both and in neither",
+   "step": "Examining the number of DE genes.",
+   "references": {
+    "bioconductor-limma": "venn.svg",
+    "pandas-scipy": "venn.svg"
+   }
+  },
+  {
+   "file": "md.png",
+   "what": "The mean-difference plot of basal against LP cells, the genes up in red and down in blue",
+   "step": "Useful graphical representations of differential expression results.",
+   "references": {
+    "bioconductor-limma": "md.png",
+    "pandas-scipy": "md.png"
+   },
+   "numbers": "treat_basal_vs_lp.csv"
+  },
+  {
+   "file": "md_glimma.png",
+   "what": "Glimma's MD page, its view of Clu: the MD plot beside the gene's log-CPM in each sample",
+   "step": "Useful graphical representations of differential expression results.",
+   "references": {
+    "pandas-scipy": "md_glimma.png"
+   }
+  },
+  {
+   "file": "heatmap.svg",
+   "what": "The 100 top genes of basal against LP as z-scores of each gene's log-CPM, the samples clustered",
+   "step": "Draw a heatmap of the top genes.",
+   "references": {
+    "bioconductor-limma": "heatmap.svg",
+    "pandas-scipy": "heatmap.svg"
+   },
+   "numbers": "top100.csv"
+  }
+ ],
+ "columns": {
+  "gene": "Entrez gene ID",
+  "symbol": "Gene symbol",
+  "mean": "Mean log-CPM",
+  "sigma": "Residual standard deviation",
+  "logFC": "log2 fold change",
+  "t": "Moderated t",
+  "p_value": "p-value",
+  "adj_p_value": "Adjusted p-value (Benjamini-Hochberg)",
+  "status": "Down (-1), not changed (0) or up (1)",
+  "rank": "Rank by p-value"
+ },
+ "checks": [
+  {
+   "what": "Genes DE in both basal comparisons",
+   "pattern": "DE in both basal comparisons: (\\d+)"
+  },
+  {
+   "what": "Prior variance",
+   "pattern": "prior variance ([\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "Bioconductor",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Design matrix",
+    "model_matrix(info, \"~ 0 + group + lane\")",
+    "model.matrix(~0 + group + lane)",
+    "np.column_stack of 0/1 columns"
+   ],
+   [
+    "Precision weights",
+    "voom(counts, design, {norm_factors})",
+    "voom(x, design)",
+    "written from Law et al. (2014)"
+   ],
+   [
+    "Smoothing",
+    "lowess(x, y, {f})",
+    "lowess(x, y, f)",
+    "written from Cleveland (1979)"
+   ],
+   [
+    "Weighted fit with moderated variances",
+    "gene_lm_fit(v, design)",
+    "eBayes(contrasts.fit(lmFit(v, design), contr))",
+    "np.linalg.inv per gene; Smyth (2004)"
+   ],
+   [
+    "Moderated t test of a contrast",
+    "gene_lm_test(fit, contrast)",
+    "eBayes(vfit)",
+    "coefficients / (unscaled sd × posterior sd)"
+   ],
+   [
+    "Test beyond a fold change",
+    "gene_lm_test(fit, contrast, {lfc: 1})",
+    "treat(vfit, lfc = 1)",
+    "written from McCarthy & Smyth (2009)"
+   ],
+   [
+    "Venn diagram",
+    "venn(table, {style: \"limma\"})",
+    "vennDiagram(dt[, 1:2])",
+    "matplotlib circles"
+   ],
+   [
+    "Mean-difference plot",
+    "layered_plot(..., {key: {position: \"topright\"}})",
+    "plotMD(tfit, column = 1, status = dt[, 1])",
+    "plt.scatter"
+   ],
+   [
+    "Heatmap",
+    "clustered_heatmap(m, {style: \"heatmap.2\", scale: \"row\"})",
+    "heatmap.2(m, scale = \"row\")",
+    "imshow with scipy's linkage"
+   ]
+  ]
+ },
+ "explained": [
+  "**contrasts.fit with weights:** with voom's weights each gene has its own (X'WX)⁻¹. limma does not refit for the contrasts; it takes each gene's standard deviations of the coefficients with the correlation of the unweighted fit. Every program here does the same, so the results agree with limma's to rounding."
+ ],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "2829",
+   "11815 LP"
+  ]
+ }
+}

@@ -74,5 +74,166 @@
     "needs": "Python 3.11 or later",
     "install": "pip install pandas matplotlib matplotlib-venn",
     "check": "python -c \"import matplotlib; print(matplotlib.__version__)\""
+  },
+  "base-r": {
+    "needs": "R 4.5 or later",
+    "install": "nothing: base R only",
+    "check": "Rscript -e \"R.version.string\""
+  },
+  "readxl": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(\"readxl\")",
+    "check": "Rscript -e \"packageVersion('readxl')\""
+  },
+  "plain-python": {
+    "needs": "Python 3.9 or later",
+    "install": "nothing: Python only",
+    "check": "python --version"
+  },
+  "pandas": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas openpyxl matplotlib",
+    "check": "python -c \"import pandas; print(pandas.__version__)\""
+  },
+  "tidyverse": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"tidyr\", \"readr\"))",
+    "check": "Rscript -e \"packageVersion('dplyr')\""
+  },
+  "lubridate": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(\"lubridate\")",
+    "check": "Rscript -e \"packageVersion('lubridate')\""
+  },
+  "ggplot2-patchwork": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"tidyr\", \"ggplot2\", \"hexbin\", \"patchwork\", \"gridExtra\"))",
+    "check": "Rscript -e \"packageVersion('patchwork')\""
+  },
+  "summarizedexperiment": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"SummarizedExperiment\", \"tidySummarizedExperiment\")); install.packages(c(\"dplyr\", \"ggplot2\", \"readr\"))",
+    "check": "Rscript -e \"packageVersion('SummarizedExperiment')\""
+  },
+  "bioc-annotation": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"SummarizedExperiment\", \"AnnotationDbi\", \"org.Mm.eg.db\", \"hgu95av2.db\"))",
+    "check": "Rscript -e \"packageVersion('hgu95av2.db')\""
+  },
+  "pydeseq2-design": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 formulaic==1.2.2",
+    "check": "python -c \"import formulaic; print(formulaic.__version__)\""
+  },
+  "bioconductor-design": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"DESeq2\", \"ExploreModelMatrix\", \"SummarizedExperiment\")); install.packages(\"dplyr\")",
+    "check": "Rscript -e \"packageVersion('ExploreModelMatrix')\""
+  },
+  "pydeseq2-genesets": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 matplotlib matplotlib-venn",
+    "check": "python -c \"import matplotlib_venn; print(matplotlib_venn.__version__)\""
+  },
+  "bioconductor-genesets": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"DESeq2\", \"clusterProfiler\", \"enrichplot\", \"org.Mm.eg.db\", \"org.Hs.eg.db\", \"GO.db\", \"SummarizedExperiment\")); install.packages(c(\"gplots\", \"ggplot2\"))",
+    "check": "Rscript -e \"packageVersion('clusterProfiler')\""
+  },
+  "tximeta": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"tximeta\", \"SummarizedExperiment\"))",
+    "check": "Rscript -e \"packageVersion('tximeta')\""
+  },
+  "pandas-rdata": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas rdata",
+    "check": "python -c \"import rdata; print(rdata.__version__)\""
+  },
+  "pandas-scipy": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas scipy matplotlib",
+    "check": "python -c \"import scipy; print(scipy.__version__)\""
+  },
+  "pandas-scipy-rdata": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas scipy matplotlib rdata",
+    "check": "python -c \"import rdata, scipy; print(rdata.__version__, scipy.__version__)\""
+  },
+  "pydeseq2-rdata": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2 pandas rdata",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "bioconductor-exploratory": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"vsn\", \"SummarizedExperiment\"))\ninstall.packages(c(\"dplyr\", \"ggplot2\", \"hexbin\", \"magrittr\", \"pheatmap\", \"RColorBrewer\", \"PoiClaClu\", \"glmpca\"))",
+    "check": "Rscript -e \"packageVersion('glmpca')\""
+  },
+  "pydeseq2-glmpca": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 glmpca==0.1.0 rdata scikit-learn matplotlib",
+    "check": "python -c \"import glmpca, pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "bioconductor-plotting": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"apeglm\", \"genefilter\", \"SummarizedExperiment\"))\ninstall.packages(c(\"ggplot2\", \"ggbeeswarm\", \"magrittr\", \"pheatmap\"))",
+    "check": "Rscript -e \"packageVersion('apeglm')\""
+  },
+  "bioconductor-annotating": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"apeglm\", \"AnnotationDbi\", \"org.Hs.eg.db\", \"Gviz\", \"SummarizedExperiment\"))\ninstall.packages(\"magrittr\")",
+    "check": "Rscript -e \"packageVersion('Gviz')\""
+  },
+  "bioconductor-batch": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"sva\", \"RUVSeq\", \"SummarizedExperiment\"))\ninstall.packages(\"magrittr\")",
+    "check": "Rscript -e \"packageVersion('RUVSeq')\""
+  },
+  "pydeseq2-plotting": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 rdata scipy matplotlib",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "bioconductor-limma": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"limma\", \"Glimma\", \"edgeR\", \"Mus.musculus\"))\ninstall.packages(c(\"gplots\", \"RColorBrewer\", \"R.utils\"))",
+    "check": "Rscript -e \"packageVersion('limma')\""
+  },
+  "fastqc-r": {
+    "needs": "R 4.5 or later, and FastQC 0.12.1 with Java 11 or later",
+    "text": "Download <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a> and put its <code>fastqc</code> program on the PATH, or name it in the FASTQC environment variable.",
+    "install": "install.packages(\"fastqcr\")",
+    "check": "fastqc --version"
+  },
+  "fastqc-pandas": {
+    "needs": "Python 3.11 or later, and FastQC 0.12.1 with Java 11 or later",
+    "text": "Download <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a> and put its <code>fastqc</code> program on the PATH, or name it in the FASTQC environment variable.",
+    "install": "pip install pandas matplotlib",
+    "check": "fastqc --version"
+  },
+  "trimmomatic-r": {
+    "needs": "R 4.5 or later, Trimmomatic 0.39 and FastQC 0.12.1, with Java 11 or later",
+    "text": "Download <a href=\"https://github.com/usadellab/Trimmomatic/releases/tag/v0.39\">Trimmomatic 0.39</a> and <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a>. Put a <code>trimmomatic</code> program that runs <code>java -jar trimmomatic-0.39.jar</code> (as Bioconda's does) and FastQC's <code>fastqc</code> on the PATH, or name them in the TRIMMOMATIC and FASTQC environment variables.",
+    "install": "install.packages(\"fastqcr\")",
+    "check": "trimmomatic -version"
+  },
+  "trimmomatic-pandas": {
+    "needs": "Python 3.11 or later, Trimmomatic 0.39 and FastQC 0.12.1, with Java 11 or later",
+    "text": "Download <a href=\"https://github.com/usadellab/Trimmomatic/releases/tag/v0.39\">Trimmomatic 0.39</a> and <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a>. Put a <code>trimmomatic</code> program that runs <code>java -jar trimmomatic-0.39.jar</code> (as Bioconda's does) and FastQC's <code>fastqc</code> on the PATH, or name them in the TRIMMOMATIC and FASTQC environment variables.",
+    "install": "pip install pandas matplotlib",
+    "check": "trimmomatic -version"
+  },
+  "variant-calling-r": {
+    "needs": "R 4.5 or later with Bioconductor, and Docker or Podman",
+    "text": "The tools run in their BioContainers images, which the program pulls: bwa 0.7.17, samtools 1.9, bcftools 1.8 and Perl 5.32 (for bcftools' <code>vcfutils.pl</code>). Install <a href=\"https://docs.docker.com/get-docker/\">Docker</a> or <a href=\"https://podman.io/\">Podman</a> and start it before running.",
+    "install": "BiocManager::install(c(\"Rsamtools\", \"GenomicAlignments\", \"VariantAnnotation\", \"Gviz\"))",
+    "check": "docker version"
+  },
+  "variant-calling-pandas": {
+    "needs": "Python 3.11 or later, and Docker or Podman",
+    "text": "The tools run in their BioContainers images, which the program pulls: bwa 0.7.17, samtools 1.9, bcftools 1.8 and Perl 5.32 (for bcftools' <code>vcfutils.pl</code>). Install <a href=\"https://docs.docker.com/get-docker/\">Docker</a> or <a href=\"https://podman.io/\">Podman</a> and start it before running.",
+    "install": "pip install pandas numpy matplotlib biopython",
+    "check": "docker version"
   }
 }

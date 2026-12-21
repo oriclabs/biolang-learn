@@ -1,0 +1,74 @@
+# Data wrangling: the course's table of variant calls, cut down to the columns and rows a
+# question needs, given new columns, counted and summed up by sample, and reshaped.
+# Three E. coli samples from a long-term evolution experiment, each called against the
+# ancestor's genome. One row per variant of a sample.
+
+# Read the table.
+let variants = read_csv("data/combined_tidy_vcf.csv")
+println(f"rows {nrow(variants)} columns {ncol(variants)}")
+println(f"columns {columns(variants) |> join(\" \")}")
+
+# Pick columns.
+let four = variants |> select("sample_id", "REF", "ALT", "DP")
+println(f"four columns {columns(four) |> join(\" \")}")
+println(f"without CHROM {variants |> drop_cols(\"CHROM\") |> ncol()}")
+# dplyr's ends_with() and contains() ignore case: so does this test.
+let names = columns(variants)
+let ends_b = names |> filter(|n| ends_with(upper(n), "B"))
+println(f"ending in B {ends_b |> join(\" \")}")
+let with_i = ["POS"] + (names |> filter(|n| contains(lower(n), "i") && n != "Indiv" && n != "FILTER"))
+println(f"POS and the columns with an i {variants |> select(with_i) |> columns() |> join(\" \")}")
+
+# Pick rows.
+let first = variants |> filter(|v| v.sample_id == "SRR2584863")
+println(f"SRR2584863 {nrow(first)}")
+println(f"REF T or G {variants |> filter(|v| v.REF in [\"T\", \"G\"]) |> nrow()}")
+println(f"indels {variants |> filter(|v| v.INDEL) |> nrow()}")
+println(f"IDV given {variants |> filter(|v| v.IDV != nil) |> nrow()}")
+println(f"QUAL >= 100 {variants |> filter(|v| v.QUAL >= 100) |> nrow()}")
+println(f"SRR2584863 with QUAL >= 100 {first |> filter(|v| v.QUAL >= 100) |> nrow()}")
+println(f"SRR2584863 with MQ >= 50 or QUAL >= 100 {first |> filter(|v| v.MQ >= 50 || v.QUAL >= 100) |> nrow()}")
+println(f"SNPs from 1 to 2 Mb with QUAL > 200 {variants |> filter(|v| v.POS >= 1e6 && v.POS <= 2e6 && v.QUAL > 200 && !v.INDEL) |> nrow()}")
+
+# Chain the steps with pipes.
+let SRR2584863_variants = variants |> filter(|v| v.sample_id == "SRR2584863") |> select("REF", "ALT", "DP")
+println(f"SRR2584863 rows {nrow(SRR2584863_variants)} columns {columns(SRR2584863_variants) |> join(\" \")}")
+# dplyr's slice(1:6) is rows 0 to 5 here; slice(10:25) is rows 9 to 24.
+println(f"first six DP {SRR2584863_variants |> slice(0, 6) |> map(|v| v.DP) |> join(\" \")}")
+println(f"rows 10 to 25 DP {SRR2584863_variants |> slice(9, 25) |> map(|v| v.DP) |> join(\" \")}")
+let deep = variants |> filter(|v| v.sample_id == "SRR2584863" && v.DP >= 10) |> slice(4, 11)
+    |> select("sample_id", "DP", "REF", "ALT", "POS")
+println(f"deep rows 5 to 11 positions {deep.POS |> join(\" \")}")
+
+# Add a column.
+# QUAL is PHRED-scaled: the chance that the site does not vary is 10^(-QUAL/10).
+let sure = variants |> mutate("POLPROB", |v| 1 - 10 ** (0 - v.QUAL / 10)) |> select("sample_id", "POS", "QUAL", "POLPROB")
+let least = sure |> arrange("POLPROB") |> head(1)
+println(f"columns {columns(sure) |> join(\" \")}; least sure QUAL {least.QUAL[0]} POLPROB {least.POLPROB[0]:.4f}")
+
+# Count and sum up groups.
+let per_sample = variants |> count_by("sample_id") |> table() |> sort_by(|s| s.key)
+println(f"per sample {per_sample |> map(|s| f\"{s.key} {s.count}\") |> join(\", \")}")
+let indel_counts = variants |> count_by("INDEL") |> table() |> sort_by(|s| str(s.key))
+println(f"INDEL {indel_counts |> map(|s| f\"{s.key} {s.count}\") |> join(\", \")}")
+let depth = variants |> group_by("sample_id") |> summarize(|id, rows| {
+    sample_id: id,
+    mean_DP: mean(rows.DP),
+    median_DP: median(rows.DP),
+    min_DP: min(rows.DP),
+    max_DP: max(rows.DP)
+}) |> sort_by(|s| s.sample_id)
+depth |> each(|s| println(f"{s.sample_id} mean {s.mean_DP:.2f} median {s.median_DP:.1f} min {s.min_DP} max {s.max_DP}"))
+write_csv(depth, "depth.csv")
+
+# Reshape the table between long and wide.
+# A group for each sample and chromosome: the key joins the two, and each group's rows give them back.
+let long = variants |> group_by(|v| f"{v.sample_id} {v.CHROM}") |> summarize(|key, rows| {
+    sample_id: rows.sample_id[0], CHROM: rows.CHROM[0], mean_DP: mean(rows.DP)
+})
+let variants_wide = long |> pivot_wider("sample_id", "mean_DP") |> select("CHROM", "SRR2584863", "SRR2584866", "SRR2589044")
+println(f"wide {columns(variants_wide) |> join(\" \")}")
+write_csv(variants_wide, "variants_wide.csv")
+let back = variants_wide |> pivot_longer(["SRR2584863", "SRR2584866", "SRR2589044"], "sample_id", "mean_DP")
+println(f"long again {nrow(back)} rows: {back |> map(|r| f\"{r.sample_id} {r.mean_DP:.2f}\") |> join(\", \")}")
+println("saved depth.csv variants_wide.csv")

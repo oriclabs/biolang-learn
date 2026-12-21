@@ -1,0 +1,122 @@
+# Introduction to R, in BioLang: values, names, functions, vectors, missing values,
+# sequences and random numbers, as the course's episode works through them.
+# No data file: every value is typed in or drawn at random, as the course does.
+
+# Do arithmetic.
+println(f"3 + 5 = {3 + 5}")
+println(f"12 / 7 = {12 / 7:.6f}")
+
+# Create objects.
+let weight_kg = 55
+println(f"weight_kg {weight_kg}, in pounds {2.2 * weight_kg:.1f}")
+let weight_kg = 57.5
+let weight_lb = 2.2 * weight_kg
+println(f"weight_kg {weight_kg:.1f}, weight_lb {weight_lb:.1f}")
+# The course's quiz: which values do mass and age end with?
+let mass = 47.5
+let age = 122
+let mass = mass * 2.0
+let age = age - 20
+let mass_index = mass / age
+println(f"mass {mass:.1f} age {age} mass_index {mass_index:.6f}")
+
+# Call functions.
+println(f"round(3.14159) {round(3.14159)}")
+println(f"round(3.14159, 2) {round(3.14159, 2)}")
+
+# Make vectors.
+let weight_g = [50, 60, 65, 82]
+let molecules = ["dna", "rna", "protein"]
+println(f"weight_g {weight_g |> join(\" \")} ({len(weight_g)} values)")
+println(f"molecules {molecules |> join(\" \")} ({len(molecules)} values)")
+let weight_g = [30] + weight_g + [90]
+println(f"weight_g {weight_g |> join(\" \")}")
+
+# See how types mix.
+# R turns a vector of mixed values into one type; a BioLang list keeps each value's own.
+let num_char = [1, 2, 3, "a"]
+let num_logical = [1, 2, 3, true, false]
+let char_logical = ["a", "b", "c", true]
+let tricky = [1, 2, 3, "4"]
+for pair in [["num_char", num_char], ["num_logical", num_logical], ["char_logical", char_logical], ["tricky", tricky]] {
+    println(f"{pair[0]} types {pair[1] |> map(typeof) |> join(\" \")}")
+}
+
+# Pick values.
+# BioLang counts from 0: R's molecules[2] is molecules[1] here.
+let molecules = ["dna", "rna", "peptide", "protein"]
+println(f"second {molecules[1]}; third and second {[2, 1] |> map(|i| molecules[i]) |> join(\" \")}")
+println(f"more {[0, 1, 2, 1, 0, 3] |> map(|i| molecules[i]) |> join(\" \")}")
+let without = |drop| range(0, len(molecules)) |> filter(|i| !(i in drop)) |> map(|i| molecules[i])
+println(f"all but the first {without([0]) |> join(\" \")}; all but the 1st and 3rd {without([0, 2]) |> join(\" \")}")
+let weight_g = [21, 34, 39, 54, 55]
+let keep = [true, false, true, true, false]
+println(f"by a mask {range(0, 5) |> filter(|i| keep[i]) |> map(|i| weight_g[i]) |> join(\" \")}")
+println(f"tests {weight_g |> map(|w| w > 50) |> join(\" \")}")
+println(f"above 50 {weight_g |> filter(|w| w > 50) |> join(\" \")}")
+println(f"below 30 or above 50 {weight_g |> filter(|w| w < 30 || w > 50) |> join(\" \")}")
+println(f"at least 30 and 21 {weight_g |> filter(|w| w >= 30 && w == 21) |> len()} values")
+let molecules = ["dna", "rna", "protein", "peptide"]
+let wanted = ["rna", "dna", "metabolite", "peptide", "glycerol"]
+println(f"rna or dna {molecules |> filter(|m| m == \"rna\" || m == \"dna\") |> join(\" \")}")
+println(f"in the list {molecules |> map(|m| m in wanted) |> join(\" \")}")
+println(f"those {molecules |> filter(|m| m in wanted) |> join(\" \")}")
+
+# Compare text.
+# Text is compared letter by letter: "four" comes after "five" as "o" comes after "i".
+println(f"\"four\" > \"five\" {\"four\" > \"five\"}")
+
+# Name the values.
+# R's named vector is a BioLang record: each value is reached by its name.
+let x = {A: 1, B: 5, C: 3, D: 5, E: 10}
+println(f"names {keys(x) |> join(\" \")}")
+println(f"A and C {x.A} {x.C}")
+
+# Handle missing values.
+# nil is BioLang's missing value: leave it out before computing, as na.rm = TRUE does.
+let heights = [2, 4, 4, nil, 6]
+let present = heights |> filter(|h| h != nil)
+println(f"mean {mean(present):.1f} max {max(present)} without the missing value")
+let heights = [63, 69, 60, 65, nil, 68, 61, 70, 61, 59, 64, 69, 63, 63, nil, 72, 65, 64, 70, 63, 65]
+let heights_no_na = heights |> filter(|h| h != nil)
+println(f"{len(heights_no_na)} heights, median {median(heights_no_na):.1f}, above 67: {heights_no_na |> filter(|h| h > 67) |> len()}")
+
+# Make sequences.
+println(f"three zeros {repeat([0], 3) |> join(\" \")}; two false {repeat([false], 2) |> join(\" \")}")
+println(f"rep(-1, 5) {repeat([-1], 5) |> join(\" \")}")
+println(f"rep(c(1, 2, 3), 5) {repeat([1, 2, 3], 5) |> join(\" \")}")
+println(f"each 5 times {[1, 2, 3] |> flat_map(|v| repeat([v], 5)) |> join(\" \")}")
+println(f"seq(1, 20, by = 2) {range(1, 21, 2) |> join(\" \")}")
+println(f"1:5 {range(1, 6) |> join(\" \")}")
+# R's seq(1, 20, length.out = 3): three numbers spaced evenly from 1 to 20.
+println(f"three from 1 to 20 {range(0, 3) |> map(|i| f"{1 + i * (20 - 1) / 2:.1f}") |> join(\" \")}")
+
+# Draw random numbers.
+# A seed makes the draws the same every run. BioLang's generator is not R's: the numbers
+# differ from the course's, but every language here gets BioLang's.
+set_seed(123)
+let first = sample(range(1, 11), 10)
+set_seed(123)
+let again = sample(range(1, 11), 10)
+println(f"the same seed, the same order: {first == again}; all of 1 to 10: {sort(first) == range(1, 11)}")
+set_seed(1)
+let with_replacement = range(0, 10) |> map(|_| random_int(1, 5))
+println(f"ten draws from 1 to 5, all in range: {with_replacement |> all(|v| v >= 1 && v <= 5)}")
+set_seed(1)
+let n01 = rnorm(1000)
+let n100 = rnorm(1000, 100, 5)
+println(f"N(0, 1) mean {mean(n01):.2f} sd {stdev(n01):.2f}; N(100, 5) mean {mean(n100):.1f} sd {stdev(n100):.1f}")
+# plot(density(x), main = "", sub = ...): R's density() curve as a line, its x axis titled with
+# the number of values and the bandwidth (4 significant digits), the sub line under it; 6 inches,
+# 432 pixels at base graphics' 72 to the inch.
+let signif4 = |v| round(v, 3 - int(floor(log10(abs(v)))))
+let density_plot = |values, sub, file| {
+    let d = kernel_density(values)
+    let curve = table({x: d.x, y: d.y})
+    save_svg(layered_plot(curve, {x: "x", y: "y", theme: "base", width: 432, height: 432,
+        xlabel: f"N = {len(values)}   Bandwidth = {signif4(d.bw)}", ylabel: "Density", subtitle: sub,
+        layers: [{geom: "line"}]}), file)
+}
+density_plot(n01, "N(0, 1)", "normal_0_1.svg")
+density_plot(n100, "N(100, 5)", "normal_100_5.svg")
+println("saved normal_0_1.svg normal_100_5.svg")

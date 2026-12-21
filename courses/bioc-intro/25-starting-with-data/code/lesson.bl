@@ -1,0 +1,105 @@
+# Starting with data: an RNA-seq table of mouse genes, read and looked at, then factors,
+# tables of mixed types, matrices, dates and lists, as the course's episode works through them.
+# Expression of 1,474 genes in 22 samples of mouse cerebellum and spinal cord, after
+# influenza infection (Blackmore and others, 2017). One row per gene and sample.
+
+# Read the table.
+let rna = read_csv("data/rnaseq.csv")
+println(f"dim {nrow(rna)} {ncol(rna)}")
+println(f"first genes {rna.gene |> head(6) |> join(\" \")}")
+
+# Look at its columns.
+# str() in R gives each column's type and first values; glimpse() does the same here.
+let names = columns(rna)
+println(f"columns {names |> join(\" \")}")
+println(f"{len(unique(rna.gene))} genes, {len(unique(rna.sample))} samples")
+
+# Pick rows and columns.
+# R counts rows and columns from 1, BioLang from 0: R's rna[1, 6] is row 0, column 5.
+let cell = |r, c| rna[names[c]][r]
+println(f"[1, 1] {cell(0, 0)}; [1, 6] {cell(0, 5)}")
+println(f"first three of column 7 {range(0, 3) |> map(|r| cell(r, 6)) |> join(\" \")}")
+let n_rows = nrow(rna)
+let row_text = |r| f"{cell(r, 0)} {cell(r, 1)} {cell(r, 2)}"
+println(f"row 200 {row_text(199)}")
+println(f"last row {row_text(n_rows - 1)}")
+# R's rna[n_rows / 2, ] takes row 16214: R drops the half of 16214.5.
+println(f"middle row {row_text(floor(n_rows / 2) - 1)}")
+let rna_head = rna |> head(6)
+println(f"without the first column {ncol(rna |> drop_cols(names[0]))} columns; head {nrow(rna_head)} rows")
+write_csv(rna_head |> select("gene", "sample", "expression", "sex", "infection", "time"), "rna_head.csv")
+
+# Make factors.
+# R's factor keeps categories with a fixed order of levels; here a list of levels does.
+let sex = ["male", "female", "female", "male", "female"]
+let levels = sex |> unique() |> sort()
+println(f"levels {levels |> join(\" \")} ({len(levels)})")
+let levels = ["male", "female"]
+let counts = levels |> map(|l| sex |> filter(|s| s == l) |> len())
+println(f"counts {range(0, 2) |> map(|i| f\"{levels[i]} {counts[i]}\") |> join(\", \")}")
+let bars = |values, order| layered_plot(table({sex: values}), {
+    x: "sex", x_levels: order, theme: "base", width: 504, height: 504,
+    xlabel: "", ylabel: "", legend: false, layers: [{geom: "bar"}]
+})
+save_svg(bars(sex, levels), "sex.svg")
+# New names for the levels: male becomes M, female F.
+let renamed = sex |> map(|s| if s == "male" { "M" } else { "F" })
+println(f"renamed {renamed |> join(\" \")}")
+save_svg(bars(renamed, ["M", "F"]), "sex_mf.svg")
+
+# Mix types in a table.
+# R makes a column of mixed values text; a BioLang table column keeps one type too,
+# so "15" is text in a column of numbers only if it is given as text.
+let country_climate = table({
+    country: ["Canada", "Panama", "South Africa", "Australia"],
+    climate: ["cold", "hot", "temperate", "hot/temperate"],
+    temperature: ["10", "30", "18", "15"],
+    northern_hemisphere: ["TRUE", "TRUE", "FALSE", "FALSE"],
+    has_kangaroo: [0, 0, 0, 1]
+})
+println(f"country_climate {nrow(country_climate)} rows; temperature is {typeof(country_climate.temperature[0])}, has_kangaroo is {typeof(country_climate.has_kangaroo[0])}")
+
+# Make a matrix.
+# R fills matrix(1:9, ncol = 3) column by column: 1, 2, 3 go down the first column.
+let m = matrix(range(0, 3) |> map(|r| range(0, 3) |> map(|c| 1 + r + 3 * c)))
+println(f"matrix rows {range(0, 3) |> map(|r| m[r] |> map(|v| str(int(v))) |> join(\" \")) |> join(\" / \")}")
+set_seed(123)
+let draws = rnorm(3000)
+let big = matrix(range(0, 1000) |> map(|r| range(0, 3) |> map(|c| draws[r + 1000 * c])))
+println(f"random matrix {nrow(big)} {ncol(big)}")
+
+# Work with dates.
+# lubridate's ymd() reads year-month-day text; dmy() day-month-year. Here date_parse() reads
+# the text with its pattern and date_format() writes the date back as year-month-day.
+let ymd = |text| date_format(date_parse(text, "%Y-%m-%d"), "%Y-%m-%d")
+let dmy = |text| date_format(date_parse(text, "%d-%m-%Y"), "%Y-%m-%d")
+let my_date = ymd("2015-01-01")
+println(f"my_date {my_date}")
+let x = table({
+    year: [1996, 1992, 1987, 1986, 2000, 1990, 2002, 1994, 1997, 1985],
+    month: [2, 3, 3, 10, 1, 8, 3, 4, 5, 5],
+    day: [24, 8, 1, 5, 8, 17, 13, 10, 11, 24],
+    value: [4, 5, 1, 9, 3, 8, 10, 2, 6, 7]
+})
+let pasted = x |> map(|r| f"{r.year}-{r.month}-{r.day}")
+println(f"pasted {pasted |> join(\" \")}")
+let x = x |> mutate("date", |r| ymd(f"{r.year}-{r.month}-{r.day}"))
+println(f"dates {x.date |> join(\" \")}")
+let sorted_dates = sort(x.date)
+# The median date lies halfway between the 5th and 6th: count the days from the earliest.
+let days = sorted_dates |> map(|d| date_diff(d, sorted_dates[0], "days"))
+let middle = date_format(date_add(sorted_dates[0], floor(median(days)), "days"), "%Y-%m-%d")
+println(f"earliest {sorted_dates[0]} median {middle} latest {sorted_dates[9]}")
+let from_dmy = x |> map(|r| dmy(f"{r.day}-{r.month}-{r.year}"))
+println(f"day first gives the same {from_dmy == x.date}")
+write_csv(x, "dates.csv")
+
+# Keep different things in a list.
+# A list can hold values of any kind: numbers, letters, a table and another list.
+let letters = range(0, 26) |> map(|i| chr(97 + i))
+let l = [range(1, 11), letters, x, [1, 2, 3]]
+println(f"list of {len(l)}; first {l[0] |> join(\" \")}; letters {len(l[1])}; table rows {nrow(l[2])}")
+
+# Save the table.
+write_csv(rna |> head(6) |> select("gene", "sample", "expression"), "my_rna.csv")
+println("saved rna_head.csv dates.csv my_rna.csv sex.svg sex_mf.svg")

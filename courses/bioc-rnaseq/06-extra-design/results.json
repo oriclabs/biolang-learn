@@ -1,0 +1,405 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses 2a490d88",
+      "system": "win32 x64",
+      "inputs": "2e0a7363da19d4d1",
+      "seconds": 4,
+      "output": "samples 45\n  Day0 NonInfected: 15\n  Day4 InfluenzaA: 16\n  Day8 InfluenzaA: 14\n  8 weeks Mus musculus: 45\n  sex=Female, time=Day0, tissue=Cerebellum: 4\n  sex=Female, time=Day0, tissue=Spinalcord: 4\n  sex=Female, time=Day4, tissue=Cerebellum: 4\n  sex=Female, time=Day4, tissue=Spinalcord: 4\n  sex=Female, time=Day8, tissue=Cerebellum: 4\n  sex=Female, time=Day8, tissue=Spinalcord: 3\n  sex=Male, time=Day0, tissue=Cerebellum: 3\n  sex=Male, time=Day0, tissue=Spinalcord: 4\n  sex=Male, time=Day4, tissue=Cerebellum: 4\n  sex=Male, time=Day4, tissue=Spinalcord: 4\n  sex=Male, time=Day8, tissue=Cerebellum: 3\n  sex=Male, time=Day8, tissue=Spinalcord: 4\nuninfected spinal cord 8\nsex: (Intercept) sexMale\n  sex: sex=Female: (Intercept) (4)\n  sex: sex=Male: (Intercept) + sexMale (4)\nsex_noint: sexFemale sexMale\n  sex_noint: sex=Female: sexFemale (4)\n  sex_noint: sex=Male: sexMale (4)\nmale spinal cord 12\ntime: (Intercept) timeDay4 timeDay8\n  time: time=Day0: (Intercept) (4)\n  time: time=Day4: (Intercept) + timeDay4 (4)\n  time: time=Day8: (Intercept) + timeDay8 (4)\nuninfected 15\nsex_tissue: (Intercept) sexMale tissueSpinalcord\n  sex_tissue: sex=Female, tissue=Cerebellum: (Intercept) (4)\n  sex_tissue: sex=Female, tissue=Spinalcord: (Intercept) + tissueSpinalcord (4)\n  sex_tissue: sex=Male, tissue=Cerebellum: (Intercept) + sexMale (3)\n  sex_tissue: sex=Male, tissue=Spinalcord: (Intercept) + sexMale + tissueSpinalcord (4)\nsex_tissue_int: (Intercept) sexMale tissueSpinalcord sexMale:tissueSpinalcord\n  sex_tissue_int: sex=Female, tissue=Cerebellum: (Intercept) (4)\n  sex_tissue_int: sex=Female, tissue=Spinalcord: (Intercept) + tissueSpinalcord (4)\n  sex_tissue_int: sex=Male, tissue=Cerebellum: (Intercept) + sexMale (3)\n  sex_tissue_int: sex=Male, tissue=Spinalcord: (Intercept) + sexMale + tissueSpinalcord + sexMale:tissueSpinalcord (4)\nsex_tissue_combined: sex_tissueFemale_Cerebellum sex_tissueFemale_Spinalcord sex_tissueMale_Cerebellum sex_tissueMale_Spinalcord\n  sex_tissue_combined: sex_tissue=Female_Cerebellum: sex_tissueFemale_Cerebellum (4)\n  sex_tissue_combined: sex_tissue=Female_Spinalcord: sex_tissueFemale_Spinalcord (4)\n  sex_tissue_combined: sex_tissue=Male_Cerebellum: sex_tissueMale_Cerebellum (3)\n  sex_tissue_combined: sex_tissue=Male_Spinalcord: sex_tissueMale_Spinalcord (4)\nuninfected females 8\npaired: (Intercept) mouse8 mouse9 mouse10 tissueSpinalcord\n  paired: mouse=10, tissue=Cerebellum: (Intercept) + mouse10 (1)\n  paired: mouse=10, tissue=Spinalcord: (Intercept) + mouse10 + tissueSpinalcord (1)\n  paired: mouse=4, tissue=Cerebellum: (Intercept) (1)\n  paired: mouse=4, tissue=Spinalcord: (Intercept) + tissueSpinalcord (1)\n  paired: mouse=8, tissue=Cerebellum: (Intercept) + mouse8 (1)\n  paired: mouse=8, tissue=Spinalcord: (Intercept) + mouse8 + tissueSpinalcord (1)\n  paired: mouse=9, tissue=Cerebellum: (Intercept) + mouse9 (1)\n  paired: mouse=9, tissue=Spinalcord: (Intercept) + mouse9 + tissueSpinalcord (1)\nfemales at day 0 and 4 16\nwithin_between: (Intercept) mouse8 mouse9 mouse10 mouse15 mouse20 mouse21 mouse22 Spc.Day0 Spc.Day4\n  within_between: mouse=10, time=Day0, tissue=Cerebellum: (Intercept) + mouse10 (1)\n  within_between: mouse=10, time=Day0, tissue=Spinalcord: (Intercept) + mouse10 + Spc.Day0 (1)\n  within_between: mouse=15, time=Day4, tissue=Cerebellum: (Intercept) + mouse15 (1)\n  within_between: mouse=15, time=Day4, tissue=Spinalcord: (Intercept) + mouse15 + Spc.Day4 (1)\n  within_between: mouse=20, time=Day4, tissue=Cerebellum: (Intercept) + mouse20 (1)\n  within_between: mouse=20, time=Day4, tissue=Spinalcord: (Intercept) + mouse20 + Spc.Day4 (1)\n  within_between: mouse=21, time=Day4, tissue=Cerebellum: (Intercept) + mouse21 (1)\n  within_between: mouse=21, time=Day4, tissue=Spinalcord: (Intercept) + mouse21 + Spc.Day4 (1)\n  within_between: mouse=22, time=Day4, tissue=Cerebellum: (Intercept) + mouse22 (1)\n  within_between: mouse=22, time=Day4, tissue=Spinalcord: (Intercept) + mouse22 + Spc.Day4 (1)\n  within_between: mouse=4, time=Day0, tissue=Cerebellum: (Intercept) (1)\n  within_between: mouse=4, time=Day0, tissue=Spinalcord: (Intercept) + Spc.Day0 (1)\n  within_between: mouse=8, time=Day0, tissue=Cerebellum: (Intercept) + mouse8 (1)\n  within_between: mouse=8, time=Day0, tissue=Spinalcord: (Intercept) + mouse8 + Spc.Day0 (1)\n  within_between: mouse=9, time=Day0, tissue=Cerebellum: (Intercept) + mouse9 (1)\n  within_between: mouse=9, time=Day0, tissue=Spinalcord: (Intercept) + mouse9 + Spc.Day0 (1)\ngenes 27430 samples 22\nfit_sex_time: Intercept sex_Male_vs_Female time_Day4_vs_Day0 time_Day8_vs_Day0\n  fit_sex_time: sex=Female, time=Day0: Intercept (4)\n  fit_sex_time: sex=Female, time=Day4: Intercept + time_Day4_vs_Day0 (4)\n  fit_sex_time: sex=Female, time=Day8: Intercept + time_Day8_vs_Day0 (4)\n  fit_sex_time: sex=Male, time=Day0: Intercept + sex_Male_vs_Female (3)\n  fit_sex_time: sex=Male, time=Day4: Intercept + sex_Male_vs_Female + time_Day4_vs_Day0 (4)\n  fit_sex_time: sex=Male, time=Day8: Intercept + sex_Male_vs_Female + time_Day8_vs_Day0 (3)\nday 8 against day 0: up 4472 down 4282 outliers 10 low counts 3723\nday 8 against day 0, by weights: up 4472 down 4282 outliers 10 low counts 3723\nfit_sex_time_int: Intercept sex_Male_vs_Female time_Day4_vs_Day0 time_Day8_vs_Day0 sexMale.timeDay4 sexMale.timeDay8\n  fit_sex_time_int: sex=Female, time=Day0: Intercept (4)\n  fit_sex_time_int: sex=Female, time=Day4: Intercept + time_Day4_vs_Day0 (4)\n  fit_sex_time_int: sex=Female, time=Day8: Intercept + time_Day8_vs_Day0 (4)\n  fit_sex_time_int: sex=Male, time=Day0: Intercept + sex_Male_vs_Female (3)\n  fit_sex_time_int: sex=Male, time=Day4: Intercept + sex_Male_vs_Female + time_Day4_vs_Day0 + sexMale.timeDay4 (4)\n  fit_sex_time_int: sex=Male, time=Day8: Intercept + sex_Male_vs_Female + time_Day8_vs_Day0 + sexMale.timeDay8 (3)\nfit_sex_time_single: sex_timeFemale_Day0 sex_timeFemale_Day4 sex_timeFemale_Day8 sex_timeMale_Day0 sex_timeMale_Day4 sex_timeMale_Day8\n  fit_sex_time_single: sex=Female, time=Day0: sex_timeFemale_Day0 (4)\n  fit_sex_time_single: sex=Female, time=Day4: sex_timeFemale_Day4 (4)\n  fit_sex_time_single: sex=Female, time=Day8: sex_timeFemale_Day8 (4)\n  fit_sex_time_single: sex=Male, time=Day0: sex_timeMale_Day0 (3)\n  fit_sex_time_single: sex=Male, time=Day4: sex_timeMale_Day4 (4)\n  fit_sex_time_single: sex=Male, time=Day8: sex_timeMale_Day8 (3)\ncoefficients sex_timeFemale_Day0 sex_timeFemale_Day4 sex_timeFemale_Day8 sex_timeMale_Day0 sex_timeMale_Day4 sex_timeMale_Day8\nfemales, day 8 against day 0: up 2969 down 3218 outliers 6 low counts 6382\nfemales, day 8 against day 0, one factor: up 2969 down 3218 outliers 6 low counts 6382\ninteraction: up 0 down 0 outliers 6 low counts 0\ninteraction, one factor: up 0 down 0 outliers 6 low counts 0\nlargest difference of log2fc, by name and by weights: 0.00e+00\nlargest difference of p, by name and by weights: 0.00e+00\nsaved tests.csv, fitted.csv and cooccurrence.csv",
+      "tables": "5b4696a8169a1d9a"
+    },
+    "bioconductor-design": {
+      "state": "RAN",
+      "date": "2026-12-17",
+      "version": "1.22.0",
+      "system": "win32 x64",
+      "inputs": "4180b056e98cd3e7",
+      "seconds": 44,
+      "output": "title geo_accession     organism     age    sex\nGSM2545336 CNS_RNA-seq_10C    GSM2545336 Mus musculus 8 weeks Female\nGSM2545337 CNS_RNA-seq_11C    GSM2545337 Mus musculus 8 weeks Female\nGSM2545338 CNS_RNA-seq_12C    GSM2545338 Mus musculus 8 weeks Female\nGSM2545339 CNS_RNA-seq_13C    GSM2545339 Mus musculus 8 weeks Female\nGSM2545340 CNS_RNA-seq_14C    GSM2545340 Mus musculus 8 weeks   Male\nGSM2545341 CNS_RNA-seq_17C    GSM2545341 Mus musculus 8 weeks   Male\n             infection  strain time     tissue mouse\nGSM2545336  InfluenzaA C57BL/6 Day8 Cerebellum    14\nGSM2545337 NonInfected C57BL/6 Day0 Cerebellum     9\nGSM2545338 NonInfected C57BL/6 Day0 Cerebellum    10\nGSM2545339  InfluenzaA C57BL/6 Day4 Cerebellum    15\nGSM2545340  InfluenzaA C57BL/6 Day4 Cerebellum    18\nGSM2545341  InfluenzaA C57BL/6 Day8 Cerebellum     6\n      \n       InfluenzaA NonInfected\n  Day0          0          15\n  Day4         16           0\n  Day8         14           0\n\n8 weeks \n     45 \n                     title geo_accession     organism     age    sex\nGSM2545356 CNS_RNA-seq_574    GSM2545356 Mus musculus 8 weeks   Male\nGSM2545357 CNS_RNA-seq_575    GSM2545357 Mus musculus 8 weeks   Male\nGSM2545358 CNS_RNA-seq_583    GSM2545358 Mus musculus 8 weeks Female\nGSM2545361 CNS_RNA-seq_590    GSM2545361 Mus musculus 8 weeks   Male\nGSM2545364 CNS_RNA-seq_709    GSM2545364 Mus musculus 8 weeks Female\nGSM2545365 CNS_RNA-seq_710    GSM2545365 Mus musculus 8 weeks Female\nGSM2545366 CNS_RNA-seq_711    GSM2545366 Mus musculus 8 weeks Female\nGSM2545367 CNS_RNA-seq_713    GSM2545367 Mus musculus 8 weeks   Male\n             infection  strain time     tissue mouse\nGSM2545356 NonInfected C57BL/6 Day0 Spinalcord     2\nGSM2545357 NonInfected C57BL/6 Day0 Spinalcord     3\nGSM2545358 NonInfected C57BL/6 Day0 Spinalcord     4\nGSM2545361 NonInfected C57BL/6 Day0 Spinalcord     7\nGSM2545364 NonInfected C57BL/6 Day0 Spinalcord     8\nGSM2545365 NonInfected C57BL/6 Day0 Spinalcord     9\nGSM2545366 NonInfected C57BL/6 Day0 Spinalcord    10\nGSM2545367 NonInfected C57BL/6 Day0 Spinalcord    11\n           (Intercept) sexMale\nGSM2545356           1       1\nGSM2545357           1       1\nGSM2545358           1       0\nGSM2545361           1       1\nGSM2545364           1       0\nGSM2545365           1       0\nGSM2545366           1       0\nGSM2545367           1       1\n           (Intercept) sexMale\nGSM2545356           1       1\nGSM2545357           1       1\nGSM2545358           1       0\nGSM2545361           1       1\nGSM2545364           1       0\nGSM2545365           1       0\nGSM2545366           1       0\nGSM2545367           1       1\nattr(,\"assign\")\n[1] 0 1\nattr(,\"contrasts\")\nattr(,\"contrasts\")$sex\n[1] \"contr.treatment\"\n\n           sexFemale sexMale\nGSM2545356         0       1\nGSM2545357         0       1\nGSM2545358         1       0\nGSM2545361         0       1\nGSM2545364         1       0\nGSM2545365         1       0\nGSM2545366         1       0\nGSM2545367         0       1\n                     title geo_accession     organism     age  sex   infection\nGSM2545355 CNS_RNA-seq_571    GSM2545355 Mus musculus 8 weeks Male  InfluenzaA\nGSM2545356 CNS_RNA-seq_574    GSM2545356 Mus musculus 8 weeks Male NonInfected\nGSM2545357 CNS_RNA-seq_575    GSM2545357 Mus musculus 8 weeks Male NonInfected\nGSM2545360 CNS_RNA-seq_589    GSM2545360 Mus musculus 8 weeks Male  InfluenzaA\nGSM2545361 CNS_RNA-seq_590    GSM2545361 Mus musculus 8 weeks Male NonInfected\nGSM2545367 CNS_RNA-seq_713    GSM2545367 Mus musculus 8 weeks Male NonInfected\nGSM2545368 CNS_RNA-seq_728    GSM2545368 Mus musculus 8 weeks Male  InfluenzaA\nGSM2545369 CNS_RNA-seq_729    GSM2545369 Mus musculus 8 weeks Male  InfluenzaA\nGSM2545372 CNS_RNA-seq_733    GSM2545372 Mus musculus 8 weeks Male  InfluenzaA\nGSM2545373 CNS_RNA-seq_735    GSM2545373 Mus musculus 8 weeks Male  InfluenzaA\nGSM2545378 CNS_RNA-seq_742    GSM2545378 Mus musculus 8 weeks Male  InfluenzaA\nGSM2545379 CNS_RNA-seq_743    GSM2545379 Mus musculus 8 weeks Male  InfluenzaA\n            strain time     tissue mouse\nGSM2545355 C57BL/6 Day4 Spinalcord     1\nGSM2545356 C57BL/6 Day0 Spinalcord     2\nGSM2545357 C57BL/6 Day0 Spinalcord     3\nGSM2545360 C57BL/6 Day8 Spinalcord     6\nGSM2545361 C57BL/6 Day0 Spinalcord     7\nGSM2545367 C57BL/6 Day0 Spinalcord    11\nGSM2545368 C57BL/6 Day4 Spinalcord    12\nGSM2545369 C57BL/6 Day4 Spinalcord    13\nGSM2545372 C57BL/6 Day8 Spinalcord    17\nGSM2545373 C57BL/6 Day4 Spinalcord    18\nGSM2545378 C57BL/6 Day8 Spinalcord    23\nGSM2545379 C57BL/6 Day8 Spinalcord    24\n           (Intercept) timeDay4 timeDay8\nGSM2545355           1        1        0\nGSM2545356           1        0        0\nGSM2545357           1        0        0\nGSM2545360           1        0        1\nGSM2545361           1        0        0\nGSM2545367           1        0        0\nGSM2545368           1        1        0\nGSM2545369           1        1        0\nGSM2545372           1        0        1\nGSM2545373           1        1        0\nGSM2545378           1        0        1\nGSM2545379           1        0        1\n                     title geo_accession     organism     age    sex\nGSM2545337 CNS_RNA-seq_11C    GSM2545337 Mus musculus 8 weeks Female\nGSM2545338 CNS_RNA-seq_12C    GSM2545338 Mus musculus 8 weeks Female\nGSM2545343 CNS_RNA-seq_20C    GSM2545343 Mus musculus 8 weeks   Male\nGSM2545348 CNS_RNA-seq_27C    GSM2545348 Mus musculus 8 weeks Female\nGSM2545349 CNS_RNA-seq_28C    GSM2545349 Mus musculus 8 weeks   Male\nGSM2545353  CNS_RNA-seq_3C    GSM2545353 Mus musculus 8 weeks Female\nGSM2545354  CNS_RNA-seq_4C    GSM2545354 Mus musculus 8 weeks   Male\nGSM2545356 CNS_RNA-seq_574    GSM2545356 Mus musculus 8 weeks   Male\nGSM2545357 CNS_RNA-seq_575    GSM2545357 Mus musculus 8 weeks   Male\nGSM2545358 CNS_RNA-seq_583    GSM2545358 Mus musculus 8 weeks Female\nGSM2545361 CNS_RNA-seq_590    GSM2545361 Mus musculus 8 weeks   Male\nGSM2545364 CNS_RNA-seq_709    GSM2545364 Mus musculus 8 weeks Female\nGSM2545365 CNS_RNA-seq_710    GSM2545365 Mus musculus 8 weeks Female\nGSM2545366 CNS_RNA-seq_711    GSM2545366 Mus musculus 8 weeks Female\nGSM2545367 CNS_RNA-seq_713    GSM2545367 Mus musculus 8 weeks   Male\n             infection  strain time     tissue mouse\nGSM2545337 NonInfected C57BL/6 Day0 Cerebellum     9\nGSM2545338 NonInfected C57BL/6 Day0 Cerebellum    10\nGSM2545343 NonInfected C57BL/6 Day0 Cerebellum    11\nGSM2545348 NonInfected C57BL/6 Day0 Cerebellum     8\nGSM2545349 NonInfected C57BL/6 Day0 Cerebellum     7\nGSM2545353 NonInfected C57BL/6 Day0 Cerebellum     4\nGSM2545354 NonInfected C57BL/6 Day0 Cerebellum     2\nGSM2545356 NonInfected C57BL/6 Day0 Spinalcord     2\nGSM2545357 NonInfected C57BL/6 Day0 Spinalcord     3\nGSM2545358 NonInfected C57BL/6 Day0 Spinalcord     4\nGSM2545361 NonInfected C57BL/6 Day0 Spinalcord     7\nGSM2545364 NonInfected C57BL/6 Day0 Spinalcord     8\nGSM2545365 NonInfected C57BL/6 Day0 Spinalcord     9\nGSM2545366 NonInfected C57BL/6 Day0 Spinalcord    10\nGSM2545367 NonInfected C57BL/6 Day0 Spinalcord    11\n           (Intercept) sexMale tissueSpinalcord\nGSM2545337           1       0                0\nGSM2545338           1       0                0\nGSM2545343           1       1                0\nGSM2545348           1       0                0\nGSM2545349           1       1                0\nGSM2545353           1       0                0\nGSM2545354           1       1                0\nGSM2545356           1       1                1\nGSM2545357           1       1                1\nGSM2545358           1       0                1\nGSM2545361           1       1                1\nGSM2545364           1       0                1\nGSM2545365           1       0                1\nGSM2545366           1       0                1\nGSM2545367           1       1                1\n           (Intercept) sexMale tissueSpinalcord sexMale:tissueSpinalcord\nGSM2545337           1       0                0                        0\nGSM2545338           1       0                0                        0\nGSM2545343           1       1                0                        0\nGSM2545348           1       0                0                        0\nGSM2545349           1       1                0                        0\nGSM2545353           1       0                0                        0\nGSM2545354           1       1                0                        0\nGSM2545356           1       1                1                        1\nGSM2545357           1       1                1                        1\nGSM2545358           1       0                1                        0\nGSM2545361           1       1                1                        1\nGSM2545364           1       0                1                        0\nGSM2545365           1       0                1                        0\nGSM2545366           1       0                1                        0\nGSM2545367           1       1                1                        1\n                     title geo_accession     organism     age    sex\nGSM2545337 CNS_RNA-seq_11C    GSM2545337 Mus musculus 8 weeks Female\nGSM2545338 CNS_RNA-seq_12C    GSM2545338 Mus musculus 8 weeks Female\nGSM2545343 CNS_RNA-seq_20C    GSM2545343 Mus musculus 8 weeks   Male\nGSM2545348 CNS_RNA-seq_27C    GSM2545348 Mus musculus 8 weeks Female\nGSM2545349 CNS_RNA-seq_28C    GSM2545349 Mus musculus 8 weeks   Male\nGSM2545353  CNS_RNA-seq_3C    GSM2545353 Mus musculus 8 weeks Female\nGSM2545354  CNS_RNA-seq_4C    GSM2545354 Mus musculus 8 weeks   Male\nGSM2545356 CNS_RNA-seq_574    GSM2545356 Mus musculus 8 weeks   Male\nGSM2545357 CNS_RNA-seq_575    GSM2545357 Mus musculus 8 weeks   Male\nGSM2545358 CNS_RNA-seq_583    GSM2545358 Mus musculus 8 weeks Female\nGSM2545361 CNS_RNA-seq_590    GSM2545361 Mus musculus 8 weeks   Male\nGSM2545364 CNS_RNA-seq_709    GSM2545364 Mus musculus 8 weeks Female\nGSM2545365 CNS_RNA-seq_710    GSM2545365 Mus musculus 8 weeks Female\nGSM2545366 CNS_RNA-seq_711    GSM2545366 Mus musculus 8 weeks Female\nGSM2545367 CNS_RNA-seq_713    GSM2545367 Mus musculus 8 weeks   Male\n             infection  strain time     tissue mouse        sex_tissue\nGSM2545337 NonInfected C57BL/6 Day0 Cerebellum     9 Female_Cerebellum\nGSM2545338 NonInfected C57BL/6 Day0 Cerebellum    10 Female_Cerebellum\nGSM2545343 NonInfected C57BL/6 Day0 Cerebellum    11   Male_Cerebellum\nGSM2545348 NonInfected C57BL/6 Day0 Cerebellum     8 Female_Cerebellum\nGSM2545349 NonInfected C57BL/6 Day0 Cerebellum     7   Male_Cerebellum\nGSM2545353 NonInfected C57BL/6 Day0 Cerebellum     4 Female_Cerebellum\nGSM2545354 NonInfected C57BL/6 Day0 Cerebellum     2   Male_Cerebellum\nGSM2545356 NonInfected C57BL/6 Day0 Spinalcord     2   Male_Spinalcord\nGSM2545357 NonInfected C57BL/6 Day0 Spinalcord     3   Male_Spinalcord\nGSM2545358 NonInfected C57BL/6 Day0 Spinalcord     4 Female_Spinalcord\nGSM2545361 NonInfected C57BL/6 Day0 Spinalcord     7   Male_Spinalcord\nGSM2545364 NonInfected C57BL/6 Day0 Spinalcord     8 Female_Spinalcord\nGSM2545365 NonInfected C57BL/6 Day0 Spinalcord     9 Female_Spinalcord\nGSM2545366 NonInfected C57BL/6 Day0 Spinalcord    10 Female_Spinalcord\nGSM2545367 NonInfected C57BL/6 Day0 Spinalcord    11   Male_Spinalcord\n           sex_tissueFemale_Cerebellum sex_tissueFemale_Spinalcord\nGSM2545337                           1                           0\nGSM2545338                           1                           0\nGSM2545343                           0                           0\nGSM2545348                           1                           0\nGSM2545349                           0                           0\nGSM2545353                           1                           0\nGSM2545354                           0                           0\nGSM2545356                           0                           0\nGSM2545357                           0                           0\nGSM2545358                           0                           1\nGSM2545361                           0                           0\nGSM2545364                           0                           1\nGSM2545365                           0                           1\nGSM2545366                           0                           1\nGSM2545367                           0                           0\n           sex_tissueMale_Cerebellum sex_tissueMale_Spinalcord\nGSM2545337                         0                         0\nGSM2545338                         0                         0\nGSM2545343                         1                         0\nGSM2545348                         0                         0\nGSM2545349                         1                         0\nGSM2545353                         0                         0\nGSM2545354                         1                         0\nGSM2545356                         0                         1\nGSM2545357                         0                         1\nGSM2545358                         0                         0\nGSM2545361                         0                         1\nGSM2545364                         0                         0\nGSM2545365                         0                         0\nGSM2545366                         0                         0\nGSM2545367                         0                         1\n                     title geo_accession     organism     age    sex\nGSM2545337 CNS_RNA-seq_11C    GSM2545337 Mus musculus 8 weeks Female\nGSM2545338 CNS_RNA-seq_12C    GSM2545338 Mus musculus 8 weeks Female\nGSM2545348 CNS_RNA-seq_27C    GSM2545348 Mus musculus 8 weeks Female\nGSM2545353  CNS_RNA-seq_3C    GSM2545353 Mus musculus 8 weeks Female\nGSM2545358 CNS_RNA-seq_583    GSM2545358 Mus musculus 8 weeks Female\nGSM2545364 CNS_RNA-seq_709    GSM2545364 Mus musculus 8 weeks Female\nGSM2545365 CNS_RNA-seq_710    GSM2545365 Mus musculus 8 weeks Female\nGSM2545366 CNS_RNA-seq_711    GSM2545366 Mus musculus 8 weeks Female\n             infection  strain time     tissue mouse\nGSM2545337 NonInfected C57BL/6 Day0 Cerebellum     9\nGSM2545338 NonInfected C57BL/6 Day0 Cerebellum    10\nGSM2545348 NonInfected C57BL/6 Day0 Cerebellum     8\nGSM2545353 NonInfected C57BL/6 Day0 Cerebellum     4\nGSM2545358 NonInfected C57BL/6 Day0 Spinalcord     4\nGSM2545364 NonInfected C57BL/6 Day0 Spinalcord     8\nGSM2545365 NonInfected C57BL/6 Day0 Spinalcord     9\nGSM2545366 NonInfected C57BL/6 Day0 Spinalcord    10\n           (Intercept) mouse8 mouse9 mouse10 tissueSpinalcord\nGSM2545337           1      0      1       0                0\nGSM2545338           1      0      0       1                0\nGSM2545348           1      1      0       0                0\nGSM2545353           1      0      0       0                0\nGSM2545358           1      0      0       0                1\nGSM2545364           1      1      0       0                1\nGSM2545365           1      0      1       0                1\nGSM2545366           1      0      0       1                1\n                     title geo_accession     organism     age    sex\nGSM2545337 CNS_RNA-seq_11C    GSM2545337 Mus musculus 8 weeks Female\nGSM2545338 CNS_RNA-seq_12C    GSM2545338 Mus musculus 8 weeks Female\nGSM2545339 CNS_RNA-seq_13C    GSM2545339 Mus musculus 8 weeks Female\nGSM2545344 CNS_RNA-seq_21C    GSM2545344 Mus musculus 8 weeks Female\nGSM2545348 CNS_RNA-seq_27C    GSM2545348 Mus musculus 8 weeks Female\nGSM2545352 CNS_RNA-seq_30C    GSM2545352 Mus musculus 8 weeks Female\nGSM2545353  CNS_RNA-seq_3C    GSM2545353 Mus musculus 8 weeks Female\nGSM2545358 CNS_RNA-seq_583    GSM2545358 Mus musculus 8 weeks Female\nGSM2545362  CNS_RNA-seq_5C    GSM2545362 Mus musculus 8 weeks Female\nGSM2545364 CNS_RNA-seq_709    GSM2545364 Mus musculus 8 weeks Female\nGSM2545365 CNS_RNA-seq_710    GSM2545365 Mus musculus 8 weeks Female\nGSM2545366 CNS_RNA-seq_711    GSM2545366 Mus musculus 8 weeks Female\nGSM2545371 CNS_RNA-seq_731    GSM2545371 Mus musculus 8 weeks Female\nGSM2545375 CNS_RNA-seq_738    GSM2545375 Mus musculus 8 weeks Female\nGSM2545376 CNS_RNA-seq_740    GSM2545376 Mus musculus 8 weeks Female\nGSM2545377 CNS_RNA-seq_741    GSM2545377 Mus musculus 8 weeks Female\n             infection  strain time     tissue mouse\nGSM2545337 NonInfected C57BL/6 Day0 Cerebellum     9\nGSM2545338 NonInfected C57BL/6 Day0 Cerebellum    10\nGSM2545339  InfluenzaA C57BL/6 Day4 Cerebellum    15\nGSM2545344  InfluenzaA C57BL/6 Day4 Cerebellum    22\nGSM2545348 NonInfected C57BL/6 Day0 Cerebellum     8\nGSM2545352  InfluenzaA C57BL/6 Day4 Cerebellum    21\nGSM2545353 NonInfected C57BL/6 Day0 Cerebellum     4\nGSM2545358 NonInfected C57BL/6 Day0 Spinalcord     4\nGSM2545362  InfluenzaA C57BL/6 Day4 Cerebellum    20\nGSM2545364 NonInfected C57BL/6 Day0 Spinalcord     8\nGSM2545365 NonInfected C57BL/6 Day0 Spinalcord     9\nGSM2545366 NonInfected C57BL/6 Day0 Spinalcord    10\nGSM2545371  InfluenzaA C57BL/6 Day4 Spinalcord    15\nGSM2545375  InfluenzaA C57BL/6 Day4 Spinalcord    20\nGSM2545376  InfluenzaA C57BL/6 Day4 Spinalcord    21\nGSM2545377  InfluenzaA C57BL/6 Day4 Spinalcord    22\n           (Intercept) mouse8 mouse9 mouse10 mouse15 mouse20 mouse21 mouse22\nGSM2545337           1      0      1       0       0       0       0       0\nGSM2545338           1      0      0       1       0       0       0       0\nGSM2545339           1      0      0       0       1       0       0       0\nGSM2545344           1      0      0       0       0       0       0       1\nGSM2545348           1      1      0       0       0       0       0       0\nGSM2545352           1      0      0       0       0       0       1       0\nGSM2545353           1      0      0       0       0       0       0       0\nGSM2545358           1      0      0       0       0       0       0       0\nGSM2545362           1      0      0       0       0       1       0       0\nGSM2545364           1      1      0       0       0       0       0       0\nGSM2545365           1      0      1       0       0       0       0       0\nGSM2545366           1      0      0       1       0       0       0       0\nGSM2545371           1      0      0       0       1       0       0       0\nGSM2545375           1      0      0       0       0       1       0       0\nGSM2545376           1      0      0       0       0       0       1       0\nGSM2545377           1      0      0       0       0       0       0       1\n           Spc.Day0 Spc.Day4\nGSM2545337        0        0\nGSM2545338        0        0\nGSM2545339        0        0\nGSM2545344        0        0\nGSM2545348        0        0\nGSM2545352        0        0\nGSM2545353        0        0\nGSM2545358        1        0\nGSM2545362        0        0\nGSM2545364        1        0\nGSM2545365        1        0\nGSM2545366        1        0\nGSM2545371        0        1\nGSM2545375        0        1\nGSM2545376        0        1\nGSM2545377        0        1\n           (Intercept) mouse8 mouse9 mouse10 mouse15 mouse20 mouse21 mouse22\nGSM2545337           1      0      1       0       0       0       0       0\nGSM2545338           1      0      0       1       0       0       0       0\nGSM2545339           1      0      0       0       1       0       0       0\nGSM2545344           1      0      0       0       0       0       0       1\nGSM2545348           1      1      0       0       0       0       0       0\nGSM2545352           1      0      0       0       0       0       1       0\nGSM2545353           1      0      0       0       0       0       0       0\nGSM2545358           1      0      0       0       0       0       0       0\nGSM2545362           1      0      0       0       0       1       0       0\nGSM2545364           1      1      0       0       0       0       0       0\nGSM2545365           1      0      1       0       0       0       0       0\nGSM2545366           1      0      0       1       0       0       0       0\nGSM2545371           1      0      0       0       1       0       0       0\nGSM2545375           1      0      0       0       0       1       0       0\nGSM2545376           1      0      0       0       0       0       1       0\nGSM2545377           1      0      0       0       0       0       0       1\n           Spc.Day0 Spc.Day4\nGSM2545337        0        0\nGSM2545338        0        0\nGSM2545339        0        0\nGSM2545344        0        0\nGSM2545348        0        0\nGSM2545352        0        0\nGSM2545353        0        0\nGSM2545358        1        0\nGSM2545362        0        0\nGSM2545364        1        0\nGSM2545365        1        0\nGSM2545366        1        0\nGSM2545371        0        1\nGSM2545375        0        1\nGSM2545376        0        1\nGSM2545377        0        1\n           Intercept sex_Male_vs_Female time_Day4_vs_Day0 time_Day8_vs_Day0\nGSM2545336         1                  0                 0                 1\nGSM2545337         1                  0                 0                 0\nGSM2545338         1                  0                 0                 0\nGSM2545339         1                  0                 1                 0\nGSM2545340         1                  1                 1                 0\nGSM2545341         1                  1                 0                 1\nGSM2545342         1                  0                 0                 1\nGSM2545343         1                  1                 0                 0\nGSM2545344         1                  0                 1                 0\nGSM2545345         1                  1                 1                 0\nGSM2545346         1                  1                 0                 1\nGSM2545347         1                  1                 0                 1\nGSM2545348         1                  0                 0                 0\nGSM2545349         1                  1                 0                 0\nGSM2545350         1                  1                 1                 0\nGSM2545351         1                  0                 0                 1\nGSM2545352         1                  0                 1                 0\nGSM2545353         1                  0                 0                 0\nGSM2545354         1                  1                 0                 0\nGSM2545362         1                  0                 1                 0\nGSM2545363         1                  1                 1                 0\nGSM2545380         1                  0                 0                 1\nattr(,\"assign\")\n[1] 0 1 2 2\nattr(,\"contrasts\")\nattr(,\"contrasts\")$sex\n[1] \"contr.treatment\"\n\nattr(,\"contrasts\")$time\n[1] \"contr.treatment\"\n\n[1] \"Intercept\"          \"sex_Male_vs_Female\" \"time_Day4_vs_Day0\" \n[4] \"time_Day8_vs_Day0\" \n\nout of 27430 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 4472, 16%\nLFC < 0 (down)     : 4282, 16%\noutliers [1]       : 10, 0.036%\nlow counts [2]     : 3723, 14%\n(mean count < 1)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\n\nout of 27430 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 4472, 16%\nLFC < 0 (down)     : 4282, 16%\noutliers [1]       : 10, 0.036%\nlow counts [2]     : 3723, 14%\n(mean count < 1)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\n           Intercept sex_Male_vs_Female time_Day4_vs_Day0 time_Day8_vs_Day0\nGSM2545336         1                  0                 0                 1\nGSM2545337         1                  0                 0                 0\nGSM2545338         1                  0                 0                 0\nGSM2545339         1                  0                 1                 0\nGSM2545340         1                  1                 1                 0\nGSM2545341         1                  1                 0                 1\nGSM2545342         1                  0                 0                 1\nGSM2545343         1                  1                 0                 0\nGSM2545344         1                  0                 1                 0\nGSM2545345         1                  1                 1                 0\nGSM2545346         1                  1                 0                 1\nGSM2545347         1                  1                 0                 1\nGSM2545348         1                  0                 0                 0\nGSM2545349         1                  1                 0                 0\nGSM2545350         1                  1                 1                 0\nGSM2545351         1                  0                 0                 1\nGSM2545352         1                  0                 1                 0\nGSM2545353         1                  0                 0                 0\nGSM2545354         1                  1                 0                 0\nGSM2545362         1                  0                 1                 0\nGSM2545363         1                  1                 1                 0\nGSM2545380         1                  0                 0                 1\n           sexMale.timeDay4 sexMale.timeDay8\nGSM2545336                0                0\nGSM2545337                0                0\nGSM2545338                0                0\nGSM2545339                0                0\nGSM2545340                1                0\nGSM2545341                0                1\nGSM2545342                0                0\nGSM2545343                0                0\nGSM2545344                0                0\nGSM2545345                1                0\nGSM2545346                0                1\nGSM2545347                0                1\nGSM2545348                0                0\nGSM2545349                0                0\nGSM2545350                1                0\nGSM2545351                0                0\nGSM2545352                0                0\nGSM2545353                0                0\nGSM2545354                0                0\nGSM2545362                0                0\nGSM2545363                1                0\nGSM2545380                0                0\nattr(,\"assign\")\n[1] 0 1 2 2 3 3\nattr(,\"contrasts\")\nattr(,\"contrasts\")$sex\n[1] \"contr.treatment\"\n\nattr(,\"contrasts\")$time\n[1] \"contr.treatment\"\n\n           sex_timeFemale_Day0 sex_timeFemale_Day4 sex_timeFemale_Day8\nGSM2545336                   0                   0                   1\nGSM2545337                   1                   0                   0\nGSM2545338                   1                   0                   0\nGSM2545339                   0                   1                   0\nGSM2545340                   0                   0                   0\nGSM2545341                   0                   0                   0\nGSM2545342                   0                   0                   1\nGSM2545343                   0                   0                   0\nGSM2545344                   0                   1                   0\nGSM2545345                   0                   0                   0\nGSM2545346                   0                   0                   0\nGSM2545347                   0                   0                   0\nGSM2545348                   1                   0                   0\nGSM2545349                   0                   0                   0\nGSM2545350                   0                   0                   0\nGSM2545351                   0                   0                   1\nGSM2545352                   0                   1                   0\nGSM2545353                   1                   0                   0\nGSM2545354                   0                   0                   0\nGSM2545362                   0                   1                   0\nGSM2545363                   0                   0                   0\nGSM2545380                   0                   0                   1\n           sex_timeMale_Day0 sex_timeMale_Day4 sex_timeMale_Day8\nGSM2545336                 0                 0                 0\nGSM2545337                 0                 0                 0\nGSM2545338                 0                 0                 0\nGSM2545339                 0                 0                 0\nGSM2545340                 0                 1                 0\nGSM2545341                 0                 0                 1\nGSM2545342                 0                 0                 0\nGSM2545343                 1                 0                 0\nGSM2545344                 0                 0                 0\nGSM2545345                 0                 1                 0\nGSM2545346                 0                 0                 1\nGSM2545347                 0                 0                 1\nGSM2545348                 0                 0                 0\nGSM2545349                 1                 0                 0\nGSM2545350                 0                 1                 0\nGSM2545351                 0                 0                 0\nGSM2545352                 0                 0                 0\nGSM2545353                 0                 0                 0\nGSM2545354                 1                 0                 0\nGSM2545362                 0                 0                 0\nGSM2545363                 0                 1                 0\nGSM2545380                 0                 0                 0\nattr(,\"assign\")\n[1] 1 1 1 1 1 1\nattr(,\"contrasts\")\nattr(,\"contrasts\")$sex_time\n[1] \"contr.treatment\"\n\n[1] \"sex_timeFemale_Day0\" \"sex_timeFemale_Day4\" \"sex_timeFemale_Day8\"\n[4] \"sex_timeMale_Day0\"   \"sex_timeMale_Day4\"   \"sex_timeMale_Day8\"  \n\nout of 27430 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 2969, 11%\nLFC < 0 (down)     : 3218, 12%\noutliers [1]       : 6, 0.022%\nlow counts [2]     : 6382, 23%\n(mean count < 3)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\n\nout of 27430 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 2969, 11%\nLFC < 0 (down)     : 3218, 12%\noutliers [1]       : 6, 0.022%\nlow counts [2]     : 6382, 23%\n(mean count < 3)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\n\nout of 27430 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 0, 0%\nLFC < 0 (down)     : 0, 0%\noutliers [1]       : 6, 0.022%\nlow counts [2]     : 0, 0%\n(mean count < 0)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\n\nout of 27430 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 0, 0%\nLFC < 0 (down)     : 0, 0%\noutliers [1]       : 6, 0.022%\nlow counts [2]     : 0, 0%\n(mean count < 0)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results",
+      "tables": "28f39f8045f834ad"
+    },
+    "pydeseq2-design": {
+      "state": "RAN",
+      "date": "2026-12-17",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "01e2440b26e27109",
+      "seconds": 139.2,
+      "output": "sample            title geo_accession  ...  time      tissue  mouse\n0  GSM2545336  CNS_RNA-seq_10C    GSM2545336  ...  Day8  Cerebellum     14\n1  GSM2545337  CNS_RNA-seq_11C    GSM2545337  ...  Day0  Cerebellum      9\n2  GSM2545338  CNS_RNA-seq_12C    GSM2545338  ...  Day0  Cerebellum     10\n3  GSM2545339  CNS_RNA-seq_13C    GSM2545339  ...  Day4  Cerebellum     15\n4  GSM2545340  CNS_RNA-seq_14C    GSM2545340  ...  Day4  Cerebellum     18\n\n[5 rows x 11 columns]\ninfection  InfluenzaA  NonInfected\ntime                              \nDay0                0           15\nDay4               16            0\nDay8               14            0\nage\n8 weeks    45\nName: count, dtype: int64\n    (Intercept)  mouse8  mouse9  ...  mouse22  Spc.Day0  Spc.Day4\n0           1.0     0.0     1.0  ...      0.0       0.0       0.0\n1           1.0     0.0     0.0  ...      0.0       0.0       0.0\n2           1.0     0.0     0.0  ...      0.0       0.0       0.0\n3           1.0     0.0     0.0  ...      1.0       0.0       0.0\n4           1.0     1.0     0.0  ...      0.0       0.0       0.0\n5           1.0     0.0     0.0  ...      0.0       0.0       0.0\n6           1.0     0.0     0.0  ...      0.0       0.0       0.0\n7           1.0     0.0     0.0  ...      0.0       1.0       0.0\n8           1.0     0.0     0.0  ...      0.0       0.0       0.0\n9           1.0     1.0     0.0  ...      0.0       1.0       0.0\n10          1.0     0.0     1.0  ...      0.0       1.0       0.0\n11          1.0     0.0     0.0  ...      0.0       1.0       0.0\n12          1.0     0.0     0.0  ...      0.0       0.0       1.0\n13          1.0     0.0     0.0  ...      0.0       0.0       1.0\n14          1.0     0.0     0.0  ...      0.0       0.0       1.0\n15          1.0     0.0     0.0  ...      1.0       0.0       1.0\n\n[16 rows x 10 columns]\n['(Intercept)', 'sexMale', 'timeDay4', 'timeDay8']\n['(Intercept)', 'sexMale', 'timeDay4', 'timeDay8', 'sexMale:timeDay4', 'sexMale:timeDay8']\n['sex_timeFemale_Day0', 'sex_timeFemale_Day4', 'sex_timeFemale_Day8', 'sex_timeMale_Day0', 'sex_timeMale_Day4', 'sex_timeMale_Day8']\nday8_vs_day0: up 4496 down 4306 outliers 10 low counts 4255\nday8_vs_day0_weights: up 4496 down 4306 outliers 10 low counts 4255\nfemale_day8_vs_day0: up 2997 down 3234 outliers 6 low counts 6382\nfemale_day8_vs_day0_single: up 2997 down 3234 outliers 6 low counts 6382\ninteraction_day8: up 0 down 0 outliers 6 low counts 0\ninteraction_day8_single: up 0 down 0 outliers 6 low counts 0",
+      "tables": "558c502aa9fcf723"
+    }
+  },
+  "comparisons": {
+    "bioconductor-design": [
+      {
+        "table": "tests.csv",
+        "column": "up",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "down",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "fitted",
+        "rows": 61,
+        "same": 61,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "samples",
+        "rows": 61,
+        "same": 61,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cooccurrence.csv",
+        "column": "samples",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-design": [
+      {
+        "table": "tests.csv",
+        "column": "up",
+        "rows": 6,
+        "same": 2,
+        "share": 0.3333333333333333,
+        "typical": 0.005338078291814947,
+        "worst": {
+          "row": "female_day8_vs_day0",
+          "ours": 2969,
+          "theirs": 2997
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "tests.csv",
+        "column": "down",
+        "rows": 6,
+        "same": 2,
+        "share": 0.3333333333333333,
+        "typical": 0.004947433518862091,
+        "worst": {
+          "row": "day8_vs_day0",
+          "ours": 4282,
+          "theirs": 4306
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "fitted",
+        "rows": 61,
+        "same": 61,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "samples",
+        "rows": 61,
+        "same": 61,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cooccurrence.csv",
+        "column": "samples",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "cooccurrence_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cooccurrence_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-cooccurrence_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-cooccurrence_1.svg"
+      }
+    },
+    "cooccurrence_2.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cooccurrence_2.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-cooccurrence_2.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-cooccurrence_2.svg"
+      }
+    },
+    "design_sex_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_sex_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_sex_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_sex_1.svg"
+      }
+    },
+    "design_sex_noint_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_sex_noint_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_sex_noint_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_sex_noint_1.svg"
+      }
+    },
+    "design_time_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_time_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_time_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_time_1.svg"
+      }
+    },
+    "design_sex_tissue_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_sex_tissue_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_sex_tissue_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_sex_tissue_1.svg"
+      }
+    },
+    "design_sex_tissue_int_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_sex_tissue_int_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_sex_tissue_int_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_sex_tissue_int_1.svg"
+      }
+    },
+    "design_sex_tissue_combined_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_sex_tissue_combined_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_sex_tissue_combined_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_sex_tissue_combined_1.svg"
+      }
+    },
+    "design_paired_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_paired_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_paired_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_paired_1.svg"
+      }
+    },
+    "design_within_between_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_within_between_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_within_between_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_within_between_1.svg"
+      }
+    },
+    "design_within_between_2.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_within_between_2.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_within_between_2.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_within_between_2.svg"
+      }
+    },
+    "design_fit_sex_time_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_fit_sex_time_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_fit_sex_time_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_fit_sex_time_1.svg"
+      }
+    },
+    "design_fit_sex_time_int_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_fit_sex_time_int_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_fit_sex_time_int_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_fit_sex_time_int_1.svg"
+      }
+    },
+    "design_fit_sex_time_single_1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/design_fit_sex_time_single_1.svg"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-design_fit_sex_time_single_1.svg"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-design_fit_sex_time_single_1.svg"
+      }
+    },
+    "compare_lfc.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/compare_lfc.png"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-compare_lfc.png"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-compare_lfc.png"
+      }
+    },
+    "compare_p.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/compare_p.png"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-compare_p.png"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-compare_p.png"
+      }
+    },
+    "compare_female.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/compare_female.png"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-compare_female.png"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-compare_female.png"
+      }
+    },
+    "compare_interaction.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/compare_interaction.png"
+      },
+      "bioconductor-design": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-design-compare_interaction.png"
+      },
+      "pydeseq2-design": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-design-compare_interaction.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-21",
+    "inputs": "53c9ca5888aab8ef"
+  },
+  "problems": []
+}

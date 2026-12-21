@@ -1,0 +1,19 @@
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let counts_all = to_table(gse.assays.data.listData.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let samples = colnames(counts_all) |> filter(|c| c != "gene")
+
+# 1. A stricter filter: 10 reads or more in every sample, not only in four.
+let everywhere = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    samples |> all(|s| row[s] >= 10)
+})
+println(f"1. {len(everywhere)} genes")
+
+# 2. The sample farthest from SRR1039508 by Poisson distance, on the genes the lesson keeps.
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= 4
+})
+let d = poisson_distance(select_rows(counts_all, keep)).distances
+let far = range(1, len(samples)) |> sort_by(|j| 0 - d[0][j]) |> first()
+println(f"2. {samples[far]}, {d[0][far]:.0f}")

@@ -1,0 +1,228 @@
+{
+  "schema": 3,
+  "id": "bioc-rnaseq-import-annotate",
+  "type": "lesson",
+  "title": "Import and annotate: counts, samples and genes kept together",
+  "summary": "Read the course's counts of 22 mouse cerebellum samples with their sample and gene tables, check they belong together, keep them as one experiment, answer the course's questions, keep the mRNA genes and look genes up by Entrez ID.",
+  "category": "RNA-seq",
+  "tags": [
+    "SummarizedExperiment",
+    "annotation"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "bioc-rnaseq",
+    "title": "RNA-seq analysis with Bioconductor, in every language",
+    "order": 1
+  },
+  "source": {
+    "title": "RNA-seq analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-rnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episode \"Importing and annotating quantified data into R\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE96870_counts_cerebellum.csv",
+      "title": "Reads of each gene in the 22 cerebellum samples (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_counts_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3032318,
+      "sha256": "d6dbc44f45f0d8735e3e087062b3ae5cab30d3a13bbeb06d20e7752e516de81f"
+    },
+    {
+      "path": "data/GSE96870_coldata_cerebellum.csv",
+      "title": "One row per sample: sex, day, infection, mouse",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_coldata_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 2339,
+      "sha256": "c599e76c822b61dd8f2c70f0d9b2ccf507eefebb72f73621c21bc439b735e15d"
+    },
+    {
+      "path": "data/GSE96870_rowranges.tsv",
+      "title": "One row per gene: place, Entrez ID, product and kind (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_rowranges.tsv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3384032,
+      "sha256": "2cf81af5a28abafc42857169ec427ec569396c41b642d35f2572bcff4e48d545"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "bioc-annotation",
+      "name": "R",
+      "tool": "SummarizedExperiment, AnnotationDbi, org.Mm.eg.db and hgu95av2.db",
+      "file": "reference/import-annotate.R",
+      "run": "Rscript import-annotate.R",
+      "made": "The course's own code, with the two tables the other programs write",
+      "differences": [],
+      "note": "The aliases of gene 100008586 differ: hgu95av2.db (Bioconductor 3.22) lists eight, NCBI Gene now two. The other five genes' aliases are the same."
+    },
+    {
+      "id": "pandas",
+      "name": "Python reference",
+      "tool": "pandas and NCBI E-utilities",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Importing and annotating quantified data into R",
+      "url": "https://github.com/carpentries-incubator/bioc-rnaseq/blob/main/episodes/03-import-annotate.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "pandas"
+    ],
+    "rows": [
+      [
+        "Read the counts",
+        "read_csv(\"counts.csv\")",
+        "read.csv(\"counts.csv\", row.names = 1)",
+        "pd.read_csv(\"counts.csv\", index_col=0)"
+      ],
+      [
+        "Keep the parts together",
+        "{assay, row_data, col_data}",
+        "SummarizedExperiment(assays, rowRanges, colData)",
+        "three DataFrames with shared labels"
+      ],
+      [
+        "Count kinds of gene",
+        "group_by(t, \"gbkey\")",
+        "table(rowranges$gbkey)",
+        "t[\"gbkey\"].value_counts()"
+      ],
+      [
+        "A gene's symbol",
+        "filter(rowranges, ...ENTREZID == \"497097\")",
+        "mapIds(org.Mm.eg.db, \"497097\", \"SYMBOL\", \"ENTREZID\")",
+        "rowranges.index[...]"
+      ],
+      [
+        "A gene's other names",
+        "ncbi_summary(ids, \"gene\")",
+        "mapIds(hgu95av2.db, keys, \"ALIAS\", \"ENTREZID\")",
+        "NCBI E-utilities esummary"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "The samples in the course's order, with their labels and groups",
+      "columns": [
+        "Label",
+        "Group",
+        "sex",
+        "time",
+        "infection",
+        "mouse"
+      ]
+    },
+    {
+      "file": "gene_types.csv",
+      "rows": "kinds of gene",
+      "what": "Genes of each kind (gbkey)",
+      "columns": [
+        "genes"
+      ]
+    }
+  ],
+  "figures": [],
+  "columns": {
+    "sample": "Sample",
+    "Label": "Label",
+    "Group": "Group",
+    "sex": "Sex",
+    "time": "Day",
+    "infection": "Infection",
+    "mouse": "Mouse",
+    "gbkey": "Kind",
+    "genes": "Genes"
+  },
+  "checks": [
+    {
+      "what": "Genes",
+      "pattern": "counts (\\d+) genes"
+    },
+    {
+      "what": "mRNA genes",
+      "pattern": "mRNA genes (\\d+)"
+    },
+    {
+      "what": "Infected samples",
+      "pattern": "InfluenzaA (\\d+)"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "9134",
+      "37"
+    ]
+  }
+}

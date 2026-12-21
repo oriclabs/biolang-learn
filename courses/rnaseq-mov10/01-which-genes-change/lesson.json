@@ -78,7 +78,7 @@
     "rows": [
       ["Design of the comparison", "model_matrix(samples, \"~ group\")", "design = ~ group", "design=\"~group\""],
       ["Fit the model", "nb_fit(counts, design)", "DESeq(dds)", "dds.deseq2()"],
-      ["One group against the control", "nb_test(fit, \"groupknockdown\")", "results(dds, contrast = ...)", "DeseqStats(dds, contrast=...)"],
+      ["One group against the control", "nb_test(fit, {factor: \"group\", level: \"knockdown\", versus: \"control\"})", "results(dds, contrast = ...)", "DeseqStats(dds, contrast=...)"],
       ["All groups at once", "nb_test(fit, {reduced: same})", "DESeq(dds, test = \"LRT\", reduced = ~ 1)", "Not there"],
       ["Shrunken fold changes", "nb_shrink(fit, \"groupknockdown\")", "lfcShrink(dds, type = \"apeglm\")", "lfc_shrink()"]
     ]

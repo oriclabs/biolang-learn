@@ -5,10 +5,10 @@
 // - A file already in data/ with the right checksum is left alone, so running it again is safe.
 // - A download goes to <name>.part first and becomes <name> only once checked: an interrupted run leaves
 //   nothing that looks finished.
-// - An archive is downloaded once for all the files the lesson takes from it, checked, unpacked into a
+// - An archive (zip, or tar.gz with archive.format) is downloaded once for all the files the lesson takes from it, checked, unpacked into a
 //   folder of its own, and each wanted member is checked before it is moved into data/.
 //
-// BioLang uses its own download, verify_checksum and unzip. Python, R, JavaScript, Go and .NET use only their
+// BioLang uses its own download, verify_checksum, unzip and untar. Python, R, JavaScript, Go and .NET use only their
 // standard libraries, so they run before the SDK is installed, and the reference tools' readers use them too.
 // Dart has neither SHA-256 nor unzip in its standard library, so it uses the BioLang Dart SDK; C has no HTTP
 // at all, so it runs the BioLang fetcher's source through the C library.
@@ -19,6 +19,7 @@ export function downloads(datasets) {
     url: group[0].url,
     page: group[0].page,
     archive: Boolean(group[0].archive),
+    tar: group[0].archive?.format === "tar.gz",
     sha256: group[0].archive ? group[0].archive.sha256 : group[0].sha256,
     bytes: group[0].archive ? group[0].archive.bytes : group[0].bytes,
     files: group.map((d) => ({ path: d.path, sha256: d.sha256, member: d.archive?.member ?? "" })),
@@ -48,7 +49,7 @@ for d in downloads {
     print("ok  " + f.path + " (already here)\\n")
   }
   if len(missing) > 0 {
-    let part = if d.archive { "data/.download.zip" } else { missing[0].path + ".part" }
+    let part = if !d.archive { missing[0].path + ".part" } else if d.tar { "data/.download.tar.gz" } else { "data/.download.zip" }
     let got = try_call(|| download(d.url, part))
     let checked = got.ok && verify_checksum(part, d.sha256)
     if !checked {
@@ -65,7 +66,7 @@ for d in downloads {
       for f in missing {
         let unpacked = "data/.unpacked"
         if file_exists(unpacked) { remove_dir(unpacked, true) }
-        let out = try_call(|| unzip(part, unpacked, f.member))
+        let out = try_call(|| if d.tar { untar(part, unpacked, f.member) } else { unzip(part, unpacked, f.member) })
         let name = unpacked + "/" + basename(f.member)
         if out.ok && good(name, f.sha256) {
           if file_exists(f.path) { remove(f.path) }
@@ -97,6 +98,7 @@ import json
 import os
 import shutil
 import sys
+import tarfile
 import urllib.request
 import zipfile
 
@@ -130,7 +132,8 @@ for d in DOWNLOADS:
             print(f"ok  {f['path']} (already here)")
     if not missing:
         continue
-    part = "data/.download.zip" if d["archive"] else missing[0]["path"] + ".part"
+    part = (("data/.download.tar.gz" if d["tar"] else "data/.download.zip") if d["archive"]
+            else missing[0]["path"] + ".part")
     try:
         request = urllib.request.Request(d["url"], headers={"User-Agent": "biolang-learn"})
         with urllib.request.urlopen(request) as answer, open(part, "wb") as out:
@@ -149,10 +152,13 @@ for d in DOWNLOADS:
         os.replace(part, missing[0]["path"])
         print(f"ok  {missing[0]['path']}")
         continue
-    with zipfile.ZipFile(part) as archive:
+    with (tarfile.open(part, "r:gz") if d["tar"] else zipfile.ZipFile(part)) as archive:
         for f in missing:
             try:
-                with archive.open(f["member"]) as member, open(f["path"] + ".part", "wb") as out:
+                member = archive.extractfile(f["member"]) if d["tar"] else archive.open(f["member"])
+                if member is None:
+                    raise ValueError("it is not a file in the archive")
+                with member, open(f["path"] + ".part", "wb") as out:
                     shutil.copyfileobj(member, out)
                 if sha256(f["path"] + ".part") != f["sha256"]:
                     raise ValueError("its checksum is wrong")
@@ -169,7 +175,7 @@ if failed:
 `;
 
 const rString = (s) => JSON.stringify(s);
-const rList = (list) => `list(\n${list.map((d) => `  list(url = ${rString(d.url)}, archive = ${d.archive ? "TRUE" : "FALSE"}, sha256 = ${rString(d.sha256)}, files = list(\n${
+const rList = (list) => `list(\n${list.map((d) => `  list(url = ${rString(d.url)}, archive = ${d.archive ? "TRUE" : "FALSE"}, tar = ${d.tar ? "TRUE" : "FALSE"}, sha256 = ${rString(d.sha256)}, files = list(\n${
   d.files.map((f) => `    list(path = ${rString(f.path)}, sha256 = ${rString(f.sha256)}, member = ${rString(f.member)})`).join(",\n")}))`).join(",\n")}\n)`;
 
 const r = (list) => `# ${HEAD}
@@ -205,7 +211,7 @@ for (d in downloads) {
   for (f in d$files[here]) cat(sprintf("ok  %s (already here)\\n", f$path))
   missing <- d$files[!here]
   if (length(missing) == 0) next
-  part <- if (d$archive) "data/.download.zip" else paste0(missing[[1]]$path, ".part")
+  part <- if (!d$archive) paste0(missing[[1]]$path, ".part") else if (d$tar) "data/.download.tar.gz" else "data/.download.zip"
   problem <- tryCatch({
     download.file(d$url, part, mode = "wb", quiet = TRUE)
     sum <- checksum(part)
@@ -225,8 +231,11 @@ for (d in downloads) {
   for (f in missing) {
     unpacked <- file.path("data", ".unpacked")
     unlink(unpacked, recursive = TRUE)
-    taken <- tryCatch(utils::unzip(part, files = f$member, exdir = unpacked, junkpaths = TRUE), error = function(e) character())
-    name <- file.path(unpacked, basename(f$member))
+    # untar keeps the member's folders; unzip is told to drop them.
+    taken <- tryCatch(if (d$tar) {
+      if (utils::untar(part, files = f$member, exdir = unpacked, tar = "internal") == 0) f$member else character()
+    } else utils::unzip(part, files = f$member, exdir = unpacked, junkpaths = TRUE), error = function(e) character())
+    name <- file.path(unpacked, if (d$tar) f$member else basename(f$member))
     sum <- if (file.exists(name)) checksum(name) else ""
     if (length(taken) == 1 && (is.na(sum) || identical(sum, f$sha256))) {
       place(name, f$path)
@@ -250,7 +259,7 @@ const javascript = (list) => `// ${HEAD}
 // so it runs before npm install. Running it again skips the files already here.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { inflateRawSync } from "node:zlib";
+import { gunzipSync, inflateRawSync } from "node:zlib";
 
 const downloads = ${JSON.stringify(list, null, 2)};
 
@@ -281,6 +290,24 @@ function unzipMember(zip, member) {
   throw new Error("not found in the archive");
 }
 
+/** One ordinary file of a .tar.gz archive. */
+function untarMember(packed, member) {
+  const tar = gunzipSync(packed);
+  const text = (at, length) => tar.toString("utf8", at, at + length).replace(/\\0[\\s\\S]*$/, "");
+  let longName = null;
+  for (let at = 0; at + 512 <= tar.length;) {
+    if (tar.subarray(at, at + 512).every((b) => b === 0)) break;
+    const size = parseInt(text(at + 124, 12).trim() || "0", 8), type = String.fromCharCode(tar[at + 156] || 0x30);
+    const prefix = text(at + 345, 155), name = longName ?? (prefix ? \`\${prefix}/\${text(at, 100)}\` : text(at, 100));
+    const start = at + 512;
+    longName = null;
+    if (type === "L") longName = tar.toString("utf8", start, start + size).replace(/\\0[\\s\\S]*$/, "");
+    else if (type === "0" && name === member) return Buffer.from(tar.subarray(start, start + size));
+    at = start + Math.ceil(size / 512) * 512;
+  }
+  throw new Error("not found in the archive");
+}
+
 mkdirSync("data", { recursive: true });
 let failed = 0;
 for (const d of downloads) {
@@ -300,7 +327,7 @@ for (const d of downloads) {
   }
   for (const f of missing) {
     try {
-      const content = d.archive ? unzipMember(bytes, f.member) : bytes;
+      const content = !d.archive ? bytes : d.tar ? untarMember(bytes, f.member) : unzipMember(bytes, f.member);
       if (sha256(content) !== f.sha256) throw new Error("its checksum is wrong");
       writeFileSync(\`\${f.path}.part\`, content);
       renameSync(\`\${f.path}.part\`, f.path);
@@ -325,8 +352,10 @@ const go = (list) => `// ${HEAD}
 package main
 
 import (
+	"archive/tar"
 	"archive/zip"
 	"bytes"
+	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -338,13 +367,13 @@ import (
 type file struct{ path, sha256, member string }
 
 type source struct {
-	url, sha256 string
-	archive     bool
-	files       []file
+	url, sha256      string
+	archive, tarball bool
+	files            []file
 }
 
 var downloads = []source{
-${list.map((d) => `	{url: ${goString(d.url)}, sha256: ${goString(d.sha256)}, archive: ${d.archive}, files: []file{
+${list.map((d) => `	{url: ${goString(d.url)}, sha256: ${goString(d.sha256)}, archive: ${d.archive}, tarball: ${d.tar}, files: []file{
 ${d.files.map((f) => `		{path: ${goString(f.path)}, sha256: ${goString(f.sha256)}, member: ${goString(f.member)}},`).join("\n")}
 	}},`).join("\n")}
 }
@@ -398,6 +427,27 @@ func member(archive []byte, name string) ([]byte, error) {
 	return nil, fmt.Errorf("not found in the archive")
 }
 
+func untarMember(archive []byte, name string) ([]byte, error) {
+	unpacked, err := gzip.NewReader(bytes.NewReader(archive))
+	if err != nil {
+		return nil, err
+	}
+	reader := tar.NewReader(unpacked)
+	for {
+		header, err := reader.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		if (header.Typeflag == tar.TypeReg || header.Typeflag == 0) && header.Name == name {
+			return io.ReadAll(reader)
+		}
+	}
+	return nil, fmt.Errorf("not found in the archive")
+}
+
 func main() {
 	if err := os.MkdirAll("data", 0o755); err != nil {
 		fmt.Println("FAILED  cannot make the folder data:", err)
@@ -429,7 +479,9 @@ func main() {
 		}
 		for _, f := range missing {
 			content := body
-			if d.archive {
+			if d.archive && d.tarball {
+				content, err = untarMember(body, f.member)
+			} else if d.archive {
 				content, err = member(body, f.member)
 			}
 			if err == nil && digest(content) != f.sha256 {
@@ -460,12 +512,13 @@ const csString = (s) => JSON.stringify(s);
 const dotnet = (list) => `// ${HEAD}
 // Run it from the lesson's folder: dotnet run --project get_data. Only .NET's own library is needed.
 // Running it again skips the files already here.
+using System.Formats.Tar;
 using System.IO.Compression;
 using System.Security.Cryptography;
 
 var downloads = new Source[]
 {
-${list.map((d) => `    new(${csString(d.url)}, ${csString(d.sha256)}, ${d.archive ? "true" : "false"}, new File[]
+${list.map((d) => `    new(${csString(d.url)}, ${csString(d.sha256)}, ${d.archive ? "true" : "false"}, ${d.tar ? "true" : "false"}, new File[]
     {
 ${d.files.map((f) => `        new(${csString(f.path)}, ${csString(f.sha256)}, ${csString(f.member)}),`).join("\n")}
     }),`).join("\n")}
@@ -503,7 +556,22 @@ foreach (var d in downloads)
         try
         {
             var content = body;
-            if (d.Archive)
+            if (d.Archive && d.Tar)
+            {
+                using var unpacked = new GZipStream(new MemoryStream(body), CompressionMode.Decompress);
+                using var tar = new TarReader(unpacked);
+                byte[]? found = null;
+                for (var entry = tar.GetNextEntry(); entry is not null && found is null; entry = tar.GetNextEntry())
+                {
+                    if (entry.Name != f.Member || entry.DataStream is null) continue;
+                    if (entry.EntryType != TarEntryType.RegularFile && entry.EntryType != TarEntryType.V7RegularFile) continue;
+                    using var copy = new MemoryStream();
+                    entry.DataStream.CopyTo(copy);
+                    found = copy.ToArray();
+                }
+                content = found ?? throw new InvalidDataException("not found in the archive");
+            }
+            else if (d.Archive)
             {
                 using var zip = new ZipArchive(new MemoryStream(body));
                 var entry = zip.GetEntry(f.Member) ?? throw new InvalidDataException("not found in the archive");
@@ -533,7 +601,7 @@ if (failed > 0)
 return 0;
 
 record File(string Path, string Sha256, string Member);
-record Source(string Url, string Sha256, bool Archive, File[] Files);
+record Source(string Url, string Sha256, bool Archive, bool Tar, File[] Files);
 `;
 
 const dotnetProject = `<Project Sdk="Microsoft.NET.Sdk">
@@ -550,7 +618,7 @@ const dotnetProject = `<Project Sdk="Microsoft.NET.Sdk">
 
 const dart = (list) => `// ${HEAD}
 // Run it from this folder, after dart pub get: dart run get_data.dart. Dart's own library has no SHA-256 or
-// unzip, so this uses BioLang's download, verify_checksum and unzip. Running it again skips the files already here.
+// unzip, so this uses BioLang's download, verify_checksum, unzip and untar. Running it again skips the files already here.
 import 'dart:io';
 
 import 'package:biolang/biolang.dart';
@@ -571,7 +639,9 @@ void main() {
     final missing = files.where((f) => !good(f['path'] as String, f['sha256'] as String)).toList();
     for (final f in files.where((f) => !missing.contains(f))) print('ok  \${f['path']} (already here)');
     if (missing.isEmpty) continue;
-    final part = d['archive'] == true ? 'data/.download.zip' : '\${missing.first['path']}.part';
+    final part = d['archive'] != true
+        ? '\${missing.first['path']}.part'
+        : d['tar'] == true ? 'data/.download.tar.gz' : 'data/.download.zip';
     String? problem;
     try {
       bl.download(d['url'], part);
@@ -595,7 +665,11 @@ void main() {
       if (unpacked.existsSync()) unpacked.deleteSync(recursive: true);
       final name = '\${unpacked.path}/\${(f['member'] as String).split('/').last}';
       try {
-        bl.unzip(part, unpacked.path, f['member']);
+        if (d['tar'] == true) {
+          bl.untar(part, unpacked.path, f['member']);
+        } else {
+          bl.unzip(part, unpacked.path, f['member']);
+        }
       } catch (_) {/* reported below */}
       if (good(name, f['sha256'] as String)) {
         File(name).renameSync(f['path'] as String);
