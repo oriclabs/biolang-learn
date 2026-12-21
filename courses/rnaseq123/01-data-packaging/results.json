@@ -1,0 +1,302 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses 438f8f63",
+      "system": "win32 x64",
+      "inputs": "baec58cfad3c827e",
+      "seconds": 1.6,
+      "output": "Table: 5 rows x 3 cols\n EntrezID  | GeneLength | Count\n <int>     | <int>      | <int>\n ----------+------------+------\n 497097    | 3634       | 1    \n 100503874 | 3259       | 0    \n 100038431 | 1634       | 0    \n 19888     | 9747       | 0    \n 20671     | 3130       | 1    \n\nsame genes in every file: true\ngenes: 27179, samples: 9\nTable: 9 rows x 6 cols\n sample    | file                     | group | lib_size | norm_factor | lane \n <str>     | <str>                    | <str> | <int>    | <dbl>       | <str>\n ----------+--------------------------+-------+----------+-------------+------\n 10_6_5_11 | GSM1545535_10_6_5_11.txt | LP    | 32863052 | 1.0         | L004 \n 9_6_5_11  | GSM1545536_9_6_5_11.txt  | ML    | 35335491 | 1.0         | L004 \n purep53   | GSM1545538_purep53.txt   | Basal | 57160817 | 1.0         | L004 \n JMS8-2    | GSM1545539_JMS8-2.txt    | Basal | 51368625 | 1.0         | L006 \n JMS8-3    | GSM1545540_JMS8-3.txt    | ML    | 75795034 | 1.0         | L006 \n JMS8-4    | GSM1545541_JMS8-4.txt    | LP    | 60517657 | 1.0         | L006 \n JMS8-5    | GSM1545542_JMS8-5.txt    | Basal | 55086324 | 1.0         | L006 \n JMS9-P7c  | GSM1545544_JMS9-P7c.txt  | ML    | 21311068 | 1.0         | L008 \n JMS9-P8c  | GSM1545545_JMS9-P8c.txt  | LP    | 19958838 | 1.0         | L008 \n\nTable: 6 rows x 3 cols\n gene      | symbol  | chrom\n <str>     | <str>   | <str>\n ----------+---------+------\n 497097    | Xkr4    | chr1 \n 100503874 | Gm19938 | nil  \n 100038431 | Gm10568 | nil  \n 19888     | Rp1     | chr1 \n 20671     | Sox17   | chr1 \n 27395     | Mrpl15  | chr1 \n\nannotation rows: 27208, on more than one chromosome: 24\nTable: 2 rows x 3 cols\n gene   | symbol | chrom\n <str>  | <str>  | <str>\n -------+--------+------\n 268373 | Ppia   | chr9 \n 268373 | Ppia   | chr11\n\nannotated genes: 27179, without a symbol: 1330",
+      "tables": "8bc17e4a657e9f50"
+    },
+    "bioconductor-limma": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "3.66.0",
+      "system": "win32 x64",
+      "inputs": "5cb20bba362d52e7",
+      "seconds": 9.3,
+      "output": "EntrezID GeneLength Count\n1    497097       3634     1\n2 100503874       3259     0\n3 100038431       1634     0\n4     19888       9747     0\n5     20671       3130     1\n[1] \"DGEList\"\nattr(,\"package\")\n[1] \"edgeR\"\n[1] 27179     9\n[1] \"10_6_5_11\" \"9_6_5_11\"  \"purep53\"   \"JMS8-2\"    \"JMS8-3\"    \"JMS8-4\"    \"JMS8-5\"   \n[8] \"JMS9-P7c\"  \"JMS9-P8c\" \n                             files group lib.size norm.factors lane\n10_6_5_11 GSM1545535_10_6_5_11.txt    LP 32863052            1 L004\n9_6_5_11   GSM1545536_9_6_5_11.txt    ML 35335491            1 L004\npurep53     GSM1545538_purep53.txt Basal 57160817            1 L004\nJMS8-2       GSM1545539_JMS8-2.txt Basal 51368625            1 L006\nJMS8-3       GSM1545540_JMS8-3.txt    ML 75795034            1 L006\nJMS8-4       GSM1545541_JMS8-4.txt    LP 60517657            1 L006\nJMS8-5       GSM1545542_JMS8-5.txt Basal 55086324            1 L006\nJMS9-P7c   GSM1545544_JMS9-P7c.txt    ML 21311068            1 L008\nJMS9-P8c   GSM1545545_JMS9-P8c.txt    LP 19958838            1 L008\n   ENTREZID  SYMBOL TXCHROM\n1    497097    Xkr4    chr1\n2 100503874 Gm19938    <NA>\n3 100038431 Gm10568    <NA>\n4     19888     Rp1    chr1\n5     20671   Sox17    chr1\n6     27395  Mrpl15    chr1\nannotation rows: 27208, on more than one chromosome: 24\nAn object of class \"DGEList\"\n$samples\n                             files group lib.size norm.factors lane\n10_6_5_11 GSM1545535_10_6_5_11.txt    LP 32863052            1 L004\n9_6_5_11   GSM1545536_9_6_5_11.txt    ML 35335491            1 L004\npurep53     GSM1545538_purep53.txt Basal 57160817            1 L004\nJMS8-2       GSM1545539_JMS8-2.txt Basal 51368625            1 L006\nJMS8-3       GSM1545540_JMS8-3.txt    ML 75795034            1 L006\nJMS8-4       GSM1545541_JMS8-4.txt    LP 60517657            1 L006\nJMS8-5       GSM1545542_JMS8-5.txt Basal 55086324            1 L006\nJMS9-P7c   GSM1545544_JMS9-P7c.txt    ML 21311068            1 L008\nJMS9-P8c   GSM1545545_JMS9-P8c.txt    LP 19958838            1 L008\n\n$counts\n           Samples\nTags        10_6_5_11 9_6_5_11 purep53 JMS8-2 JMS8-3 JMS8-4 JMS8-5 JMS9-P7c JMS9-P8c\n  497097            1        2     342    526      3      3    535        2        0\n  100503874         0        0       5      6      0      0      5        0        0\n  100038431         0        0       0      0      0      0      1        0        0\n  19888             0        1       0      0     17      2      0        1        0\n  20671             1        1      76     40     33     14     98       18        8\n27174 more rows ...\n\n$genes\n   ENTREZID  SYMBOL TXCHROM\n1    497097    Xkr4    chr1\n2 100503874 Gm19938    <NA>\n3 100038431 Gm10568    <NA>\n4     19888     Rp1    chr1\n5     20671   Sox17    chr1\n27174 more rows ...\n\nannotated genes: 27179, without a symbol: 1330",
+      "tables": "27f0173f8f28d8dc"
+    },
+    "pandas": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "3.1.2",
+      "system": "win32 x64",
+      "inputs": "8a497a63560c95a6",
+      "seconds": 2.9,
+      "output": "EntrezID  GeneLength  Count\n0     497097        3634      1\n1  100503874        3259      0\n2  100038431        1634      0\n3      19888        9747      0\n4      20671        3130      1\nsame genes in every file: True\ngenes: 27179, samples: 9\n      sample                      file  group  lib_size  norm_factor  lane\n0  10_6_5_11  GSM1545535_10_6_5_11.txt     LP  32863052          1.0  L004\n1   9_6_5_11   GSM1545536_9_6_5_11.txt     ML  35335491          1.0  L004\n2    purep53    GSM1545538_purep53.txt  Basal  57160817          1.0  L004\n3     JMS8-2     GSM1545539_JMS8-2.txt  Basal  51368625          1.0  L006\n4     JMS8-3     GSM1545540_JMS8-3.txt     ML  75795034          1.0  L006\n5     JMS8-4     GSM1545541_JMS8-4.txt     LP  60517657          1.0  L006\n6     JMS8-5     GSM1545542_JMS8-5.txt  Basal  55086324          1.0  L006\n7   JMS9-P7c   GSM1545544_JMS9-P7c.txt     ML  21311068          1.0  L008\n8   JMS9-P8c   GSM1545545_JMS9-P8c.txt     LP  19958838          1.0  L008\n        gene   symbol chrom\n0     497097     Xkr4  chr1\n1  100503874  Gm19938   NaN\n2  100038431  Gm10568   NaN\n3      19888      Rp1  chr1\n4      20671    Sox17  chr1\n5      27395   Mrpl15  chr1\nannotation rows: 27208, on more than one chromosome: 24\n        gene symbol  chrom\n2772  268373   Ppia   chr9\n2773  268373   Ppia  chr11\nannotated genes: 27179, without a symbol: 1330",
+      "tables": "8bc17e4a657e9f50"
+    }
+  },
+  "comparisons": {
+    "bioconductor-limma": [
+      {
+        "table": "samples.csv",
+        "column": "group",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "lane",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "lib_size",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "symbol",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "chromosome",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "10_6_5_11",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "9_6_5_11",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "purep53",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS8-2",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS8-3",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS8-4",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS8-5",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS9-P7c",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS9-P8c",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas": [
+      {
+        "table": "samples.csv",
+        "column": "group",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "lane",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "lib_size",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "symbol",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "chromosome",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "10_6_5_11",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "9_6_5_11",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "purep53",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS8-2",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS8-3",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS8-4",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS8-5",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS9-P7c",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "counts.csv",
+        "column": "JMS9-P8c",
+        "rows": 27179,
+        "same": 27179,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-21",
+    "inputs": "19ff9e0f382c00f7"
+  },
+  "problems": []
+}

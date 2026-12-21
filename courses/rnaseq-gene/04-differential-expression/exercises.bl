@@ -1,0 +1,27 @@
+
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let assays = gse.assays.data.listData
+let col_data = gse.colData.listData
+let samples = colnames(assays.counts)
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = col_data.condition.values |> map(|v| renamed[v])
+let cell = col_data.donor.values
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N052611", dex: "untrt"}})
+let counts_all = to_table(assays.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let lengths_all = to_table(assays.length) |> rename("name", "gene")
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= 4
+})
+let counts = select_rows(counts_all, keep)
+let lengths = select_rows(lengths_all, keep)
+
+let fit = nb_fit(counts, design, {lengths: lengths})
+let found = |t, level| t.results |> filter(|g| g.padj != nil && g.padj < level) |> len()
+
+# 1. A gentler threshold: changes larger than 2^0.5, about 1.41 times, either way.
+println(f"1. {found(nb_test(fit, \"dextrt\", {threshold: 0.5}), 0.1)} genes")
+
+# 2. Cell line N080611, the one that stood apart in the PCA, against N61311.
+println(f"2. {found(nb_test(fit, {factor: \"cell\", level: \"N080611\", versus: \"N61311\"}), 0.1)} genes")

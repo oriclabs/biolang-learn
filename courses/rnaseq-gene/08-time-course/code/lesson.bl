@@ -1,0 +1,91 @@
+# The rnaseqGene workflow's "Time course experiments": fission yeast under oxidative stress,
+# wild type and an atf21 mutant, sampled six times over three hours. Which genes change over
+# time differently in the two strains?
+
+# Load the time course.
+# The fission package's counts, 7039 genes in 36 samples, with each sample's strain and minute.
+let fission = read_rdata("data/fission.RData", {factors: "levels"}).fission
+let col_data = fission.colData.listData
+let counts = to_table(fission.assays.data.listData.counts) |> rename("name", "gene")
+let samples = colnames(fission.assays.data.listData.counts)
+let strain = col_data.strain.values
+let minute = col_data.minute.values |> map(|m| int(m))
+let symbols = fission.rowRanges.elementMetadata.listData.symbol
+let genes = counts |> map(|r| r.gene)
+println(f"genes: {len(genes)} samples: {len(samples)}")
+# The minutes are categories, ordered as numbers: 0 first, as the reference, then 15 to 180.
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], strain: strain[j], minute: minute[j]}))
+    |> set_measure("minute", "nominal")
+let design = model_matrix(info, "~ strain + minute + strain:minute", {rows: "sample", reference: {strain: "wt"}})
+
+# Test for a strain-specific change over time.
+# A likelihood ratio test of the full design against one without the strain:minute terms: a
+# small p-value means the strains differ at one or more time points after time 0, beyond
+# their difference at time 0. A gene that rises the same way in both strains is not found.
+let fit = nb_fit(counts, design)
+let reduced = model_matrix(info, "~ strain + minute", {rows: "sample", reference: {strain: "wt"}})
+let tc = nb_test(fit, {reduced: reduced})
+let time_course = tc.results |> mutate("symbol", |r| symbols[index_of(genes, r.gene)])
+    |> select("gene", "symbol", "base_mean", "stat", "pvalue", "padj")
+let ranked = time_course |> filter(|r| r.padj != nil) |> sort_by(|r| r.padj)
+println(ranked |> head(4))
+println(f"strain-specific over time: {tc.summary.significant}")
+write_csv(time_course, "time_course.csv")
+
+# Plot the counts of the top gene over time.
+# Its counts divided by each sample's size factor, plus 0.5 as plotCounts adds, against the
+# minute, one colour for each strain, and a line through each strain's mean at each minute. On
+# the log scale ggplot averages the logs, so the line joins geometric means.
+let top_gene = ranked[0].gene
+println(f"top gene: {top_gene}")
+let at = index_of(genes, top_gene)
+let top_counts = table(range(0, len(samples)) |> map(|j| {sample: samples[j], minute: minute[j],
+    strain: strain[j], count: fit.counts[at][j] / fit.size_factors[j] + 0.5}))
+let means = top_counts |> group_by(|r| f"{r.strain} {r.minute}")
+    |> summarize(|key, rows| {strain: rows.strain[0], minute: rows.minute[0],
+        count: 10 ** mean(rows.count |> map(|c| log10(c)))})
+    |> sort_by(|r| r.minute)
+layered_plot(top_counts, {x: "minute", y: "count", color_by: "strain", group: "strain",
+    color_levels: ["wt", "mut"], y_scale: "log10", minor_grid: true,
+    layers: [{geom: "point"}, {geom: "line", data: means}], width: 576, height: 432})
+    |> save_svg("fission_counts.svg")
+write_csv(top_counts, "top_gene_counts.csv")
+
+# Test one time point.
+# The coefficients of the design, then a Wald test of one of them: how much more (or less) the
+# mutant's level changed from time 0 to minute 30 than the wild type's.
+println(fit.design.col_names)
+let minute30 = nb_test(fit, "strainmut:minute30")
+println(minute30.results |> filter(|r| r.padj != nil) |> sort_by(|r| r.padj) |> head(1))
+write_csv(minute30.results |> select("gene", "base_mean", "log2fc", "se", "stat", "pvalue", "padj"), "minute30.csv")
+
+# Take every gene's log2 fold changes.
+# The fitted coefficients of each gene, the maximum likelihood estimates (no shrinkage), named
+# as DESeq2's resultsNames() names them.
+let named = {"(Intercept)": "Intercept", strainmut: "strain_mut_vs_wt",
+    minute15: "minute_15_vs_0", minute30: "minute_30_vs_0", minute60: "minute_60_vs_0",
+    minute120: "minute_120_vs_0", minute180: "minute_180_vs_0",
+    "strainmut:minute15": "strainmut.minute15", "strainmut:minute30": "strainmut.minute30",
+    "strainmut:minute60": "strainmut.minute60", "strainmut:minute120": "strainmut.minute120",
+    "strainmut:minute180": "strainmut.minute180"}
+let betas = fit.design.col_names |> reduce(|t, c| t |> rename(c, named[c]),
+    to_table(fit.coefficients) |> rename("name", "gene"))
+println(columns(betas) |> filter(|c| c != "gene"))
+write_csv(betas, "coefficients.csv")
+
+# Cluster the genes by their profiles.
+# The 20 genes with the smallest adjusted p-values, their changes over time and the strain
+# differences in them (the intercept and the strain at time 0 left out), cut at -3 and 3, and
+# clustered by rows only: the columns stay in time order.
+let top20 = ranked |> head(20) |> map(|r| r.gene)
+let changes = columns(betas) |> filter(|c| c != "gene" and c != "Intercept" and c != "strain_mut_vs_wt")
+let mat = table(top20 |> map(|g| {
+    let row = betas[index_of(genes, g)]
+    let cut = {gene: g}
+    for c in changes { cut[c] = min(max(row[c], -3), 3) }
+    cut
+}))
+save_svg(clustered_heatmap(mat, {order: "hierarchical", dendrogram: "row", column_order: changes,
+    style: "pheatmap", breaks: range(0, 101) |> map(|i| -3 + 6 * i / 100),
+    width: 480, height: 480}), "fission_heatmap.svg")
+write_csv(mat, "heatmap.csv")

@@ -1,0 +1,398 @@
+{
+  "schema": 3,
+  "id": "bioc-rnaseq-extra-design",
+  "type": "lesson",
+  "title": "Design matrices: what each coefficient means",
+  "summary": "Turn formulas such as ~ sex * tissue into design matrices, see what each group's fitted value is made of, and ask the same question of differently built designs with DESeq2's model.",
+  "category": "RNA-seq",
+  "tags": [
+    "design matrix",
+    "DESeq2",
+    "interaction"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "Differential expression, the third lesson of this course"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "bioc-rnaseq",
+    "title": "RNA-seq analysis with Bioconductor, in every language",
+    "order": 4
+  },
+  "source": {
+    "title": "RNA-seq analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-rnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episode \"Extra exploration of design matrices\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE96870_counts_cerebellum.csv",
+      "title": "Reads of each gene in the 22 cerebellum samples (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_counts_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3032318,
+      "sha256": "d6dbc44f45f0d8735e3e087062b3ae5cab30d3a13bbeb06d20e7752e516de81f"
+    },
+    {
+      "path": "data/GSE96870_coldata_cerebellum.csv",
+      "title": "One row per sample: sex, day, infection, mouse",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_coldata_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 2339,
+      "sha256": "c599e76c822b61dd8f2c70f0d9b2ccf507eefebb72f73621c21bc439b735e15d"
+    },
+    {
+      "path": "data/GSE96870_rowranges.tsv",
+      "title": "One row per gene: place, Entrez ID, product and kind (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_rowranges.tsv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3384032,
+      "sha256": "2cf81af5a28abafc42857169ec427ec569396c41b642d35f2572bcff4e48d545"
+    },
+    {
+      "path": "data/GSE96870_coldata_all.csv",
+      "title": "One row per sample of both tissues: sex, day, infection, tissue, mouse",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_coldata_all.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 4706,
+      "sha256": "563290aa499dd85fc9d2e30dc1370cf447ec632d7003dac662160df299312fa2"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "r": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "javascript": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dart": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dotnet": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "go": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "c": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang."
+  },
+  "references": [
+    {
+      "id": "bioconductor-design",
+      "name": "R",
+      "tool": "DESeq2, ExploreModelMatrix and dplyr",
+      "file": "reference/extra-design.R",
+      "run": "Rscript extra-design.R",
+      "made": "The course's own code, with the three tables the other programs write",
+      "differences": []
+    },
+    {
+      "id": "pydeseq2-design",
+      "name": "Python reference",
+      "tool": "PyDESeq2, formulaic and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "PyDESeq2 fits the dispersions and their trend its own way, so it finds a few more genes; the designs and fitted values are the same.",
+      "differences": [
+        {
+          "tables": [
+            "tests.csv"
+          ],
+          "columns": [
+            "up",
+            "down"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Extra exploration of design matrices",
+      "url": "https://github.com/carpentries-incubator/bioc-rnaseq/blob/main/episodes/06-extra-design.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "Python"
+    ],
+    "rows": [
+      [
+        "A design from a formula",
+        "model_matrix(t, \"~ sex * tissue\", {rows: \"sample\"})",
+        "model.matrix(~ sex * tissue, data = t)",
+        "formulaic.model_matrix(\"~ sex * tissue\", t)"
+      ],
+      [
+        "No intercept",
+        "\"~ 0 + sex\"",
+        "~ 0 + sex",
+        "\"~ 0 + sex\""
+      ],
+      [
+        "A number as a category",
+        "\"~ factor(mouse)\"",
+        "t$mouse <- factor(t$mouse)",
+        "\"~ C(mouse)\""
+      ],
+      [
+        "Fit the model",
+        "nb_fit(counts, design)",
+        "DESeq(DESeqDataSet(se, design))",
+        "DeseqDataSet(...).deseq2()"
+      ],
+      [
+        "Test two levels",
+        "nb_test(fit, {factor: \"time\", level: \"Day8\", versus: \"Day0\"})",
+        "results(dds, contrast = c(\"time\", \"Day8\", \"Day0\"))",
+        "DeseqStats(dds, contrast=[...])"
+      ],
+      [
+        "Test by weights",
+        "nb_test(fit, [0, 0, 0, 1])",
+        "results(dds, contrast = c(0, 0, 0, 1))",
+        "DeseqStats(dds, contrast=np.array([0, 0, 0, 1]))"
+      ],
+      [
+        "Test one coefficient",
+        "nb_test(fit, \"sexMale:timeDay8\")",
+        "results(dds, name = \"sexMale.timeDay8\")",
+        "a weight of 1 on it"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "Genes found up and down by each test (adjusted p below 0.1)",
+      "columns": [
+        "up",
+        "down"
+      ]
+    },
+    {
+      "file": "fitted.csv",
+      "rows": "groups of each design",
+      "what": "What each group's fitted value is made of",
+      "columns": [
+        "fitted",
+        "samples"
+      ]
+    },
+    {
+      "file": "cooccurrence.csv",
+      "rows": "combinations of sex, day and tissue",
+      "what": "Samples of each combination",
+      "columns": [
+        "samples"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "cooccurrence_1.svg",
+      "what": "Samples of each day and sex, cerebellum",
+      "step": "Read the sample table.",
+      "references": {
+        "bioconductor-design": "cooccurrence_1.svg",
+        "pydeseq2-design": "cooccurrence_1.svg"
+      }
+    },
+    {
+      "file": "cooccurrence_2.svg",
+      "what": "Samples of each day and sex, spinal cord",
+      "step": "Read the sample table.",
+      "references": {
+        "bioconductor-design": "cooccurrence_2.svg",
+        "pydeseq2-design": "cooccurrence_2.svg"
+      }
+    },
+    {
+      "file": "design_sex_1.svg",
+      "what": "What each group's fitted value is made of: ~ sex, uninfected spinal cord",
+      "step": "Compare males and females.",
+      "references": {
+        "bioconductor-design": "design_sex_1.svg",
+        "pydeseq2-design": "design_sex_1.svg"
+      }
+    },
+    {
+      "file": "design_sex_noint_1.svg",
+      "what": "What each group's fitted value is made of: ~ 0 + sex",
+      "step": "Leave out the intercept.",
+      "references": {
+        "bioconductor-design": "design_sex_noint_1.svg",
+        "pydeseq2-design": "design_sex_noint_1.svg"
+      }
+    },
+    {
+      "file": "design_time_1.svg",
+      "what": "What each group's fitted value is made of: ~ time, male spinal cord",
+      "step": "Compare the days.",
+      "references": {
+        "bioconductor-design": "design_time_1.svg",
+        "pydeseq2-design": "design_time_1.svg"
+      }
+    },
+    {
+      "file": "design_sex_tissue_1.svg",
+      "what": "What each group's fitted value is made of: ~ sex + tissue, uninfected",
+      "step": "Two factors.",
+      "references": {
+        "bioconductor-design": "design_sex_tissue_1.svg",
+        "pydeseq2-design": "design_sex_tissue_1.svg"
+      }
+    },
+    {
+      "file": "design_sex_tissue_int_1.svg",
+      "what": "What each group's fitted value is made of: ~ sex * tissue",
+      "step": "Two factors and their interaction.",
+      "references": {
+        "bioconductor-design": "design_sex_tissue_int_1.svg",
+        "pydeseq2-design": "design_sex_tissue_int_1.svg"
+      }
+    },
+    {
+      "file": "design_sex_tissue_combined_1.svg",
+      "what": "What each group's fitted value is made of: ~ 0 + sex_tissue",
+      "step": "One factor of the combinations.",
+      "references": {
+        "bioconductor-design": "design_sex_tissue_combined_1.svg",
+        "pydeseq2-design": "design_sex_tissue_combined_1.svg"
+      }
+    },
+    {
+      "file": "design_paired_1.svg",
+      "what": "What each group's fitted value is made of: ~ mouse + tissue, uninfected females",
+      "step": "Paired samples.",
+      "references": {
+        "bioconductor-design": "design_paired_1.svg",
+        "pydeseq2-design": "design_paired_1.svg"
+      }
+    },
+    {
+      "file": "design_within_between_1.svg",
+      "what": "What each group's fitted value is made of: mouse and tissue at each day, day 0",
+      "step": "Compare within and between mice.",
+      "references": {
+        "bioconductor-design": "design_within_between_1.svg",
+        "pydeseq2-design": "design_within_between_1.svg"
+      }
+    },
+    {
+      "file": "design_within_between_2.svg",
+      "what": "What each group's fitted value is made of: mouse and tissue at each day, day 4",
+      "step": "Compare within and between mice.",
+      "references": {
+        "bioconductor-design": "design_within_between_2.svg",
+        "pydeseq2-design": "design_within_between_2.svg"
+      }
+    },
+    {
+      "file": "design_fit_sex_time_1.svg",
+      "what": "What each group's fitted value is made of: the fit of ~ sex + time",
+      "step": "Fit sex and day.",
+      "references": {
+        "bioconductor-design": "design_fit_sex_time_1.svg",
+        "pydeseq2-design": "design_fit_sex_time_1.svg"
+      }
+    },
+    {
+      "file": "design_fit_sex_time_int_1.svg",
+      "what": "What each group's fitted value is made of: the fit of ~ sex * time",
+      "step": "Fit sex, day and their interaction.",
+      "references": {
+        "bioconductor-design": "design_fit_sex_time_int_1.svg",
+        "pydeseq2-design": "design_fit_sex_time_int_1.svg"
+      }
+    },
+    {
+      "file": "design_fit_sex_time_single_1.svg",
+      "what": "What each group's fitted value is made of: the fit of ~ 0 + sex_time",
+      "step": "Fit one factor of sex and day.",
+      "references": {
+        "bioconductor-design": "design_fit_sex_time_single_1.svg",
+        "pydeseq2-design": "design_fit_sex_time_single_1.svg"
+      }
+    },
+    {
+      "file": "compare_lfc.png",
+      "what": "Day 8 against day 0: log2 fold changes by level names against by weights",
+      "step": "Fit sex and day.",
+      "references": {
+        "bioconductor-design": "compare_lfc.png",
+        "pydeseq2-design": "compare_lfc.png"
+      }
+    },
+    {
+      "file": "compare_p.png",
+      "what": "The same for -log10 p",
+      "step": "Fit sex and day.",
+      "references": {
+        "bioconductor-design": "compare_p.png",
+        "pydeseq2-design": "compare_p.png"
+      }
+    },
+    {
+      "file": "compare_female.png",
+      "what": "Females, day 8 against day 0: -log10 p of the two designs",
+      "step": "Compare the answers.",
+      "references": {
+        "bioconductor-design": "compare_female.png",
+        "pydeseq2-design": "compare_female.png"
+      }
+    },
+    {
+      "file": "compare_interaction.png",
+      "what": "Interaction: -log10 p of the two designs",
+      "step": "Compare the answers.",
+      "references": {
+        "bioconductor-design": "compare_interaction.png",
+        "pydeseq2-design": "compare_interaction.png"
+      }
+    }
+  ],
+  "columns": {
+    "test": "Test",
+    "up": "Up",
+    "down": "Down",
+    "key": "Group",
+    "fitted": "Fitted value",
+    "samples": "Samples",
+    "combination": "Combination"
+  },
+  "checks": [
+    {
+      "what": "Samples",
+      "pattern": "samples (\\d+)"
+    },
+    {
+      "what": "Day 8 up",
+      "pattern": "day 8 against day 0: up (\\d+)"
+    },
+    {
+      "what": "Females, day 8 up",
+      "pattern": "females, day 8 against day 0: up (\\d+)"
+    }
+  ],
+  "explained": [
+    "**PyDESeq2:** it fits the dispersions and their trend another way, so a few genes near the cut-off fall on the other side of it: for each test the counts of genes found higher and lower differ by under 1% from BioLang's and DESeq2's (2,969 against 2,997 for the females' day 8). The fitted values of every design, and the samples of each group, are the same."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "6",
+      "645"
+    ]
+  }
+}

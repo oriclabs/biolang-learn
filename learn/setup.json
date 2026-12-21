@@ -74,5 +74,120 @@
     "needs": "Python 3.11 or later",
     "install": "pip install pandas matplotlib matplotlib-venn",
     "check": "python -c \"import matplotlib; print(matplotlib.__version__)\""
+  },
+  "base-r": {
+    "needs": "R 4.5 or later",
+    "install": "nothing: base R only",
+    "check": "Rscript -e \"R.version.string\""
+  },
+  "readxl": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(\"readxl\")",
+    "check": "Rscript -e \"packageVersion('readxl')\""
+  },
+  "plain-python": {
+    "needs": "Python 3.9 or later",
+    "install": "nothing: Python only",
+    "check": "python --version"
+  },
+  "pandas": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas openpyxl matplotlib",
+    "check": "python -c \"import pandas; print(pandas.__version__)\""
+  },
+  "tidyverse": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"tidyr\", \"readr\"))",
+    "check": "Rscript -e \"packageVersion('dplyr')\""
+  },
+  "lubridate": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(\"lubridate\")",
+    "check": "Rscript -e \"packageVersion('lubridate')\""
+  },
+  "ggplot2-patchwork": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"tidyr\", \"ggplot2\", \"hexbin\", \"patchwork\", \"gridExtra\"))",
+    "check": "Rscript -e \"packageVersion('patchwork')\""
+  },
+  "summarizedexperiment": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"SummarizedExperiment\", \"tidySummarizedExperiment\")); install.packages(c(\"dplyr\", \"ggplot2\", \"readr\"))",
+    "check": "Rscript -e \"packageVersion('SummarizedExperiment')\""
+  },
+  "bioc-annotation": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"SummarizedExperiment\", \"AnnotationDbi\", \"org.Mm.eg.db\", \"hgu95av2.db\"))",
+    "check": "Rscript -e \"packageVersion('hgu95av2.db')\""
+  },
+  "pydeseq2-design": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 formulaic==1.2.2",
+    "check": "python -c \"import formulaic; print(formulaic.__version__)\""
+  },
+  "bioconductor-design": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"DESeq2\", \"ExploreModelMatrix\", \"SummarizedExperiment\")); install.packages(\"dplyr\")",
+    "check": "Rscript -e \"packageVersion('ExploreModelMatrix')\""
+  },
+  "pydeseq2-genesets": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 matplotlib matplotlib-venn",
+    "check": "python -c \"import matplotlib_venn; print(matplotlib_venn.__version__)\""
+  },
+  "bioconductor-genesets": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"DESeq2\", \"clusterProfiler\", \"enrichplot\", \"org.Mm.eg.db\", \"org.Hs.eg.db\", \"GO.db\", \"SummarizedExperiment\")); install.packages(c(\"gplots\", \"ggplot2\"))",
+    "check": "Rscript -e \"packageVersion('clusterProfiler')\""
+  },
+  "tximeta": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"tximeta\", \"SummarizedExperiment\"))",
+    "check": "Rscript -e \"packageVersion('tximeta')\""
+  },
+  "pandas-rdata": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas rdata",
+    "check": "python -c \"import rdata; print(rdata.__version__)\""
+  },
+  "pydeseq2-rdata": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2 pandas rdata",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "bioconductor-exploratory": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"vsn\", \"SummarizedExperiment\"))\ninstall.packages(c(\"dplyr\", \"ggplot2\", \"hexbin\", \"magrittr\", \"pheatmap\", \"RColorBrewer\", \"PoiClaClu\", \"glmpca\"))",
+    "check": "Rscript -e \"packageVersion('glmpca')\""
+  },
+  "pydeseq2-glmpca": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 glmpca==0.1.0 rdata scikit-learn matplotlib",
+    "check": "python -c \"import glmpca, pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "bioconductor-plotting": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"apeglm\", \"genefilter\", \"SummarizedExperiment\"))\ninstall.packages(c(\"ggplot2\", \"ggbeeswarm\", \"magrittr\", \"pheatmap\"))",
+    "check": "Rscript -e \"packageVersion('apeglm')\""
+  },
+  "bioconductor-annotating": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"apeglm\", \"AnnotationDbi\", \"org.Hs.eg.db\", \"Gviz\", \"SummarizedExperiment\"))\ninstall.packages(\"magrittr\")",
+    "check": "Rscript -e \"packageVersion('Gviz')\""
+  },
+  "bioconductor-batch": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"sva\", \"RUVSeq\", \"SummarizedExperiment\"))\ninstall.packages(\"magrittr\")",
+    "check": "Rscript -e \"packageVersion('RUVSeq')\""
+  },
+  "pydeseq2-plotting": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 rdata scipy matplotlib",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "bioconductor-limma": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"limma\", \"Glimma\", \"edgeR\", \"Mus.musculus\"))\ninstall.packages(c(\"gplots\", \"RColorBrewer\", \"R.utils\"))",
+    "check": "Rscript -e \"packageVersion('limma')\""
   }
 }

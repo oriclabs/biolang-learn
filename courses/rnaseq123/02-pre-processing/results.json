@@ -1,0 +1,427 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses cd0fa72c",
+      "system": "win32 x64",
+      "inputs": "b46c97f8a07bdbe2",
+      "seconds": 2.2,
+      "output": "genes: 27179, samples: 9\nmean library size 45.5 million, median 51.4 million\nlowest log-CPM -4.507, log2(2 / L) = -4.507\nTable: 9 rows x 7 cols\n sample    | min    | q1     | median | mean  | q3    | max   \n <str>     | <dbl>  | <dbl>  | <dbl>  | <dbl> | <dbl> | <dbl> \n ----------+--------+--------+--------+-------+-------+-------\n 10_6_5_11 | -4.507 | -4.507 | -0.685 | 0.171 | 4.291 | 14.763\n 9_6_5_11  | -4.507 | -4.507 | -0.359 | 0.331 | 4.56  | 13.495\n purep53   | -4.507 | -4.507 | -0.095 | 0.436 | 4.601 | 12.957\n JMS8-2    | -4.507 | -4.507 | -0.09  | 0.409 | 4.548 | 12.851\n JMS8-3    | -4.507 | -4.507 | -0.428 | 0.322 | 4.577 | 12.958\n JMS8-4    | -4.507 | -4.507 | -0.406 | 0.253 | 4.32  | 14.852\n JMS8-5    | -4.507 | -4.507 | -0.072 | 0.404 | 4.425 | 13.195\n JMS9-P7c  | -4.507 | -4.507 | -0.17  | 0.371 | 4.603 | 12.941\n JMS9-P8c  | -4.507 | -4.507 | -0.33  | 0.275 | 4.436 | 14.01 \n\ngenes without a read in any sample: 5153\ngenes kept: 16624\nTable: 9 rows x 3 cols\n sample    | lib_size   | norm_factor       \n <str>     | <dbl>      | <dbl>             \n ----------+------------+-------------------\n 10_6_5_11 | 32857304.0 | 0.8943956175078133\n 9_6_5_11  | 35328624.0 | 1.025018637700166 \n purep53   | 57147943.0 | 1.0459004730835488\n JMS8-2    | 51356800.0 | 1.045845491614086 \n JMS8-3    | 75782871.0 | 1.0162707082748599\n JMS8-4    | 60506774.0 | 0.9217131657079912\n JMS8-5    | 55073018.0 | 0.9961958573375032\n JMS9-P7c  | 21305254.0 | 1.086102550221585 \n JMS9-P8c  | 19955335.0 | 0.9839203053280741\n\nexample factors: [0.0577, 6.0829, 1.2202, 1.1648, 1.1966, 1.0466, 1.1505, 1.2543, 1.109]\nTable: 9 rows x 7 cols\n sample    | group | lane  | dim1                | dim2                 | dim3                 | dim4                \n <str>     | <str> | <str> | <dbl>               | <dbl>                | <dbl>                | <dbl>               \n ----------+-------+-------+---------------------+----------------------+----------------------+---------------------\n 10_6_5_11 | LP    | L004  | -2.0367208007599142 | 1.8359780309904046   | 0.2414332874059053   | 1.1726041513454941  \n 9_6_5_11  | ML    | L004  | -2.3594766687179973 | -1.136887975460683   | 1.3135448286009113   | 0.012124743413060067\n purep53   | Basal | L004  | 3.880228255604992   | -0.1408421895119336  | 0.09814633289581287  | 0.09853455647497968 \n JMS8-2    | Basal | L006  | 3.897593994033848   | -0.16674343083154747 | 0.10596498157809642  | 0.2789803983031316  \n JMS8-3    | ML    | L006  | -2.172583396283668  | -0.6369635935324893  | 0.36025194119559484  | -0.6146163827126545 \n JMS8-4    | LP    | L006  | -1.297689163234646  | 1.4074305993467284   | -0.1769939136384323  | -0.8109040873988329 \n JMS8-5    | Basal | L006  | 3.863922843100267   | 0.0386815929861112   | -0.06064888263434185 | -0.2792003221983813 \n JMS9-P7c  | ML    | L008  | -1.9902321776440952 | -1.9649324238490118  | -1.0994539370884164  | 0.522855836632619   \n JMS9-P8c  | LP    | L008  | -1.7850428860987877 | 0.7642793898624236   | -0.7822446383151358  | -0.38037889385941615\n\nvariance explained: [73.8, 12.5, 4.1, 3.2]%",
+      "tables": "0cc3935288458041"
+    },
+    "bioconductor-limma": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "3.66.0",
+      "system": "win32 x64",
+      "inputs": "de31df9bb5cb3c62",
+      "seconds": 9.2,
+      "output": "[1] 45.5 51.4\n   10_6_5_11         9_6_5_11         purep53            JMS8-2            JMS8-3      \n Min.   :-4.507   Min.   :-4.507   Min.   :-4.5074   Min.   :-4.5074   Min.   :-4.507  \n 1st Qu.:-4.507   1st Qu.:-4.507   1st Qu.:-4.5074   1st Qu.:-4.5074   1st Qu.:-4.507  \n Median :-0.685   Median :-0.359   Median :-0.0951   Median :-0.0901   Median :-0.428  \n Mean   : 0.171   Mean   : 0.331   Mean   : 0.4356   Mean   : 0.4089   Mean   : 0.322  \n 3rd Qu.: 4.291   3rd Qu.: 4.560   3rd Qu.: 4.6008   3rd Qu.: 4.5475   3rd Qu.: 4.577  \n Max.   :14.763   Max.   :13.495   Max.   :12.9570   Max.   :12.8513   Max.   :12.958  \n     JMS8-4           JMS8-5           JMS9-P7c         JMS9-P8c     \n Min.   :-4.507   Min.   :-4.5074   Min.   :-4.507   Min.   :-4.507  \n 1st Qu.:-4.507   1st Qu.:-4.5074   1st Qu.:-4.507   1st Qu.:-4.507  \n Median :-0.406   Median :-0.0715   Median :-0.170   Median :-0.330  \n Mean   : 0.253   Mean   : 0.4043   Mean   : 0.371   Mean   : 0.275  \n 3rd Qu.: 4.320   3rd Qu.: 4.4251   3rd Qu.: 4.603   3rd Qu.: 4.436  \n Max.   :14.852   Max.   :13.1949   Max.   :12.941   Max.   :14.010  \n\nFALSE  TRUE \n22026  5153 \n[1] 16624     9\ngenes kept: 16624\n[1] 0.894 1.025 1.046 1.046 1.016 0.922 0.996 1.086 0.984\n[1] 0.0577 6.0829 1.2202 1.1648 1.1966 1.0466 1.1505 1.2543 1.1090",
+      "tables": "a1c1f8300f7d3005"
+    },
+    "pandas": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "3.1.2",
+      "system": "win32 x64",
+      "inputs": "66e3749d1b3113a2",
+      "seconds": 4.4,
+      "output": "genes: 27179, samples: 9\nmean library size 45.5 million, median 51.4 million\nlowest log-CPM -4.507, log2(2 / L) = -4.507\n       10_6_5_11   9_6_5_11    purep53  ...     JMS8-5   JMS9-P7c   JMS9-P8c\ncount  27179.000  27179.000  27179.000  ...  27179.000  27179.000  27179.000\nmean       0.171      0.331      0.436  ...      0.404      0.371      0.275\nstd        4.391      4.452      4.440  ...      4.394      4.462      4.425\nmin       -4.507     -4.507     -4.507  ...     -4.507     -4.507     -4.507\n25%       -4.507     -4.507     -4.507  ...     -4.507     -4.507     -4.507\n50%       -0.685     -0.359     -0.095  ...     -0.072     -0.170     -0.330\n75%        4.291      4.560      4.601  ...      4.425      4.603      4.436\nmax       14.763     13.495     12.957  ...     13.195     12.941     14.010\n\n[8 rows x 9 columns]\ngenes without a read in any sample: 5153\ngenes kept: 16624\n      sample    lib_size  norm_factor\n0  10_6_5_11  32857304.0     0.894396\n1   9_6_5_11  35328624.0     1.025019\n2    purep53  57147943.0     1.045900\n3     JMS8-2  51356800.0     1.045845\n4     JMS8-3  75782871.0     1.016271\n5     JMS8-4  60506774.0     0.921713\n6     JMS8-5  55073018.0     0.996196\n7   JMS9-P7c  21305254.0     1.086103\n8   JMS9-P8c  19955335.0     0.983920\nexample factors: [0.0577, 6.0829, 1.2202, 1.1648, 1.1966, 1.0466, 1.1505, 1.2543, 1.109]\n      sample  group  lane      dim1      dim2      dim3      dim4\n0  10_6_5_11     LP  L004 -2.036721  1.835978  0.241433  1.172604\n1   9_6_5_11     ML  L004 -2.359477 -1.136888  1.313545  0.012125\n2    purep53  Basal  L004  3.880228 -0.140842  0.098146  0.098535\n3     JMS8-2  Basal  L006  3.897594 -0.166743  0.105965  0.278980\n4     JMS8-3     ML  L006 -2.172583 -0.636964  0.360252 -0.614616\n5     JMS8-4     LP  L006 -1.297689  1.407431 -0.176994 -0.810904\n6     JMS8-5  Basal  L006  3.863923  0.038682 -0.060649 -0.279200\n7   JMS9-P7c     ML  L008 -1.990232 -1.964932 -1.099454  0.522856\n8   JMS9-P8c     LP  L008 -1.785043  0.764279 -0.782245 -0.380379\nvariance explained: [73.8, 12.5, 4.1, 3.2]%",
+      "tables": "9a09f361db9d23d7"
+    }
+  },
+  "comparisons": {
+    "bioconductor-limma": [
+      {
+        "table": "kept.csv",
+        "column": "symbol",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "lib_size",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "norm_factor",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.482621790385635e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "example_norm_factor",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.124300828681694e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "10_6_5_11",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 7.003008551550665e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "9_6_5_11",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 8.782487443833269e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "purep53",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 7.522071779701355e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS8-2",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 6.90510990932179e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS8-3",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 6.589717784627405e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS8-4",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 7.915007480734277e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS8-5",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 6.521303826586046e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS9-P7c",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 6.804523673650958e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS9-P8c",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 6.727458810964206e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds.csv",
+        "column": "dim1",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 3.011442092988221e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds.csv",
+        "column": "dim2",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 4.181136349784936e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds.csv",
+        "column": "dim3",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 5.403198821301604e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds.csv",
+        "column": "dim4",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 5.7331332204180146e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds_variance.csv",
+        "column": "var_explained",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.578188321335172e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas": [
+      {
+        "table": "kept.csv",
+        "column": "symbol",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "lib_size",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "norm_factor",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "example_norm_factor",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.7370142606560915e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "10_6_5_11",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 1.406111723784886e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "9_6_5_11",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "purep53",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS8-2",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS8-3",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 1.2114721818121205e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS8-4",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 1.768185099227854e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS8-5",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS9-P7c",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "log_cpm.csv",
+        "column": "JMS9-P8c",
+        "rows": 16624,
+        "same": 16624,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds.csv",
+        "column": "dim1",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.5066650430128234e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds.csv",
+        "column": "dim2",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 3.922128748006033e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds.csv",
+        "column": "dim3",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 6.2607286403508685e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds.csv",
+        "column": "dim4",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 4.970548636385103e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "mds_variance.csv",
+        "column": "var_explained",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 4.457767947031784e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "density.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/density.svg"
+      },
+      "bioconductor-limma": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-limma-density.svg"
+      },
+      "pandas": {
+        "state": "SAVED",
+        "file": "figures/pandas-density.svg"
+      }
+    },
+    "normalisation.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/normalisation.svg"
+      },
+      "bioconductor-limma": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-limma-normalisation.svg"
+      },
+      "pandas": {
+        "state": "SAVED",
+        "file": "figures/pandas-normalisation.svg"
+      }
+    },
+    "mds.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mds.svg"
+      },
+      "bioconductor-limma": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-limma-mds.svg"
+      },
+      "pandas": {
+        "state": "SAVED",
+        "file": "figures/pandas-mds.svg"
+      }
+    },
+    "mds_glimma.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mds_glimma.svg"
+      },
+      "pandas": {
+        "state": "SAVED",
+        "file": "figures/pandas-mds_glimma.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-21",
+    "inputs": "46fccd9ec6ffcea4"
+  },
+  "problems": []
+}

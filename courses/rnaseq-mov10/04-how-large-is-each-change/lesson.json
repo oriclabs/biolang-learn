@@ -223,7 +223,7 @@
     "rows": [
       [
         "Test one group",
-        "nb_test(fit, \"groupoverexpression\", {alpha: 0.05})",
+        "nb_test(fit, {factor: \"group\", level: \"overexpression\", versus: \"control\"}, {alpha: 0.05})",
         "results(dds, contrast = ..., alpha = 0.05)",
         "DeseqStats(dds, contrast = [...]).summary()"
       ],

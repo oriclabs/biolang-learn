@@ -1,0 +1,7 @@
+# 1. Which gene has the highest mean expression on day 8?
+let rna = read_csv("data/rnaseq.csv")
+let day8 = rna |> filter(|r| r.time == 8) |> group_by("gene") |> summarize(|key, rows| {gene: key, mean: mean(rows.expression)}) |> arrange("-mean")
+println(f"1. {day8.gene[0]}")
+
+# 2. In how many samples is Xist, a gene of the X chromosome, below 100 reads?
+println(f"2. {rna |> filter(|r| r.gene == \"Xist\" && r.expression < 100) |> nrow()}")

@@ -56,7 +56,7 @@ function attempt(p, extra = {}) {
     return { figures, run: { state: "RAN", date: today, version: how[p.id].version(work).trim().split(/\s+/).at(-1), ...(env.BIOLANG_BUILD && facts.implementations.includes(p) && { build: env.BIOLANG_BUILD }), system, inputs: inputs(folder, facts, p), seconds, output, tables: sums.digest("hex").slice(0, 16) }, tables, kept };
   } catch (error) {
     const missing = error instanceof Missing;
-    return { run: { state: missing ? "NOT_RUN" : "ERROR", date: today, why: missing ? error.message : error.message.slice(0, 2000) } };
+    return { run: { state: missing ? "NOT_RUN" : "ERROR", date: today, why: missing ? error.message : (error.message.length > 2000 ? `${error.message.slice(0, 300)}\n...\n${error.message.slice(-1700)}` : error.message) } };
   } finally {
     rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }

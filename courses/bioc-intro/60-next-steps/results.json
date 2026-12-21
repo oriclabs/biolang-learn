@@ -1,0 +1,549 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses 2a490d88",
+      "system": "win32 x64",
+      "inputs": "cd9e6e47e1ef9002",
+      "seconds": 0.8,
+      "output": "count_matrix 1474 genes x 22 samples\nfirst five genes, first three samples: Asl 1170 361 400; Apod 36194 10347 9173; Cyp2d22 4060 1616 1603; Klk6 287 629 641; Fcrls 85 233 244\nsample_metadata 22 rows, 9 columns: sample organism age sex infection strain time tissue mouse\ngene_metadata 1474 rows, 9 columns\ngenes in the same order true; samples in the same order true\nse 1474 genes x 22 samples; assay columns 22, colData 9 columns, rowData 9 columns\nse[1:5, 1:3] 5 genes x 3 samples: genes Asl Apod Cyp2d22 Klk6 Fcrls; samples GSM2545336 GSM2545337 GSM2545338\nmiRNA genes in samples not infected: 7 genes x 7 samples; genes Mir1901 Mir378a Mir133b Mir30c-2 Mir149 Mir128-1 Mir7682\nfirst three genes, not day 4: 3 genes x 14 samples\nfrom rnaseq.csv: 28 values (Cyd2d22 is a typo in the course, so only Asl and Apod)\ncolData now 10 columns, the last center: University of Illinois\nas a long table 32428 rows, 12 columns\nsample GSM2545336: 1474 rows; females: 17688 rows\nsample and sex only: 2 columns\ncenter changed to Heidelberg University\ntotal counts: most GSM2545350 3255566, least GSM2545342 2349728\nsaved mirna_noninfected.csv first_genes_not_day4.csv total_counts.csv counts_density.svg",
+      "tables": "31e99ac4800b23ed"
+    },
+    "python": {
+      "state": "RAN",
+      "date": "2026-12-17",
+      "version": "1.9.1",
+      "build": "BioLang course-parts-brs, local build",
+      "system": "win32 x64",
+      "inputs": "9a2b8dcb855423d2",
+      "seconds": 1.4,
+      "output": "count_matrix 1474 genes x 22 samples\nfirst five genes, first three samples: Asl 1170 361 400; Apod 36194 10347 9173; Cyp2d22 4060 1616 1603; Klk6 287 629 641; Fcrls 85 233 244\nsample_metadata 22 rows, 9 columns: sample organism age sex infection strain time tissue mouse\ngene_metadata 1474 rows, 9 columns\ngenes in the same order true; samples in the same order true\nse 1474 genes x 22 samples; assay columns 22, colData 9 columns, rowData 9 columns\nse[1:5, 1:3] 5 genes x 3 samples: genes Asl Apod Cyp2d22 Klk6 Fcrls; samples GSM2545336 GSM2545337 GSM2545338\nmiRNA genes in samples not infected: 7 genes x 7 samples; genes Mir1901 Mir378a Mir133b Mir30c-2 Mir149 Mir128-1 Mir7682\nfirst three genes, not day 4: 3 genes x 14 samples\nfrom rnaseq.csv: 28 values (Cyd2d22 is a typo in the course, so only Asl and Apod)\ncolData now 10 columns, the last center: University of Illinois\nas a long table 32428 rows, 12 columns\nsample GSM2545336: 1474 rows; females: 17688 rows\nsample and sex only: 2 columns\ncenter changed to Heidelberg University\ntotal counts: most GSM2545350 3255566, least GSM2545342 2349728\nsaved mirna_noninfected.csv first_genes_not_day4.csv total_counts.csv counts_density.svg",
+      "tables": "31e99ac4800b23ed"
+    },
+    "r": {
+      "state": "RAN",
+      "date": "2026-12-17",
+      "version": "1.9.1",
+      "build": "BioLang course-parts-brs, local build",
+      "system": "win32 x64",
+      "inputs": "bfa1c4f6bc034cbc",
+      "seconds": 1.1,
+      "output": "count_matrix 1474 genes x 22 samples\nfirst five genes, first three samples: Asl 1170 361 400; Apod 36194 10347 9173; Cyp2d22 4060 1616 1603; Klk6 287 629 641; Fcrls 85 233 244\nsample_metadata 22 rows, 9 columns: sample organism age sex infection strain time tissue mouse\ngene_metadata 1474 rows, 9 columns\ngenes in the same order true; samples in the same order true\nse 1474 genes x 22 samples; assay columns 22, colData 9 columns, rowData 9 columns\nse[1:5, 1:3] 5 genes x 3 samples: genes Asl Apod Cyp2d22 Klk6 Fcrls; samples GSM2545336 GSM2545337 GSM2545338\nmiRNA genes in samples not infected: 7 genes x 7 samples; genes Mir1901 Mir378a Mir133b Mir30c-2 Mir149 Mir128-1 Mir7682\nfirst three genes, not day 4: 3 genes x 14 samples\nfrom rnaseq.csv: 28 values (Cyd2d22 is a typo in the course, so only Asl and Apod)\ncolData now 10 columns, the last center: University of Illinois\nas a long table 32428 rows, 12 columns\nsample GSM2545336: 1474 rows; females: 17688 rows\nsample and sex only: 2 columns\ncenter changed to Heidelberg University\ntotal counts: most GSM2545350 3255566, least GSM2545342 2349728\nsaved mirna_noninfected.csv first_genes_not_day4.csv total_counts.csv counts_density.svg",
+      "tables": "52e0f4390a05cf62"
+    },
+    "summarizedexperiment": {
+      "state": "RAN",
+      "date": "2026-12-17",
+      "version": "1.40.0",
+      "system": "win32 x64",
+      "inputs": "2be2dce88388f635",
+      "seconds": 4.8,
+      "output": "GSM2545336 GSM2545337 GSM2545338 GSM2545339 GSM2545340 GSM2545341\nAsl           1170        361        400        586        626        988\nApod         36194      10347       9173      10620      13021      29594\nCyp2d22       4060       1616       1603       1901       2171       3349\nKlk6           287        629        641        578        448        195\nFcrls           85        233        244        237        180         38\n        GSM2545342 GSM2545343 GSM2545344 GSM2545345 GSM2545346 GSM2545347\nAsl            836        535        586        597        938       1035\nApod         24959      13668      13230      15868      27769      34301\nCyp2d22       3122       2008       2254       2277       2985       3452\nKlk6           186       1101        537        567        327        233\nFcrls           68        375        199        177         89         67\n        GSM2545348 GSM2545349 GSM2545350 GSM2545351 GSM2545352 GSM2545353\nAsl            494        481        666        937        803        541\nApod         11258      11812      15816      29242      20415      13682\nCyp2d22       1883       2014       2417       3678       2920       2216\nKlk6           742        881        828        250        798        710\nFcrls          300        233        231         81        303        285\n        GSM2545354 GSM2545362 GSM2545363 GSM2545380\nAsl            473        748        576       1192\nApod         11088      15916      11166      38148\nCyp2d22       1821       2842       2011       4019\nKlk6           894        501        598        259\nFcrls          248        179        184         68\n[1] 1474   22\n       sample     organism age    sex   infection  strain time     tissue mouse\n1  GSM2545336 Mus musculus   8 Female  InfluenzaA C57BL/6    8 Cerebellum    14\n2  GSM2545337 Mus musculus   8 Female NonInfected C57BL/6    0 Cerebellum     9\n3  GSM2545338 Mus musculus   8 Female NonInfected C57BL/6    0 Cerebellum    10\n4  GSM2545339 Mus musculus   8 Female  InfluenzaA C57BL/6    4 Cerebellum    15\n5  GSM2545340 Mus musculus   8   Male  InfluenzaA C57BL/6    4 Cerebellum    18\n6  GSM2545341 Mus musculus   8   Male  InfluenzaA C57BL/6    8 Cerebellum     6\n7  GSM2545342 Mus musculus   8 Female  InfluenzaA C57BL/6    8 Cerebellum     5\n8  GSM2545343 Mus musculus   8   Male NonInfected C57BL/6    0 Cerebellum    11\n9  GSM2545344 Mus musculus   8 Female  InfluenzaA C57BL/6    4 Cerebellum    22\n10 GSM2545345 Mus musculus   8   Male  InfluenzaA C57BL/6    4 Cerebellum    13\n11 GSM2545346 Mus musculus   8   Male  InfluenzaA C57BL/6    8 Cerebellum    23\n12 GSM2545347 Mus musculus   8   Male  InfluenzaA C57BL/6    8 Cerebellum    24\n13 GSM2545348 Mus musculus   8 Female NonInfected C57BL/6    0 Cerebellum     8\n14 GSM2545349 Mus musculus   8   Male NonInfected C57BL/6    0 Cerebellum     7\n15 GSM2545350 Mus musculus   8   Male  InfluenzaA C57BL/6    4 Cerebellum     1\n16 GSM2545351 Mus musculus   8 Female  InfluenzaA C57BL/6    8 Cerebellum    16\n17 GSM2545352 Mus musculus   8 Female  InfluenzaA C57BL/6    4 Cerebellum    21\n18 GSM2545353 Mus musculus   8 Female NonInfected C57BL/6    0 Cerebellum     4\n19 GSM2545354 Mus musculus   8   Male NonInfected C57BL/6    0 Cerebellum     2\n20 GSM2545362 Mus musculus   8 Female  InfluenzaA C57BL/6    4 Cerebellum    20\n21 GSM2545363 Mus musculus   8   Male  InfluenzaA C57BL/6    4 Cerebellum    12\n22 GSM2545380 Mus musculus   8 Female  InfluenzaA C57BL/6    8 Cerebellum    19\n[1] 22  9\n      gene ENTREZID\n1      Asl   109900\n2     Apod    11815\n3  Cyp2d22    56448\n4     Klk6    19144\n5    Fcrls    80891\n6   Slc2a4    20528\n7     Exd2    97827\n8     Gjc2   118454\n9     Plp1    18823\n10    Gnb4    14696\n                                                                         product\n1                                 argininosuccinate lyase, transcript variant X1\n2                                         apolipoprotein D, transcript variant 3\n3   cytochrome P450, family 2, subfamily d, polypeptide 22, transcript variant 2\n4                           kallikrein related-peptidase 6, transcript variant 2\n5                  Fc receptor-like S, scavenger receptor, transcript variant X1\n6            solute carrier family 2 (facilitated glucose transporter), member 4\n7                                          exonuclease 3'-5' domain containing 2\n8                            gap junction protein, gamma 2, transcript variant 1\n9                           proteolipid protein (myelin) 1, transcript variant 1\n10 guanine nucleotide binding protein (G protein), beta 4, transcript variant X2\n      ensembl_gene_id\n1  ENSMUSG00000025533\n2  ENSMUSG00000022548\n3  ENSMUSG00000061740\n4  ENSMUSG00000050063\n5  ENSMUSG00000015852\n6  ENSMUSG00000018566\n7  ENSMUSG00000032705\n8  ENSMUSG00000043448\n9  ENSMUSG00000031425\n10 ENSMUSG00000027669\n[1] 1474    9\nclass: SummarizedExperiment \ndim: 1474 22 \nmetadata(0):\nassays(1): counts\nrownames(1474): Asl Apod ... Lmx1a Pbx1\nrowData names(9): gene ENTREZID ... phenotype_description\n  hsapiens_homolog_associated_gene_name\ncolnames(22): GSM2545336 GSM2545337 ... GSM2545363 GSM2545380\ncolData names(9): sample organism ... tissue mouse\n        GSM2545336 GSM2545337 GSM2545338 GSM2545339 GSM2545340 GSM2545341\nAsl           1170        361        400        586        626        988\nApod         36194      10347       9173      10620      13021      29594\nCyp2d22       4060       1616       1603       1901       2171       3349\nKlk6           287        629        641        578        448        195\nFcrls           85        233        244        237        180         38\nSlc2a4         782        231        248        265        313        786\n        GSM2545342 GSM2545343 GSM2545344 GSM2545345 GSM2545346 GSM2545347\nAsl            836        535        586        597        938       1035\nApod         24959      13668      13230      15868      27769      34301\nCyp2d22       3122       2008       2254       2277       2985       3452\nKlk6           186       1101        537        567        327        233\nFcrls           68        375        199        177         89         67\nSlc2a4         528        249        266        357        654        693\n        GSM2545348 GSM2545349 GSM2545350 GSM2545351 GSM2545352 GSM2545353\nAsl            494        481        666        937        803        541\nApod         11258      11812      15816      29242      20415      13682\nCyp2d22       1883       2014       2417       3678       2920       2216\nKlk6           742        881        828        250        798        710\nFcrls          300        233        231         81        303        285\nSlc2a4         271        304        349        715        513        320\n        GSM2545354 GSM2545362 GSM2545363 GSM2545380\nAsl            473        748        576       1192\nApod         11088      15916      11166      38148\nCyp2d22       1821       2842       2011       4019\nKlk6           894        501        598        259\nFcrls          248        179        184         68\nSlc2a4         248        350        317        796\n[1] 1474   22\nDataFrame with 22 rows and 9 columns\n                sample     organism       age         sex   infection\n           <character>  <character> <integer> <character> <character>\nGSM2545336  GSM2545336 Mus musculus         8      Female  InfluenzaA\nGSM2545337  GSM2545337 Mus musculus         8      Female NonInfected\nGSM2545338  GSM2545338 Mus musculus         8      Female NonInfected\nGSM2545339  GSM2545339 Mus musculus         8      Female  InfluenzaA\nGSM2545340  GSM2545340 Mus musculus         8        Male  InfluenzaA\n...                ...          ...       ...         ...         ...\nGSM2545353  GSM2545353 Mus musculus         8      Female NonInfected\nGSM2545354  GSM2545354 Mus musculus         8        Male NonInfected\nGSM2545362  GSM2545362 Mus musculus         8      Female  InfluenzaA\nGSM2545363  GSM2545363 Mus musculus         8        Male  InfluenzaA\nGSM2545380  GSM2545380 Mus musculus         8      Female  InfluenzaA\n                strain      time      tissue     mouse\n           <character> <integer> <character> <integer>\nGSM2545336     C57BL/6         8  Cerebellum        14\nGSM2545337     C57BL/6         0  Cerebellum         9\nGSM2545338     C57BL/6         0  Cerebellum        10\nGSM2545339     C57BL/6         4  Cerebellum        15\nGSM2545340     C57BL/6         4  Cerebellum        18\n...                ...       ...         ...       ...\nGSM2545353     C57BL/6         0  Cerebellum         4\nGSM2545354     C57BL/6         0  Cerebellum         2\nGSM2545362     C57BL/6         4  Cerebellum        20\nGSM2545363     C57BL/6         4  Cerebellum        12\nGSM2545380     C57BL/6         8  Cerebellum        19\n[1] 22  9\nDataFrame with 6 rows and 9 columns\n               gene  ENTREZID                product    ensembl_gene_id\n        <character> <integer>            <character>        <character>\nAsl             Asl    109900 argininosuccinate ly.. ENSMUSG00000025533\nApod           Apod     11815 apolipoprotein D, tr.. ENSMUSG00000022548\nCyp2d22     Cyp2d22     56448 cytochrome P450, fam.. ENSMUSG00000061740\nKlk6           Klk6     19144 kallikrein related-p.. ENSMUSG00000050063\nFcrls         Fcrls     80891 Fc receptor-like S, .. ENSMUSG00000015852\nSlc2a4       Slc2a4     20528 solute carrier famil.. ENSMUSG00000018566\n        external_synonym chromosome_name   gene_biotype  phenotype_description\n             <character>     <character>    <character>            <character>\nAsl        2510006M18Rik               5 protein_coding abnormal circulating..\nApod                  NA              16 protein_coding abnormal lipid homeo..\nCyp2d22             2D22              15 protein_coding abnormal skin morpho..\nKlk6                Bssp               7 protein_coding abnormal cytokine le..\nFcrls      2810439C17Rik               3 protein_coding decreased CD8-positi..\nSlc2a4            Glut-4              11 protein_coding abnormal circulating..\n        hsapiens_homolog_associated_gene_name\n                                  <character>\nAsl                                       ASL\nApod                                     APOD\nCyp2d22                                CYP2D6\nKlk6                                     KLK6\nFcrls                                   FCRL2\nSlc2a4                                 SLC2A4\n[1] 1474    9\nclass: SummarizedExperiment \ndim: 5 3 \nmetadata(0):\nassays(1): counts\nrownames(5): Asl Apod Cyp2d22 Klk6 Fcrls\nrowData names(9): gene ENTREZID ... phenotype_description\n  hsapiens_homolog_associated_gene_name\ncolnames(3): GSM2545336 GSM2545337 GSM2545338\ncolData names(9): sample organism ... tissue mouse\nDataFrame with 3 rows and 9 columns\n                sample     organism       age         sex   infection\n           <character>  <character> <integer> <character> <character>\nGSM2545336  GSM2545336 Mus musculus         8      Female  InfluenzaA\nGSM2545337  GSM2545337 Mus musculus         8      Female NonInfected\nGSM2545338  GSM2545338 Mus musculus         8      Female NonInfected\n                strain      time      tissue     mouse\n           <character> <integer> <character> <integer>\nGSM2545336     C57BL/6         8  Cerebellum        14\nGSM2545337     C57BL/6         0  Cerebellum         9\nGSM2545338     C57BL/6         0  Cerebellum        10\nDataFrame with 5 rows and 9 columns\n               gene  ENTREZID                product    ensembl_gene_id\n        <character> <integer>            <character>        <character>\nAsl             Asl    109900 argininosuccinate ly.. ENSMUSG00000025533\nApod           Apod     11815 apolipoprotein D, tr.. ENSMUSG00000022548\nCyp2d22     Cyp2d22     56448 cytochrome P450, fam.. ENSMUSG00000061740\nKlk6           Klk6     19144 kallikrein related-p.. ENSMUSG00000050063\nFcrls         Fcrls     80891 Fc receptor-like S, .. ENSMUSG00000015852\n        external_synonym chromosome_name   gene_biotype  phenotype_description\n             <character>     <character>    <character>            <character>\nAsl        2510006M18Rik               5 protein_coding abnormal circulating..\nApod                  NA              16 protein_coding abnormal lipid homeo..\nCyp2d22             2D22              15 protein_coding abnormal skin morpho..\nKlk6                Bssp               7 protein_coding abnormal cytokine le..\nFcrls      2810439C17Rik               3 protein_coding decreased CD8-positi..\n        hsapiens_homolog_associated_gene_name\n                                  <character>\nAsl                                       ASL\nApod                                     APOD\nCyp2d22                                CYP2D6\nKlk6                                     KLK6\nFcrls                                   FCRL2\nclass: SummarizedExperiment \ndim: 7 7 \nmetadata(0):\nassays(1): counts\nrownames(7): Mir1901 Mir378a ... Mir128-1 Mir7682\nrowData names(9): gene ENTREZID ... phenotype_description\n  hsapiens_homolog_associated_gene_name\ncolnames(7): GSM2545337 GSM2545338 ... GSM2545353 GSM2545354\ncolData names(9): sample organism ... tissue mouse\n         GSM2545337 GSM2545338 GSM2545343 GSM2545348 GSM2545349 GSM2545353\nMir1901          45         44         74         55         68         33\nMir378a          11          7          9          4         12          4\nMir133b           4          6          5          4          6          7\nMir30c-2         10          6         16         12          8         17\nMir149            1          2          0          0          0          0\nMir128-1          4          1          2          2          1          2\nMir7682           2          0          4          1          3          5\n         GSM2545354\nMir1901          60\nMir378a           8\nMir133b           3\nMir30c-2         15\nMir149            2\nMir128-1          1\nMir7682           5\nDataFrame with 7 rows and 9 columns\n                sample     organism       age         sex   infection\n           <character>  <character> <integer> <character> <character>\nGSM2545337  GSM2545337 Mus musculus         8      Female NonInfected\nGSM2545338  GSM2545338 Mus musculus         8      Female NonInfected\nGSM2545343  GSM2545343 Mus musculus         8        Male NonInfected\nGSM2545348  GSM2545348 Mus musculus         8      Female NonInfected\nGSM2545349  GSM2545349 Mus musculus         8        Male NonInfected\nGSM2545353  GSM2545353 Mus musculus         8      Female NonInfected\nGSM2545354  GSM2545354 Mus musculus         8        Male NonInfected\n                strain      time      tissue     mouse\n           <character> <integer> <character> <integer>\nGSM2545337     C57BL/6         0  Cerebellum         9\nGSM2545338     C57BL/6         0  Cerebellum        10\nGSM2545343     C57BL/6         0  Cerebellum        11\nGSM2545348     C57BL/6         0  Cerebellum         8\nGSM2545349     C57BL/6         0  Cerebellum         7\nGSM2545353     C57BL/6         0  Cerebellum         4\nGSM2545354     C57BL/6         0  Cerebellum         2\nDataFrame with 7 rows and 9 columns\n                gene  ENTREZID        product    ensembl_gene_id\n         <character> <integer>    <character>        <character>\nMir1901      Mir1901 100316686  microRNA 1901 ENSMUSG00000084565\nMir378a      Mir378a    723889  microRNA 378a ENSMUSG00000105200\nMir133b      Mir133b    723817  microRNA 133b ENSMUSG00000065480\nMir30c-2    Mir30c-2    723964 microRNA 30c-2 ENSMUSG00000065567\nMir149        Mir149    387167   microRNA 149 ENSMUSG00000065470\nMir128-1    Mir128-1    387147 microRNA 128-1 ENSMUSG00000065520\nMir7682      Mir7682 102466847  microRNA 7682 ENSMUSG00000106406\n         external_synonym chromosome_name gene_biotype  phenotype_description\n              <character>     <character>  <character>            <character>\nMir1901          Mirn1901              18        miRNA                     NA\nMir378a           Mirn378              18        miRNA abnormal mitochondri..\nMir133b          mir 133b               1        miRNA no abnormal phenotyp..\nMir30c-2        mir 30c-2               1        miRNA                     NA\nMir149            Mirn149               1        miRNA increased circulatin..\nMir128-1          Mirn128               1        miRNA no abnormal phenotyp..\nMir7682      mmu-mir-7682               1        miRNA                     NA\n         hsapiens_homolog_associated_gene_name\n                                   <character>\nMir1901                                     NA\nMir378a                                MIR378A\nMir133b                                MIR133B\nMir30c-2                               MIR30C2\nMir149                                      NA\nMir128-1                              MIR128-1\nMir7682                                     NA\n        GSM2545336 GSM2545337 GSM2545338 GSM2545341 GSM2545342 GSM2545343\nAsl           1170        361        400        988        836        535\nApod         36194      10347       9173      29594      24959      13668\nCyp2d22       4060       1616       1603       3349       3122       2008\n        GSM2545346 GSM2545347 GSM2545348 GSM2545349 GSM2545351 GSM2545353\nAsl            938       1035        494        481        937        541\nApod         27769      34301      11258      11812      29242      13682\nCyp2d22       2985       3452       1883       2014       3678       2216\n        GSM2545354 GSM2545380\nAsl            473       1192\nApod         11088      38148\nCyp2d22       1821       4019\n        GSM2545336 GSM2545337 GSM2545338 GSM2545341 GSM2545342 GSM2545343\nAsl           1170        361        400        988        836        535\nApod         36194      10347       9173      29594      24959      13668\nCyp2d22       4060       1616       1603       3349       3122       2008\n        GSM2545346 GSM2545347 GSM2545348 GSM2545349 GSM2545351 GSM2545353\nAsl            938       1035        494        481        937        541\nApod         27769      34301      11258      11812      29242      13682\nCyp2d22       2985       3452       1883       2014       3678       2216\n        GSM2545354 GSM2545380\nAsl            473       1192\nApod         11088      38148\nCyp2d22       1821       4019\n# A tibble: 28 × 1\n   expression\n        <dbl>\n 1       1170\n 2      36194\n 3        361\n 4      10347\n 5        400\n 6       9173\n 7        988\n 8      29594\n 9        836\n10      24959\n# ℹ 18 more rows\nDataFrame with 22 rows and 10 columns\n                sample     organism       age         sex   infection\n           <character>  <character> <integer> <character> <character>\nGSM2545336  GSM2545336 Mus musculus         8      Female  InfluenzaA\nGSM2545337  GSM2545337 Mus musculus         8      Female NonInfected\nGSM2545338  GSM2545338 Mus musculus         8      Female NonInfected\nGSM2545339  GSM2545339 Mus musculus         8      Female  InfluenzaA\nGSM2545340  GSM2545340 Mus musculus         8        Male  InfluenzaA\n...                ...          ...       ...         ...         ...\nGSM2545353  GSM2545353 Mus musculus         8      Female NonInfected\nGSM2545354  GSM2545354 Mus musculus         8        Male NonInfected\nGSM2545362  GSM2545362 Mus musculus         8      Female  InfluenzaA\nGSM2545363  GSM2545363 Mus musculus         8        Male  InfluenzaA\nGSM2545380  GSM2545380 Mus musculus         8      Female  InfluenzaA\n                strain      time      tissue     mouse                 center\n           <character> <integer> <character> <integer>            <character>\nGSM2545336     C57BL/6         8  Cerebellum        14 University of Illinois\nGSM2545337     C57BL/6         0  Cerebellum         9 University of Illinois\nGSM2545338     C57BL/6         0  Cerebellum        10 University of Illinois\nGSM2545339     C57BL/6         4  Cerebellum        15 University of Illinois\nGSM2545340     C57BL/6         4  Cerebellum        18 University of Illinois\n...                ...       ...         ...       ...                    ...\nGSM2545353     C57BL/6         0  Cerebellum         4 University of Illinois\nGSM2545354     C57BL/6         0  Cerebellum         2 University of Illinois\nGSM2545362     C57BL/6         4  Cerebellum        20 University of Illinois\nGSM2545363     C57BL/6         4  Cerebellum        12 University of Illinois\nGSM2545380     C57BL/6         8  Cerebellum        19 University of Illinois\nclass: SummarizedExperiment \ndim: 1474 22 \nmetadata(0):\nassays(1): counts\nrownames(1474): Asl Apod ... Lmx1a Pbx1\nrowData names(9): gene ENTREZID ... phenotype_description\n  hsapiens_homolog_associated_gene_name\ncolnames(22): GSM2545336 GSM2545337 ... GSM2545363 GSM2545380\ncolData names(10): sample organism ... mouse center\nclass: SummarizedExperiment \ndim: 1474 22 \nmetadata(0):\nassays(1): counts\nrownames(1474): Asl Apod ... Lmx1a Pbx1\nrowData names(9): gene ENTREZID ... phenotype_description\n  hsapiens_homolog_associated_gene_name\ncolnames(22): GSM2545336 GSM2545337 ... GSM2545363 GSM2545380\ncolData names(10): sample organism ... mouse center\nclass: SummarizedExperiment \ndim: 1474 1 \nmetadata(1): latest_filter_scope_report\nassays(1): counts\nrownames(1474): Asl Apod ... Lmx1a Pbx1\nrowData names(9): gene ENTREZID ... phenotype_description\n  hsapiens_homolog_associated_gene_name\ncolnames(1): GSM2545336\ncolData names(10): sample organism ... mouse center\nclass: SummarizedExperiment \ndim: 1474 12 \nmetadata(1): latest_filter_scope_report\nassays(1): counts\nrownames(1474): Asl Apod ... Lmx1a Pbx1\nrowData names(9): gene ENTREZID ... phenotype_description\n  hsapiens_homolog_associated_gene_name\ncolnames(12): GSM2545336 GSM2545337 ... GSM2545362 GSM2545380\ncolData names(10): sample organism ... mouse center\n# A tibble: 32,428 × 2\n   sample     sex   \n   <chr>      <chr> \n 1 GSM2545336 Female\n 2 GSM2545336 Female\n 3 GSM2545336 Female\n 4 GSM2545336 Female\n 5 GSM2545336 Female\n 6 GSM2545336 Female\n 7 GSM2545336 Female\n 8 GSM2545336 Female\n 9 GSM2545336 Female\n10 GSM2545336 Female\n# ℹ 32,418 more rows\nclass: SummarizedExperiment \ndim: 1474 22 \nmetadata(1): latest_mutate_scope_report\nassays(1): counts\nrownames(1474): Asl Apod ... Lmx1a Pbx1\nrowData names(9): gene ENTREZID ... phenotype_description\n  hsapiens_homolog_associated_gene_name\ncolnames(22): GSM2545336 GSM2545337 ... GSM2545363 GSM2545380\ncolData names(10): sample organism ... mouse center\n# A tibble: 22 × 2\n   .sample    total_counts\n   <chr>             <int>\n 1 GSM2545336      3039671\n 2 GSM2545337      2602360\n 3 GSM2545338      2458618\n 4 GSM2545339      2500082\n 5 GSM2545340      2479024\n 6 GSM2545341      2413723\n 7 GSM2545342      2349728\n 8 GSM2545343      3105652\n 9 GSM2545344      2524137\n10 GSM2545345      2506038\n# ℹ 12 more rows",
+      "tables": "52e0f4390a05cf62"
+    },
+    "matplotlib": {
+      "state": "RAN",
+      "date": "2026-12-17",
+      "version": "3.11.2",
+      "system": "win32 x64",
+      "inputs": "c4acd6f4e4c0e2d9",
+      "seconds": 1.7,
+      "output": "GSM2545336  GSM2545337  ...  GSM2545363  GSM2545380\nAsl            1170         361  ...         576        1192\nApod          36194       10347  ...       11166       38148\nCyp2d22        4060        1616  ...        2011        4019\nKlk6            287         629  ...         598         259\nFcrls            85         233  ...         184          68\n\n[5 rows x 22 columns]\n(1474, 22)\n        sample      organism  age  ...  time      tissue  mouse\n0   GSM2545336  Mus musculus    8  ...     8  Cerebellum     14\n1   GSM2545337  Mus musculus    8  ...     0  Cerebellum      9\n2   GSM2545338  Mus musculus    8  ...     0  Cerebellum     10\n3   GSM2545339  Mus musculus    8  ...     4  Cerebellum     15\n4   GSM2545340  Mus musculus    8  ...     4  Cerebellum     18\n5   GSM2545341  Mus musculus    8  ...     8  Cerebellum      6\n6   GSM2545342  Mus musculus    8  ...     8  Cerebellum      5\n7   GSM2545343  Mus musculus    8  ...     0  Cerebellum     11\n8   GSM2545344  Mus musculus    8  ...     4  Cerebellum     22\n9   GSM2545345  Mus musculus    8  ...     4  Cerebellum     13\n10  GSM2545346  Mus musculus    8  ...     8  Cerebellum     23\n11  GSM2545347  Mus musculus    8  ...     8  Cerebellum     24\n12  GSM2545348  Mus musculus    8  ...     0  Cerebellum      8\n13  GSM2545349  Mus musculus    8  ...     0  Cerebellum      7\n14  GSM2545350  Mus musculus    8  ...     4  Cerebellum      1\n15  GSM2545351  Mus musculus    8  ...     8  Cerebellum     16\n16  GSM2545352  Mus musculus    8  ...     4  Cerebellum     21\n17  GSM2545353  Mus musculus    8  ...     0  Cerebellum      4\n18  GSM2545354  Mus musculus    8  ...     0  Cerebellum      2\n19  GSM2545362  Mus musculus    8  ...     4  Cerebellum     20\n20  GSM2545363  Mus musculus    8  ...     4  Cerebellum     12\n21  GSM2545380  Mus musculus    8  ...     8  Cerebellum     19\n\n[22 rows x 9 columns]\n      gene  ...     ensembl_gene_id\n0      Asl  ...  ENSMUSG00000025533\n1     Apod  ...  ENSMUSG00000022548\n2  Cyp2d22  ...  ENSMUSG00000061740\n3     Klk6  ...  ENSMUSG00000050063\n4    Fcrls  ...  ENSMUSG00000015852\n5   Slc2a4  ...  ENSMUSG00000018566\n6     Exd2  ...  ENSMUSG00000032705\n7     Gjc2  ...  ENSMUSG00000043448\n8     Plp1  ...  ENSMUSG00000031425\n9     Gnb4  ...  ENSMUSG00000027669\n\n[10 rows x 4 columns]\n          GSM2545337  GSM2545338  ...  GSM2545353  GSM2545354\nMir1901           45          44  ...          33          60\nMir378a           11           7  ...           4           8\nMir133b            4           6  ...           7           3\nMir30c-2          10           6  ...          17          15\nMir149             1           2  ...           0           2\nMir128-1           4           1  ...           2           1\nMir7682            2           0  ...           5           5\n\n[7 rows x 7 columns]\n         GSM2545336  GSM2545337  ...  GSM2545354  GSM2545380\nAsl            1170         361  ...         473        1192\nApod          36194       10347  ...       11088       38148\nCyp2d22        4060        1616  ...        1821        4019\n\n[3 rows x 14 columns]\n       expression\n0            1170\n1           36194\n1474          361\n1475        10347\n2948          400\n2949         9173\n7370          988\n7371        29594\n8844          836\n8845        24959\n10318         535\n10319       13668\n14740         938\n14741       27769\n16214        1035\n16215       34301\n17688         494\n17689       11258\n19162         481\n19163       11812\n22110         937\n22111       29242\n25058         541\n25059       13682\n26532         473\n26533       11088\n30954        1192\n30955       38148\n                sample      organism  ...  mouse                  center\nsample                                ...                               \nGSM2545336  GSM2545336  Mus musculus  ...     14  University of Illinois\nGSM2545337  GSM2545337  Mus musculus  ...      9  University of Illinois\nGSM2545338  GSM2545338  Mus musculus  ...     10  University of Illinois\nGSM2545339  GSM2545339  Mus musculus  ...     15  University of Illinois\nGSM2545340  GSM2545340  Mus musculus  ...     18  University of Illinois\nGSM2545341  GSM2545341  Mus musculus  ...      6  University of Illinois\nGSM2545342  GSM2545342  Mus musculus  ...      5  University of Illinois\nGSM2545343  GSM2545343  Mus musculus  ...     11  University of Illinois\nGSM2545344  GSM2545344  Mus musculus  ...     22  University of Illinois\nGSM2545345  GSM2545345  Mus musculus  ...     13  University of Illinois\nGSM2545346  GSM2545346  Mus musculus  ...     23  University of Illinois\nGSM2545347  GSM2545347  Mus musculus  ...     24  University of Illinois\nGSM2545348  GSM2545348  Mus musculus  ...      8  University of Illinois\nGSM2545349  GSM2545349  Mus musculus  ...      7  University of Illinois\nGSM2545350  GSM2545350  Mus musculus  ...      1  University of Illinois\nGSM2545351  GSM2545351  Mus musculus  ...     16  University of Illinois\nGSM2545352  GSM2545352  Mus musculus  ...     21  University of Illinois\nGSM2545353  GSM2545353  Mus musculus  ...      4  University of Illinois\nGSM2545354  GSM2545354  Mus musculus  ...      2  University of Illinois\nGSM2545362  GSM2545362  Mus musculus  ...     20  University of Illinois\nGSM2545363  GSM2545363  Mus musculus  ...     12  University of Illinois\nGSM2545380  GSM2545380  Mus musculus  ...     19  University of Illinois\n\n[22 rows x 10 columns]\n         gene      sample  ...  mouse                  center\n0         Asl  GSM2545336  ...     14  University of Illinois\n1        Apod  GSM2545336  ...     14  University of Illinois\n2     Cyp2d22  GSM2545336  ...     14  University of Illinois\n3        Klk6  GSM2545336  ...     14  University of Illinois\n4       Fcrls  GSM2545336  ...     14  University of Illinois\n...       ...         ...  ...    ...                     ...\n1469    Mgst3  GSM2545336  ...     14  University of Illinois\n1470   Lrrc52  GSM2545336  ...     14  University of Illinois\n1471     Rxrg  GSM2545336  ...     14  University of Illinois\n1472    Lmx1a  GSM2545336  ...     14  University of Illinois\n1473     Pbx1  GSM2545336  ...     14  University of Illinois\n\n[1474 rows x 12 columns]\n          gene      sample  ...  mouse                  center\n0          Asl  GSM2545336  ...     14  University of Illinois\n1         Apod  GSM2545336  ...     14  University of Illinois\n2      Cyp2d22  GSM2545336  ...     14  University of Illinois\n3         Klk6  GSM2545336  ...     14  University of Illinois\n4        Fcrls  GSM2545336  ...     14  University of Illinois\n...        ...         ...  ...    ...                     ...\n32423    Mgst3  GSM2545380  ...     19  University of Illinois\n32424   Lrrc52  GSM2545380  ...     19  University of Illinois\n32425     Rxrg  GSM2545380  ...     19  University of Illinois\n32426    Lmx1a  GSM2545380  ...     19  University of Illinois\n32427     Pbx1  GSM2545380  ...     19  University of Illinois\n\n[17688 rows x 12 columns]\n           sample     sex\n0      GSM2545336  Female\n1      GSM2545336  Female\n2      GSM2545336  Female\n3      GSM2545336  Female\n4      GSM2545336  Female\n...           ...     ...\n32423  GSM2545380  Female\n32424  GSM2545380  Female\n32425  GSM2545380  Female\n32426  GSM2545380  Female\n32427  GSM2545380  Female\n\n[32428 rows x 2 columns]\n        sample  total_counts\n0   GSM2545336       3039671\n1   GSM2545337       2602360\n2   GSM2545338       2458618\n3   GSM2545339       2500082\n4   GSM2545340       2479024\n5   GSM2545341       2413723\n6   GSM2545342       2349728\n7   GSM2545343       3105652\n8   GSM2545344       2524137\n9   GSM2545345       2506038\n10  GSM2545346       2495149\n11  GSM2545347       2661154\n12  GSM2545348       2913678\n13  GSM2545349       2758006\n14  GSM2545350       3255566\n15  GSM2545351       2782464\n16  GSM2545352       3216163\n17  GSM2545353       2953249\n18  GSM2545354       2687175\n19  GSM2545362       2913517\n20  GSM2545363       2676587\n21  GSM2545380       3036098",
+      "tables": "31e99ac4800b23ed"
+    }
+  },
+  "comparisons": {
+    "python": [
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545337",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545338",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545343",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545348",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545349",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545353",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545354",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545336",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545337",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545338",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545341",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545342",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545343",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545346",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545347",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545348",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545349",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545351",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545353",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545354",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545380",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "total_counts.csv",
+        "column": "total_counts",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "r": [
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545337",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545338",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545343",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545348",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545349",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545353",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545354",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545336",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545337",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545338",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545341",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545342",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545343",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545346",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545347",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545348",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545349",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545351",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545353",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545354",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545380",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "total_counts.csv",
+        "column": "total_counts",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "summarizedexperiment": [
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545337",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545337",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "total_counts.csv",
+        "column": "total_counts",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "matplotlib": [
+      {
+        "table": "mirna_noninfected.csv",
+        "column": "GSM2545337",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first_genes_not_day4.csv",
+        "column": "GSM2545337",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "total_counts.csv",
+        "column": "total_counts",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "counts_density.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/counts_density.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "counts_density.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "counts_density.svg"
+      },
+      "summarizedexperiment": {
+        "state": "SAVED",
+        "file": "figures/summarizedexperiment-counts_density.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-counts_density.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-21",
+    "inputs": "633a79d14bdc491d"
+  },
+  "problems": []
+}

@@ -1,0 +1,11 @@
+let gse = read_rdata("data/gse.rda").gse
+let counts = gse.assays.data.listData.counts
+let reads = col_sums(counts)
+
+# 1. A gene with no read in any sample: its row adds up to 0.
+let empty = row_sums(counts) |> filter(|n| n == 0) |> len()
+println(f"1. {empty} genes")
+
+# 2. The sample with the most reads.
+let most = range(0, ncol(counts)) |> sort_by(|j| -reads[j]) |> first()
+println(f"2. {colnames(counts)[most]}, {reads[most]:.0f} reads")

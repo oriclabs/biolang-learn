@@ -16,5 +16,5 @@ are ours.
 **Data:** the counts, sample table and gene table of GEO series GSE96870, as the course's
 repository (Bioconductor/bioconductor-teaching, `data/GSE96870`) holds them. The study:
 Blackmore and others, "Influenza infection triggers disease in a genetic model of
-experimental autoimmunity", PNAS 2017, 114(30):E6107-E6116,
+experimental autoimmune encephalomyelitis", PNAS 2017, 114(30):E6107-E6116,
 https://doi.org/10.1073/pnas.1620415114

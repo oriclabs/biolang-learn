@@ -1,0 +1,169 @@
+# The RNAseq123 workflow's "Data pre-processing": counts turned to log counts per million, the
+# genes with too few reads left out, the libraries scaled by TMM, and the samples placed on an MDS
+# plot by how their genes differ.
+
+# Read in the counts and samples.
+# As in the first lesson: the nine count files of GEO GSE63310 side by side, with each sample's
+# cell type and lane.
+let files = ["GSM1545535_10_6_5_11.txt", "GSM1545536_9_6_5_11.txt", "GSM1545538_purep53.txt",
+    "GSM1545539_JMS8-2.txt", "GSM1545540_JMS8-3.txt", "GSM1545541_JMS8-4.txt",
+    "GSM1545542_JMS8-5.txt", "GSM1545544_JMS9-P7c.txt", "GSM1545545_JMS9-P8c.txt"]
+let tables = files |> map(|f| read_tsv("data/" + f + ".gz"))
+let genes = tables[0].EntrezID |> map(|g| str(g))
+let samples = files |> map(|f| replace(slice(f, 11, len(f)), ".txt", ""))
+let rows = range(0, len(genes)) |> map(|i| {
+    let row = {gene: genes[i]}
+    for j in range(0, len(samples)) { row[samples[j]] = tables[j].Count[i] }
+    row
+})
+let counts = table(rows)
+let group = ["LP", "ML", "Basal", "Basal", "ML", "LP", "Basal", "ML", "LP"]
+let lane = ["L004", "L004", "L004", "L006", "L006", "L006", "L006", "L008", "L008"]
+let org = sqlite("data/org.Mm.eg.sqlite", {read_only: true})
+let symbol_of = {}
+for r in sql(org, "SELECT g.gene_id AS gene, i.symbol FROM genes g JOIN gene_info i ON g._id = i._id") {
+    symbol_of[r.gene] = r.symbol
+}
+println(f"genes: {len(genes)}, samples: {len(samples)}")
+
+# Transformations from the raw scale.
+# Counts per million divide each count by its library's size in millions. The log takes log2
+# after adding a small count, 2 for a library of the mean size and in proportion for the others,
+# so a gene without reads gets log2(2 / L) with L the mean size in millions.
+let cpm = cpm_matrix(counts)
+let lcpm = cpm_matrix(counts, {log: true})
+let lib_sizes = samples |> map(|s| sum(counts[s]))
+let L = mean(lib_sizes) * 1e-6
+let M = median(lib_sizes) * 1e-6
+println(f"mean library size {L:.1f} million, median {M:.1f} million")
+println(f"lowest log-CPM {min(range(0, len(samples)) |> map(|j| min(mat_col(lcpm, j)))):.3f}, log2(2 / L) = {log2(2 / L):.3f}")
+let summary_of = |m| table(range(0, len(samples)) |> map(|j| {
+    let v = mat_col(m, j)
+    {sample: samples[j], min: round(min(v), 3), q1: round(quantile(v, 0.25), 3), median: round(median(v), 3), mean: round(mean(v), 3),
+        q3: round(quantile(v, 0.75), 3), max: round(max(v), 3)}
+}))
+println(summary_of(lcpm))
+
+# Remove genes that are lowly expressed.
+# A fifth of the genes have no read in any sample. filter_by_expr keeps a gene when its CPM
+# reaches 10 reads in a library of the median size, here about 0.2, in as many samples as the
+# smallest group has (three), and it has 15 reads in all.
+let zero = rows |> filter(|r| samples |> all(|s| r[s] == 0))
+println(f"genes without a read in any sample: {len(zero)}")
+let keep = filter_by_expr(counts, {group: group})
+let kept_rows = range(0, len(rows)) |> filter(|i| keep[i]) |> map(|i| rows[i])
+let x = table(kept_rows)
+println(f"genes kept: {nrow(x)}")
+let lcpm_cutoff = log2(10 / M + 2 / L)
+
+# Plot the densities before and after.
+# Each sample's density of log-CPM, as R's density() estimates it, in RColorBrewer's Paired
+# colours, with a dotted line at the cutoff: the peak of genes without reads, at the left of A,
+# is gone in B.
+let paired = ["#A6CEE3", "#1F78B4", "#B2DF8A", "#33A02C", "#FB9A99", "#E31A1C", "#FDBF6F", "#FF7F00", "#CAB2D6"]
+let colours = {}
+for j in range(0, len(samples)) { colours[samples[j]] = paired[j] }
+let kept_lcpm = cpm_matrix(x, {log: true})
+let base_margin = {left: 59.04, right: 30.24, top: 59.04, bottom: 73.44}
+let density_panel = |m, title| {
+    let curves = range(0, len(samples)) |> flat_map(|j| {
+        let d = kernel_density(mat_col(m, j))
+        range(0, len(d.x)) |> map(|i| {x: d.x[i], y: d.y[i], sample: samples[j]})
+    })
+    let first = kernel_density(mat_col(m, 0))
+    # legend("topright", bty = "n"): the names in their colours, a line each, in the top right corner.
+    let span = max(first.x) - min(first.x)
+    let key_x = max(first.x) + 0.04 * span - 0.36 * span
+    let key = table(range(0, len(samples)) |> map(|j| {x: key_x, y: 0.2457 - 0.0247 * j, sample: samples[j]}))
+    layered_plot(table(curves), {x: "x", y: "y", color_by: "sample", palette: colours, theme: "base",
+        title: title, xlabel: "Log-cpm", ylabel: "Density", legend_position: "none",
+        x_limits: [min(first.x), max(first.x)], y_limits: [0, 0.26], las: 2,
+        width: 288, height: 288, margin: base_margin,
+        layers: [{geom: "line", group: "sample", linewidth: 1.5},
+            {geom: "vline", xintercept: lcpm_cutoff, linetype: "dotted"},
+            {geom: "text", data: key, label: "sample", hjust: 0, text_size: 12}]})
+}
+plot_grid([density_panel(lcpm, "A. Raw data"), density_panel(kept_lcpm, "B. Filtered data")],
+    {columns: 2, tight: true, width: 576, height: 288}) |> save_svg("density.svg")
+
+# Normalise gene expression distributions.
+# TMM scales each library so that most genes change little between samples. The factors here
+# are near 1; in the workflow's example, where the first sample keeps 5% of its counts and the
+# second gets five times its counts, they are far from it, and the boxplots line up again once
+# they are used.
+let tmm = tmm_factors(x)
+println(table(range(0, len(samples)) |> map(|j| {sample: samples[j], lib_size: tmm.library_sizes[j], norm_factor: tmm.factors[j]})))
+let x2_rows = kept_rows |> map(|r| {
+    let row = {gene: r.gene}
+    for j in range(0, len(samples)) {
+        let s = samples[j]
+        row[s] = if j == 0 { ceil(r[s] * 0.05) } else if j == 1 { r[s] * 5 } else { r[s] }
+    }
+    row
+})
+let x2 = table(x2_rows)
+# The example keeps the library sizes of the real counts, as the workflow's x2 does.
+let unnormalised = cpm_matrix(x2, {log: true, lib_sizes: tmm.library_sizes})
+let tmm2 = tmm_factors(x2, {lib_sizes: tmm.library_sizes})
+println(f"example factors: {tmm2.factors |> map(|f| round(f, 4))}")
+let normalised = cpm_matrix(x2, {log: true, lib_sizes: tmm.library_sizes, norm_factors: tmm2.factors})
+let box_panel = |m, title| {
+    let values = range(0, len(samples)) |> flat_map(|j| mat_col(m, j) |> map(|v| {sample: samples[j], lcpm: v}))
+    layered_plot(table(values), {x: "sample", y: "lcpm", fill_by: "sample", palette: colours, theme: "base",
+        x_levels: samples, title: title, xlabel: "", ylabel: "Log-cpm", legend_position: "none",
+        las: 2, width: 288, height: 288, margin: base_margin,
+        layers: [{geom: "boxplot"}]})
+}
+plot_grid([box_panel(unnormalised, "A. Example: Unnormalised data"), box_panel(normalised, "B. Example: Normalised data")],
+    {columns: 2, tight: true, width: 576, height: 288}) |> save_svg("normalisation.svg")
+
+# Unsupervised clustering of samples.
+# The distance between two samples is their leading log fold change: the root mean square of the
+# 500 largest differences of log-CPM between them. Classical scaling places the samples so that
+# their distances on the plot are near these. A dimension's sign means nothing; each is turned
+# as R turns it here.
+let norm_lcpm = cpm_matrix(x, {log: true, lib_sizes: tmm.library_sizes, norm_factors: tmm.factors})
+let mds = cmdscale(leading_fc_distances(norm_lcpm, {top: 500}), 4)
+let shares = mds.eigenvalues |> map(|v| v / sum(mds.eigenvalues |> filter(|e| e > 0)))
+# R places the first sample, 10_6_5_11, below 0 on dimension 1 and above 0 on dimensions 2 to 4.
+let wanted = [-1, 1, 1, 1]
+let turn = range(0, 4) |> map(|d| if mds.points[0][d] * wanted[d] > 0 { 1 } else { -1 })
+let place = |j, d| turn[d] * mds.points[j][d]
+let places = table(range(0, len(samples)) |> map(|j| {sample: samples[j], group: group[j], lane: lane[j],
+    dim1: place(j, 0), dim2: place(j, 1), dim3: place(j, 2), dim4: place(j, 3)}))
+println(places)
+println(f"variance explained: {shares |> take(4) |> map(|s| round(s * 100, 1))}%")
+let mds_panel = |xcol, ycol, d, label, palette, title| layered_plot(places, {x: xcol, y: ycol, color_by: label,
+    palette: palette, theme: "base", title: title, legend_position: "none",
+    xlabel: f"Leading logFC dim {d} ({round(shares[d - 1] * 100)}%)",
+    ylabel: f"Leading logFC dim {d + 1} ({round(shares[d] * 100)}%)",
+    width: 288, height: 288, margin: base_margin,
+    layers: [{geom: "text", label: label}]})
+plot_grid([mds_panel("dim1", "dim2", 1, "group", {Basal: "#E41A1C", LP: "#377EB8", ML: "#4DAF4A"}, "A. Sample groups"),
+    mds_panel("dim3", "dim4", 3, "lane", {L004: "#66C2A5", L006: "#FC8D62", L008: "#8DA0CB"}, "B. Sequencing lanes")],
+    {columns: 2, tight: true, width: 576, height: 288}) |> save_svg("mds.svg")
+
+# Explore the MDS plot interactively.
+# Glimma writes a page where the samples are shown on two dimensions picked from a bar chart of
+# the variance each explains, coloured by group or lane, each named when the pointer rests on it.
+# Its first view as one picture: dimensions 1 and 2 coloured by group, each point carrying its
+# sample, group and lane, beside the variance of the eight dimensions.
+let labelled = places |> mutate("label", |r| r.group + "_" + r.lane)
+let dimensions = table(range(0, len(samples) - 1) |> map(|d| {dimension: str(d + 1), variance: shares[d]}))
+plot_grid([layered_plot(labelled, {x: "dim1", y: "dim2", color_by: "group", name_col: "label", theme: "bw",
+        xlabel: "Dimension 1", ylabel: "Dimension 2", width: 540, height: 400, layers: [{geom: "point", size: 3}]}),
+    layered_plot(dimensions, {x: "dimension", y: "variance", x_levels: range(1, len(samples)) |> map(|d| str(d)),
+        theme: "bw", xlabel: "Dimension", ylabel: "Variance explained", width: 360, height: 400, layers: [{geom: "col"}]})],
+    {columns: 2, widths: [3, 2], panel_labels: ["", ""]}) |> save_svg("mds_glimma.svg")
+
+# Save the results.
+write_csv(table(kept_rows |> map(|r| {gene: r.gene, symbol: symbol_of[r.gene] ?? nil})), "kept.csv")
+write_csv(table(range(0, len(samples)) |> map(|j| {sample: samples[j], lib_size: tmm.library_sizes[j],
+    norm_factor: tmm.factors[j], example_norm_factor: tmm2.factors[j]})), "samples.csv")
+write_csv(table(range(0, nrow(x)) |> map(|i| {
+    let row = {gene: kept_rows[i].gene}
+    for j in range(0, len(samples)) { row[samples[j]] = norm_lcpm[i][j] }
+    row
+})), "log_cpm.csv")
+write_csv(places |> select("sample", "dim1", "dim2", "dim3", "dim4"), "mds.csv")
+write_csv(table(range(0, 4) |> map(|d| {dimension: d + 1, var_explained: shares[d]})), "mds_variance.csv")

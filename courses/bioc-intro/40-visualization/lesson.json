@@ -1,0 +1,677 @@
+{
+  "schema": 3,
+  "id": "bioc-intro-visualization",
+  "type": "lesson",
+  "title": "Data visualisation: ggplot2's layers, in every language",
+  "summary": "Draw the course's RNA-seq table as its ggplot2 episode does: histograms, fold-change scatter plots, boxplots and violins by sample, lines over time in panels, themes, colours and plots put together, and R's base graphics.",
+  "category": "Statistics",
+  "tags": [
+    "ggplot2",
+    "plots",
+    "facets"
+  ],
+  "level": "Beginner",
+  "minutes": 60,
+  "needs": [
+    "Manipulating and analysing data, the third lesson of this course"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "bioc-intro",
+    "title": "Introduction to data analysis with R and Bioconductor, in every language",
+    "order": 4
+  },
+  "source": {
+    "title": "Introduction to data analysis with R and Bioconductor",
+    "authors": "The Carpentries Incubator (Laurent Gatto and the lesson's other authors)",
+    "url": "https://carpentries-incubator.github.io/bioc-intro/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and figures follow the course's episode \"Data visualisation\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/rnaseq.csv",
+      "title": "Expression of 1,474 mouse genes in 22 samples of cerebellum and spinal cord, one row per gene and sample (the course's file, from Blackmore and others, 2017)",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/bioc-intro/main/episodes/data/rnaseq.csv",
+      "page": "https://carpentries-incubator.github.io/bioc-intro/25-starting-with-data.html",
+      "bytes": 7646302,
+      "sha256": "f440e816f2177e4294a9b81731937f62f11382643cf887a938a84e157001697c"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    }
+  ],
+  "missing": {
+    "javascript": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dart": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dotnet": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "go": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "c": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang."
+  },
+  "references": [
+    {
+      "id": "ggplot2-patchwork",
+      "name": "R",
+      "tool": "ggplot2, patchwork, gridExtra and base graphics",
+      "file": "reference/visualization.R",
+      "run": "Rscript visualization.R",
+      "made": "The course's own code, every figure saved",
+      "differences": [],
+      "note": "R's jitter and its rnorm(100) use R's own random numbers, so the jittered points and the last figure's numbers are not BioLang's."
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "pandas and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": [],
+      "note": "numpy's random numbers are not R's or BioLang's, so the jittered points and the last figure's numbers differ; the figures are matplotlib's nearest to each ggplot2 one."
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Data visualisation",
+      "url": "https://github.com/carpentries-incubator/bioc-intro/blob/main/episodes/40-visualization.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "ggplot2",
+      "matplotlib"
+    ],
+    "rows": [
+      [
+        "A histogram",
+        "layered_plot(t, {x: \"expression\", layers: [{geom: \"histogram\"}]})",
+        "ggplot(t, aes(x = expression)) + geom_histogram()",
+        "ax.hist(t[\"expression\"], bins=30)"
+      ],
+      [
+        "A log axis",
+        "x_scale: \"log10\"",
+        "scale_x_log10()",
+        "ax.set_xscale(\"log\")"
+      ],
+      [
+        "Points, see-through",
+        "{geom: \"point\", alpha: 0.3}",
+        "geom_point(alpha = 0.3)",
+        "ax.scatter(x, y, alpha=0.3)"
+      ],
+      [
+        "Colour by a column",
+        "color_by: \"gene_biotype\"",
+        "aes(color = gene_biotype)",
+        "one scatter per level"
+      ],
+      [
+        "One line per group",
+        "group: \"gene\"",
+        "aes(group = gene)",
+        "one ax.plot per group"
+      ],
+      [
+        "Panels",
+        "facet_by: \"gene\", facet_scales: \"free_y\"",
+        "facet_wrap(~ gene, scales = \"free_y\")",
+        "plt.subplots(rows, cols)"
+      ],
+      [
+        "Text size",
+        "base_size: 16",
+        "theme(text = element_text(size = 16))",
+        "fontsize=16"
+      ],
+      [
+        "Legend on top",
+        "legend_position: \"top\"",
+        "theme(legend.position = \"top\")",
+        "fig.legend(loc=\"upper center\")"
+      ],
+      [
+        "Plots together",
+        "plot_grid([a, b], {columns: 2})",
+        "a + b (patchwork)",
+        "plt.subplot_mosaic"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "rna_fc.csv",
+      "rows": "genes",
+      "what": "Mean log expression on days 0, 4 and 8, and the changes by days 4 and 8",
+      "columns": [
+        "gene_biotype",
+        "t0",
+        "t4",
+        "t8",
+        "time_8_vs_0",
+        "time_4_vs_0"
+      ]
+    },
+    {
+      "file": "sample_medians.csv",
+      "rows": "samples",
+      "what": "Median log expression of each sample, highest first",
+      "columns": [
+        "median"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "hist.svg",
+      "what": "Counts of every gene in every sample, in ggplot's 30 bins",
+      "step": "Draw histograms.",
+      "references": {
+        "ggplot2-patchwork": "hist.svg",
+        "matplotlib": "hist.svg"
+      }
+    },
+    {
+      "file": "hist_bins15.svg",
+      "what": "The same in 15 bins",
+      "step": "Draw histograms.",
+      "references": {
+        "ggplot2-patchwork": "hist_bins15.svg",
+        "matplotlib": "hist_bins15.svg"
+      }
+    },
+    {
+      "file": "hist_binwidth2000.svg",
+      "what": "The same in bins 2,000 counts wide",
+      "step": "Draw histograms.",
+      "references": {
+        "ggplot2-patchwork": "hist_binwidth2000.svg",
+        "matplotlib": "hist_binwidth2000.svg"
+      }
+    },
+    {
+      "file": "hist_log.svg",
+      "what": "log2(count + 1) in 30 bins",
+      "step": "Transform the expression.",
+      "references": {
+        "ggplot2-patchwork": "hist_log.svg",
+        "matplotlib": "hist_log.svg"
+      }
+    },
+    {
+      "file": "hist_log10.svg",
+      "what": "Counts on a log10 axis; zeros left out",
+      "step": "Transform the expression.",
+      "references": {
+        "ggplot2-patchwork": "hist_log10.svg",
+        "matplotlib": "hist_log10.svg"
+      }
+    },
+    {
+      "file": "fc.svg",
+      "what": "Change in mean log expression of each gene by day 4 (across) and day 8 (up)",
+      "step": "Compare fold changes in a scatter plot.",
+      "references": {
+        "ggplot2-patchwork": "fc.svg",
+        "matplotlib": "fc.svg"
+      }
+    },
+    {
+      "file": "fc_alpha.svg",
+      "what": "The same with see-through points",
+      "step": "Compare fold changes in a scatter plot.",
+      "references": {
+        "ggplot2-patchwork": "fc_alpha.svg",
+        "matplotlib": "fc_alpha.svg"
+      }
+    },
+    {
+      "file": "fc_blue.svg",
+      "what": "The same in blue",
+      "step": "Compare fold changes in a scatter plot.",
+      "references": {
+        "ggplot2-patchwork": "fc_blue.svg",
+        "matplotlib": "fc_blue.svg"
+      }
+    },
+    {
+      "file": "fc_biotype.svg",
+      "what": "The same coloured by gene type, mapped in the layer",
+      "step": "Compare fold changes in a scatter plot.",
+      "references": {
+        "ggplot2-patchwork": "fc_biotype.svg",
+        "matplotlib": "fc_biotype.svg"
+      }
+    },
+    {
+      "file": "fc_biotype_plot.svg",
+      "what": "The same, mapped for the whole plot",
+      "step": "Compare fold changes in a scatter plot.",
+      "references": {
+        "ggplot2-patchwork": "fc_biotype_plot.svg",
+        "matplotlib": "fc_biotype_plot.svg"
+      }
+    },
+    {
+      "file": "fc_diagonal.svg",
+      "what": "With the diagonal: as much change by day 4 as by day 8",
+      "step": "Compare fold changes in a scatter plot.",
+      "references": {
+        "ggplot2-patchwork": "fc_diagonal.svg",
+        "matplotlib": "fc_diagonal.svg"
+      }
+    },
+    {
+      "file": "fc_jitter.svg",
+      "what": "With the points jittered",
+      "step": "Compare fold changes in a scatter plot.",
+      "references": {
+        "ggplot2-patchwork": "fc_jitter.svg",
+        "matplotlib": "fc_jitter.svg"
+      }
+    },
+    {
+      "file": "fc_hex.svg",
+      "what": "Genes counted in hexagons",
+      "step": "Compare fold changes in a scatter plot.",
+      "references": {
+        "ggplot2-patchwork": "fc_hex.svg",
+        "matplotlib": "fc_hex.svg"
+      }
+    },
+    {
+      "file": "samples_points.png",
+      "what": "Log expression of every gene in each sample, coloured by day",
+      "step": "Compare the samples.",
+      "references": {
+        "ggplot2-patchwork": "samples_points.png",
+        "matplotlib": "samples_points.png"
+      }
+    },
+    {
+      "file": "samples_boxplot.svg",
+      "what": "A boxplot for each sample",
+      "step": "Compare the samples.",
+      "references": {
+        "ggplot2-patchwork": "samples_boxplot.svg",
+        "matplotlib": "samples_boxplot.svg"
+      }
+    },
+    {
+      "file": "samples_jitter_boxplot.png",
+      "what": "Jittered points under see-through boxes",
+      "step": "Compare the samples.",
+      "references": {
+        "ggplot2-patchwork": "samples_jitter_boxplot.png",
+        "matplotlib": "samples_jitter_boxplot.png"
+      }
+    },
+    {
+      "file": "samples_boxplot_jitter.png",
+      "what": "Boxes under the points",
+      "step": "Compare the samples.",
+      "references": {
+        "ggplot2-patchwork": "samples_boxplot_jitter.png",
+        "matplotlib": "samples_boxplot_jitter.png"
+      }
+    },
+    {
+      "file": "samples_turned.png",
+      "what": "With the sample names turned upright",
+      "step": "Compare the samples.",
+      "references": {
+        "ggplot2-patchwork": "samples_turned.png",
+        "matplotlib": "samples_turned.png"
+      }
+    },
+    {
+      "file": "samples_time_number.png",
+      "what": "Points coloured by day as a number",
+      "step": "Compare the samples.",
+      "references": {
+        "ggplot2-patchwork": "samples_time_number.png",
+        "matplotlib": "samples_time_number.png"
+      }
+    },
+    {
+      "file": "samples_time_factor.png",
+      "what": "Points coloured by day as a category",
+      "step": "Compare the samples.",
+      "references": {
+        "ggplot2-patchwork": "samples_time_factor.png",
+        "matplotlib": "samples_time_factor.png"
+      }
+    },
+    {
+      "file": "violin_time.png",
+      "what": "Violins filled by day",
+      "step": "Compare the samples.",
+      "references": {
+        "ggplot2-patchwork": "violin_time.png",
+        "matplotlib": "violin_time.png"
+      }
+    },
+    {
+      "file": "violin_sex.png",
+      "what": "Violins filled by sex",
+      "step": "Compare the samples.",
+      "references": {
+        "ggplot2-patchwork": "violin_sex.png",
+        "matplotlib": "violin_sex.png"
+      }
+    },
+    {
+      "file": "lines_one.svg",
+      "what": "One line through every point of the ten genes, in order of day",
+      "step": "Draw lines over time.",
+      "references": {
+        "ggplot2-patchwork": "lines_one.svg",
+        "matplotlib": "lines_one.svg"
+      }
+    },
+    {
+      "file": "lines_genes.svg",
+      "what": "One line for each of the ten genes that rose most",
+      "step": "Draw lines over time.",
+      "references": {
+        "ggplot2-patchwork": "lines_genes.svg",
+        "matplotlib": "lines_genes.svg"
+      }
+    },
+    {
+      "file": "lines_colours.svg",
+      "what": "The ten lines coloured by gene",
+      "step": "Draw lines over time.",
+      "references": {
+        "ggplot2-patchwork": "lines_colours.svg",
+        "matplotlib": "lines_colours.svg"
+      }
+    },
+    {
+      "file": "facet_genes.svg",
+      "what": "One panel per gene, the same y scale",
+      "step": "Split into panels.",
+      "references": {
+        "ggplot2-patchwork": "facet_genes.svg",
+        "matplotlib": "facet_genes.svg"
+      }
+    },
+    {
+      "file": "facet_free_y.svg",
+      "what": "One panel per gene, each its own y scale",
+      "step": "Split into panels.",
+      "references": {
+        "ggplot2-patchwork": "facet_free_y.svg",
+        "matplotlib": "facet_free_y.svg"
+      }
+    },
+    {
+      "file": "facet_sex.svg",
+      "what": "Each gene's mean by day for females and males",
+      "step": "Split into panels.",
+      "references": {
+        "ggplot2-patchwork": "facet_sex.svg",
+        "matplotlib": "facet_sex.svg"
+      }
+    },
+    {
+      "file": "facet_sex_white.svg",
+      "what": "The same on a white background without grid lines",
+      "step": "Split into panels.",
+      "references": {
+        "ggplot2-patchwork": "facet_sex_white.svg",
+        "matplotlib": "facet_sex_white.svg"
+      }
+    },
+    {
+      "file": "facet_chromosomes.svg",
+      "what": "Mean log expression by day on each chromosome",
+      "step": "Split into panels.",
+      "references": {
+        "ggplot2-patchwork": "facet_chromosomes.svg",
+        "matplotlib": "facet_chromosomes.svg"
+      }
+    },
+    {
+      "file": "facet_sex_rows.svg",
+      "what": "The ten genes, females above males",
+      "step": "Split into panels.",
+      "references": {
+        "ggplot2-patchwork": "facet_sex_rows.svg",
+        "matplotlib": "facet_sex_rows.svg"
+      }
+    },
+    {
+      "file": "facet_sex_columns.svg",
+      "what": "The ten genes, females beside males",
+      "step": "Split into panels.",
+      "references": {
+        "ggplot2-patchwork": "facet_sex_columns.svg",
+        "matplotlib": "facet_sex_columns.svg"
+      }
+    },
+    {
+      "file": "labels.svg",
+      "what": "With a title and axis names",
+      "step": "Name the axes and set the text.",
+      "references": {
+        "ggplot2-patchwork": "labels.svg",
+        "matplotlib": "labels.svg"
+      }
+    },
+    {
+      "file": "labels_large.svg",
+      "what": "With larger text",
+      "step": "Name the axes and set the text.",
+      "references": {
+        "ggplot2-patchwork": "labels_large.svg",
+        "matplotlib": "labels_large.svg"
+      }
+    },
+    {
+      "file": "labels_blue.svg",
+      "what": "A blue theme, the legend on top",
+      "step": "Name the axes and set the text.",
+      "references": {
+        "ggplot2-patchwork": "labels_blue.svg",
+        "matplotlib": "labels_blue.svg"
+      }
+    },
+    {
+      "file": "hist_blue.svg",
+      "what": "A histogram in the blue theme",
+      "step": "Name the axes and set the text.",
+      "references": {
+        "ggplot2-patchwork": "hist_blue.svg",
+        "matplotlib": "hist_blue.svg"
+      }
+    },
+    {
+      "file": "facet_sex_plain.svg",
+      "what": "The gene panels by sex again",
+      "step": "Change the lines and colours.",
+      "references": {
+        "ggplot2-patchwork": "facet_sex_plain.svg",
+        "matplotlib": "facet_sex_plain.svg"
+      }
+    },
+    {
+      "file": "facet_sex_thick.svg",
+      "what": "With thicker lines",
+      "step": "Change the lines and colours.",
+      "references": {
+        "ggplot2-patchwork": "facet_sex_thick.svg",
+        "matplotlib": "facet_sex_thick.svg"
+      }
+    },
+    {
+      "file": "facet_sex_renamed.svg",
+      "what": "With the legend named Gender and its labels F and M",
+      "step": "Change the lines and colours.",
+      "references": {
+        "ggplot2-patchwork": "facet_sex_renamed.svg",
+        "matplotlib": "facet_sex_renamed.svg"
+      }
+    },
+    {
+      "file": "facet_sex_dark2.svg",
+      "what": "In the Dark2 colours",
+      "step": "Change the lines and colours.",
+      "references": {
+        "ggplot2-patchwork": "facet_sex_dark2.svg",
+        "matplotlib": "facet_sex_dark2.svg"
+      }
+    },
+    {
+      "file": "facet_sex_manual.svg",
+      "what": "In colours set by hand",
+      "step": "Change the lines and colours.",
+      "references": {
+        "ggplot2-patchwork": "facet_sex_manual.svg",
+        "matplotlib": "facet_sex_manual.svg"
+      }
+    },
+    {
+      "file": "genes_per_chromosome.svg",
+      "what": "Genes on each chromosome, on a log scale",
+      "step": "Put plots together.",
+      "references": {
+        "ggplot2-patchwork": "genes_per_chromosome.svg",
+        "matplotlib": "genes_per_chromosome.svg"
+      }
+    },
+    {
+      "file": "boxplot_sex.svg",
+      "what": "Log expression by day, females and males side by side",
+      "step": "Put plots together.",
+      "references": {
+        "ggplot2-patchwork": "boxplot_sex.svg",
+        "matplotlib": "boxplot_sex.svg"
+      }
+    },
+    {
+      "file": "side_by_side.svg",
+      "what": "The two plots side by side",
+      "step": "Put plots together.",
+      "references": {
+        "ggplot2-patchwork": "side_by_side.svg",
+        "matplotlib": "side_by_side.svg"
+      }
+    },
+    {
+      "file": "stacked.svg",
+      "what": "The two plots one above the other",
+      "step": "Put plots together.",
+      "references": {
+        "ggplot2-patchwork": "stacked.svg",
+        "matplotlib": "stacked.svg"
+      }
+    },
+    {
+      "file": "stacked_ncol.svg",
+      "what": "The same, as one column",
+      "step": "Put plots together.",
+      "references": {
+        "ggplot2-patchwork": "stacked_ncol.svg",
+        "matplotlib": "stacked_ncol.svg"
+      }
+    },
+    {
+      "file": "four.svg",
+      "what": "Four plots: the bars, then bars and boxes, then boxes",
+      "step": "Put plots together.",
+      "references": {
+        "ggplot2-patchwork": "four.svg",
+        "matplotlib": "four.svg"
+      }
+    },
+    {
+      "file": "four_nested.svg",
+      "what": "The same, nested",
+      "step": "Put plots together.",
+      "references": {
+        "ggplot2-patchwork": "four_nested.svg",
+        "matplotlib": "four_nested.svg"
+      }
+    },
+    {
+      "file": "grid_arrange.svg",
+      "what": "The two plots side by side, 10 inches wide",
+      "step": "Put plots together.",
+      "references": {
+        "ggplot2-patchwork": "grid_arrange.svg",
+        "matplotlib": "grid_arrange.svg"
+      }
+    },
+    {
+      "file": "painter.svg",
+      "what": "R's base graphics painted layer on layer: points, a line, a rectangle",
+      "step": "Draw with base graphics.",
+      "references": {
+        "ggplot2-patchwork": "painter.svg",
+        "matplotlib": "painter.svg"
+      }
+    },
+    {
+      "file": "base_methods.svg",
+      "what": "Boxplots and histograms of 100 random numbers, alone and as 10 columns",
+      "step": "Draw with base graphics.",
+      "references": {
+        "ggplot2-patchwork": "base_methods.svg",
+        "matplotlib": "base_methods.svg"
+      }
+    }
+  ],
+  "columns": {
+    "gene": "Gene",
+    "gene_biotype": "Gene type",
+    "t0": "Day 0",
+    "t4": "Day 4",
+    "t8": "Day 8",
+    "time_8_vs_0": "Day 8 - day 0",
+    "time_4_vs_0": "Day 4 - day 0",
+    "sample": "Sample",
+    "median": "Median"
+  },
+  "checks": [
+    {
+      "what": "Zero counts",
+      "pattern": "zero counts (\\d+)"
+    },
+    {
+      "what": "Genes that rose more by day 8",
+      "pattern": "(\\d+) genes rose more"
+    },
+    {
+      "what": "Highest median",
+      "pattern": "highest median (GSM\\d+)"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "62",
+      "15"
+    ]
+  }
+}

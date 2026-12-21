@@ -1,0 +1,70 @@
+# The RNAseq123 workflow's "Data packaging": the counts of nine samples of mouse mammary cells read
+# from GEO's files, each sample's cell type and sequencing lane, and each gene's symbol and
+# chromosome from the annotation packages Mus.musculus draws on.
+
+# Read in the count data.
+# One file a sample from GEO GSE63310: each gene's Entrez ID, length and count. The workflow uses
+# nine of the eleven: the basal, LP and ML samples.
+let files = ["GSM1545535_10_6_5_11.txt", "GSM1545536_9_6_5_11.txt", "GSM1545538_purep53.txt",
+    "GSM1545539_JMS8-2.txt", "GSM1545540_JMS8-3.txt", "GSM1545541_JMS8-4.txt",
+    "GSM1545542_JMS8-5.txt", "GSM1545544_JMS9-P7c.txt", "GSM1545545_JMS9-P8c.txt"]
+println(read_tsv("data/" + files[0] + ".gz") |> head(5))
+let tables = files |> map(|f| read_tsv("data/" + f + ".gz"))
+let genes = tables[0].EntrezID |> map(|g| str(g))
+println(f"same genes in every file: {tables |> all(|t| (t.EntrezID |> map(|g| str(g))) == genes)}")
+
+# Organise the sample information.
+# Each sample is named by its file without the GEO number. Three cell types, basal, luminal
+# progenitor (LP) and mature luminal (ML), were sequenced on three lanes; a library's size is the
+# sum of its counts.
+let samples = files |> map(|f| replace(slice(f, 11, len(f)), ".txt", ""))
+let counts = table(range(0, len(genes)) |> map(|i| {
+    let row = {gene: genes[i]}
+    for j in range(0, len(samples)) { row[samples[j]] = tables[j].Count[i] }
+    row
+}))
+println(f"genes: {len(genes)}, samples: {len(samples)}")
+let group = ["LP", "ML", "Basal", "Basal", "ML", "LP", "Basal", "ML", "LP"]
+let lane = ["L004", "L004", "L004", "L006", "L006", "L006", "L006", "L008", "L008"]
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], file: files[j], group: group[j],
+    lib_size: sum(tables[j].Count), norm_factor: 1.0, lane: lane[j]}))
+println(info)
+
+# Organise the gene annotations.
+# Mus.musculus joins two databases: org.Mm.eg.db gives each Entrez ID its symbol, and the UCSC
+# mm10 known genes give the chromosomes of its transcripts. A gene with transcripts on several
+# chromosomes gets a row for each, in the order of its first transcript on each; a gene with
+# none gets one row with no chromosome.
+let org = sqlite("data/org.Mm.eg.sqlite", {read_only: true})
+let tx = sqlite("data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite", {read_only: true})
+let symbol_of = {}
+for r in sql(org, "SELECT g.gene_id AS gene, i.symbol FROM genes g JOIN gene_info i ON g._id = i._id") {
+    symbol_of[r.gene] = r.symbol
+}
+let chroms_of = {}
+for r in sql(tx, "SELECT g.gene_id AS gene, t.tx_chrom AS chrom, MIN(t._tx_id) AS first FROM gene g JOIN transcript t ON g._tx_id = t._tx_id GROUP BY g.gene_id, t.tx_chrom ORDER BY g.gene_id, first") {
+    chroms_of[r.gene] = (chroms_of[r.gene] ?? []) + [r.chrom]
+}
+let annotation = genes |> flat_map(|g| (chroms_of[g] ?? [nil]) |> map(|c| {gene: g, symbol: symbol_of[g] ?? nil, chrom: c}))
+println(table(annotation) |> head(6))
+let doubled = genes |> filter(|g| len(chroms_of[g] ?? []) > 1)
+println(f"annotation rows: {len(annotation)}, on more than one chromosome: {len(doubled)}")
+println(table(annotation) |> filter(|r| r.gene == doubled[0]))
+
+# Keep the first chromosome of each gene.
+# The annotation then has one row a gene, in the order of the counts.
+let kept = {}
+let unique = []
+for r in annotation {
+    if !(kept[r.gene] ?? false) {
+        kept[r.gene] = true
+        unique = unique + [r]
+    }
+}
+let gene_table = table(unique)
+println(f"annotated genes: {len(gene_table)}, without a symbol: {len(gene_table |> filter(|r| r.symbol == nil))}")
+
+# Save the results.
+write_csv(info |> select("sample", "group", "lane", "lib_size"), "samples.csv")
+write_csv(gene_table |> rename("chrom", "chromosome"), "genes.csv")
+write_csv(counts, "counts.csv")

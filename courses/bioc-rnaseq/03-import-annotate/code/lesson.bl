@@ -1,0 +1,101 @@
+# Importing and annotating the data: read counts of mouse cerebellum, the samples and the
+# genes read from three files, checked against each other and kept together, as the course
+# builds its SummarizedExperiment; then genes kept by type and looked up by their Entrez ID.
+# Study GSE96870 (Blackmore and others, 2017): 22 samples, female and male mice, before and
+# 4 and 8 days after influenza infection.
+
+# Read the counts.
+# One row per gene, one column per sample.
+let counts = read_csv("data/GSE96870_counts_cerebellum.csv")
+let count_samples = columns(counts) |> filter(|c| c != "gene")
+println(f"counts {nrow(counts)} genes x {len(count_samples)} samples")
+
+# Read the sample information.
+let coldata = read_csv("data/GSE96870_coldata_cerebellum.csv")
+println(f"coldata {nrow(coldata)} samples x {ncol(coldata) - 1} columns")
+
+# Read the gene information.
+# Where each gene lies, its Entrez ID, product and kind (gbkey).
+let rowranges = read_tsv("data/GSE96870_rowranges.tsv")
+println(f"rowranges {nrow(rowranges)} genes x {ncol(rowranges) - 1} columns")
+let kinds = rowranges |> group_by("gbkey") |> summarize(|key, rows| {gbkey: key, genes: nrow(rows)})
+println(f"kinds of gene: {range(0, nrow(kinds)) |> map(|i| f\"{kinds.gbkey[i]} {kinds.genes[i]}\") |> join(\", \")}")
+
+# Check that the names match.
+# The samples of the counts must be the samples of coldata, in the same order; the genes of
+# the counts the genes of rowranges.
+println(f"samples in the same order: {count_samples == coldata.sample}")
+println(f"genes in the same order: {counts.gene == rowranges.gene}")
+# If they were not, this puts coldata in the counts' order.
+let coldata = count_samples |> map(|s| coldata |> filter(|r| r.sample == s) |> head(1)) |> reduce(|a, b| concat(a, b))
+println(f"samples in the same order now: {count_samples == coldata.sample}")
+
+# Put them together.
+# Like SummarizedExperiment(), refuse parts that do not belong together.
+let make_se = |assay, row_data, col_data| {
+    let samples = columns(assay) |> filter(|c| c != "gene")
+    if samples != col_data.sample {
+        error(f"the samples of the counts ({len(samples)}) are not the samples of colData ({nrow(col_data)})")
+    }
+    if assay.gene != row_data.gene {
+        error("the genes of the counts are not the genes of rowRanges, in order")
+    }
+    {assay: assay, row_data: row_data, col_data: col_data}
+}
+let se = make_se(counts, rowranges, coldata)
+println(f"se {nrow(se.assay)} genes x {nrow(se.col_data)} samples")
+# Too few samples, or the genes in another order, are refused.
+let bad1 = try { make_se(counts, rowranges, coldata |> head(3)) } catch e { f"refused: {e}" }
+println(bad1)
+let moved = concat(rowranges |> slice(1, nrow(rowranges)), rowranges |> head(1))
+let bad2 = try { make_se(counts, moved, coldata) } catch e { f"refused: {e}" }
+println(bad2)
+
+# Look inside.
+println(f"first gene {se.assay.gene[0]}: {count_samples |> head(6) |> map(|s| str(se.assay[s][0])) |> join(\" \")}")
+# Better sample names, of sex, day and mouse, and groups in the course's order.
+let groups = ["Female_Day0", "Male_Day0", "Female_Day4", "Male_Day4", "Female_Day8", "Male_Day8"]
+let col_data = se.col_data
+    |> mutate("Label", |s| f"{s.sex}_{s.time}_{s.mouse}")
+    |> mutate("Group", |s| f"{s.sex}_{s.time}")
+    |> mutate("rank", |s| index_of(groups, s.Group))
+    |> sort_by(|s| s.rank)
+    |> drop_cols("rank")
+let se = {...se, col_data: col_data, assay: se.assay |> select(["gene"] |> concat(col_data.sample))}
+println(f"labels in order: {se.col_data.Label |> join(\" \")}")
+
+# Answer the course's questions.
+# How many samples are infected; the mean count of the first 500 genes in the infected and
+# the other samples; how many female samples are infected and from day 8.
+let infected = se.col_data |> filter(|s| s.infection == "InfluenzaA")
+let others = se.col_data |> filter(|s| s.infection == "NonInfected")
+println(f"InfluenzaA {nrow(infected)}, NonInfected {nrow(others)}")
+let first500 = se.assay |> head(500)
+let row_means = |samples| range(0, 500) |> map(|i| mean(samples |> map(|s| first500[s][i])))
+let summary_of = |v| f"min {min(v):.2f} q1 {quantile(v, 0.25):.2f} median {median(v):.2f} mean {mean(v):.2f} q3 {quantile(v, 0.75):.2f} max {max(v):.2f}"
+let means_infected = row_means(infected.sample)
+let means_noninfected = row_means(others.sample)
+println(f"infected: {summary_of(means_infected)}")
+println(f"not infected: {summary_of(means_noninfected)}")
+println(f"female, infected, day 8: {nrow(se.col_data |> filter(|s| s.sex == \"Female\" && s.infection == \"InfluenzaA\" && s.time == \"Day8\"))}")
+
+# Keep the mRNA genes.
+let keep = se.row_data |> filter(|g| g.gbkey == "mRNA")
+println(f"mRNA genes {nrow(keep)} x {nrow(se.col_data)} samples")
+
+# Look up genes.
+# org.Mm.eg.db's mapIds() gives a gene's symbol from its Entrez ID; the course's gene table
+# has both, so it answers the same.
+let symbol = rowranges |> filter(|g| str(g.ENTREZID) == "497097") |> map(|g| g.gene)
+println(f"Entrez 497097 is {symbol |> join(\" \")}")
+# The other names of the first six human genes of the hgu95av2 chip, from NCBI Gene: the first,
+# the last and all of them, as mapIds() gives them with multiVals first, last and list.
+let keys = ["10", "100", "1000", "10000", "100008586", "10001"]
+# The annotation package lists a gene's other names in byte order, then its symbol.
+let aliases = ncbi_summary(keys, "gene") |> map(|g| {id: g.uid, names: split(g.otheraliases, ", ") |> filter(|a| a != "") |> sort() |> concat([g.name])})
+aliases |> each(|g| println(f"  {g.id}: first {g.names[0]}, last {g.names[len(g.names) - 1]}, all {g.names |> join(\" \")}"))
+
+# Save the results.
+write_csv(se.col_data |> select("sample", "Label", "Group", "sex", "time", "infection", "mouse"), "samples.csv")
+write_csv(kinds, "gene_types.csv")
+println("saved samples.csv gene_types.csv")

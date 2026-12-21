@@ -1,0 +1,31 @@
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let assays = gse.assays.data.listData
+let col_data = gse.colData.listData
+let samples = colnames(assays.counts)
+let renamed = {Untreated: "untrt", Dexamethasone: "trt"}
+let dex = col_data.condition.values |> map(|v| renamed[v])
+let cell = col_data.donor.values
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: cell[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N052611", dex: "untrt"}})
+let counts_all = to_table(assays.counts |> mat_map(|x| round(x, {half: "even"}))) |> rename("name", "gene")
+let lengths_all = to_table(assays.length) |> rename("name", "gene")
+let keep = range(0, len(counts_all)) |> filter(|i| {
+    let row = counts_all[i]
+    (samples |> filter(|s| row[s] >= 10) |> len()) >= 4
+})
+let counts = select_rows(counts_all, keep)
+let lengths = select_rows(lengths_all, keep)
+let genes = counts |> map(|r| r.gene)
+let fit = nb_fit(counts, design, {lengths: lengths})
+let res = nb_test(fit, {factor: "dex", level: "trt", versus: "untrt"})
+let shrunk = nb_shrink(fit, "dextrt").results
+let padj_of = res.results |> map(|g| g.padj)
+
+# 1. Of the genes with padj < 0.1 and a mean count above 100, the one whose shrunken change is largest.
+let sure = range(0, len(shrunk)) |> filter(|i| padj_of[i] != nil && padj_of[i] < 0.1 && shrunk[i].base_mean > 100)
+    |> map(|i| shrunk[i]) |> sort_by(|g| 0 - g.log2fc)
+println(f"1. {sure[0].gene} {sure[0].log2fc:.2f}")
+
+# 2. How many genes with padj < 0.1 change more than 2 times either way once shrunk, and how many before.
+let changed = |values| range(0, len(values)) |> filter(|i| padj_of[i] != nil && padj_of[i] < 0.1 && abs(values[i]) > 1) |> len()
+println(f"2. {changed(shrunk |> map(|g| g.log2fc))} shrunk, {changed(res.results |> map(|g| g.log2fc))} before")

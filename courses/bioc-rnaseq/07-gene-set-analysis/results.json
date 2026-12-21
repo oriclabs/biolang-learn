@@ -1,0 +1,88 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses 2a490d88",
+      "system": "win32 x64",
+      "inputs": "ead530f9df02368c",
+      "seconds": 57.3,
+      "output": "genes 21198, changed between the sexes 54\nfirst: Lgr6 Myoc Fibcd1 Kcna4 Ctxn2 S100a9\ngenes on X and Y 1134\nfirst: Gm21950 Gm14346 Gm14345 Gm14351 Spin2-ps1 Gm3701\n13 41 54\n1121 20023 21144\n1134 20064 21198\nFisher p 3.90590e-06, odds ratio 5.66248e+00\nthe course's other table: p 3.90590e-06\nhypergeometric p 3.90590e-06, upper tail 3.90590e-06, turned 3.90590e-06\nTable: 10 rows x 2 cols\n gene_set   | gene  \n <str>      | <str> \n -----------+-------\n gene_set_1 | gene_1\n gene_set_1 | gene_2\n gene_set_1 | gene_3\n gene_set_2 | gene_1\n gene_set_2 | gene_3\n gene_set_2 | gene_4\n gene_set_2 | gene_5\n gene_set_2 | gene_6\n gene_set_3 | gene_4\n gene_set_3 | gene_7\n\ngene_set_1: gene_1 gene_2 gene_3\ngene_set_2: gene_1 gene_3 gene_4 gene_5 gene_6\ngene_set_3: gene_4 gene_7\ngo_bp go_bp_all go_cc go_cc_all go_mf go_mf_all\nBP terms with a gene directly 34775\nfirst: GO:0002764 GO:0001869 GO:0048863 GO:0006805 GO:0006953 GO:0006954\nBP gene sets 34775, 12285 terms\nTable: 6 rows x 2 cols\n gene  | pathway \n <str> | <str>   \n ------+---------\n 10327 | hsa00010\n 124   | hsa00010\n 125   | hsa00010\n 126   | hsa00010\n 127   | hsa00010\n 128   | hsa00010\n\nTable: 6 rows x 2 cols\n pathway  | name                                    \n <str>    | <str>                                   \n ---------+-----------------------------------------\n hsa01100 | Metabolic pathways - Homo sapiens (huma~\n hsa01200 | Carbon metabolism - Homo sapiens (human)\n hsa01210 | 2-Oxocarboxylic acid metabolism - Homo ~\n hsa01212 | Fatty acid metabolism - Homo sapiens (h~\n hsa01230 | Biosynthesis of amino acids - Homo sapi~\n hsa01232 | Nucleotide metabolism - Homo sapiens (h~\n\nTable: 6 rows x 2 cols\n gs_name               | gene_symbol\n <str>                 | <str>      \n ----------------------+------------\n HALLMARK_ADIPOGENESIS | Abca1      \n HALLMARK_ADIPOGENESIS | Abcb8      \n HALLMARK_ADIPOGENESIS | Acaa2      \n HALLMARK_ADIPOGENESIS | Acadl      \n HALLMARK_ADIPOGENESIS | Acadm      \n HALLMARK_ADIPOGENESIS | Acads      \n\nhallmark sets 50\nchanged between day 0 and day 8 1134\nfirst: 3110035E14Rik Sgk3 Kcnb2 Sbspon Gsta3 Lman2l\nGO terms below the cut-offs 623\nGO terms tested 5071, universe 25730, genes in it 954\nTable: 6 rows x 6 cols\n ID         | Description                       | GeneRatio | BgRatio   | pvalue    | p.adjust \n <str>      | <str>                             | <str>     | <str>     | <dbl>     | <dbl>    \n -----------+-----------------------------------+-----------+-----------+-----------+----------\n GO:0050900 | leukocyte migration               | 52/954    | 414/25730 | 1.544e-14 | 6.622e-11\n GO:0006935 | chemotaxis                        | 56/954    | 479/25730 | 3.282e-14 | 6.622e-11\n GO:0042330 | taxis                             | 56/954    | 481/25730 | 3.918e-14 | 6.622e-11\n GO:0030595 | leukocyte chemotaxis              | 37/954    | 238/25730 | 1.523e-13 | 1.93e-10 \n GO:0060326 | cell chemotaxis                   | 43/954    | 333/25730 | 1.173e-12 | 1.189e-9 \n GO:0002685 | regulation of leukocyte migration | 35/954    | 249/25730 | 1.339e-11 | 1.026e-8 \n\nEntrez IDs 1012\nTable: 6 rows x 6 cols\n ID       | Description                              | GeneRatio | BgRatio  | pvalue   | p.adjust              \n <str>    | <str>                                    | <str>     | <str>    | <dbl>    | <dbl>                 \n ---------+------------------------------------------+-----------+----------+----------+-----------------------\n mmu00590 | Arachidonic acid metabolism              | 16/468    | 89/11299 | 6.29e-7  | 0.00020189475931598714\n mmu00591 | Linoleic acid metabolism                 | 12/468    | 55/11299 | 1.915e-6 | 0.0003073948981385275 \n mmu00565 | Ether lipid metabolism                   | 11/468    | 49/11299 | 3.826e-6 | 0.0003799045029441836 \n mmu00592 | alpha-Linolenic acid metabolism          | 8/468     | 25/11299 | 4.734e-6 | 0.0003799045029441836 \n mmu04913 | Ovarian steroidogenesis                  | 12/468    | 64/11299 | 1.021e-5 | 0.0006557078576351031 \n mmu04061 | Viral protein interaction with cytokine~ | 14/468    | 95/11299 | 3.385e-5 | 0.0018111976678459457 \n\nTable: 6 rows x 5 cols\n ID                              | GeneRatio | BgRatio  | pvalue                 | p.adjust              \n <str>                           | <str>     | <str>    | <dbl>                  | <dbl>                 \n --------------------------------+-----------+----------+------------------------+-----------------------\n HALLMARK_MYOGENESIS             | 31/278    | 199/4291 | 2.838e-6               | 0.00013624061902845971\n HALLMARK_COMPLEMENT             | 25/278    | 185/4291 | 0.00029515607639809627 | 0.005194780441374346  \n HALLMARK_COAGULATION            | 20/278    | 134/4291 | 0.00032467377758589665 | 0.005194780441374346  \n HALLMARK_ALLOGRAFT_REJECTION    | 21/278    | 192/4291 | 0.011604531231762465   | 0.13925437478114958   \n HALLMARK_INFLAMMATORY_RESPONSE  | 21/278    | 197/4291 | 0.015264454885730189   | 0.14653876690300982   \n HALLMARK_ESTROGEN_RESPONSE_LATE | 20/278    | 194/4291 | 0.024581744910531986   | 0.18593489372125857   \n\nTable: 6 rows x 7 cols\n gene_set                     | hits  | n_genes | gene_set_size | n_total | p_value               | p_adjust            \n <str>                        | <int> | <int>   | <int>         | <int>   | <dbl>                 | <dbl>               \n -----------------------------+-------+---------+---------------+---------+-----------------------+---------------------\n HALLMARK_ADIPOGENESIS        | 9     | 1134    | 183           | 21198   | 0.6497055067312771    | 0.8548756667516805  \n HALLMARK_ALLOGRAFT_REJECTION | 21    | 1134    | 177           | 21198   | 0.0005251678844859775 | 0.006564598556074719\n HALLMARK_ANDROGEN_RESPONSE   | 6     | 1134    | 90            | 21198   | 0.35050563725400163   | 0.5653316729903253  \n HALLMARK_ANGIOGENESIS        | 4     | 1134    | 36            | 21198   | 0.12435105769993049   | 0.29607394690459643 \n HALLMARK_APICAL_JUNCTION     | 14    | 1134    | 184           | 21198   | 0.11735613646070298   | 0.29607394690459643 \n HALLMARK_APICAL_SURFACE      | 3     | 1134    | 41            | 21198   | 0.3769151286476443    | 0.5889298885119443  \n\nuniverses 4291 21198 111972\nup 656, down 478; GO terms 4208 and 3688",
+      "tables": "0a67ce9a2c314975"
+    },
+    "bioconductor-genesets": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "pydeseq2-genesets": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    }
+  },
+  "comparisons": {},
+  "figures": {
+    "venn.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/venn.svg"
+      }
+    },
+    "hypergeometric.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/hypergeometric.svg"
+      }
+    },
+    "compare_universes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/compare_universes.svg"
+      }
+    },
+    "go_barplot.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/go_barplot.svg"
+      }
+    },
+    "go_dotplot.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/go_dotplot.svg"
+      }
+    },
+    "enrichment_bars.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/enrichment_bars.svg"
+      }
+    },
+    "z_scores.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/z_scores.svg"
+      }
+    },
+    "enrichment_padj.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/enrichment_padj.png"
+      }
+    },
+    "up_down.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/up_down.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-21",
+    "inputs": "ee63cb0e0c287aa5"
+  },
+  "problems": []
+}

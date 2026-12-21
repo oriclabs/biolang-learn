@@ -1,0 +1,445 @@
+{
+ "schema": 3,
+ "id": "rnaseq-gene-exploratory",
+ "type": "lesson",
+ "title": "Transform the counts, then compare the samples",
+ "summary": "Keep the airway genes with enough reads, make their counts comparable with the VST and the rlog, and compare the eight samples by Euclidean and Poisson distances, PCA, generalized PCA and MDS.",
+ "category": "RNA-seq",
+ "tags": [
+  "DESeq2",
+  "VST",
+  "rlog",
+  "PCA",
+  "sample distances"
+ ],
+ "level": "Intermediate",
+ "minutes": 40,
+ "needs": [
+  "The DESeqDataSet, the second lesson of this course"
+ ],
+ "biolang": "1.10.0",
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "rnaseq-gene",
+  "title": "The Bioconductor RNA-seq workflow, in every language",
+  "order": 3
+ },
+ "source": {
+  "title": "RNA-seq workflow: gene-level exploratory analysis and differential expression (rnaseqGene 1.34.0)",
+  "authors": "authors of the rnaseqGene workflow, Michael I. Love, Simon Anders, Vladislav Kim and Wolfgang Huber",
+  "url": "https://bioconductor.org/packages/release/workflows/vignettes/rnaseqGene/inst/doc/rnaseqGene.html",
+  "licence": "Artistic-2.0",
+  "licenceUrl": "https://opensource.org/license/artistic-2-0",
+  "changed": "The steps follow the workflow's section \"Exploratory analysis and visualization\" one by one; the R reference is the workflow's own code, loading gse from data/, drawing the simulated counts after set.seed(1), running glmpca also to convergence without a penalty, and turning components and axes as R gives them. The text and the other code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/gse.rda",
+   "title": "The whole experiment summarized to genes, as the airway package keeps it",
+   "url": "https://bioconductor.org/packages/3.22/data/experiment/src/contrib/airway_1.30.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/data/experiment/html/airway.html",
+   "bytes": 6197323,
+   "sha256": "95e1e05c9d4b54034417a64ec07d4be9e315a427d09e78c4f424fe7ceb645602",
+   "archive": {
+    "format": "tar.gz",
+    "sha256": "78f2179b25983313d5450876236f92b58c10d0845d62b7a832329e32c871cad1",
+    "bytes": 24756052,
+    "member": "airway/data/gse.rda"
+   }
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "references": [
+  {
+   "id": "bioconductor-exploratory",
+   "name": "R",
+   "tool": "DESeq2, vsn, pheatmap, PoiClaClu, glmpca and ggplot2",
+   "file": "reference/bioconductor.R",
+   "run": "Rscript bioconductor.R",
+   "made": "The workflow's own code, loading gse from data/, with the tables the other programs write",
+   "differences": []
+  },
+  {
+   "id": "pydeseq2-glmpca",
+   "name": "Python reference",
+   "tool": "PyDESeq2, glmpca, scipy, scikit-learn and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us: PyDESeq2's VST, glmpca's GLM-PCA, and Witten's Poisson distance written from the paper",
+   "note": "PyDESeq2 has no rlog, so rlog.csv is not compared, and its VST uses neither Salmon's transcript lengths nor DESeq2's fit to 1000 genes.",
+   "without": [
+    "rlog.csv"
+   ],
+   "differences": [
+    {
+     "tables": [
+      "vst.csv"
+     ],
+     "columns": [
+      "SRR1039508",
+      "SRR1039509",
+      "SRR1039512",
+      "SRR1039513",
+      "SRR1039516",
+      "SRR1039517",
+      "SRR1039520",
+      "SRR1039521"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    },
+    {
+     "tables": [
+      "distances.csv"
+     ],
+     "columns": [
+      "SRR1039508",
+      "SRR1039509",
+      "SRR1039512",
+      "SRR1039513",
+      "SRR1039516",
+      "SRR1039517",
+      "SRR1039520",
+      "SRR1039521"
+     ],
+     "reason": "METHOD",
+     "least": 0.1
+    },
+    {
+     "tables": [
+      "samples.csv"
+     ],
+     "columns": [
+      "PC1",
+      "PC2",
+      "mds_vst_1",
+      "mds_vst_2"
+     ],
+     "reason": "METHOD",
+     "least": 0
+    }
+   ]
+  }
+ ],
+ "upstream": [
+  {
+   "title": "rnaseqGene workflow (Bioconductor 3.22)",
+   "url": "https://bioconductor.org/packages/3.22/workflows/html/rnaseqGene.html"
+  }
+ ],
+ "tables": [
+  {
+   "file": "vst.csv",
+   "rows": "genes",
+   "what": "Each gene's VST level in each sample",
+   "columns": [
+    "SRR1039508",
+    "SRR1039509",
+    "SRR1039512",
+    "SRR1039513",
+    "SRR1039516",
+    "SRR1039517",
+    "SRR1039520",
+    "SRR1039521"
+   ]
+  },
+  {
+   "file": "rlog.csv",
+   "rows": "genes",
+   "what": "Each gene's rlog level in each sample",
+   "columns": [
+    "SRR1039508",
+    "SRR1039509",
+    "SRR1039512",
+    "SRR1039513",
+    "SRR1039516",
+    "SRR1039517",
+    "SRR1039520",
+    "SRR1039521"
+   ]
+  },
+  {
+   "file": "distances.csv",
+   "rows": "samples",
+   "what": "Euclidean distances between the samples' VST levels",
+   "columns": [
+    "SRR1039508",
+    "SRR1039509",
+    "SRR1039512",
+    "SRR1039513",
+    "SRR1039516",
+    "SRR1039517",
+    "SRR1039520",
+    "SRR1039521"
+   ]
+  },
+  {
+   "file": "poisson_distances.csv",
+   "rows": "samples",
+   "what": "Poisson distances between the samples' counts",
+   "columns": [
+    "SRR1039508",
+    "SRR1039509",
+    "SRR1039512",
+    "SRR1039513",
+    "SRR1039516",
+    "SRR1039517",
+    "SRR1039520",
+    "SRR1039521"
+   ]
+  },
+  {
+   "file": "samples.csv",
+   "rows": "samples",
+   "what": "Each sample's treatment, cell line and place on the PCA, GLM-PCA and both MDS plots",
+   "columns": [
+    "dex",
+    "cell",
+    "PC1",
+    "PC2",
+    "glm_dim1",
+    "glm_dim2",
+    "mds_vst_1",
+    "mds_vst_2",
+    "mds_poisson_1",
+    "mds_poisson_2"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "mean_sd_poisson.svg",
+   "what": "Spread against mean of simulated Poisson counts",
+   "step": "See how the spread of counts grows with their mean.",
+   "references": {
+    "bioconductor-exploratory": "mean_sd_poisson.svg",
+    "pydeseq2-glmpca": "mean_sd_poisson.svg"
+   },
+   "notes": {
+    "bioconductor-exploratory": "Random counts: each program draws its own, so the hexagons differ a little.",
+    "pydeseq2-glmpca": "Random counts: each program draws its own, so the hexagons differ a little."
+   }
+  },
+  {
+   "file": "mean_sd_log.svg",
+   "what": "The same counts after log2(x + 1)",
+   "step": "See how the spread of counts grows with their mean.",
+   "references": {
+    "bioconductor-exploratory": "mean_sd_log.svg",
+    "pydeseq2-glmpca": "mean_sd_log.svg"
+   }
+  },
+  {
+   "file": "transform.svg",
+   "what": "The first two samples against each other: log2 of normalized counts plus 1, the VST and the rlog",
+   "step": "Compare two samples after each transformation.",
+   "references": {
+    "bioconductor-exploratory": "transform.svg",
+    "pydeseq2-glmpca": "transform.svg"
+   },
+   "notes": {
+    "pydeseq2-glmpca": "PyDESeq2 has no rlog: only the first two panels."
+   }
+  },
+  {
+   "file": "distances.svg",
+   "what": "Euclidean distances between the samples, clustered",
+   "step": "Measure the distances between samples.",
+   "references": {
+    "bioconductor-exploratory": "distances.svg",
+    "pydeseq2-glmpca": "distances.svg"
+   },
+   "numbers": "distances.csv"
+  },
+  {
+   "file": "poisson_distances.svg",
+   "what": "Poisson distances between the samples, clustered",
+   "step": "Measure the Poisson distances.",
+   "references": {
+    "bioconductor-exploratory": "poisson_distances.svg",
+    "pydeseq2-glmpca": "poisson_distances.svg"
+   },
+   "numbers": "poisson_distances.csv"
+  },
+  {
+   "file": "pca_groups.svg",
+   "what": "The samples on the first two principal components, by treatment and cell line together",
+   "step": "Draw the PCA plot.",
+   "references": {
+    "bioconductor-exploratory": "pca_groups.svg",
+    "pydeseq2-glmpca": "pca_groups.svg"
+   },
+   "numbers": "samples.csv"
+  },
+  {
+   "file": "pca.svg",
+   "what": "The same, coloured by treatment, shaped by cell line",
+   "step": "Draw the PCA plot.",
+   "references": {
+    "bioconductor-exploratory": "pca.svg",
+    "pydeseq2-glmpca": "pca.svg"
+   },
+   "numbers": "samples.csv"
+  },
+  {
+   "file": "glmpca.svg",
+   "what": "The samples on the two GLM-PCA factors",
+   "step": "Draw the generalized PCA plot.",
+   "references": {
+    "bioconductor-exploratory": "glmpca.svg",
+    "pydeseq2-glmpca": "glmpca.svg"
+   },
+   "numbers": "samples.csv"
+  },
+  {
+   "file": "mds_vst.svg",
+   "what": "The samples placed by MDS from the VST distances",
+   "step": "Draw the MDS plots.",
+   "references": {
+    "bioconductor-exploratory": "mds_vst.svg",
+    "pydeseq2-glmpca": "mds_vst.svg"
+   },
+   "numbers": "samples.csv"
+  },
+  {
+   "file": "mds_poisson.svg",
+   "what": "The samples placed by MDS from the Poisson distances",
+   "step": "Draw the MDS plots.",
+   "references": {
+    "bioconductor-exploratory": "mds_poisson.svg",
+    "pydeseq2-glmpca": "mds_poisson.svg"
+   },
+   "numbers": "samples.csv"
+  }
+ ],
+ "columns": {
+  "SRR1039508": "Sample SRR1039508",
+  "SRR1039509": "Sample SRR1039509",
+  "SRR1039512": "Sample SRR1039512",
+  "SRR1039513": "Sample SRR1039513",
+  "SRR1039516": "Sample SRR1039516",
+  "SRR1039517": "Sample SRR1039517",
+  "SRR1039520": "Sample SRR1039520",
+  "SRR1039521": "Sample SRR1039521",
+  "gene": "Gene",
+  "sample": "Sample",
+  "dex": "Treatment",
+  "cell": "Cell line",
+  "PC1": "Principal component 1",
+  "PC2": "Principal component 2",
+  "glm_dim1": "GLM-PCA factor 1",
+  "glm_dim2": "GLM-PCA factor 2",
+  "mds_vst_1": "MDS of VST distances, axis 1",
+  "mds_vst_2": "MDS of VST distances, axis 2",
+  "mds_poisson_1": "MDS of Poisson distances, axis 1",
+  "mds_poisson_2": "MDS of Poisson distances, axis 2"
+ },
+ "checks": [
+  {
+   "what": "Genes kept",
+   "pattern": "genes kept: (\\d+)"
+  },
+  {
+   "what": "Power the Poisson distance raises counts to",
+   "pattern": "to the power ([\\d.]+)"
+  },
+  {
+   "what": "Variance on the first component (%)",
+   "pattern": "PC1 ([\\d.]+)% PC2"
+  },
+  {
+   "what": "GLM-PCA deviance",
+   "pattern": "GLM-PCA deviance ([\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "Bioconductor",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Keep genes with reads",
+    "filter rows, then select_rows(counts, keep)",
+    "dds[rowSums(counts(dds) >= 10) >= 4, ]",
+    "counts[(counts >= 10).sum(axis=1) >= 4]"
+   ],
+   [
+    "Variance stabilizing transformation",
+    "vst(counts, {design, lengths})",
+    "vst(dds, blind = FALSE)",
+    "dds.vst(use_design=True)"
+   ],
+   [
+    "Regularized log",
+    "rlog(counts, {design, lengths})",
+    "rlog(dds, blind = FALSE)",
+    "none"
+   ],
+   [
+    "Distances between samples",
+    "dist_matrix(vsd |> transpose(), \"euclidean\")",
+    "dist(t(assay(vsd)))",
+    "scipy's pdist(vsd.T)"
+   ],
+   [
+    "Poisson distances",
+    "poisson_distance(counts)",
+    "PoissonDistance(t(counts(dds)))",
+    "written from the paper"
+   ],
+   [
+    "Clustered heatmap",
+    "clustered_heatmap(d, {distance: \"given\"})",
+    "pheatmap(m, clustering_distance_rows = d)",
+    "scipy's linkage and dendrogram, imshow"
+   ],
+   [
+    "PCA plot",
+    "pca() of the 500 most variable genes",
+    "plotPCA(vsd, intgroup = c(\"dex\", \"cell\"))",
+    "scikit-learn's PCA"
+   ],
+   [
+    "Generalized PCA",
+    "glm_pca(counts, 2)",
+    "glmpca(counts(dds), L = 2)",
+    "glmpca(counts, 2)"
+   ],
+   [
+    "Classical MDS",
+    "cmdscale(d, 2)",
+    "cmdscale(d)",
+    "eigenvectors of the centred squared distances"
+   ]
+  ]
+ },
+ "explained": [
+  "**DESeq2:** the same numbers. The VST and the rlog agree to many digits, both using Salmon's transcript lengths as DESeq2 takes them from tximeta, and so do both kinds of distance, the principal components, the GLM-PCA factors and both MDS plots.",
+  "**PyDESeq2:** the same Poisson distances, GLM-PCA factors and Poisson MDS, but its VST uses neither the transcript lengths nor DESeq2's fit to 1000 genes, so its levels differ by up to 1.1. The samples' distances, principal components and VST MDS follow: the first component holds 49.8% of the variance against 51.6%, the second 22.8% against 21.9%, and SRR1039509's nearest sample is SRR1039521 rather than SRR1039513. The samples lie in the same places relative to each other. PyDESeq2 has no rlog."
+ ],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "14241 genes",
+   "SRR1039517, 14567"
+  ]
+ }
+}

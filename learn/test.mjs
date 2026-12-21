@@ -6,8 +6,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { problems, review, reviewTutorial } from "./check.mjs";
-import { compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, unzipMember, zip } from "./lib.mjs";
+import { archiveMember, compareColumn, compareList, courses, here, installCommands, judge, lessons, parseCsv, programs, proofInputs, shownCommand, untarMember, unzipMember, zip } from "./lib.mjs";
 import { codeSteps, compareText, tutorials } from "./tutorials.mjs";
 
 const table = (rows) => parseCsv("gene,log2fc,pvalue,padj\n" + rows.map((r) => r.join(",")).join("\n") + "\n");
@@ -152,6 +153,51 @@ test("a member of a zip archive comes out whole", () => {
   const packed = zip("project", { "data/peaks.bed": text, "README.txt": "hello" });
   assert.equal(unzipMember(packed, "project/data/peaks.bed").toString(), text);
   assert.throws(() => unzipMember(packed, "project/none.txt"), /no project\/none\.txt/);
+});
+
+/** A .tar.gz of files (name to text), as tar writes it; a name over 100 bytes gets a GNU long-name entry. */
+function tarGz(files) {
+  const header = (name, size, type) => {
+    const h = Buffer.alloc(512);
+    h.write(name.slice(0, 100), 0);
+    h.write("0000644\0", 100);
+    h.write(size.toString(8).padStart(11, "0") + "\0", 124);
+    h.write(" ".repeat(8), 148);
+    h.write(type, 156);
+    h.write("ustar\0" + "00", 257);
+    h.write((h.reduce((a, b) => a + b, 0).toString(8).padStart(6, "0")) + "\0 ", 148);
+    return h;
+  };
+  const pad = (b) => Buffer.concat([b, Buffer.alloc((512 - (b.length % 512)) % 512)]);
+  const parts = [];
+  for (const [name, text] of Object.entries(files)) {
+    const body = Buffer.from(text);
+    if (name.length > 100) parts.push(header("././@LongLink", name.length + 1, "L"), pad(Buffer.from(name + "\0")));
+    parts.push(header(name, body.length, "0"), pad(body));
+  }
+  return gzipSync(Buffer.concat([...parts, Buffer.alloc(1024)]));
+}
+
+test("a member of a tar.gz archive comes out whole, long names too", () => {
+  const long = `pkg/${"deep/".repeat(25)}counts.tsv`;
+  const packed = tarGz({ "pkg/DESCRIPTION": "Package: pkg\n", "pkg/data/a.rda": "x".repeat(700), [long]: "gene\t1\n" });
+  assert.equal(untarMember(packed, "pkg/data/a.rda").toString(), "x".repeat(700));
+  assert.equal(untarMember(packed, long).toString(), "gene\t1\n");
+  assert.throws(() => untarMember(packed, "pkg/none"), /no pkg\/none/);
+});
+
+test("a member of a plain tar, as GEO's _RAW.tar files are, comes out whole", () => {
+  const plain = gunzipSync(tarGz({ "GSM1_a.txt.gz": "gz bytes", "GSM2_b.txt.gz": "other" }));
+  assert.equal(archiveMember(plain, { format: "tar", member: "GSM2_b.txt.gz" }).toString(), "other");
+});
+
+test("an archive's format is zip, tar.gz or tar", () => {
+  const l = lesson();
+  const file = join(l.folder, "lesson.json"), facts = JSON.parse(readFileSync(file, "utf8"));
+  facts.datasets.push({ path: "data/t.rda", title: "t", url: "https://x/p.tar.gz", page: "https://x/", bytes: 1, sha256: "a".repeat(64),
+    archive: { member: "p/t.rda", sha256: "b".repeat(64), bytes: 2, format: "tar.bz2" } });
+  writeFileSync(file, JSON.stringify(facts));
+  assert.match(problems(l.folder).join("\n"), /archive\.format is zip, tar\.gz or tar, not tar\.bz2/);
 });
 
 test("the program reads its data from the cache, not from the lesson's folder", () => {
@@ -470,7 +516,8 @@ test("the JavaScript fetcher gets the files, takes members out of an archive, re
   const { fetcher } = await import("./fetchers.mjs");
   const sha = (x) => createHash("sha256").update(x).digest("hex");
   const archive = zip("p", { "b.txt": "member b\n", "c.txt": "member c\n" });
-  const files = { "/a.txt": Buffer.from("plain\n"), "/p.zip": archive };
+  const tarball = tarGz({ "q/d.txt": "member d\n" });
+  const files = { "/a.txt": Buffer.from("plain\n"), "/p.zip": archive, "/q.tar.gz": tarball };
   const server = createServer((request, answer) => {
     const body = files[request.url];
     answer.writeHead(body ? 200 : 404).end(body ?? "");
@@ -482,6 +529,8 @@ test("the JavaScript fetcher gets the files, takes members out of an archive, re
     { path: "data/a.txt", url: `${at}/a.txt`, page: at, bytes: 6, sha256: sha("plain\n") },
     { path: "data/b.txt", url: `${at}/p.zip`, page: at, bytes: 9, sha256: sha("member b\n"), archive: { ...whole, member: "p/b.txt" } },
     { path: "data/c.txt", url: `${at}/p.zip`, page: at, bytes: 9, sha256: sha("member c\n"), archive: { ...whole, member: "p/c.txt" } },
+    { path: "data/d.txt", url: `${at}/q.tar.gz`, page: at, bytes: 9, sha256: sha("member d\n"),
+      archive: { sha256: sha(tarball), bytes: tarball.length, member: "q/d.txt", format: "tar.gz" } },
     { path: "data/gone.txt", url: `${at}/gone.txt`, page: at, bytes: 1, sha256: "0".repeat(64) },
   ];
   const folder = mkdtempSync(join(tmpdir(), "get-data-"));
@@ -495,7 +544,8 @@ test("the JavaScript fetcher gets the files, takes members out of an archive, re
   try {
     let got = await run();
     assert.equal(got.code, 1);
-    for (const f of ["a", "b", "c"]) assert.match(got.out, new RegExp(`^ok  data/${f}.txt$`, "m"));
+    for (const f of ["a", "b", "c", "d"]) assert.match(got.out, new RegExp(`^ok  data/${f}.txt$`, "m"));
+    assert.equal(readFileSync(join(folder, "data/d.txt"), "utf8"), "member d\n");
     assert.match(got.out, /FAILED  data\/gone.txt: HTTP 404\n  Get it by hand: download http:\/\/127.0.0.1:\d+\/gone.txt\n  and save it as data\/gone.txt/);
     assert.equal(readFileSync(join(folder, "data/b.txt"), "utf8"), "member b\n");
     writeFileSync(join(folder, "data/a.txt"), "changed\n");
@@ -521,4 +571,60 @@ test("each language's download runs on its own, and the .NET project leaves the 
   const packs = packDownloads("t", [{ p, files }]);
   assert.deepEqual(Object.keys(packs.zips), ["t-dotnet.zip", "t.zip"]);
   assert.equal(packs.one[0].file, "t-dotnet.zip");
+});
+
+test("every lesson and tutorial becomes a notebook: a cell per step, its data as inputs, a link to its page", async () => {
+  const { lessonNotebook, tutorialNotebook, lessonUrl } = await import("./bln.mjs");
+  const cellsOf = (text) => [...text.matchAll(/^```bl \{id=([a-z0-9-]+)\}\n/gm)].map((m) => m[1]);
+  for (const [course, name] of lessons()) {
+    const folder = join(courses, course, name), facts = JSON.parse(readFileSync(join(folder, "lesson.json"), "utf8"));
+    const text = lessonNotebook(folder, course, name), ids = cellsOf(text);
+    const steps = readFileSync(join(folder, "lesson.md"), "utf8").match(/^## Step: /gm)?.length ?? 0;
+    assert.ok(text.startsWith("---\nbln: 1\n"), `${course}/${name}`);
+    assert.ok(text.includes(`\nlesson: ${lessonUrl(course, name)}\n`), `${course}/${name} links to its page`);
+    assert.equal(new Set(ids).size, ids.length, `${course}/${name}: cell ids are unique`);
+    assert.ok(ids.length >= steps, `${course}/${name}: ${ids.length} cells for ${steps} steps`);
+    for (const d of facts.datasets ?? []) {
+      assert.ok(text.includes(`    path: "${d.path}"`) && text.includes(`    sha256: ${d.sha256}`), `${course}/${name}: input ${d.path}`);
+      if (d.archive) assert.ok(text.includes(`    member: "${d.archive.member}"`), `${course}/${name}: ${d.path} comes out of its archive`);
+    }
+    // The exercises' program is shown, not run: indented code is text in a notebook.
+    const answers = text.split("<details>")[1]?.split("</details>")[0] ?? "";
+    if (facts.exercises && /^## Exercises$/m.test(readFileSync(join(folder, "lesson.md"), "utf8"))) assert.ok(answers.includes(facts.exercises.answers[0]) && !/^```/m.test(answers), `${course}/${name}: the answers are shown and do not run`);
+  }
+  for (const t of tutorials()) {
+    const text = tutorialNotebook(t.folder, t.name), ids = cellsOf(text);
+    const steps = readFileSync(join(t.folder, "tutorial.md"), "utf8").match(/^## Step \d+:/gm)?.length ?? 0;
+    assert.ok(text.includes(`\nlesson: https://learn.biolang.dev/tutorials/${t.name}/\n`), t.name);
+    assert.ok(ids.filter((i) => i.startsWith("step-")).length === steps, `${t.name}: a cell for each of its ${steps} steps`);
+    assert.ok(!/^\{(python|r|javascript|dotnet|go|dart|c)\} /m.test(text), `${t.name}: notes for other languages are left out`);
+  }
+});
+
+test("each notebook's cells are its program, whole and in order, for BioLang and every reference", async () => {
+  const { codeOf, referenceNotebooks } = await import("./bln.mjs");
+  // Blank lines, the step comments the cells are cut at, and the line that makes out/ do not count.
+  const lines = (text, markers) => text.replace(/\r\n/g, "\n").split("\n").map((l) => l.trimEnd())
+    .filter((l) => l.trim() && !markers(l) && !/# where this notebook saves its files$/.test(l));
+  const check = (label, made, markers) => {
+    const program = readFileSync(join(made.folder, made.program.file), "utf8");
+    assert.deepEqual(lines(made.cells.join("\n"), () => false), lines(program, markers), `${label} ${made.program.id}`);
+  };
+  for (const [course, name] of lessons()) {
+    const folder = join(courses, course, name), facts = JSON.parse(readFileSync(join(folder, "lesson.json"), "utf8"));
+    const titles = readFileSync(join(folder, "lesson.md"), "utf8").replace(/\r\n/g, "\n").split("\n").filter((l) => l.startsWith("## Step: ")).map((l) => l.slice(9));
+    const marker = (l) => titles.includes(l.replace(/^\s*(#+|\/\/|\/\*)\s*/, "").replace(/\s*\*\/\s*$/, "").trim());
+    for (const p of [facts.implementations[0], ...facts.references]) check(`${course}/${name}`, { folder, ...codeOf("lesson", folder, course, name, p.id) }, marker);
+    for (const [file, text] of Object.entries(referenceNotebooks("lesson", folder, course, name))) {
+      if (file.endsWith(".ipynb")) {
+        const nb = JSON.parse(text);
+        assert.equal(nb.nbformat, 4, file);
+        assert.ok(nb.cells.some((c) => c.cell_type === "code"), `${course}/${name} ${file} has code`);
+      } else assert.ok(/^---\ntitle: /.test(text) && /^```\{r [a-z0-9-]+\}$/m.test(text), `${course}/${name} ${file}`);
+    }
+  }
+  for (const t of tutorials()) {
+    for (const p of [t.facts.implementations[0], ...(t.facts.references ?? [])]) check(t.name, { folder: t.folder, ...codeOf("tutorial", t.folder, t.name, p.id) }, () => false);
+    assert.ok(Object.keys(referenceNotebooks("tutorial", t.folder, t.name)).length >= 1, `${t.name} has a reference notebook`);
+  }
 });

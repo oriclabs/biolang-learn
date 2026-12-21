@@ -1,0 +1,342 @@
+{
+  "schema": 3,
+  "id": "bioc-intro-dplyr",
+  "type": "lesson",
+  "title": "Manipulating and analysing data: select, filter, group, pivot and join",
+  "summary": "Pick the columns and rows of the course's RNA-seq table, add columns, summarise by group, count, pivot between long and wide, and join gene descriptions, as the course's dplyr and tidyr episode does.",
+  "category": "RNA-seq",
+  "tags": [
+    "tables",
+    "grouping",
+    "pivot",
+    "join"
+  ],
+  "level": "Beginner",
+  "minutes": 45,
+  "needs": [
+    "Starting with data, the second lesson of this course"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "bioc-intro",
+    "title": "Introduction to data analysis with R and Bioconductor, in every language",
+    "order": 3
+  },
+  "source": {
+    "title": "Introduction to data analysis with R and Bioconductor",
+    "authors": "The Carpentries Incubator (Laurent Gatto and the lesson's other authors)",
+    "url": "https://carpentries-incubator.github.io/bioc-intro/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episode \"Manipulating and analysing data with dplyr\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/rnaseq.csv",
+      "title": "Expression of 1,474 mouse genes in 22 samples of cerebellum and spinal cord, one row per gene and sample (the course's file, from Blackmore and others, 2017)",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/bioc-intro/main/episodes/data/rnaseq.csv",
+      "page": "https://carpentries-incubator.github.io/bioc-intro/25-starting-with-data.html",
+      "bytes": 7646302,
+      "sha256": "f440e816f2177e4294a9b81731937f62f11382643cf887a938a84e157001697c"
+    },
+    {
+      "path": "data/annot1.csv",
+      "title": "Descriptions of the first ten genes, keyed by gene",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/bioc-intro/main/episodes/data/annot1.csv",
+      "page": "https://carpentries-incubator.github.io/bioc-intro/30-dplyr.html",
+      "bytes": 826,
+      "sha256": "5374aa4d25b2aadcd343adda9d27822b61678c05617e565fcd2d69f6e1e45cb0"
+    },
+    {
+      "path": "data/annot2.csv",
+      "title": "The same descriptions, keyed by external_gene_name",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/bioc-intro/main/episodes/data/annot2.csv",
+      "page": "https://carpentries-incubator.github.io/bioc-intro/30-dplyr.html",
+      "bytes": 835,
+      "sha256": "6c78f11cd70397ecb5d9defb3f7e0d4c53e261b5f8cd1ebb67541b67284b9f05"
+    },
+    {
+      "path": "data/annot3.csv",
+      "title": "Descriptions of ten of the genes and five mitochondrial genes",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/bioc-intro/main/episodes/data/annot3.csv",
+      "page": "https://carpentries-incubator.github.io/bioc-intro/30-dplyr.html",
+      "bytes": 1148,
+      "sha256": "3fa96757b7c12dabc3fa7b4c3c4739ba4fdd4760c2de15fecdc528c861910a1f"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "tidyverse",
+      "name": "R",
+      "tool": "dplyr, tidyr and readr",
+      "file": "reference/dplyr.R",
+      "run": "Rscript dplyr.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "differences": []
+    },
+    {
+      "id": "pandas",
+      "name": "Python reference",
+      "tool": "pandas",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Manipulating and analysing data with dplyr",
+      "url": "https://github.com/carpentries-incubator/bioc-intro/blob/main/episodes/30-dplyr.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "dplyr and tidyr",
+      "pandas"
+    ],
+    "rows": [
+      [
+        "Pick columns",
+        "select(t, \"gene\", \"sample\")",
+        "select(t, gene, sample)",
+        "t[[\"gene\", \"sample\"]]"
+      ],
+      [
+        "Leave columns out",
+        "drop_cols(t, \"tissue\")",
+        "select(t, -tissue)",
+        "t.drop(columns=\"tissue\")"
+      ],
+      [
+        "Pick rows",
+        "filter(t, |r| r.sex == \"Male\")",
+        "filter(t, sex == \"Male\")",
+        "t[t[\"sex\"] == \"Male\"]"
+      ],
+      [
+        "Add a column",
+        "mutate(t, \"h\", |r| r.time * 24)",
+        "mutate(t, h = time * 24)",
+        "t.assign(h=t[\"time\"] * 24)"
+      ],
+      [
+        "Summarise groups",
+        "group_by(t, \"gene\") |> summarize(|k, rows| {...})",
+        "group_by(t, gene) |> summarise(...)",
+        "t.groupby(\"gene\").agg(...)"
+      ],
+      [
+        "Count",
+        "count_by(t, \"infection\")",
+        "count(t, infection)",
+        "t[\"infection\"].value_counts()"
+      ],
+      [
+        "Sort, largest first",
+        "arrange(t, \"-n\")",
+        "arrange(t, desc(n))",
+        "t.sort_values(\"n\", ascending=False)"
+      ],
+      [
+        "Long to wide",
+        "pivot_wider(t, \"sample\", \"expression\")",
+        "pivot_wider(t, names_from = sample, values_from = expression)",
+        "t.pivot(index=\"gene\", columns=\"sample\", values=\"expression\")"
+      ],
+      [
+        "Wide to long",
+        "pivot_longer(t, cols, \"sample\", \"expression\")",
+        "pivot_longer(t, -gene, names_to = \"sample\", values_to = \"expression\")",
+        "t.melt(id_vars=\"gene\", var_name=\"sample\")"
+      ],
+      [
+        "Join, keeping all rows",
+        "outer_join(a, b, \"gene\")",
+        "full_join(a, b)",
+        "a.merge(b, on=\"gene\", how=\"outer\")"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "dok3.csv",
+      "rows": "days",
+      "what": "Mean expression of Dok3 on each day",
+      "columns": [
+        "mean"
+      ]
+    },
+    {
+      "file": "infection_counts.csv",
+      "rows": "days",
+      "what": "Rows for each infection and day, most first",
+      "columns": [
+        "infection",
+        "n"
+      ]
+    },
+    {
+      "file": "seq_depth.csv",
+      "rows": "samples",
+      "what": "Total reads of each sample, the deepest first",
+      "columns": [
+        "seq_depth"
+      ]
+    },
+    {
+      "file": "biotypes.csv",
+      "rows": "gene types",
+      "what": "Genes of each type in sample GSM2545336",
+      "columns": [
+        "n"
+      ]
+    },
+    {
+      "file": "wide_filled.csv",
+      "rows": "genes",
+      "what": "Three genes in three samples, missing values filled with 0",
+      "columns": [
+        "GSM2545336",
+        "GSM2545337",
+        "GSM2545338"
+      ]
+    },
+    {
+      "file": "sex_chromosomes.csv",
+      "rows": "chromosomes",
+      "what": "Mean expression of X and Y genes in females and males",
+      "columns": [
+        "Female",
+        "Male"
+      ]
+    },
+    {
+      "file": "rna_time.csv",
+      "rows": "genes",
+      "what": "Mean expression of each gene on days 0, 4 and 8, and the fold changes of day 8",
+      "columns": [
+        "time0",
+        "time4",
+        "time8",
+        "time_8_vs_0",
+        "time_8_vs_4"
+      ]
+    },
+    {
+      "file": "joined.csv",
+      "rows": "genes",
+      "what": "The first ten rows joined to their gene descriptions",
+      "columns": [
+        "sample",
+        "expression",
+        "gene_description"
+      ]
+    },
+    {
+      "file": "rna_wide.csv",
+      "rows": "genes",
+      "what": "Expression with one column per sample",
+      "columns": [
+        "GSM2545336"
+      ]
+    }
+  ],
+  "figures": [],
+  "columns": {
+    "gene": "Gene",
+    "sample": "Sample",
+    "expression": "Expression",
+    "time": "Day",
+    "mean": "Mean",
+    "infection": "Infection",
+    "n": "Rows",
+    "seq_depth": "Reads",
+    "gene_biotype": "Gene type",
+    "chromosome_name": "Chromosome",
+    "Female": "Female",
+    "Male": "Male",
+    "time0": "Day 0",
+    "time4": "Day 4",
+    "time8": "Day 8",
+    "time_8_vs_0": "Day 8 / day 0",
+    "time_8_vs_4": "Day 8 / day 4",
+    "gene_description": "Description",
+    "GSM2545336": "GSM2545336",
+    "GSM2545337": "GSM2545337",
+    "GSM2545338": "GSM2545338"
+  },
+  "checks": [
+    {
+      "what": "Male rows",
+      "pattern": "male rows (\\d+)"
+    },
+    {
+      "what": "Deepest sample",
+      "pattern": "deepest (GSM\\d+)"
+    },
+    {
+      "what": "Rows in the wide table",
+      "pattern": "rna_wide (\\d+) rows"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "Glul",
+      "10"
+    ]
+  }
+}

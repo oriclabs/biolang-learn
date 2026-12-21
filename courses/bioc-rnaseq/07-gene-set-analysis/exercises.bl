@@ -1,0 +1,11 @@
+# 1. How many of MSigDB's 50 hallmark sets of mouse hold more than 150 genes?
+let hallmark = read_gmt("data/mh.all.v2025.1.Mm.symbols.gmt")
+println(f"1. {len(keys(hallmark) |> filter(|s| len(hallmark[s]) > 150))}")
+
+# 2. How many of the genes that code for proteins (gbkey mRNA) are on the Y chromosome?
+let rows = read_tsv("data/GSE96870_rowranges.tsv") |> filter(|g| g.gbkey == "mRNA" && g.seqnames == "Y")
+println(f"2. {len(rows)}")
+
+# 3. Test the X and Y table of the lesson on both sides: what is Fisher's p, to three digits?
+let p = fisher_exact(13, 41, 1121, 20023).p_value
+println(f"3. {p:.3e}")

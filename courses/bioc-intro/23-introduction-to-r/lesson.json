@@ -1,0 +1,210 @@
+{
+  "schema": 3,
+  "id": "bioc-intro-introduction-to-r",
+  "type": "lesson",
+  "title": "Introduction to R: values, vectors and random numbers",
+  "summary": "Arithmetic, named values, function calls, vectors and how their types mix, picking values, missing values, sequences and seeded random numbers, as the course's first R episode works through them.",
+  "category": "Statistics",
+  "tags": [
+    "basics",
+    "vectors",
+    "random numbers"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "bioc-intro",
+    "title": "Introduction to data analysis with R and Bioconductor, in every language",
+    "order": 1
+  },
+  "source": {
+    "title": "Introduction to data analysis with R and Bioconductor",
+    "authors": "The Carpentries Incubator (Laurent Gatto and the lesson's other authors)",
+    "url": "https://carpentries-incubator.github.io/bioc-intro/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episode \"Introduction to R\" one by one; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "base-r",
+      "name": "R",
+      "tool": "base R",
+      "file": "reference/r-basics.R",
+      "run": "Rscript r-basics.R",
+      "made": "The course's own code",
+      "differences": []
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "numpy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "numpy's random numbers are not R's or BioLang's, so the two density curves have the same shape but not the same wiggles.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Introduction to R",
+      "url": "https://github.com/carpentries-incubator/bioc-intro/blob/main/episodes/23-starting-with-r.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Round",
+        "round(3.14159, 2)",
+        "round(3.14159, 2)",
+        "round(3.14159, 2)"
+      ],
+      [
+        "Add to both ends",
+        "[30] + w + [90]",
+        "c(30, w, 90)",
+        "[30] + w + [90]"
+      ],
+      [
+        "All but the first",
+        "drop index 0",
+        "x[-1]",
+        "x[1:]"
+      ],
+      [
+        "Is it in the list?",
+        "m in wanted",
+        "m %in% wanted",
+        "m in wanted"
+      ],
+      [
+        "Leave out missing values",
+        "filter(|h| h != nil)",
+        "x[!is.na(x)], na.rm = TRUE",
+        "[h for h in x if h is not None]"
+      ],
+      [
+        "Repeat",
+        "repeat([1, 2, 3], 5)",
+        "rep(c(1, 2, 3), 5)",
+        "[1, 2, 3] * 5"
+      ],
+      [
+        "A sequence",
+        "range(1, 21, 2)",
+        "seq(1, 20, by = 2)",
+        "range(1, 21, 2)"
+      ],
+      [
+        "Seed the random numbers",
+        "set_seed(123)",
+        "set.seed(123)",
+        "np.random.default_rng(123)"
+      ],
+      [
+        "Normal random numbers",
+        "rnorm(5, 2, 2)",
+        "rnorm(5, 2, 2)",
+        "rng.normal(2, 2, 5)"
+      ]
+    ]
+  },
+  "tables": [],
+  "figures": [
+    {
+      "file": "normal_0_1.svg",
+      "what": "Density of 1,000 draws from a normal distribution with mean 0 and standard deviation 1",
+      "step": "Draw random numbers.",
+      "references": {
+        "base-r": "normal_0_1.svg",
+        "matplotlib": "normal_0_1.svg"
+      }
+    },
+    {
+      "file": "normal_100_5.svg",
+      "what": "Density of 1,000 draws with mean 100 and standard deviation 5",
+      "step": "Draw random numbers.",
+      "references": {
+        "base-r": "normal_100_5.svg",
+        "matplotlib": "normal_100_5.svg"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "what": "Median height",
+      "pattern": "median ([\\d.]+), above"
+    },
+    {
+      "what": "Heights above 67",
+      "pattern": "above 67: (\\d+)"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "4",
+      "2 9 16 23 30"
+    ]
+  }
+}

@@ -1,0 +1,218 @@
+# Extra exploration of design matrices: how a formula such as ~ sex * tissue becomes the
+# columns of a design, what each group's fitted value is made of, and how the same question is
+# asked of differently built designs, with the samples of GSE96870 (Blackmore and others, 2017):
+# cerebellum and spinal cord of female and male mice, before and 4 and 8 days after infection.
+
+# The levels of a column in order, numbers by value, as text for an axis.
+let levels_of = |values| unique(values) |> sort() |> map(|v| str(v))
+
+# Read the sample table.
+let meta = read_csv("data/GSE96870_coldata_all.csv")
+println(f"samples {nrow(meta)}")
+let tally = |t, a, b| t |> group_by(|r| f"{r[a]} {r[b]}") |> summarize(|key, rows| {key: key, n: nrow(rows)})
+tally(meta, "time", "infection") |> each(|r| println(f"  {r.key}: {r.n}"))
+tally(meta, "age", "organism") |> each(|r| println(f"  {r.key}: {r.n}"))
+# How many samples of each tissue, day and sex: the course draws these as tiles.
+let cooccurrence = meta
+    |> group_by(|r| f"sex={r.sex}, time={r.time}, tissue={r.tissue}")
+    |> summarize(|key, rows| {combination: key, samples: nrow(rows)})
+cooccurrence |> each(|r| println(f"  {r.combination}: {r.samples}"))
+let most = max(cooccurrence.samples)
+let tissues = levels_of(meta.tissue)
+range(0, len(tissues)) |> each(|n| {
+    let counted = meta |> filter(|r| r.tissue == tissues[n]) |> group_by(|r| f"{r.sex}|{r.time}")
+        |> summarize(|key, rows| {sex: rows.sex[0], time: rows.time[0], samples: nrow(rows)})
+    save_svg(layered_plot(counted, {x: "sex", y: "time", fill_by: "samples", fill_low: "white", fill_high: "#009ACD",
+        fill_limits: [0, most], layers: [{geom: "tile", color: "#333333", linewidth: 0.5},
+        {geom: "text", label: "samples", color: "black", text_size: 19}],
+        x_levels: levels_of(counted.sex), y_levels: levels_of(counted.time), x_expand: 0, y_expand: 0,
+        legend_title: "Number of\nobservations", title: f"tissue = {tissues[n]}", theme: "bw", vertical_grid: false,
+        horizontal_grid: false, tick_size: 16, axis_size: 16, width: 700, height: 700}), f"cooccurrence_{n + 1}.svg")
+})
+
+# ExploreModelMatrix's picture of a design: the groups as cells of x against y, one picture per
+# level of split, each cell listing the coefficients its fitted value adds up, one colour each.
+fn draw_design(name, data, d, coefs, x, y, split) {
+    let parts = if split == nil { [nil] } else { levels_of(data[split]) }
+    range(0, len(parts)) |> each(|n| {
+        let part = parts[n]
+        let rows = range(0, nrow(data)) |> filter(|i| part == nil || str(data[split][i]) == part)
+        let xs = levels_of(rows |> map(|i| data[x][i]))
+        let ys = levels_of(rows |> map(|i| data[y][i]))
+        let firsts = table(rows |> map(|i| {cell: f"{data[x][i]}|{data[y][i]}", i: i}))
+            |> group_by(|r| r.cell) |> summarize(|key, rs| {i: rs.i[0]})
+        # A line per coefficient, the lines of a cell centred on it.
+        let lines = table(firsts.i |> flat_map(|i| {
+            let terms = coefs |> filter(|c| d[c][i] != 0)
+            let m = len(terms)
+            range(0, m) |> map(|k| {x: str(data[x][i]), y: str(data[y][i]), term: terms[k],
+                label: if k < m - 1 { f"{terms[k]} +" } else { terms[k] }, at: (k - (m - 1) / 2) * 1.5})
+        }))
+        let text = unique(lines.at) |> map(|a| {geom: "text", data: lines |> filter(|r| r.at == a),
+            label: "label", color_by: "term", color_levels: coefs, text_size: 19, vjust: 0.5 + a})
+        let between = |count, key| range(1, count) |> map(|k| {geom: if key == "x" { "vline" } else { "hline" },
+            ...(if key == "x" { {xintercept: k + 0.5} } else { {yintercept: k + 0.5} }), color: "black", linewidth: 1})
+        save_svg(layered_plot(lines, {x: "x", y: "y", x_levels: xs, y_levels: ys, xlabel: x, ylabel: y,
+            layers: [...between(len(xs), "x"), ...between(len(ys), "y"), ...text],
+            title: if part == nil { "" } else { f"{split} = {part}" }, theme: "bw", vertical_grid: false,
+            horizontal_grid: false, tick_size: 16, axis_size: 16, legend: false, width: 700, height: 700}),
+            f"design_{name}_{n + 1}.svg")
+    })
+}
+
+# What each group's fitted value is made of: the coefficients its rows of the design use, as
+# ExploreModelMatrix writes them. The design is a table: the sample, then a column per coefficient.
+# The variables of a group are named in alphabetical order. The picture puts x against y.
+fn fitted_of(name, data, d, vars, x, y, split) {
+    let coefs = columns(d) |> filter(|c| c != "name")
+    let keys = sort(vars)
+    let rows = range(0, nrow(data)) |> map(|i| {
+        let parts = coefs |> filter(|c| d[c][i] != 0)
+        let odd = parts |> filter(|c| d[c][i] != 1)
+        if len(odd) > 0 { error(f"{name}: weight other than 1 in {odd}") }
+        {combination: keys |> map(|v| f"{v}={data[v][i]}") |> join(", "), fitted: parts |> join(" + ")}
+    })
+    let out = table(rows) |> group_by(|r| r.combination)
+        |> summarize(|key, rs| {key: f"{name}: {key}", fitted: rs.fitted[0], samples: nrow(rs)})
+    println(f"{name}: {coefs |> join(\" \")}")
+    out |> each(|r| println(f"  {r.key}: {r.fitted} ({r.samples})"))
+    draw_design(name, data, d, coefs, x, y, split)
+    out
+}
+let design_of = |data, formula| model_matrix(data, formula, {rows: "sample"}) |> to_table()
+# A number used as a category, written factor(mouse) in a formula, is named as R names a
+# factor column: mouse8, not factor(mouse)8.
+let as_category = |d, column| columns(d) |> reduce(|t, c| t |> rename(c, replace(c, f"factor({column})", column)), d)
+
+# Compare males and females.
+# Uninfected spinal cord: an intercept for the females, and the difference of the males.
+let meta_noninf_spc = meta |> filter(|r| r.time == "Day0" && r.tissue == "Spinalcord")
+println(f"uninfected spinal cord {nrow(meta_noninf_spc)}")
+let f1 = fitted_of("sex", meta_noninf_spc, design_of(meta_noninf_spc, "~ sex"), ["sex"], "sex", "sex", nil)
+
+# Leave out the intercept.
+# Then each sex has a coefficient of its own.
+let f2 = fitted_of("sex_noint", meta_noninf_spc, design_of(meta_noninf_spc, "~ 0 + sex"), ["sex"], "sex", "sex", nil)
+
+# Compare the days.
+# Male spinal cord: day 0 is the intercept; day 4 and day 8 are differences from it.
+let meta_male_spc = meta |> filter(|r| r.sex == "Male" && r.tissue == "Spinalcord")
+println(f"male spinal cord {nrow(meta_male_spc)}")
+let f3 = fitted_of("time", meta_male_spc, design_of(meta_male_spc, "~ time"), ["time"], "time", "time", nil)
+
+# Two factors.
+# Uninfected samples of both tissues: each factor adds its own difference.
+let meta_noninf = meta |> filter(|r| r.time == "Day0")
+println(f"uninfected {nrow(meta_noninf)}")
+let f4 = fitted_of("sex_tissue", meta_noninf, design_of(meta_noninf, "~ sex + tissue"), ["sex", "tissue"], "tissue", "sex", nil)
+
+# Two factors and their interaction.
+# The male spinal cord gets one more coefficient: how much the tissue difference differs in males.
+let f5 = fitted_of("sex_tissue_int", meta_noninf, design_of(meta_noninf, "~ sex * tissue"), ["sex", "tissue"], "tissue", "sex", nil)
+
+# One factor of the combinations.
+# The same four groups, each with its own coefficient.
+let meta_combined = meta_noninf |> mutate("sex_tissue", |r| f"{r.sex}_{r.tissue}")
+let f6 = fitted_of("sex_tissue_combined", meta_combined, design_of(meta_combined, "~ 0 + sex_tissue"), ["sex_tissue"], "sex_tissue", "sex_tissue", nil)
+
+# Paired samples.
+# Uninfected females, both tissues of each mouse: a coefficient per mouse, and the tissue
+# difference within the mice.
+let meta_fem_day0 = meta |> filter(|r| r.sex == "Female" && r.time == "Day0")
+println(f"uninfected females {nrow(meta_fem_day0)}")
+let f7 = fitted_of("paired", meta_fem_day0, design_of(meta_fem_day0, "~ factor(mouse) + tissue") |> as_category("mouse"), ["mouse", "tissue"], "mouse", "tissue", nil)
+
+# Compare within and between mice.
+# Females at day 0 and day 4: a coefficient per mouse, and the spinal cord's difference from
+# the cerebellum at each day, built by hand as two more columns.
+let meta_fem_day04 = meta |> filter(|r| r.sex == "Female" && (r.time == "Day0" || r.time == "Day4"))
+println(f"females at day 0 and 4 {nrow(meta_fem_day04)}")
+let spinal_at = |day| meta_fem_day04 |> map(|r| if r.tissue == "Spinalcord" && r.time == day { 1 } else { 0 })
+let within = design_of(meta_fem_day04, "~ factor(mouse)") |> as_category("mouse")
+    |> bind_cols(table({"Spc.Day0": spinal_at("Day0"), "Spc.Day4": spinal_at("Day4")}))
+let f8 = fitted_of("within_between", meta_fem_day04, within, ["mouse", "time", "tissue"], "mouse", "tissue", "time")
+
+# Read the counts.
+# The cerebellum samples, ordered and filtered as in the earlier lessons.
+let counts_all = read_csv("data/GSE96870_counts_cerebellum.csv")
+let coldata = read_csv("data/GSE96870_coldata_cerebellum.csv") |> mutate("sex_time", |r| f"{r.sex}_{r.time}")
+let names = coldata.sample
+let counts = counts_all |> filter(|g| sum(names |> map(|s| g[s])) > 5) |> select("gene", ...names)
+println(f"genes {nrow(counts)} samples {len(names)}")
+# DESeq2 names the coefficients of a fit its own way (resultsNames): Intercept, a level as
+# sex_Male_vs_Female, an interaction as sexMale.timeDay8.
+let deseq_names = |d, refs| columns(d) |> reduce(|t, c| {
+    let factor = keys(refs) |> filter(|v| starts_with(c, v) && !contains(c, ":")) |> first()
+    let named = if c == "(Intercept)" { "Intercept" }
+        else if contains(c, ":") { replace(c, ":", ".") }
+        else if factor != nil { f"{factor}_{slice(c, len(factor), len(c))}_vs_{refs[factor]}" }
+        else { c }
+    t |> rename(c, named)
+}, d)
+let refs = {sex: "Female", time: "Day0"}
+let show = |name, r| println(f"{name}: up {r.summary.up} down {r.summary.down} outliers {r.summary.outliers} low counts {r.summary.low_mean}")
+
+# Fit sex and day.
+# Day 8 against day 0 asked twice: by naming the levels, and by the weights of the coefficients.
+let d9 = model_matrix(coldata, "~ sex + time", {rows: "sample"})
+let f9 = fitted_of("fit_sex_time", coldata, to_table(d9) |> deseq_names(refs), ["sex", "time"], "time", "sex", nil)
+let fit = nb_fit(counts, d9)
+let res_time = nb_test(fit, {factor: "time", level: "Day8", versus: "Day0"})
+let res_time_num = nb_test(fit, [0, 0, 0, 1])
+show("day 8 against day 0", res_time)
+show("day 8 against day 0, by weights", res_time_num)
+
+# Fit sex, day and their interaction.
+# Day 8 against day 0 is now the change in the females; the interaction how much more or less
+# it is in the males.
+let d10 = model_matrix(coldata, "~ sex * time", {rows: "sample"})
+let f10 = fitted_of("fit_sex_time_int", coldata, to_table(d10) |> deseq_names(refs), ["sex", "time"], "time", "sex", nil)
+let fit_int = nb_fit(counts, d10)
+let res_time_female = nb_test(fit_int, {factor: "time", level: "Day8", versus: "Day0"})
+let res_time_int = nb_test(fit_int, "sexMale:timeDay8")
+
+# Fit one factor of sex and day.
+# Six groups, each with its own coefficient; the same two questions asked as differences of them.
+let d11 = model_matrix(coldata, "~ 0 + sex_time", {rows: "sample"})
+let f11 = fitted_of("fit_sex_time_single", coldata, to_table(d11), ["sex", "time"], "time", "sex", nil)
+println(f"coefficients {colnames(d11) |> join(\" \")}")
+let fit_single = nb_fit(counts, d11)
+let res_time_female_single = nb_test(fit_single, {factor: "sex_time", level: "Female_Day8", versus: "Female_Day0"})
+let res_time_int_single = nb_test(fit_single, [1, 0, -1, -1, 0, 1])
+show("females, day 8 against day 0", res_time_female)
+show("females, day 8 against day 0, one factor", res_time_female_single)
+show("interaction", res_time_int)
+show("interaction, one factor", res_time_int_single)
+
+# Compare the answers.
+# The same question asked of two designs gives the same p-values.
+let largest_gap = |a, b, col| {
+    let x = a.results[col]
+    let y = b.results[col]
+    range(0, len(x)) |> filter(|i| x[i] != nil && y[i] != nil) |> map(|i| abs(x[i] - y[i])) |> max()
+}
+let compare_plot = |a, b, col, file, xlabel, ylabel| {
+    let shown = |v| if v == nil { nil } else if col == "pvalue" { -log10(v) } else { v }
+    let both = table({x: a.results[col] |> map(shown), y: b.results[col] |> map(shown)})
+        |> filter(|r| r.x != nil && r.y != nil)
+    save_png(layered_plot(both, {x: "x", y: "y", xlabel: xlabel, ylabel: ylabel, theme: "base",
+        layers: [{geom: "point", shape: "circle open"}, {geom: "abline", intercept: 0, slope: 1}], width: 700, height: 700}), file)
+}
+compare_plot(res_time, res_time_num, "log2fc", "compare_lfc.png", "log2 fold change, by level names", "log2 fold change, by weights")
+compare_plot(res_time, res_time_num, "pvalue", "compare_p.png", "-log10 p, by level names", "-log10 p, by weights")
+compare_plot(res_time_female, res_time_female_single, "pvalue", "compare_female.png", "-log10 p, ~ sex * time", "-log10 p, ~ 0 + sex_time")
+compare_plot(res_time_int, res_time_int_single, "pvalue", "compare_interaction.png", "-log10 p, ~ sex * time", "-log10 p, ~ 0 + sex_time")
+println(f"largest difference of log2fc, by name and by weights: {largest_gap(res_time, res_time_num, \"log2fc\"):.2e}")
+println(f"largest difference of p, by name and by weights: {largest_gap(res_time, res_time_num, \"pvalue\"):.2e}")
+
+# Save the results.
+let tested = |name, r| {
+    let found = r.results |> filter(|g| g.padj != nil && g.padj < 0.1)
+    {test: name, up: nrow(found |> filter(|g| g.log2fc > 0)), down: nrow(found |> filter(|g| g.log2fc < 0))}
+}
+write_csv(table([tested("day8_vs_day0", res_time), tested("day8_vs_day0_weights", res_time_num),
+    tested("female_day8_vs_day0", res_time_female), tested("female_day8_vs_day0_single", res_time_female_single),
+    tested("interaction_day8", res_time_int), tested("interaction_day8_single", res_time_int_single)]), "tests.csv")
+write_csv([f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11] |> reduce(|a, b| concat(a, b)), "fitted.csv")
+write_csv(cooccurrence, "cooccurrence.csv")
+println("saved tests.csv, fitted.csv and cooccurrence.csv")

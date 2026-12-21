@@ -1,0 +1,325 @@
+# Which kinds of genes change? Test the genes found by DESeq2's model against
+# gene sets: the genes on X and Y, Gene Ontology terms, KEGG pathways and
+# MSigDB's hallmark sets, with Fisher's exact test and its hypergeometric form.
+#
+# Study GSE96870: 22 cerebellum samples, female and male mice at day 0, 4 and 8.
+# The gene sets come from Bioconductor's own annotation files, read with SQL.
+
+# Read the data and find the genes that change.
+# Only the genes that code for proteins (mRNA), all 21,198 of them, as the
+# course does; the design ~ sex + time; male against female.
+let counts_all = read_csv("data/GSE96870_counts_cerebellum.csv")
+let samples = read_csv("data/GSE96870_coldata_cerebellum.csv")
+let rows = read_tsv("data/GSE96870_rowranges.tsv") |> filter(|g| g.gbkey == "mRNA")
+# A lookup of names: a Map from each name, which answers contains() at once.
+let lookup = |names| group_by(names, |g| g)
+let coding = lookup(rows.gene)
+let counts = counts_all |> filter(|g| contains(coding, g.gene))
+let design = model_matrix(samples, "~ sex + time", {rows: "sample", reference: {sex: "Female", time: "Day0"}})
+let fit = nb_fit(counts, design)
+let res_sex = nb_test(fit, "sexMale", {alpha: 0.1}).results
+let sex_de = res_sex |> filter(|g| g.padj != nil && g.padj < 0.05) |> map(|g| g.gene)
+println(f"genes {len(counts)}, changed between the sexes {len(sex_de)}")
+println(f"first: {join(sex_de |> take(6), " ")}")
+
+# The genes on X and Y.
+let total = counts.gene
+let xy = rows |> filter(|g| g.seqnames == "X" || g.seqnames == "Y") |> map(|g| g.gene)
+println(f"genes on X and Y {len(xy)}")
+println(f"first: {join(xy |> take(6), " ")}")
+save_svg(venn({sexDEgenes: sex_de, "XY gene set": xy}, {title: f"|universe| = {len(total)}", fill: "white", opacity: 0, border: "black", name_colors: "black", width: 700, height: 700}), "venn.svg")
+
+# Fisher's exact test.
+# The 2 x 2 table: changed or not, on X and Y or not; are the changed genes
+# found on X and Y more often than by chance?
+let n = len(counts)
+let n_01 = len(xy)
+let n_10 = len(sex_de)
+let n_11 = len(intersection(set(sex_de), set(xy)))
+let n_12 = n_10 - n_11
+let n_21 = n_01 - n_11
+let n_20 = n - n_10
+let n_02 = n - n_01
+let n_22 = n_02 - n_12
+[[n_11, n_12, n_10], [n_21, n_22, n_20], [n_01, n_02, n]] |> each(|r| println(join(r |> map(|v| str(v)), " ")))
+let fisher = fisher_exact(n_11, n_12, n_21, n_22, {alternative: "greater"})
+println(f"Fisher p {fisher.p_value:.5e}, odds ratio {fisher.conditional_odds_ratio:.5e}")
+# The table turned (rows as columns) gives the same p-value.
+let other = fisher_exact(13, 1121, 41, 20023, {alternative: "greater"})
+println(f"the course's other table: p {other.p_value:.5e}")
+
+# The hypergeometric distribution.
+# n genes in all, n_1+ of them changed (red); draw the n_+1 genes on X and Y
+# and count the red ones among them. The picture, drawn as SVG shapes.
+let px = [0.265558584415397, 0.4051800937805, 0.227998431474826, 0.655734561894273, 0.499815452509004,
+    0.790203021620919, 0.190727806294193, 0.5948854361745, 0.590348041335212, 0.701371267527627,
+    0.399560149854168, 0.370056348543549, 0.551192136120043, 0.34426451986819, 0.367914356902751,
+    0.746440192372436, 0.516706707602133, 0.720816344122821, 0.477930142383433, 0.221827088189319,
+    0.764184272394126, 0.365277512319787, 0.590576131115629, 0.253447497104546, 0.492006503310369,
+    0.207780984770145, 0.374589618485104, 0.638345122517968, 0.539185249374838, 0.324656337459692]
+let py = [0.200414425795013, 0.496746241283421, 0.328395436565916, 0.216244738881687, 0.581476879899202,
+    0.323180092526939, 0.177885927574307, 0.392278529795337, 0.355995835642594, 0.339471064137756,
+    0.178918945431975, 0.490754607978034, 0.596389652718568, 0.197147326999494, 0.540916212091821,
+    0.348683538189199, 0.276844146785695, 0.575957542448111, 0.529144088565831, 0.220449103706845,
+    0.434979274758531, 0.206268221524961, 0.501870665347459, 0.390398743539801, 0.531222289671245,
+    0.463941228366405, 0.341052043179242, 0.591816574451012, 0.150644257730806, 0.354612789072436]
+let wide = 1200
+let high = 900
+let at_x = |v| v * wide
+let at_y = |v| (1 - v) * high
+let radius = 0.02 * high
+let path = |xs, ys| {
+    let points = range(0, len(xs)) |> map(|i| f"{at_x(xs[i])},{at_y(ys[i])}")
+    f"<polyline points='{join(points, " ")}' fill='none' stroke='black' stroke-width='1.3'/>"
+}
+let dot = |x, y, fill| f"<circle cx='{at_x(x)}' cy='{at_y(y)}' r='{radius}' fill='{fill}' stroke='black'/>"
+let words = |x, y, s| f"<text x='{at_x(x)}' y='{at_y(y) + 7}' font-family='Helvetica, Arial, sans-serif' font-size='22'>{s}</text>"
+let shapes = [
+    f"<rect width='{wide}' height='{high}' fill='white'/>",
+    path([0.1, 0.1, 0.9, 0.9], [0.7, 0.1, 0.1, 0.7]),
+    f"<rect x='{at_x(0.45)}' y='{at_y(0.8)}' width='{(0.66 - 0.45) * wide}' height='{(0.8 - 0.25) * high}' fill='#EEEEEE'/>",
+    ...range(0, 30) |> map(|i| dot(px[i], py[i], if i % 2 == 0 { "red" } else { "blue" })),
+    path([0.45, 0.45, 0.66, 0.66], [0.8, 0.25, 0.25, 0.8]),
+    words(0.1, 0.9, "In total n genes"),
+    words(0.6, 0.9, "Pick n_+1 XY genes"),
+    path([0.52, 0.59], [0.8, 0.89]),
+    dot(0.1, 0.05, "red"),
+    words(0.13, 0.05, "n_1+ DE genes"),
+    dot(0.3, 0.05, "blue"),
+    words(0.33, 0.05, "n_2+ non-DE genes"),
+]
+save_svg(f"<svg xmlns='http://www.w3.org/2000/svg' width='{wide}' height='{high}' viewBox='0 0 {wide} {high}'>{join(shapes, "")}</svg>", "hypergeometric.svg")
+# The chance of n_11 or more red ones: one minus the chance of at most n_11 - 1.
+let p_hyper = 1 - phyper(n_11 - 1, n_10, n_20, n_01)
+let p_turned = 1 - phyper(n_11 - 1, n_01, n_02, n_10)
+println(f"hypergeometric p {p_hyper:.5e}, upper tail {fisher.p_value:.5e}, turned {p_turned:.5e}")
+write_csv(table({
+    name: ["genes", "sex_de", "xy_genes", "both", "fisher_p", "odds_ratio", "other_table_p", "phyper_p", "phyper_upper_p", "phyper_turned_p"],
+    value: [n, n_10, n_01, n_11, fisher.p_value, fisher.conditional_odds_ratio, other.p_value, p_hyper, fisher.p_value, p_turned],
+}), "numbers.csv")
+
+# Gene sets as a list and as a table.
+# A record of lists, one per gene set; or a table of two columns, a row for
+# each gene of each set. Each turns into the other.
+let lt = {gene_set_1: ["gene_1", "gene_2", "gene_3"],
+          gene_set_2: ["gene_1", "gene_3", "gene_4", "gene_5", "gene_6"],
+          gene_set_3: ["gene_4", "gene_7"]}
+let df = keys(lt) |> flat_map(|s| lt[s] |> map(|g| {gene_set: s, gene: g})) |> from_records()
+println(df)
+let back = group_by(df, "gene_set")
+keys(back) |> each(|s| println(f"{s}: {join(back[s].gene, " ")}"))
+write_csv(df, "gene_set_table.csv")
+
+# Gene Ontology gene sets.
+# Bioconductor's org.Hs.eg.db is a SQLite file inside the package: unpack it
+# once and ask it with SQL. go_bp holds each gene's own Biological Process
+# terms; go_bp_all adds every term above them.
+let unpack = |archive, member, file| {
+    if !file_exists(file) { untar(archive, "data", member) }
+    sqlite(file, {read_only: true})
+}
+let hs = unpack("data/org.Hs.eg.db_3.22.0.tar.gz", "org.Hs.eg.db/inst/extdata/", "data/org.Hs.eg.sqlite")
+println(sql_tables(hs) |> filter(|t| starts_with(t, "go_")) |> join(" "))
+# Each term and evidence once, in the order the table first gives them.
+let bp_ids = sql(hs, "SELECT go_id, evidence FROM go_bp GROUP BY go_id, evidence ORDER BY MIN(rowid)")
+println(f"BP terms with a gene directly {len(bp_ids)}")
+println(f"first: {join(bp_ids.go_id |> take(6), " ")}")
+let bp_sets = sql(hs, "SELECT go_id, COUNT(DISTINCT gene_id) AS genes FROM go_bp_all JOIN genes USING (_id) WHERE go_id IN (SELECT go_id FROM go_bp) GROUP BY go_id")
+# The course looks up each listed term, repeats too: one set per term and evidence.
+println(f"BP gene sets {len(bp_ids)}, {len(bp_sets)} terms")
+write_csv(bp_sets, "go_bp_human.csv")
+
+# KEGG gene sets.
+# KEGG's REST service: each human gene's pathways, and the pathways' names.
+let kegg_links = kegg_link("pathway", "hsa") |> map(|r| {gene: replace(r.source, "hsa:", ""), pathway: replace(r.target, "path:", "")}) |> from_records()
+println(kegg_links |> head(6))
+let kegg_list = |org| lines(http_get(f"https://rest.kegg.jp/list/pathway/{org}").body)
+    |> map(|l| split(l, "\t")) |> map(|p| {pathway: p[0], name: p[1]}) |> from_records()
+let kegg_names = kegg_list("hsa")
+println(kegg_names |> head(6))
+let kegg_human = kegg_links |> group_by("pathway")
+let kegg_sizes = keys(kegg_human) |> map(|p| {pathway: p, genes: len(unique(kegg_human[p].gene))}) |> from_records()
+write_csv(kegg_sizes |> left_join(kegg_names, "pathway"), "kegg_human.csv")
+
+# MSigDB gene sets: the hallmark collection of mouse.
+# MSigDB's own file of the 50 hallmark sets, mouse gene symbols.
+let hallmark = read_gmt("data/mh.all.v2025.1.Mm.symbols.gmt")
+let gene_sets = keys(hallmark) |> flat_map(|s| hallmark[s] |> map(|g| {gs_name: s, gene_symbol: g})) |> from_records()
+println(gene_sets |> head(6))
+println(f"hallmark sets {len(keys(hallmark))}")
+write_csv(keys(hallmark) |> map(|s| {gs_name: s, genes: len(hallmark[s])}) |> from_records(), "hallmark_sets.csv")
+
+# The genes that change between day 0 and day 8.
+# Adjusted p below 0.05 and at least 1.5 times up or down.
+let res_time = nb_test(fit, "timeDay8", {alpha: 0.1}).results
+let found = |keep| res_time |> filter(|g| g.padj != nil && g.padj < 0.05 && keep(g.log2fc)) |> map(|g| g.gene)
+let time_de = found(|l| abs(l) > log2(1.5))
+println(f"changed between day 0 and day 8 {len(time_de)}")
+println(f"first: {join(time_de |> take(6), " ")}")
+
+# Over-representation, as clusterProfiler tests it.
+# The background is every gene the sets know (within a universe, when one is
+# given), each set is counted within it, only sets of 10 to 500 genes that
+# hold a gene of the list are tested, and the p-values are adjusted by BH.
+# The q-value is qvalue's with lambda 0.05: BH times the share of p-values
+# above 0.05 over 0.95.
+let ora_sets = |genes, sets, known, names| {
+    let background = known
+    let query = lookup(genes |> filter(|g| contains(background, g)))
+    let tested = sets
+        |> mutate("genes", |s| s.genes |> filter(|g| contains(background, g)))
+        |> mutate("size", |s| len(s.genes))
+        |> filter(|s| s.size >= 10 && s.size <= 500 && any(s.genes, |g| contains(query, g)))
+    let result = enrich(keys(query), tested |> map(|s| {name: s.id, genes: s.genes}), len(keys(background)))
+    let p = result.p_value
+    let share = len(p |> filter(|v| v >= 0.05)) / len(p) / 0.95
+    let pi0 = if share < 1 { share } else { 1 }
+    let size = tested |> select("id", "size") |> rename("id", "term")
+    result |> left_join(size, "term") |> left_join(names |> rename("id", "term"), "term")
+        |> map(|r| {ID: r.term, Description: r.name, GeneRatio: f"{r.overlap}/{len(keys(query))}", BgRatio: f"{r.size}/{len(keys(background))}",
+            pvalue: r.p_value, "p.adjust": r.fdr, qvalue: pi0 * r.fdr, Count: r.overlap})
+        |> from_records()
+}
+
+# GO enrichment.
+# The mouse annotation: every gene's Biological Process terms (go_bp_all),
+# the names from GO.db.
+let mm = unpack("data/org.Mm.eg.db_3.22.0.tar.gz", "org.Mm.eg.db/inst/extdata/", "data/org.Mm.eg.sqlite")
+let go = unpack("data/GO.db_3.22.0.tar.gz", "GO.db/inst/extdata/", "data/GO.sqlite")
+let go_sets = sql(mm, "SELECT go_id AS id, GROUP_CONCAT(DISTINCT symbol) AS genes FROM go_bp_all JOIN gene_info USING (_id) GROUP BY go_id")
+    |> mutate("genes", |s| split(s.genes, ","))
+let go_symbols = sql(mm, "SELECT DISTINCT symbol FROM go_bp_all JOIN gene_info USING (_id)").symbol
+let go_known = lookup(go_symbols)
+let go_names = sql(go, "SELECT go_id AS id, term AS name FROM go_term WHERE ontology = 'BP'")
+let go_time = ora_sets(time_de, go_sets, go_known, go_names)
+let cut = go_time |> filter(|r| r["p.adjust"] < 0.05 && r.pvalue < 0.05 && r.qvalue < 0.2)
+println(f"GO terms below the cut-offs {len(cut)}")
+println(f"GO terms tested {len(go_time)}, universe {len(go_symbols)}, genes in it {split(go_time.GeneRatio[0], "/")[1]}")
+println(go_time |> head(6) |> select("ID", "Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust"))
+write_csv(go_time, "enrich_go.csv")
+
+# KEGG pathway enrichment.
+# KEGG knows genes by their Entrez IDs: each symbol's first ID in the
+# annotation, then the mouse pathways from KEGG.
+let first_ids = sql(mm, "SELECT symbol, gene_id FROM gene_info JOIN genes USING (_id) WHERE _id IN (SELECT MIN(_id) FROM gene_info GROUP BY symbol)")
+let time_ids = table({symbol: time_de}) |> inner_join(first_ids, "symbol") |> map(|r| r.gene_id)
+println(f"Entrez IDs {len(time_ids)}")
+let mmu = kegg_link("pathway", "mmu") |> map(|r| {gene: replace(r.source, "mmu:", ""), id: replace(r.target, "path:", "")}) |> from_records()
+let mmu_sets = mmu |> group_by("id")
+let kegg_sets = keys(mmu_sets) |> map(|p| {id: p, genes: unique(mmu_sets[p].gene)}) |> from_records()
+let kegg_mouse = kegg_list("mmu") |> map(|r| {id: r.pathway, name: replace(r.name, " - Mus musculus (house mouse)", "")}) |> from_records()
+let kegg_time = ora_sets(time_ids, kegg_sets, lookup(mmu.gene), kegg_mouse)
+println(kegg_time |> head(6) |> select("ID", "Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust"))
+write_csv(kegg_time, "enrich_kegg.csv")
+
+# MSigDB enrichment.
+# The hallmark sets with enricher's background: every gene of the sets.
+let hallmark_sets = keys(hallmark) |> map(|s| {id: s, genes: hallmark[s]}) |> from_records()
+let hallmark_names = keys(hallmark) |> map(|s| {id: s, name: s}) |> from_records()
+let hallmark_time = ora_sets(time_de, hallmark_sets, lookup(gene_sets.gene_symbol), hallmark_names)
+println(hallmark_time |> head(6) |> select("ID", "GeneRatio", "BgRatio", "pvalue", "p.adjust"))
+write_csv(hallmark_time, "enrich_hallmark.csv")
+
+# Your own ORA.
+# The course's ora(): the universe is every gene of the sets unless one is
+# given; then the hypergeometric test of each set and BH.
+let ora = |genes, sets, universe| {
+    let all = lookup(if universe == nil { keys(sets) |> flat_map(|s| sets[s]) } else { universe })
+    let mine = lookup(genes |> filter(|g| contains(all, g)))
+    let total = len(keys(all))
+    let rows = keys(sets) |> map(|s| {
+        let members = unique(sets[s] |> filter(|g| contains(all, g)))
+        let hits = len(members |> filter(|g| contains(mine, g)))
+        let picked = len(keys(mine))
+        {gene_set: s, hits: hits, n_genes: picked, gene_set_size: len(members), n_total: total,
+         p_value: 1 - phyper(hits - 1, picked, total - picked, len(members))}
+    }) |> from_records()
+    rows |> bind_cols(table({p_adjust: p_adjust(rows.p_value, "bh")}))
+}
+let df1 = ora(time_de, hallmark, nil)
+let df2 = ora(time_de, hallmark, total)
+let df3 = ora(time_de, hallmark, sql(mm, "SELECT symbol FROM gene_info").symbol)
+println(df2 |> head(6))
+println(f"universes {df1.n_total[0]} {df2.n_total[0]} {df3.n_total[0]}")
+let universes = range(0, len(df1)) |> map(|i| {gene_set: df1.gene_set[i], hits: df1.hits[i], gene_set_size: df1.gene_set_size[i],
+    p_hallmark: df1.p_value[i], padj_hallmark: df1.p_adjust[i], p_coding: df2.p_value[i], padj_coding: df2.p_adjust[i],
+    p_all: df3.p_value[i], padj_all: df3.p_adjust[i]}) |> from_records()
+write_csv(universes, "ora_hallmark.csv")
+let compared = from_records([
+    ...range(0, len(df1)) |> map(|i| {x: df1.p_value[i], y: df2.p_value[i], universe: "all protein-coding genes as universe"}),
+    ...range(0, len(df1)) |> map(|i| {x: df1.p_value[i], y: df3.p_value[i], universe: "all genes as universe"}),
+])
+save_svg(layered_plot(compared, {x: "x", y: "y", color_by: "universe", theme: "base", width: 700, height: 700,
+    palette: {"all protein-coding genes as universe": "#DF536B", "all genes as universe": "#2297E6"},
+    color_levels: ["all protein-coding genes as universe", "all genes as universe"],
+    x_limits: [0, 1], y_limits: [0, 1], xlabel: "all hallmark genes as universe (p-values)", ylabel: "p-values",
+    title: "compare universes", title_align: "center", legend_position: "none",
+    layers: [{geom: "point"}, {geom: "abline", intercept: 0, slope: 1, linetype: "dashed", color: "black"},
+        # The legend at the top left, as base R's legend("topleft") puts it.
+        {geom: "point", data: {x: [0.0, 0.0], y: [0.99, 0.95], universe: ["all protein-coding genes as universe", "all genes as universe"]}},
+        {geom: "text", hjust: 0, color: "black", label: "universe", text_size: 15,
+         data: {x: [0.025, 0.025], y: [0.99, 0.95], universe: ["all protein-coding genes as universe", "all genes as universe"]}}]}), "compare_universes.svg")
+
+# Visualization.
+# enrichplot's bar and dot plots of the 20 terms with the lowest adjusted
+# p-values; then the numbers behind them: the share of each set that changed
+# (DE_Ratio), the log of how many more genes than expected (log2_Enrichment,
+# the course's natural log), and the hypergeometric z-score.
+let top20 = go_time |> head(20)
+save_svg(layered_plot(top20, {x: "Description", y: "Count", x_levels: reverse(top20.Description), fill_by: "p.adjust",
+    fill_low: "#e06663", fill_high: "#327eba", flip: true, theme: "bw", width: 800, height: 800, xlabel: "", ylabel: "Count",
+    label_wrap: 30, layers: [{geom: "col"}]}), "go_barplot.svg")
+let ratio = |s| float(split(s, "/")[0]) / float(split(s, "/")[1])
+let dots = top20 |> mutate("ratio", |r| ratio(r.GeneRatio)) |> sort_by(|r| r.ratio)
+save_svg(layered_plot(dots, {x: "Description", y: "ratio", x_levels: dots.Description, color_by: "p.adjust", size_by: "Count",
+    color_low: "#e06663", color_high: "#327eba", flip: true, theme: "bw", width: 800, height: 800, xlabel: "", ylabel: "GeneRatio",
+    label_wrap: 30, legend_order: ["p.adjust", "Count"], layers: [{geom: "point"}]}), "go_dotplot.svg")
+let in_list = float(split(go_time.GeneRatio[0], "/")[1])
+let universe_size = float(split(go_time.BgRatio[0], "/")[1])
+let set_size = |r| float(split(r.BgRatio, "/")[0])
+let metrics = go_time
+    |> mutate("DE_Ratio", |r| float(r.Count) / set_size(r))
+    |> mutate("GS_size", |r| set_size(r))
+    |> mutate("log2_Enrichment", |r| log((float(r.Count) / in_list) / (set_size(r) / universe_size)))
+    |> mutate("zScore", |r| {
+        let mean = r.GS_size * in_list / universe_size
+        let variance = r.GS_size * in_list / universe_size * (universe_size - in_list) * (universe_size - r.GS_size) / universe_size / (universe_size - 1)
+        (float(r.Count) - mean) / sqrt(variance)
+    })
+write_csv(metrics |> select("ID", "DE_Ratio", "GS_size", "log2_Enrichment", "zScore"), "go_metrics.csv")
+# The labels as sprintf("%.2e") writes them.
+let sci = |v| f"{v:.2e}"
+let ten = metrics |> head(10) |> mutate("label", |r| sci(r["p.adjust"]))
+save_svg(layered_plot(ten, {x: "Description", y: "log2_Enrichment", x_levels: reverse(ten.Description),
+    fill_by: "DE_Ratio", flip: true, width: 800, height: 600, xlabel: "", ylabel: "log2_Enrichment",
+    layers: [{geom: "col"}, {geom: "text", label: "label", color: "white", hjust: 1}]}), "enrichment_bars.svg")
+save_svg(layered_plot(ten, {x: "zScore", y: "Description", y_levels: reverse(ten.Description), color_by: "DE_Ratio", size_by: "Count",
+    width: 800, height: 600, ylabel: "", legend_order: ["Count", "DE_Ratio"], layers: [{geom: "point"}]}), "z_scores.svg")
+let padj = metrics |> mutate("padj_log", |r| 0 - log10(r["p.adjust"]))
+save_png(layered_plot(padj, {x: "log2_Enrichment", y: "padj_log", color_by: "DE_Ratio", size_by: "GS_size", width: 700, height: 700,
+    ylabel: "-log10(p.adjust)", layers: [{geom: "point"},
+        {geom: "hline", yintercept: 0 - log10(0.01), linetype: "dashed", color: "#444444"},
+        {geom: "vline", xintercept: 1.5, linetype: "dashed", color: "#444444"}]}), "enrichment_padj.png")
+
+# Up and down separately.
+# The genes up at day 8 and those down, each tested against GO with the
+# protein-coding genes as the universe.
+let coding_go = lookup(go_symbols |> filter(|g| contains(coding, g)))
+let go_of = |genes| {
+    let t = ora_sets(genes, go_sets, coding_go, go_names)
+    let n_10 = float(split(t.GeneRatio[0], "/")[1])
+    let n_all = float(split(t.BgRatio[0], "/")[1])
+    t |> mutate("log2_Enrichment", |r| log((float(r.Count) / n_10) / (float(split(r.BgRatio, "/")[0]) / n_all)))
+}
+let up = found(|l| l > log2(1.5))
+let down = found(|l| l < 0 - log2(1.5))
+let go_up = go_of(up)
+let go_down = go_of(down)
+println(f"up {len(up)}, down {len(down)}; GO terms {len(go_up)} and {len(go_down)}")
+write_csv(go_up |> select("ID", "Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "Count", "log2_Enrichment"), "go_up.csv")
+write_csv(go_down |> select("ID", "Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "Count", "log2_Enrichment"), "go_down.csv")
+let five = |t, direction| t |> head(5) |> mutate("direction", |r| direction) |> map(|r| r)
+let both = from_records([...five(go_up, "up"), ...five(go_down, "down")]) |> mutate("label", |r| sci(r["p.adjust"]))
+save_svg(layered_plot(both, {x: "Description", y: "log2_Enrichment", x_levels: reverse(both.Description), fill_by: "direction",
+    palette: {up: "red", down: "darkgreen"}, flip: true, width: 1000, height: 600, xlabel: "", ylabel: "log2_Enrichment",
+    layers: [{geom: "col"}, {geom: "text", label: "label", color: "white", hjust: 1}]}), "up_down.svg")

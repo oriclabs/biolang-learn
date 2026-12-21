@@ -1,0 +1,14 @@
+let gse = read_rdata("data/gse.rda", {factors: "levels"}).gse
+let col_data = gse.colData.listData
+let counts = gse.assays.data.listData.counts |> mat_map(|x| round(x, {half: "even"}))
+
+# 1. A gene whose whole counts are all 0: Salmon gave it less than half a read everywhere.
+let empty = row_sums(counts) |> filter(|n| n == 0) |> len()
+println(f"1. {empty} genes")
+
+# 2. With N61311 as the reference cell line, the others are compared with it.
+let samples = colnames(counts)
+let dex = col_data.condition.values |> map(|v| if v == "Untreated" { "untrt" } else { "trt" })
+let info = table(range(0, len(samples)) |> map(|j| {sample: samples[j], cell: col_data.donor.values[j], dex: dex[j]}))
+let design = model_matrix(info, "~ cell + dex", {rows: "sample", reference: {cell: "N61311", dex: "untrt"}})
+println(f"2. {colnames(design) |> join(\", \")}")

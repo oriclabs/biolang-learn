@@ -3,12 +3,12 @@
   "runs": {
     "biolang": {
       "state": "RAN",
-      "date": "2026-12-16",
-      "version": "1.9.1",
-      "build": "BioLang course-parts-brs 3b416f25 (DESeq2's dispersion search), local build",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses 2a490d88",
       "system": "win32 x64",
-      "inputs": "3a2a61bb6ae2298b",
-      "seconds": 1.2,
+      "inputs": "7feb006f7641b9b9",
+      "seconds": 0.9,
       "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6512 genes, 3104 up and 3408 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
       "tables": "b8489676ac4fae8e"
     },
@@ -42,23 +42,17 @@
     },
     "bioconductor": {
       "state": "RAN",
-      "date": "2026-12-16",
+      "date": "2026-12-21",
       "version": "1.50.2",
       "system": "win32 x64",
       "inputs": "5dc621c267a0cc81",
-      "seconds": 16.6,
+      "seconds": 21.7,
       "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6511 genes, 3103 up and 3408 down\nmore than doubled or halved: 509 genes, 215 after shrinking\nsaved overexpression.csv and the plots",
       "tables": "ff70bdd397bea609"
     },
     "pydeseq2": {
-      "state": "RAN",
-      "date": "2026-12-16",
-      "version": "0.7.0",
-      "system": "win32 x64",
-      "inputs": "1bc152fabcc36e00",
-      "seconds": 63.8,
-      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 3792 genes\nchange: 6567 genes, 3150 up and 3417 down\nmore than doubled or halved: 621 genes, 226 after shrinking\nsaved overexpression.csv and the plots",
-      "tables": "fd85442107a7136c"
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
     }
   },
   "comparisons": {
@@ -168,119 +162,6 @@
         "state": "DIFFERENT",
         "reason": "SEARCH"
       }
-    ],
-    "pydeseq2": [
-      {
-        "table": "overexpression.csv",
-        "column": "base_mean",
-        "rows": 23368,
-        "same": 23368,
-        "share": 1,
-        "typical": 0,
-        "state": "MATCH"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "log2fc",
-        "rows": 23368,
-        "same": 14495,
-        "share": 0.6202927079767203,
-        "typical": 0.0007685151649458103,
-        "worst": {
-          "row": "ADCYAP1",
-          "ours": 0,
-          "theirs": -0.041106221721172814
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "se",
-        "rows": 23368,
-        "same": 4979,
-        "share": 0.21306915439917837,
-        "typical": 0.01817629434734375,
-        "worst": {
-          "row": "TDRD9",
-          "ours": 1.9047336150685845,
-          "theirs": 3.3093604605503226
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "pvalue",
-        "rows": 23368,
-        "same": 11686,
-        "share": 0.500085587127696,
-        "typical": 0.03457692801547104,
-        "worst": {
-          "row": "HNRNPU-AS1",
-          "ours": 1.4594129280474856e-7,
-          "theirs": 4.946551377656385e-15
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "padj",
-        "rows": 23368,
-        "same": 13834,
-        "share": 0.5920061622731941,
-        "typical": 0.035838182889120954,
-        "worst": {
-          "row": "ABCA13",
-          "ours": null,
-          "theirs": 0.3993520123899063
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "shrunk",
-        "rows": 23368,
-        "same": 7569,
-        "share": 0.3239044847654913,
-        "typical": 0.008089808846328927,
-        "worst": {
-          "row": "ATP1A1OS",
-          "ours": -0.00041041620832325387,
-          "theirs": 0.0003378554638707586
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "shrunk_sd",
-        "rows": 23368,
-        "same": 4377,
-        "share": 0.187307428962684,
-        "typical": 0.009054845161532122,
-        "worst": {
-          "row": "MYO18B",
-          "ours": 0.27063913427652897,
-          "theirs": 1.7371409759026275
-        },
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      },
-      {
-        "table": "overexpression.csv",
-        "column": "list",
-        "ours": 6512,
-        "theirs": 6567,
-        "shared": 6490,
-        "rows": 6589,
-        "same": 6490,
-        "share": 0.9849749582637729,
-        "state": "DIFFERENT",
-        "reason": "METHOD"
-      }
     ]
   },
   "figures": {
@@ -292,10 +173,6 @@
       "bioconductor": {
         "state": "SAVED",
         "file": "figures/bioconductor-ma.png"
-      },
-      "pydeseq2": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-ma.png"
       }
     },
     "ma_shrunk.png": {
@@ -306,17 +183,13 @@
       "bioconductor": {
         "state": "SAVED",
         "file": "figures/bioconductor-ma_shrunk.png"
-      },
-      "pydeseq2": {
-        "state": "SAVED",
-        "file": "figures/pydeseq2-ma_shrunk.png"
       }
     }
   },
   "proof": {
     "state": "PROVED",
-    "date": "2026-12-16",
-    "inputs": "13d79c11394f5af1",
+    "date": "2026-12-21",
+    "inputs": "de2b82f8c6ab16ea",
     "rows": [
       {
         "table": "overexpression.csv",
@@ -414,8 +287,8 @@
   },
   "exercises": {
     "state": "MATCH",
-    "date": "2026-12-16",
-    "inputs": "00c925b27a656575"
+    "date": "2026-12-21",
+    "inputs": "c48f118c0297e3db"
   },
   "problems": []
 }

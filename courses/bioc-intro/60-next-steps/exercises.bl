@@ -1,0 +1,7 @@
+# 1. How many genes of the counts are protein coding and on the X chromosome?
+let genes = read_csv("data/gene_metadata.csv")
+println(f"1. {genes |> filter(|g| g.gene_biotype == \"protein_coding\" && g.chromosome_name == \"X\") |> nrow()}")
+
+# 2. How many samples are from female mice that were not infected?
+let samples = read_csv("data/sample_metadata.csv")
+println(f"2. {samples |> filter(|s| s.sex == \"Female\" && s.infection == \"NonInfected\") |> nrow()}")

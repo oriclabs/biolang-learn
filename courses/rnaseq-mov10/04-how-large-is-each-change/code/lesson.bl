@@ -13,7 +13,7 @@ println(f"genes {len(counts)} samples {len(samples)}")
 
 # Test the overexpression against the control.
 let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
-let test = nb_test(fit, "groupoverexpression", {alpha: 0.05})
+let test = nb_test(fit, {factor: "group", level: "overexpression", versus: "control"}, {alpha: 0.05})
 let s = test.summary
 println(f"no reads: {s.no_counts} genes")
 println(f"an outlying count: {s.outliers} genes")

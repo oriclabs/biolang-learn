@@ -1,0 +1,259 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.9.2",
+      "build": "notebook-courses 2a490d88",
+      "system": "win32 x64",
+      "inputs": "d05b9d8e786026e4",
+      "seconds": 2.3,
+      "output": "Table: 8 rows x 3 cols\n sample     | sv1                 | sv2                  \n <str>      | <dbl>               | <dbl>                \n -----------+---------------------+----------------------\n SRR1039508 | 0.20961710546521503 | 0.37402682254751757  \n SRR1039509 | 0.21392375566630403 | 0.38481048046678085  \n SRR1039512 | 0.14863193671437994 | 0.1947867424945987   \n SRR1039513 | 0.13146819030128543 | 0.24741213494775666  \n SRR1039516 | 0.25530529723584244 | -0.5338883579878508  \n SRR1039517 | 0.25695616963097867 | -0.5682827461112971  \n SRR1039520 | -0.623846198768358  | -0.050132746191218706\n SRR1039521 | -0.5920562562456468 | -0.04873233016628763 \n\nsva genes: 16637\ndesign with SV: (Intercept) sv1 sv2 dextrt\nTable: 8 rows x 3 cols\n sample     | w1                    | w2                   \n <str>      | <dbl>                 | <dbl>                \n -----------+-----------------------+----------------------\n SRR1039508 | 0.26933275925508154   | 0.41099386000038673  \n SRR1039509 | 0.2830902658416191    | 0.5195974173066281   \n SRR1039512 | -0.012609630944111454 | 0.021162925219911914 \n SRR1039513 | 0.14401331002181783   | 0.08655173862191834  \n SRR1039516 | -0.584659659892466    | 0.013147764343717977 \n SRR1039517 | -0.5983500918854604   | 0.0001659117805983933\n SRR1039520 | 0.21813264548817995   | -0.5302085105525582  \n SRR1039521 | 0.2810504021153404    | -0.5214111067206045  \n\nruv genes: 16637, controls: 10504\ndesign with W: (Intercept) w1 w2 dextrt",
+      "tables": "75509b2f1d7a9087"
+    },
+    "bioconductor-batch": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "1.44.0",
+      "system": "win32 x64",
+      "inputs": "fb2acd6902709380",
+      "seconds": 12.3,
+      "output": "Number of significant surrogate variables is:  2 \nIteration (out of 5 ):1  2  3  4  5             [,1]        [,2]\n[1,]  0.2096171  0.37402683\n[2,]  0.2139238  0.38481049\n[3,]  0.1486319  0.19478674\n[4,]  0.1314682  0.24741213\n[5,]  0.2553053 -0.53388835\n[6,]  0.2569562 -0.56828274\n[7,] -0.6238462 -0.05013275\n[8,] -0.5920563 -0.04873234\n\nsva genes: 16637 \n                   W_1           W_2\nSRR1039508  0.26933276  0.4109938600\nSRR1039509  0.28309027  0.5195974173\nSRR1039512 -0.01260963  0.0211629252\nSRR1039513  0.14401331  0.0865517386\nSRR1039516 -0.58465966  0.0131477643\nSRR1039517 -0.59835009  0.0001659118\nSRR1039520  0.21813265 -0.5302085106\nSRR1039521  0.28105040 -0.5214111067\nruv genes: 16637 controls: 10504",
+      "tables": "82d61cc6b0deed7c"
+    },
+    "pydeseq2-plotting": {
+      "state": "RAN",
+      "date": "2026-12-21",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "7bc59cef2114bdd8",
+      "seconds": 55.4,
+      "output": "sv1       sv2\nSRR1039508  0.194290  0.372627\nSRR1039509  0.198211  0.375661\nSRR1039512  0.157081  0.213716\nSRR1039513  0.152872  0.247247\nSRR1039516  0.256354 -0.532302\nSRR1039517  0.259037 -0.569257\nSRR1039520 -0.625159 -0.057385\nSRR1039521 -0.592686 -0.050306\nsva genes: 16637\ndesign with SV: (Intercept) sv1 sv2 dextrt\n                  w1        w2\nSRR1039508  0.307302  0.373698\nSRR1039509  0.326162  0.507699\nSRR1039512  0.007431 -0.000885\nSRR1039513  0.186145  0.041963\nSRR1039516 -0.585210  0.088110\nSRR1039517 -0.597399  0.073537\nSRR1039520  0.146905 -0.542042\nSRR1039521  0.208664 -0.542079\nruv genes: 16637, controls: 10489\ndesign with W: (Intercept) w1 w2 dextrt",
+      "tables": "daa358b0f33c1d6b"
+    }
+  },
+  "comparisons": {
+    "bioconductor-batch": [
+      {
+        "table": "factors.csv",
+        "column": "cell",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "factors.csv",
+        "column": "dex",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "factors.csv",
+        "column": "sv1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.925347225588279e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "factors.csv",
+        "column": "sv2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.1849759843494976e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "factors.csv",
+        "column": "w1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.1726446891658996e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "factors.csv",
+        "column": "w2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 7.956959214364386e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "sva_weights.csv",
+        "column": "weight_gam",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sva_weights.csv",
+        "column": "weight_b",
+        "rows": 16637,
+        "same": 16637,
+        "share": 1,
+        "typical": 6.437462565392764e-9,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-plotting": [
+      {
+        "table": "factors.csv",
+        "column": "cell",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "factors.csv",
+        "column": "dex",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "factors.csv",
+        "column": "sv1",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.053788751416466024,
+        "worst": {
+          "row": "SRR1039513",
+          "ours": 0.13146819030128543,
+          "theirs": 0.15287225920186448
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "factors.csv",
+        "column": "sv2",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.02377647900191651,
+        "worst": {
+          "row": "SRR1039520",
+          "ours": -0.050132746191218706,
+          "theirs": -0.057385128297968435
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "factors.csv",
+        "column": "w1",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.2263381128801494,
+        "worst": {
+          "row": "SRR1039512",
+          "ours": -0.012609630944111454,
+          "theirs": 0.00743123784034859
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "factors.csv",
+        "column": "w2",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.5151631836743096,
+        "worst": {
+          "row": "SRR1039512",
+          "ours": 0.021162925219911914,
+          "theirs": -0.0008854519691921803
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "sva_weights.csv",
+        "column": "weight_gam",
+        "rows": 16637,
+        "same": 8560,
+        "share": 0.5145158381919818,
+        "typical": 0,
+        "worst": {
+          "row": "ENSG00000000457.13",
+          "ours": 0.18374262458478918,
+          "theirs": 0
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "sva_weights.csv",
+        "column": "weight_b",
+        "rows": 16637,
+        "same": 988,
+        "share": 0.059385706557672654,
+        "typical": 0.14928367318090338,
+        "worst": {
+          "row": "ENSG00000000457.13",
+          "ours": 0.004014458736884885,
+          "theirs": 0
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "sva.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sva.svg"
+      },
+      "bioconductor-batch": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-batch-sva.svg"
+      },
+      "pydeseq2-plotting": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-plotting-sva.svg"
+      }
+    },
+    "ruv.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ruv.svg"
+      },
+      "bioconductor-batch": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-batch-ruv.svg"
+      },
+      "pydeseq2-plotting": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-plotting-ruv.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-21",
+    "inputs": "706400344df85839"
+  },
+  "problems": []
+}

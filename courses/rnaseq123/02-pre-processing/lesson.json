@@ -1,0 +1,406 @@
+{
+ "schema": 3,
+ "id": "rnaseq123-pre-processing",
+ "type": "lesson",
+ "title": "How do raw counts become values that can be compared between samples?",
+ "summary": "How do raw counts become values that can be compared between samples? The nine mouse mammary samples as log counts per million: the genes with too few reads left out, the libraries scaled by TMM, and the samples placed on an MDS plot, where the three cell types stand apart.",
+ "category": "RNA-seq",
+ "tags": [
+  "log-CPM",
+  "filtering",
+  "TMM",
+  "normalisation",
+  "MDS"
+ ],
+ "level": "Beginner",
+ "minutes": 25,
+ "needs": [],
+ "biolang": "1.10.0",
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "rnaseq123",
+  "title": "RNA-seq with limma, Glimma and edgeR, in every language",
+  "order": 2
+ },
+ "source": {
+  "title": "RNA-seq analysis is easy as 1-2-3 with limma, Glimma and edgeR (RNAseq123 1.34.0)",
+  "authors": "authors of the RNAseq123 workflow, Charity W. Law, Monther Alhamdoosh, Shian Su, Xueyi Dong, Luyi Tian, Gordon K. Smyth and Matthew E. Ritchie",
+  "url": "https://bioconductor.org/packages/release/workflows/vignettes/RNAseq123/inst/doc/limmaWorkflow.html",
+  "licence": "Artistic-2.0",
+  "licenceUrl": "https://opensource.org/license/artistic-2-0",
+  "changed": "The steps follow the workflow's section \"Data pre-processing\" one by one; the R reference is the workflow's own code, building the counts from data/ as \"Data packaging\" does, saving the figures at the workflow's sizes and writing the tables the other programs write. Glimma's interactive MDS page is drawn as one picture of its first view. The text and the other code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/GSM1545535_10_6_5_11.txt.gz",
+   "title": "The gene counts of 10_6_5_11, a LP sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 178740,
+   "sha256": "86a0ab7dae3c82a843a29f9f2560bacc1f064c27acbcf66d992caf49c0191ac8",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545535_10_6_5_11.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545536_9_6_5_11.txt.gz",
+   "title": "The gene counts of 9_6_5_11, a ML sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 179754,
+   "sha256": "9c303254fe1ea6b790edcf0eef39a145eb1c545fddcfd27d27e415877cad2b7e",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545536_9_6_5_11.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545538_purep53.txt.gz",
+   "title": "The gene counts of purep53, a basal sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 182457,
+   "sha256": "f8ac0367ac30b600475903561da423b4624afa86a4ee3ccd348dd65190c69d51",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545538_purep53.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545539_JMS8-2.txt.gz",
+   "title": "The gene counts of JMS8-2, a basal sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 181725,
+   "sha256": "399c79362221f671e2c48c77e519ec57b0ee77cb038d5851f869b287f6cfffc1",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545539_JMS8-2.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545540_JMS8-3.txt.gz",
+   "title": "The gene counts of JMS8-3, a ML sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 183039,
+   "sha256": "ca69edbeaf9d856879c45242c564561c016bd8cd362045d622116a9308259ba0",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545540_JMS8-3.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545541_JMS8-4.txt.gz",
+   "title": "The gene counts of JMS8-4, a LP sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 181787,
+   "sha256": "28058437e15ab2edaabe5b88446ea3913465d1888f25522ae20d6314be8cfb58",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545541_JMS8-4.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545542_JMS8-5.txt.gz",
+   "title": "The gene counts of JMS8-5, a basal sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 181948,
+   "sha256": "ea620bc306a342ed324e6c222c955301cd38c1d25ea258849febd0fd04e5a450",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545542_JMS8-5.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545544_JMS9-P7c.txt.gz",
+   "title": "The gene counts of JMS9-P7c, a ML sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 177793,
+   "sha256": "8990a9f78e7cb08b723550615d59d9161546cd6edf0421f8ef538c2173af3d23",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545544_JMS9-P7c.txt.gz"
+   }
+  },
+  {
+   "path": "data/GSM1545545_JMS9-P8c.txt.gz",
+   "title": "The gene counts of JMS9-P8c, a LP sample",
+   "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE63310&format=file",
+   "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63310",
+   "bytes": 177071,
+   "sha256": "bb1b2d1ee9cd99bafc5761f468ce926119872a4b11be3718b4a87276631040b2",
+   "archive": {
+    "format": "tar",
+    "sha256": "d2567b6753711e86820acbed4a4786ea1c57c59212503a8622b56982bcd53e44",
+    "bytes": 1996800,
+    "member": "GSM1545545_JMS9-P8c.txt.gz"
+   }
+  },
+  {
+   "path": "data/org.Mm.eg.sqlite",
+   "title": "The mouse gene database of org.Mm.eg.db 3.22.0: each Entrez ID's symbol",
+   "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Mm.eg.db_3.22.0.tar.gz",
+   "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Mm.eg.db.html",
+   "bytes": 398618624,
+   "sha256": "663501f1f2de03c1b2d4e30ad407607b65ec299242c9e0f4b3bced7e35c5b424",
+   "archive": {
+    "format": "tar.gz",
+    "sha256": "63eb3ea5b0da0a1650007eaf6c27aa7de4738e7b3ff03c94851fbbb9da52919a",
+    "bytes": 92817018,
+    "member": "org.Mm.eg.db/inst/extdata/org.Mm.eg.sqlite"
+   }
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "RNAseq123 workflow (Bioconductor 3.22)",
+   "url": "https://bioconductor.org/packages/3.22/workflows/html/RNAseq123.html"
+  }
+ ],
+ "references": [
+  {
+   "id": "bioconductor-limma",
+   "name": "R",
+   "tool": "edgeR, limma, Glimma and Mus.musculus",
+   "file": "reference/bioconductor.R",
+   "run": "Rscript bioconductor.R",
+   "made": "The workflow's own code, reading the files from data/, with the figures saved and the tables the other programs write",
+   "differences": []
+  },
+  {
+   "id": "pandas",
+   "name": "Python reference",
+   "tool": "pandas, numpy and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us: edgeR's cpm(), filterByExpr() and TMM from their help pages and Robinson & Oshlack (2010), and limma's leading log fold change from plotMDS()'s help page",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "kept.csv",
+   "rows": "genes",
+   "what": "The genes kept by filtering, with their symbols",
+   "columns": [
+    "symbol"
+   ]
+  },
+  {
+   "file": "samples.csv",
+   "rows": "samples",
+   "what": "Each sample's library size after filtering, its TMM factor, and its factor in the workflow's example",
+   "columns": [
+    "lib_size",
+    "norm_factor",
+    "example_norm_factor"
+   ]
+  },
+  {
+   "file": "log_cpm.csv",
+   "rows": "genes",
+   "what": "The log counts per million of the kept genes, with the TMM factors",
+   "columns": [
+    "10_6_5_11",
+    "9_6_5_11",
+    "purep53",
+    "JMS8-2",
+    "JMS8-3",
+    "JMS8-4",
+    "JMS8-5",
+    "JMS9-P7c",
+    "JMS9-P8c"
+   ]
+  },
+  {
+   "file": "mds.csv",
+   "rows": "samples",
+   "what": "Each sample's place on the first four dimensions of the MDS plot",
+   "columns": [
+    "dim1",
+    "dim2",
+    "dim3",
+    "dim4"
+   ]
+  },
+  {
+   "file": "mds_variance.csv",
+   "rows": "dimensions",
+   "what": "The share of the variance on each of the first four dimensions",
+   "columns": [
+    "var_explained"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "density.svg",
+   "what": "The density of each sample's log-CPM before and after filtering, with the cutoff dotted",
+   "step": "Plot the densities before and after.",
+   "references": {
+    "bioconductor-limma": "density.svg",
+    "pandas": "density.svg"
+   }
+  },
+  {
+   "file": "normalisation.svg",
+   "what": "Boxplots of log-CPM in the workflow's example, before and after TMM",
+   "step": "Normalise gene expression distributions.",
+   "references": {
+    "bioconductor-limma": "normalisation.svg",
+    "pandas": "normalisation.svg"
+   }
+  },
+  {
+   "file": "mds.svg",
+   "what": "MDS plots of the samples: dimensions 1 and 2 by cell type, 3 and 4 by lane",
+   "step": "Unsupervised clustering of samples.",
+   "references": {
+    "bioconductor-limma": "mds.svg",
+    "pandas": "mds.svg"
+   },
+   "numbers": "mds.csv"
+  },
+  {
+   "file": "mds_glimma.svg",
+   "what": "Glimma's MDS page, its first view: dimensions 1 and 2 by cell type beside the variance of each dimension",
+   "step": "Explore the MDS plot interactively.",
+   "references": {
+    "pandas": "mds_glimma.svg"
+   },
+   "numbers": "mds_variance.csv"
+  }
+ ],
+ "columns": {
+  "gene": "Entrez gene ID",
+  "sample": "Sample",
+  "symbol": "Gene symbol",
+  "lib_size": "Library size, the reads of the kept genes",
+  "norm_factor": "TMM factor",
+  "example_norm_factor": "TMM factor in the example",
+  "dimension": "MDS dimension",
+  "var_explained": "Share of the variance",
+  "dim1": "Dimension 1",
+  "dim2": "Dimension 2",
+  "dim3": "Dimension 3",
+  "dim4": "Dimension 4",
+  "10_6_5_11": "log-CPM in 10_6_5_11",
+  "9_6_5_11": "log-CPM in 9_6_5_11",
+  "purep53": "log-CPM in purep53",
+  "JMS8-2": "log-CPM in JMS8-2",
+  "JMS8-3": "log-CPM in JMS8-3",
+  "JMS8-4": "log-CPM in JMS8-4",
+  "JMS8-5": "log-CPM in JMS8-5",
+  "JMS9-P7c": "log-CPM in JMS9-P7c",
+  "JMS9-P8c": "log-CPM in JMS9-P8c"
+ },
+ "checks": [
+  {
+   "what": "Genes without a read in any sample",
+   "pattern": "genes without a read in any sample: (\\d+)"
+  },
+  {
+   "what": "Genes kept",
+   "pattern": "genes kept: (\\d+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "Bioconductor",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Counts per million, or their log",
+    "cpm_matrix(counts, {log: true})",
+    "cpm(x, log = TRUE)",
+    "counts / lib * 1e6, np.log2(...)"
+   ],
+   [
+    "Keep the genes with enough reads",
+    "filter_by_expr(counts, {group})",
+    "filterByExpr(x, group = group)",
+    "written from filterByExpr's help page"
+   ],
+   [
+    "Kernel density",
+    "kernel_density(values)",
+    "density(values)",
+    "written with R's bw.nrd0"
+   ],
+   [
+    "TMM factors",
+    "tmm_factors(counts)",
+    "calcNormFactors(x, method = \"TMM\")",
+    "written from Robinson & Oshlack (2010)"
+   ],
+   [
+    "Distances for an MDS plot",
+    "leading_fc_distances(lcpm, {top: 500})",
+    "plotMDS(lcpm)",
+    "the 500 largest squared differences of each pair"
+   ],
+   [
+    "Classical scaling",
+    "cmdscale(distances, 4)",
+    "plotMDS(lcpm)$eigen.vectors",
+    "np.linalg.eigh on the centred squared distances"
+   ],
+   [
+    "Plots side by side",
+    "plot_grid(plots, {columns: 2, tight: true})",
+    "par(mfrow = c(1, 2))",
+    "plt.subplots(1, 2)"
+   ]
+  ]
+ },
+ "explained": [
+  "**The sign of an MDS dimension:** each dimension could be drawn either way round. Each program turns its dimensions so that the first sample, 10_6_5_11, falls where R puts it."
+ ],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "15607",
+   "10_6_5_11 0.894"
+  ]
+ }
+}

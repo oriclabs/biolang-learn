@@ -1,0 +1,27 @@
+# Exercises for "Data pre-processing".
+
+# The counts, as in the lesson.
+let files = ["GSM1545535_10_6_5_11.txt", "GSM1545536_9_6_5_11.txt", "GSM1545538_purep53.txt",
+    "GSM1545539_JMS8-2.txt", "GSM1545540_JMS8-3.txt", "GSM1545541_JMS8-4.txt",
+    "GSM1545542_JMS8-5.txt", "GSM1545544_JMS9-P7c.txt", "GSM1545545_JMS9-P8c.txt"]
+let tables = files |> map(|f| read_tsv("data/" + f + ".gz"))
+let samples = files |> map(|f| replace(slice(f, 11, len(f)), ".txt", ""))
+let genes = tables[0].EntrezID |> map(|g| str(g))
+let rows = range(0, len(genes)) |> map(|i| {
+    let row = {gene: genes[i]}
+    for j in range(0, len(samples)) { row[samples[j]] = tables[j].Count[i] }
+    row
+})
+let counts = table(rows)
+let group = ["LP", "ML", "Basal", "Basal", "ML", "LP", "Basal", "ML", "LP"]
+
+# 1. How many genes are kept when a gene needs 20 reads in a library of the median size, rather
+#    than 10?
+let keep20 = filter_by_expr(counts, {group: group, min_count: 20})
+println(f"1. {len(keep20 |> filter(|k| k))}")
+
+# 2. After filtering, which sample has the smallest TMM factor, and what is it to three decimals?
+let keep = filter_by_expr(counts, {group: group})
+let tmm = tmm_factors(table(range(0, len(rows)) |> filter(|i| keep[i]) |> map(|i| rows[i])))
+let j = range(0, len(samples)) |> sort_by(|k| tmm.factors[k]) |> first()
+println(f"2. {samples[j]} {round(tmm.factors[j], 3)}")

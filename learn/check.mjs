@@ -37,6 +37,7 @@ export function review(folder, { strict = false } = {}) {
     must(/^[0-9a-f]{64}$/.test(d.sha256 ?? ""), `${d.path}: sha256 is missing`);
     for (const f of ["title", "url", "page", "bytes"]) must(d[f], `${d.path}: ${f} is missing`);
     if (d.archive) for (const f of ["member", "sha256", "bytes"]) must(d.archive[f], `${d.path}: archive.${f} is missing`);
+    if (d.archive) must([undefined, "zip", "tar.gz", "tar"].includes(d.archive.format), `${d.path}: archive.format is zip, tar.gz or tar, not ${d.archive.format}`);
   }
   const ids = facts.implementations.map((p) => p.id);
   for (const id of LANGUAGES) must(ids.includes(id) || facts.missing?.[id], `no program for ${id}, and no reason in "missing"`);
@@ -59,6 +60,10 @@ export function review(folder, { strict = false } = {}) {
   }
   if (there(facts.exercises.file)) must(facts.exercises.answers.length, "the exercises have no answers");
   if (facts.proof) there(facts.proof.file);
+  // The page names each compared column, so each needs its words in "columns".
+  for (const t of facts.tables ?? []) {
+    for (const c of t.columns ?? []) must(facts.columns?.[c], `${t.file}: say what the column ${c} is, in "columns"`);
+  }
   const steps = [...read(folder, "lesson.md").matchAll(/^## Step: (.*)$/gm)].map((m) => m[1]);
   for (const f of facts.figures ?? []) {
     must(/\.(png|svg)$/.test(f.file), `${f.file}: a figure is a PNG or an SVG`);
