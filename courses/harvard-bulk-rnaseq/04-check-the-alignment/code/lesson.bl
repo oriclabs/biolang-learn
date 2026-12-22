@@ -1,0 +1,67 @@
+# Align RNA-seq reads to the genome with STAR, and check with Qualimap where they fall.
+
+# Unpack the reads and the genome.
+let folder = "data/unix_lesson"
+unzip("data/unix_lesson.zip", folder)
+let samples = ["Irrel_kd_1", "Irrel_kd_2", "Irrel_kd_3", "Mov10_oe_1", "Mov10_oe_2", "Mov10_oe_3"]
+let tool = |image, command| {
+    let run = container_run(f"quay.io/biocontainers/{image}", command)
+    if run.exit_code != 0 { error(run.stderr) }
+}
+
+# Build the genome index.
+mkdir("results/STAR")
+tool("star:2.7.11b--h5ca1c30_8", f"STAR --runMode genomeGenerate --runThreadN 4 --genomeDir results/index --outTmpDir /tmp/star --genomeFastaFiles {folder}/chr1.fa --sjdbGTFfile {folder}/chr1-hg19_genes.gtf --sjdbOverhang 99 --genomeSAindexNbases 12 --genomeSAsparseD 4 --limitGenomeGenerateRAM 3000000000 --outFileNamePrefix results/index_")
+
+# Align the reads of every sample.
+samples |> each(|s| tool("star:2.7.11b--h5ca1c30_8", f"STAR --runThreadN 4 --genomeDir results/index --outTmpDir /tmp/star --readFilesIn {folder}/{s}.subset.fq --outFileNamePrefix results/STAR/{s}_ --outSAMtype BAM SortedByCoordinate --outSAMunmapped Within --outSAMattributes Standard --limitBAMsortRAM 1000000000"))
+
+# See how many reads found a place.
+let mapping = samples |> map(|s| {
+    let lines = read_text(f"results/STAR/{s}_Log.final.out") |> split("\n") |> filter(|l| contains(l, "|")) |> map(|l| split(l, "|") |> map(|x| trim(x)))
+    let value = |name| float(replace((lines |> filter(|l| l[0] == name) |> first())[1], "%", ""))
+    {sample: s, reads: int(value("Number of input reads")), unique: value("Uniquely mapped reads %"), several: value("% of reads mapped to multiple loci"), too_short: value("% of reads unmapped: too short"), splices: int(value("Number of splices: Total")), known: int(value("Number of splices: Annotated (sjdb)"))}
+})
+mapping |> each(|r| println(f"{r.sample}: {r.unique:.2f}% in one place, {r.several:.2f}% in several, {r.too_short:.2f}% nowhere"))
+
+# Look at a read that spans an intron.
+let bam = |s| f"results/STAR/{s}_Aligned.sortedByCoord.out.bam"
+let alignments = read_bam(bam("Mov10_oe_1")) |> to_records()
+let spliced = alignments |> filter(|a| contains(a.cigar, "N"))
+let one = spliced |> first()
+println(f"{one.qname} starts at {one.rname}:{one.pos}, {one.cigar}")
+println(f"{len(spliced)} of {len(alignments)} lines have an intron in them")
+
+# Run Qualimap on two samples.
+let checked = ["Irrel_kd_1", "Mov10_oe_1"]
+checked |> each(|s| tool("qualimap:2.2.2c--hdfd78af_2", f"qualimap rnaseq -outdir results/qualimap/{s} -a proportional -bam {bam(s)} -p strand-specific-reverse -gtf {folder}/chr1-hg19_genes.gtf --java-mem-size=2500M"))
+
+# See where the reads fall.
+unzip("data/full_qualimap.zip", "data/full_qualimap")
+let reports = [["Irrel_kd_1", "results/qualimap/Irrel_kd_1"], ["Mov10_oe_1", "results/qualimap/Mov10_oe_1"], ["Mov10_oe_1, all reads", "data/full_qualimap"]]
+let report = |path| {
+    let lines = read_text(f"{path}/rnaseq_qc_results.txt") |> split("\n") |> filter(|l| contains(l, " = ")) |> map(|l| split(trim(l), " = "))
+    |name| trim((lines |> filter(|l| trim(l[0]) == name) |> first())[1])
+}
+let origin = reports |> flat_map(|r| ["exonic", "intronic", "intergenic"] |> map(|place| {
+    let text = split(report(r[1])(place), " (")
+    {id: f"{r[0]}, {place}", sample: r[0], place: place, alignments: int(replace(text[0], ",", "")), percent: float(replace(text[1], "%)", ""))}
+}))
+origin |> each(|r| println(f"{r.id}: {r.percent:.2f}%"))
+layered_plot(table(origin), {x: "place", y: "percent", color_by: "sample", geom: "point", width: 800, height: 500, title: "Where the reads fall", xlabel: "Place", ylabel: "Percent of alignments"}) |> save_svg("origin.svg")
+
+# Follow the coverage along the genes.
+let coverage = reports |> flat_map(|r| {
+    let folder_of = if contains(r[1], "full") { r[1] } else { f"{r[1]}/raw_data_qualimapReport" }
+    let rows = read_text(f"{folder_of}/coverage_profile_along_genes_(total).txt") |> trim() |> split("\n") |> drop(1) |> map(|l| split(l, "\t") |> map(|v| float(trim(v))))
+    let mean_depth = rows |> map(|v| v[1]) |> mean()
+    rows |> map(|v| {id: f"{r[0]}, {int(v[0])}", sample: r[0], position: int(v[0]), coverage: round(v[1] / mean_depth, 4)})
+})
+layered_plot(table(coverage), {x: "position", y: "coverage", color_by: "sample", geom: "point", width: 800, height: 500, title: "Coverage along the genes", xlabel: "Position in the gene, % from the 5' end", ylabel: "Coverage (1 = average)"}) |> save_svg("coverage.svg")
+let bias = reports |> map(|r| {sample: r[0], five_prime: float(report(r[1])("5' bias")), three_prime: float(report(r[1])("3' bias")), ratio: float(report(r[1])("5'-3' bias"))})
+bias |> each(|r| println(f"{r.sample}: 5' {r.five_prime:.2f}, 3' {r.three_prime:.2f}, ratio {r.ratio:.2f}"))
+
+write_csv(table(mapping), "mapping.csv")
+write_csv(table(origin), "origin.csv")
+write_csv(table(coverage), "coverage.csv")
+write_csv(table(bias), "bias.csv")
