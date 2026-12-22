@@ -1,0 +1,700 @@
+{
+ "schema": 3,
+ "id": "openintro-regression",
+ "type": "lesson",
+ "title": "How much does one thing tell about another?",
+ "summary": "Fit a straight line through data, check its residuals, test its slope and predict with it: age and thinking, height and weight, infant mortality, guppies, couples and beer.",
+ "category": "Statistics",
+ "tags": [
+  "linear regression",
+  "residuals",
+  "correlation",
+  "prediction",
+  "outliers"
+ ],
+ "level": "Beginner",
+ "minutes": 70,
+ "needs": [
+  "The t-test, as in the lesson before"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "openintro-biostat",
+  "title": "Introductory statistics for the life sciences, in every language",
+  "order": 6
+ },
+ "source": {
+  "title": "Introductory Statistics for the Life and Biomedical Sciences",
+  "authors": "Julie Vu and David Harrington (OpenIntro)",
+  "url": "https://www.openintro.org/book/biostat/",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changed": "The steps follow the book's sixth chapter, \"Simple linear regression\": its examples and plots in the same order, then the data of its exercises, with our own random numbers for the simulated plots. The text, the exercises and all the code are ours; this adapted lesson is under CC BY-SA 3.0 as well."
+ },
+ "datasets": [
+  {
+   "path": "data/prevend.samp.csv",
+   "title": "Age, RFFT score and health of 500 adults, the PREVEND study",
+   "url": "https://www.openintro.org/data/csv/prevend.samp.csv",
+   "page": "https://www.openintro.org/data/index.php?data=prevend.samp",
+   "bytes": 68218,
+   "sha256": "97e2dc7611451133c40a248eb7d253c82e723ab85db8711d9e94226885f0a4cd"
+  },
+  {
+   "path": "data/nhanes.samp.adult.500.csv",
+   "title": "500 adults of the US health survey NHANES",
+   "url": "https://www.openintro.org/data/csv/nhanes.samp.adult.500.csv",
+   "page": "https://www.openintro.org/data/index.php?data=nhanes.samp.adult.500",
+   "bytes": 166663,
+   "sha256": "fb73fc1cb8cb9faff9e498886fc2468724d4c773829784cd9d0b8115997696b3"
+  },
+  {
+   "path": "data/wdi.2011.csv",
+   "title": "World Development Indicators of 165 countries, 2011",
+   "url": "https://www.openintro.org/data/csv/wdi.2011.csv",
+   "page": "https://www.openintro.org/data/index.php?data=wdi.2011",
+   "bytes": 19495,
+   "sha256": "0f6bb6611e9a1faac482485ea4f26ba8bba5c6c0e4a1952e0dd4f3d620c9a66c"
+  },
+  {
+   "path": "data/census.2010.csv",
+   "title": "Infant mortality and doctors in the US states, 2010",
+   "url": "https://www.openintro.org/data/csv/census.2010.csv",
+   "page": "https://www.openintro.org/data/index.php?data=census.2010",
+   "bytes": 2084,
+   "sha256": "2b88b4d8f18adae825d86dd3ac83bfa06da788be7100f594b721fd5eb30c0b4f"
+  },
+  {
+   "path": "data/frog.csv",
+   "title": "431 egg clutches of frogs",
+   "url": "https://www.openintro.org/data/csv/frog.csv",
+   "page": "https://www.openintro.org/data/index.php?data=frog",
+   "bytes": 33916,
+   "sha256": "290b5a9f989ca993411df46300f0db0ceb6cc52e4eb0d3e2f4289b533212862b"
+  },
+  {
+   "path": "data/bdims.csv",
+   "title": "Body measurements of 507 active people",
+   "url": "https://www.openintro.org/data/csv/bdims.csv",
+   "page": "https://www.openintro.org/data/index.php?data=bdims",
+   "bytes": 58312,
+   "sha256": "7694a30e15119facffb9544a4857e2bb81e92a0395fafd52881e560c4a4c991e"
+  },
+  {
+   "path": "data/murders.csv",
+   "title": "Murders and poverty in 20 metropolitan areas",
+   "url": "https://www.openintro.org/data/csv/murders.csv",
+   "page": "https://www.openintro.org/data/index.php?data=murders",
+   "bytes": 475,
+   "sha256": "9a09eec468a294648c2dbc84000b489aca9b0ae71f320a660bdd97d94d99003d"
+  },
+  {
+   "path": "data/cats.csv",
+   "title": "Body and heart weight of 144 cats, from R's MASS",
+   "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/cc03c29690889dbe83089f5206e2422db8c3f71f/csv/MASS/cats.csv",
+   "page": "https://vincentarelbundock.github.io/Rdatasets/doc/MASS/cats.html",
+   "bytes": 1942,
+   "sha256": "b6beba5da29b0f64fc72fda982e01bd9080bfa19866196be087904127d0f713d"
+  },
+  {
+   "path": "data/orange_guppies.Rdata",
+   "title": "Size, colour and genetic variety of 147 male guppies",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_simple_linear_regression_oi_biostat/figures/eoce/guppies/orange_guppies.Rdata",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_simple_linear_regression_oi_biostat/figures/eoce/guppies/orange_guppies.Rdata",
+   "bytes": 2220,
+   "sha256": "77f32fc85f9d4eb9e1196416cdf83473cea3262bfd850ccb1ec3bf789ba2787e"
+  },
+  {
+   "path": "data/starbucks.csv",
+   "title": "Nutrition of 77 foods at Starbucks",
+   "url": "https://www.openintro.org/data/csv/starbucks.csv",
+   "page": "https://www.openintro.org/data/index.php?data=starbucks",
+   "bytes": 3612,
+   "sha256": "003ead57c6afed23c18f21bb86eaa7bbba49ea5b63f4058859e523fe0bc6b45d"
+  },
+  {
+   "path": "data/helmet.csv",
+   "title": "Bicycle helmets and reduced-fee lunches in 12 neighbourhoods",
+   "url": "https://www.openintro.org/data/csv/helmet.csv",
+   "page": "https://www.openintro.org/data/index.php?data=helmet",
+   "bytes": 105,
+   "sha256": "aeefc6ef418f0932ad5f6fffd2a0e0215b98fa13df4725d9541c75568a7c88ca"
+  },
+  {
+   "path": "data/bac.csv",
+   "title": "Beer and blood alcohol of 16 students",
+   "url": "https://www.openintro.org/data/csv/bac.csv",
+   "page": "https://www.openintro.org/data/index.php?data=bac",
+   "bytes": 169,
+   "sha256": "232ab7f03b60827e5fd48b5c702010cdead05739e03cea23febb76611ac30ea3"
+  },
+  {
+   "path": "data/husbands_wives.csv",
+   "title": "Ages and heights of 199 couples",
+   "url": "https://www.openintro.org/data/csv/husbands_wives.csv",
+   "page": "https://www.openintro.org/data/index.php?data=husbands_wives",
+   "bytes": 5015,
+   "sha256": "8078ee534bc0d1dccb4427e376288eea3853e7932acd3f7039990e8f2de36911"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Simple linear regression",
+   "url": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_simple_linear_regression_oi_biostat/TeX/ch_simple_linear_regression_oi_biostat.tex"
+  }
+ ],
+ "references": [
+  {
+   "id": "base-r",
+   "name": "R",
+   "tool": "base R",
+   "file": "reference/regression.R",
+   "run": "Rscript regression.R",
+   "made": "The book's tables and plots in base R, whose graphics draw the book's own figures. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas-scipy-rdata",
+   "name": "Python reference",
+   "tool": "numpy, scipy, pandas and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "lines.csv",
+   "rows": "lines",
+   "what": "Every line of the lesson",
+   "columns": [
+    "intercept",
+    "slope",
+    "r",
+    "r_squared",
+    "residual_sd"
+   ]
+  },
+  {
+   "file": "slopes.csv",
+   "rows": "slopes",
+   "what": "The test of each slope against 0, and its 95% interval",
+   "columns": [
+    "se_intercept",
+    "se_slope",
+    "t",
+    "p",
+    "lower",
+    "upper"
+   ]
+  },
+  {
+   "file": "same_test.csv",
+   "rows": "tests",
+   "what": "The slope between two groups and the t-test",
+   "columns": [
+    "difference",
+    "standard_error",
+    "t",
+    "df",
+    "p"
+   ]
+  },
+  {
+   "file": "predictions.csv",
+   "rows": "predictions",
+   "what": "Predictions with 95% intervals for the average and for a new observation",
+   "columns": [
+    "predicted",
+    "se_mean",
+    "mean_lower",
+    "mean_upper",
+    "se_new",
+    "new_lower",
+    "new_upper"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "frog_clutch.svg",
+   "what": "Clutch volume of frogs by body size: the spread grows",
+   "step": "Draw the points first.",
+   "references": {
+    "base-r": "frog_clutch.svg",
+    "pandas-scipy-rdata": "frog_clutch.svg"
+   }
+  },
+  {
+   "file": "rfft_age.svg",
+   "what": "Score on the RFFT, a test of thinking, by age, 500 adults",
+   "step": "Draw the points first.",
+   "references": {
+    "base-r": "rfft_age.svg",
+    "pandas-scipy-rdata": "rfft_age.svg"
+   }
+  },
+  {
+   "file": "rfft_line.svg",
+   "what": "The least squares line, and the residuals of three people",
+   "step": "Fit the line with the smallest squares.",
+   "references": {
+    "base-r": "rfft_line.svg",
+    "pandas-scipy-rdata": "rfft_line.svg"
+   }
+  },
+  {
+   "file": "weight_height.svg",
+   "what": "Weight by height of adults in the US, with the line",
+   "step": "Fit the line with the smallest squares.",
+   "references": {
+    "base-r": "weight_height.svg",
+    "pandas-scipy-rdata": "weight_height.svg"
+   }
+  },
+  {
+   "file": "line_shapes.svg",
+   "what": "Three made-up examples with their lines, and the residuals below",
+   "step": "Look at what the line leaves over.",
+   "references": {
+    "base-r": "line_shapes.svg",
+    "pandas-scipy-rdata": "line_shapes.svg"
+   }
+  },
+  {
+   "file": "rfft_residuals.svg",
+   "what": "Residuals of the RFFT scores, with the same three people",
+   "step": "Look at what the line leaves over.",
+   "references": {
+    "base-r": "rfft_residuals.svg",
+    "pandas-scipy-rdata": "rfft_residuals.svg"
+   }
+  },
+  {
+   "file": "weight_residuals.svg",
+   "what": "Residuals of weight: the largest are all above the line",
+   "step": "Look at what the line leaves over.",
+   "references": {
+    "base-r": "weight_residuals.svg",
+    "pandas-scipy-rdata": "weight_residuals.svg"
+   }
+  },
+  {
+   "file": "rfft_normal.svg",
+   "what": "The residuals of the RFFT are nearly normal",
+   "step": "Check that the residuals are normal.",
+   "references": {
+    "base-r": "rfft_normal.svg",
+    "pandas-scipy-rdata": "rfft_normal.svg"
+   }
+  },
+  {
+   "file": "weight_normal.svg",
+   "what": "The residuals of weight have a long upper tail",
+   "step": "Check that the residuals are normal.",
+   "references": {
+    "base-r": "weight_normal.svg",
+    "pandas-scipy-rdata": "weight_normal.svg"
+   }
+  },
+  {
+   "file": "mortality_hists.svg",
+   "what": "Infant mortality in 165 countries, and its logarithm",
+   "step": "Put two groups on a line.",
+   "references": {
+    "base-r": "mortality_hists.svg",
+    "pandas-scipy-rdata": "mortality_hists.svg"
+   }
+  },
+  {
+   "file": "sanitation.svg",
+   "what": "Log infant mortality by access to sanitation, with the line",
+   "step": "Put two groups on a line.",
+   "references": {
+    "base-r": "sanitation.svg",
+    "pandas-scipy-rdata": "sanitation.svg"
+   }
+  },
+  {
+   "file": "sanitation_residuals.svg",
+   "what": "Residuals: the spread of the two groups differs",
+   "step": "Put two groups on a line.",
+   "references": {
+    "base-r": "sanitation_residuals.svg",
+    "pandas-scipy-rdata": "sanitation_residuals.svg"
+   }
+  },
+  {
+   "file": "sanitation_normal.svg",
+   "what": "The residuals of log infant mortality are roughly normal",
+   "step": "Put two groups on a line.",
+   "references": {
+    "base-r": "sanitation_normal.svg",
+    "pandas-scipy-rdata": "sanitation_normal.svg"
+   }
+  },
+  {
+   "file": "doctors_dc.svg",
+   "what": "Infant mortality by doctors: with the District of Columbia (red) the line goes up",
+   "step": "Watch for a point that turns the line.",
+   "references": {
+    "base-r": "doctors_dc.svg",
+    "pandas-scipy-rdata": "doctors_dc.svg"
+   }
+  },
+  {
+   "file": "doctors_states.svg",
+   "what": "Without it the line goes down",
+   "step": "Watch for a point that turns the line.",
+   "references": {
+    "base-r": "doctors_states.svg",
+    "pandas-scipy-rdata": "doctors_states.svg"
+   }
+  },
+  {
+   "file": "doctors_residuals.svg",
+   "what": "Residuals of the 50 states",
+   "step": "Watch for a point that turns the line.",
+   "references": {
+    "base-r": "doctors_residuals.svg",
+    "pandas-scipy-rdata": "doctors_residuals.svg"
+   }
+  },
+  {
+   "file": "doctors_normal.svg",
+   "what": "The residuals of the 50 states are nearly normal",
+   "step": "Watch for a point that turns the line.",
+   "references": {
+    "base-r": "doctors_normal.svg",
+    "pandas-scipy-rdata": "doctors_normal.svg"
+   }
+  },
+  {
+   "file": "rfft_intervals.svg",
+   "what": "The line (blue), the interval for the average (solid) and for a new person (dashed)",
+   "step": "Predict an average and a new person.",
+   "references": {
+    "base-r": "rfft_intervals.svg",
+    "pandas-scipy-rdata": "rfft_intervals.svg"
+   }
+  },
+  {
+   "file": "shapes_1.svg",
+   "what": "Six clouds of points: which suit a line?",
+   "step": "Practise on judging a plot.",
+   "references": {
+    "base-r": "shapes_1.svg",
+    "pandas-scipy-rdata": "shapes_1.svg"
+   }
+  },
+  {
+   "file": "shapes_2.svg",
+   "what": "Six more",
+   "step": "Practise on judging a plot.",
+   "references": {
+    "base-r": "shapes_2.svg",
+    "pandas-scipy-rdata": "shapes_2.svg"
+   }
+  },
+  {
+   "file": "guess_residuals.svg",
+   "what": "What would the residuals look like?",
+   "step": "Practise on judging a plot.",
+   "references": {
+    "base-r": "guess_residuals.svg",
+    "pandas-scipy-rdata": "guess_residuals.svg"
+   }
+  },
+  {
+   "file": "residual_trends.svg",
+   "what": "Two sets of residuals: was the line a good choice?",
+   "step": "Practise on judging a plot.",
+   "references": {
+    "base-r": "residual_trends.svg",
+    "pandas-scipy-rdata": "residual_trends.svg"
+   }
+  },
+  {
+   "file": "outliers_1.svg",
+   "what": "One unusual point in each plot",
+   "step": "Practise on judging a plot.",
+   "references": {
+    "base-r": "outliers_1.svg",
+    "pandas-scipy-rdata": "outliers_1.svg"
+   }
+  },
+  {
+   "file": "outliers_2.svg",
+   "what": "One unusual point in each plot, rising trend",
+   "step": "Practise on judging a plot.",
+   "references": {
+    "base-r": "outliers_2.svg",
+    "pandas-scipy-rdata": "outliers_2.svg"
+   }
+  },
+  {
+   "file": "shoulder_height.svg",
+   "what": "Height by shoulder girth of 507 active people",
+   "step": "Practise on fitting a line.",
+   "references": {
+    "base-r": "shoulder_height.svg",
+    "pandas-scipy-rdata": "shoulder_height.svg"
+   }
+  },
+  {
+   "file": "hip_weight.svg",
+   "what": "Weight by hip girth of the same people",
+   "step": "Practise on fitting a line.",
+   "references": {
+    "base-r": "hip_weight.svg",
+    "pandas-scipy-rdata": "hip_weight.svg"
+   }
+  },
+  {
+   "file": "murders.svg",
+   "what": "Murders by poverty in 20 metropolitan areas",
+   "step": "Practise on fitting a line.",
+   "references": {
+    "base-r": "murders.svg",
+    "pandas-scipy-rdata": "murders.svg"
+   }
+  },
+  {
+   "file": "cats.svg",
+   "what": "Heart weight by body weight of 144 cats",
+   "step": "Practise on fitting a line.",
+   "references": {
+    "base-r": "cats.svg",
+    "pandas-scipy-rdata": "cats.svg"
+   }
+  },
+  {
+   "file": "guppies.svg",
+   "what": "Length by height of 147 male guppies",
+   "step": "Practise on fitting a line.",
+   "references": {
+    "base-r": "guppies.svg",
+    "pandas-scipy-rdata": "guppies.svg"
+   }
+  },
+  {
+   "file": "guppies_checks.svg",
+   "what": "Residuals of the guppies' length",
+   "step": "Practise on fitting a line.",
+   "references": {
+    "base-r": "guppies_checks.svg",
+    "pandas-scipy-rdata": "guppies_checks.svg"
+   }
+  },
+  {
+   "file": "starbucks_carbs.svg",
+   "what": "Carbohydrates by calories in 77 foods at Starbucks",
+   "step": "Practise on fitting a line.",
+   "references": {
+    "base-r": "starbucks_carbs.svg",
+    "pandas-scipy-rdata": "starbucks_carbs.svg"
+   }
+  },
+  {
+   "file": "starbucks_protein.svg",
+   "what": "Protein by calories in the same foods",
+   "step": "Practise on fitting a line.",
+   "references": {
+    "base-r": "starbucks_protein.svg",
+    "pandas-scipy-rdata": "starbucks_protein.svg"
+   }
+  },
+  {
+   "file": "helmets.svg",
+   "what": "Bicycle helmets by reduced-fee lunches in 12 neighbourhoods",
+   "step": "Practise on fitting a line.",
+   "references": {
+    "base-r": "helmets.svg",
+    "pandas-scipy-rdata": "helmets.svg"
+   }
+  },
+  {
+   "file": "guppies_orange.svg",
+   "what": "Orange area of guppies by genetic variety",
+   "step": "Practise on tests and predictions.",
+   "references": {
+    "base-r": "guppies_orange.svg",
+    "pandas-scipy-rdata": "guppies_orange.svg"
+   }
+  },
+  {
+   "file": "active_people.svg",
+   "what": "Weight by height of 507 active people",
+   "step": "Practise on tests and predictions.",
+   "references": {
+    "base-r": "active_people.svg",
+    "pandas-scipy-rdata": "active_people.svg"
+   }
+  },
+  {
+   "file": "beer.svg",
+   "what": "Blood alcohol of 16 students by cans of beer",
+   "step": "Practise on tests and predictions.",
+   "references": {
+    "base-r": "beer.svg",
+    "pandas-scipy-rdata": "beer.svg"
+   }
+  },
+  {
+   "file": "couples_height.svg",
+   "what": "Heights of 170 couples",
+   "step": "Practise on tests and predictions.",
+   "references": {
+    "base-r": "couples_height.svg",
+    "pandas-scipy-rdata": "couples_height.svg"
+   }
+  },
+  {
+   "file": "couples_age.svg",
+   "what": "Ages of the same couples",
+   "step": "Practise on tests and predictions.",
+   "references": {
+    "base-r": "couples_age.svg",
+    "pandas-scipy-rdata": "couples_age.svg"
+   }
+  }
+ ],
+ "columns": {
+  "what": "What",
+  "n": "Values",
+  "intercept": "Intercept",
+  "slope": "Slope",
+  "r": "Correlation",
+  "r_squared": "R²",
+  "residual_sd": "SD of the residuals",
+  "se_intercept": "Standard error of the intercept",
+  "se_slope": "Standard error of the slope",
+  "t": "t",
+  "df": "Degrees of freedom",
+  "p": "p-value",
+  "lower": "Lower end",
+  "upper": "Upper end",
+  "difference": "Difference",
+  "standard_error": "Standard error",
+  "at": "At",
+  "predicted": "Prediction",
+  "se_mean": "Standard error of the average",
+  "mean_lower": "Average, lower end",
+  "mean_upper": "Average, upper end",
+  "se_new": "Standard error of a new value",
+  "new_lower": "New value, lower end",
+  "new_upper": "New value, upper end"
+ },
+ "checks": [
+  {
+   "what": "Intercept of the RFFT by age",
+   "pattern": "RFFT score by age: ([\\d.]+) -"
+  },
+  {
+   "what": "Residual of the 40-year-old",
+   "pattern": "age 40: .*residual ([\\d.]+)"
+  },
+  {
+   "what": "R² for weight by height",
+   "pattern": "weight by height \\(kg, cm\\): .*R2 = ([\\d.]+)"
+  },
+  {
+   "what": "Infant mortality with good sanitation",
+   "pattern": "infant mortality: .*, ([\\d.]+) with good"
+  },
+  {
+   "what": "t for doctors",
+   "pattern": "50 states: slope .*t = (-[\\d.]+)"
+  },
+  {
+   "what": "Degrees of freedom of Welch's test",
+   "pattern": "t-test, Welch: .*df ([\\d.]+)"
+  },
+  {
+   "what": "Upper end for a new person of 60",
+   "pattern": "RFFT score at age 60: .*new .* to ([\\d.]+)"
+  },
+  {
+   "what": "Slope with an influential point",
+   "pattern": "outliers_2: slope ([\\d.]+) with"
+  },
+  {
+   "what": "t for ages against a slope of 1",
+   "pattern": "slope of the ages 1\\? t = (-[\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Fit a line",
+    "lm(x, y)",
+    "lm(y ~ x)",
+    "linregress(x, y)"
+   ],
+   [
+    "Correlation",
+    "cor(x, y)",
+    "cor(x, y)",
+    "linregress(x, y).rvalue"
+   ],
+   [
+    "Interval of the slope",
+    "slope ± qt(0.975, n - 2) * std_error",
+    "confint(model)",
+    "t.ppf(0.975, n - 2)"
+   ],
+   [
+    "Interval of a prediction",
+    "from the formula",
+    "predict(model, new, interval = \"prediction\")",
+    "from the formula"
+   ],
+   [
+    "Draw a line",
+    "{geom: \"abline\", intercept: , slope: }",
+    "abline(model)",
+    "ax.axline((0, intercept), slope=)"
+   ],
+   [
+    "Normal probability plot",
+    "points and a line from qnorm",
+    "qqnorm(values); qqline(values)",
+    "norm.ppf and ax.scatter"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "14.1",
+   "-1.49 to -1.03",
+   "35.1 to 126.4"
+  ]
+ }
+}

@@ -1,0 +1,250 @@
+# Simple linear regression: the straight line through a cloud of points, what it leaves over, the
+# test of its slope, and the intervals of its predictions. Data of the book: a test of thinking,
+# height and weight, infant mortality, and its exercises.
+
+let blue = "#569BBD"
+let red = "#F05133"
+let draw = |rows, options, file| save_svg(layered_plot(rows, {x: "x", y: "y", theme: "base", width: 600, height: 340, legend: false, xlabel: "", ylabel: "", ...options}), file)
+let points = |x, y| range(0, len(x)) |> map(|i| {x: x[i], y: y[i]})
+let cloud = {geom: "point", color: blue, alpha: 0.5, size: 2.5}
+let line_of = |line, colour| {geom: "abline", intercept: line[0], slope: line[1], color: colour, linewidth: 1.5}
+# Points, and a line with its intercept and slope.
+fn scatter(x, y, options, file, line = nil) {
+    draw(table(points(x, y)), {...options, layers: [cloud] + (if line == nil { [] } else { [line_of(line, red)] })}, file)
+}
+# Several plots in one figure. A panel has a title and points, and may have a line, bars or a dashed line.
+let ends = |x, line| [min(x), max(x)] |> map(|v| {x: v, y: line[0] + line[1] * v})
+fn dots(title, x, y, line = nil) {
+    {title: title, points: points(x, y), line: if line == nil { [] } else { ends(x, line) }, bars: [], dashed: []}
+}
+let residual_dots = |title, x, residuals| {title: title, points: points(x, residuals), line: [], bars: [], dashed: ends(x, [0, 0])}
+let histogram_of = |values, low, step, count, scale| {
+    let counts = values |> map(|v| int(ceil((v - low) / step - 0.000000001))) |> frequencies()
+    range(1, count + 1) |> map(|b| {x: low + (b - 0.5) * step, y: (counts[str(b)] ?? 0) * scale})
+}
+let panels = |sets, columns, options, file| {
+    let rows = |part| sets |> flat_map(|s| s[part] |> map(|p| {...p, panel: s.title}))
+    let shown = [["points", {...cloud, size: 1.7}], ["line", {geom: "line", color: "black"}], ["dashed", {geom: "line", color: "black", linetype: "dashed"}]] |> filter(|l| len(rows(l[0])) > 0) |> map(|l| {...l[1], data: table(rows(l[0]))})
+    let bars = sets |> filter(|s| len(s.bars) > 0) |> map(|s| {geom: "col", data: s.bars |> map(|b| {...b, panel: s.title}) |> table(), width: s.bars[1].x - s.bars[0].x, fill: blue})
+    draw(table(rows(if len(rows("points")) > 0 { "points" } else { "bars" })), {facet_by: "panel", facet_levels: sets |> map(|s| s.title), facet_columns: columns, facet_scales: "free", width: 700, height: 300, ...options, layers: bars + shown}, file)
+}
+# A histogram with the normal curve of the same SD, and a normal probability plot.
+let bars = |values, low, step, count| {
+    let sd = stdev(values)
+    {title: "Histogram of the residuals", points: [], dashed: [], bars: histogram_of(values, low, step, count, 1 / (len(values) * step)), line: range(0, 101) |> map(|i| low + i * count * step / 100) |> map(|x| {x: x, y: dnorm(x, 0, sd)})}
+}
+let quantiles = |values| {
+    let ordered = sort(values)
+    let x = range(0, len(ordered)) |> map(|i| qnorm((i + 0.5) / len(ordered)))
+    let quarter = quantile(ordered, 0.25)
+    let slope = (quantile(ordered, 0.75) - quarter) / (2 * qnorm(0.75))
+    dots("Normal probability plot", x, ordered, [quarter + slope * qnorm(0.75), slope])
+}
+# Random numbers that every language can repeat: uniform ones between 0 and 1, and normal ones.
+let uniform = |count, seed| scan(range(0, count), seed * 1000003, |s, i| s * 48271 % 2147483647) |> filter(|s| s != seed * 1000003) |> map(|s| s / 2147483647)
+let noise = |count, seed| uniform(count, seed) |> map(qnorm)
+
+# Draw the points first.
+let frog = read_csv("data/frog.csv") |> filter(|f| f["body.size"] != nil)
+scatter(frog["body.size"], frog["clutch.volume"], {xlabel: "Body size (cm)", ylabel: "Clutch volume (mm³)"}, "frog_clutch.svg")
+let prevend = read_csv("data/prevend.samp.csv")
+scatter(prevend.Age, prevend.RFFT, {xlabel: "Age (years)", ylabel: "RFFT score"}, "rfft_age.svg")
+
+# Fit the line with the smallest squares.
+# The least squares line of one column by another, with its residuals and the test of its slope.
+let fit_lists = |what, x, y| {
+    let model = lm(x, y)
+    let predicted = x |> map(|v| model.intercept + model.slope * v)
+    let residuals = range(0, len(x)) |> map(|i| y[i] - predicted[i])
+    let n = len(x)
+    let spread = variance(x) * (n - 1)
+    let residual_sd = sqrt(sum(residuals |> map(|e| e ** 2)) / (n - 2))
+    let margin = qt(0.975, n - 2) * model.std_error
+    let t = model.slope / model.std_error
+    {what: what, x: x, y: y, predicted: predicted, residuals: residuals, line: [model.intercept, model.slope], spread: spread,
+        row: {what: what, n: n, intercept: model.intercept, slope: model.slope, r: cor(x, y), r_squared: model.r_squared, residual_sd: residual_sd,
+            se_intercept: residual_sd * sqrt(1 / n + mean(x) ** 2 / spread), se_slope: model.std_error, t: t, df: n - 2, p: 2 * pt(-abs(t), n - 2), lower: model.slope - margin, upper: model.slope + margin}}
+}
+let fit = |what, rows, x, y| {
+    let known = rows |> filter(|r| r[x] != nil && r[y] != nil)
+    fit_lists(what, known[x], known[y])
+}
+let tell = |f| println(f"{f.what}: {f.row.intercept:.4f} {if f.row.slope < 0 { "-" } else { "+" }} {abs(f.row.slope):.4f} x, r = {f.row.r:.3f}, R2 = {f.row.r_squared:.3f}, n {f.row.n}")
+let rfft = fit("RFFT score by age", prevend, "Age", "RFFT")
+tell(rfft)
+println(f"from the summary: slope {stdev(rfft.y) / stdev(rfft.x) * rfft.row.r:.2f}, intercept {mean(rfft.y) - rfft.row.slope * mean(rfft.x):.2f}")
+# Three people, and how far they are from the line.
+let marked = [499, 169, 217]
+marked |> each(|i| println(f"age {rfft.x[i]}: score {rfft.y[i]}, predicted {rfft.predicted[i]:.2f}, residual {rfft.residuals[i]:.2f}"))
+let marks = |x, y| range(0, 3) |> map(|k| {geom: "point", data: [{x: x[marked[k]], y: y[marked[k]]}] |> table(), shape: ["plus", "asterisk", "triangle open"][k], color: red, alpha: 1, size: 5, linewidth: 2})
+draw(table(points(rfft.x, rfft.y)), {xlabel: "Age (years)", ylabel: "RFFT score", layers: [cloud, line_of(rfft.line, "black")]
+    + (marked |> map(|i| {geom: "line", data: [{x: rfft.x[i], y: rfft.predicted[i]}, {x: rfft.x[i], y: rfft.y[i]}] |> table(), color: red, linetype: "dotted", linewidth: 2})) + marks(rfft.x, rfft.y)}, "rfft_line.svg")
+let nhanes = read_csv("data/nhanes.samp.adult.500.csv")
+let weight = fit("weight by height (kg, cm)", nhanes, "Height", "Weight")
+tell(weight)
+scatter(weight.x, weight.y, {xlabel: "Height (cm)", ylabel: "Weight (kg)"}, "weight_height.svg", weight.line)
+let tall = weight.line[0] + weight.line[1] * 71 / 0.3937
+println(f"5 feet 11 inches: {tall:.2f} kg or {tall / 0.454:.1f} lb")
+
+# Look at what the line leaves over.
+# The first half of the random numbers gives x, the second half the distance from the line.
+let later = |count, seed| noise(2 * count, seed) |> drop(count)
+let made = [["Straight", uniform(25, 1), later(25, 1), |x, e| -8 * x + e], ["Curved", uniform(30, 2) |> map(|u| 4 * u), later(30, 2), |x, e| -2 * x ** 2 + e], ["Wider to the right", uniform(40, 3), later(40, 3), |x, e| 0.2 * x + (0.1 + x) * e]]
+    |> map(|m| fit_lists(m[0], m[1], range(0, len(m[1])) |> map(|i| m[3](m[1][i], m[2][i]))))
+panels((made |> map(|f| dots(f.what, f.x, f.y, f.line))) + (made |> map(|f| residual_dots(f.what + ": residuals", f.predicted, f.residuals))), 3, {width: 720, height: 440}, "line_shapes.svg")
+fn residual_plot(f, xlabel, file, extra = []) {
+    draw(table(points(f.predicted, f.residuals)), {xlabel: xlabel, ylabel: "Residual", layers: [cloud, {geom: "hline", yintercept: 0, linetype: "dashed"}] + extra}, file)
+}
+residual_plot(rfft, "Predicted RFFT score", "rfft_residuals.svg", marks(rfft.predicted, rfft.residuals))
+residual_plot(weight, "Predicted weight (kg)", "weight_residuals.svg")
+
+# Check that the residuals are normal.
+let normal_check = |f, low, step, count, file| panels([bars(f.residuals, low, step, count), quantiles(f.residuals)], 2, {}, file)
+normal_check(rfft, -70, 10, 13, "rfft_normal.svg")
+normal_check(weight, -40, 20, 9, "weight_normal.svg")
+
+# Measure how much the line explains.
+let share = |f| println(f"{f.what}: variance {variance(f.y):.2f}, of the residuals {variance(f.residuals):.2f}, explained {1 - variance(f.residuals) / variance(f.y):.3f}")
+share(rfft)
+share(weight)
+
+# Put two groups on a line.
+let world = read_csv("data/wdi.2011.csv") |> mutate("log_mortality", |c| log(c["inf.mort"]))
+let plain = |title, values, low, step, count| {title: title, points: [], line: [], dashed: [], bars: histogram_of(values, low, step, count, 1)}
+panels([plain("Deaths per 1,000 births", world["inf.mort"], 0, 10, 11), plain("Logarithm", world.log_mortality, 0.5, 0.5, 9)], 2, {}, "mortality_hists.svg")
+let sanitation = fit("log infant mortality by good sanitation", world, "sanit.access.num", "log_mortality")
+tell(sanitation)
+println(f"infant mortality: {exp(sanitation.line[0]):.2f} with poor sanitation, {exp(sum(sanitation.line)):.2f} with good, ratio {exp(sanitation.line[1]):.3f}")
+scatter(sanitation.x, sanitation.y, {xlabel: "Access to sanitation (0 low, 1 high)", ylabel: "Log infant mortality", x_limits: [-0.5, 1.5], x_breaks: [0, 1], width: 480, height: 400}, "sanitation.svg", sanitation.line)
+residual_plot(sanitation, "Predicted log infant mortality", "sanitation_residuals.svg")
+normal_check(sanitation, -2, 0.5, 9, "sanitation_normal.svg")
+
+# Watch for a point that turns the line.
+let states = read_csv("data/census.2010.csv")
+let capital = |s| s.state == "District of Columbia"
+let with_dc = fit("infant mortality by doctors, with DC", states, "doctors", "inf.mort")
+let without_dc = fit("infant mortality by doctors, 50 states", states |> filter(|s| !capital(s)), "doctors", "inf.mort")
+tell(with_dc)
+tell(without_dc)
+let doctor_labels = {xlabel: "Doctors per 100,000 people", ylabel: "Infant mortality per 1,000"}
+draw(table(points(without_dc.x, without_dc.y)), {...doctor_labels, layers: [cloud, {geom: "point", data: states |> filter(capital) |> map(|s| {x: s.doctors, y: s["inf.mort"]}) |> table(), color: red, size: 3}, line_of(with_dc.line, red)]}, "doctors_dc.svg")
+scatter(without_dc.x, without_dc.y, doctor_labels, "doctors_states.svg", without_dc.line)
+residual_plot(without_dc, "Predicted infant mortality", "doctors_residuals.svg")
+normal_check(without_dc, -3, 1, 7, "doctors_normal.svg")
+
+# Test the slope.
+let tell_slope = |f| println(f"{f.what}: slope {f.row.slope:.4f}, standard error {f.row.se_slope:.4f}, t = {f.row.t:.2f}, df {f.row.df}, p = {f.row.p:.2e}, 95% {f.row.lower:.4f} to {f.row.upper:.4f}")
+tell_slope(without_dc)
+tell_slope(rfft)
+
+# Find the t-test inside the line.
+let of_group = |g| range(0, len(sanitation.x)) |> filter(|i| sanitation.x[i] == g) |> map(|i| sanitation.y[i])
+let low = of_group(0)
+let high = of_group(1)
+let as_row = |what, test| {what: what, difference: mean(high) - mean(low), standard_error: (mean(high) - mean(low)) / test.statistic, t: test.statistic, df: test.df, p: test.p_value}
+let same = [{what: "slope of the line", difference: sanitation.row.slope, standard_error: sanitation.row.se_slope, t: sanitation.row.t, df: sanitation.row.df, p: sanitation.row.p},
+    as_row("t-test, pooled SD", ttest(high, low, {variance: "pooled"})), as_row("t-test, Welch", ttest(high, low))]
+same |> each(|s| println(f"{s.what}: {s.difference:.4f}, standard error {s.standard_error:.4f}, t = {s.t:.2f}, df {s.df:.2f}, p = {s.p:.2e}"))
+
+# Predict an average and a new person.
+# At one value of x: the interval for the mean of y there, and the wider one for a new observation.
+let at = |f, what, value| {
+    let predicted = f.line[0] + f.line[1] * value
+    let s = f.row.residual_sd
+    let share = 1 / f.row.n + (value - mean(f.x)) ** 2 / f.spread
+    let se_mean = s * sqrt(share)
+    let se_new = s * sqrt(1 + share)
+    let critical = qt(0.975, f.row.df)
+    {what: what, at: value, predicted: predicted, se_mean: se_mean, mean_lower: predicted - critical * se_mean, mean_upper: predicted + critical * se_mean, se_new: se_new, new_lower: predicted - critical * se_new, new_upper: predicted + critical * se_new}
+}
+let tell_at = |r| println(f"{r.what}: {r.predicted:.2f}, mean {r.mean_lower:.2f} to {r.mean_upper:.2f}, new {r.new_lower:.2f} to {r.new_upper:.2f}")
+let sixty = at(rfft, "RFFT score at age 60", 60)
+tell_at(sixty)
+let band = range(0, 91) |> map(|i| at(rfft, "band", 36 + i / 2))
+let edge = |column, colour, width, linetype| {geom: "line", data: band |> map(|b| {x: b.at, y: b[column]}) |> table(), color: colour, linewidth: width, linetype: linetype}
+draw(table(points(rfft.x, rfft.y)), {xlabel: "Age (years)", ylabel: "RFFT score", layers: [{...cloud, alpha: 0.25}, edge("predicted", blue, 2, "solid"), edge("mean_lower", red, 1.5, "solid"), edge("mean_upper", red, 1.5, "solid"), edge("new_lower", red, 1.5, "dashed"), edge("new_upper", red, 1.5, "dashed")]}, "rfft_intervals.svg")
+
+# Practise on judging a plot.
+let letters6 = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)"]
+# Six clouds of points: a curve for each, and how far the points are from it.
+let six = |x, curves, seed, file| panels(range(0, 6) |> map(|i| {
+    let e = noise(len(x), seed + i)
+    dots(letters6[i], x, range(0, len(x)) |> map(|k| curves[i][0](x[k]) + curves[i][1] * e[k]))
+}), 3, {width: 720, height: 440}, file)
+six(range(0, 121) |> map(|i| i * 0.05), [[|x| (x - 3) ** 2 - 4, 1], [|x| 3 * x + 10, 2], [|x| 3 * x + 10, 20], [|x| 1 - (x - 3) ** 2, 2], [|x| -5 * x, 2], [|x| 0, 1]], 11, "shapes_1.svg")
+six(range(0, 141) |> map(|i| -3 + i * 0.05), [[|x| -0.5 * x ** 3 + x ** 2 + x, 2], [|x| 2 * x ** 4 - 0.5 * x ** 3 + x ** 2 + x, 30], [|x| 3 * x, 2], [|x| 3 * x, 20], [|x| -3 * x, 10], [|x| -3 * x, 5]], 21, "shapes_2.svg")
+# Two lines to imagine the residuals of, and two sets of residuals to judge.
+let simulated = |n, seed, y| {
+    let e = noise(n, seed)
+    fit_lists("simulated", range(1, n + 1) |> collect(), range(1, n + 1) |> map(|x| y(x, e[x - 1])))
+}
+let guess = [simulated(100, 31, |x, e| 3 * x + 5 + 20 * e), simulated(100, 32, |x, e| 4 * x + 5 + (101 - x) * e)]
+panels(range(0, 2) |> map(|i| dots(letters6[i], guess[i].x, guess[i].y, guess[i].line)), 2, {}, "guess_residuals.svg")
+let trends = [simulated(300, 33, |x, e| x + x * e), simulated(300, 34, |x, e| log(x) + 0.5 * e)]
+panels(range(0, 2) |> map(|i| residual_dots(letters6[i], trends[i].x, trends[i].residuals)), 2, {height: 260}, "residual_trends.svg")
+# One point changed in each plot: its place in the list, its x, and its y.
+let outliers = |y, changes, file| {
+    let lines = changes |> map(|change| {
+        let changed = range(0, 50) |> map(|i| if i + 1 == change[0] { {x: change[1], y: change[2]} } else { {x: i + 1, y: y[i]} }) |> table()
+        let others = range(0, 50) |> filter(|i| i + 1 != change[0])
+        let f = fit("all", changed, "x", "y")
+        println(f"{file}: slope {f.row.slope:.2f} with the point, {fit_lists("rest", others |> map(|i| i + 1), others |> map(|i| y[i])).row.slope:.2f} without")
+        f
+    })
+    panels(range(0, 3) |> map(|i| dots(letters6[i], lines[i].x, lines[i].y, lines[i].line)), 3, {width: 720, height: 280}, file + ".svg")
+}
+let e = noise(50, 41)
+let falling = range(0, 50) |> map(|i| -2 * (i + 1) + 20 + 10 * e[i])
+outliers(falling, [[50, 200, falling[49]], [50, 200, -370], [26, 26, falling[25] + 100]], "outliers_1")
+let rising = range(0, 50) |> map(|i| 3 * (i + 1) + 3 + 10 * e[i])
+outliers(rising, [[50, -50, rising[49]], [50, -50, -300], [26, 26, rising[25] + 100]], "outliers_2")
+
+# Practise on fitting a line.
+let body = read_csv("data/bdims.csv")
+let shoulders = fit("height by shoulder girth (cm)", body, "sho_gi", "hgt")
+let hips = fit("weight by hip girth (kg, cm)", body, "hip_gi", "wgt")
+scatter(shoulders.x, shoulders.y, {xlabel: "Shoulder girth (cm)", ylabel: "Height (cm)"}, "shoulder_height.svg")
+scatter(hips.x, hips.y, {xlabel: "Hip girth (cm)", ylabel: "Weight (kg)"}, "hip_weight.svg")
+let murders = fit("murders per million by poverty (%)", read_csv("data/murders.csv"), "perc_pov", "annual_murders_per_mil")
+scatter(murders.x, murders.y, {xlabel: "Percent in poverty", ylabel: "Annual murders per million"}, "murders.svg", murders.line)
+let cats = fit("heart weight of cats by body weight (g, kg)", read_csv("data/cats.csv"), "Bwt", "Hwt")
+scatter(cats.x, cats.y, {xlabel: "Body weight (kg)", ylabel: "Heart weight (g)"}, "cats.svg", cats.line)
+let fish = read_rdata("data/orange_guppies.Rdata")["orange.guppies"] |> mutate("relative_orange", |g| g["orange.area"] / (g.length * g.height))
+let lengths = fit("length of guppies by height", fish, "height", "length")
+scatter(lengths.x, lengths.y, {xlabel: "Height", ylabel: "Length"}, "guppies.svg", lengths.line)
+panels([residual_dots("Residuals by height", lengths.x, lengths.residuals), quantiles(lengths.residuals)], 2, {}, "guppies_checks.svg")
+let menu = read_csv("data/starbucks.csv")
+let carbs = fit("carbohydrates by calories (g)", menu, "calories", "carb")
+panels([dots("Carbs (g) by calories", carbs.x, carbs.y, carbs.line), residual_dots("Residuals by calories", carbs.x, carbs.residuals), bars(carbs.residuals, -40, 10, 7)], 3, {width: 780, height: 280}, "starbucks_carbs.svg")
+let protein = fit("protein by calories (g)", menu, "calories", "protein")
+panels([dots("Protein (g) by calories", protein.x, protein.y, protein.line), residual_dots("Residuals by calories", protein.x, protein.residuals)], 2, {}, "starbucks_protein.svg")
+let lunches = fit("helmets by reduced-fee lunches (%)", read_csv("data/helmet.csv"), "lunch", "helmet")
+scatter(lunches.x, lunches.y, {xlabel: "Children with a reduced-fee lunch (%)", ylabel: "Bike riders with a helmet (%)"}, "helmets.svg", lunches.line)
+let practice = [shoulders, hips, murders, cats, lengths, carbs, protein, lunches]
+practice |> each(tell)
+
+# Practise on tests and predictions.
+let colour = fit("orange area of guppies by heterozygosity", fish, "MLH", "relative_orange")
+panels([dots("Orange area by heterozygosity", colour.x, colour.y, colour.line), residual_dots("Residuals by heterozygosity", colour.x, colour.residuals), quantiles(colour.residuals)], 3, {width: 780, height: 280}, "guppies_orange.svg")
+let sizes = fit("weight by height, active people (kg, cm)", body, "hgt", "wgt")
+scatter(sizes.x, sizes.y, {xlabel: "Height (cm)", ylabel: "Weight (kg)"}, "active_people.svg", sizes.line)
+let beer = fit("blood alcohol by cans of beer", read_csv("data/bac.csv"), "beers", "bac")
+scatter(beer.x, beer.y, {xlabel: "Cans of beer", ylabel: "Blood alcohol (g/dL)"}, "beer.svg", beer.line)
+# The couples whose ages are both known, with heights in inches.
+let couples = read_csv("data/husbands_wives.csv") |> filter(|c| c.age_wife != nil) |> mutate("husband_in", |c| c.ht_husband / 25.4) |> mutate("wife_in", |c| c.ht_wife / 25.4)
+let heights = fit("wife's height by husband's (in)", couples, "husband_in", "wife_in")
+scatter(heights.x, heights.y, {xlabel: "Husband's height (in)", ylabel: "Wife's height (in)"}, "couples_height.svg", heights.line)
+let ages_of = fit("wife's age by husband's", couples, "age_husband", "age_wife")
+scatter(ages_of.x, ages_of.y, {xlabel: "Husband's age (years)", ylabel: "Wife's age (years)"}, "couples_age.svg", ages_of.line)
+let tests = [colour, sizes, beer, heights, ages_of]
+tests |> each(tell_slope)
+let steady = (ages_of.row.slope - 1) / ages_of.row.se_slope
+println(f"is the slope of the ages 1? t = {steady:.2f}, p = {2 * pt(-abs(steady), 168):.5f}")
+let predictions = [sixty, at(shoulders, "height for a shoulder girth of 100 cm", 100), at(lengths, "length of a guppy of height 180", 180), at(ages_of, "age of the wife of a man of 55", 55)]
+predictions |> drop(1) |> each(tell_at)
+
+let every = [rfft, weight, sanitation, with_dc, without_dc] + practice + tests |> map(|f| f.row) |> table()
+write_csv(every |> select("what", "n", "intercept", "slope", "r", "r_squared", "residual_sd"), "lines.csv")
+write_csv(every |> select("what", "slope", "se_intercept", "se_slope", "t", "df", "p", "lower", "upper"), "slopes.csv")
+write_csv(table(same), "same_test.csv")
+write_csv(table(predictions), "predictions.csv")
