@@ -150,8 +150,8 @@ wanders; with 400 it hugs the line.
 | Data 4 | Only 15 values, and they bend away: skewed to the right |
 | Exam scores, women's heights | Close enough, for samples of 20 and 25 |
 
-In the last pair of plots the first set bends up at the right end, a long tail to the right. The
-second falls below the line at the left, a long tail to the left.
+In the plots named First and Second, two skewed sets: the first bends up at the right end, a long
+tail to the right. The second falls below the line at the left, a long tail to the left.
 
 The table also gives the correlation of the points in each plot. It is a help, not a verdict: 0.984
 for the NBA players is lower than 0.985 for the 20 exam scores, but with 435 values the bend is real.
