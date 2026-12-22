@@ -1,0 +1,242 @@
+# Introduction to data: tables, averages, spread and plots, then three questions answered by
+# looking at the data with care. Seven datasets of the book, one row per child, egg clutch,
+# person, country, patient or gene.
+
+let read = |name| read_rdata(f"data/{name}.rda")[name]
+let blue = "#569BBD"
+let red = "#F05133"
+let green = "#4C721D"
+let draw = |rows, options, file| save_svg(layered_plot(rows, {theme: "base", width: 600, height: 400, legend: false, ...options}), file)
+let hist = |rows, column, xlabel, breaks, file| draw(rows, {x: column, xlabel: xlabel, ylabel: "Frequency", height: 320,
+    layers: [{geom: "histogram", breaks: breaks, fill: blue}]}, file)
+let bars = |rows, column, levels, xlabel, file| draw(rows, {x: column, x_levels: levels, xlabel: xlabel, ylabel: "Frequency", height: 320,
+    layers: [{geom: "bar", fill: blue}]}, file)
+let boxes = |rows, x, levels, y, labels, file| draw(rows, {x: x, x_levels: levels, y: y, xlabel: labels[0], ylabel: labels[1],
+    layers: [{geom: "boxplot", fill: "#C6DEE9"}]}, file)
+let points = |rows, x, y, labels, file| draw(rows, {x: x, y: y, xlabel: labels[0], ylabel: labels[1], height: 330,
+    layers: [{geom: "point", color: blue, alpha: 0.6, size: 2}]}, file)
+# The edges of equal bins, from one number to another.
+let edges = |lowest, highest, step| range(0, int((highest - lowest) / step) + 1) |> map(|i| lowest + i * step)
+
+# Did eating peanuts early prevent the allergy?
+let leap = read("LEAP")
+let outcome = "overall.V60.outcome"
+let failed = |group| leap |> filter(|c| c["treatment.group"] == group && c[outcome] == "FAIL OFC") |> nrow()
+let children = |group| leap |> filter(|c| c["treatment.group"] == group) |> nrow()
+let groups = ["Peanut Avoidance", "Peanut Consumption"]
+groups |> each(|g| println(f"{g}: {failed(g)} of {children(g)} failed, {failed(g) / children(g):.3f}"))
+let risks = groups |> map(|g| failed(g) / children(g))
+println(f"difference {risks[0] - risks[1]:.3f}, relative risk {risks[0] / risks[1]:.2f}")
+let stacked = {x: "treatment.group", fill_by: outcome, color_levels: ["PASS OFC", "FAIL OFC"], palette: [blue, red], legend: true, xlabel: ""}
+draw(leap, {...stacked, ylabel: "Children", layers: [{geom: "bar"}]}, "leap_counts.svg")
+draw(leap, {...stacked, ylabel: "Proportion", layers: [{geom: "bar", position: "fill"}]}, "leap_proportions.svg")
+
+# Look at a data matrix.
+let frog = read("frog")
+println(f"clutches {nrow(frog)} variables {ncol(frog)}: {columns(frog) |> join(\" \")}")
+println(f"clutches without the mother's size {frog |> filter(|f| f[\"body.size\"] == nil) |> nrow()}")
+
+# Measure the centre and the spread.
+let volume = frog["clutch.volume"]
+let measures = |scenario, v| {scenario: scenario, n: len(v), median: median(v), iqr: quantile(v, 0.75) - quantile(v, 0.25), mean: mean(v), sd: stdev(v)}
+let whole = measures("all clutches", volume)
+# The four largest clutches stand apart: the same measures without them.
+let without = measures("without the four largest", volume |> sort() |> take(len(volume) - 4))
+let summary = [whole, without] |> table()
+summary |> each(|s| println(f"{s.scenario}: median {s.median:.1f} IQR {s.iqr:.1f} mean {s.mean:.1f} SD {s.sd:.1f}"))
+draw(frog |> mutate("row", |f| 0), {x: "clutch.volume", y: "row", xlabel: "Clutch volume (mm\u{b3})", ylabel: "", height: 200, y_breaks: [], y_limits: [-1, 1],
+    layers: [{geom: "point", color: blue, alpha: 0.4, size: 2}, {geom: "vline", xintercept: mean(volume), color: red}]}, "clutch_dots.svg")
+
+# See the shape of a distribution.
+println(f"clutches of 0-200, 200-400, 400-600, 600-800: {[200, 400, 600, 800] |> map(|b| volume |> filter(|x| x > b - 200 && x <= b) |> len()) |> join(\" \")}")
+hist(frog, "clutch.volume", "Clutch volume (mm\u{b3})", edges(0, 2800, 200), "clutch_histogram.svg")
+let upper = quantile(volume, 0.75) + 1.5 * whole.iqr
+println(f"whiskers may reach {upper:.1f}; {volume |> filter(|x| x > upper) |> len()} clutches lie beyond")
+draw(frog |> mutate("all", |f| "clutches"), {x: "all", y: "clutch.volume", xlabel: "", ylabel: "Clutch volume (mm\u{b3})", width: 420,
+    layers: [{geom: "boxplot", fill: "#C6DEE9"}]}, "clutch_boxplot.svg")
+# One, two and three peaks, from evenly spaced quantiles of normal curves.
+let bell = |n, centre, sd| range(0, n) |> map(|i| centre + sd * qnorm((i + 0.5) / n))
+let peaks = [{shape: "unimodal", values: bell(60, 10, 3)},
+    {shape: "bimodal", values: bell(30, 6, 1.5) + bell(40, 16, 2)},
+    {shape: "multimodal", values: bell(25, 3, 1) + bell(35, 11, 1) + bell(40, 18, 1.4)}]
+let shapes = peaks |> flat_map(|p| p.values |> map(|v| {shape: p.shape, value: v})) |> table()
+draw(shapes, {x: "value", facet_by: "shape", facet_levels: ["unimodal", "bimodal", "multimodal"], facet_layout: "columns", xlabel: "", ylabel: "Frequency", height: 260,
+    layers: [{geom: "histogram", breaks: edges(0, 24, 2), fill: blue}]}, "shapes.svg")
+let famuss = read("famuss")
+hist(famuss, "height", "Height (in)", edges(56, 80, 2), "height_histogram.svg")
+draw(famuss |> mutate("all", |f| "people"), {x: "all", y: "height", xlabel: "", ylabel: "Height (in)", width: 360,
+    layers: [{geom: "boxplot", fill: "#C6DEE9"}]}, "height_boxplot.svg")
+
+# Transform skewed data.
+let countries = read("wdi.2011") |> mutate("log_income", |c| log(c["gdp.per.capita"])) |> mutate("log_life", |c| log(c["life.expect"]))
+hist(countries, "gdp.per.capita", "Income per person (USD)", edges(0, 180000, 20000), "income_histogram.svg")
+hist(countries, "log_income", "Income per person (log USD)", edges(5, 12.5, 0.5), "income_log_histogram.svg")
+let centre = mean(countries.log_income)
+let spread = stdev(countries.log_income)
+println(f"log income: mean {centre:.2f} SD {spread:.2f}; one SD either side is ${exp(centre - spread):.0f} to ${exp(centre + spread):.0f}")
+let within = |k| (countries.log_income |> filter(|x| abs(x - centre) <= k * spread) |> len()) / nrow(countries)
+println(f"countries within one SD {within(1):.2f}, within two {within(2):.2f}")
+
+# Summarize a categorical variable.
+let genotype = "actn3.r577x"
+let kinds = ["CC", "CT", "TT"]
+let of_kind = |rows, g| rows |> filter(|p| p[genotype] == g) |> nrow()
+println(kinds |> map(|g| f"{g} {of_kind(famuss, g)} ({of_kind(famuss, g) / nrow(famuss):.3f})") |> join(", "))
+bars(famuss, genotype, kinds, "Genotype", "genotype_counts.svg")
+draw(kinds |> map(|g| {genotype: g, share: of_kind(famuss, g) / nrow(famuss)}) |> table(), {x: "genotype", y: "share", xlabel: "Genotype", ylabel: "Proportion", height: 320,
+    layers: [{geom: "col", fill: blue}]}, "genotype_proportions.svg")
+
+# Compare two numerical variables.
+let measured = frog |> filter(|f| f["body.size"] != nil)
+points(measured, "body.size", "clutch.volume", ["Mother's body size (cm)", "Clutch volume (mm\u{b3})"], "volume_by_size.svg")
+let adults = read("nhanes.samp.adult.500") |> filter(|p| p.Height != nil && p.Weight != nil && p.BMI != nil)
+points(adults, "Height", "Weight", ["Height (cm)", "Weight (kg)"], "weight_by_height.svg")
+points(adults, "Height", "BMI", ["Height (cm)", "BMI"], "bmi_by_height.svg")
+points(countries, "gdp.per.capita", "life.expect", ["Income per person (USD)", "Life expectancy (years)"], "life_by_income.svg")
+points(countries, "log_income", "log_life", ["Income per person (log USD)", "Life expectancy (log years)"], "life_by_income_log.svg")
+let three = [{x: 1, y: 5}, {x: 2, y: 4}, {x: 3, y: 0}] |> table()
+points(three, "x", "y", ["x", "y"], "three_points.svg")
+let pairs = [{pair: "x and y of three points", r: cor(three.x, three.y)},
+    {pair: "clutch volume and body size", r: cor(measured["body.size"], measured["clutch.volume"])},
+    {pair: "weight and height", r: cor(adults.Height, adults.Weight)},
+    {pair: "BMI and height", r: cor(adults.Height, adults.BMI)},
+    {pair: "log life expectancy and log income", r: cor(countries.log_income, countries.log_life)}] |> table()
+pairs |> each(|p| println(f"r of {p.pair} {p.r:.2f}"))
+# Eight clouds of points: the same x, and noise that is spread evenly but in mixed order.
+let across = range(0, 50) |> map(|i| (i + 0.5) / 50)
+let noise = range(0, 50) |> map(|i| qnorm((i * 0.6180339887498949 + 0.5) % 1))
+let clouds = [{slope: 1, noise: 2}, {slope: 1, noise: 0.45}, {slope: 1, noise: 0.12}, {slope: 1, noise: 0},
+    {slope: -1, noise: 2}, {slope: -1, noise: 0.45}, {slope: -1, noise: 0.12}, {slope: -1, noise: 0}]
+let cloud_rows = clouds |> flat_map(|c| {
+    let y = range(0, 50) |> map(|i| c.slope * across[i] + c.noise * noise[i])
+    let name = f"r = {cor(across, y):.2f}"
+    range(0, 50) |> map(|i| {cloud: name, x: across[i], y: (y[i] - mean(y)) / stdev(y)})
+}) |> table()
+let names = cloud_rows |> map(|c| c.cloud) |> unique()
+println(f"clouds {names |> join(\", \")}")
+draw(cloud_rows, {x: "x", y: "y", facet_by: "cloud", facet_levels: names, facet_columns: 4, xlabel: "", ylabel: "",
+    layers: [{geom: "point", color: blue, alpha: 0.6}]}, "correlations.svg")
+
+# Compare two categorical variables.
+let races = ["African Am", "Asian", "Caucasian", "Hispanic", "Other"]
+let by_race = races |> map(|r| {
+    let people = famuss |> filter(|p| p.race == r)
+    {race: r, CC: of_kind(people, "CC"), CT: of_kind(people, "CT"), TT: of_kind(people, "TT"), people: nrow(people),
+        CC_share: of_kind(people, "CC") / nrow(people), CT_share: of_kind(people, "CT") / nrow(people), TT_share: of_kind(people, "TT") / nrow(people)}
+}) |> table()
+by_race |> each(|r| println(f"{r.race}: CC {r.CC_share:.3f} CT {r.CT_share:.3f} TT {r.TT_share:.3f} of {r.people}"))
+let race_colours = ["#F4DC00", red, blue, green, "#8A8A8A"]
+let by_genotype = {x: genotype, fill_by: "race", color_levels: races, palette: race_colours, legend: true, xlabel: "Genotype"}
+draw(famuss, {...by_genotype, ylabel: "People", layers: [{geom: "bar"}]}, "genotype_race.svg")
+draw(famuss, {...by_genotype, ylabel: "Proportion", layers: [{geom: "bar", position: "fill"}]}, "genotype_race_share.svg")
+let race_bars = {x: "race", x_levels: races, fill_by: genotype, palette: [blue, green, red], legend: true, xlabel: ""}
+draw(famuss, {...race_bars, ylabel: "People", layers: [{geom: "bar"}]}, "race_genotype.svg")
+draw(famuss, {...race_bars, ylabel: "Proportion", layers: [{geom: "bar", position: "fill"}]}, "race_genotype_share.svg")
+
+# Compare a number across groups.
+boxes(famuss, genotype, kinds, "ndrm.ch", ["Genotype", "Change in non-dominant arm strength (%)"], "strength_by_genotype.svg")
+draw(famuss, {x: "ndrm.ch", color_by: genotype, palette: [blue, green, red], legend: true, xlabel: "Change in non-dominant arm strength (%)", ylabel: "Density",
+    layers: [{geom: "density", fill: "none"}]}, "strength_curves.svg")
+println(kinds |> map(|g| f"{g} median change {famuss |> filter(|p| p[genotype] == g) |> map(|p| p[\"ndrm.ch\"]) |> median():.1f}%") |> join(", "))
+# The altitudes are text with a comma, such as "3,462.00": numbers first, so that they sort as numbers.
+let placed = frog |> mutate("site", |f| int(float(replace(f.altitude, ",", ""))))
+let sites = placed.site |> unique() |> sort() |> map(|a| str(a))
+boxes(placed |> mutate("site", |f| str(f.site)), "site", sites, "clutch.volume", ["Altitude (m)", "Clutch volume (mm\u{b3})"], "volume_by_altitude.svg")
+
+# Case study: were disability funds shared unfairly?
+let dds = read("dds.discr")
+let cohorts = ["0-5", "6-12", "13-17", "18-21", "22-50", "51+"]
+println(f"expenditures: quartiles {quantile(dds.expenditures, 0.25):.0f} {median(dds.expenditures):.0f} {quantile(dds.expenditures, 0.75):.0f}")
+hist(dds, "expenditures", "Expenditures (USD)", edges(0, 80000, 5000), "dds_expenditures.svg")
+hist(dds, "age", "Age (years)", edges(0, 100, 10), "dds_age.svg")
+bars(dds, "age.cohort", cohorts, "Age (years)", "dds_cohorts.svg")
+let ethnicities = dds.ethnicity |> unique() |> sort() |> collect()
+draw(dds, {x: "ethnicity", x_levels: ethnicities, xlabel: "", ylabel: "Frequency", width: 1000, height: 320, layers: [{geom: "bar", fill: blue}]}, "dds_ethnicity.svg")
+bars(dds, "gender", ["Female", "Male"], "Gender", "dds_gender.svg")
+boxes(dds, "age.cohort", cohorts, "expenditures", ["Age (years)", "Expenditures (USD)"], "dds_by_age.svg")
+draw(dds, {x: "ethnicity", x_levels: ethnicities, y: "expenditures", xlabel: "", ylabel: "Expenditures (USD)", width: 1000,
+    layers: [{geom: "boxplot", fill: "#C6DEE9"}]}, "dds_by_ethnicity.svg")
+boxes(dds, "gender", ["Female", "Male"], "expenditures", ["Gender", "Expenditures (USD)"], "dds_by_gender.svg")
+let hispanic = dds |> filter(|p| p.ethnicity == "Hispanic")
+let white = dds |> filter(|p| p.ethnicity == "White not Hispanic")
+boxes(dds |> filter(|p| p.ethnicity in ["Hispanic", "White not Hispanic"]), "ethnicity", ["Hispanic", "White not Hispanic"], "expenditures",
+    ["Ethnicity", "Expenditures (USD)"], "dds_two_groups.svg")
+println(f"mean expenditures: Hispanic {mean(hispanic.expenditures):.0f}, White not Hispanic {mean(white.expenditures):.0f}")
+bars(hispanic, "age.cohort", cohorts, "Age (years)", "dds_hispanic_cohorts.svg")
+bars(white, "age.cohort", cohorts, "Age (years)", "dds_white_cohorts.svg")
+let by_age = cohorts |> map(|c| {
+    let h = hispanic |> filter(|p| p["age.cohort"] == c)
+    let w = white |> filter(|p| p["age.cohort"] == c)
+    {cohort: c, hispanic: nrow(h), white: nrow(w), hispanic_mean: mean(h.expenditures), white_mean: mean(w.expenditures),
+        difference: mean(w.expenditures) - mean(h.expenditures)}
+}) |> table()
+by_age |> each(|c| println(f"{c.cohort}: {c.hispanic} and {c.white} people, mean {c.hispanic_mean:.0f} and {c.white_mean:.0f}, difference {c.difference:.0f}"))
+
+# Case study: which leukemia does a patient have?
+let small = read("golub.small")
+let letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+let gap = |rows, gene| {
+    let split = |aml| rows |> filter(|p| (p.cancer == "aml") == aml) |> map(|p| p[gene]) |> mean()
+    split(true) - split(false)
+}
+let small_gaps = letters |> map(|g| {gene: g, all: "genes", difference: gap(small, g)}) |> table()
+println(f"difference in means, AML less ALL: {small_gaps |> map(|g| f\"{g.gene} {g.difference:.0f}\") |> join(\", \")}")
+hist(small_gaps, "difference", "Difference in mean expression (AML - ALL)", edges(-4000, 10000, 2000), "small_histogram.svg")
+draw(small_gaps, {x: "all", y: "difference", xlabel: "", ylabel: "Difference in mean expression (AML - ALL)", width: 360,
+    layers: [{geom: "boxplot", fill: "#C6DEE9"}]}, "small_boxplot.svg")
+let training = read("golub.train")
+let is_aml = training.cancer |> map(|c| c == "aml")
+let probes = columns(training) |> filter(|c| !(c in ["rowname", "Samples", "BM.PB", "Gender", "Source", "tissue.mf", "cancer"]))
+let means = probes |> map(|p| {
+    let values = training[p]
+    let aml = zip(values, is_aml) |> filter(|v| v[1]) |> map(|v| v[0]) |> mean()
+    let all = zip(values, is_aml) |> filter(|v| !v[1]) |> map(|v| v[0]) |> mean()
+    {probe: p, all: "genes", aml_mean: aml, all_mean: all, difference: aml - all, midpoint: (aml + all) / 2}
+}) |> table()
+let low = quantile(means.difference, 0.25)
+let high = quantile(means.difference, 0.75)
+let reach = 1.5 * (high - low)
+println(f"{nrow(means)} genes, {training |> filter(|p| p.cancer == \"aml\") |> nrow()} AML of {nrow(training)} patients; {means |> filter(|m| m.difference < low - reach || m.difference > high + reach) |> nrow()} outliers")
+hist(means, "difference", "Difference in mean expression (AML - ALL)", edges(-12000, 20000, 1000), "genes_histogram.svg")
+draw(means, {x: "all", y: "difference", xlabel: "", ylabel: "Difference in mean expression (AML - ALL)", width: 420, height: 520,
+    layers: [{geom: "boxplot", fill: "#C6DEE9"}]}, "genes_boxplot.svg")
+# The five genes furthest up and the five furthest down each cast a vote.
+let ranked = means |> sort_by(|m| 0 - m.difference)
+let voters = [0, 1, 2, 3, 4, 7128, 7127, 7126, 7125, 7124] |> map(|i| ranked[i])
+voters |> each(|m| println(f"{m.probe} AML {m.aml_mean:.0f} ALL {m.all_mean:.0f} midpoint {m.midpoint:.0f}"))
+let patients = read("golub.test")
+let predictions = range(0, nrow(patients)) |> map(|i| {
+    let p = patients[i]
+    # A vote goes to the nearer mean, and weighs as much as the patient's distance from the midpoint.
+    let votes = voters |> map(|m| {aml: abs(p[m.probe] - m.aml_mean) < abs(p[m.probe] - m.all_mean), weight: abs(p[m.probe] - m.midpoint)})
+    let aml = votes |> filter(|v| v.aml) |> map(|v| v.weight) |> sum()
+    let all = votes |> filter(|v| !v.aml) |> map(|v| v.weight) |> sum()
+    {patient: i + 1, actual: p.cancer, aml_votes: aml, all_votes: all, prediction: if aml > all { "aml" } else { "all" }}
+}) |> table()
+predictions |> each(|p| println(f"patient {p.patient}: votes AML {p.aml_votes:.0f} ALL {p.all_votes:.0f}, predicted {p.prediction}, actual {p.actual}"))
+
+# Case study: which plant answers the cold more strongly?
+let genes = read("arenosa")
+let mean_of = |g, group| [1, 2, 3] |> map(|k| g[f"{group}.{k}"]) |> mean()
+let cold = genes |> collect() |> map(|g| {gene: g["gene.name"], ka_nv: mean_of(g, "ka.nv"), ka_v: mean_of(g, "ka.v"), tbg_nv: mean_of(g, "tbg.nv"), tbg_v: mean_of(g, "tbg.v")}) |> table()
+let conditions = [["ka_nv", "KA NV"], ["ka_v", "KA V"], ["tbg_nv", "TBG NV"], ["tbg_v", "TBG V"]]
+let long = conditions |> flat_map(|c| cold[c[0]] |> map(|v| {condition: c[1], transcripts: v, logged: if v > 0 { log(v) } else { nil }})) |> table()
+let condition_names = conditions |> map(|c| c[1])
+boxes(long, "condition", condition_names, "transcripts", ["", "Transcripts"], "cold_expression.svg")
+boxes(long |> filter(|l| l.logged != nil), "condition", condition_names, "logged", ["", "Transcripts (log)"], "cold_expression_log.svg")
+# How many times the cold changes a gene, on a log2 scale: 1 is twice as much.
+let answers = cold |> filter(|g| g.ka_nv > 0) |> mutate("KA", |g| log2(g.ka_v / g.ka_nv)) |> mutate("TBG", |g| log2(g.tbg_v / g.tbg_nv))
+println(f"{nrow(cold)} genes, {nrow(cold) - nrow(answers)} without a KA ratio")
+let response = ["TBG", "KA"] |> map(|p| {population: p, median: median(answers[p]), q1: quantile(answers[p], 0.25), q3: quantile(answers[p], 0.75), max: max(answers[p])}) |> table()
+response |> each(|r| println(f"{r.population}: median log2 ratio {r.median:.2f}, middle half {r.q1:.2f} to {r.q3:.2f}, largest {r.max:.2f}"))
+let ratios = ["TBG", "KA"] |> flat_map(|p| answers[p] |> map(|v| {population: p, ratio: v})) |> table()
+boxes(ratios, "population", ["TBG", "KA"], "ratio", ["", "log2 expression ratio, cold / not"], "cold_response.svg")
+
+# Save the results.
+write_csv(summary, "clutches.csv")
+write_csv(pairs, "correlations.csv")
+write_csv(by_race, "genotypes.csv")
+write_csv(by_age, "expenditures.csv")
+write_csv(predictions, "leukemia.csv")
+write_csv(response, "cold.csv")
+println("saved 6 tables and 44 plots")

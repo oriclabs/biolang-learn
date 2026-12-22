@@ -1,0 +1,762 @@
+{
+ "schema": 3,
+ "id": "openintro-introduction-to-data",
+ "type": "lesson",
+ "title": "What can data say before any test?",
+ "summary": "Averages, spread, plots and tables on ten real datasets, then three questions answered by looking with care: a funding dispute that is really about age, ten leukemia patients told apart by ten genes, and how two populations of a plant answer the cold.",
+ "category": "Statistics",
+ "tags": [
+  "mean and median",
+  "boxplot",
+  "correlation",
+  "relative risk",
+  "confounding"
+ ],
+ "level": "Beginner",
+ "minutes": 60,
+ "needs": [
+  "What a table of rows and columns is"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "openintro-biostat",
+  "title": "Introductory statistics for the life sciences, in every language",
+  "order": 1
+ },
+ "source": {
+  "title": "Introductory Statistics for the Life and Biomedical Sciences",
+  "authors": "Julie Vu and David Harrington (OpenIntro)",
+  "url": "https://www.openintro.org/book/biostat/",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changed": "The steps follow the book's first chapter, \"Introduction to data\": its datasets, tables, plots and three case studies in the same order. The drawings of study designs are described in words, the hollow histograms are density curves, and the two figures of random numbers use evenly spaced values. The text, the exercises and all the code are ours; this adapted lesson is under CC BY-SA 3.0 as well."
+ },
+ "datasets": [
+  {
+   "path": "data/LEAP.rda",
+   "title": "The LEAP trial: 530 children, their group and the food challenge's result",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/LEAP.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/LEAP.rda",
+   "bytes": 6362,
+   "sha256": "da44c350b9f8f0a3773e58e3c464d1b7797cd0aae08f8727226ea7bbc276819e"
+  },
+  {
+   "path": "data/frog.rda",
+   "title": "431 egg clutches of a frog on the Tibetan Plateau",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/frog.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/frog.rda",
+   "bytes": 3634,
+   "sha256": "c6acf0895a3cedb2d965e9747dd164e3a1930a9a18bd3148ab27a36424c0492f"
+  },
+  {
+   "path": "data/famuss.rda",
+   "title": "The FAMuSS study: strength, height, race and ACTN3 genotype of 595 people",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/famuss.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/famuss.rda",
+   "bytes": 10219,
+   "sha256": "0f766e681a968b19c9fd2d43ae417e0bcb7e8cff64a2dd5b2f2f118653ec4446"
+  },
+  {
+   "path": "data/nhanes.samp.adult.500.rda",
+   "title": "500 US adults of the NHANES survey",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/nhanes.samp.adult.500.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/nhanes.samp.adult.500.rda",
+   "bytes": 29172,
+   "sha256": "f0357ea28db1d7f173656afdf99bc62729bc366ec2c7e43d2405ac2080d92da9"
+  },
+  {
+   "path": "data/wdi.2011.rda",
+   "title": "World Development Indicators of 165 countries in 2011",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/wdi.2011.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/wdi.2011.rda",
+   "bytes": 11038,
+   "sha256": "69983febc546bc95ac4f9c3378eae986ace6066c22f56fcbd509a037a0d22f88"
+  },
+  {
+   "path": "data/dds.discr.rda",
+   "title": "1,000 consumers of California's Department of Developmental Services",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/dds.discr.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/dds.discr.rda",
+   "bytes": 8021,
+   "sha256": "862391278de75759a39c15b1a9353d08df68976df8432d8b668acf0098706fa4"
+  },
+  {
+   "path": "data/golub.small.rda",
+   "title": "Golub leukemia data: 10 genes of 10 patients",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/golub.small.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/golub.small.rda",
+   "bytes": 1041,
+   "sha256": "e8c2e1390b25deae5a2d85b989abfc929c0e28bec3b5ab997fc4234afc5d3225"
+  },
+  {
+   "path": "data/golub.train.rda",
+   "title": "Golub leukemia data: 7,129 genes of 62 patients",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/golub.train.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/golub.train.rda",
+   "bytes": 2537227,
+   "sha256": "ad02a9e1c62716cca06a3a7b23295be09a1eeff5cd765ba7eb7d19a6edb51ddf"
+  },
+  {
+   "path": "data/golub.test.rda",
+   "title": "Golub leukemia data: the 10 patients kept aside",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/golub.test.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/golub.test.rda",
+   "bytes": 318248,
+   "sha256": "506b8500889bc0a4046708c64e74ba150e6e446a6e25cbc75d56b527f57c7b01"
+  },
+  {
+   "path": "data/arenosa.rda",
+   "title": "Transcripts of 1,088 cold-responsive genes in Arabidopsis arenosa",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_data/8e49643bec466046286f6c2a4a790862b830b917/data/arenosa.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_data/blob/8e49643bec466046286f6c2a4a790862b830b917/data/arenosa.rda",
+   "bytes": 52148,
+   "sha256": "1100c2264253be6f4cf32f681c569660664e3b8dd0f75f70c571a9719e6ed4e6"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Introduction to data",
+   "url": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_intro_to_data_oi_biostat/TeX/ch_intro_to_data_oi_biostat.tex"
+  }
+ ],
+ "references": [
+  {
+   "id": "base-r",
+   "name": "R",
+   "tool": "base R",
+   "file": "reference/introduction.R",
+   "run": "Rscript introduction.R",
+   "made": "The book's tables and plots in base R, whose graphics draw the book's own figures. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas-scipy-rdata",
+   "name": "Python reference",
+   "tool": "pandas, scipy, matplotlib and rdata",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "clutches.csv",
+   "rows": "scenarios",
+   "what": "Centre and spread of the clutch volumes, with and without the four largest",
+   "columns": [
+    "n",
+    "median",
+    "iqr",
+    "mean",
+    "sd"
+   ]
+  },
+  {
+   "file": "correlations.csv",
+   "rows": "pairs",
+   "what": "The correlation of each pair of variables",
+   "columns": [
+    "r"
+   ]
+  },
+  {
+   "file": "genotypes.csv",
+   "rows": "races",
+   "what": "ACTN3 genotypes by race: counts, and proportions of each race",
+   "columns": [
+    "CC",
+    "CT",
+    "TT",
+    "people",
+    "CC_share",
+    "CT_share",
+    "TT_share"
+   ]
+  },
+  {
+   "file": "expenditures.csv",
+   "rows": "cohorts",
+   "what": "People and mean expenditures of each age cohort in the two largest groups",
+   "columns": [
+    "hispanic",
+    "white",
+    "hispanic_mean",
+    "white_mean",
+    "difference"
+   ]
+  },
+  {
+   "file": "leukemia.csv",
+   "rows": "patients",
+   "what": "Each patient's leukemia, the votes of ten genes and the prediction",
+   "columns": [
+    "actual",
+    "aml_votes",
+    "all_votes",
+    "prediction"
+   ]
+  },
+  {
+   "file": "cold.csv",
+   "rows": "populations",
+   "what": "The log2 ratios of expression, cold to not cold",
+   "columns": [
+    "median",
+    "q1",
+    "q3",
+    "max"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "leap_counts.svg",
+   "what": "Children who passed and failed the food challenge in each group",
+   "step": "Did eating peanuts early prevent the allergy?",
+   "references": {
+    "base-r": "leap_counts.svg",
+    "pandas-scipy-rdata": "leap_counts.svg"
+   }
+  },
+  {
+   "file": "leap_proportions.svg",
+   "what": "The same as proportions of each group",
+   "step": "Did eating peanuts early prevent the allergy?",
+   "references": {
+    "base-r": "leap_proportions.svg",
+    "pandas-scipy-rdata": "leap_proportions.svg"
+   }
+  },
+  {
+   "file": "clutch_dots.svg",
+   "what": "Each clutch's volume as a point, the mean in red",
+   "step": "Measure the centre and the spread.",
+   "references": {
+    "base-r": "clutch_dots.svg",
+    "pandas-scipy-rdata": "clutch_dots.svg"
+   }
+  },
+  {
+   "file": "clutch_histogram.svg",
+   "what": "Histogram of the clutch volumes",
+   "step": "See the shape of a distribution.",
+   "references": {
+    "base-r": "clutch_histogram.svg",
+    "pandas-scipy-rdata": "clutch_histogram.svg"
+   }
+  },
+  {
+   "file": "clutch_boxplot.svg",
+   "what": "Boxplot of the clutch volumes",
+   "step": "See the shape of a distribution.",
+   "references": {
+    "base-r": "clutch_boxplot.svg",
+    "pandas-scipy-rdata": "clutch_boxplot.svg"
+   }
+  },
+  {
+   "file": "shapes.svg",
+   "what": "Distributions with one, two and three peaks",
+   "step": "See the shape of a distribution.",
+   "references": {
+    "base-r": "shapes.svg",
+    "pandas-scipy-rdata": "shapes.svg"
+   }
+  },
+  {
+   "file": "height_histogram.svg",
+   "what": "Histogram of the heights of 595 people",
+   "step": "See the shape of a distribution.",
+   "references": {
+    "base-r": "height_histogram.svg",
+    "pandas-scipy-rdata": "height_histogram.svg"
+   }
+  },
+  {
+   "file": "height_boxplot.svg",
+   "what": "Boxplot of the same heights",
+   "step": "See the shape of a distribution.",
+   "references": {
+    "base-r": "height_boxplot.svg",
+    "pandas-scipy-rdata": "height_boxplot.svg"
+   }
+  },
+  {
+   "file": "income_histogram.svg",
+   "what": "Income per person of 165 countries",
+   "step": "Transform skewed data.",
+   "references": {
+    "base-r": "income_histogram.svg",
+    "pandas-scipy-rdata": "income_histogram.svg"
+   }
+  },
+  {
+   "file": "income_log_histogram.svg",
+   "what": "The logarithm of the same incomes",
+   "step": "Transform skewed data.",
+   "references": {
+    "base-r": "income_log_histogram.svg",
+    "pandas-scipy-rdata": "income_log_histogram.svg"
+   }
+  },
+  {
+   "file": "genotype_counts.svg",
+   "what": "People with each ACTN3 genotype",
+   "step": "Summarize a categorical variable.",
+   "references": {
+    "base-r": "genotype_counts.svg",
+    "pandas-scipy-rdata": "genotype_counts.svg"
+   }
+  },
+  {
+   "file": "genotype_proportions.svg",
+   "what": "The same as proportions",
+   "step": "Summarize a categorical variable.",
+   "references": {
+    "base-r": "genotype_proportions.svg",
+    "pandas-scipy-rdata": "genotype_proportions.svg"
+   }
+  },
+  {
+   "file": "volume_by_size.svg",
+   "what": "Clutch volume against the mother's body size",
+   "step": "Compare two numerical variables.",
+   "references": {
+    "base-r": "volume_by_size.svg",
+    "pandas-scipy-rdata": "volume_by_size.svg"
+   }
+  },
+  {
+   "file": "weight_by_height.svg",
+   "what": "Weight against height of 500 US adults",
+   "step": "Compare two numerical variables.",
+   "references": {
+    "base-r": "weight_by_height.svg",
+    "pandas-scipy-rdata": "weight_by_height.svg"
+   }
+  },
+  {
+   "file": "bmi_by_height.svg",
+   "what": "BMI against height of the same adults",
+   "step": "Compare two numerical variables.",
+   "references": {
+    "base-r": "bmi_by_height.svg",
+    "pandas-scipy-rdata": "bmi_by_height.svg"
+   }
+  },
+  {
+   "file": "life_by_income.svg",
+   "what": "Life expectancy against income per person",
+   "step": "Compare two numerical variables.",
+   "references": {
+    "base-r": "life_by_income.svg",
+    "pandas-scipy-rdata": "life_by_income.svg"
+   }
+  },
+  {
+   "file": "life_by_income_log.svg",
+   "what": "The logarithms of both",
+   "step": "Compare two numerical variables.",
+   "references": {
+    "base-r": "life_by_income_log.svg",
+    "pandas-scipy-rdata": "life_by_income_log.svg"
+   }
+  },
+  {
+   "file": "three_points.svg",
+   "what": "Three points with a correlation of -0.94",
+   "step": "Compare two numerical variables.",
+   "references": {
+    "base-r": "three_points.svg",
+    "pandas-scipy-rdata": "three_points.svg"
+   }
+  },
+  {
+   "file": "correlations.svg",
+   "what": "Eight clouds of points and their correlations",
+   "step": "Compare two numerical variables.",
+   "references": {
+    "base-r": "correlations.svg",
+    "pandas-scipy-rdata": "correlations.svg"
+   }
+  },
+  {
+   "file": "genotype_race.svg",
+   "what": "Genotypes, each bar divided by race",
+   "step": "Compare two categorical variables.",
+   "references": {
+    "base-r": "genotype_race.svg",
+    "pandas-scipy-rdata": "genotype_race.svg"
+   }
+  },
+  {
+   "file": "genotype_race_share.svg",
+   "what": "The same as proportions of each genotype",
+   "step": "Compare two categorical variables.",
+   "references": {
+    "base-r": "genotype_race_share.svg",
+    "pandas-scipy-rdata": "genotype_race_share.svg"
+   }
+  },
+  {
+   "file": "race_genotype.svg",
+   "what": "Races, each bar divided by genotype",
+   "step": "Compare two categorical variables.",
+   "references": {
+    "base-r": "race_genotype.svg",
+    "pandas-scipy-rdata": "race_genotype.svg"
+   }
+  },
+  {
+   "file": "race_genotype_share.svg",
+   "what": "The same as proportions of each race",
+   "step": "Compare two categorical variables.",
+   "references": {
+    "base-r": "race_genotype_share.svg",
+    "pandas-scipy-rdata": "race_genotype_share.svg"
+   }
+  },
+  {
+   "file": "strength_by_genotype.svg",
+   "what": "Change in arm strength by genotype",
+   "step": "Compare a number across groups.",
+   "references": {
+    "base-r": "strength_by_genotype.svg",
+    "pandas-scipy-rdata": "strength_by_genotype.svg"
+   }
+  },
+  {
+   "file": "strength_curves.svg",
+   "what": "Density curves of the change for each genotype",
+   "step": "Compare a number across groups.",
+   "references": {
+    "base-r": "strength_curves.svg",
+    "pandas-scipy-rdata": "strength_curves.svg"
+   }
+  },
+  {
+   "file": "volume_by_altitude.svg",
+   "what": "Clutch volume at each altitude",
+   "step": "Compare a number across groups.",
+   "references": {
+    "base-r": "volume_by_altitude.svg",
+    "pandas-scipy-rdata": "volume_by_altitude.svg"
+   }
+  },
+  {
+   "file": "dds_expenditures.svg",
+   "what": "Histogram of yearly expenditures",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_expenditures.svg",
+    "pandas-scipy-rdata": "dds_expenditures.svg"
+   }
+  },
+  {
+   "file": "dds_age.svg",
+   "what": "Histogram of the consumers' ages",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_age.svg",
+    "pandas-scipy-rdata": "dds_age.svg"
+   }
+  },
+  {
+   "file": "dds_cohorts.svg",
+   "what": "Consumers in each age cohort",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_cohorts.svg",
+    "pandas-scipy-rdata": "dds_cohorts.svg"
+   }
+  },
+  {
+   "file": "dds_ethnicity.svg",
+   "what": "Consumers of each ethnicity",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_ethnicity.svg",
+    "pandas-scipy-rdata": "dds_ethnicity.svg"
+   }
+  },
+  {
+   "file": "dds_gender.svg",
+   "what": "Consumers of each gender",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_gender.svg",
+    "pandas-scipy-rdata": "dds_gender.svg"
+   }
+  },
+  {
+   "file": "dds_by_age.svg",
+   "what": "Expenditures by age cohort",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_by_age.svg",
+    "pandas-scipy-rdata": "dds_by_age.svg"
+   }
+  },
+  {
+   "file": "dds_by_ethnicity.svg",
+   "what": "Expenditures by ethnicity",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_by_ethnicity.svg",
+    "pandas-scipy-rdata": "dds_by_ethnicity.svg"
+   }
+  },
+  {
+   "file": "dds_by_gender.svg",
+   "what": "Expenditures by gender",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_by_gender.svg",
+    "pandas-scipy-rdata": "dds_by_gender.svg"
+   }
+  },
+  {
+   "file": "dds_two_groups.svg",
+   "what": "Expenditures of the two largest groups",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_two_groups.svg",
+    "pandas-scipy-rdata": "dds_two_groups.svg"
+   }
+  },
+  {
+   "file": "dds_hispanic_cohorts.svg",
+   "what": "Ages of the Hispanic consumers",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_hispanic_cohorts.svg",
+    "pandas-scipy-rdata": "dds_hispanic_cohorts.svg"
+   }
+  },
+  {
+   "file": "dds_white_cohorts.svg",
+   "what": "Ages of the White not Hispanic consumers",
+   "step": "Case study: were disability funds shared unfairly?",
+   "references": {
+    "base-r": "dds_white_cohorts.svg",
+    "pandas-scipy-rdata": "dds_white_cohorts.svg"
+   }
+  },
+  {
+   "file": "small_histogram.svg",
+   "what": "Differences in mean expression of ten genes, AML less ALL",
+   "step": "Case study: which leukemia does a patient have?",
+   "references": {
+    "base-r": "small_histogram.svg",
+    "pandas-scipy-rdata": "small_histogram.svg"
+   }
+  },
+  {
+   "file": "small_boxplot.svg",
+   "what": "Boxplot of the same ten differences",
+   "step": "Case study: which leukemia does a patient have?",
+   "references": {
+    "base-r": "small_boxplot.svg",
+    "pandas-scipy-rdata": "small_boxplot.svg"
+   }
+  },
+  {
+   "file": "genes_histogram.svg",
+   "what": "The differences of all 7,129 genes",
+   "step": "Case study: which leukemia does a patient have?",
+   "references": {
+    "base-r": "genes_histogram.svg",
+    "pandas-scipy-rdata": "genes_histogram.svg"
+   }
+  },
+  {
+   "file": "genes_boxplot.svg",
+   "what": "Boxplot of the 7,129 differences",
+   "step": "Case study: which leukemia does a patient have?",
+   "references": {
+    "base-r": "genes_boxplot.svg",
+    "pandas-scipy-rdata": "genes_boxplot.svg"
+   }
+  },
+  {
+   "file": "cold_expression.svg",
+   "what": "Mean transcripts in each population and condition",
+   "step": "Case study: which plant answers the cold more strongly?",
+   "references": {
+    "base-r": "cold_expression.svg",
+    "pandas-scipy-rdata": "cold_expression.svg"
+   }
+  },
+  {
+   "file": "cold_expression_log.svg",
+   "what": "The same on a log scale",
+   "step": "Case study: which plant answers the cold more strongly?",
+   "references": {
+    "base-r": "cold_expression_log.svg",
+    "pandas-scipy-rdata": "cold_expression_log.svg"
+   }
+  },
+  {
+   "file": "cold_response.svg",
+   "what": "log2 ratio of expression, cold to not cold",
+   "step": "Case study: which plant answers the cold more strongly?",
+   "references": {
+    "base-r": "cold_response.svg",
+    "pandas-scipy-rdata": "cold_response.svg"
+   }
+  }
+ ],
+ "columns": {
+  "scenario": "Clutches",
+  "n": "Number",
+  "median": "Median",
+  "iqr": "IQR",
+  "mean": "Mean",
+  "sd": "SD",
+  "pair": "Pair",
+  "r": "r",
+  "race": "Race",
+  "CC": "CC",
+  "CT": "CT",
+  "TT": "TT",
+  "people": "People",
+  "CC_share": "CC share",
+  "CT_share": "CT share",
+  "TT_share": "TT share",
+  "cohort": "Age",
+  "hispanic": "Hispanic",
+  "white": "White not Hispanic",
+  "hispanic_mean": "Hispanic mean (USD)",
+  "white_mean": "White mean (USD)",
+  "difference": "Difference (USD)",
+  "patient": "Patient",
+  "actual": "Actual",
+  "aml_votes": "Votes for AML",
+  "all_votes": "Votes for ALL",
+  "prediction": "Predicted",
+  "population": "Population",
+  "q1": "First quartile",
+  "q3": "Third quartile",
+  "max": "Largest"
+ },
+ "checks": [
+  {
+   "what": "Relative risk of the peanut allergy",
+   "pattern": "relative risk ([\\d.]+)"
+  },
+  {
+   "what": "Mean clutch volume",
+   "pattern": "all clutches: .* mean ([\\d.]+)"
+  },
+  {
+   "what": "Clutches beyond the whiskers",
+   "pattern": "(\\d+) clutches lie beyond"
+  },
+  {
+   "what": "Correlation of log life expectancy and log income",
+   "pattern": "log income ([\\d.]+)"
+  },
+  {
+   "what": "Gap within the cohort 18-21",
+   "pattern": "18-21: .* difference (-?\\d+)"
+  },
+  {
+   "what": "Outliers among the genes",
+   "pattern": "(\\d+) outliers"
+  },
+  {
+   "what": "Patient 1's votes for AML",
+   "pattern": "patient 1: votes AML (\\d+)"
+  },
+  {
+   "what": "Median log2 response of KA",
+   "pattern": "KA: median log2 ratio ([\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Read an R data file",
+    "read_rdata(path)[\"name\"]",
+    "load(path)",
+    "rdata.read_rda(path)[\"name\"]"
+   ],
+   [
+    "Standard deviation",
+    "stdev(v)",
+    "sd(v)",
+    "v.std()"
+   ],
+   [
+    "Quartiles",
+    "quantile(v, 0.25), quantile(v, 0.75)",
+    "quantile(v, c(0.25, 0.75)), IQR(v)",
+    "v.quantile([0.25, 0.75])"
+   ],
+   [
+    "Correlation",
+    "cor(x, y)",
+    "cor(x, y)",
+    "np.corrcoef(x, y)[0, 1]"
+   ],
+   [
+    "Contingency table",
+    "cross_tab(t, \"a\", \"b\")",
+    "table(t$a, t$b)",
+    "pd.crosstab(t[\"a\"], t[\"b\"])"
+   ],
+   [
+    "Histogram",
+    "layers: [{geom: \"histogram\"}]",
+    "hist(x)",
+    "ax.hist(x)"
+   ],
+   [
+    "Boxplots by group",
+    "layers: [{geom: \"boxplot\"}]",
+    "boxplot(y ~ group)",
+    "ax.boxplot(groups)"
+   ],
+   [
+    "Bars as proportions",
+    "{geom: \"bar\", position: \"fill\"}",
+    "barplot(prop.table(table(a, b), 2))",
+    "ax.bar(..., bottom=...)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "13.3 eggs",
+   "$10806",
+   "41"
+  ]
+ }
+}

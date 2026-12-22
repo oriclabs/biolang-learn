@@ -1,0 +1,22 @@
+let read = |name| read_rdata(f"data/{name}.rda")[name]
+
+# 1. How much larger is the mean than the median clutch size (the number of eggs) of the frogs?
+let eggs = read("frog")["clutch.size"]
+println(f"1. {mean(eggs) - median(eggs):.1f} eggs")
+
+# 2. What would the White not Hispanic consumers cost on average if their ages were spread as the
+#    Hispanic consumers' are? Weight their mean of each cohort by the Hispanic share of the cohort.
+let dds = read("dds.discr")
+let hispanic = dds |> filter(|p| p.ethnicity == "Hispanic")
+let white = dds |> filter(|p| p.ethnicity == "White not Hispanic")
+let weighted = ["0-5", "6-12", "13-17", "18-21", "22-50", "51+"] |> map(|c| {
+    let share = (hispanic |> filter(|p| p["age.cohort"] == c) |> nrow()) / nrow(hispanic)
+    share * mean((white |> filter(|p| p["age.cohort"] == c)).expenditures)
+}) |> sum()
+println(f"2. ${weighted:.0f}")
+
+# 3. How many genes does the cold raise at least four times in KA, but less than twice in TBG?
+let genes = read("arenosa")
+let mean_of = |g, group| [1, 2, 3] |> map(|k| g[f"{group}.{k}"]) |> mean()
+let raised = genes |> filter(|g| mean_of(g, "ka.v") >= 4 * mean_of(g, "ka.nv") && mean_of(g, "tbg.v") < 2 * mean_of(g, "tbg.nv"))
+println(f"3. {nrow(raised)}")
