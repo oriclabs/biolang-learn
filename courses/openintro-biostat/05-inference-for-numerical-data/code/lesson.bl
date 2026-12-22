@@ -1,0 +1,259 @@
+# Inference for numerical data: one mean, pairs, two groups, the size of a study, and several
+# groups, with the t and F distributions. Data of the book: swimmers, sheep, newborns, disability
+# support, muscle strength and genotype, and its exercises.
+
+let blue = "#569BBD"
+let red = "#F05133"
+let pale = "#C6DEE9"
+let draw = |rows, options, file| save_svg(layered_plot(rows, {theme: "base", width: 600, height: 340, legend: false, xlabel: "", ylabel: "", ...options}), file)
+let boxes = |rows, x, levels, y, label, file, width| draw(rows, {x: x, x_levels: levels, y: y, ylabel: label, width: width, layers: [{geom: "boxplot", fill: pale}]}, file)
+# One histogram for each [title, values, lowest edge, width of a bin, number of bins], side by side or in rows.
+let hists = |panels, columns, options, file| {
+    let bars = panels |> map(|p| {
+        let counts = p[1] |> map(|v| int(ceil((v - p[2]) / p[3] - 0.000000001))) |> frequencies()
+        range(1, p[4] + 1) |> map(|b| {panel: p[0], x: p[2] + (b - 0.5) * p[3], y: counts[str(b)] ?? 0})
+    })
+    let facets = if len(panels) == 1 { {} } else { {facet_by: "panel", facet_levels: panels |> map(|p| p[0]), facet_columns: columns, facet_scales: "free"} }
+    draw(bars |> flatten() |> table(), {x: "x", y: "y", ylabel: "Frequency", ...facets, ...options,
+        layers: range(0, len(panels)) |> map(|i| {geom: "col", data: table(bars[i]), width: panels[i][3], fill: blue})}, file)
+}
+# The points of a curve between two values.
+let curve = |density, low, high| range(0, 301) |> map(|i| low + (high - low) * i / 300) |> map(|x| {x: x, y: density(x)}) |> table()
+let area = |density, low, high| {geom: "area", data: curve(density, low, high), fill: blue}
+let words_at = |marks, colour| {geom: "text", data: marks |> map(|m| {x: m[0], y: m[1], words: m[2]}) |> table(), label: "words", color: colour}
+
+# Swap the normal curve for t.
+let t18 = |x| dt(x, 18)
+let t20 = |x| dt(x, 20)
+draw(curve(dnorm, -4.2, 4.2), {x: "x", y: "y", y_breaks: [], height: 280, layers: [{geom: "line", color: "black", linetype: "dotted"}, {geom: "line", data: curve(|x| dt(x, 2), -4.2, 4.2), color: blue}]}, "t_and_normal.svg")
+let family = [["normal", dnorm], ["t, df = 8", |x| dt(x, 8)], ["t, df = 4", |x| dt(x, 4)], ["t, df = 2", |x| dt(x, 2)], ["t, df = 1", |x| dt(x, 1)]]
+draw(family |> flat_map(|f| curve(f[1], -3.5, 6) |> map(|p| {...p, curve: f[0]}) |> collect()) |> table(), {x: "x", y: "y", y_breaks: [], height: 300, legend: true, color_by: "curve", color_levels: family |> map(|f| f[0]),
+    palette: ["black", "#1F5C7A", blue, "#94C1D6", "#C6DEE9"], layers: [{geom: "line"}]}, "t_degrees.svg")
+draw(curve(t18, -4, 4), {x: "x", y: "y", y_breaks: [], height: 260, layers: [area(t18, -4, -2.1), {geom: "line", color: "black"}]}, "t_tail_18.svg")
+draw(curve(t20, -4, 4), {x: "x", y: "y", y_breaks: [], height: 260, layers: [area(t20, -4, -1.65), area(t20, 1.65, 4), {geom: "line", color: "black"}]}, "t_tails_20.svg")
+let critical = [1, 2, 3, 17, 18, 19, 20, 400, 500] |> map(|d| {df: d, tail_10: qt(0.9, d), tail_5: qt(0.95, d), tail_2_5: qt(0.975, d), tail_1: qt(0.99, d), tail_0_5: qt(0.995, d)}) |> table()
+critical |> each(|c| println(f"df {c.df}: {c.tail_10:.2f} {c.tail_5:.2f} {c.tail_2_5:.2f} {c.tail_1:.2f} {c.tail_0_5:.2f}"))
+println(f"t with 18 df below -2.10: {pt(-2.1, 18):.4f}; t with 20 df beyond 1.65 on both sides: {2 * pt(-1.65, 20):.4f}")
+
+# Estimate a mean from a small sample.
+# A mean with its confidence interval, and its test against a claimed value.
+let one_mean = |what, average, sd, n, claimed, level| {
+    let se = sd / sqrt(n)
+    let t = (average - claimed) / se
+    let margin = qt(1 - (1 - level) / 2, n - 1) * se
+    {what: what, n: n, mean: average, sd: sd, standard_error: se, claimed: claimed, t: t, df: n - 1, p: 2 * pt(-abs(t), n - 1), level: level, lower: average - margin, upper: average + margin}
+}
+let tell = |r| println(f"{r.what}: mean {r.mean:.4f}, {100 * r.level:.0f}% {r.lower:.4f} to {r.upper:.4f}; against {r.claimed}: t = {r.t:.2f}, df {r.df:.0f}, p = {r.p:.2e}")
+let small = [one_mean("mercury in dolphins", 4.4, 2.3, 19, 0.5, 0.95), one_mean("mercury in white croaker", 0.287, 0.069, 15, 0.5, 0.9), one_mean("sleep in New York", 7.73, 0.77, 25, 8, 0.9)]
+small |> each(tell)
+println(f"New Yorkers sleep less than 8 hours: one-sided p = {pt(small[2].t, 24):.4f}")
+
+# Compare each swimmer with themselves.
+let swim = read_csv("data/swim.csv")
+let wet = swim["wet.suit.velocity"]
+let dry = swim["swim.suit.velocity"]
+let gains = range(0, 12) |> map(|i| wet[i] - dry[i])
+# Equal differences are stacked.
+let steps = gains |> map(|g| round(g, 2))
+let dots = range(0, 12) |> map(|i| {x: steps[i], y: range(0, i + 1) |> count_if(|k| steps[k] == steps[i])}) |> table()
+draw(dots, {x: "x", y: "y", xlabel: "Difference in swim velocity (m/s)", x_limits: [0.04, 0.12], y_breaks: [], y_limits: [0, 5], height: 200, layers: [{geom: "point", color: blue, size: 5}]}, "swim_dots.svg")
+let on_values = |what, values, claimed, level| one_mean(what, mean(values), stdev(values), len(values), claimed, level)
+let swimmers = on_values("wetsuit minus swimsuit (m/s)", gains, 0, 0.95)
+tell(swimmers)
+let builtin = ttest_paired(wet, dry)
+println(f"ttest_paired: t = {builtin.statistic:.2f}, p = {builtin.p_value:.2e}")
+
+# Compare two separate groups.
+# The difference of two means, each group with its own SD (Welch's t-test).
+let two_means = |what, a, b, level| {
+    let va = variance(a) / len(a)
+    let vb = variance(b) / len(b)
+    let se = sqrt(va + vb)
+    let t = (mean(a) - mean(b)) / se
+    let df = (va + vb) ** 2 / (va ** 2 / (len(a) - 1) + vb ** 2 / (len(b) - 1))
+    let margin = qt(1 - (1 - level) / 2, df) * se
+    {what: what, mean_1: mean(a), sd_1: stdev(a), n_1: len(a), mean_2: mean(b), sd_2: stdev(b), n_2: len(b), difference: mean(a) - mean(b), standard_error: se, t: t, df: df, p: 2 * pt(-abs(t), df), level: level, lower: mean(a) - mean(b) - margin, upper: mean(a) - mean(b) + margin}
+}
+let tell_two = |r| println(f"{r.what}: {r.mean_1:.2f} (SD {r.sd_1:.2f}, n {r.n_1}) and {r.mean_2:.2f} (SD {r.sd_2:.2f}, n {r.n_2}), difference {r.difference:.2f}, {100 * r.level:.0f}% {r.lower:.2f} to {r.upper:.2f}, t = {r.t:.2f}, df {r.df:.2f}, p = {r.p:.2e}")
+let sheep = read_csv("data/stem_cell.csv")
+let change = |group| sheep |> filter(|s| s.trmt == group) |> map(|s| s.after - s.before) |> collect()
+let cells = change("esc")
+let control = change("ctrl")
+hists([["Embryonic stem cells", cells, -10, 2.5, 10], ["Control", control, -10, 2.5, 10]], 1, {xlabel: "Change in heart pumping function (%)", x_limits: [-11, 16], y_limits: [0, 3.5], height: 420}, "stem_cells.svg")
+let hearts = two_means("stem cells and control", cells, control, 0.95)
+tell_two(hearts)
+println(f"by hand, with df 8: {hearts.difference - qt(0.975, 8) * hearts.standard_error:.2f} to {hearts.difference + qt(0.975, 8) * hearts.standard_error:.2f}")
+
+# Compare birth weights.
+let births = read_csv("data/births.csv")
+let weight_of = |group| births |> filter(|b| b.smoke == group) |> col("weight")
+let smokers = weight_of("smoker")
+let others = weight_of("nonsmoker")
+hists([["Mother smoked", smokers, 0, 1, 11], ["Mother did not smoke", others, 0, 1, 11]], 1, {xlabel: "Newborn weight (lbs)", x_limits: [0, 11], height: 420}, "birth_weights.svg")
+let babies = two_means("newborns of nonsmokers and smokers (lbs)", others, smokers, 0.95)
+tell_two(babies)
+
+# Keep pairs together.
+let unpaired = two_means("wetsuit and swimsuit, as if unpaired", wet, dry, 0.95)
+tell_two(unpaired)
+println(f"standard error: {swimmers.standard_error:.4f} for pairs, {unpaired.standard_error:.4f} without them")
+
+# Look for discrimination in disability support.
+let dds = read_csv("data/dds.discr.csv") |> filter(|p| p.ethnicity in ["Hispanic", "White not Hispanic"]) |> mutate("log_expenditures", |p| log(p.expenditures))
+let ethnicities = ["Hispanic", "White not Hispanic"]
+let aged = |cohort| dds |> filter(|p| p["age.cohort"] == cohort)
+boxes(dds, "ethnicity", ethnicities, "log_expenditures", "Log expenditures (log(USD))", "dds_log.svg", 600)
+boxes(aged("13-17"), "ethnicity", ethnicities, "expenditures", "Expenditures (USD)", "dds_13_17.svg", 480)
+boxes(aged("22-50"), "ethnicity", ethnicities, "expenditures", "Expenditures (USD)", "dds_22_50.svg", 480)
+let by_ethnicity = |what, people, column| two_means(what, people |> filter(|p| p.ethnicity == "Hispanic") |> col(column), people |> filter(|p| p.ethnicity == "White not Hispanic") |> col(column), 0.95)
+let support = [by_ethnicity("log expenditures, all ages", dds, "log_expenditures"), by_ethnicity("expenditures, ages 13-17", aged("13-17"), "expenditures"), by_ethnicity("expenditures, ages 22-50", aged("22-50"), "expenditures")]
+support |> each(tell_two)
+# Groups with the same SD can share one estimate of it.
+let shared = ttest(cells, control, {variance: "pooled"})
+println(f"stem cells, pooled SD: t = {shared.statistic:.3f}, df {shared.df:.0f}, p = {shared.p_value:.5f}")
+
+# Plan a study with enough power.
+let error_of = |n| sqrt(2 * 12 ** 2 / n)
+# The chance of a result beyond the lower limit when the true difference is -3.
+let power_of = |n| pnorm(-qnorm(0.975) + 3 / error_of(n))
+[100, 500, 251, 252] |> each(|n| println(f"{n} per group: standard error {error_of(n):.2f}, limits at {qnorm(0.975) * error_of(n):.2f}, power {power_of(n):.4f}"))
+# The curves for a true difference of 0 and of -3, and the limits of the rejection region.
+let bells = |n, parts, file| {
+    let se = error_of(n)
+    let nothing = |x| dnorm(x, 0, se)
+    let real = |x| dnorm(x, -3, se)
+    let limit = qnorm(0.975) * se
+    let top = nothing(0)
+    let layers = [["shade", {geom: "area", data: curve(real, -10, -limit), fill: "#F7B5A6"}], ["real", {geom: "line", data: curve(real, -10, 10), color: red}], ["real", words_at([[-6.4, top * 0.9, "true difference -3"]], red)],
+        ["null", {geom: "line", color: blue}], ["null", words_at([[5.8, top * 0.9, "no difference"]], blue)]]
+        + ([-limit, limit] |> map(|x| ["limits", {geom: "line", data: [{x: x, y: 0}, {x: x, y: top * 0.95}] |> table(), color: "black", linetype: "dotted"}]))
+        + [["words", words_at([[-6, top * 0.35, "reject"], [0, top * 0.35, "do not reject"], [6, top * 0.35, "reject"]], "black")],
+           ["gaps", {geom: "line", data: [{x: -3, y: top * 0.12}, {x: -limit, y: top * 0.12}] |> table(), color: "#4C721D"}], ["gaps", {geom: "line", data: [{x: -limit, y: top * 0.06}, {x: 0, y: top * 0.06}] |> table(), color: "black"}],
+           ["gaps", words_at([[-3.9, top * 0.12, "0.84 SE"]], "#4C721D")], ["gaps", words_at([[0.9, top * 0.06, "1.96 SE"]], "black")]]
+    draw(curve(nothing, -10, 10), {x: "x", y: "y", xlabel: "Difference of the means (mmHg)", x_breaks: [-9, -6, -3, 0, 3, 6, 9], y_breaks: [], width: 700, height: 260,
+        layers: layers |> filter(|l| l[0] in parts) |> map(|l| l[1])}, file)
+}
+bells(100, ["null"], "power_null.svg")
+bells(100, ["null", "limits", "words"], "power_limits.svg")
+bells(100, ["shade", "real", "null", "limits"], "power_100.svg")
+bells(500, ["shade", "real", "null", "limits"], "power_500.svg")
+bells(252, ["shade", "real", "null", "limits", "gaps"], "power_80.svg")
+draw(range(0, 201) |> map(|i| 20 * 250 ** (i / 200)) |> map(|n| {n: n, power: power_of(n)}) |> table(), {x: "n", y: "power", x_scale: "log10", xlabel: "Sample size per group", ylabel: "Power", y_limits: [0, 1], width: 700, layers: [{geom: "hline", yintercept: 0.8, linetype: "dashed"}, {geom: "line", color: blue, linewidth: 2}]}, "power_curve.svg")
+# The size of each group, from the normal formula and from the t distribution.
+let study = |what, difference, sd, power| {what: what, difference: difference, sd: sd, power: power, n_normal: 2 * sd ** 2 * (qnorm(0.975) + qnorm(power)) ** 2 / difference ** 2, n_t: power_t_test(difference / sd, 0.05, power, {strict: false}).n_raw}
+let studies = [study("blood pressure (mmHg)", 3, 12, 0.8), study("surveys completed", 0.5, 2.2, 0.8), study("corn (lbs per plot)", 40, 94, 0.9)] |> table()
+studies |> each(|s| println(f"{s.what}: {s.n_normal:.2f} per group from the normal formula, {s.n_t:.2f} from t"))
+
+# Compare several groups at once.
+let toy = read_csv("data/toy_anova.csv")
+draw(toy, {x: "group", x_levels: ["I", "II", "III", "IV", "V", "VI"], y: "outcome", ylabel: "Outcome", layers: [{geom: "point", color: blue, alpha: 0.4, size: 3}]}, "toy_groups.svg")
+let famuss = read_csv("data/famuss.csv")
+let genotypes = ["CC", "CT", "TT"]
+let strength = genotypes |> map(|g| famuss |> filter(|p| p["actn3.r577x"] == g) |> col("ndrm.ch"))
+boxes(famuss, "actn3.r577x", genotypes, "ndrm.ch", "Change in arm strength (%)", "famuss_boxes.svg", 450)
+range(0, 3) |> each(|i| println(f"{genotypes[i]}: n {len(strength[i])}, mean {mean(strength[i]):.2f}, SD {stdev(strength[i]):.2f}"))
+let qq = range(0, 3) |> flat_map(|i| {
+    let ordered = sort(strength[i])
+    range(0, len(ordered)) |> map(|k| {panel: genotypes[i], x: qnorm((k + 0.5) / len(ordered)), y: ordered[k]})
+})
+let qq_lines = range(0, 3) |> flat_map(|i| {
+    let low = quantile(strength[i], 0.25)
+    let slope = (quantile(strength[i], 0.75) - low) / (2 * qnorm(0.75))
+    [-2.5, 2.5] |> map(|x| {panel: genotypes[i], x: x, y: low + slope * (x + qnorm(0.75))})
+})
+draw(table(qq), {x: "x", y: "y", facet_by: "panel", facet_levels: genotypes, facet_layout: "columns", xlabel: "Theoretical quantiles", ylabel: "Change in arm strength (%)", width: 720, height: 320, layers: [{geom: "point", color: blue, size: 2}, {geom: "line", data: table(qq_lines), color: "black"}]}, "famuss_qq.svg")
+let variances = |what, groups| {
+    let a = anova(groups)
+    let means = groups |> map(mean)
+    {what: what, n: sum(groups |> map(len)), df_1: a.df_between, df_2: a.df_within, ss_1: a.ss_between, ss_2: a.ss_within, ms_1: a.ss_between / a.df_between, ms_2: a.ss_within / a.df_within, f: a.f_statistic, p: a.p_value}
+}
+let tell_f = |a| println(f"{a.what}: MSG {a.ms_1:.4f}, MSE {a.ms_2:.4f}, F = {a.f:.3f} with {a.df_1:.0f} and {a.df_2:.0f} df, p = {a.p:.4f}")
+let muscle = variances("arm strength by genotype", strength)
+tell_f(muscle)
+let f_density = |x| df(x, 2, 592)
+draw(curve(f_density, 0, 6), {x: "x", y: "y", xlabel: "F", y_breaks: [], height: 260, layers: [area(f_density, muscle.f, 6), {geom: "line", color: "black"}]}, "f_curve.svg")
+
+# Find out which groups differ.
+# Every pair of groups, with the SD shared by all groups.
+let pairs_of = |what, names, groups| {
+    let within = variances(what, groups)
+    let pairs = range(0, len(names)) |> flat_map(|i| range(i + 1, len(names)) |> map(|j| [i, j]))
+    pairs |> map(|p| {
+        let a = groups[p[0]]
+        let b = groups[p[1]]
+        let t = (mean(a) - mean(b)) / sqrt(within.ms_2 * (1 / len(a) + 1 / len(b)))
+        let p_value = 2 * pt(-abs(t), within.df_2)
+        {what: f"{names[p[0]]} and {names[p[1]]}", difference: mean(a) - mean(b), t: t, p: p_value, p_bonferroni: min(1.0, p_value * len(pairs))}
+    })
+}
+let tell_pair = |r| println(f"{r.what}: difference {r.difference:.2f}, t = {r.t:.2f}, p = {r.p:.3f}, times the number of pairs {r.p_bonferroni:.3f}")
+let genotype_pairs = pairs_of("arm strength", genotypes, strength)
+println(f"shared SD {sqrt(muscle.ms_2):.2f}, each p-value to compare with {0.05 / 3:.4f}")
+genotype_pairs |> each(tell_pair)
+
+# Practise on pairs.
+let climate = read_csv("data/climate70.csv")
+let warmer = climate |> map(|s| s.dx90_2018 - s.dx90_1948) |> collect()
+hists([["", warmer, -70, 10, 13]], 1, {xlabel: "Days above 90 °F, 2018 minus 1948"}, "climate_days.svg")
+let students = read_csv("data/hsb2.csv")
+let scores = students |> flat_map(|s| [{test: "reading", score: s.read}, {test: "writing", score: s.write}]) |> table()
+draw(scores, {x: "test", x_levels: ["reading", "writing"], y: "score", ylabel: "Score", width: 420, layers: [{geom: "boxplot", fill: "white"}, {geom: "point", color: blue, alpha: 0.25, size: 2}]}, "reading_writing.svg")
+let reading_gap = students |> map(|s| s.read - s.write) |> collect()
+hists([["", reading_gap, -25, 5, 10]], 1, {xlabel: "Reading minus writing score"}, "reading_minus_writing.svg")
+let gifted = read_csv("data/gifted.csv")
+let parents = gifted |> map(|g| g.motheriq - g.fatheriq) |> collect()
+hists([["Mother's IQ", gifted.motheriq, 100, 5, 8], ["Father's IQ", gifted.fatheriq, 105, 2.5, 10], ["Difference", parents, -20, 5, 8]], 3, {width: 720, height: 300}, "gifted_iq.svg")
+let fridays = |kind| read_csv("data/friday.csv") |> filter(|f| f.type == kind) |> mutate("gap", |f| f.sixth - f.thirteenth)
+let traffic = fridays("traffic")
+let accidents = fridays("accident")
+hists([["Friday the 6th", traffic.sixth, 115000, 5000, 6], ["Friday the 13th", traffic.thirteenth, 110000, 5000, 7], ["Difference", traffic.gap, 0, 1000, 5]], 3, {xlabel: "Cars", width: 720, height: 300}, "friday_traffic.svg")
+hists([["Friday the 6th", accidents.sixth, 2, 2, 6], ["Friday the 13th", accidents.thirteenth, 2, 2, 6], ["Difference", accidents.gap, -8, 2, 6]], 3, {xlabel: "Admissions", width: 720, height: 300}, "friday_accidents.svg")
+let prison = read_csv("data/prison.csv")
+let lowered = [1, 2, 3] |> map(|k| prison |> map(|p| p[f"pre_trt{k}"] - p[f"post_trt{k}"]) |> collect())
+hists(range(0, 3) |> map(|i| [f"Treatment {i + 1}", lowered[i], -30, 10, 8]), 3, {xlabel: "Drop in score", width: 720, height: 300}, "prison_scores.svg")
+let paired = [on_values("days above 90 F, 2018 minus 1948", warmer, 0, 0.9), on_values("reading minus writing score", reading_gap, 0, 0.95), on_values("mother's minus father's IQ", parents, 0, 0.95),
+    on_values("cars, 6th minus 13th", traffic.gap, 0, 0.95), on_values("admissions, 6th minus 13th", accidents.gap, 0, 0.95)] + (range(0, 3) |> map(|i| on_values(f"drop in score, treatment {i + 1}", lowered[i], 0, 0.95)))
+paired |> each(tell)
+
+# Practise on two groups.
+# The rows R drew at random for the book, counted from 1.
+let diamonds = read_csv("data/diamonds.csv") |> mutate("point_price", |d| d.price / (d.carat * 100))
+let one_carat = [7887, 15881, 9680, 17965, 19522, 3197, 11568, 18217, 12021, 10445, 20198, 10370, 14227, 12347, 4687, 18231, 7125, 2947, 8516, 19630, 17919, 14427, 13519] |> map(|r| diamonds.point_price[r - 1])
+let just_under = diamonds |> filter(|d| d.carat == 0.99) |> col("point_price")
+let stones = (just_under |> map(|p| {size: "0.99 carats", price: p})) + (one_carat |> map(|p| {size: "1 carat", price: p})) |> table()
+boxes(stones, "size", ["0.99 carats", "1 carat"], "price", "Price per point (US$)", "diamonds.svg", 420)
+let chicks = read_csv("data/chickwts.csv")
+let feeds = ["casein", "horsebean", "linseed", "meatmeal", "soybean", "sunflower"]
+let fed = |feed| chicks |> filter(|c| c.feed == feed) |> col("weight")
+boxes(chicks, "feed", feeds, "weight", "Weight (g)", "chicks.svg", 720)
+let cars = read_csv("data/fuel_eff.csv")
+let automatic = [983, 711, 242, 514, 690, 975, 581, 1010, 742, 111, 127, 857, 1059, 703, 860, 817, 800, 337, 575, 803, 990, 738, 607, 224, 941, 1087]
+let manual = [360, 161, 262, 1, 490, 667, 1046, 73, 672, 243, 24, 58, 106, 11, 232, 253, 911, 90, 523, 411, 525, 642, 321, 80, 188, 688]
+let mileage = |rows, column| rows |> map(|r| cars[column][r - 1])
+let driven = |column| (mileage(automatic, column) |> map(|m| {gears: "automatic", mpg: m})) + (mileage(manual, column) |> map(|m| {gears: "manual", mpg: m})) |> table()
+boxes(driven("city_mpg"), "gears", ["automatic", "manual"], "mpg", "City MPG", "fuel_city.svg", 420)
+boxes(driven("hwy_mpg"), "gears", ["automatic", "manual"], "mpg", "Highway MPG", "fuel_highway.svg", 420)
+let compared = [two_means("price per point, 0.99 and 1 carat (US$)", just_under, one_carat, 0.95), two_means("chicks on linseed and horsebean (g)", fed("linseed"), fed("horsebean"), 0.95), two_means("chicks on casein and soybean (g)", fed("casein"), fed("soybean"), 0.95),
+    two_means("city MPG, manual and automatic", mileage(manual, "city_mpg"), mileage(automatic, "city_mpg"), 0.95), two_means("highway MPG, manual and automatic", mileage(manual, "hwy_mpg"), mileage(automatic, "hwy_mpg"), 0.98)]
+compared |> each(tell_two)
+
+# Practise on several groups.
+let split = |rows, group, levels, column| levels |> map(|l| rows |> filter(|r| r[group] == l) |> col(column))
+let survey = read_csv("data/survey.csv") |> filter(|s| s.gpa != nil && s.major != nil && s.gpa <= 4)
+let majors = ["arts and humanities", "natural sciences", "social sciences"]
+boxes(survey, "major", majors, "gpa", "GPA", "gpa_major.svg", 640)
+let workers = read_csv("data/gss2010.csv") |> filter(|w| w.hrs1 != nil && w.degree != nil)
+let degrees = ["LT HIGH SCHOOL", "HIGH SCHOOL", "JUNIOR COLLEGE", "BACHELOR", "GRADUATE"]
+boxes(workers, "degree", degrees, "hrs1", "Hours worked per week", "work_hours.svg", 760)
+let schools = ["primary", "lower middle", "upper middle", "technical", "college"]
+let families = read_csv("data/china.csv") |> filter(|c| c.gender != nil && c.child_care != nil && c.edu != nil) |> filter(|c| c.child_care != -99 && c.edu != 9) |> mutate("school", |c| schools[c.edu - 1])
+boxes(families, "school", schools, "child_care", "Child care hours per week", "child_care.svg", 760)
+let several = [muscle, variances("chick weight by feed", split(chicks, "feed", feeds, "weight")), variances("GPA by major", split(survey, "major", majors, "gpa")), variances("work hours by degree", split(workers, "degree", degrees, "hrs1")),
+    variances("child care hours by schooling", split(families, "school", schools, "child_care")), variances("drop in score by treatment", lowered)]
+several |> each(tell_f)
+let treatment_pairs = pairs_of("drop in score", ["treatment 1", "treatment 2", "treatment 3"], lowered)
+treatment_pairs |> each(tell_pair)
+
+# Save the results.
+[[critical, "critical_t.csv"], [table(small + [swimmers] + paired), "one_mean.csv"], [table([hearts, babies, unpaired] + support + compared), "two_means.csv"], [studies, "studies.csv"], [table(several), "anova.csv"], [table(genotype_pairs + treatment_pairs), "pairs.csv"]] |> each(|t| write_csv(t[0], t[1]))
+println("saved 6 tables and 34 plots")

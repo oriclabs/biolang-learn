@@ -1,0 +1,732 @@
+{
+ "schema": 3,
+ "id": "openintro-means",
+ "type": "lesson",
+ "title": "Is the difference between groups real?",
+ "summary": "Compare means in small samples, pairs, two groups and many: t-tests, confidence intervals, the power and size of a study, ANOVA and corrected pairwise tests, on swimmers, sheep, newborns and genotypes.",
+ "category": "Statistics",
+ "tags": [
+  "t-test",
+  "ANOVA",
+  "power",
+  "multiple testing",
+  "confounding"
+ ],
+ "level": "Beginner",
+ "minutes": 75,
+ "needs": [
+  "Confidence intervals and hypothesis tests, as in the lesson before"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "openintro-biostat",
+  "title": "Introductory statistics for the life sciences, in every language",
+  "order": 5
+ },
+ "source": {
+  "title": "Introductory Statistics for the Life and Biomedical Sciences",
+  "authors": "Julie Vu and David Harrington (OpenIntro)",
+  "url": "https://www.openintro.org/book/biostat/",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changed": "The steps follow the book's fifth chapter, \"Inference for numerical data\": its examples and plots in the same order, then the data of its exercises. The text, the exercises and all the code are ours; this adapted lesson is under CC BY-SA 3.0 as well."
+ },
+ "datasets": [
+  {
+   "path": "data/swim.csv",
+   "title": "Speeds of 12 swimmers in a wetsuit and in a swimsuit",
+   "url": "https://www.openintro.org/data/csv/swim.csv",
+   "page": "https://www.openintro.org/data/index.php?data=swim",
+   "bytes": 453,
+   "sha256": "ec9754bdc9c22da5d120378cd0f5165cf4b72a37096abedf9847f72381051f5d"
+  },
+  {
+   "path": "data/stem_cell.csv",
+   "title": "Heart pumping capacity of 18 sheep",
+   "url": "https://www.openintro.org/data/csv/stem_cell.csv",
+   "page": "https://www.openintro.org/data/index.php?data=stem_cell",
+   "bytes": 265,
+   "sha256": "fe2fecca90f21dea2b4299685a3a87eeeeb8e9fc2bd817ebb52bf2f762aecc82"
+  },
+  {
+   "path": "data/births.csv",
+   "title": "150 newborns in North Carolina",
+   "url": "https://www.openintro.org/data/csv/births.csv",
+   "page": "https://www.openintro.org/data/index.php?data=births",
+   "bytes": 6646,
+   "sha256": "c91b2005421d567a7cb88cb2389322847adcc024e711b02227d4b6559a5498b0"
+  },
+  {
+   "path": "data/dds.discr.csv",
+   "title": "1,000 people with disability support in California",
+   "url": "https://www.openintro.org/data/csv/dds.discr.csv",
+   "page": "https://www.openintro.org/data/index.php?data=dds.discr",
+   "bytes": 38264,
+   "sha256": "9c7d1fdcb15a842bfcea07f754d437145556240802f10a0c61023fc462f1870b"
+  },
+  {
+   "path": "data/famuss.csv",
+   "title": "Genotype and muscle strength of 595 people, the FAMuSS study",
+   "url": "https://www.openintro.org/data/csv/famuss.csv",
+   "page": "https://www.openintro.org/data/index.php?data=famuss",
+   "bytes": 26213,
+   "sha256": "19440cb1b209ab3e656bf7f1e0e19bf520dae9ccdfb0abf881150271474f2c01"
+  },
+  {
+   "path": "data/toy_anova.csv",
+   "title": "Six made-up groups",
+   "url": "https://www.openintro.org/data/csv/toy_anova.csv",
+   "page": "https://www.openintro.org/data/index.php?data=toy_anova",
+   "bytes": 3091,
+   "sha256": "a94cc7a3f1f2ebda6623383c7df10e770b89c0818eeab71528437410c513981b"
+  },
+  {
+   "path": "data/climate70.csv",
+   "title": "Hot days at 197 weather stations in 1948 and 2018",
+   "url": "https://www.openintro.org/data/csv/climate70.csv",
+   "page": "https://www.openintro.org/data/index.php?data=climate70",
+   "bytes": 8430,
+   "sha256": "48d06a026166d608659920bfe3beac7801be8a47b6012700da14becca2128636"
+  },
+  {
+   "path": "data/hsb2.csv",
+   "title": "Test scores of 200 high school students",
+   "url": "https://www.openintro.org/data/csv/hsb2.csv",
+   "page": "https://www.openintro.org/data/index.php?data=hsb2",
+   "bytes": 10893,
+   "sha256": "e1eac266485b01d645406e383236d53591cad0411e69425d640594259c1b9553"
+  },
+  {
+   "path": "data/gifted.csv",
+   "title": "36 gifted children and their parents",
+   "url": "https://www.openintro.org/data/csv/gifted.csv",
+   "page": "https://www.openintro.org/data/index.php?data=gifted",
+   "bytes": 1131,
+   "sha256": "97f1d678af9789b545c7675e014eaf386c50014a08ebd69f0eb412b2e09dfc63"
+  },
+  {
+   "path": "data/friday.csv",
+   "title": "Traffic and accidents on Fridays the 6th and the 13th",
+   "url": "https://www.openintro.org/data/csv/friday.csv",
+   "page": "https://www.openintro.org/data/index.php?data=friday",
+   "bytes": 3183,
+   "sha256": "d174c77c0069d2b584d1e07f1467d35916fac86675c79a8517221304fc7fca55"
+  },
+  {
+   "path": "data/prison.csv",
+   "title": "Scores of 42 prisoners before and after treatment",
+   "url": "https://www.openintro.org/data/csv/prison.csv",
+   "page": "https://www.openintro.org/data/index.php?data=prison",
+   "bytes": 311,
+   "sha256": "2e67f36b4cd34c438823f0d8e78db6ce1ecf1853b69c054a7943eac34af11708"
+  },
+  {
+   "path": "data/diamonds.csv",
+   "title": "Prices of 53,940 diamonds, from ggplot2",
+   "url": "https://raw.githubusercontent.com/tidyverse/ggplot2/v3.5.1/data-raw/diamonds.csv",
+   "page": "https://ggplot2.tidyverse.org/reference/diamonds.html",
+   "bytes": 2772143,
+   "sha256": "9574730b03aba241d899c4a97511c5061b19358fab89510774fb6c24168345c4"
+  },
+  {
+   "path": "data/chickwts.csv",
+   "title": "Weights of 71 chicks on six feeds, from R's datasets",
+   "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/cc03c29690889dbe83089f5206e2422db8c3f71f/csv/datasets/chickwts.csv",
+   "page": "https://vincentarelbundock.github.io/Rdatasets/doc/datasets/chickwts.html",
+   "bytes": 1120,
+   "sha256": "f723987867327408ac455c37041ad4fb0bab2c7f3f0f18ef2e9e6f49992b8016"
+  },
+  {
+   "path": "data/fuel_eff.csv",
+   "title": "Fuel economy of cars of 2012, US Environmental Protection Agency",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_for_means_oi_biostat/figures/eoce/fuel_eff_city/fuel_eff.csv",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_for_means_oi_biostat/figures/eoce/fuel_eff_city/fuel_eff.csv",
+   "bytes": 238855,
+   "sha256": "e7bfc8fa13132c4784d15aad7bae43e0739e0c61078f1baacbdd491dbec0e977"
+  },
+  {
+   "path": "data/survey.csv",
+   "title": "GPA and major of students",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_for_means_oi_biostat/figures/eoce/gpa_major/survey.csv",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_for_means_oi_biostat/figures/eoce/gpa_major/survey.csv",
+   "bytes": 5008,
+   "sha256": "85308ca8afcb17c5c2e0363d9cb928d7bf1e72f815553cebb88aa23d1c27dd3a"
+  },
+  {
+   "path": "data/gss2010.csv",
+   "title": "General Social Survey 2010: work hours and degrees",
+   "url": "https://www.openintro.org/data/csv/gss2010.csv",
+   "page": "https://www.openintro.org/data/index.php?data=gss2010",
+   "bytes": 52914,
+   "sha256": "972f71cfa5ed5c0095c0eb6223202a4111a284db7c715404a2d96927451f0166"
+  },
+  {
+   "path": "data/china.csv",
+   "title": "Child care and schooling, China Health and Nutrition Survey",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_for_means_oi_biostat/figures/eoce/child_care_hours/china.csv",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_for_means_oi_biostat/figures/eoce/child_care_hours/china.csv",
+   "bytes": 70863,
+   "sha256": "06ec6d709436b11c2490db899969cc286e604bac93aebb00ab68f5aa2e140d09"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Inference for numerical data",
+   "url": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_for_means_oi_biostat/TeX/ch_inference_for_means_oi_biostat.tex"
+  }
+ ],
+ "references": [
+  {
+   "id": "base-r",
+   "name": "R",
+   "tool": "base R",
+   "file": "reference/means.R",
+   "run": "Rscript means.R",
+   "made": "The book's tables and plots in base R, whose graphics draw the book's own figures. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas-scipy-rdata",
+   "name": "Python reference",
+   "tool": "numpy, scipy, pandas and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "critical_t.csv",
+   "rows": "rows",
+   "what": "The t-table: the value with this share of the curve above it",
+   "columns": [
+    "tail_10",
+    "tail_5",
+    "tail_2_5",
+    "tail_1",
+    "tail_0_5"
+   ]
+  },
+  {
+   "file": "one_mean.csv",
+   "rows": "tests",
+   "what": "One mean or a mean difference of pairs: test and interval",
+   "columns": [
+    "mean",
+    "sd",
+    "standard_error",
+    "t",
+    "p",
+    "lower",
+    "upper"
+   ]
+  },
+  {
+   "file": "two_means.csv",
+   "rows": "tests",
+   "what": "Two separate groups: test and interval",
+   "columns": [
+    "mean_1",
+    "sd_1",
+    "mean_2",
+    "sd_2",
+    "difference",
+    "standard_error",
+    "t",
+    "df",
+    "p",
+    "lower",
+    "upper"
+   ]
+  },
+  {
+   "file": "studies.csv",
+   "rows": "studies",
+   "what": "The size of each group for the power wanted",
+   "columns": [
+    "n_normal",
+    "n_t"
+   ]
+  },
+  {
+   "file": "anova.csv",
+   "rows": "tests",
+   "what": "Analysis of variance",
+   "columns": [
+    "n",
+    "df_1",
+    "df_2",
+    "ss_1",
+    "ss_2",
+    "ms_1",
+    "ms_2",
+    "f",
+    "p"
+   ]
+  },
+  {
+   "file": "pairs.csv",
+   "rows": "pairs",
+   "what": "Tests of each pair of groups after ANOVA",
+   "columns": [
+    "difference",
+    "t",
+    "p",
+    "p_bonferroni"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "t_and_normal.svg",
+   "what": "The t-distribution with 2 degrees of freedom (blue) and the normal one (dotted)",
+   "step": "Swap the normal curve for t.",
+   "references": {
+    "base-r": "t_and_normal.svg",
+    "pandas-scipy-rdata": "t_and_normal.svg"
+   }
+  },
+  {
+   "file": "t_degrees.svg",
+   "what": "The more degrees of freedom, the closer t is to the normal distribution",
+   "step": "Swap the normal curve for t.",
+   "references": {
+    "base-r": "t_degrees.svg",
+    "pandas-scipy-rdata": "t_degrees.svg"
+   }
+  },
+  {
+   "file": "t_tail_18.svg",
+   "what": "The area below -2.10 with 18 degrees of freedom",
+   "step": "Swap the normal curve for t.",
+   "references": {
+    "base-r": "t_tail_18.svg",
+    "pandas-scipy-rdata": "t_tail_18.svg"
+   }
+  },
+  {
+   "file": "t_tails_20.svg",
+   "what": "The areas beyond 1.65 on both sides with 20 degrees of freedom",
+   "step": "Swap the normal curve for t.",
+   "references": {
+    "base-r": "t_tails_20.svg",
+    "pandas-scipy-rdata": "t_tails_20.svg"
+   }
+  },
+  {
+   "file": "swim_dots.svg",
+   "what": "Differences in swim velocity of 12 swimmers",
+   "step": "Compare each swimmer with themselves.",
+   "references": {
+    "base-r": "swim_dots.svg",
+    "pandas-scipy-rdata": "swim_dots.svg"
+   }
+  },
+  {
+   "file": "stem_cells.svg",
+   "what": "Change in heart pumping function of 18 sheep",
+   "step": "Compare two separate groups.",
+   "references": {
+    "base-r": "stem_cells.svg",
+    "pandas-scipy-rdata": "stem_cells.svg"
+   }
+  },
+  {
+   "file": "birth_weights.svg",
+   "what": "Weights of 150 newborns",
+   "step": "Compare birth weights.",
+   "references": {
+    "base-r": "birth_weights.svg",
+    "pandas-scipy-rdata": "birth_weights.svg"
+   }
+  },
+  {
+   "file": "dds_log.svg",
+   "what": "Log expenditures by ethnicity, all ages",
+   "step": "Look for discrimination in disability support.",
+   "references": {
+    "base-r": "dds_log.svg",
+    "pandas-scipy-rdata": "dds_log.svg"
+   }
+  },
+  {
+   "file": "dds_13_17.svg",
+   "what": "Expenditures by ethnicity, ages 13 to 17",
+   "step": "Look for discrimination in disability support.",
+   "references": {
+    "base-r": "dds_13_17.svg",
+    "pandas-scipy-rdata": "dds_13_17.svg"
+   }
+  },
+  {
+   "file": "dds_22_50.svg",
+   "what": "Expenditures by ethnicity, ages 22 to 50",
+   "step": "Look for discrimination in disability support.",
+   "references": {
+    "base-r": "dds_22_50.svg",
+    "pandas-scipy-rdata": "dds_22_50.svg"
+   }
+  },
+  {
+   "file": "power_null.svg",
+   "what": "Differences to expect if both drugs are equal, 100 patients per group",
+   "step": "Plan a study with enough power.",
+   "references": {
+    "base-r": "power_null.svg",
+    "pandas-scipy-rdata": "power_null.svg"
+   }
+  },
+  {
+   "file": "power_limits.svg",
+   "what": "Where the test rejects, 100 patients per group",
+   "step": "Plan a study with enough power.",
+   "references": {
+    "base-r": "power_limits.svg",
+    "pandas-scipy-rdata": "power_limits.svg"
+   }
+  },
+  {
+   "file": "power_100.svg",
+   "what": "With 100 patients per group, 42% of the red curve is in the rejection region",
+   "step": "Plan a study with enough power.",
+   "references": {
+    "base-r": "power_100.svg",
+    "pandas-scipy-rdata": "power_100.svg"
+   }
+  },
+  {
+   "file": "power_500.svg",
+   "what": "With 500 patients per group, 98% is",
+   "step": "Plan a study with enough power.",
+   "references": {
+    "base-r": "power_500.svg",
+    "pandas-scipy-rdata": "power_500.svg"
+   }
+  },
+  {
+   "file": "power_80.svg",
+   "what": "With 252 patients per group, 80% is",
+   "step": "Plan a study with enough power.",
+   "references": {
+    "base-r": "power_80.svg",
+    "pandas-scipy-rdata": "power_80.svg"
+   }
+  },
+  {
+   "file": "power_curve.svg",
+   "what": "Power for a true difference of 3 mmHg; the dashed line marks 80%",
+   "step": "Plan a study with enough power.",
+   "references": {
+    "base-r": "power_curve.svg",
+    "pandas-scipy-rdata": "power_curve.svg"
+   }
+  },
+  {
+   "file": "toy_groups.svg",
+   "what": "Six made-up groups",
+   "step": "Compare several groups at once.",
+   "references": {
+    "base-r": "toy_groups.svg",
+    "pandas-scipy-rdata": "toy_groups.svg"
+   }
+  },
+  {
+   "file": "famuss_boxes.svg",
+   "what": "Change in arm strength by genotype",
+   "step": "Compare several groups at once.",
+   "references": {
+    "base-r": "famuss_boxes.svg",
+    "pandas-scipy-rdata": "famuss_boxes.svg"
+   }
+  },
+  {
+   "file": "famuss_qq.svg",
+   "what": "Normal probability plots of the change in arm strength, by genotype",
+   "step": "Compare several groups at once.",
+   "references": {
+    "base-r": "famuss_qq.svg",
+    "pandas-scipy-rdata": "famuss_qq.svg"
+   }
+  },
+  {
+   "file": "f_curve.svg",
+   "what": "The F-distribution with 2 and 592 degrees of freedom, and the p-value in blue",
+   "step": "Compare several groups at once.",
+   "references": {
+    "base-r": "f_curve.svg",
+    "pandas-scipy-rdata": "f_curve.svg"
+   }
+  },
+  {
+   "file": "climate_days.svg",
+   "what": "Change in the number of days above 90 °F at 197 stations",
+   "step": "Practise on pairs.",
+   "references": {
+    "base-r": "climate_days.svg",
+    "pandas-scipy-rdata": "climate_days.svg"
+   }
+  },
+  {
+   "file": "reading_writing.svg",
+   "what": "Reading and writing scores of 200 students",
+   "step": "Practise on pairs.",
+   "references": {
+    "base-r": "reading_writing.svg",
+    "pandas-scipy-rdata": "reading_writing.svg"
+   }
+  },
+  {
+   "file": "reading_minus_writing.svg",
+   "what": "Differences of the two scores",
+   "step": "Practise on pairs.",
+   "references": {
+    "base-r": "reading_minus_writing.svg",
+    "pandas-scipy-rdata": "reading_minus_writing.svg"
+   }
+  },
+  {
+   "file": "gifted_iq.svg",
+   "what": "IQ of the parents of 36 gifted children, and the difference",
+   "step": "Practise on pairs.",
+   "references": {
+    "base-r": "gifted_iq.svg",
+    "pandas-scipy-rdata": "gifted_iq.svg"
+   }
+  },
+  {
+   "file": "friday_traffic.svg",
+   "what": "Cars passing on Friday the 6th and the 13th, and the difference",
+   "step": "Practise on pairs.",
+   "references": {
+    "base-r": "friday_traffic.svg",
+    "pandas-scipy-rdata": "friday_traffic.svg"
+   }
+  },
+  {
+   "file": "friday_accidents.svg",
+   "what": "Hospital admissions after traffic accidents on the two Fridays, and the difference",
+   "step": "Practise on pairs.",
+   "references": {
+    "base-r": "friday_accidents.svg",
+    "pandas-scipy-rdata": "friday_accidents.svg"
+   }
+  },
+  {
+   "file": "prison_scores.svg",
+   "what": "Drop in score after three treatments",
+   "step": "Practise on pairs.",
+   "references": {
+    "base-r": "prison_scores.svg",
+    "pandas-scipy-rdata": "prison_scores.svg"
+   }
+  },
+  {
+   "file": "diamonds.svg",
+   "what": "Price per point of diamonds of 0.99 and 1 carat",
+   "step": "Practise on two groups.",
+   "references": {
+    "base-r": "diamonds.svg",
+    "pandas-scipy-rdata": "diamonds.svg"
+   }
+  },
+  {
+   "file": "chicks.svg",
+   "what": "Weight of chicks by feed",
+   "step": "Practise on two groups.",
+   "references": {
+    "base-r": "chicks.svg",
+    "pandas-scipy-rdata": "chicks.svg"
+   }
+  },
+  {
+   "file": "fuel_city.svg",
+   "what": "Fuel economy in the city",
+   "step": "Practise on two groups.",
+   "references": {
+    "base-r": "fuel_city.svg",
+    "pandas-scipy-rdata": "fuel_city.svg"
+   }
+  },
+  {
+   "file": "fuel_highway.svg",
+   "what": "Fuel economy on the highway",
+   "step": "Practise on two groups.",
+   "references": {
+    "base-r": "fuel_highway.svg",
+    "pandas-scipy-rdata": "fuel_highway.svg"
+   }
+  },
+  {
+   "file": "gpa_major.svg",
+   "what": "GPA by major",
+   "step": "Practise on several groups.",
+   "references": {
+    "base-r": "gpa_major.svg",
+    "pandas-scipy-rdata": "gpa_major.svg"
+   }
+  },
+  {
+   "file": "work_hours.svg",
+   "what": "Hours worked per week by degree",
+   "step": "Practise on several groups.",
+   "references": {
+    "base-r": "work_hours.svg",
+    "pandas-scipy-rdata": "work_hours.svg"
+   }
+  },
+  {
+   "file": "child_care.svg",
+   "what": "Hours of child care per week by the parent's schooling",
+   "step": "Practise on several groups.",
+   "references": {
+    "base-r": "child_care.svg",
+    "pandas-scipy-rdata": "child_care.svg"
+   }
+  }
+ ],
+ "columns": {
+  "df": "Degrees of freedom",
+  "tail_10": "10% above",
+  "tail_5": "5% above",
+  "tail_2_5": "2.5% above",
+  "tail_1": "1% above",
+  "tail_0_5": "0.5% above",
+  "what": "What",
+  "n": "Values",
+  "mean": "Mean",
+  "sd": "SD",
+  "standard_error": "Standard error",
+  "claimed": "Claimed value",
+  "t": "t",
+  "p": "p-value",
+  "level": "Confidence level",
+  "lower": "Lower end",
+  "upper": "Upper end",
+  "mean_1": "Mean of the first group",
+  "sd_1": "SD of the first group",
+  "n_1": "Size of the first group",
+  "mean_2": "Mean of the second group",
+  "sd_2": "SD of the second group",
+  "n_2": "Size of the second group",
+  "difference": "Difference",
+  "power": "Power",
+  "n_normal": "Size of each group, normal formula",
+  "n_t": "Size of each group, t-distribution",
+  "df_1": "df between groups",
+  "df_2": "df within groups",
+  "ss_1": "Sum of squares between",
+  "ss_2": "Sum of squares within",
+  "ms_1": "Mean square between (MSG)",
+  "ms_2": "Mean square within (MSE)",
+  "f": "F",
+  "p_bonferroni": "p-value, Bonferroni"
+ },
+ "checks": [
+  {
+   "what": "Upper end of the interval for mercury in dolphins",
+   "pattern": "mercury in dolphins: .*to ([\\d.]+);"
+  },
+  {
+   "what": "t for the swimmers",
+   "pattern": "wetsuit minus swimsuit .*t = ([\\d.]+)"
+  },
+  {
+   "what": "Degrees of freedom for the sheep",
+   "pattern": "stem cells and control: .*df ([\\d.]+)"
+  },
+  {
+   "what": "t for the newborns",
+   "pattern": "newborns of .*t = ([\\d.]+)"
+  },
+  {
+   "what": "t for disability support, all ages",
+   "pattern": "log expenditures, all ages: .*t = (-[\\d.]+)"
+  },
+  {
+   "what": "Power with 100 patients per group",
+   "pattern": "100 per group: .*power ([\\d.]+)"
+  },
+  {
+   "what": "F for arm strength by genotype",
+   "pattern": "arm strength by genotype: .*F = ([\\d.]+)"
+  },
+  {
+   "what": "Corrected p-value for CC and TT",
+   "pattern": "CC and TT: .*pairs ([\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Test of two groups",
+    "ttest(a, b)",
+    "t.test(a, b)",
+    "ttest_ind(a, b, equal_var=False)"
+   ],
+   [
+    "Test of pairs",
+    "ttest_paired(a, b)",
+    "t.test(a, b, paired = TRUE)",
+    "ttest_rel(a, b)"
+   ],
+   [
+    "Critical value of t",
+    "qt(0.975, 18)",
+    "qt(0.975, 18)",
+    "t.ppf(0.975, 18)"
+   ],
+   [
+    "Analysis of variance",
+    "anova(groups)",
+    "anova(lm(value ~ group))",
+    "f_oneway(*groups)"
+   ],
+   [
+    "Size of a study",
+    "power_t_test(difference / sd)",
+    "power.t.test(delta = , sd = , power = )",
+    "nct.sf and brentq"
+   ],
+   [
+    "A histogram's bins",
+    "{geom: \"col\", width: step}",
+    "hist(breaks = )",
+    "ax.hist(bins=)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "3.106",
+   "0.028",
+   "337"
+  ]
+ }
+}
