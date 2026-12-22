@@ -1,0 +1,296 @@
+{
+ "schema": 3,
+ "id": "wrangling-genomics-automation",
+ "type": "lesson",
+ "title": "How do mutations pile up over 50,000 generations?",
+ "summary": "How do mutations pile up over 50,000 generations? The course's two scripts, quality control and variant calling, written once as BioLang functions and run on all three clones: 10, 25 and 766 variants at generations 5,000, 15,000 and 50,000, the last a mutator.",
+ "category": "Variants",
+ "tags": [
+  "automation",
+  "functions",
+  "variant calling",
+  "FastQC",
+  "BioContainers"
+ ],
+ "level": "Intermediate",
+ "minutes": 45,
+ "needs": [
+  "The variant calling workflow, from this course's fourth lesson",
+  "What a function and a loop are",
+  "A container runtime, Docker or Podman, installed and started"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "wrangling-genomics",
+  "title": "From reads to variants, in every language",
+  "order": 5
+ },
+ "source": {
+  "title": "Data Wrangling and Processing for Genomics (wrangling-genomics)",
+  "authors": "Data Carpentry, edited by Josh Herr, Ming Tang, Lex Nederbragt and Fotis Psomopoulos",
+  "url": "https://datacarpentry.github.io/wrangling-genomics/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the course's episode \"Automating a Variant Calling Workflow\": its read_qc.sh, FastQC on every untrimmed file with the summaries put together, and its run_variant_calling.sh, the genome indexed once and the seven commands run in a loop over the small trimmed reads, then the course's exercise counting each sample's variants. The shell scripts become functions in each language; FastQC runs on the computer and bwa, samtools and bcftools in BioContainers images, vcfutils.pl in a Perl image. The metadata of the first lesson gives each clone's generation. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/SRR2584863_1.fastq.gz",
+   "title": "First reads of each pair of REL7179B, generation 15,000 (SRR2584863)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/003/SRR2584863/SRR2584863_1.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584863",
+   "bytes": 183292913,
+   "sha256": "c2b69fdbe3423a8ab9fb185cb57cff574874e32deb3cebd3396a0deb3eb2dcf9"
+  },
+  {
+   "path": "data/SRR2584863_2.fastq.gz",
+   "title": "Second reads of each pair of REL7179B, generation 15,000 (SRR2584863)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/003/SRR2584863/SRR2584863_2.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584863",
+   "bytes": 191090316,
+   "sha256": "7217256c7205660533af8a8ba1ebc9f4e72b8c029d372f305e13933d5f4bd014"
+  },
+  {
+   "path": "data/SRR2584866_1.fastq.gz",
+   "title": "First reads of each pair of REL11365, generation 50,000 (SRR2584866)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/006/SRR2584866/SRR2584866_1.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584866",
+   "bytes": 323891149,
+   "sha256": "8d4b950d8197c52d2a0dd2c6725344e9db064a44a433744e202a5a0b07f2b854"
+  },
+  {
+   "path": "data/SRR2584866_2.fastq.gz",
+   "title": "Second reads of each pair of REL11365, generation 50,000 (SRR2584866)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/006/SRR2584866/SRR2584866_2.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2584866",
+   "bytes": 310299496,
+   "sha256": "8b9f1b7ee778bc13b03a197b53a9d9b5ac6dc02371db6b3f60cc2491c75fc362"
+  },
+  {
+   "path": "data/SRR2589044_1.fastq.gz",
+   "title": "First reads of each pair of REL2181A, generation 5,000 (SRR2589044)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/004/SRR2589044/SRR2589044_1.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2589044",
+   "bytes": 129138426,
+   "sha256": "50e2c6009f7f400dfd29257919777f5273c9f6770210e3e490127e157f2d4027"
+  },
+  {
+   "path": "data/SRR2589044_2.fastq.gz",
+   "title": "Second reads of each pair of REL2181A, generation 5,000 (SRR2589044)",
+   "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/004/SRR2589044/SRR2589044_2.fastq.gz",
+   "page": "https://www.ebi.ac.uk/ena/browser/view/SRR2589044",
+   "bytes": 134214678,
+   "sha256": "df3a5813efd64f0966b79eb632b220f5cc97903b03841650bb333f3b01daa318"
+  },
+  {
+   "path": "data/Ecoli_metadata_composite.csv",
+   "title": "The course's table of the Ara-3 clones",
+   "url": "https://raw.githubusercontent.com/datacarpentry/wrangling-genomics/d965cc44ece0804d9b74bdfbad6e2e840132acbb/episodes/files/Ecoli_metadata_composite.csv",
+   "page": "https://github.com/datacarpentry/wrangling-genomics/blob/d965cc44ece0804d9b74bdfbad6e2e840132acbb/episodes/files/Ecoli_metadata_composite.csv",
+   "bytes": 5349,
+   "sha256": "9e00c660bd7ca4f63823cb526d2f0eb9d482592c29be02702681a4e7b4b31306"
+  },
+  {
+   "path": "data/ecoli_rel606.fasta.gz",
+   "title": "The genome of E. coli B REL606, the ancestor of the experiment (GenBank CP000819.1, assembly GCA_000017985.1)",
+   "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/017/985/GCA_000017985.1_ASM1798v1/GCA_000017985.1_ASM1798v1_genomic.fna.gz",
+   "page": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_000017985.1/",
+   "bytes": 1375449,
+   "sha256": "070a03fc2e2813853d5327608ee3ebcb4b0b2fe7faa239169921b3362b24adfa"
+  },
+  {
+   "path": "data/sub.tar.gz",
+   "title": "The course's small trimmed reads: 175,000 pairs of each of the three clones",
+   "url": "https://ndownloader.figshare.com/files/14418248",
+   "page": "https://datacarpentry.github.io/wrangling-genomics/04-variant_calling.html",
+   "bytes": 115114554,
+   "sha256": "0b5ac76b6dd9b6a930fdae90b4e8397fae01a368d1503a6f477b5e6971b89d3d"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Automating a Variant Calling Workflow",
+   "url": "https://github.com/datacarpentry/wrangling-genomics/blob/d965cc44ece0804d9b74bdfbad6e2e840132acbb/episodes/05-automation.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "automation-r",
+   "name": "R",
+   "tool": "FastQC 0.12.1, bwa 0.7.17, samtools 1.9, bcftools 1.8 and VariantAnnotation",
+   "file": "reference/automation.R",
+   "run": "Rscript automation.R",
+   "made": "The course's own tools: FastQC on the computer, the others in the same BioContainers images; the filtered variants read with VariantAnnotation. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "automation-pandas",
+   "name": "Python reference",
+   "tool": "FastQC 0.12.1, bwa 0.7.17, samtools 1.9, bcftools 1.8 and pandas",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "The course's own tools: FastQC on the computer, the others in the same BioContainers images; the summaries and variants read with pandas. The Python code is ours",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "summaries.csv",
+   "rows": "modules",
+   "what": "FastQC's verdict on each module for each of the six untrimmed files, from the summaries the quality control script puts together",
+   "columns": [
+    "SRR2584863_1",
+    "SRR2584863_2",
+    "SRR2584866_1",
+    "SRR2584866_2",
+    "SRR2589044_1",
+    "SRR2589044_2"
+   ]
+  },
+  {
+   "file": "variant_counts.csv",
+   "rows": "clones",
+   "what": "Each clone's strain, generation and mutator status from the metadata, with its variants called, kept after filtering, and the SNPs and indels among those kept",
+   "columns": [
+    "strain",
+    "generation",
+    "mutator",
+    "called",
+    "filtered",
+    "snps",
+    "indels"
+   ]
+  }
+ ],
+ "figures": [],
+ "columns": {
+  "module": "Module",
+  "SRR2584863_1": "SRR2584863_1",
+  "SRR2584863_2": "SRR2584863_2",
+  "SRR2584866_1": "SRR2584866_1",
+  "SRR2584866_2": "SRR2584866_2",
+  "SRR2589044_1": "SRR2589044_1",
+  "SRR2589044_2": "SRR2589044_2",
+  "run": "Run",
+  "strain": "Strain",
+  "generation": "Generation",
+  "mutator": "Mutator",
+  "called": "Called",
+  "filtered": "After filtering",
+  "snps": "SNPs",
+  "indels": "Indels"
+ },
+ "checks": [
+  {
+   "what": "Lines of the summaries file",
+   "pattern": "(\\d+) lines in docs/fastqc_summaries\\.txt"
+  },
+  {
+   "what": "Modules that pass",
+   "pattern": "\nPASS (\\d+)"
+  },
+  {
+   "what": "Modules with a warning",
+   "pattern": "\nWARN (\\d+)"
+  },
+  {
+   "what": "Modules that fail",
+   "pattern": "\nFAIL (\\d+)"
+  },
+  {
+   "what": "Variants of SRR2589044 (generation 5,000)",
+   "pattern": "SRR2589044_final_variants\\.vcf\n(\\d+)"
+  },
+  {
+   "what": "Variants of SRR2584863 (generation 15,000)",
+   "pattern": "SRR2584863_final_variants\\.vcf\n(\\d+)"
+  },
+  {
+   "what": "Variants of SRR2584866 (generation 50,000)",
+   "pattern": "SRR2584866_final_variants\\.vcf\n(\\d+)"
+  },
+  {
+   "what": "Variants called for SRR2584866",
+   "pattern": "SRR2584866 generation 50000 \\(REL11365, mutator plus\\): (\\d+) called"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Define a function",
+    "let f = |a, b| { ... }",
+    "f <- function(a, b) { ... }",
+    "def f(a, b): ..."
+   ],
+   [
+    "Run it on every sample",
+    "samples |> map(|n| f(n))",
+    "lapply(samples, f)",
+    "[f(n) for n in samples]"
+   ],
+   [
+    "Find files by name",
+    "glob(pattern), list_dir(folder)",
+    "Sys.glob(pattern), list.files(folder, pattern)",
+    "glob.glob(pattern), os.listdir(folder)"
+   ],
+   [
+    "Strip the end of a name",
+    "replace(basename(path), end, \"\")",
+    "sub(end, \"\", basename(path))",
+    "os.path.basename(path).removesuffix(end)"
+   ],
+   [
+    "Run a tool in a container",
+    "container_run(image, command)",
+    "system2(\"docker\", c(\"run\", ...))",
+    "subprocess.run([\"docker\", \"run\", ...])"
+   ],
+   [
+    "Run FastQC",
+    "fastq_qc(path)",
+    "system2(\"fastqc\", files)",
+    "subprocess.run([\"fastqc\", *files])"
+   ],
+   [
+    "Count the lines that are not headers",
+    "read_lines(path) |> filter(|l| !starts_with(l, \"#\")) |> len()",
+    "sum(!startsWith(readLines(path), \"#\"))",
+    "sum(1 for l in open(path) if not l.startswith(\"#\"))"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "REL11365 (SRR2584866), generation 50000",
+   "Adapter Content, in 4 of 6 files",
+   "generation 5000: 10, generation 15000: 25, generation 50000: 766"
+  ]
+ }
+}

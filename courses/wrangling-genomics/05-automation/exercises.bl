@@ -1,0 +1,41 @@
+# 1. Which of the three clones is a mutator, by the course's metadata, and from which generation?
+let metadata = read_csv("data/Ecoli_metadata_composite.csv")
+let mutator = metadata |> filter(|r| r.mutator == "plus" && (r.run == "SRR2589044" || r.run == "SRR2584863" || r.run == "SRR2584866")) |> first()
+println(f"1. {mutator.strain} ({mutator.run}), generation {mutator.generation}")
+
+# 2. Which FastQC module fails in the most of the six untrimmed files?
+let reports = list_dir("data") |> map(|f| f.name) |> filter(|n| ends_with(n, ".fastq.gz")) |> sort() |> map(|f| fastq_qc(f"data/{f}"))
+let fails = reports |> flat_map(|qc| qc.summary |> filter(|r| r.status == "FAIL") |> map(|r| r.module))
+let most = fails |> unique() |> map(|m| [m, fails |> filter(|x| x == m) |> len()]) |> sort_by(|p| -p[1]) |> first()
+println(f"2. {most[0]}, in {most[1]} of 6 files")
+
+# 3. How many variants does each clone keep after filtering, from the earliest generation to the
+#    latest? The variant calling script on all three, each tool in its BioContainers image.
+let image = |name, version| f"quay.io/biocontainers/{name}:{version}"
+let tools = {bwa: image("bwa", "0.7.17--he4a0461_11"), samtools: image("samtools", "1.9--h10a08f8_12"),
+    bcftools: image("bcftools", "1.8--h4da6232_3"), perl: image("perl", "5.32")}
+let run = |tool, cmd| {
+    let r = container_run(tools[tool], cmd)
+    if r.exit_code != 0 { error(r.stderr) }
+    r
+}
+mkdir("data/ref_genome")
+gunzip("data/ecoli_rel606.fasta.gz", "data/ref_genome/ecoli_rel606.fasta")
+untar("data/sub.tar.gz", "data/trimmed_fastq_small")
+["sam", "bam", "bcf", "vcf"] |> each(|d| mkdir(f"results/{d}"))
+let genome = "data/ref_genome/ecoli_rel606.fasta"
+run("bcftools", "cp /usr/local/bin/vcfutils.pl results/vcfutils.pl")
+run("bwa", f"bwa index {genome}")
+let kept = ["SRR2589044", "SRR2584863", "SRR2584866"] |> map(|base| {
+    let fq = f"data/trimmed_fastq_small/{base}"
+    run("bwa", f"bwa mem {genome} {fq}_1.trim.sub.fastq {fq}_2.trim.sub.fastq > results/sam/{base}.aligned.sam")
+    run("samtools", f"samtools view -S -b results/sam/{base}.aligned.sam > results/bam/{base}.aligned.bam")
+    run("samtools", f"samtools sort -o results/bam/{base}.aligned.sorted.bam results/bam/{base}.aligned.bam")
+    run("bcftools", f"bcftools mpileup -O b -o results/bcf/{base}_raw.bcf -f {genome} results/bam/{base}.aligned.sorted.bam")
+    run("bcftools", f"bcftools call --ploidy 1 -m -v -o results/vcf/{base}_variants.vcf results/bcf/{base}_raw.bcf")
+    run("perl", f"perl results/vcfutils.pl varFilter results/vcf/{base}_variants.vcf > results/vcf/{base}_final_variants.vcf")
+    let n = read_lines(f"results/vcf/{base}_final_variants.vcf") |> filter(|l| !starts_with(l, "#")) |> len()
+    let m = metadata |> filter(|r| r.run == base) |> first()
+    f"generation {m.generation}: {n}"
+})
+println(f"3. {join(kept, ", ")}")

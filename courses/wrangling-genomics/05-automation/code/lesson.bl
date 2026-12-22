@@ -1,0 +1,108 @@
+# Automation: the course's two scripts, one for the quality of the reads and one for variant
+# calling, written once as BioLang functions and run on every sample.
+
+# Write the quality control script.
+# read_qc runs FastQC on every FASTQ file of a folder, saves the reports and puts their summaries
+# into one file, with a message at each stage, as the course's read_qc.sh does.
+let read_qc = |folder, out, docs| {
+    println("Running FastQC ...")
+    let reports = glob(f"{folder}/*.fastq*") |> map(|f| basename(f)) |> sort() |> map(|f| fastq_qc(f"{folder}/{f}"))
+    mkdir(out)
+    println("Saving FastQC results...")
+    reports |> each(|qc| write_fastq_qc(qc, f"{out}/{replace(qc.file, ".fastq.gz", "")}_fastqc"))
+    println("Saving summary...")
+    mkdir(docs)
+    let summaries = glob(f"{out}/*/summary.txt") |> map(|f| replace(f, "\\", "/")) |> sort() |> map(|f| read_text(f)) |> join("")
+    write_text(f"{docs}/fastqc_summaries.txt", summaries)
+    reports
+}
+
+# Run the quality control script.
+let reports = read_qc("data", "results/fastqc_untrimmed_reads", "docs")
+let summary = read_lines("docs/fastqc_summaries.txt")
+println(f"{len(summary)} lines in docs/fastqc_summaries.txt")
+summary |> take(3) |> each(|l| println(l))
+let statuses = reports |> flat_map(|qc| qc.summary |> map(|r| {module: r.module, file: replace(qc.file, ".fastq.gz", ""), status: r.status})) |> table()
+["PASS", "WARN", "FAIL"] |> each(|s| println(f"{s} {statuses |> filter(|r| r.status == s) |> nrow()}"))
+
+# Get the genome and the small trimmed reads.
+# As in the last lesson: the genome unpacked into data/ref_genome, the reads into
+# data/trimmed_fastq_small.
+mkdir("data/ref_genome")
+gunzip("data/ecoli_rel606.fasta.gz", "data/ref_genome/ecoli_rel606.fasta")
+untar("data/sub.tar.gz", "data/trimmed_fastq_small")
+list_dir("data/trimmed_fastq_small") |> map(|f| f.name) |> sort() |> each(|n| println(n))
+
+# Find the tools.
+# Each tool in its BioContainers image, at the course's versions; vcfutils.pl comes with bcftools
+# and runs in a Perl image.
+let runtime = container_available()
+if runtime.runtime == nil {
+    error("No container runtime found: install Docker or Podman, and start it.")
+}
+let pinned = {bwa: "0.7.17--he4a0461_11", samtools: "1.9--h10a08f8_12", bcftools: "1.8--h4da6232_3", perl: "5.32"}
+let image = {bwa: tool_pull("bwa", pinned.bwa).image, samtools: tool_pull("samtools", pinned.samtools).image,
+    bcftools: tool_pull("bcftools", pinned.bcftools).image, perl: tool_pull("perl", pinned.perl).image}
+let run = |tool, cmd| {
+    let r = container_run(image[tool], cmd)
+    if r.exit_code != 0 { error(f"{tool} failed: {r.stderr}") }
+    r
+}
+mkdir("results")
+run("bcftools", "cp /usr/local/bin/vcfutils.pl results/vcfutils.pl")
+["bwa", "samtools", "bcftools", "perl"] |> each(|name| println(image[name]))
+
+# Write the variant calling script.
+# call_variants is the body of the course's loop: from the first file of a pair, the sample's
+# name, the names of its files, and the seven commands of the last lesson.
+let genome = "data/ref_genome/ecoli_rel606.fasta"
+let call_variants = |fq1| {
+    println(f"working with file {fq1}")
+    let base = replace(basename(fq1), "_1.trim.sub.fastq", "")
+    println(f"base name is {base}")
+    let fq1 = f"data/trimmed_fastq_small/{base}_1.trim.sub.fastq"
+    let fq2 = f"data/trimmed_fastq_small/{base}_2.trim.sub.fastq"
+    let sam = f"results/sam/{base}.aligned.sam"
+    let bam = f"results/bam/{base}.aligned.bam"
+    let sorted_bam = f"results/bam/{base}.aligned.sorted.bam"
+    let raw_bcf = f"results/bcf/{base}_raw.bcf"
+    let variants = f"results/vcf/{base}_variants.vcf"
+    let final_variants = f"results/vcf/{base}_final_variants.vcf"
+    run("bwa", f"bwa mem {genome} {fq1} {fq2} > {sam}")
+    run("samtools", f"samtools view -S -b {sam} > {bam}")
+    run("samtools", f"samtools sort -o {sorted_bam} {bam}")
+    run("samtools", f"samtools index {sorted_bam}")
+    run("bcftools", f"bcftools mpileup -O b -o {raw_bcf} -f {genome} {sorted_bam}")
+    run("bcftools", f"bcftools call --ploidy 1 -m -v -o {variants} {raw_bcf}")
+    run("perl", f"perl results/vcfutils.pl varFilter {variants} > {final_variants}")
+    {base: base, variants: variants, final_variants: final_variants}
+}
+
+# Run the variant calling script.
+# The genome is indexed once, then each sample goes through the same steps.
+run("bwa", f"bwa index {genome}")
+["sam", "bam", "bcf", "vcf"] |> each(|d| mkdir(f"results/{d}"))
+let samples = list_dir("data/trimmed_fastq_small") |> map(|f| f.name) |> filter(|n| ends_with(n, "_1.trim.sub.fastq")) |> sort()
+let called = samples |> map(|n| call_variants(f"data/trimmed_fastq_small/{n}"))
+
+# Count the variants of each sample.
+# The course's answer counts the lines of each filtered VCF file that are not headers; BioLang reads
+# the files too, and the metadata gives each clone's generation.
+let records = |path| read_lines(path) |> filter(|l| !starts_with(l, "#")) |> len()
+called |> each(|c| {
+    println(c.final_variants)
+    println(records(c.final_variants))
+})
+let metadata = read_csv("data/Ecoli_metadata_composite.csv")
+let counts = called |> map(|c| {
+    let m = metadata |> filter(|r| r.run == c.base) |> first()
+    let final = read_vcf(c.final_variants)
+    {run: c.base, strain: m.strain, generation: m.generation, mutator: m.mutator,
+     called: records(c.variants), filtered: len(final),
+     snps: final |> filter(|v| is_snp(v)) |> len(), indels: final |> filter(|v| !is_snp(v)) |> len()}
+}) |> table() |> sort_by(|r| r.generation)
+counts |> each(|r| println(f"{r.run} generation {r.generation} ({r.strain}, mutator {r.mutator}): {r.called} called, {r.filtered} after filtering, {r.snps} SNPs and {r.indels} indels"))
+
+# Save the results.
+write_csv(statuses |> pivot_wider("file", "status"), "summaries.csv")
+write_csv(counts, "variant_counts.csv")
