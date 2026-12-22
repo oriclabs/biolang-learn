@@ -3,6 +3,7 @@
 // Three E. coli samples from a long-term evolution experiment, each called against the
 // ancestor's genome. One row per variant of a sample.
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using BioLang;
 
@@ -22,7 +23,7 @@ static void Csv(string file, string[] columns, IEnumerable<object[]> rows) =>
         .Concat(rows.Select(r => string.Join(",", r))).Select(line => line + "\n")));
 
 // Read the table of variant calls.
-var variants = bl.ToTable(bl.ReadCsv("data/combined_tidy_vcf.csv"));
+var variants = bl.Read("data/combined_tidy_vcf.csv");
 var names = variants.Columns;
 Console.WriteLine($"dim {variants.RowCount} {names.Count}");
 // R's summary() gives each column's smallest, middle, mean and largest value.
@@ -52,13 +53,11 @@ var levels = snps.Distinct().Order(StringComparer.Ordinal).ToArray();
 var counts = levels.Select(b => snps.Count(s => s == b)).ToArray();
 Console.WriteLine($"levels {Words(levels)} counts {Words(counts)}");
 // plot() of a factor draws one bar for each level.
-JsonNode? Bars(IEnumerable<string> order) => bl.LayeredPlot(
-    new Table(["ALT"], snps.Select(s => new JsonNode?[] { s })),
+JsonNode? Bars(IEnumerable<string> order) => bl.Plot(
+    new Table(["base", "count"], order.Select(b => new JsonNode?[] { b, counts[Array.IndexOf(levels, b)] })),
     new JsonObject
     {
-        ["x"] = "ALT", ["x_levels"] = new JsonArray(order.Select(l => (JsonNode)l).ToArray()), ["theme"] = "base",
-        ["width"] = 504, ["height"] = 504, ["xlabel"] = "", ["ylabel"] = "", ["legend"] = false,
-        ["layers"] = new JsonArray(new JsonObject { ["geom"] = "bar" }),
+        ["type"] = "bar", ["x"] = "base", ["y"] = "count", ["width"] = 504, ["height"] = 504,
     });
 bl.SaveSvg(Bars(levels), "snps.svg");
 // Levels in the order of their counts, from the rarest base to the commonest.
@@ -122,3 +121,18 @@ Csv("exercise_solution.csv", ["sample_id", "generation", "cit", "genome_size_bp"
     Enumerable.Range(0, Ecoli_metadata.RowCount).Select(i =>
         new object[] { samples[i], generation[i], cits[i], (long)Math.Round(genome_size[i] * 1000000, MidpointRounding.AwayFromZero) }));
 Console.WriteLine("saved SRR2584863_variants.csv exercise_solution.csv snps.svg snps_ordered.svg");
+
+// The tables that ReadCsv() gives, with their columns as C# values.
+static class Tables
+{
+    public static Table Read(this Session bl, string path)
+    {
+        var table = bl.ReadCsv(path)!["$table"]!;
+        return new Table(table["columns"]!.AsArray().Select(c => c!.GetValue<string>()).ToArray(),
+            table["rows"]!.AsArray().Select(r => r!.AsArray().Select(v => v?.DeepClone()).ToArray()));
+    }
+
+    // A missing value is null, which only a type like string? or double? can hold.
+    public static T[] Column<T>(this Table table, string name) => table.Column(name)
+        .Select(v => v is null && default(T) is not null ? throw new InvalidDataException($"{name} has missing values") : v.Deserialize<T>()!).ToArray();
+}

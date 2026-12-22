@@ -163,7 +163,7 @@ func main() {
 
 	// Read the table.
 	// BioLang reads the CSV file; Go does the wrangling.
-	table := must(bl.ToTable(must(bl.ReadCsv("data/combined_tidy_vcf.csv"))))
+	table := must(bl.ReadCsv("data/combined_tidy_vcf.csv")).(biolang.Table)
 	names := table.Columns
 	variants := table.Records()
 	fmt.Printf("rows %d columns %d\n", len(variants), len(names))

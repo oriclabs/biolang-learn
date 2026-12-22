@@ -7,18 +7,15 @@ let variants = read_csv("data/combined_tidy_vcf.csv")
 println(f"variants {len(variants)} columns {len(columns(variants))}")
 
 # Which bases do the SNPs change to?
-# A SNP's ALT is one base; an indel's is longer. Bars as R's plot() of a factor draws them.
-let snps = variants |> filter(|v| v.ALT in ["A", "C", "G", "T"]) |> select(["ALT"])
+# A SNP's ALT is one base; an indel's is longer. One bar for each, as R's plot() of a factor draws them.
+let snps = variants |> filter(|v| v.ALT in ["A", "C", "G", "T"]) |> select("ALT")
 let bases = snps |> count_by("ALT") |> table() |> rename("key", "base") |> sort_by(|b| b.base)
 bases |> each(|b| println(f"{b.base} {b.count}"))
-let bars = |levels| layered_plot(snps, {
-    x: "ALT", x_levels: levels, theme: "base", width: 504, height: 504,
-    xlabel: "", ylabel: "", legend: false, layers: [{geom: "bar"}]
-})
-save_svg(bars(bases.base), "snps.svg")
+let bars = |counted| plot(counted, {type: "bar", x: "base", y: "count", width: 504, height: 504})
+save_svg(bars(bases), "snps.svg")
 # The same bars from the rarest base to the commonest.
 let rising = bases |> sort_by(|b| b.count)
-save_svg(bars(rising.base), "snps_ordered.svg")
+save_svg(bars(rising), "snps_ordered.svg")
 println(f"rarest {rising.base[0]} commonest {rising.base[3]}")
 
 # Which calls pass a filter?

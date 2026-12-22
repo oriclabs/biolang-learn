@@ -111,10 +111,6 @@ int main(void) {
     for (size_t l = 0; l < n_levels; l++) printf(" %d", counts[l]);
     printf("\n");
     /* plot() of a factor draws one bar for each level. */
-    Text alts = {0};
-    text_printf(&alts, "{\"$table\": {\"columns\": [\"ALT\"], \"rows\": [");
-    for (size_t i = 0; i < n_snps; i++) text_printf(&alts, "%s[\"%s\"]", i ? ", " : "", snps[i]);
-    text_printf(&alts, "]}}");
     /* Levels in the order of their counts, from the rarest base to the commonest. */
     const char *ordered[4];
     int used[4] = {0};
@@ -128,16 +124,19 @@ int main(void) {
     const char *const *orders[2] = {(const char *const *)levels, (const char *const *)ordered};
     for (int k = 0; k < 2; k++) {
         Text args = {0};
-        text_printf(&args, "[%s, {\"x\": \"ALT\", \"x_levels\": ", alts.data);
-        text_strings(&args, orders[k], n_levels);
-        text_printf(&args, ", \"theme\": \"base\", \"width\": 504, \"height\": 504, \"xlabel\": \"\", \"ylabel\": \"\","
-                           " \"legend\": false, \"layers\": [{\"geom\": \"bar\"}]}]");
-        Json *svg = call(bl, "layered_plot", args.data);
+        text_printf(&args, "[{\"$table\": {\"columns\": [\"base\", \"count\"], \"rows\": [");
+        for (size_t i = 0; i < n_levels; i++) {
+            size_t l = 0;
+            while (strcmp(levels[l], orders[k][i]) != 0) l++;
+            text_printf(&args, "%s[\"%s\", %d]", i ? ", " : "", levels[l], counts[l]);
+        }
+        text_printf(&args, "]}}");
+        text_printf(&args, ", {\"type\": \"bar\", \"x\": \"base\", \"y\": \"count\", \"width\": 504, \"height\": 504}]");
+        Json *svg = call(bl, "plot", args.data);
         json_free(call_on(bl, "save_svg", svg, k ? ", \"snps_ordered.svg\"" : ", \"snps.svg\""));
         json_free(svg);
         text_clear(&args);
     }
-    text_clear(&alts);
     printf("ordered levels");
     for (size_t l = 0; l < n_levels; l++) printf(" %s", ordered[l]);
     printf("\n");

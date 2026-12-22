@@ -6,7 +6,7 @@
 import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create({ write: true });
+const bl = await BioLang.create();
 const words = (xs, sep = " ") => xs.join(sep);
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const mean = (xs) => sum(xs) / xs.length;

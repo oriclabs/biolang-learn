@@ -29,9 +29,8 @@ factor_snps <- factor(snps)
 counts <- summary(factor_snps)
 cat(sprintf("levels %s counts %s\n", words(levels(factor_snps)), words(counts)))
 # plot() of a factor draws one bar for each level.
-bars <- function(order) bl$layered_plot(data.frame(ALT = snps), list(
-  x = "ALT", x_levels = order, theme = "base", width = 504L, height = 504L,
-  xlabel = "", ylabel = "", legend = FALSE, layers = list(list(geom = "bar"))))
+bars <- function(order) bl$plot(data.frame(base = order, count = as.integer(counts[order])), list(
+  type = "bar", x = "base", y = "count", width = 504L, height = 504L))
 invisible(bl$save_svg(bars(levels(factor_snps)), "snps.svg"))
 # Levels in the order of their counts, from the rarest base to the commonest.
 ordered_factor_snps <- factor(factor_snps, levels = names(sort(table(factor_snps))))

@@ -3,6 +3,7 @@
 // Three E. coli samples from a long-term evolution experiment, each called against the
 // ancestor's genome. One row per variant of a sample.
 using System.Globalization;
+using System.Text.Json;
 using BioLang;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -22,7 +23,7 @@ static void Csv(string file, string[] columns, IEnumerable<object?[]> rows) =>
 
 // Read the table.
 // BioLang reads the CSV file; C# does the wrangling.
-var variants = bl.ToTable(bl.ReadCsv("data/combined_tidy_vcf.csv"));
+var variants = bl.Read("data/combined_tidy_vcf.csv");
 var names = variants.Columns;
 Console.WriteLine($"rows {variants.RowCount} columns {names.Count}");
 Console.WriteLine($"columns {Words(names)}");
@@ -104,3 +105,18 @@ Csv("variants_wide.csv", ["CHROM", .. samples],
 var back = variants_wide.SelectMany(w => samples.Select((s, k) => (Chrom: w.Chrom, Sample: s, Mean: w.Means[k]))).ToArray();
 Console.WriteLine($"long again {back.Length} rows: {Words(back.Select(r => $"{r.Sample} {r.Mean:F2}"), ", ")}");
 Console.WriteLine("saved depth.csv variants_wide.csv");
+
+// The tables that ReadCsv() gives, with their columns as C# values.
+static class Tables
+{
+    public static Table Read(this Session bl, string path)
+    {
+        var table = bl.ReadCsv(path)!["$table"]!;
+        return new Table(table["columns"]!.AsArray().Select(c => c!.GetValue<string>()).ToArray(),
+            table["rows"]!.AsArray().Select(r => r!.AsArray().Select(v => v?.DeepClone()).ToArray()));
+    }
+
+    // A missing value is null, which only a type like string? or double? can hold.
+    public static T[] Column<T>(this Table table, string name) => table.Column(name)
+        .Select(v => v is null && default(T) is not null ? throw new InvalidDataException($"{name} has missing values") : v.Deserialize<T>()!).ToArray();
+}

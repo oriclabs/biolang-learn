@@ -98,7 +98,7 @@ void main() {
 
   // Read the table.
   // BioLang reads the CSV file; Dart does the rest.
-  final table = bl.toTable(bl.readCsv('data/rnaseq.csv'));
+  final table = bl.readCsv('data/rnaseq.csv') as BlTable;
   final names = table.columns;
   final rna = table.toRecords();
   print('rna ${rna.length} rows, ${names.length} columns');
@@ -257,17 +257,17 @@ void main() {
 
   // Join tables.
   final rna_mini = rna_exp.take(10).toList();
-  final annot1 = bl.toTable(bl.readCsv('data/annot1.csv')).toRecords();
+  final annot1 = (bl.readCsv('data/annot1.csv') as BlTable).toRecords();
   final joined = outerJoin(rna_mini, annot1, 'gene');
   print('rna_mini joined to annot1 ${joined.length} rows, ${joined.first.length} columns');
   csv('joined.csv', joined.first.keys.toList(), joined);
   // annot2 names its gene column external_gene_name: rename it to join on gene.
   final annot2 = [
-    for (final r in bl.toTable(bl.readCsv('data/annot2.csv')).toRecords())
+    for (final r in (bl.readCsv('data/annot2.csv') as BlTable).toRecords())
       {for (final e in r.entries) e.key == 'external_gene_name' ? 'gene' : e.key: e.value}
   ];
   print('joined to annot2 ${outerJoin(rna_mini, annot2, 'gene').length} rows');
-  final annot3 = bl.toTable(bl.readCsv('data/annot3.csv')).toRecords();
+  final annot3 = (bl.readCsv('data/annot3.csv') as BlTable).toRecords();
   final joined3 = outerJoin(rna_mini, annot3, 'gene');
   final no_sample = joined3.where((r) => r['sample'] == null);
   print('joined to annot3 ${joined3.length} rows; only in annot3: ${words(no_sample.map((r) => r['gene']))}');

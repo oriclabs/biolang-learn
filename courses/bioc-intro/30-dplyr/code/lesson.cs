@@ -103,7 +103,7 @@ static void Csv(string file, IEnumerable<string> columns, List<Row> rows)
 
 // Read the table.
 // BioLang reads the CSV file; C# does the rest.
-var table = bl.ToTable(bl.ReadCsv("data/rnaseq.csv"));
+var table = bl.Read("data/rnaseq.csv");
 var names = table.Columns;
 var rna = Rows(table);
 Console.WriteLine($"rna {rna.Count} rows, {names.Count} columns");
@@ -229,15 +229,15 @@ Csv("rna_time.csv", ["gene", "time0", "time4", "time8", "time_8_vs_0", "time_8_v
 
 // Join tables.
 var rna_mini = rna_exp.Take(10).ToList();
-var annot1 = Rows(bl.ToTable(bl.ReadCsv("data/annot1.csv")));
+var annot1 = Rows(bl.Read("data/annot1.csv"));
 var joined = OuterJoin(rna_mini, annot1, "gene");
 Console.WriteLine($"rna_mini joined to annot1 {joined.Count} rows, {joined[0].Count} columns");
 Csv("joined.csv", joined[0].Keys, joined);
 // annot2 names its gene column external_gene_name: rename it to join on gene.
-var annot2 = Rows(bl.ToTable(bl.ReadCsv("data/annot2.csv")))
+var annot2 = Rows(bl.Read("data/annot2.csv"))
     .Select(r => r.ToDictionary(e => e.Key == "external_gene_name" ? "gene" : e.Key, e => e.Value)).ToList();
 Console.WriteLine($"joined to annot2 {OuterJoin(rna_mini, annot2, "gene").Count} rows");
-var annot3 = Rows(bl.ToTable(bl.ReadCsv("data/annot3.csv")));
+var annot3 = Rows(bl.Read("data/annot3.csv"));
 var joined3 = OuterJoin(rna_mini, annot3, "gene");
 var no_sample = joined3.Where(r => r["sample"] == null);
 Console.WriteLine($"joined to annot3 {joined3.Count} rows; only in annot3: {Words(no_sample.Select(r => r["gene"]))}");
@@ -245,3 +245,14 @@ Console.WriteLine($"joined to annot3 {joined3.Count} rows; only in annot3: {Word
 // Save the table.
 Csv("rna_wide.csv", rna_wide[0].Keys, rna_wide);
 Console.WriteLine("saved dok3.csv infection_counts.csv seq_depth.csv biotypes.csv wide_filled.csv sex_chromosomes.csv rna_time.csv joined.csv rna_wide.csv");
+
+// The tables that ReadCsv() gives, with their columns as C# values.
+static class Tables
+{
+    public static Table Read(this Session bl, string path)
+    {
+        var table = bl.ReadCsv(path)!["$table"]!;
+        return new Table(table["columns"]!.AsArray().Select(c => c!.GetValue<string>()).ToArray(),
+            table["rows"]!.AsArray().Select(r => r!.AsArray().Select(v => v?.DeepClone()).ToArray()));
+    }
+}

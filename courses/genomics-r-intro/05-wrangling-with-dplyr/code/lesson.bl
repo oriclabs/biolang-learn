@@ -17,7 +17,7 @@ let names = columns(variants)
 let ends_b = names |> filter(|n| ends_with(upper(n), "B"))
 println(f"ending in B {ends_b |> join(\" \")}")
 let with_i = ["POS"] + (names |> filter(|n| contains(lower(n), "i") && n != "Indiv" && n != "FILTER"))
-println(f"POS and the columns with an i {variants |> select(with_i) |> columns() |> join(\" \")}")
+println(f"POS and the columns with an i {variants |> select(...with_i) |> columns() |> join(\" \")}")
 
 # Pick rows.
 let first = variants |> filter(|v| v.sample_id == "SRR2584863")

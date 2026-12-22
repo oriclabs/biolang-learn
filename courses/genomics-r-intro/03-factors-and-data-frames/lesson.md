@@ -53,9 +53,10 @@ The course puts the one-letter ALTs together and makes them a **factor**: R's wa
 column of categories with a fixed list of **levels**, A, C, G and T, in alphabetical order. Its
 summary counts each level: 211 A, 139 C, 154 G and 203 T. BioLang has no separate factor type:
 `unique()` and `sort()` give the levels, and counting the rows of each gives the same numbers.
-`plot()` of a factor draws one bar for each level; BioLang's bar layer draws the same bars in
-R's plain look (`theme: "base"`). Giving the levels in the order of their counts, C, G, T, A,
-puts the bars from the rarest base to the commonest.
+R's `plot()` of a factor draws one bar for each level; BioLang's `plot()` with `type: "bar"`
+draws the same bars from the counts. The colours only tell the bars apart; R draws them all
+grey. Giving the levels in the order of their counts, C, G, T, A, puts the bars from the rarest
+base to the commonest.
 
 ## Step: Pick values by row and column.
 

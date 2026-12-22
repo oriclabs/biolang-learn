@@ -256,7 +256,7 @@ func csv(file string, columns []string, rows []Record) {
 
 // read reads a CSV file with BioLang.
 func read(bl *biolang.Session, path string) Table {
-	t := must(bl.ToTable(must(bl.ReadCsv(path))))
+	t := must(bl.ReadCsv(path)).(biolang.Table)
 	return Table{Columns: t.Columns, Rows: t.Records()}
 }
 

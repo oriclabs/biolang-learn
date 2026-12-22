@@ -30,10 +30,8 @@ counts = [snps.count(b) for b in levels]
 print(f"levels {' '.join(levels)} counts {' '.join(map(str, counts))}")
 # plot() of a factor draws one bar for each level.
 def bars(order):
-    return bl.layered_plot(pd.DataFrame({"ALT": snps}), {
-        "x": "ALT", "x_levels": list(order), "theme": "base", "width": 504, "height": 504,
-        "xlabel": "", "ylabel": "", "legend": False, "layers": [{"geom": "bar"}],
-    })
+    counted = pd.DataFrame({"base": order, "count": [snps.count(b) for b in order]})
+    return bl.plot(counted, {"type": "bar", "x": "base", "y": "count", "width": 504, "height": 504})
 
 bl.save_svg(bars(levels), "snps.svg")
 # Levels in the order of their counts, from the rarest base to the commonest.

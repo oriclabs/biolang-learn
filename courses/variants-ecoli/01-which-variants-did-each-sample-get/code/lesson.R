@@ -13,13 +13,12 @@ snps <- variants[variants$ALT %in% c("A", "C", "G", "T"), "ALT", drop = FALSE]
 counts <- table(snps$ALT)
 bases <- data.frame(base = names(counts), count = as.integer(counts))
 for (i in seq_len(nrow(bases))) cat(sprintf("%s %d\n", bases$base[i], bases$count[i]))
-bars <- function(levels) bl$layered_plot(snps, list(
-  x = "ALT", x_levels = levels, theme = "base", width = 504L, height = 504L,
-  xlabel = "", ylabel = "", legend = FALSE, layers = list(list(geom = "bar"))))
-invisible(bl$save_svg(bars(bases$base), "snps.svg"))
+bars <- function(counted) bl$plot(counted, list(
+  type = "bar", x = "base", y = "count", width = 504L, height = 504L))
+invisible(bl$save_svg(bars(bases), "snps.svg"))
 # The same bars from the rarest base to the commonest.
 rising <- bases[order(bases$count), ]
-invisible(bl$save_svg(bars(rising$base), "snps_ordered.svg"))
+invisible(bl$save_svg(bars(rising), "snps_ordered.svg"))
 cat(sprintf("rarest %s commonest %s\n", rising$base[1], rising$base[4]))
 
 # Which calls pass a filter?

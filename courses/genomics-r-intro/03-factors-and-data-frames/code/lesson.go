@@ -98,7 +98,7 @@ func main() {
 	defer bl.Close()
 
 	// Read the table of variant calls.
-	table := must(bl.ToTable(must(bl.ReadCsv("data/combined_tidy_vcf.csv"))))
+	table := must(bl.ReadCsv("data/combined_tidy_vcf.csv")).(biolang.Table)
 	names := table.Columns
 	variants := table.Records()
 	fmt.Printf("dim %d %d\n", len(variants), len(names))
@@ -160,14 +160,13 @@ func main() {
 	}
 	fmt.Printf("levels %s counts %s\n", words(levels), words(numbers))
 	// plot() of a factor draws one bar for each level.
-	var alts []Record
-	for _, s := range snps {
-		alts = append(alts, Record{"ALT": s})
-	}
 	bars := func(order []string) any {
-		return must(bl.LayeredPlot(must(bl.Table(alts)), map[string]any{
-			"x": "ALT", "x_levels": order, "theme": "base", "width": 504, "height": 504,
-			"xlabel": "", "ylabel": "", "legend": false, "layers": []any{map[string]any{"geom": "bar"}},
+		var counted []Record
+		for _, b := range order {
+			counted = append(counted, Record{"base": b, "count": counts[b]})
+		}
+		return must(bl.Plot(must(bl.Table(counted)), map[string]any{
+			"type": "bar", "x": "base", "y": "count", "width": 504, "height": 504,
 		}))
 	}
 	must(bl.SaveSvg(bars(levels), "snps.svg"))

@@ -37,36 +37,27 @@ int main(void) {
 
     /* Which bases do the SNPs change to? */
     /* A SNP's ALT is one base; an indel's is longer. Bars as R's plot() of a factor draws them. */
-    Text snps = {0};
-    text_printf(&snps, "[{\"$table\": {\"columns\": [\"ALT\"], \"rows\": [");
-    size_t kept = 0;
     for (size_t i = 0; i < n; i++) {
         const char *alt = jstr(jcell(variants, i, "ALT"));
         for (int b = 0; b < 4; b++)
-            if (alt && strcmp(alt, BASES[b]) == 0) {
-                base_count[b]++;
-                text_printf(&snps, "%s[\"%s\"]", kept++ ? ", " : "", alt);
-            }
+            if (alt && strcmp(alt, BASES[b]) == 0) base_count[b]++;
     }
-    text_printf(&snps, "]}}");
     for (int b = 0; b < 4; b++) printf("%s %d\n", BASES[b], base_count[b]);
     int alphabet[4] = {0, 1, 2, 3}, rising[4] = {0, 1, 2, 3};
     qsort(rising, 4, sizeof *rising, fewer);
     const int *orders[2] = {alphabet, rising};
     for (int k = 0; k < 2; k++) {
         /* The second time, the same bars from the rarest base to the commonest. */
-        const char *levels[4];
-        for (int b = 0; b < 4; b++) levels[b] = BASES[orders[k][b]];
         Text args = {0};
-        text_printf(&args, "%s, {\"x\": \"ALT\", \"x_levels\": ", snps.data);
-        text_strings(&args, levels, 4);
-        text_printf(&args, ", \"theme\": \"base\", \"width\": 504, \"height\": 504, \"xlabel\": \"\", \"ylabel\": \"\","
-                           " \"legend\": false, \"layers\": [{\"geom\": \"bar\"}]}]");
-        Json *svg = call(bl, "layered_plot", args.data);
+        text_printf(&args, "[{\"$table\": {\"columns\": [\"base\", \"count\"], \"rows\": [");
+        for (int b = 0; b < 4; b++)
+            text_printf(&args, "%s[\"%s\", %d]", b ? ", " : "", BASES[orders[k][b]], base_count[orders[k][b]]);
+        text_printf(&args, "]}}");
+        text_printf(&args, ", {\"type\": \"bar\", \"x\": \"base\", \"y\": \"count\", \"width\": 504, \"height\": 504}]");
+        Json *svg = call(bl, "plot", args.data);
         call_on(bl, "save_svg", svg, k ? ", \"snps_ordered.svg\"" : ", \"snps.svg\"");
         text_clear(&args);
     }
-    text_clear(&snps);
     printf("rarest %s commonest %s\n", BASES[rising[0]], BASES[rising[3]]);
 
     /* Which calls pass a filter? */
