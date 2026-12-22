@@ -20,15 +20,16 @@ if (choose) {
   const has = (select, value) => [...select.options].some((o) => o.value === value);
   // The language is a setting of the site: one chosen here is kept in the browser and every page opens in it. A link
   // that asks for a language (?language=python), as the old pages of each language do, wins on the page it opens
-  // without changing the setting. Without either, a page opens in BioLang, its first language. The language also goes
+  // without changing the setting. Without either, a page opens in
+  // JavaScript, which most readers know, or in BioLang where it has none. The language also goes
   // into the address and this page's links, so a link copied from here shows what the reader saw.
-  const first = choose.options[0].value;
+  const first = has(choose, "javascript") ? "javascript" : choose.options[0].value;
   const asked = new URLSearchParams(location.search).get("language");
   // A language the link asked for stays in the address, BioLang too, so a reload or a copied link shows it rather
   // than the setting, until the reader picks one.
   let pinned = has(choose, asked);
   if (pinned) choose.value = asked;
-  else if (has(choose, remembered("language"))) choose.value = remembered("language");
+  else choose.value = has(choose, remembered("language")) ? remembered("language") : first;
   const keep = (key, value) => share(key, value || null);
   const carry = () => {
     const language = choose.value === first && !pinned ? null : choose.value;
@@ -113,10 +114,10 @@ if (choose) {
   choose.addEventListener("change", () => { pinned = false; keep("language", choose.value); show(); });
   // Back to the start: BioLang, with nothing beside it.
   document.getElementById("only-biolang")?.addEventListener("click", () => {
-    choose.value = first;
+    choose.value = "biolang";
     pinned = false;
     beside.value = "";
-    keep("language", first);
+    keep("language", "biolang");
     share("beside", "none");
     show();
   });

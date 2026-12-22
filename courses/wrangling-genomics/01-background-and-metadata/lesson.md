@@ -80,5 +80,5 @@ and sequencing.
 
 ## Results
 
-BioLang, base R and pandas print the same answers and write the same tables: 25 generations,
+BioLang, its SDKs, base R and pandas print the same answers and write the same tables: 25 generations,
 62 rows and 12 columns, 10 citrate users and 6 mutators, as the course's own solution says.
