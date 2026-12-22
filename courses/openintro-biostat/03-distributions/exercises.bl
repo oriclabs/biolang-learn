@@ -1,0 +1,9 @@
+# 1. A side effect strikes 1 in 1,000 patients. How likely is at least one case among 2,000,
+#    with the binomial and with a Poisson of rate 2?
+println(f"1. {1 - dbinom(0, 2000, 0.001):.4f} and {1 - dpois(0, 2000 * 0.001):.4f}")
+
+# 2. Between which heights do the middle 95% of men lie?
+println(f"2. {qnorm(0.025, 70, 3.3):.1f} to {qnorm(0.975, 70, 3.3):.1f}")
+
+# 3. 15 of 200 patients have a variant. How likely is it that a sample of 20 has none?
+println(f"3. {dhyper(0, 15, 185, 20):.3f}")

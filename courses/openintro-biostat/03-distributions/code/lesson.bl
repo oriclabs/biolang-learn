@@ -1,0 +1,263 @@
+# Distributions of random variables: coin tosses and health costs, the binomial, normal and Poisson
+# distributions, waiting times, samples without replacement, and two variables that move together.
+# The heights and other numbers behind the normal probability plots are the book's own data files.
+
+let blue = "#569BBD"
+let red = "#F05133"
+let green = "#4C721D"
+let pale = "#C6DEE9"
+let grey = "#D9D9D9"
+let draw = |rows, options, file| save_svg(layered_plot(rows, {theme: "base", width: 600, height: 320, legend: false, xlabel: "", ylabel: "", ...options}), file)
+let steps = |low, high, count| range(0, count + 1) |> map(|i| low + (high - low) * i / count)
+# The points of a normal curve between two values.
+let curve = |mean, sd, low, high| steps(low, high, 200) |> map(|x| {x: x, y: dnorm(x, mean, sd)})
+let on = |rows, panel| rows |> map(|r| {...r, panel: panel})
+let whole = |mean, sd| curve(mean, sd, mean - 3.2 * sd, mean + 3.2 * sd)
+let line = {geom: "line", color: "black"}
+# A normal curve with the area between two values filled.
+let shaded = |mean, sd, low, high, breaks, file| draw(table(whole(mean, sd)), {x: "x", y: "y", x_breaks: breaks, y_breaks: [], width: 420, height: 240, border_color: "white",
+    layers: [{geom: "area", data: table(curve(mean, sd, low, high)), fill: blue}, line]}, file)
+# The same as a sum of areas, one panel for each.
+let subtraction = |panels, file| {
+    let filled = panels |> flat_map(|p| on(curve(0, 1, p[1], p[2]), p[0])) |> table()
+    draw(panels |> flat_map(|p| on(whole(0, 1), p[0])) |> table(), {x: "x", y: "y", facet_by: "panel", facet_levels: panels |> map(|p| p[0]), facet_layout: "columns", x_breaks: [], y_breaks: [], width: 640, height: 280,
+        layers: [{geom: "area", data: filled, fill: blue}, line]}, file)
+}
+
+# Count heads in three tosses.
+let sides = ["T", "H"]
+let tosses = sides |> flat_map(|a| sides |> flat_map(|b| sides |> map(|c| [a, b, c]))) |> sort_by(|t| count_if(t, |s| s == "H"))
+let heads_in = |t| count_if(t, |s| s == "H")
+let heads = range(0, 4) |> map(|h| {heads: h, fair: (tosses |> filter(|t| heads_in(t) == h) |> len()) / 8, unfair: dbinom(h, 3, 0.7)}) |> table()
+heads |> each(|h| println(f"{h.heads} heads: {h.fair:.3f} with a fair coin, {h.unfair:.3f} with P(heads) = 0.70"))
+let coins = tosses |> enumerate() |> flat_map(|t| range(0, 3) |> map(|i| {toss: str(i + 1), outcome: str(t[0] + 1), side: t[1][i]})) |> table()
+draw(coins, {x: "toss", y: "outcome", y_levels: range(0, 8) |> map(|i| str(8 - i)), xlabel: "Toss", ylabel: "Outcome", width: 380, height: 360,
+    layers: [{geom: "tile", data: coins |> filter(|c| c.side == "H"), fill: blue, color: "white"}, {geom: "tile", data: coins |> filter(|c| c.side == "T"), fill: grey, color: "white"}, {geom: "text", label: "side"}]}, "coin_outcomes.svg")
+let columns = |rows, x, y, labels, file| draw(rows, {x: x, y: y, xlabel: labels[0], ylabel: labels[1], x_breaks: labels[2], layers: [{geom: "col", width: 0.8, fill: blue}]}, file)
+columns(heads, "heads", "fair", ["Number of heads", "Probability", range(0, 4)], "coin_heads.svg")
+let trial = range(0, 21) |> map(|k| {responders: k, probability: dbinom(k, 20, 0.2)}) |> table()
+println(f"20 patients, response 0.20: P(12 or more respond) {1 - pbinom(11, 20, 0.2):.6f}")
+columns(trial, "responders", "probability", ["Patients who respond", "Probability", range(0, 11) |> map(|i| 2 * i)], "clinical_trial.svg")
+
+# Find the expected value and the spread.
+# The mean and the variance of values with their probabilities.
+let expect = |values, p| zip(values, p) |> map(|v| v[0] * v[1]) |> sum()
+let variance_of = |values, p| {
+    let mu = expect(values, p)
+    expect(values |> map(|x| (x - mu) ** 2), p)
+}
+println(f"heads in three tosses: E = {expect(heads.heads, heads.fair)}, variance {variance_of(heads.heads, heads.fair)}, SD {sqrt(variance_of(heads.heads, heads.fair)):.3f}; unfair coin E = {expect(heads.heads, heads.unfair):.1f}")
+
+# A year costs 12 premiums of 79 dollars, and 20 dollars for each visit.
+let year = |visits| 12 * 79 + 20 * visits
+let visits = [{visits: 1, probability: 0.3}, {visits: 3, probability: 0.4}, {visits: 4, probability: 0.2}, {visits: 8, probability: 0.1}] |> table()
+let mean_cost = expect(visits.visits |> map(year), visits.probability)
+let costs = visits |> mutate("cost", |v| year(v.visits)) |> mutate("weighted", |v| v.cost * v.probability) |> mutate("squared", |v| (v.cost - mean_cost) ** 2 * v.probability)
+let var_cost = costs.squared |> sum()
+let partner = [year(1), year(2)]
+let partner_p = [0.4, 0.6]
+let mean_partner = expect(partner, partner_p)
+let var_partner = variance_of(partner, partner_p)
+println(f"employee: E = {mean_cost:.2f}, variance {var_cost:.2f}, SD {sqrt(var_cost):.2f}; five years {5 * mean_cost:.0f}")
+println(f"partner: E = {mean_partner:.2f}, variance {var_partner:.2f}; both, if independent: E = {mean_cost + mean_partner:.2f}, SD {sqrt(var_cost + var_partner):.2f}")
+
+# Count successes with the binomial distribution.
+let ten = [0, 1, 1, 1, 1, 0, 1, 1, 0, 0]
+println(f"ten trials: proportion of successes {mean(ten)}; one trial with p = 0.35: mean 0.35, SD {sqrt(0.35 * 0.65):.3f}")
+println(f"orders of 1 success in 4 trials: {choose(4, 1)}; of 3 in 8: {choose(8, 3)}")
+println(f"of 40 people {40 * 0.35:.0f} are expected to refuse, SD {sqrt(40 * 0.35 * 0.65):.2f}")
+# Every question of the lesson with its model and answer; later steps add theirs.
+let binomial = [
+    ["1 of 4 people refuses", dbinom(1, 4, 0.35)], ["3 of 8 people refuse", dbinom(3, 8, 0.35)], ["at most 3 of 8 refuse", pbinom(3, 8, 0.35)],
+    ["1 of 5 smokers falls ill", dbinom(1, 5, 0.3)], ["at most 1 of 5 smokers", pbinom(1, 5, 0.3)], ["at least 1 of 5 smokers", 1 - dbinom(0, 5, 0.3)]] |> map(|q| {question: q[0], model: "binomial", probability: q[1]})
+let tell = |questions| questions |> each(|q| println(f"{q.model}, {q.question}: {q.probability:.4f}"))
+tell(binomial)
+
+# Compare scores with the normal distribution.
+# A small random number generator (Lehmer's, 1951), the same in every language: numbers between 0 and 1.
+let uniform = |count, seed| scan(range(0, count), seed, |s, i| s * 48271 % 2147483647) |> filter(|s| s != seed) |> map(|s| s / 2147483647)
+let normals = uniform(100000, 51) |> map(|u| qnorm(u))
+# The density of values in bins of one width: the bars of a histogram whose area is 1.
+let binned = |values, low, width, count| {
+    let bins = values |> map(|v| int(floor((v - low) / width)))
+    let inside = bins |> frequencies()
+    range(0, count) |> map(|b| {x: low + (b + 0.5) * width, y: (inside[str(b)] ?? 0) / len(values) / width})
+}
+let bars = binned(normals, -4, 0.2, 40)
+let both = ["mean 0, SD 1", "mean 19, SD 4"]
+let bars_two = on(bars, both[0]) + on(bars |> map(|b| {x: 19 + 4 * b.x, y: b.y / 4}), both[1])
+draw(table(on(whole(0, 1), both[0]) + on(whole(19, 4), both[1])), {x: "x", y: "y", facet_by: "panel", facet_levels: both, facet_columns: 2, facet_scales: "free", y_breaks: [], width: 700, height: 280,
+    layers: [{geom: "col", data: table(bars_two |> filter(|b| b.panel == both[0])), width: 0.2, fill: pale}, {geom: "col", data: table(bars_two |> filter(|b| b.panel == both[1])), width: 0.8, fill: pale}, line]}, "two_normals.svg")
+draw(table(on(whole(0, 1), "a") + on(whole(19, 4), "b")), {x: "x", y: "y", y_breaks: [], height: 240, layers: [{geom: "line", group: "panel", color: "black"}]}, "normals_together.svg")
+
+let z = |x, mean, sd| (x - mean) / sd
+println(f"Student A, SAT 1800: Z = {z(1800, 1500, 300):.2f}; Student B, ACT 24: Z = {z(24, 21, 5):.2f}; an ACT score like A's: {21 + z(1800, 1500, 300) * 5:.0f}")
+println(f"blood pressure at 30 years: 125 is Z = {z(125, 115, 17.5):.3f}, 140 is Z = {z(140, 115, 17.5):.2f}; at 65 years 140 is Z = {z(140, 136, 40):.2f}")
+let exams = ["SAT", "ACT"]
+let marks = table([{x: 1800, y: 0, panel: "SAT"}, {x: 1800, y: dnorm(1800, 1500, 300) * 1.25, panel: "SAT"}, {x: 24, y: 0, panel: "ACT"}, {x: 24, y: dnorm(24, 21, 5) * 1.03, panel: "ACT"}])
+let students = table([{x: 1800, y: dnorm(1800, 1500, 300) * 1.32, panel: "SAT", name: "Student A"}, {x: 24, y: dnorm(24, 21, 5) * 1.1, panel: "ACT", name: "Student B"}])
+draw(table(on(whole(1500, 300), "SAT") + on(whole(21, 5), "ACT")), {x: "x", y: "y", facet_by: "panel", facet_levels: exams, facet_columns: 1, facet_scales: "free", y_breaks: [], width: 460, height: 440,
+    layers: [line, {geom: "line", data: marks, color: blue, linetype: "dashed"}, {geom: "text", data: students, label: "name", hjust: 0, color: blue}]}, "sat_act.svg")
+
+# Turn areas into probabilities.
+let band = |low, high, colour| {geom: "area", data: table(curve(0, 1, low, high)), fill: colour}
+let arrow = |i, height| [{x: -i, y: height, band: str(i)}, {x: i, y: height, band: str(i)}]
+let shares = [1, 2, 3] |> map(|i| pnorm(i) - pnorm(-i))
+println(f"within 1, 2 and 3 SD: {shares[0]:.4f}, {shares[1]:.4f}, {shares[2]:.4f}; beyond 4 SD on either side 1 in {1 / (2 * pnorm(-4)):.0f}")
+draw(table(whole(0, 1)), {x: "x", y: "y", x_breaks: range(-3, 4), y_breaks: [], xlabel: "Standard deviations from the mean", height: 340,
+    layers: [band(-3, 3, "#F4DC00"), band(-2, 2, green), band(-1, 1, blue), {geom: "line", data: table(arrow(3, 0.02) + arrow(2, 0.12) + arrow(1, 0.22)), group: "band", color: "black"},
+        {geom: "text", data: table([{x: 0, y: 0.22, text: "68%"}, {x: 0, y: 0.12, text: "95%"}, {x: 0, y: 0.02, text: "99.7%"}]), label: "text", vjust: -0.5}]}, "empirical_rule.svg")
+
+let tails = ["negative Z", "positive Z"]
+draw(table(tails |> flat_map(|t| on(whole(0, 1), t))), {x: "x", y: "y", facet_by: "panel", facet_levels: tails, facet_layout: "columns", x_breaks: [], y_breaks: [], width: 560, height: 280,
+    layers: [{geom: "area", data: table(on(curve(0, 1, -3.2, -0.8), tails[0]) + on(curve(0, 1, -3.2, 0.8), tails[1])), fill: blue}, line, {geom: "vline", xintercept: 0, linetype: "dotted"}]}, "normal_tails.svg")
+shaded(1500, 300, 540, 1800, [600, 900, 1200, 1500, 1800, 2100, 2400], "sat_below_1800.svg")
+shaded(1500, 300, 1630, 2460, [1630], "sat_above_1630.svg")
+subtraction([["1", -3.2, 3.2], ["\u{2212} 0.6676", -3.2, z(1630, 1500, 300)], ["= 0.3324", z(1630, 1500, 300), 3.2]], "subtract_tail.svg")
+shaded(70, 3.3, 69, 74, [69, 74], "heights_69_to_74.svg")
+subtraction([["0.8873", -3.2, z(74, 70, 3.3)], ["\u{2212} 0.3809", -3.2, z(69, 70, 3.3)], ["= 0.5063", z(69, 70, 3.3), z(74, 70, 3.3)]], "subtract_two.svg")
+shaded(70, 3.3, 70 - 3.2 * 3.3, qnorm(0.4, 70, 3.3), [70], "height_40th.svg")
+
+let normal = [
+    ["a Z-score below 0.43", pnorm(0.43)], ["SAT below 1800", pnorm(1800, 1500, 300)], ["SAT of 1630 or more", 1 - pnorm(1630, 1500, 300)], ["over 60, blood pressure of 140 or more", 1 - pnorm(140, 136, 40)],
+    ["man of 69 to 74 inches", pnorm(74, 70, 3.3) - pnorm(69, 70, 3.3)], ["over 60, blood pressure of 130 to 145", pnorm(145, 136, 40) - pnorm(130, 136, 40)]] |> map(|q| {question: q[0], model: "normal", probability: q[1]})
+tell(normal)
+let percentiles = [["Z", 0.8, 0, 1], ["height of a man (in)", 0.4, 70, 3.3], ["SAT score", 0.95, 1500, 300], ["height of a man (in)", 0.975, 70, 3.3]]
+    |> map(|q| {what: f"{q[0]}, percentile {q[1] * 100:.1f}", z: qnorm(q[1]), value: qnorm(q[1], q[2], q[3])}) |> table()
+percentiles |> each(|p| println(f"{p.what}: Z = {p.z:.3f}, value {p.value:.2f}"))
+
+# Approximate a binomial with a normal.
+# The outline of a histogram: two points at the top of each bar.
+let outline = |n, low, high, p| range(low, high + 1) |> flat_map(|k| [{x: k - 0.5, y: dbinom(k, n, p)}, {x: k + 0.5, y: dbinom(k, n, p)}])
+let sizes = [[10, 0, 6], [30, 0, 10], [100, 0, 22], [300, 10, 50]]
+draw(table(sizes |> flat_map(|s| on(outline(s[0], s[1], s[2], 0.1), f"n = {s[0]}"))), {x: "x", y: "y", facet_by: "panel", facet_levels: sizes |> map(|s| f"n = {s[0]}"), facet_columns: 2, facet_scales: "free", y_breaks: [], width: 600, height: 440,
+    layers: [{geom: "line", color: blue}]}, "four_binomials.svg")
+let smokers = [80, sqrt(400 * 0.2 * 0.8)]
+let approximate = |name, low, high| {smokers: name, exact: pbinom(high, 400, 0.2) - (if low == 0 { 0 } else { pbinom(low - 1, 400, 0.2) }),
+    normal: pnorm(high, smokers[0], smokers[1]) - (if low == 0 { 0 } else { pnorm(low, smokers[0], smokers[1]) }), corrected: pnorm(high + 0.5, smokers[0], smokers[1]) - (if low == 0 { 0 } else { pnorm(low - 0.5, smokers[0], smokers[1]) })}
+let approximation = table([approximate("59 or fewer", 0, 59), approximate("69 to 71", 69, 71)])
+approximation |> each(|a| println(f"{a.smokers} smokers of 400: exactly {a.exact:.4f}, normal {a.normal:.4f}, with a correction of 0.5 {a.corrected:.4f}"))
+draw(table(curve(80, 8, 55, 105)), {x: "x", y: "y", xlabel: "Smokers among 400", y_breaks: [], height: 300,
+    layers: [{geom: "area", data: table(curve(80, 8, 69, 71)), fill: blue}, line, {geom: "line", data: table([{x: 68.5, y: 0}] + outline(400, 69, 71, 0.2) + [{x: 71.5, y: 0}]), color: red, linewidth: 1.5}]}, "continuity.svg")
+
+# Check whether data are normal.
+# The numbers of `name <- c(1, 2, ...)` in one of the book's R files.
+let numbers = |file, name| {
+    let after = split(read_text(file), name + " <- c(")[1]
+    split(after, ")")[0] |> split(",") |> map(|s| float(trim(s)))
+}
+
+# Where each value would lie if the data were normal, and the line through the two quartiles.
+let quantiles = |values| {
+    let sorted = sort(values)
+    let shift = if len(values) <= 10 { 3 / 8 } else { 1 / 2 }
+    range(0, len(sorted)) |> map(|i| {x: qnorm((i + 1 - shift) / (len(sorted) + 1 - 2 * shift)), y: sorted[i]})
+}
+let qq_line = |values| {
+    let low = quantile(values, 0.25)
+    let slope = (quantile(values, 0.75) - low) / (2 * qnorm(0.75))
+    let reach = quantiles(values)[len(values) - 1].x
+    [-reach, reach] |> map(|x| {x: x, y: low + slope * (x + qnorm(0.75))})
+}
+let qq_plot_of = |values, ylabel, file| draw(table(quantiles(values)), {x: "x", y: "y", xlabel: "Theoretical quantiles", ylabel: ylabel, width: 420, height: 340,
+    layers: [{geom: "point", color: blue, size: 2.5}, {geom: "line", data: table(qq_line(values)), color: "black"}]}, file)
+let fitted = |values, low, width, count, xlabel, file| draw(table(curve(mean(values), stdev(values), low, low + width * count)), {x: "x", y: "y", xlabel: xlabel, ylabel: "Density", width: 420, height: 340,
+    layers: [{geom: "col", data: table(binned(values, low, width, count)), width: width, fill: blue}, line]}, file)
+# Several normal probability plots side by side.
+let qq_panels = |sets, options, file| draw(table(sets |> flat_map(|s| on(quantiles(s[1]), s[0]))), {x: "x", y: "y", facet_by: "panel", facet_levels: sets |> map(|s| s[0]), facet_scales: "free", xlabel: "Theoretical quantiles", ylabel: "Observed", ...options,
+    layers: [{geom: "point", color: blue, size: 2}, {geom: "line", data: table(sets |> flat_map(|s| on(qq_line(s[1]), s[0]))), color: "black"}]}, file)
+
+let men = numbers("data/fcidMHeights-data.R", "obs") |> map(|cm| cm / 2.54)
+fitted(men, 59.5, 2, 10, "Male heights (in)", "male_heights_hist.svg")
+qq_plot_of(men, "Male heights (in)", "male_heights_qq.svg")
+let samples = [["n = 40", numbers("data/normalExamples-data.R", "obs1")], ["n = 100", numbers("data/normalExamples-data.R", "obs2")], ["n = 400", numbers("data/normalExamples-data.R", "obs3")]]
+draw(table(samples |> flat_map(|s| on(curve(mean(s[1]), stdev(s[1]), -3.5, 3.5), s[0]))), {x: "x", y: "y", facet_by: "panel", facet_levels: samples |> map(|s| s[0]), facet_layout: "columns", ylabel: "Density", width: 720, height: 280,
+    layers: [{geom: "col", data: table(samples |> flat_map(|s| on(binned(s[1], -3.5, 0.5, 14), s[0]))), width: 0.5, fill: blue}, line]}, "normal_samples_hist.svg")
+qq_panels(samples, {facet_columns: 3, width: 720, height: 280}, "normal_samples_qq.svg")
+let nba = read_csv("data/nba_heights.csv").h_in
+fitted(nba, 68.5, 1, 22, "Height (in)", "nba_hist.svg")
+qq_plot_of(nba, "Height (in)", "nba_qq.svg")
+let poker = numbers("data/pokerNormal.R", "obs")
+fitted(poker, -2000, 500, 12, "Poker earnings (US$)", "poker_hist.svg")
+qq_plot_of(poker, "Poker earnings (US$)", "poker_qq.svg")
+let four = range(1, 5) |> map(|i| [f"Data {i}", numbers("data/normalQuantileExer-data.R", f"obs{i}")])
+qq_panels(four, {facet_columns: 2, width: 600, height: 520}, "four_qq.svg")
+let skewed = [["First", uniform(25, 7) |> map(|u| 0.3 * qchisq(u, 1.4))], ["Second", uniform(50, 11) |> map(|u| 16 - 2 * exp(0.8 * qnorm(u)))]]
+qq_panels(skewed, {facet_columns: 2, width: 640, height: 300}, "skewed_qq.svg")
+let scores = [79, 83, 57, 82, 94, 83, 72, 74, 73, 71, 66, 89, 78, 81, 78, 81, 88, 69, 77, 79]
+fitted(scores, 50, 5, 10, "Scores", "scores_hist.svg")
+qq_plot_of(scores, "Scores", "scores_qq.svg")
+let women = [54, 55, 56, 56, 57, 58, 58, 59, 60, 60, 60, 61, 61, 62, 62, 63, 63, 63, 64, 65, 65, 67, 67, 69, 73]
+fitted(women, 47.5, 5, 6, "Heights (in)", "female_heights_hist.svg")
+qq_plot_of(women, "Heights (in)", "female_heights_qq.svg")
+
+let checked = ([["men", men]] + samples + [["NBA players", nba], ["poker", poker]] + four + [["exam scores", scores], ["women students", women]]) |> map(|d| {
+    let points = quantiles(d[1])
+    let within = d[1] |> filter(|v| abs(v - mean(d[1])) <= stdev(d[1])) |> len()
+    {data: d[0], n: len(d[1]), mean: mean(d[1]), sd: stdev(d[1]), within: within / len(d[1]), straightness: cor(points |> map(|p| p.x), points |> map(|p| p.y))}
+}) |> table()
+checked |> each(|d| println(f"{d.data}: n {d.n}, mean {d.mean:.2f}, SD {d.sd:.2f}, within 1 SD {d.within:.2f}, correlation in the plot {d.straightness:.3f}"))
+
+# Count rare events with the Poisson distribution.
+let days = uniform(365, 51) |> map(|u| qpois(u, 4.4))
+println(f"365 simulated days: {sum(days)} heart attacks, mean {mean(days):.2f}, SD {stdev(days):.2f}; the model's SD {sqrt(4.4):.2f}")
+let counted = range(0, max(days) + 1) |> map(|k| {events: k, days: days |> filter(|d| d == k) |> len(), expected: 365 * dpois(k, 4.4)}) |> table()
+columns(counted, "events", "days", ["Heart attacks in a day", "Days", range(0, 7) |> map(|i| 2 * i)], "heart_attacks.svg")
+let week = 4.4 * 7
+println(f"exactly 2 in a week {dpois(2, week):.2e}, at most 2 {ppois(2, week):.2e}")
+println(f"leukemia in five years: {319055000 * 0.2 * 30 / 1000000 * 5:.1f} cases expected")
+let poisson = [["4 heart attacks in a day", dpois(4, 4.4)], ["at least 3 heart attacks in a week", 1 - ppois(2, week)]] |> map(|q| {question: q[0], model: "Poisson", probability: q[1]})
+tell(poisson)
+
+# Wait for a success.
+# BioLang counts the failures before the success, as R does; the book counts all the trials.
+let first = range(1, 15) |> map(|k| {trial: k, probability: dgeom(k - 1, 0.35)}) |> table()
+columns(first, "trial", "probability", ["Number of trials", "Probability", range(1, 8) |> map(|i| 2 * i)], "first_success.svg")
+println(f"trials until the first refusal: mean {1 / 0.35:.2f}, SD {sqrt(0.65 / 0.35 ** 2):.2f}")
+let places = range(0, 5) |> flat_map(|a| range(a + 1, 5) |> map(|b| [a, b]))
+println(f"orders with the 4th success at attempt 6: {len(places)}, each with probability {0.2 ** 2 * 0.8 ** 4:.4f}")
+let attempts = places |> reverse() |> enumerate() |> flat_map(|o| range(0, 6) |> map(|i| {attempt: str(i + 1), order: str(o[0] + 1), result: if o[1] |> contains(i) { "F" } else { "S" }})) |> table()
+draw(attempts, {x: "attempt", y: "order", y_levels: range(0, 10) |> map(|i| str(10 - i)), xlabel: "Extraction attempt", ylabel: "Order", width: 420, height: 400,
+    layers: [{geom: "tile", data: attempts |> filter(|a| a.result == "S"), fill: blue, color: "white"}, {geom: "tile", data: attempts |> filter(|a| a.result == "F"), fill: grey, color: "white"}, {geom: "text", label: "result"}]}, "extraction_orders.svg")
+let waiting = [
+    ["geometric", "first refusal at person 1", dgeom(0, 0.35)], ["geometric", "first refusal at person 2", dgeom(1, 0.35)], ["geometric", "first refusal at person 3", dgeom(2, 0.35)], ["geometric", "first refusal within 4 people", pgeom(3, 0.35)],
+    ["negative binomial", "4th extraction at attempt 6", dnbinom(2, 4, 0.8)], ["negative binomial", "4th extraction at attempt 5", dnbinom(1, 4, 0.8)], ["negative binomial", "4th extraction within 5 attempts", pnbinom(1, 4, 0.8)],
+    ["binomial", "heart attacks on 3 of 7 days", dbinom(3, 7, 0.7)], ["negative binomial", "2nd day with one is day 4", dnbinom(2, 2, 0.7)], ["geometric", "first day with one is day 5", dgeom(4, 0.7)]] |> map(|q| {question: q[1], model: q[0], probability: q[2]})
+tell(waiting)
+
+# Sample without replacement.
+println(f"50 deer are marked, and 5 of 40 caught later are: about {50 / (5 / 40):.0f} deer")
+let ways = [3, 2, 1, 0] |> map(|k| {marked: k, ways: choose(4, k) * choose(5, 3 - k)}) |> table()
+println(f"samples of 3 out of 9 deer with 3, 2, 1 and 0 marked: {ways.ways |> map(|w| str(w)) |> join(" + ")} = {choose(9, 3)}")
+let deer = ways |> flat_map(|w| range(1, 4) |> map(|i| {x: i, y: w.marked, marked: i <= w.marked})) |> table()
+draw(deer, {x: "x", y: "y", x_limits: [0.4, 5.4], y_limits: [-0.5, 3.5], x_breaks: [], y_breaks: range(0, 4), ylabel: "Marked deer in the sample", width: 460, height: 320,
+    layers: [{geom: "point", data: deer |> filter(|d| d.marked), color: blue, size: 9}, {geom: "point", data: deer |> filter(|d| !d.marked), color: grey, size: 9}, {geom: "text", data: ways |> mutate("x", |w| 4.4) |> mutate("y", |w| w.marked) |> mutate("text", |w| f"{w.ways} ways"), label: "text"}]}, "deer_samples.svg")
+let drawing = [["hypergeometric", "1 marked deer in 3, not put back", dhyper(1, 4, 5, 3)], ["binomial", "1 marked deer in 3, put back", dbinom(1, 3, 4 / 9)],
+    ["hypergeometric", "6 smokers among 10 patients", dhyper(6, 30, 90, 10)], ["hypergeometric", "at least 2 smokers among 10", 1 - phyper(1, 30, 90, 10)]] |> map(|q| {question: q[1], model: q[0], probability: q[2]})
+tell(drawing)
+
+# Study two variables together.
+let both_costs = [[0.18, 0.12], [0.15, 0.25], [0.04, 0.16], [0.03, 0.07]]
+let joint = zip(costs.cost, both_costs) |> map(|r| {employee: r[0], partner_968: r[1][0], partner_988: r[1][1], total: r[1][0] + r[1][1], given_968: r[1][0] / (r[1][0] + r[1][1]), given_988: r[1][1] / (r[1][0] + r[1][1])}) |> table()
+joint |> each(|j| println(f"employee {j.employee}: total {j.total:.2f}; then the partner pays 968 with {j.given_968:.3f}, 988 with {j.given_988:.3f}"))
+println(f"partner: 968 with {sum(joint.partner_968):.2f}, 988 with {sum(joint.partner_988):.2f}")
+# The correlation of two variables from the table of their joint probabilities.
+let related = |xs, ys, p| {
+    let px = p |> map(|row| sum(row))
+    let py = range(0, len(ys)) |> map(|j| p |> map(|row| row[j]) |> sum())
+    let mx = expect(xs, px)
+    let my = expect(ys, py)
+    let covariance = range(0, len(xs)) |> flat_map(|i| range(0, len(ys)) |> map(|j| p[i][j] * (xs[i] - mx) * (ys[j] - my))) |> sum()
+    let vx = variance_of(xs, px)
+    let vy = variance_of(ys, py)
+    {correlation: covariance / sqrt(vx * vy), sd_sum: sqrt(vx + vy + 2 * covariance), sd_difference: sqrt(vx + vy - 2 * covariance), sd_independent: sqrt(vx + vy)}
+}
+let couple = related(costs.cost, partner, both_costs)
+println(f"couple: correlation {couple.correlation:.3f}, SD of the sum {couple.sd_sum:.2f}, and {couple.sd_independent:.2f} if independent")
+let practice = related([1, 4], [1, 2], [[0.2, 0.4], [0.3, 0.1]])
+println(f"practice table: P(X = 1 | Y = 2) {0.4 / 0.5:.2f}, correlation {practice.correlation:.3f}, SD of X - Y {practice.sd_difference:.2f}")
+println(f"MCAT: SD of the total {sqrt(3 * 3.0 ** 2 + 3.1 ** 2):.2f} if the parts were independent, 10.6 in fact")
+# Save the results.
+let questions = table(binomial + normal + poisson + waiting + drawing)
+[[heads, "heads.csv"], [trial, "trial.csv"], [costs, "costs.csv"], [questions, "questions.csv"], [percentiles, "percentiles.csv"], [approximation, "approximation.csv"], [checked, "datasets.csv"], [counted, "days.csv"], [first, "waiting.csv"], [joint, "joint.csv"]] |> each(|t| write_csv(t[0], t[1]))
+println("saved 10 tables and 34 plots")
