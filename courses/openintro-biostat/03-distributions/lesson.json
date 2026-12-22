@@ -1,0 +1,673 @@
+{
+ "schema": 3,
+ "id": "openintro-distributions",
+ "type": "lesson",
+ "title": "Is this result unusual?",
+ "summary": "Random variables and the distributions behind everyday counts and measurements: binomial, normal, Poisson, geometric, negative binomial and hypergeometric, how to check data for normality, and two variables that move together.",
+ "category": "Statistics",
+ "tags": [
+  "distribution",
+  "binomial",
+  "normal distribution",
+  "Poisson",
+  "correlation"
+ ],
+ "level": "Beginner",
+ "minutes": 75,
+ "needs": [
+  "Basic probability, as in the lesson before"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "openintro-biostat",
+  "title": "Introductory statistics for the life sciences, in every language",
+  "order": 3
+ },
+ "source": {
+  "title": "Introductory Statistics for the Life and Biomedical Sciences",
+  "authors": "Julie Vu and David Harrington (OpenIntro)",
+  "url": "https://www.openintro.org/book/biostat/",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changed": "The steps follow the book's third chapter, \"Distributions of random variables\": its examples and plots in the same order. Simulated values come from a generator written out in the code, so that every language draws the same ones. The text, the exercises and all the code are ours; this adapted lesson is under CC BY-SA 3.0 as well."
+ },
+ "datasets": [
+  {
+   "path": "data/fcidMHeights-data.R",
+   "title": "Heights of 100 men, in cm",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_distributions_oi_biostat/figures/fcidMHeights/fcidMHeights-data.R",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_distributions_oi_biostat/figures/fcidMHeights/fcidMHeights-data.R",
+   "bytes": 801,
+   "sha256": "d58a0d1e227d7bbd39e3ce4f62441d1324860cd8f5f293e2208bb4428044c331"
+  },
+  {
+   "path": "data/normalExamples-data.R",
+   "title": "Three samples from a normal distribution",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_distributions_oi_biostat/figures/normalExamples/normalExamples-data.R",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_distributions_oi_biostat/figures/normalExamples/normalExamples-data.R",
+   "bytes": 4267,
+   "sha256": "a48a553cbaaf21437307f86ee3a70640a85433cf8f4ea3e7720ddc7a43cc0471"
+  },
+  {
+   "path": "data/normalQuantileExer-data.R",
+   "title": "Four data sets for normal probability plots",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_distributions_oi_biostat/figures/normalQuantileExer/normalQuantileExer-data.R",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_distributions_oi_biostat/figures/normalQuantileExer/normalQuantileExer-data.R",
+   "bytes": 5172,
+   "sha256": "31c7ec099aeec75041ad236b66daf2f64a64021a951d6fc4e4d2830a21cebac6"
+  },
+  {
+   "path": "data/pokerNormal.R",
+   "title": "A poker player's winnings on 50 days",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_distributions_oi_biostat/figures/pokerNormal/pokerNormal.R",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_distributions_oi_biostat/figures/pokerNormal/pokerNormal.R",
+   "bytes": 1186,
+   "sha256": "ae8274fe6632ebcf58196de2e7dc680548f9545df5bf84b89abb74b45ebaf527"
+  },
+  {
+   "path": "data/nba_heights.csv",
+   "title": "Heights of 435 NBA players, 2008-9",
+   "url": "https://www.openintro.org/data/csv/nba_heights.csv",
+   "page": "https://www.openintro.org/data/index.php?data=nba_heights",
+   "bytes": 9431,
+   "sha256": "ebb86e4dcfd4d49c2150600f905aae1566947ad8dd75b76aa784a6440f9a1dce"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Distributions of random variables",
+   "url": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_distributions_oi_biostat/TeX/ch_distributions_oi_biostat.tex"
+  }
+ ],
+ "references": [
+  {
+   "id": "base-r",
+   "name": "R",
+   "tool": "base R",
+   "file": "reference/distributions.R",
+   "run": "Rscript distributions.R",
+   "made": "The book's tables and plots in base R, whose graphics draw the book's own figures. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas-scipy-rdata",
+   "name": "Python reference",
+   "tool": "scipy, pandas and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "heads.csv",
+   "rows": "values",
+   "what": "Heads in three tosses of a fair and an unfair coin",
+   "columns": [
+    "fair",
+    "unfair"
+   ]
+  },
+  {
+   "file": "trial.csv",
+   "rows": "counts",
+   "what": "Patients who respond among 20",
+   "columns": [
+    "probability"
+   ]
+  },
+  {
+   "file": "costs.csv",
+   "rows": "costs",
+   "what": "Yearly health costs, with the terms of the mean and the variance",
+   "columns": [
+    "probability",
+    "cost",
+    "weighted",
+    "squared"
+   ]
+  },
+  {
+   "file": "questions.csv",
+   "rows": "questions",
+   "what": "Every question of the lesson, its distribution and its answer",
+   "columns": [
+    "probability"
+   ]
+  },
+  {
+   "file": "percentiles.csv",
+   "rows": "percentiles",
+   "what": "From percentiles back to values",
+   "columns": [
+    "z",
+    "value"
+   ]
+  },
+  {
+   "file": "approximation.csv",
+   "rows": "ranges",
+   "what": "The binomial and its normal approximation",
+   "columns": [
+    "exact",
+    "normal",
+    "corrected"
+   ]
+  },
+  {
+   "file": "datasets.csv",
+   "rows": "data sets",
+   "what": "How close each data set is to normal",
+   "columns": [
+    "n",
+    "mean",
+    "sd",
+    "within",
+    "straightness"
+   ]
+  },
+  {
+   "file": "days.csv",
+   "rows": "counts",
+   "what": "Heart attacks a day in a simulated year, and the Poisson's expectation",
+   "columns": [
+    "days",
+    "expected"
+   ]
+  },
+  {
+   "file": "waiting.csv",
+   "rows": "trials",
+   "what": "The trial with the first success",
+   "columns": [
+    "probability"
+   ]
+  },
+  {
+   "file": "joint.csv",
+   "rows": "costs",
+   "what": "The joint distribution of two health costs",
+   "columns": [
+    "partner_968",
+    "partner_988",
+    "total",
+    "given_968",
+    "given_988"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "coin_outcomes.svg",
+   "what": "The 8 outcomes of three tosses",
+   "step": "Count heads in three tosses.",
+   "references": {
+    "base-r": "coin_outcomes.svg",
+    "pandas-scipy-rdata": "coin_outcomes.svg"
+   }
+  },
+  {
+   "file": "coin_heads.svg",
+   "what": "Heads in three tosses of a fair coin",
+   "step": "Count heads in three tosses.",
+   "references": {
+    "base-r": "coin_heads.svg",
+    "pandas-scipy-rdata": "coin_heads.svg"
+   }
+  },
+  {
+   "file": "clinical_trial.svg",
+   "what": "Patients who respond among 20, when 20% do",
+   "step": "Count heads in three tosses.",
+   "references": {
+    "base-r": "clinical_trial.svg",
+    "pandas-scipy-rdata": "clinical_trial.svg"
+   }
+  },
+  {
+   "file": "two_normals.svg",
+   "what": "Two normal distributions, each on its own scale",
+   "step": "Compare scores with the normal distribution.",
+   "references": {
+    "base-r": "two_normals.svg",
+    "pandas-scipy-rdata": "two_normals.svg"
+   }
+  },
+  {
+   "file": "normals_together.svg",
+   "what": "The same two on one scale",
+   "step": "Compare scores with the normal distribution.",
+   "references": {
+    "base-r": "normals_together.svg",
+    "pandas-scipy-rdata": "normals_together.svg"
+   }
+  },
+  {
+   "file": "sat_act.svg",
+   "what": "Students A and B among all who took their exam",
+   "step": "Compare scores with the normal distribution.",
+   "references": {
+    "base-r": "sat_act.svg",
+    "pandas-scipy-rdata": "sat_act.svg"
+   }
+  },
+  {
+   "file": "empirical_rule.svg",
+   "what": "The 68-95-99.7 rule",
+   "step": "Turn areas into probabilities.",
+   "references": {
+    "base-r": "empirical_rule.svg",
+    "pandas-scipy-rdata": "empirical_rule.svg"
+   }
+  },
+  {
+   "file": "normal_tails.svg",
+   "what": "The area to the left of a negative and a positive Z",
+   "step": "Turn areas into probabilities.",
+   "references": {
+    "base-r": "normal_tails.svg",
+    "pandas-scipy-rdata": "normal_tails.svg"
+   }
+  },
+  {
+   "file": "sat_below_1800.svg",
+   "what": "SAT scores below 1800",
+   "step": "Turn areas into probabilities.",
+   "references": {
+    "base-r": "sat_below_1800.svg",
+    "pandas-scipy-rdata": "sat_below_1800.svg"
+   }
+  },
+  {
+   "file": "sat_above_1630.svg",
+   "what": "SAT scores above 1630",
+   "step": "Turn areas into probabilities.",
+   "references": {
+    "base-r": "sat_above_1630.svg",
+    "pandas-scipy-rdata": "sat_above_1630.svg"
+   }
+  },
+  {
+   "file": "subtract_tail.svg",
+   "what": "The area above a value is 1 minus the area below",
+   "step": "Turn areas into probabilities.",
+   "references": {
+    "base-r": "subtract_tail.svg",
+    "pandas-scipy-rdata": "subtract_tail.svg"
+   }
+  },
+  {
+   "file": "heights_69_to_74.svg",
+   "what": "Men of 69 to 74 inches",
+   "step": "Turn areas into probabilities.",
+   "references": {
+    "base-r": "heights_69_to_74.svg",
+    "pandas-scipy-rdata": "heights_69_to_74.svg"
+   }
+  },
+  {
+   "file": "subtract_two.svg",
+   "what": "The area between two values is a difference",
+   "step": "Turn areas into probabilities.",
+   "references": {
+    "base-r": "subtract_two.svg",
+    "pandas-scipy-rdata": "subtract_two.svg"
+   }
+  },
+  {
+   "file": "height_40th.svg",
+   "what": "The shortest 40% of men",
+   "step": "Turn areas into probabilities.",
+   "references": {
+    "base-r": "height_40th.svg",
+    "pandas-scipy-rdata": "height_40th.svg"
+   }
+  },
+  {
+   "file": "four_binomials.svg",
+   "what": "Binomial distributions with p = 0.1 and growing n",
+   "step": "Approximate a binomial with a normal.",
+   "references": {
+    "base-r": "four_binomials.svg",
+    "pandas-scipy-rdata": "four_binomials.svg"
+   }
+  },
+  {
+   "file": "continuity.svg",
+   "what": "69 to 71 smokers: exact bars in red, the normal area in blue",
+   "step": "Approximate a binomial with a normal.",
+   "references": {
+    "base-r": "continuity.svg",
+    "pandas-scipy-rdata": "continuity.svg"
+   }
+  },
+  {
+   "file": "male_heights_hist.svg",
+   "what": "Heights of 100 men with a normal curve",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "male_heights_hist.svg",
+    "pandas-scipy-rdata": "male_heights_hist.svg"
+   }
+  },
+  {
+   "file": "male_heights_qq.svg",
+   "what": "Normal probability plot of the men's heights",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "male_heights_qq.svg",
+    "pandas-scipy-rdata": "male_heights_qq.svg"
+   }
+  },
+  {
+   "file": "normal_samples_hist.svg",
+   "what": "Three samples from a normal distribution",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "normal_samples_hist.svg",
+    "pandas-scipy-rdata": "normal_samples_hist.svg"
+   }
+  },
+  {
+   "file": "normal_samples_qq.svg",
+   "what": "Normal probability plots of the three samples",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "normal_samples_qq.svg",
+    "pandas-scipy-rdata": "normal_samples_qq.svg"
+   }
+  },
+  {
+   "file": "nba_hist.svg",
+   "what": "Heights of 435 NBA players",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "nba_hist.svg",
+    "pandas-scipy-rdata": "nba_hist.svg"
+   }
+  },
+  {
+   "file": "nba_qq.svg",
+   "what": "Normal probability plot of the NBA heights",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "nba_qq.svg",
+    "pandas-scipy-rdata": "nba_qq.svg"
+   }
+  },
+  {
+   "file": "poker_hist.svg",
+   "what": "Poker winnings on 50 days",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "poker_hist.svg",
+    "pandas-scipy-rdata": "poker_hist.svg"
+   }
+  },
+  {
+   "file": "poker_qq.svg",
+   "what": "Normal probability plot of the poker winnings",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "poker_qq.svg",
+    "pandas-scipy-rdata": "poker_qq.svg"
+   }
+  },
+  {
+   "file": "four_qq.svg",
+   "what": "Four data sets to judge",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "four_qq.svg",
+    "pandas-scipy-rdata": "four_qq.svg"
+   }
+  },
+  {
+   "file": "skewed_qq.svg",
+   "what": "Two skewed data sets",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "skewed_qq.svg",
+    "pandas-scipy-rdata": "skewed_qq.svg"
+   }
+  },
+  {
+   "file": "scores_hist.svg",
+   "what": "Exam scores of 20 students",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "scores_hist.svg",
+    "pandas-scipy-rdata": "scores_hist.svg"
+   }
+  },
+  {
+   "file": "scores_qq.svg",
+   "what": "Normal probability plot of the exam scores",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "scores_qq.svg",
+    "pandas-scipy-rdata": "scores_qq.svg"
+   }
+  },
+  {
+   "file": "female_heights_hist.svg",
+   "what": "Heights of 25 women students",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "female_heights_hist.svg",
+    "pandas-scipy-rdata": "female_heights_hist.svg"
+   }
+  },
+  {
+   "file": "female_heights_qq.svg",
+   "what": "Normal probability plot of the women's heights",
+   "step": "Check whether data are normal.",
+   "references": {
+    "base-r": "female_heights_qq.svg",
+    "pandas-scipy-rdata": "female_heights_qq.svg"
+   }
+  },
+  {
+   "file": "heart_attacks.svg",
+   "what": "Heart attacks a day in a simulated year",
+   "step": "Count rare events with the Poisson distribution.",
+   "references": {
+    "base-r": "heart_attacks.svg",
+    "pandas-scipy-rdata": "heart_attacks.svg"
+   }
+  },
+  {
+   "file": "first_success.svg",
+   "what": "The trial with the first success, p = 0.35",
+   "step": "Wait for a success.",
+   "references": {
+    "base-r": "first_success.svg",
+    "pandas-scipy-rdata": "first_success.svg"
+   }
+  },
+  {
+   "file": "extraction_orders.svg",
+   "what": "The 10 orders with a fourth success at attempt 6",
+   "step": "Wait for a success.",
+   "references": {
+    "base-r": "extraction_orders.svg",
+    "pandas-scipy-rdata": "extraction_orders.svg"
+   }
+  },
+  {
+   "file": "deer_samples.svg",
+   "what": "Samples of 3 deer by the number marked",
+   "step": "Sample without replacement.",
+   "references": {
+    "base-r": "deer_samples.svg",
+    "pandas-scipy-rdata": "deer_samples.svg"
+   }
+  }
+ ],
+ "columns": {
+  "heads": "Heads",
+  "fair": "Fair coin",
+  "unfair": "P(heads) = 0.70",
+  "responders": "Patients who respond",
+  "probability": "Probability",
+  "visits": "Visits",
+  "cost": "Cost (US$)",
+  "weighted": "Cost × probability",
+  "squared": "Squared distance × probability",
+  "question": "Question",
+  "model": "Distribution",
+  "what": "Percentile",
+  "z": "Z",
+  "value": "Value",
+  "smokers": "Smokers of 400",
+  "exact": "Exact",
+  "normal": "Normal",
+  "corrected": "Normal, corrected",
+  "data": "Data",
+  "n": "Values",
+  "mean": "Mean",
+  "sd": "SD",
+  "within": "Within 1 SD",
+  "straightness": "Correlation in the Q-Q plot",
+  "events": "Heart attacks",
+  "days": "Days",
+  "expected": "Days expected",
+  "trial": "Trial",
+  "employee": "Employee pays (US$)",
+  "partner_968": "Partner pays 968",
+  "partner_988": "Partner pays 988",
+  "total": "Total",
+  "given_968": "P(968 | employee)",
+  "given_988": "P(988 | employee)"
+ },
+ "checks": [
+  {
+   "what": "SD of the employee's cost",
+   "pattern": "employee: E = 1010.00, variance 1556.00, SD ([\\d.]+)"
+  },
+  {
+   "what": "At most 3 of 8 refuse",
+   "pattern": "at most 3 of 8 refuse: ([\\d.]+)"
+  },
+  {
+   "what": "SAT of 1630 or more",
+   "pattern": "SAT of 1630 or more: ([\\d.]+)"
+  },
+  {
+   "what": "59 or fewer smokers of 400",
+   "pattern": "59 or fewer smokers of 400: exactly ([\\d.]+)"
+  },
+  {
+   "what": "Correlation in the Q-Q plot of the NBA heights",
+   "pattern": "NBA players: .*plot ([\\d.]+)"
+  },
+  {
+   "what": "Heart attacks in a simulated year",
+   "pattern": "365 simulated days: (\\d+)"
+  },
+  {
+   "what": "Fourth extraction at attempt 6",
+   "pattern": "4th extraction at attempt 6: ([\\d.]+)"
+  },
+  {
+   "what": "One marked deer in three",
+   "pattern": "not put back: ([\\d.]+)"
+  },
+  {
+   "what": "Correlation of the couple's costs",
+   "pattern": "couple: correlation ([\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Exactly k successes",
+    "dbinom(k, n, p)",
+    "dbinom(k, n, p)",
+    "binom.pmf(k, n, p)"
+   ],
+   [
+    "At most k successes",
+    "pbinom(k, n, p)",
+    "pbinom(k, n, p)",
+    "binom.cdf(k, n, p)"
+   ],
+   [
+    "Area below a value",
+    "pnorm(x, mean, sd)",
+    "pnorm(x, mean, sd)",
+    "norm.cdf(x, mean, sd)"
+   ],
+   [
+    "Value at a percentile",
+    "qnorm(p, mean, sd)",
+    "qnorm(p, mean, sd)",
+    "norm.ppf(p, mean, sd)"
+   ],
+   [
+    "k events at a rate",
+    "dpois(k, rate)",
+    "dpois(k, rate)",
+    "poisson.pmf(k, rate)"
+   ],
+   [
+    "First success at trial k",
+    "dgeom(k - 1, p)",
+    "dgeom(k - 1, p)",
+    "geom.pmf(k, p)"
+   ],
+   [
+    "r-th success at trial k",
+    "dnbinom(k - r, r, p)",
+    "dnbinom(k - r, r, p)",
+    "nbinom.pmf(k - r, r, p)"
+   ],
+   [
+    "k marked of n drawn",
+    "dhyper(k, marked, others, n)",
+    "dhyper(k, marked, others, n)",
+    "hypergeom.pmf(k, all, marked, n)"
+   ],
+   [
+    "Ways to choose",
+    "choose(n, k)",
+    "choose(n, k)",
+    "math.comb(n, k)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "0.8648 and 0.8647",
+   "63.5 to 76.5",
+   "0.194"
+  ]
+ }
+}
