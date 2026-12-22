@@ -1,0 +1,13 @@
+let raw = read_csv("data/simulated_ebola_2.csv")
+
+# 1. The status column writes its values in how many ways?
+let statuses = raw |> col("status") |> filter(|v| v != nil) |> unique() |> sort()
+println(f"1. {len(statuses)}: {statuses |> join(", ")}")
+
+# 2. Translate them with a dictionary:
+let meaning = {yes: 1, y: 1, no: 0, n: 0}
+let answers = ["yes", "Y", "no", "N", "y"] |> map(|v| meaning[lower(v)])
+println(f"2. {answers |> join(", ")}")
+
+# 3. 04/05/2021 is one of two days. How far apart are they?
+println(f"3. {abs(date_diff("2021-05-04", "2021-04-05", "days"))} days")

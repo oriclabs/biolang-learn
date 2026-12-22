@@ -1,0 +1,78 @@
+# Validate case data: say which column plays which part, check that every part is still there and
+# still of the right kind, and notice when one gets lost. Data of the course: its cleaned Ebola cases.
+
+# Read the clean table.
+let cases = read_csv("data/cleaned_data.csv")
+println(f"{nrow(cases)} cases, columns {colnames(cases) |> join(", ")}")
+
+# Say which column plays which part.
+# The parts an outbreak analysis knows, and the kinds of values each may hold.
+let parts = {id: ["number", "text"], date_onset: ["date", "number"], date_reporting: ["date", "number"], date_admission: ["date", "number"], date_outcome: ["date", "number"], gender: ["text"], age: ["number"], location: ["text"], outcome: ["text"]}
+fn tag(data, tags) {
+    let wanted = keys(tags) |> map(|part| {part: part, column: tags[part]})
+    wanted |> each(|t| { assert contains(keys(parts), t.part), f"no such part: {t.part}" })
+    {data: data, tags: wanted}
+}
+let linelist = tag(cases, {id: "case_id", date_onset: "date_onset", gender: "gender", age: "age", date_reporting: "date_sample"})
+linelist.tags |> each(|t| println(f"{t.part}: column {t.column}"))
+
+# Check that the parts are what they should be.
+let is_date = |v| regex_match(str(v), "^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+fn kind(values) {
+    let known = values |> filter(|v| v != nil)
+    if known |> all(|v| contains(["Int", "Float"], typeof(v))) { "number" } else if known |> all(is_date) { "date" } else { "text" }
+}
+fn check(name, list) {
+    list.tags |> map(|t| {
+        let found = if contains(colnames(list.data), t.column) { kind(list.data |> col(t.column)) } else { "missing" }
+        {check: f"{name}: {t.part}", when: name, part: t.part, column: t.column, found: found, ok: if contains(parts[t.part], found) { "yes" } else { "no" }}
+    })
+}
+let tell = |c| println(f"{c.when}: {c.part}, {c.found}{if c.ok == "yes" { "" } else { f", should be {parts[c.part] |> join(" or ")}" }}")
+let checks = check("today", linelist)
+checks |> each(tell)
+
+# See what a change of kind does.
+let change = |name, new_value| cases |> mutate(name, |r| if r[name] == nil { nil } else { new_value(r[name]) })
+let age_words = change("age", |v| f"{v} years")
+let dates_dotted = change("date_onset", |v| date_format(v, "%d.%m.%Y"))
+let gender_codes = change("gender", |v| index_of(["female", "male"], v) + 1)
+let changed = check("age in words", tag(age_words, {age: "age"})) + check("dates with dots", tag(dates_dotted, {date_onset: "date_onset"})) + check("gender in codes", tag(gender_codes, {gender: "gender"})) + check("column renamed", tag(cases |> rename("age", "years"), {age: "age"}))
+changed |> each(tell)
+
+# Stop the analysis when a check fails.
+fn validate_parts(list) {
+    let wrong = check("now", list) |> filter(|c| c.ok == "no") |> map(|c| f"{c.part}: {c.found}")
+    if len(wrong) > 0 { error(join(wrong, ", ")) }
+    list
+}
+let passes = |list| try { len(validate_parts(list).tags) > 0 } catch e { false }
+println(f"today's list passes: {passes(linelist)}; with ages in words: {passes(tag(age_words, {age: "age"}))}")
+
+# Notice when a part gets lost.
+fn keep(list, columns, strict = false) {
+    let lost = list.tags |> filter(|t| !contains(columns, t.column))
+    let note = f"these parts lost their column: {lost |> map(|t| t.part) |> join(", ")}"
+    if len(lost) > 0 && strict { error(note) }
+    if len(lost) > 0 { println(f"Note: {note}") }
+    let others = colnames(list.data) |> filter(|name| !contains(columns, name))
+    {data: others |> reduce(|t, name| drop_cols(t, name), list.data), tags: list.tags |> filter(|t| contains(columns, t.column))}
+}
+let genders = keep(linelist, ["case_id", "gender"]).data |> filter(|r| r.gender != nil) |> count_by("gender") |> map(|r| {gender: r.key, cases: r.count})
+genders |> each(|r| println(f"{r.gender}: {r.cases}"))
+let strict = try { keep(linelist, ["case_id", "gender"], true) } catch e { nil }
+println(f"with strict on, the analysis {if strict == nil { "stops" } else { "goes on" }}")
+
+# Keep the parts under their own names.
+fn parts_only(list) {
+    let named = list.tags |> reduce(|t, tag| t |> mutate(tag.part, |r| r[tag.column]), list.data)
+    let others = colnames(named) |> filter(|name| !contains(list.tags |> map(|t| t.part), name))
+    others |> reduce(|t, name| drop_cols(t, name), named)
+}
+let tagged = linelist |> validate_parts() |> parts_only()
+println(f"{nrow(tagged)} rows, {ncol(tagged)} columns: {colnames(tagged) |> sort() |> join(", ")}")
+
+write_csv(table(checks + changed), "checks.csv")
+write_csv(table(genders), "genders.csv")
+let numbered = tagged |> to_records() |> enumerate() |> map(|p| {...p[1], row: p[0] + 1}) |> table()
+write_csv(numbered |> select("row", "id", "date_onset", "date_reporting", "gender", "age"), "tagged.csv")

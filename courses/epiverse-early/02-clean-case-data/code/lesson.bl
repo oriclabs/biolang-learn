@@ -1,0 +1,153 @@
+# Clean case data: names, constants, duplicates, missing values, dates in five forms, codes and
+# numbers written as words. Data of the course: 15,003 simulated Ebola cases, made messy on purpose.
+
+# Look before you clean.
+let raw = read_csv("data/simulated_ebola_2.csv")
+println(f"{nrow(raw)} rows, {ncol(raw)} columns: {colnames(raw) |> join(", ")}")
+let is_number = |v| regex_match(str(v), "^-?[0-9]+([.][0-9]+)?$")
+let looks_dated = |v| regex_match(str(v), "[0-9] ?/|^[0-9]{4}-")
+fn scan(name) {
+    let known = raw |> col(name) |> filter(|v| v != nil)
+    let share = |test| 100 * (known |> filter(test) |> len()) / len(known)
+    {column: name, missing: 100 * (1 - len(known) / nrow(raw)), number: share(is_number), date: share(looks_dated), text: share(|v| !is_number(v) && !looks_dated(v))}
+}
+let scanned = ["age", "gender", "status", "date onset", "date sample", "region"] |> map(scan)
+scanned |> each(|r| println(f"{r.column}: missing {r.missing:.1f}%, numbers {r.number:.1f}%, dates {r.date:.1f}%, text {r.text:.1f}%"))
+
+# Standardize the column names.
+# The first column has no name in the file. The rest get small letters and no spaces.
+let tidy_name = |name| if name == "" { "row" } else { name |> trim() |> lower() |> regex_replace_all("[^a-z0-9]+", "_") }
+let standard_names = |t| colnames(t) |> reduce(|t, name| rename(t, name, tidy_name(name)), t)
+let named = standard_names(raw)
+println(f"names: {colnames(named) |> join(", ")}")
+
+# Remove what says nothing.
+# A column with one value, or none, tells no two cases apart. A row that is empty can go too.
+# Each removal can make a new constant, so go on until nothing changes.
+fn remove_constants(t) {
+    let filled = t |> filter(|r| colnames(t) |> any(|name| r[name] != nil))
+    let dull = colnames(filled) |> filter(|name| filled |> col(name) |> unique() |> len() < 2)
+    let kept = dull |> reduce(|t, name| drop_cols(t, name), filled)
+    if nrow(kept) == nrow(t) && ncol(kept) == ncol(t) { kept } else { remove_constants(kept) }
+}
+let varied = remove_constants(named)
+println(f"columns left: {colnames(varied) |> join(", ")}")
+let small = remove_constants(table([{a: 1, b: 1, c: "x", d: "y", e: nil}, {a: 2, b: 3, c: "x", d: "y", e: nil}, {a: nil, b: nil, c: "x", d: nil, e: nil}, {a: nil, b: nil, c: nil, d: nil, e: nil}]))
+println(f"small example: columns {colnames(small) |> join(", ")}, {nrow(small)} rows")
+
+# A repeated row counts one person twice.
+let cases = varied |> distinct() |> to_records()
+println(f"{nrow(varied) - len(cases)} repeated rows removed, {len(cases)} left")
+
+# Write every missing value one way.
+let missing_words = ["", "na", "n/a", "nan", "null", "missing", "not available"]
+let no_answer = |v| if v == nil || contains(missing_words, lower(str(v))) { nil } else { v }
+let messy = [{case_id: "d1fafd", outcome: "NA", hospital: "Military Hospital"}, {case_id: "53371b", outcome: "nan", hospital: "Connaught Hospital"}, {case_id: "missing", outcome: "Recover", hospital: "other"}, {case_id: "NAN", outcome: "null", hospital: "N/A"}]
+let answered = messy |> map(|r| {case_id: no_answer(r.case_id), outcome: no_answer(r.outcome), hospital: no_answer(r.hospital)})
+println(f"small example: {answered |> flat_map(values) |> filter(|v| v == nil) |> len()} of 12 values are missing")
+let holes = ["age", "gender", "status", "date_onset", "date_sample"] |> map(|k| {column: k, missing: cases |> filter(|r| no_answer(r[k]) == nil) |> len()})
+println(f"missing: {holes |> map(|h| f"{h.column} {h.missing}") |> join(", ")}")
+
+# Write every date one way.
+let month_names = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+let two = |n| pad_left(str(n), 2, "0")
+let iso = |year, month, day| f"{if len(year) == 2 { "20" + year } else { year }}-{two(month)}-{two(day)}"
+# 2014-05-18, 31/12/14, 03/15/2015 or Sep/11/13. When both numbers could be a day, the day comes
+# first unless month_first says otherwise.
+fn read_date(text, month_first = false) {
+    let parts = text |> str() |> replace(" ", "") |> split("/")
+    if len(parts) == 1 { if regex_match(parts[0], "^[0-9]{4}-") { parts[0] } else { nil } }
+    else if !is_number(parts[2]) { nil }
+    else if !is_number(parts[0]) { iso(parts[2], index_of(month_names, lower(parts[0])) + 1, parts[1]) }
+    else if int(parts[1]) > 12 || (month_first && int(parts[0]) <= 12) { iso(parts[2], parts[0], parts[1]) }
+    else { iso(parts[2], parts[1], parts[0]) }
+}
+let dated = |rows| rows |> map(|r| {...r, date_onset: read_date(r.date_onset), date_sample: read_date(r.date_sample)})
+let with_dates = dated(cases)
+with_dates |> take(4) |> each(|r| println(f"case {r.case_id}: onset {r.date_onset}, sample {r.date_sample}"))
+let lost = range(0, len(cases)) |> filter(|i| cases[i].date_onset != nil && with_dates[i].date_onset == nil)
+println(f"no date can be read from {len(lost)} onsets, such as {lost |> take(2) |> map(|i| cases[i].date_onset) |> join(" and ")}")
+
+# Check the order of events.
+let both_dates = |rows| rows |> filter(|r| r.date_onset != nil && r.date_sample != nil)
+let backwards = |r| r.date_sample < r.date_onset
+let hundred = both_dates(with_dates |> take(100))
+println(f"first 100 cases: {len(hundred)} with both dates, {hundred |> filter(backwards) |> len()} sampled before they fell ill, {hundred |> filter(|r| !backwards(r)) |> len()} in order")
+println(f"all cases: {both_dates(with_dates) |> len()} with both dates, {both_dates(with_dates) |> filter(backwards) |> len()} in the wrong order")
+
+# Measure the time between two dates.
+let delay = |from_date, to_date| if from_date == nil || to_date == nil { nil } else { date_diff(to_date, from_date, "days") }
+let with_delays = |rows| rows |> map(|r| {...r, reporting_delay: delay(r.date_onset, r.date_sample)})
+let delayed = with_delays(with_dates)
+let plausible = table(delayed) |> distinct("case_id") |> to_records() |> filter(|r| r.reporting_delay != nil && r.reporting_delay >= 0 && r.reporting_delay < 50)
+let days = plausible |> map(|r| r.reporting_delay)
+println(f"{len(days)} people with a delay from 0 to 49 days: median {median(days):.0f}, mean {mean(days):.2f}")
+save_svg(layered_plot(table({reporting_delay: days}), {x: "reporting_delay", theme: "grey", width: 560, height: 320, layers: [{geom: "histogram", binwidth: 1, fill: "#595959"}]}), "delays.svg")
+
+# Translate codes with a dictionary.
+let genders = {"1": "male", "2": "female", M: "male", F: "female", m: "male", f: "female", male: "male", female: "female"}
+let decoded = |rows| rows |> map(|r| {...r, gender: if r.gender == nil { nil } else { genders[str(r.gender)] }})
+let coded = decoded(delayed)
+println(f"written {delayed |> map(|r| str(r.gender)) |> unique() |> len()} ways before: {["female", "male"] |> map(|g| f"{g} {coded |> filter(|r| r.gender == g) |> len()}") |> join(", ")}, not known {coded |> filter(|r| r.gender == nil) |> len()}")
+
+# Turn words into numbers.
+let units = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+let tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+fn word_value(word) {
+    if contains(units, word) { index_of(units, word) } else if contains(tens, word) { 10 * index_of(tens, word) } else { nil }
+}
+fn to_number(v) {
+    if v == nil { nil }
+    else if is_number(v) { float(v) }
+    else if v == "one hundred" { 100.0 }
+    else { float(split(v, "-") |> map(word_value) |> sum()) }
+}
+let aged = |rows| rows |> map(|r| {...r, age: to_number(r.age)})
+let ages = aged(coded) |> map(|r| r.age) |> filter(|v| v != nil)
+println(f"twenty-five is {to_number("twenty-five")}; ages known {len(ages)}, mean {mean(ages):.2f}, highest {max(ages)}")
+
+# Clean in one go.
+let cleaned = raw |> standard_names() |> remove_constants() |> distinct() |> to_records() |> dated() |> with_delays() |> decoded() |> aged()
+println(f"{len(cleaned)} rows, {len(keys(cleaned[0]))} columns")
+let ids = cleaned |> map(|r| r.case_id)
+println(f"case numbers from {min(ids)} to {max(ids)}, {len(ids) - len(unique(ids))} used again")
+
+# Question the guess.
+# Dates such as 03/15/2015 must have the month first. Is there any that must have the day first?
+fn evidence(name) {
+    let pairs = cases |> map(|r| str(r[name])) |> filter(|v| regex_match(v, "^[0-9]{2}/[0-9]{2}/[0-9]{4}$")) |> map(|v| split(v, "/") |> take(2) |> map(int))
+    {column: name, slashes: len(pairs), month_first: pairs |> filter(|p| p[1] > 12) |> len(), day_first: pairs |> filter(|p| p[0] > 12) |> len(), either: pairs |> filter(|p| p[0] <= 12 && p[1] <= 12 && p[0] != p[1]) |> len()}
+}
+let proof = [evidence("date_onset"), evidence("date_sample")]
+proof |> each(|e| println(f"{e.column}: {e.slashes} with slashes, {e.month_first} surely month first, {e.day_first} surely day first, {e.either} could be either"))
+let american = |v| read_date(v, regex_match(str(v), "^[0-9]{2}/[0-9]{2}/[0-9]{4}$"))
+let again = cases |> map(|r| {date_onset: american(r.date_onset), date_sample: american(r.date_sample)})
+let differs = |k| range(0, len(again)) |> filter(|i| again[i][k] != with_dates[i][k]) |> len()
+println(f"read with the month first, {differs("date_onset")} onsets and {differs("date_sample")} samples change; {both_dates(again) |> filter(backwards) |> len()} are in the wrong order")
+
+# Practise on ten patients.
+let patients = [["PS001P2", "Dec 01, 2020", "01/12/2020", "06/01/1972"], ["PS002P2", "Jan 01, 2021", "28/01/2021", "02/20/1952"], ["PS004P2-1", "Feb 11, 2021", "15/02/2021", "06/15/1961"], ["PS003P2", "Feb 01, 2021", "11/02/2021", "11/11/1947"], ["P0005P2", "Feb 16, 2021", "17/02/2021", "09/26/2000"],
+    ["PS006P2", "May 02, 2021", "17/02/2021", "-99"], ["PB500P2", "Feb 19, 2021", "28/02/2021", "11/03/1989"], ["PS008P2", "Sep 20, 2021", "22/02/2021", "10/05/1976"], ["PS010P2", "Feb 26, 2021", "02/03/2021", "09/23/1991"], ["PS011P2", "Mar 03, 2021", "05/03/2021", "02/08/1991"]]
+# Whole years lived, and the whole months since the last birthday.
+fn age_on(born, day) {
+    let at = |d| split(d, "-") |> map(int)
+    let b = at(born)
+    let d = at(day)
+    let months = 12 * (d[0] - b[0]) + d[1] - b[1] - if d[2] < b[2] { 1 } else { 0 }
+    {years: int(floor(months / 12)), months: months % 12}
+}
+let admitted = patients |> map(|p| {
+    let tested = read_date(p[1] |> replace(" ", "/") |> replace(",", ""))
+    let came = read_date(p[2])
+    let born = read_date(p[3], true)
+    let age = if born == nil { {years: nil, months: nil} } else { age_on(born, "2025-01-03") }
+    {study_id: p[0], positive_test: tested, admission: came, days_to_admission: delay(tested, came), date_of_birth: born, age_in_years: age.years, remainder_months: age.months}
+})
+admitted |> each(|r| println(f"{r.study_id}: admitted {r.days_to_admission} days after the test, born {r.date_of_birth}, {r.age_in_years} years and {r.remainder_months} months"))
+save_svg(layered_plot(table(admitted |> filter(|r| r.days_to_admission >= 0)), {x: "days_to_admission", theme: "grey", width: 560, height: 320, layers: [{geom: "histogram", binwidth: 1, fill: "#595959"}]}), "admissions.svg")
+
+write_csv(table(scanned), "scan.csv")
+write_csv(table(holes), "missing.csv")
+write_csv(table(cleaned), "cleaned.csv")
+write_csv(table(proof), "formats.csv")
+write_csv(table(admitted), "patients.csv")

@@ -1,0 +1,204 @@
+{
+ "schema": 3,
+ "id": "epiverse-validate-case-data",
+ "type": "lesson",
+ "title": "Notice when the data changes under your analysis",
+ "summary": "Say which column plays which part, check it every time, and stop the report when a column was renamed, rewritten or dropped.",
+ "category": "Public health",
+ "tags": [
+  "validation",
+  "line list",
+  "outbreak"
+ ],
+ "level": "Beginner",
+ "minutes": 40,
+ "needs": [
+  "Lesson 2 of this course: clean a table"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "epiverse-early",
+  "title": "Outbreak analytics, the first steps, in every language",
+  "order": 3
+ },
+ "source": {
+  "title": "Outbreak analytics early tasks",
+  "authors": "Epiverse-TRACE",
+  "url": "https://epiverse-trace.github.io/tutorials-early/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the episode in its order; the renamed column is our addition. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/cleaned_data.csv",
+   "title": "The course's cleaned table of 15,000 simulated cases",
+   "url": "https://raw.githubusercontent.com/epiverse-trace/tutorials-early/19cee1ed0e0418c9f821753b92776e059e4534bb/episodes/data/cleaned_data.csv",
+   "page": "https://epiverse-trace.github.io/tutorials-early/",
+   "bytes": 889029,
+   "sha256": "8e14c74b75d0dfcf7006ae0c1895c62e04b508be42844fb9632a9f2f9c9e5950"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Validate case data",
+   "url": "https://github.com/epiverse-trace/tutorials-early/blob/19cee1ed0e0418c9f821753b92776e059e4534bb/episodes/tag-validate.Rmd"
+  }
+ ],
+ "references": [
+  {
+   "id": "linelist",
+   "name": "R",
+   "tool": "linelist and dplyr",
+   "file": "reference/validating.R",
+   "run": "Rscript validating.R",
+   "made": "The course's tool, linelist, tags, validates and guards the columns. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas",
+   "name": "Python reference",
+   "tool": "pandas",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "checks.csv",
+   "rows": "checks",
+   "what": "Every check of a part",
+   "columns": [
+    "found",
+    "ok"
+   ]
+  },
+  {
+   "file": "genders.csv",
+   "rows": "genders",
+   "what": "Cases by gender",
+   "columns": [
+    "cases"
+   ]
+  },
+  {
+   "file": "tagged.csv",
+   "rows": "cases",
+   "what": "The tagged columns under the names of their parts",
+   "columns": [
+    "id",
+    "date_onset",
+    "date_reporting",
+    "gender",
+    "age"
+   ]
+  }
+ ],
+ "figures": [],
+ "columns": {
+  "row": "Row",
+  "check": "Check",
+  "when": "When",
+  "part": "Part",
+  "column": "Column",
+  "found": "Holds",
+  "ok": "As it should be",
+  "gender": "Gender",
+  "cases": "Cases",
+  "id": "Case",
+  "date_onset": "Fell ill",
+  "date_reporting": "Reported",
+  "age": "Age"
+ },
+ "checks": [
+  {
+   "what": "Cases",
+   "pattern": "^(\\d+) cases, columns"
+  },
+  {
+   "what": "What an age in words is",
+   "pattern": "age in words: age, (\\w+)"
+  },
+  {
+   "what": "What gender in codes is",
+   "pattern": "gender in codes: gender, (\\w+)"
+  },
+  {
+   "what": "With ages in words the list passes",
+   "pattern": "with ages in words: (\\w+)"
+  },
+  {
+   "what": "Columns kept",
+   "pattern": "rows, (\\d+) columns"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Tag columns",
+    "tag(cases, {age: \"age\"})",
+    "make_linelist(cases, age = \"age\")",
+    "tag(cases, age=\"age\")"
+   ],
+   [
+    "Check them",
+    "validate_parts(list)",
+    "validate_linelist(list)",
+    "validate_parts(list)"
+   ],
+   [
+    "Stop with a message",
+    "error(message)",
+    "stop(message)",
+    "raise TypeError(message)"
+   ],
+   [
+    "Go on after an error",
+    "try { ... } catch e { ... }",
+    "try(..., silent = TRUE)",
+    "try: ... except TypeError: ..."
+   ],
+   [
+    "Stop when a tag is lost",
+    "keep(list, columns, true)",
+    "lost_tags_action(\"error\")",
+    "warnings.simplefilter(\"error\")"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "true: from 0 to 100",
+   "false: 1143 of 15000 rows repeat a number",
+   "outcome and hospital"
+  ]
+ }
+}

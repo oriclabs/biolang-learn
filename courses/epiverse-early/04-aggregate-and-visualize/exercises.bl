@@ -1,0 +1,11 @@
+# 1. Seven cases, counted by week. Which week has none?
+let onsets = ["2024-03-04", "2024-03-06", "2024-03-06", "2024-03-19", "2024-03-20", "2024-03-27", "2024-03-28"]
+let weeks = table(onsets |> map(|d| {onset: d})) |> epi_curve("onset", {interval: "week"})
+println(f"1. {weeks |> to_records() |> map(|r| f"{r.label}: {r.count}") |> join(", ")}")
+
+# 2. Cases grow by a factor of exp(0.2) each week. When have they doubled?
+println(f"2. after {log(2) / 0.2:.1f} weeks")
+
+# 3. Measles takes 7 to 20 days to show. First case on 20 May, last on 4 June:
+let back = |date, days| date_format(date_add(date, -days, "days"), "%Y-%m-%d")
+println(f"3. exposed between {back("2024-05-20", 7)} and {back("2024-06-04", 20)}")
