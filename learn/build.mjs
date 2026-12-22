@@ -23,6 +23,8 @@ const appList = apps().map((a) => {
   return { ...a, checked: !found.length, ready: !found.length || !released };
 });
 const html = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// The languages to choose from: JavaScript, which most readers know, then BioLang and the others.
+const options = (list) => [...list].sort((a, b) => (b.id === "javascript") - (a.id === "javascript")).map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("");
 const inline = (s) => html(s)
   .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 
@@ -196,11 +198,11 @@ function lesson(course, name, where, checked) {
   body.push(`<h2 id="script">The whole script</h2><p>Each one runs from the folder of its language's download, under <a href="#files">Files</a>, which has the project file it needs, and the data once <code>get_data</code> has run.</p>${code(null)}`);
   const s = facts.source;
   body.push(`<h2>Source</h2><p>Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>${s.doi ? ", " : ""}${s.doi ? `<a href="https://doi.org/${s.doi}">doi:${s.doi}</a>` : ""}. ${html(s.changed)}</p>${facts.upstream ? `<p>The course's own pages, unchanged: ${facts.upstream.map((u) => `<a href="${u.url}">${html(u.title)}</a>`).join(", ")}.</p>` : ""}`);
-  const choose = `<label class="choose">Show the code in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${
+  const choose = `<label class="choose">Show the code in <select id="language">${options(facts.implementations)}<optgroup label="Other tools">${
     facts.references.map((i) => `<option value="${i.id}">${html(i.name)} (${html(i.tool)})</option>`).join("")}</optgroup></select></label>
 <label class="choose">beside it <select id="beside"><option value="">nothing</option>${
     facts.references.map((i, n) => `<option value="${i.id}"${n === 0 ? " data-first" : ""}>${html(i.tool)} (${html(i.name)})</option>`).join("")}<optgroup label="BioLang in another language">${
-    facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label><button type="button" id="only-biolang" class="plain">BioLang only</button>`;
+    options(facts.implementations)}</optgroup></select></label><button type="button" id="only-biolang" class="plain">BioLang only</button>`;
   let contents = `<li><a href="#files">Files</a></li>`;
   const text = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
     id ??= slug(title);
@@ -402,11 +404,11 @@ function tutorialPage(t, list, checked) {
   body.push(`<h2 id="comparison">Comparison</h2>${tutorialComparison(facts, results)}`);
   body.push(`<h2 id="script">The whole program</h2><p>Each one runs from the folder of its language's download, under <a href="#files">Files</a>, which has the project file it needs.</p>${code(null)}`);
   body.push(`<h2>Source</h2><p>${html(facts.source.text)}${facts.sample ? ` <a href="${facts.sample.url}">The programs on GitHub</a>.` : ""}</p>`);
-  const choose = `<label class="choose">Show the code in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${
+  const choose = `<label class="choose">Show the code in <select id="language">${options(facts.implementations)}<optgroup label="Other tools">${
     facts.references.map((i) => `<option value="${i.id}">${html(i.tool)} (${html(i.name)})</option>`).join("")}</optgroup></select></label>
 <label class="choose">beside it <select id="beside"><option value="">nothing</option>${
     facts.references.map((i, n) => `<option value="${i.id}"${n === 0 ? " data-first" : ""}>${html(i.tool)} (${html(i.name)})</option>`).join("")}<optgroup label="BioLang in another language">${
-    facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label><button type="button" id="only-biolang" class="plain">BioLang only</button>`;
+    options(facts.implementations)}</optgroup></select></label><button type="button" id="only-biolang" class="plain">BioLang only</button>`;
   let contents = `<li><a href="#files">Files</a></li>`;
   const joined = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
     id ??= slug(title);
