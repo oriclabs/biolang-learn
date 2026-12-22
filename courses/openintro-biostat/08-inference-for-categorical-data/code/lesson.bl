@@ -1,0 +1,226 @@
+# Inference for categorical data: one proportion, two proportions, tables of counts, small counts,
+# counts against a model, and studies that start from the cases. Counts and data of the book: drug
+# trials, mammograms, genotypes, and its exercises.
+
+let blue = "#569BBD"
+let red = "#F05133"
+let green = "#4C721D"
+let draw = |rows, options, file| save_svg(layered_plot(rows, {x: "x", y: "y", theme: "base", width: 560, height: 320, legend: false, xlabel: "", ylabel: "", ...options}), file)
+let columns = |rows, marked, labels, file| draw(table(rows), {xlabel: labels[0], ylabel: labels[1],
+    layers: [{geom: "col", width: 0.8, fill: "#C6DEE9"}, {geom: "col", data: table(rows |> filter(marked)), width: 0.8, fill: red}]}, file)
+let percent = |p| f"{100 * p:.1f}%"
+
+# Estimate one proportion.
+# The interval of an estimate that is nearly normal: estimate ± z × standard error.
+fn interval(what, estimate, std_error, level = 0.95) {
+    let margin = qnorm(1 - (1 - level) / 2) * std_error
+    {what: what, estimate: estimate, std_error: std_error, level: level, lower: estimate - margin, upper: estimate + margin}
+}
+let share = |p, n| sqrt(p * (1 - p) / n)
+let tell = |i| println(f"{i.what}: {i.estimate:.4f}, {100 * i.level:.0f}% interval {i.lower:.4f} to {i.upper:.4f}")
+let melanoma = interval("melanoma, response", 21 / 52, share(21 / 52, 52))
+let ebola = interval("quarantine after Ebola", 0.82, share(0.82, 1042))
+[melanoma, ebola] |> each(tell)
+let same = proportion_test(21, 52, {interval: "wald", correct: false}).confidence_interval
+println(f"proportion_test: {same.lower:.4f} to {same.upper:.4f}")
+
+# Test one proportion.
+let tails = |z, alternative| if alternative == "greater" { pnorm(-z) } else { 2 * pnorm(-abs(z)) }
+# The z-test: how many standard errors an estimate is from the value under the null hypothesis.
+fn z_test(what, distance, std_error, alternative = "two_sided") {
+    let z = distance / std_error
+    {what: what, distance: distance, std_error: std_error, z: z, p: tails(z, alternative)}
+}
+let tell_z = |t| println(f"{t.what}: z = {t.z:.3f}, p = {t.p:.4f}")
+let surgery = z_test("lung cancer surgery against 0.60", 80 / 120 - 0.6, share(0.6, 120))
+let response = z_test("melanoma, more than 0.30", 21 / 52 - 0.3, share(0.3, 52), "greater")
+let active = z_test("active adults, more than 0.50", 76 / 135 - 0.5, share(0.5, 135), "greater")
+[surgery, response, active] |> each(tell_z)
+println(f"expected under the null: {120 * 0.6:.0f} and {120 * 0.4:.0f} patients; two-sided for melanoma p = {2 * response.p:.4f}")
+
+# Use exact probabilities when counts are small.
+let tell_p = |e| println(f"{e.what}: p = {e.p:.4e}")
+let avastin = {what: "Avastin against 0.05, twice the upper tail", p: 2 * binomial_test(24, 85, {p: 0.05, alternative: "greater"}).p_value}
+let liver = {what: "liver donors, less than 0.10", p: binomial_test(3, 62, {p: 0.1, alternative: "less"}).p_value}
+[avastin, liver] |> each(tell_p)
+println(f"expected responses {85 * 0.05:.2f}, expected complications {62 * 0.1:.1f}; 0 to 3 complications by hand: {range(0, 4) |> map(|k| dbinom(k, 62, 0.1)) |> sum():.4f}")
+columns(range(0, 17) |> map(|k| {x: k, y: dbinom(k, 62, 0.1)}), |r| r.x <= 3, ["Complications in 62 surgeries", "Probability if p = 0.10"], "liver_exact.svg")
+
+# Choose how many to ask.
+fn size(what, p, margin, level = 0.95) {
+    let needed = (qnorm(1 - (1 - level) / 2) / margin) ** 2 * p * (1 - p)
+    {what: what, p: p, margin: margin, level: level, needed: needed, n: int(ceil(needed))}
+}
+let tell_n = |s| println(f"{s.what}: {s.needed:.2f}, so {s.n}")
+let organs = size("organ grafts, within 0.10", 0.5, 0.1)
+let congress = size("approval of Congress, within 0.04", 0.19, 0.04)
+[organs, congress] |> each(tell_n)
+println(f"the quick rule, 1 over the margin squared: {1 / 0.1 ** 2:.0f}")
+
+# Compare two proportions.
+let apart = |p1, n1, p2, n2| sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+let gap = |what, p1, n1, p2, n2, level| interval(what, p1 - p2, apart(p1, n1, p2, n2), level)
+# Under the null hypothesis both groups share one proportion.
+fn gap_test(what, p1, n1, p2, n2) {
+    let pooled = (p1 * n1 + p2 * n2) / (n1 + n2)
+    z_test(what, p1 - p2, sqrt(pooled * (1 - pooled) * (1 / n1 + 1 / n2)))
+}
+let wording = gap("health law, original minus reversed order", 0.47, 771, 0.34, 732, 0.9)
+let deaths = gap("breast cancer deaths, mammogram minus control", 500 / 44925, 44925, 505 / 44910, 44910, 0.95)
+let deaths_test = gap_test("breast cancer deaths", 500 / 44925, 44925, 505 / 44910, 44910)
+[wording, deaths] |> each(tell)
+tell_z(deaths_test)
+let same_two = proportion_test([500, 505], [44925, 44910], {correct: false})
+println(f"proportion_test: z = {same_two.z:.3f}, p = {same_two.p_value:.4f}")
+
+# Count what you would expect.
+# The chi-square test of a table without a correction, and a row for each cell.
+fn independence(what, rows, names, columns) {
+    let test = chi_square_contingency(rows, {correct: false})
+    let cells = range(0, len(rows)) |> flat_map(|i| range(0, len(columns)) |> map(|j| {what: f"{what}: {names[i]}, {columns[j]}", observed: rows[i][j], expected: test.expected[i][j], residual: test.residuals[i][j]}))
+    {row: {what: what, statistic: test.statistic, df: test.df, p: test.p_value}, cells: cells}
+}
+let tell_table = |t| println(f"{t.row.what}: chi-square {t.row.statistic:.4f}, df {t.row.df}, p = {t.row.p:.2e}")
+let tell_cells = |t| t.cells |> each(|c| println(f"    {c.what |> split(": ") |> last()}: {c.observed} seen, {c.expected:.2f} expected, residual {c.residual:.2f}"))
+let mammogram = independence("mammograms", [[500, 44425], [505, 44405]], ["mammogram", "control"], ["died", "alive"])
+let hiv = independence("HIV in infants", [[60, 27], [87, 113]], ["virologic failure", "stable disease"], ["nevirapine", "lopinavir"])
+[mammogram, hiv] |> each(|t| {
+    tell_table(t)
+    tell_cells(t)
+})
+
+# Turn chi-square into a p-value.
+let curve = |df, low, high| range(0, 251) |> map(|i| low + (high - low) * i / 250) |> map(|x| {x: x, y: dchisq(x, df), df: str(df)})
+draw(table([2, 4, 9] |> flat_map(|df| curve(df, 0, 25))), {color_by: "df", color_levels: ["2", "4", "9"], palette: [blue, red, green], legend: true, legend_title: "Degrees of freedom", y_breaks: [], width: 650, layers: [{geom: "line", linewidth: 2}]}, "chi_square_curves.svg")
+let area = curve(1, mammogram.row.statistic, 5)
+draw(table(area), {y_breaks: [], width: 440, height: 240, layers: [{geom: "area", fill: blue}, {geom: "line", color: "black"}]}, "mammogram_p.svg")
+println(f"mammograms: z squared {deaths_test.z ** 2:.4f} is chi-square {mammogram.row.statistic:.4f}")
+let upper = [0.3, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.001]
+let critical = range(1, 8) |> map(|df| {what: f"{df} df", p300: qchisq(0.7, df), p200: qchisq(0.8, df), p100: qchisq(0.9, df), p050: qchisq(0.95, df), p020: qchisq(0.98, df), p010: qchisq(0.99, df), p005: qchisq(0.995, df), p001: qchisq(0.999, df)}) |> table()
+println(f"cut-offs for p = 0.05: {critical.p050 |> map(|x| f"{x:.2f}") |> join(", ")}")
+let corrected = chi_square_contingency([[60, 27], [87, 113]])
+println(f"HIV with Yates' correction: chi-square {corrected.statistic:.4f}, p = {corrected.p_value:.2e}")
+
+# See which cells stand out.
+let famuss = read_csv("data/famuss.csv")
+let races = ["African Am", "Asian", "Caucasian", "Hispanic", "Other"]
+let genotypes = ["CC", "CT", "TT"]
+let people = famuss |> to_records()
+let counted = |rows, a, a_levels, b, b_levels| a_levels |> map(|u| b_levels |> map(|v| rows |> count_if(|r| r[a] == u && r[b] == v)))
+let by_race = counted(people, "race", races, "actn3.r577x", genotypes)
+let race = independence("genotype by race", by_race, races, genotypes)
+tell_table(race)
+tell_cells(race)
+let shares = range(0, 5) |> flat_map(|i| range(0, 3) |> map(|j| {x: races[i], y: by_race[i][j] / sum(by_race[i]), genotype: genotypes[j]}))
+draw(table(shares), {x_levels: races, fill_by: "genotype", fill_levels: genotypes, palette: [red, "#C6DEE9", blue], legend: true, legend_title: "Genotype", ylabel: "Share of the group", width: 640, layers: [{geom: "col", width: 0.7}]}, "race_genotype.svg")
+let leap = independence("peanuts", counted(read_csv("data/LEAP.csv") |> to_records(), "treatment.group", ["Peanut Avoidance", "Peanut Consumption"], "overall.V60.outcome", ["FAIL OFC", "PASS OFC"]), ["avoided", "eaten"], ["allergic", "not allergic"])
+tell_table(leap)
+tell_cells(leap)
+println(f"peanuts with Yates' correction: chi-square {chi_square_contingency([[36, 227], [5, 262]]).statistic:.2f}")
+
+# Add up the tables: Fisher's exact test.
+# 17 of 29 patients were cured. How many of them are among the 16 with an infusion?
+let infusions = range(4, 17) |> map(|cured| {x: cured, y: dhyper(cured, 16, 13, 17)})
+let seen = dhyper(13, 16, 13, 17)
+infusions |> filter(|t| t.y <= seen * 1.0000001) |> each(|t| println(f"{t.x} of 17 cured with an infusion: probability {t.y:.2e}"))
+columns(infusions, |t| t.y <= seen * 1.0000001, ["Cured with an infusion, of 17 cured", "Probability if it does not matter"], "infusion_tables.svg")
+let fisher = |what, a, b, c, d, alternative| {what: what, p: fisher_exact(a, b, c, d, {alternative: alternative}).p_value}
+let infusion_one = fisher("infusion, one-sided", 13, 3, 4, 9, "greater")
+let infusion_two = fisher("infusion, two-sided", 13, 3, 4, 9, "two_sided")
+[infusion_one, infusion_two] |> each(tell_p)
+println(f"cured with an infusion, expected {16 * 17 / 29:.2f}")
+
+# Test counts against a model.
+fn fits(what, observed, shares, names) {
+    let expected = shares |> map(|p| p * sum(observed))
+    let test = chi_square(observed, expected)
+    {row: {what: what, statistic: test.statistic, df: test.df, p: test.p_value}, cells: range(0, len(names)) |> map(|i| {what: f"{what}: {names[i]}", observed: observed[i], expected: expected[i], residual: test.residuals[i]})}
+}
+let census = fits("volunteers and census", [27, 55, 467, 46], [0.128, 0.01, 0.804, 0.058], ["African American", "Asian", "Caucasian", "other"])
+let mendel = fits("Arabidopsis 1:2:1", [84, 233, 134], [0.25, 0.5, 0.25], ["AA", "AB", "BB"])
+[census, mendel] |> each(|t| {
+    tell_table(t)
+    tell_cells(t)
+})
+
+# Start from the cases.
+println(f"no case among 1000 births: probability {dbinom(0, 1000, 0.0019):.3f} at 1.9 in 1000, {dbinom(0, 1000, 0.003):.3f} at 3")
+let ssri = independence("SSRI and newborns", [[14, 6], [323, 830]], ["exposed", "unexposed"], ["ill", "healthy"])
+tell_table(ssri)
+tell_cells(ssri)
+let ssri_exact = fisher("SSRI and newborns", 14, 6, 323, 830, "two_sided")
+tell_p(ssri_exact)
+# Odds ratio and relative risk of [exposed with, exposed without, unexposed with, unexposed without].
+let odds = |what, t| {what: "odds ratio: " + what, value: t[0] * t[3] / (t[1] * t[2])}
+let risk = |what, t| {what: "relative risk: " + what, value: (t[0] / (t[0] + t[1])) / (t[2] / (t[2] + t[3]))}
+let tell_m = |m| println(f"{m.what} {m.value:.3f}")
+let measured = [risk("failure with nevirapine", [60, 87, 27, 113]), odds("failure with nevirapine", [60, 87, 27, 113]), odds("ill newborn with SSRI", [14, 6, 323, 830])]
+measured |> each(tell_m)
+println(f"failure: {percent(60 / 147)} with nevirapine, {percent(27 / 140)} with lopinavir, {percent(60 / 147 - 27 / 140)} more")
+
+# Practise on one proportion.
+let polls = [["road test at 65", "Road test", 0.66, 1018, 0.95], ["fireworks", "Fireworks", 0.56, 600, 0.95], ["equality", "Equality", 0.82, 1390, 0.95], ["legal marijuana", "Marijuana", 0.61, 1578, 0.95],
+    ["health plan, independents", "Health plan", 0.55, 617, 0.95], ["court ruling", "Court", 0.46, 1012, 0.95], ["study abroad", "Abroad", 0.55, 1509, 0.9], ["suffering in Greece", "Greece", 0.25, 1000, 0.95]]
+let poll_intervals = polls |> map(|p| interval(p[0], p[2], share(p[2], p[3]), p[4]))
+poll_intervals |> each(|i| println(f"{i.what}: {i.lower:.4f} to {i.upper:.4f}, margin {i.upper - i.estimate:.4f}"))
+let bounds = range(0, 8) |> flat_map(|i| [{x: polls[i][1], y: poll_intervals[i].lower}, {x: polls[i][1], y: poll_intervals[i].upper}])
+draw(table(polls |> map(|p| {x: p[1], y: p[2]})), {x_levels: polls |> map(|p| p[1]), ylabel: "Share who say yes", width: 720,
+    layers: [{geom: "hline", yintercept: 0.5, linetype: "dashed"}, {geom: "line", data: table(bounds), group: "x", color: "black"}, {geom: "point", color: blue, size: 2.5}]}, "poll_intervals.svg")
+let one_more = [interval("students who smoke", 40 / 200, share(0.2, 200)), interval("contraceptive pills", 15 / 100, share(0.15, 100))]
+one_more |> each(tell)
+let one_tests = [z_test("health plan, more than 0.50", 0.55 - 0.5, share(0.5, 617), "greater"), z_test("12% vegetarians among 125", 0.12 - 0.08, share(0.08, 125)), z_test("12% vegetarians among 250", 0.12 - 0.08, share(0.08, 250)),
+    z_test("85% optimists among 60", 0.85 - 0.77, share(0.77, 60)), z_test("85% optimists among 120", 0.85 - 0.77, share(0.77, 120))]
+one_tests |> each(tell_z)
+let pill = {what: "contraceptive pills, more than 0.05", p: binomial_test(6, 50, {p: 0.05, alternative: "greater"}).p_value}
+tell_p(pill)
+let sizes = [size("legal marijuana, within 0.02", 0.61, 0.02), size("health plan, within 0.01 at 90%", 0.55, 0.01, 0.9), size("liver damage, within 0.02 at 98%", 0.5, 0.02, 0.98), size("students who smoke, within 0.02", 0.2, 0.02)]
+sizes |> each(tell_n)
+println(f"liver damage at 20 dollars each: {20 * sizes[2].n} dollars")
+
+# Practise on two proportions.
+let gaps = [gap("health plan, Democrats minus independents", 0.79, 347, 0.55, 617, 0.95), gap("too little sleep, California minus Oregon", 0.08, 11545, 0.088, 4691, 0.95), gap("remdesivir minus placebo", 103 / 158, 158, 45 / 78, 78, 0.95)]
+gaps |> each(tell)
+let gap_tests = [gap_test("too little sleep, California and Oregon", 0.08, 11545, 0.088, 4691), gap_test("remdesivir and placebo", 103 / 158, 158, 45 / 78, 78), gap_test("no vitamins, autism and typical", 111 / 254, 254, 70 / 229, 229),
+    gap_test("short sleep, truck drivers and others", 35 / 203, 203, 35 / 292, 292), gap_test("diabetes, employed and unemployed", 0.015, 47774, 0.025, 5855)]
+gap_tests |> each(tell_z)
+println(f"smallest expected count: bruised woman {20 * 20 / 45:.1f}, heart transplants {34 * 28 / 103:.1f}")
+
+# Practise on tables.
+let support = independence("quitting with a support group", [[40, 110], [30, 120]], ["patch and support", "patch only"], ["quit", "still smoke"])
+let worm = independence("parasitic worm", [[52, 2], [31, 24], [42, 14]], ["three drugs", "two drugs", "two drugs yearly"], ["clear", "not clear"])
+let prevend = read_csv("data/prevend.samp.csv") |> to_records()
+let schools = independence("statins by education", counted(prevend, "Statin", [0, 1], "Education", [0, 1, 2, 3]), ["nonuser", "user"], ["primary", "lower secondary", "upper secondary", "university"])
+let coffee = independence("coffee and depression", [[670, 373, 905, 564, 95], [11545, 6244, 16329, 11726, 2288]], ["depression", "none"], ["1 cup a week or less", "2 to 6 a week", "1 a day", "2 to 3 a day", "4 or more a day"])
+let nets = independence("mosquito nets", [[22, 78], [30, 70]], ["net", "no net"], ["malaria", "none"])
+let fraud = independence("claims by size", [[10, 17, 4], [90, 33, 16]], ["not allowed", "allowed"], ["small", "medium", "large"])
+let tables = [support, worm, schools, coffee, nets, fraud]
+tables |> each(tell_table)
+[support, schools, fraud] |> each(tell_cells)
+println(f"depression, 2 to 6 cups a week: {coffee.cells[1].expected:.2f} expected, adds {coffee.cells[1].residual ** 2:.2f}; depressed overall {percent(2607 / 50739)}")
+let malaria = risk("malaria without a net", [30, 70, 22, 78])
+tell_m(malaria)
+
+# Practise on small counts, models and cases.
+let small = [fisher("tuberculosis treatment stopped, diabetes", 0, 54, 54, 1126, "two_sided"), fisher("anxiety and company", 12, 5, 4, 9, "two_sided"), fisher("salt and cardiovascular death", 5, 30, 2, 23, "two_sided"), fisher("weight-loss drug and disorder", 10, 2000, 7, 4000, "two_sided")]
+small |> each(tell_p)
+println(f"anxiety: this table {dhyper(12, 17, 13, 16):.4f}; salt: {range(5, 8) |> map(|k| f"{dhyper(k, 7, 53, 35):.4f}") |> join(", ")} for 5, 6 and 7 with much salt")
+let models = [fits("textbook", [71, 30, 25], [0.6, 0.25, 0.15], ["bought", "printed", "online"]), fits("barking deer", [4, 16, 61, 345], [0.048, 0.147, 0.396, 0.409], ["woods", "grass", "deciduous forest", "other"])]
+models |> each(|t| {
+    tell_table(t)
+    tell_cells(t)
+})
+let retrospective = [independence("early diabetes", [[15, 25], [5, 55]], ["50 or younger", "older"], ["cardiovascular disease", "none"]), independence("farm children", [[19, 939], [11566, 263757]], ["farm", "no farm"], ["asthma", "none"]), independence("green tea", [[17, 30], [283, 541]], ["tea", "no tea"], ["carcinoma", "none"])]
+retrospective |> each(tell_table)
+let more = [odds("cardiovascular disease with later diabetes", [5, 55, 15, 25]), odds("survival with blood thinner", [14, 26, 11, 39]), risk("survival with blood thinner", [14, 26, 11, 39]), odds("disorder with weight-loss drug", [10, 7, 2000, 4000]),
+    odds("asthma on a farm", [19, 939, 11566, 263757]), risk("asthma on a farm", [19, 939, 11566, 263757]), odds("carcinoma with green tea", [17, 30, 283, 541])]
+more |> each(tell_m)
+
+let every_table = [mammogram, hiv, race, leap, census, mendel, ssri] + tables + models + retrospective
+write_csv(table([melanoma, ebola, wording, deaths] + poll_intervals + one_more + gaps), "intervals.csv")
+write_csv(table([surgery, response, active, deaths_test] + one_tests + gap_tests), "z_tests.csv")
+write_csv(table([avastin, liver, infusion_one, infusion_two, ssri_exact, pill] + small), "exact.csv")
+write_csv(table([organs, congress] + sizes), "sizes.csv")
+write_csv(table(every_table |> map(|t| t.row)), "chi_square.csv")
+write_csv(table(every_table |> flat_map(|t| t.cells)), "cells.csv")
+write_csv(table(measured + [malaria] + more), "measures.csv")
+write_csv(critical, "critical_values.csv")
