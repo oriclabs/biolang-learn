@@ -1,0 +1,11 @@
+# 1. The residual: observed minus predicted.
+println(f"1. {40 - (47.49 - 0.5386 * 40):.1f}")
+
+# 2. The 99% interval of the slope, with 498 degrees of freedom:
+let margin = qt(0.995, 498) * 0.0895
+println(f"2. {-1.2614 - margin:.2f} to {-1.2614 + margin:.2f}")
+
+# 3. The prediction for a new person of 45:
+let predicted = 137.55 - 1.2614 * 45
+let se = 23.19 * sqrt(1 + 1 / 500 + (45 - 54.82) ** 2 / (499 * 11.6 ** 2))
+println(f"3. {predicted - qt(0.975, 498) * se:.1f} to {predicted + qt(0.975, 498) * se:.1f}")
