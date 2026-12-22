@@ -180,6 +180,9 @@ const how = {
   // bwa, samtools and bcftools run in pinned images; the version is the library that reads their files.
   "variant-calling-r": r(tool("RSCRIPT", "Rscript"), "Rsamtools"),
   "variant-calling-pandas": python(tool("PYTHON", "python"), "pandas"),
+  // FastQC on the computer, the rest in pinned images: their version is FastQC's ("FastQC v0.12.1").
+  "automation-r": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
+  "automation-pandas": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };
 /** The command that runs a program: the one its page shows. */
