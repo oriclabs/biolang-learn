@@ -1,0 +1,529 @@
+{
+ "schema": 3,
+ "id": "openintro-inference",
+ "type": "lesson",
+ "title": "How sure can a sample make us?",
+ "summary": "What one sample says about a population: how sample means vary, the standard error, confidence intervals, and hypothesis tests with their p-values and errors, seen with thousands of samples from 20,000 adults.",
+ "category": "Statistics",
+ "tags": [
+  "confidence interval",
+  "hypothesis test",
+  "p-value",
+  "standard error",
+  "sampling"
+ ],
+ "level": "Beginner",
+ "minutes": 60,
+ "needs": [
+  "The normal distribution, as in the lesson before"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "openintro-biostat",
+  "title": "Introductory statistics for the life sciences, in every language",
+  "order": 4
+ },
+ "source": {
+  "title": "Introductory Statistics for the Life and Biomedical Sciences",
+  "authors": "Julie Vu and David Harrington (OpenIntro)",
+  "url": "https://www.openintro.org/book/biostat/",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changed": "The steps follow the book's fourth chapter, \"Foundations for inference\": its examples and plots in the same order. The samples come from a generator written out in the code, so that every language draws the same ones, 10,000 in place of the book's 100,000. The text, the exercises and all the code are ours; this adapted lesson is under CC BY-SA 3.0 as well."
+ },
+ "datasets": [
+  {
+   "path": "data/cdc.csv",
+   "title": "20,000 adults of the BRFSS health survey, 2000",
+   "url": "https://www.openintro.org/stat/data/cdc.csv",
+   "page": "https://www.openintro.org/book/statdata/?data=cdc",
+   "bytes": 598019,
+   "sha256": "b9a4998d2936872d6c555677b29b9956cb4ff77db2ffb905e99c2f0eaa716e4c"
+  },
+  {
+   "path": "data/cdc.samp.csv",
+   "title": "A random sample of 60 of the 20,000 adults",
+   "url": "https://www.openintro.org/data/csv/cdc.samp.csv",
+   "page": "https://www.openintro.org/data/index.php?data=cdc.samp",
+   "bytes": 1863,
+   "sha256": "cbc4fabfe51794ac12ec54c9536c128132fde1c8a7c784efe4fce03475285ba7"
+  },
+  {
+   "path": "data/nhanes.samp.adult.csv",
+   "title": "135 adults of the NHANES survey",
+   "url": "https://www.openintro.org/data/csv/nhanes.samp.adult.csv",
+   "page": "https://www.openintro.org/data/index.php?data=nhanes.samp.adult",
+   "bytes": 45813,
+   "sha256": "b88385d64046768090176b08e5bef8d15af6853abf12bd0ab47f85a3d0106611"
+  },
+  {
+   "path": "data/blue_eggs_data.R",
+   "title": "Collared flycatcher nests: egg colour and more, an R data file",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_foundations_oi_biostat/figures/eoce/blue_eggs/blue_eggs_data.R",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_foundations_oi_biostat/figures/eoce/blue_eggs/blue_eggs_data.R",
+   "bytes": 7431,
+   "sha256": "212ebbf8f8016b788f8188696ea42b1ac0fb6edcd70df7f61739a0366d4bf94a"
+  },
+  {
+   "path": "data/bdims.csv",
+   "title": "Body measurements of 507 active adults",
+   "url": "https://www.openintro.org/data/csv/bdims.csv",
+   "page": "https://www.openintro.org/data/index.php?data=bdims",
+   "bytes": 58312,
+   "sha256": "7694a30e15119facffb9544a4857e2bb81e92a0395fafd52881e560c4a4c991e"
+  },
+  {
+   "path": "data/thanksgiving_spend.csv",
+   "title": "Daily spending of 436 adults after Thanksgiving",
+   "url": "https://www.openintro.org/data/csv/thanksgiving_spend.csv",
+   "page": "https://www.openintro.org/data/index.php?data=thanksgiving_spend",
+   "bytes": 7361,
+   "sha256": "39af464d4b833421ac78312cda131427fed36562d16dfbb7dc707881cfb0258a"
+  },
+  {
+   "path": "data/age_at_mar.csv",
+   "title": "Age at first marriage of 5,534 women",
+   "url": "https://www.openintro.org/data/csv/age_at_mar.csv",
+   "page": "https://www.openintro.org/data/index.php?data=age_at_mar",
+   "bytes": 16606,
+   "sha256": "bb9a93c744da65c25bfbe2f0cf65340085a158f44796b54b005329dfdf670b81"
+  },
+  {
+   "path": "data/gifted.csv",
+   "title": "36 gifted children and their parents",
+   "url": "https://www.openintro.org/data/csv/gifted.csv",
+   "page": "https://www.openintro.org/data/index.php?data=gifted",
+   "bytes": 1131,
+   "sha256": "97f1d678af9789b545c7675e014eaf386c50014a08ebd69f0eb412b2e09dfc63"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Foundations for inference",
+   "url": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_foundations_oi_biostat/TeX/ch_inference_foundations_oi_biostat.tex"
+  }
+ ],
+ "references": [
+  {
+   "id": "base-r",
+   "name": "R",
+   "tool": "base R",
+   "file": "reference/inference.R",
+   "run": "Rscript inference.R",
+   "made": "The book's tables and plots in base R, whose graphics draw the book's own figures. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas-scipy-rdata",
+   "name": "Python reference",
+   "tool": "numpy, scipy, pandas, matplotlib and rdata",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "settled.csv",
+   "rows": "sizes",
+   "what": "The mean weight of samples of growing size",
+   "columns": [
+    "mean"
+   ]
+  },
+  {
+   "file": "standard_errors.csv",
+   "rows": "sizes",
+   "what": "The SD of sample means beside the standard error",
+   "columns": [
+    "samples",
+    "mean",
+    "sd",
+    "standard_error"
+   ]
+  },
+  {
+   "file": "samples_25.csv",
+   "rows": "samples",
+   "what": "25 samples with their 95% intervals",
+   "columns": [
+    "mean",
+    "lower",
+    "upper",
+    "holds"
+   ]
+  },
+  {
+   "file": "intervals.csv",
+   "rows": "intervals",
+   "what": "The two-sided confidence intervals",
+   "columns": [
+    "level",
+    "lower",
+    "upper"
+   ]
+  },
+  {
+   "file": "bounds.csv",
+   "rows": "bounds",
+   "what": "The one-sided confidence intervals",
+   "columns": [
+    "level",
+    "bound"
+   ]
+  },
+  {
+   "file": "tests.csv",
+   "rows": "tests",
+   "what": "The hypothesis tests",
+   "columns": [
+    "mean",
+    "claimed",
+    "t",
+    "p"
+   ]
+  },
+  {
+   "file": "practice.csv",
+   "rows": "samples",
+   "what": "Six more samples with their 95% intervals",
+   "columns": [
+    "n",
+    "mean",
+    "sd",
+    "standard_error",
+    "lower",
+    "upper"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "weight_sample.svg",
+   "what": "Weights of the 60 adults in the sample",
+   "step": "Take a sample from a population.",
+   "references": {
+    "base-r": "weight_sample.svg",
+    "pandas-scipy-rdata": "weight_sample.svg"
+   }
+  },
+  {
+   "file": "weight_women.svg",
+   "what": "Weights of the 31 women in the sample",
+   "step": "Take a sample from a population.",
+   "references": {
+    "base-r": "weight_women.svg",
+    "pandas-scipy-rdata": "weight_women.svg"
+   }
+  },
+  {
+   "file": "means_by_size.svg",
+   "what": "The mean of a new sample at each size, and the population's mean in red",
+   "step": "Watch sample means vary.",
+   "references": {
+    "base-r": "means_by_size.svg",
+    "pandas-scipy-rdata": "means_by_size.svg"
+   }
+  },
+  {
+   "file": "means_1000.svg",
+   "what": "Means of 1,000 samples of 60 adults",
+   "step": "Watch sample means vary.",
+   "references": {
+    "base-r": "means_1000.svg",
+    "pandas-scipy-rdata": "means_1000.svg"
+   }
+  },
+  {
+   "file": "means_10000.svg",
+   "what": "Means of 10,000 samples of 60 adults",
+   "step": "Watch sample means vary.",
+   "references": {
+    "base-r": "means_10000.svg",
+    "pandas-scipy-rdata": "means_10000.svg"
+   }
+  },
+  {
+   "file": "means_n200.svg",
+   "what": "Means of 1,000 samples of 200 adults",
+   "step": "Watch sample means vary.",
+   "references": {
+    "base-r": "means_n200.svg",
+    "pandas-scipy-rdata": "means_n200.svg"
+   }
+  },
+  {
+   "file": "means_qq.svg",
+   "what": "Normal probability plot of the 10,000 means",
+   "step": "Watch sample means vary.",
+   "references": {
+    "base-r": "means_qq.svg",
+    "pandas-scipy-rdata": "means_qq.svg"
+   }
+  },
+  {
+   "file": "intervals_25.svg",
+   "what": "95% confidence intervals of 25 samples: red ones miss the population's mean",
+   "step": "Build a confidence interval.",
+   "references": {
+    "base-r": "intervals_25.svg",
+    "pandas-scipy-rdata": "intervals_25.svg"
+   }
+  },
+  {
+   "file": "choosing_z.svg",
+   "what": "The middle 95% and 99% of a normal distribution",
+   "step": "Change the confidence level.",
+   "references": {
+    "base-r": "choosing_z.svg",
+    "pandas-scipy-rdata": "choosing_z.svg"
+   }
+  },
+  {
+   "file": "bmi.svg",
+   "what": "BMI of 135 adults",
+   "step": "Estimate the average BMI.",
+   "references": {
+    "base-r": "bmi.svg",
+    "pandas-scipy-rdata": "bmi.svg"
+   }
+  },
+  {
+   "file": "p_two_sided.svg",
+   "what": "A two-sided p-value",
+   "step": "Test a hypothesis in five steps.",
+   "references": {
+    "base-r": "p_two_sided.svg",
+    "pandas-scipy-rdata": "p_two_sided.svg"
+   }
+  },
+  {
+   "file": "p_one_sided.svg",
+   "what": "A one-sided p-value",
+   "step": "Test a hypothesis in five steps.",
+   "references": {
+    "base-r": "p_one_sided.svg",
+    "pandas-scipy-rdata": "p_one_sided.svg"
+   }
+  },
+  {
+   "file": "p_tuna.svg",
+   "what": "The p-value for tuna in blue, the rejection region in gray",
+   "step": "Test the mercury in tuna and the hours of sleep.",
+   "references": {
+    "base-r": "p_tuna.svg",
+    "pandas-scipy-rdata": "p_tuna.svg"
+   }
+  },
+  {
+   "file": "p_sleep.svg",
+   "what": "Less than 7 hours of sleep: the p-value in blue, the rejection region in gray",
+   "step": "Test the mercury in tuna and the hours of sleep.",
+   "references": {
+    "base-r": "p_sleep.svg",
+    "pandas-scipy-rdata": "p_sleep.svg"
+   }
+  },
+  {
+   "file": "p_sleep_more.svg",
+   "what": "More than 7 hours of sleep: the area to the right",
+   "step": "Test the mercury in tuna and the hours of sleep.",
+   "references": {
+    "base-r": "p_sleep_more.svg",
+    "pandas-scipy-rdata": "p_sleep_more.svg"
+   }
+  },
+  {
+   "file": "one_or_two_sides.svg",
+   "what": "The regions of a two-sided test (dark) and a one-sided test (light added)",
+   "step": "Choose one side or two.",
+   "references": {
+    "base-r": "one_or_two_sides.svg",
+    "pandas-scipy-rdata": "one_or_two_sides.svg"
+   }
+  },
+  {
+   "file": "blue_eggs.svg",
+   "what": "Blue-green chroma of eggs in 70 nests",
+   "step": "Practise on more samples.",
+   "references": {
+    "base-r": "blue_eggs.svg",
+    "pandas-scipy-rdata": "blue_eggs.svg"
+   }
+  },
+  {
+   "file": "adult_heights.svg",
+   "what": "Heights of 507 active adults",
+   "step": "Practise on more samples.",
+   "references": {
+    "base-r": "adult_heights.svg",
+    "pandas-scipy-rdata": "adult_heights.svg"
+   }
+  },
+  {
+   "file": "spending.svg",
+   "what": "Daily spending of 436 adults after Thanksgiving",
+   "step": "Practise on more samples.",
+   "references": {
+    "base-r": "spending.svg",
+    "pandas-scipy-rdata": "spending.svg"
+   }
+  },
+  {
+   "file": "marriage_age.svg",
+   "what": "Age at first marriage of 5,534 women",
+   "step": "Practise on more samples.",
+   "references": {
+    "base-r": "marriage_age.svg",
+    "pandas-scipy-rdata": "marriage_age.svg"
+   }
+  },
+  {
+   "file": "gifted_count.svg",
+   "what": "Age at which 36 gifted children counted to 10",
+   "step": "Practise on more samples.",
+   "references": {
+    "base-r": "gifted_count.svg",
+    "pandas-scipy-rdata": "gifted_count.svg"
+   }
+  },
+  {
+   "file": "gifted_mother_iq.svg",
+   "what": "IQ of the mothers of 36 gifted children",
+   "step": "Practise on more samples.",
+   "references": {
+    "base-r": "gifted_mother_iq.svg",
+    "pandas-scipy-rdata": "gifted_mother_iq.svg"
+   }
+  }
+ ],
+ "columns": {
+  "size": "Sample size",
+  "samples": "Samples",
+  "mean": "Mean",
+  "sd": "SD",
+  "standard_error": "Standard error",
+  "sample": "Sample",
+  "lower": "Lower end",
+  "upper": "Upper end",
+  "holds": "Holds the population's mean",
+  "what": "What",
+  "level": "Confidence level",
+  "side": "Side",
+  "bound": "Bound",
+  "alternative": "Alternative",
+  "claimed": "Claimed value",
+  "t": "t",
+  "p": "p-value",
+  "data": "Data",
+  "n": "Values"
+ },
+ "checks": [
+  {
+   "what": "Mean weight of the population",
+   "pattern": "mean weight ([\\d.]+) lbs, SD 40.08"
+  },
+  {
+   "what": "SD of 10,000 sample means",
+   "pattern": "10000 samples of 60: .*their SD ([\\d.]+)"
+  },
+  {
+   "what": "Upper end of the interval for weight",
+   "pattern": "weight, 95%: 160.89 to ([\\d.]+)"
+  },
+  {
+   "what": "Intervals of 10,000 that hold the mean",
+   "pattern": "(\\d+) of 10000\\b(?! reject)"
+  },
+  {
+   "what": "Test statistic for weight minus desired weight",
+   "pattern": "weight minus desired weight: t = ([\\d.]+)"
+  },
+  {
+   "what": "p-value for mercury in tuna",
+   "pattern": "mercury in tuna, different: .*p = ([\\d.]+)"
+  },
+  {
+   "what": "p-value for less than 7 hours of sleep",
+   "pattern": "hours of sleep, less: .*p = ([\\d.]+)"
+  },
+  {
+   "what": "Type I errors in 10,000 tests",
+   "pattern": "true hypothesis: (\\d+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Critical value for a two-sided 95%",
+    "qnorm(0.975)",
+    "qnorm(0.975)",
+    "norm.ppf(0.975)"
+   ],
+   [
+    "Two-sided p-value",
+    "2 * pnorm(-abs(t))",
+    "2 * pnorm(-abs(t))",
+    "2 * norm.cdf(-abs(t))"
+   ],
+   [
+    "Area to the right",
+    "1 - pnorm(t)",
+    "1 - pnorm(t)",
+    "norm.sf(t)"
+   ],
+   [
+    "Standard deviation of a sample",
+    "stdev(v)",
+    "sd(v)",
+    "v.std(ddof=1)"
+   ],
+   [
+    "Rows that match",
+    "t |> filter(|r| r.age > 30)",
+    "t[t$age > 30, ]",
+    "t[t.age > 30]"
+   ],
+   [
+    "Read an R data file",
+    "read_rdata(path)",
+    "load(path)",
+    "rdata.read_rda(path)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "402",
+   "72.5 to 76.7",
+   "0.038"
+  ]
+ }
+}
