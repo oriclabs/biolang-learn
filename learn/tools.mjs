@@ -145,6 +145,10 @@ const how = {
   pydeseq2: python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   ggplot2: r(tool("RSCRIPT", "Rscript"), "ggplot2"),
   dplyr: r(tool("RSCRIPT", "Rscript"), "dplyr"),
+  "rio-dbi": r(tool("RSCRIPT", "Rscript"), "rio"),
+  cleanepi: r(tool("RSCRIPT", "Rscript"), "cleanepi"),
+  linelist: r(tool("RSCRIPT", "Rscript"), "linelist"),
+  incidence2: r(tool("RSCRIPT", "Rscript"), "incidence2"),
   "base-r": r(tool("RSCRIPT", "Rscript"), "base"),
   readxl: r(tool("RSCRIPT", "Rscript"), "readxl"),
   lubridate: r(tool("RSCRIPT", "Rscript"), "lubridate"),
@@ -162,6 +166,7 @@ const how = {
   "pandas-rdata": python(tool("PYTHON", "python"), "rdata"),
   "pandas-scipy": python(tool("PYTHON", "python"), "scipy"),
   "pandas-scipy-rdata": python(tool("PYTHON", "python"), "rdata"),
+  "pandas-statsmodels": python(tool("PYTHON", "python"), "statsmodels"),
   "pydeseq2-rdata": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   "bioconductor-exploratory": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DESeq2"),
   "pydeseq2-glmpca": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
@@ -180,6 +185,9 @@ const how = {
   // bwa, samtools and bcftools run in pinned images; the version is the library that reads their files.
   "variant-calling-r": r(tool("RSCRIPT", "Rscript"), "Rsamtools"),
   "variant-calling-pandas": python(tool("PYTHON", "python"), "pandas"),
+  // FastQC on the computer, the rest in pinned images: their version is FastQC's ("FastQC v0.12.1").
+  "automation-r": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
+  "automation-pandas": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };
 /** The command that runs a program: the one its page shows. */

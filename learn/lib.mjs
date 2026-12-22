@@ -103,7 +103,7 @@ async function download(url) {
 /** Keeps bytes in the cache under their checksum, written whole or not at all. */
 function cache(sum, bytes) {
   mkdirSync(dataCache(), { recursive: true });
-  const file = join(dataCache(), sum), part = `${file}.part`;
+  const file = join(dataCache(), sum), part = `${file}.${process.pid}.part`;
   writeFileSync(part, bytes);
   renameSync(part, file);
 }

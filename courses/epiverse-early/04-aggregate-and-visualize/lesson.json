@@ -1,0 +1,364 @@
+{
+ "schema": 3,
+ "id": "epiverse-aggregate-and-visualize",
+ "type": "lesson",
+ "title": "Draw an outbreak, and read what the curve says",
+ "summary": "A simulated outbreak of 1,007 cases, counted by day, week and group, drawn as epidemic curves, with its growth rate and the way back to the day of infection.",
+ "category": "Public health",
+ "tags": [
+  "epidemic curve",
+  "incidence",
+  "growth rate",
+  "incubation period",
+  "plots"
+ ],
+ "level": "Beginner",
+ "minutes": 75,
+ "needs": [
+  "Lesson 1 of this course: read a table"
+ ],
+ "biolang": "1.9.2",
+ "pairs": true,
+ "series": {
+  "id": "epiverse-early",
+  "title": "Outbreak analytics, the first steps, in BioLang, R and Python",
+  "order": 4
+ },
+ "source": {
+  "title": "Outbreak analytics early tasks",
+  "authors": "Epiverse-TRACE",
+  "url": "https://epiverse-trace.github.io/tutorials-early/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the episode in its order. Our own small simulation replaces the course's simulist, so that every language has the same outbreak: the numbers differ from the course's. The cumulative curve and the shared meal's numbers are ours. The text and all the code are ours."
+ },
+ "datasets": [],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Not written yet: this course is done in BioLang and the references first.",
+  "r": "Not written yet: this course is done in BioLang and the references first.",
+  "javascript": "Not written yet: this course is done in BioLang and the references first.",
+  "dart": "Not written yet: this course is done in BioLang and the references first.",
+  "dotnet": "Not written yet: this course is done in BioLang and the references first.",
+  "go": "Not written yet: this course is done in BioLang and the references first.",
+  "c": "Not written yet: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Aggregate and visualize",
+   "url": "https://github.com/epiverse-trace/tutorials-early/blob/19cee1ed0e0418c9f821753b92776e059e4534bb/episodes/aggreagate-visualize.Rmd"
+  }
+ ],
+ "references": [
+  {
+   "id": "incidence2",
+   "name": "R",
+   "tool": "incidence2, dplyr, tidyr and ggplot2",
+   "file": "reference/outbreak.R",
+   "run": "Rscript outbreak.R",
+   "made": "The course's tool, incidence2, counts and draws the curves. The simulation and the R code are ours",
+   "differences": []
+  },
+  {
+   "id": "pandas-statsmodels",
+   "name": "Python reference",
+   "tool": "pandas, statsmodels and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "linelist.csv",
+   "rows": "cases",
+   "what": "The simulated outbreak",
+   "columns": [
+    "sex",
+    "age",
+    "case_type",
+    "date_onset",
+    "date_admission",
+    "outcome",
+    "date_outcome"
+   ]
+  },
+  {
+   "file": "daily.csv",
+   "rows": "days",
+   "what": "Cases of each day",
+   "columns": [
+    "count"
+   ]
+  },
+  {
+   "file": "weekly.csv",
+   "rows": "weeks",
+   "what": "Cases of each week",
+   "columns": [
+    "count"
+   ]
+  },
+  {
+   "file": "groups.csv",
+   "rows": "rows",
+   "what": "Cases of each week, sex and case type",
+   "columns": [
+    "count"
+   ]
+  },
+  {
+   "file": "biweekly.csv",
+   "rows": "rows",
+   "what": "Cases and deaths every two weeks",
+   "columns": [
+    "count"
+   ]
+  },
+  {
+   "file": "summary.csv",
+   "rows": "sexes",
+   "what": "Peak and growth of the second outbreak",
+   "columns": [
+    "cases",
+    "peak",
+    "peak_week",
+    "growth",
+    "doubling_weeks"
+   ]
+  },
+  {
+   "file": "growth.csv",
+   "rows": "weeks",
+   "what": "Fitted cases with their 95% interval",
+   "columns": [
+    "count",
+    "low",
+    "high"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "daily.svg",
+   "what": "Cases of each day",
+   "step": "Draw the epidemic curve.",
+   "references": {
+    "incidence2": "daily.svg",
+    "pandas-statsmodels": "daily.svg"
+   }
+  },
+  {
+   "file": "weekly.svg",
+   "what": "Cases of each week",
+   "step": "Draw the epidemic curve.",
+   "references": {
+    "incidence2": "weekly.svg",
+    "pandas-statsmodels": "weekly.svg"
+   }
+  },
+  {
+   "file": "weekly_titled.svg",
+   "what": "The same with a title and names for the axes",
+   "step": "Draw the epidemic curve.",
+   "references": {
+    "incidence2": "weekly_titled.svg",
+    "pandas-statsmodels": "weekly_titled.svg"
+   }
+  },
+  {
+   "file": "weekly_groups.svg",
+   "what": "Cases of each week, by sex and case type",
+   "step": "Draw the groups.",
+   "references": {
+    "incidence2": "weekly_groups.svg",
+    "pandas-statsmodels": "weekly_groups.svg"
+   }
+  },
+  {
+   "file": "weekly_types.svg",
+   "what": "Case types stacked, for each sex",
+   "step": "Draw the groups.",
+   "references": {
+    "incidence2": "weekly_types.svg",
+    "pandas-statsmodels": "weekly_types.svg"
+   }
+  },
+  {
+   "file": "weekly_sexes.svg",
+   "what": "Sexes stacked, for each case type",
+   "step": "Draw the groups.",
+   "references": {
+    "incidence2": "weekly_sexes.svg",
+    "pandas-statsmodels": "weekly_sexes.svg"
+   }
+  },
+  {
+   "file": "biweekly.svg",
+   "what": "Onsets and deaths every two weeks",
+   "step": "Draw the groups.",
+   "references": {
+    "incidence2": "biweekly.svg",
+    "pandas-statsmodels": "biweekly.svg"
+   }
+  },
+  {
+   "file": "growth.svg",
+   "what": "Weekly cases by sex, with the fitted growth of the first 15 weeks",
+   "step": "Fit the growth, with a band for its uncertainty.",
+   "references": {
+    "incidence2": "growth.svg",
+    "pandas-statsmodels": "growth.svg"
+   }
+  },
+  {
+   "file": "cumulative.svg",
+   "what": "All cases so far",
+   "step": "Add up the cases.",
+   "references": {
+    "incidence2": "cumulative.svg",
+    "pandas-statsmodels": "cumulative.svg"
+   }
+  },
+  {
+   "file": "incubation.svg",
+   "what": "The incubation period of measles",
+   "step": "Work back to the exposure.",
+   "references": {
+    "incidence2": "incubation.svg",
+    "pandas-statsmodels": "incubation.svg"
+   }
+  },
+  {
+   "file": "exposure.svg",
+   "what": "From the first and the last case back to the exposure",
+   "step": "Work back to the exposure.",
+   "references": {
+    "incidence2": "exposure.svg",
+    "pandas-statsmodels": "exposure.svg"
+   }
+  },
+  {
+   "file": "daily_styled.svg",
+   "what": "Cases of each day in colours of our own",
+   "step": "Make the plot your own.",
+   "references": {
+    "incidence2": "daily_styled.svg",
+    "pandas-statsmodels": "daily_styled.svg"
+   }
+  },
+  {
+   "file": "daily_sexes.svg",
+   "what": "Cases of each day by sex",
+   "step": "Make the plot your own.",
+   "references": {
+    "incidence2": "daily_sexes.svg",
+    "pandas-statsmodels": "daily_sexes.svg"
+   }
+  }
+ ],
+ "columns": {
+  "row": "Row",
+  "id": "Case",
+  "sex": "Sex",
+  "age": "Age",
+  "case_type": "Type",
+  "date_onset": "Fell ill",
+  "date_admission": "Admitted",
+  "outcome": "Outcome",
+  "date_outcome": "Died on",
+  "start": "From",
+  "count": "Cases",
+  "label": "Week",
+  "what": "Date counted",
+  "cases": "Cases",
+  "peak": "Peak",
+  "peak_week": "Week of the peak",
+  "growth": "Growth per week (log)",
+  "doubling_weeks": "Weeks to double",
+  "low": "Lower end",
+  "high": "Upper end"
+ },
+ "checks": [
+  {
+   "what": "Cases",
+   "pattern": "^(\\d+) cases from 2023"
+  },
+  {
+   "what": "Deaths",
+   "pattern": "(\\d+) deaths$"
+  },
+  {
+   "what": "Days without a case",
+   "pattern": "^313 days, (\\d+) without"
+  },
+  {
+   "what": "Most in a week",
+   "pattern": "most in 2023-W22: (\\d+)"
+  },
+  {
+   "what": "Women's cases double after",
+   "pattern": "^f: .*every ([\\d.]+) weeks"
+  },
+  {
+   "what": "Men's cases double after",
+   "pattern": "^m: .*every ([\\d.]+) weeks"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Count by week",
+    "epi_curve(t, \"date_onset\", {interval: \"week\"})",
+    "incidence(t, date_index = \"date_onset\", interval = \"isoweek\")",
+    "monday(t[\"date_onset\"]).value_counts()"
+   ],
+   [
+    "Zeros included",
+    "always",
+    "complete_dates = TRUE",
+    ".reindex(weeks, fill_value=0)"
+   ],
+   [
+    "Count groups",
+    "{group: \"sex\"}",
+    "groups = \"sex\"",
+    ".groupby([\"sex\", \"start\"]).size()"
+   ],
+   [
+    "Growth",
+    "glm(\"count ~ week\", t, \"poisson\")",
+    "glm(count ~ week, data = t, family = poisson)",
+    "sm.GLM(y, X, family=Poisson()).fit()"
+   ],
+   [
+    "Bars by date",
+    "curve(rows, options, file), our own",
+    "plot(incidence)",
+    "ax.bar(dates, counts)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "2024-W10: 3, 2024-W11: 0, 2024-W12: 2, 2024-W13: 2",
+   "after 3.5 weeks",
+   "exposed between 2024-05-13 and 2024-05-15"
+  ]
+ }
+}

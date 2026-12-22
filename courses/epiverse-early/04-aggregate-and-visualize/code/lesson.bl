@@ -1,0 +1,212 @@
+# Aggregate and visualize: count the cases of an outbreak by day, week and group, draw its epidemic
+# curves and describe them. The outbreak is simulated here, so every language has the same one.
+
+# Simulate an outbreak.
+# The same simple random numbers in every language: each is the last times 48271, modulo 2^31 - 1.
+let modulus = 2147483647
+let first_day = "2023-01-01"
+let day = |t| date_format(date_add(first_day, int(floor(t)), "days"), "%Y-%m-%d")
+let log_normal = |u, middle, spread| exp(middle + spread * qnorm(u))
+fn contacts(u) {
+    let k = 0
+    let p = exp(-2)
+    let total = p
+    while u > total {
+        k = k + 1
+        p = p * 2 / k
+        total = total + p
+    }
+    k
+}
+# Each case meets 2 people on average while infectious, and infects each with a chance of a half.
+fn simulate(seed, male_share, most = 1500) {
+    let state = seed
+    let infected = [0.0]
+    let people = []
+    let i = 0
+    while i < len(infected) {
+        let u = []
+        while len(u) < 40 {
+            state = state * 48271 % modulus
+            u = push(u, state / modulus)
+        }
+        let start = infected[i]
+        let admitted = u[3] < 0.2
+        let died = u[4] < if admitted { 0.5 } else { 0.05 }
+        people = push(people, {id: i + 1, sex: if u[0] < male_share { "m" } else { "f" }, age: 1 + int(floor(90 * u[1])),
+            case_type: if u[2] < 0.5 { "confirmed" } else if u[2] < 0.8 { "probable" } else { "suspected" }, date_onset: day(start),
+            date_admission: if admitted { day(start + log_normal(u[5], 1.5, 0.5)) } else { nil }, outcome: if died { "died" } else { "recovered" }, date_outcome: if died { day(start + log_normal(u[6], 2.5, 0.5)) } else { nil }})
+        let infectious = log_normal(u[7], 2, 0.5)
+        if len(infected) < most {
+            let met = contacts(u[8])
+            infected = infected + (range(0, met) |> filter(|j| u[9 + 2 * j] < 0.5) |> map(|j| start + infectious * u[10 + 2 * j]))
+        }
+        i = i + 1
+    }
+    table(people)
+}
+let cases = simulate(49, 0.5)
+let onsets = cases |> col("date_onset") |> sort()
+println(f"{nrow(cases)} cases from {onsets[0]} to {onsets[len(onsets) - 1]}, {cases |> filter(|r| r.outcome == "died") |> nrow()} deaths")
+cases |> head(3) |> to_records() |> each(|r| println(f"case {r.id}: {r.sex}, {r.age}, {r.case_type}, ill on {r.date_onset}, {r.outcome}"))
+
+# Count the cases of each day.
+let daily = cases |> epi_curve("date_onset", {interval: "day"}) |> select("start", "count")
+let highest = |rows| rows |> to_records() |> reduce(|best, r| if r.count > best.count { r } else { best })
+println(f"{nrow(daily)} days, {daily |> filter(|r| r.count == 0) |> nrow()} without a case; most on {highest(daily).start}: {highest(daily).count}")
+
+# Count by week.
+let weekly = cases |> epi_curve("date_onset", {interval: "week"}) |> select("start", "label", "count")
+println(f"{nrow(weekly)} weeks, {weekly |> filter(|r| r.count == 0) |> nrow()} without a case; most in {highest(weekly).label}: {highest(weekly).count}")
+
+# Count groups apart.
+# A row for every week and group, zeros included: each group then has the same dates.
+let sexes = ["f", "m"]
+let types = ["confirmed", "probable", "suspected"]
+fn counts_by(data, of_sex, of_type) {
+    let part = data |> filter(|r| r.sex == of_sex && r.case_type == of_type)
+    part |> epi_curve("date_onset", {interval: "week", from: onsets[0], to: onsets[len(onsets) - 1]}) |> to_records() |> map(|r| {row: f"{of_sex} {of_type} {r.label}", start: r.start, label: r.label, sex: of_sex, case_type: of_type, count: r.count})
+}
+let grouped = sexes |> flat_map(|s| types |> flat_map(|t| counts_by(cases, s, t)))
+println(f"{len(grouped)} rows for {len(sexes) * len(types)} groups, {grouped |> filter(|r| r.count > 0) |> len()} of them with cases")
+let total = |test| grouped |> filter(test) |> map(|r| r.count) |> sum()
+println(f"women {total(|r| r.sex == "f")}, men {total(|r| r.sex == "m")}; {types |> map(|t| f"{t} {total(|r| r.case_type == t)}") |> join(", ")}")
+
+# Count two dates every two weeks.
+# Periods of 14 days, counted from 1970-01-01 as incidence2 does.
+let period = |date| date_format(date_add("1970-01-01", 14 * int(floor(date_diff(date, "1970-01-01", "days") / 14)), "days"), "%Y-%m-%d")
+let events = ["date_onset", "date_outcome"] |> flat_map(|what| cases |> to_records() |> filter(|r| r[what] != nil) |> map(|r| {key: f"{what} {period(r[what])} {r.sex} {r.case_type}"}))
+let biweekly = events |> count_by("key") |> sort_by(|r| r.key) |> map(|r| {
+    let part = split(r.key, " ")
+    {row: r.key, what: part[0], start: part[1], sex: part[2], case_type: part[3], count: r.count}
+})
+println(f"{len(biweekly)} rows with cases; outcomes from {biweekly |> filter(|r| r.what == "date_outcome") |> map(|r| r.start) |> min()}")
+
+# Draw the epidemic curve.
+# An SVG file is text: rectangles, lines and words with their places. These functions write it.
+let rect = |x, y, w, h, fill, opacity| f"<rect x='{x:.1f}' y='{y:.1f}' width='{w:.1f}' height='{h:.1f}' fill='{fill}' fill-opacity='{opacity}'/>"
+let stroke = |x1, y1, x2, y2, color, dash| f"<line x1='{x1:.1f}' y1='{y1:.1f}' x2='{x2:.1f}' y2='{y2:.1f}' stroke='{color}' stroke-dasharray='{dash}'/>"
+let words = |x, y, text, anchor, color, size| f"<text x='{x:.1f}' y='{y:.1f}' text-anchor='{anchor}' fill='{color}' font-size='{size}'>{text}</text>"
+let path = |points, close| "M" + (points |> map(|p| f"{p[0]:.1f},{p[1]:.1f}") |> join("L")) + (if close { "Z" } else { "" })
+let page = |width, height, marks| f"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}' viewBox='0 0 {width} {height}' font-family='sans-serif'><rect width='{width}' height='{height}' fill='white'/>{join(marks, "")}</svg>"
+let tick_step = |top| [1, 2, 5, 10, 20, 50, 100, 200, 250, 500, 1000] |> filter(|s| top / s <= 6) |> min()
+let blue = "#0077BB"
+# A panel for each value of `facet`, bars stacked by `fill`; `band` adds a fitted curve with its interval.
+fn curve(data, options, file) {
+    let rows = data |> enumerate() |> map(|p| {...p[1], at: p[0]})
+    let o = {days: 7, facet: nil, fill: nil, columns: 3, colors: [blue, "#33BBEE", "#009988"], by_panel: false, alpha: 0.7, fits: nil, date_format: "%b", title: "", xlabel: "Date", ylabel: "count", width: 560, height: 320, ...options}
+    let names = if o.facet == nil { [""] } else { rows |> map(|r| r[o.facet]) |> unique() }
+    let kinds = if o.fill == nil { [""] } else { rows |> map(|r| r[o.fill]) |> unique() |> sort() }
+    let starts = rows |> map(|r| r.start) |> unique() |> sort()
+    let first = starts[0]
+    let day_of = |date| date_diff(date, first, "days")
+    let span = day_of(starts[len(starts) - 1]) + o.days
+    # Kinds stand on top of each other, the first one at the top.
+    let place = |r| if o.fill == nil { 0 } else { index_of(kinds, r[o.fill]) }
+    let panel = |r| if o.facet == nil { 0 } else { index_of(names, r[o.facet]) }
+    let bars = rows |> filter(|r| r.count > 0) |> map(|r| {
+        let below = if o.fill == nil { 0 } else { rows |> filter(|q| q.start == r.start && panel(q) == panel(r) && (place(q) > place(r) || (place(q) == place(r) && q.at > r.at))) |> map(|q| q.count) |> sum() }
+        {panel: panel(r), x: day_of(r.start), low: below, high: below + r.count, color: o.colors[if o.by_panel { panel(r) } else { place(r) }]}
+    })
+    let top = bars |> map(|b| b.high) |> max()
+    let step = tick_step(top)
+    let lines = int(ceil(len(names) / o.columns))
+    let across = min([o.columns, len(names)])
+    let right = if o.fill == nil { 15 } else { 110 }
+    let wide = (o.width - 55 - right) / across
+    let tall = (o.height - 75) / lines
+    let marks = range(0, len(names)) |> flat_map(|p| {
+        let left = 55 + wide * (p % across)
+        let up = 30 + tall * int(floor(p / across))
+        let at_x = |d| left + d / span * (wide - 12)
+        let at_y = |n| up + 18 + (1 - n / top) * (tall - 40)
+        let months = starts |> map(|d| substr(d, 0, 7)) |> unique() |> filter(|m| f"{m}-01" >= first) |> filter(|m| contains(["01", "04", "07", "10"], substr(m, 5, 2)))
+        let grid = range(0, int(floor(top / step)) + 1) |> flat_map(|k| [stroke(left, at_y(k * step), left + wide - 12, at_y(k * step), "#dddddd", "0")] + if p % across == 0 { [words(left - 5, at_y(k * step) + 3, str(k * step), "end", "#444444", 10)] } else { [] })
+        let dates = months |> map(|m| words(at_x(day_of(f"{m}-01")), at_y(0) + 14, date_format(f"{m}-01", o.date_format), "middle", "#444444", 10))
+        let fits = if o.fits == nil { [] } else { o.fits |> filter(|r| r[o.facet] == names[p]) }
+        let mid = |r| at_x(day_of(r.start) + o.days / 2)
+        let ribbon = if len(fits) == 0 { [] } else { [f"<path d='{path((fits |> map(|r| [mid(r), at_y(r.high)])) + (reverse(fits) |> map(|r| [mid(r), at_y(r.low)])), true)}' fill='#f1de07' fill-opacity='0.5'/>", f"<path d='{path(fits |> map(|r| [mid(r), at_y(r.count)]), false)}' fill='none' stroke='black'/>"] }
+        grid + (bars |> filter(|b| b.panel == p) |> map(|b| rect(at_x(b.x), at_y(b.high), at_x(b.x + o.days) - at_x(b.x), at_y(b.low) - at_y(b.high), b.color, o.alpha))) + dates + ribbon + [words(left + wide / 2, up + 12, names[p], "middle", "black", 11)]
+    })
+    let legend = if o.fill == nil { [] } else { range(0, len(kinds)) |> flat_map(|k| [rect(o.width - 100, 60 + 20 * k, 13, 13, o.colors[k], o.alpha), words(o.width - 82, 71 + 20 * k, kinds[k], "start", "black", 11)]) }
+    let titles = [words(o.width / 2, 18, o.title, "middle", "black", 14), words(o.width / 2, o.height - 10, o.xlabel, "middle", "black", 12), f"<text transform='translate(14 {o.height / 2}) rotate(-90)' text-anchor='middle' font-size='12'>{o.ylabel}</text>"]
+    save_svg(page(o.width, o.height, marks + legend + titles), file)
+}
+curve(daily |> to_records(), {days: 1}, "daily.svg")
+curve(weekly |> to_records(), {}, "weekly.svg")
+curve(weekly |> to_records(), {title: "Epidemic curve, simulated outbreak", xlabel: "Time (in weeks)", ylabel: "Number of cases"}, "weekly_titled.svg")
+
+# Draw the groups.
+let named = grouped |> map(|r| {...r, group: f"{r.sex}, {r.case_type}"})
+curve(named, {facet: "group", width: 720, height: 420, xlabel: "Time (in weeks)", ylabel: "weekly cases"}, "weekly_groups.svg")
+curve(named, {fill: "case_type", facet: "sex", width: 720}, "weekly_types.svg")
+curve(named, {fill: "sex", facet: "case_type", width: 720}, "weekly_sexes.svg")
+curve(biweekly, {days: 14, fill: "case_type", facet: "what", columns: 1, height: 420}, "biweekly.svg")
+
+# Describe a curve.
+# Another outbreak, in which one case in five is a man.
+let other = simulate(19, 0.2)
+let by_sex = other |> epi_curve("date_onset", {interval: "week", group: "sex"}) |> to_records()
+let one_sex = |s| range(0, len(by_sex)) |> map(|i| {week: i, start: by_sex[i].start, label: by_sex[i].label, count: by_sex[i][s], sex: s})
+let summary = sexes |> map(|s| {
+    let rows = one_sex(s)
+    let top = rows |> reduce(|best, r| if r.count > best.count { r } else { best })
+    let fit = glm("count ~ week", table(rows |> take(15)), "poisson")
+    {sex: s, cases: rows |> map(|r| r.count) |> sum(), peak: top.count, peak_week: top.label, growth: fit.coefficients[1], doubling_weeks: log(2) / fit.coefficients[1]}
+})
+summary |> each(|r| println(f"{r.sex}: {r.cases} cases, peak {r.peak} in {r.peak_week}, doubling every {r.doubling_weeks:.1f} weeks at first"))
+
+# Fit the growth, with a band for its uncertainty.
+# With the weeks counted from week w, the intercept and its error are those of week w.
+fn fitted(s) {
+    let rows = one_sex(s) |> take(15)
+    rows |> map(|r| {
+        let fit = glm("count ~ from_here", table(rows |> map(|q| {count: q.count, from_here: q.week - r.week})), "poisson")
+        let error = 1.959963984540054 * fit.standard_errors[0]
+        {row: f"{s} {r.label}", sex: s, start: r.start, count: exp(fit.coefficients[0]), low: exp(fit.coefficients[0] - error), high: exp(fit.coefficients[0] + error)}
+    })
+}
+let growth = sexes |> flat_map(fitted)
+let last = growth |> filter(|r| r.start == growth[14].start)
+last |> each(|r| println(f"{r.sex}: {r.count:.1f} cases expected in week 15, between {r.low:.1f} and {r.high:.1f}"))
+curve(sexes |> flat_map(one_sex), {facet: "sex", alpha: 0.3, fits: growth, width: 720, xlabel: "Time (in weeks)", ylabel: "Number of new cases"}, "growth.svg")
+
+# Add up the cases.
+let running = weekly |> col("count") |> cumsum()
+let cumulative = weekly |> to_records() |> enumerate() |> map(|p| {start: p[1].start, count: running[p[0]]})
+let half = cumulative |> filter(|r| r.count >= nrow(cases) / 2)
+println(f"half of all cases by the week of {half[0].start}")
+curve(cumulative, {ylabel: "cumulative count"}, "cumulative.svg")
+
+# Work back to the exposure.
+# Measles: days from infection to illness, log-normal (Lessler and others, 2009).
+let incubation = range(0, 251) |> map(|i| i / 10) |> map(|d| {days: d, density: if d == 0 { 0.0 } else { exp(-((log(d) - 2.526) ** 2) / (2 * 0.207 ** 2)) / (d * 0.207 * sqrt(2 * pi())) }})
+println(f"measles: half fall ill within {exp(2.526):.1f} days, 95 of 100 between {exp(2.526 - 1.96 * 0.207):.1f} and {exp(2.526 + 1.96 * 0.207):.1f}")
+save_svg(plot(table(incubation), {type: "line", x: "days", y: "density", width: 560, height: 320, xlabel: "Days since infection", ylabel: "Density"}), "incubation.svg")
+
+# A meal shared on day 0 to 2, and an incubation period of 3 to 7 days.
+let meal = [{day: 3, cases: 1}, {day: 4, cases: 3}, {day: 5, cases: 6}, {day: 6, cases: 5}, {day: 7, cases: 3}, {day: 8, cases: 2}, {day: 9, cases: 1}]
+let ill = meal |> map(|r| r.day)
+println(f"first case on day {min(ill)}, last on day {max(ill)}: exposed between day {min(ill) - 3} and day {max(ill) - 7}")
+let px = |day| 55 + 57 * day
+let py = |count| 335 - 36 * count
+save_svg(page(640, 380, [rect(px(0), py(8.2), px(2) - px(0), py(0) - py(8.2), "red", 0.15)]
+    + (meal |> map(|r| rect(px(r.day - 0.4), py(r.cases), px(0.8) - px(0), py(0) - py(r.cases), "steelblue", 1)))
+    + [stroke(px(0), py(0), px(10), py(0), "black", "0"), stroke(px(3), py(0), px(3), py(8.2), "darkgreen", "5"), stroke(px(9), py(0), px(9), py(8.2), "purple", "5"),
+        stroke(px(0), py(6.8), px(3), py(6.8), "darkgreen", "0"), words(px(1.5), py(7), "Shortest incubation", "middle", "darkgreen", 12), stroke(px(2), py(7.5), px(9), py(7.5), "purple", "0"), words(px(5.5), py(7.7), "Longest incubation", "middle", "purple", 12),
+        words(px(1), py(4.8), "Exposed here", "middle", "red", 12), words(px(3.15), py(6.3), "First case", "start", "darkgreen", 12), words(px(8.85), py(6.3), "Last case", "end", "purple", 12),
+        words(320, 20, "Work back from the first and the last case", "middle", "black", 14), words(px(5), 372, "Day", "middle", "black", 12), "<text transform='translate(14 190) rotate(-90)' text-anchor='middle' font-size='12'>Number of cases</text>"]
+    + (range(0, 11) |> map(|d| words(px(d), 352, str(d), "middle", "#444444", 10))) + ([0, 2, 4, 6, 8] |> map(|n| words(48, py(n) + 3, str(n), "end", "#444444", 10)))), "exposure.svg")
+
+# Make the plot your own.
+curve(daily |> to_records(), {days: 1, colors: ["steelblue"], alpha: 1, title: "Daily outbreak cases", ylabel: "Number of new cases", date_format: "%d %b"}, "daily_styled.svg")
+let daily_sexes = cases |> epi_curve("date_onset", {interval: "day", group: "sex"}) |> to_records() |> flat_map(|r| sexes |> map(|s| {start: r.start, sex: s, count: r[s]}))
+curve(daily_sexes, {days: 1, facet: "sex", by_panel: true, colors: ["steelblue", "palevioletred"], alpha: 1, width: 720, title: "Daily outbreak cases by sex", ylabel: "Number of cases", date_format: "%d %b"}, "daily_sexes.svg")
+
+write_csv(cases, "linelist.csv")
+write_csv(daily, "daily.csv")
+write_csv(weekly, "weekly.csv")
+write_csv(table(grouped), "groups.csv")
+write_csv(table(biweekly) |> select("row", "what", "start", "sex", "case_type", "count"), "biweekly.csv")
+write_csv(table(summary), "summary.csv")
+write_csv(table(growth), "growth.csv")

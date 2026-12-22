@@ -1,0 +1,574 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "1.9.2",
+      "system": "win32 x64",
+      "inputs": "87448aa3aea3424c",
+      "seconds": 0.5,
+      "output": "1007 cases from 2023-01-01 to 2023-11-09, 139 deaths\ncase 1: m, 15, confirmed, ill on 2023-01-01, recovered\ncase 2: f, 17, confirmed, ill on 2023-01-03, recovered\ncase 3: f, 50, probable, ill on 2023-01-04, recovered\n313 days, 41 without a case; most on 2023-06-18: 12\n46 weeks, 0 without a case; most in 2023-W22: 55\n276 rows for 6 groups, 233 of them with cases\nwomen 501, men 506; confirmed 506, probable 291, suspected 210\n204 rows with cases; outcomes from 2023-01-19\nf: 1173 cases, peak 91 in 2023-W25, doubling every 5.9 weeks at first\nm: 327 cases, peak 30 in 2023-W22, doubling every 5.5 weeks at first\nf: 27.4 cases expected in week 15, between 22.1 and 34.1\nm: 8.5 cases expected in week 15, between 5.7 and 12.6\nhalf of all cases by the week of 2023-06-05\nmeasles: half fall ill within 12.5 days, 95 of 100 between 8.3 and 18.8\nfirst case on day 3, last on day 9: exposed between day 0 and day 2",
+      "tables": "7220e58b15f14675"
+    },
+    "incidence2": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "2.6.4",
+      "system": "win32 x64",
+      "inputs": "deaca6fd5b33036d",
+      "seconds": 3.8,
+      "output": "1007 cases from 2023-01-01 to 2023-11-09, 139 deaths\ncase 1: m, 15, confirmed, ill on 2023-01-01, recovered\ncase 2: f, 17, confirmed, ill on 2023-01-03, recovered\ncase 3: f, 50, probable, ill on 2023-01-04, recovered\n313 days, 41 without a case; most on 2023-06-18: 12\n46 weeks, 0 without a case; most in 2023-W22: 55\n276 rows for 6 groups, 233 of them with cases\nwomen 501, men 506; confirmed 506, probable 291, suspected 210\n204 rows with cases; outcomes from 2023-01-19\nf: 1173 cases, peak 91 in 2023-W25, doubling every 5.9 weeks at first\nm: 327 cases, peak 30 in 2023-W22, doubling every 5.5 weeks at first\nf: 27.4 cases expected in week 15, between 22.1 and 34.1\nm: 8.5 cases expected in week 15, between 5.7 and 12.6\nhalf of all cases by the week of 2023-06-05\nmeasles: half fall ill within 12.5 days, 95 of 100 between 8.3 and 18.8\nfirst case on day 3, last on day 9: exposed between day 0 and day 2",
+      "tables": "259f750778e4c02b"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "0.15.0",
+      "system": "win32 x64",
+      "inputs": "d81adee75effbf90",
+      "seconds": 4.8,
+      "output": "1007 cases from 2023-01-01 to 2023-11-09, 139 deaths\ncase 1: m, 15, confirmed, ill on 2023-01-01, recovered\ncase 2: f, 17, confirmed, ill on 2023-01-03, recovered\ncase 3: f, 50, probable, ill on 2023-01-04, recovered\n313 days, 41 without a case; most on 2023-06-18: 12\n46 weeks, 0 without a case; most in 2023-W22: 55\n276 rows for 6 groups, 233 of them with cases\nwomen 501, men 506; confirmed 506, probable 291, suspected 210\n204 rows with cases; outcomes from 2023-01-19\nf: 1173 cases, peak 91 in 2023-W25, doubling every 5.9 weeks at first\nm: 327 cases, peak 30 in 2023-W22, doubling every 5.5 weeks at first\nf: 27.4 cases expected in week 15, between 22.1 and 34.1\nm: 8.5 cases expected in week 15, between 5.7 and 12.6\nhalf of all cases by the week of 2023-06-05\nmeasles: half fall ill within 12.5 days, 95 of 100 between 8.3 and 18.8\nfirst case on day 3, last on day 9: exposed between day 0 and day 2",
+      "tables": "13e8c5a010b67ca2"
+    }
+  },
+  "comparisons": {
+    "incidence2": [
+      {
+        "table": "linelist.csv",
+        "column": "sex",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "age",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "case_type",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "date_onset",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "date_admission",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "outcome",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "date_outcome",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "daily.csv",
+        "column": "count",
+        "rows": 313,
+        "same": 313,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "weekly.csv",
+        "column": "count",
+        "rows": 46,
+        "same": 46,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "count",
+        "rows": 276,
+        "same": 276,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "biweekly.csv",
+        "column": "count",
+        "rows": 204,
+        "same": 204,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "cases",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "peak",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "peak_week",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "growth",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.062816477365031e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "doubling_weeks",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.062817723534516e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "growth.csv",
+        "column": "count",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 2.6781976225815532e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "growth.csv",
+        "column": "low",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 9.846840961839917e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "growth.csv",
+        "column": "high",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 9.841484495832406e-8,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "linelist.csv",
+        "column": "sex",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "age",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "case_type",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "date_onset",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "date_admission",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "outcome",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "linelist.csv",
+        "column": "date_outcome",
+        "rows": 1007,
+        "same": 1007,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "daily.csv",
+        "column": "count",
+        "rows": 313,
+        "same": 313,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "weekly.csv",
+        "column": "count",
+        "rows": 46,
+        "same": 46,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "count",
+        "rows": 276,
+        "same": 276,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "biweekly.csv",
+        "column": "count",
+        "rows": 204,
+        "same": 204,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "cases",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "peak",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "peak_week",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "growth",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 4.4262074045365906e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "doubling_weeks",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.2140544146978514e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "growth.csv",
+        "column": "count",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 5.382121787450572e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "growth.csv",
+        "column": "low",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 4.463363703466248e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "growth.csv",
+        "column": "high",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 4.4633672414274597e-10,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "daily.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/daily.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-daily.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-daily.svg"
+      }
+    },
+    "weekly.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/weekly.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-weekly.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-weekly.svg"
+      }
+    },
+    "weekly_titled.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/weekly_titled.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-weekly_titled.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-weekly_titled.svg"
+      }
+    },
+    "weekly_groups.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/weekly_groups.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-weekly_groups.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-weekly_groups.svg"
+      }
+    },
+    "weekly_types.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/weekly_types.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-weekly_types.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-weekly_types.svg"
+      }
+    },
+    "weekly_sexes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/weekly_sexes.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-weekly_sexes.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-weekly_sexes.svg"
+      }
+    },
+    "biweekly.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/biweekly.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-biweekly.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-biweekly.svg"
+      }
+    },
+    "growth.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/growth.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-growth.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-growth.svg"
+      }
+    },
+    "cumulative.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cumulative.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-cumulative.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-cumulative.svg"
+      }
+    },
+    "incubation.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/incubation.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-incubation.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-incubation.svg"
+      }
+    },
+    "exposure.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/exposure.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-exposure.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-exposure.svg"
+      }
+    },
+    "daily_styled.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/daily_styled.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-daily_styled.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-daily_styled.svg"
+      }
+    },
+    "daily_sexes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/daily_sexes.svg"
+      },
+      "incidence2": {
+        "state": "SAVED",
+        "file": "figures/incidence2-daily_sexes.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-daily_sexes.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-22",
+    "inputs": "c899e9b87b2c3f03"
+  },
+  "problems": []
+}

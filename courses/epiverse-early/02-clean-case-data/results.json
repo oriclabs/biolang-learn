@@ -1,0 +1,474 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "1.9.2",
+      "system": "win32 x64",
+      "inputs": "343c2a2826d94133",
+      "seconds": 20.4,
+      "output": "15003 rows, 9 columns: , case id, age, gender, status, date onset, date sample, lab, region\nage: missing 6.6%, numbers 89.4%, dates 0.0%, text 10.6%\ngender: missing 15.8%, numbers 5.6%, dates 0.0%, text 94.4%\nstatus: missing 10.6%, numbers 0.0%, dates 0.0%, text 100.0%\ndate onset: missing 0.0%, numbers 0.0%, dates 100.0%, text 0.0%\ndate sample: missing 0.0%, numbers 0.0%, dates 100.0%, text 0.0%\nregion: missing 0.0%, numbers 0.0%, dates 0.0%, text 100.0%\nnames: row, case_id, age, gender, status, date_onset, date_sample, lab, region\ncolumns left: row, case_id, age, gender, status, date_onset, date_sample\nsmall example: columns a, b, 2 rows\n3 repeated rows removed, 15000 left\nsmall example: 6 of 12 values are missing\nmissing: age 986, gender 2368, status 1593, date_onset 3, date_sample 2\ncase 14905: onset 2015-03-15, sample 2015-04-06\ncase 13043: onset 2013-09-11, sample 2014-01-03\ncase 14364: onset 2014-02-09, sample 2015-03-03\ncase 14675: onset 2014-10-19, sample 2014-12-31\nno date can be read from 1259 onsets, such as Dec /29/Y and Apr /06/Y\nfirst 100 cases: 63 with both dates, 24 sampled before they fell ill, 39 in order\nall cases: 13736 with both dates, 676 in the wrong order\n11972 people with a delay from 0 to 49 days: median 5, mean 5.81\nwritten 9 ways before: female 6114, male 6518, not known 2368\ntwenty-five is 25.0; ages known 14014, mean 34.82, highest 100.0\n15000 rows, 8 columns\ncase numbers from 1 to 15000, 1143 used again\ndate_onset: 1833 with slashes, 1136 surely month first, 0 surely day first, 642 could be either\ndate_sample: 2087 with slashes, 1265 surely month first, 0 surely day first, 755 could be either\nread with the month first, 642 onsets and 755 samples change; 678 are in the wrong order\nPS001P2: admitted 0 days after the test, born 1972-06-01, 52 years and 7 months\nPS002P2: admitted 27 days after the test, born 1952-02-20, 72 years and 10 months\nPS004P2-1: admitted 4 days after the test, born 1961-06-15, 63 years and 6 months\nPS003P2: admitted 10 days after the test, born 1947-11-11, 77 years and 1 months\nP0005P2: admitted 1 days after the test, born 2000-09-26, 24 years and 3 months\nPS006P2: admitted -74 days after the test, born nil, nil years and nil months\nPB500P2: admitted 9 days after the test, born 1989-11-03, 35 years and 2 months\nPS008P2: admitted -210 days after the test, born 1976-10-05, 48 years and 2 months\nPS010P2: admitted 4 days after the test, born 1991-09-23, 33 years and 3 months\nPS011P2: admitted 2 days after the test, born 1991-02-08, 33 years and 10 months",
+      "tables": "21f85a97653910f3"
+    },
+    "cleanepi": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "1.1.2",
+      "system": "win32 x64",
+      "inputs": "f6fc6dfa1bd32cd9",
+      "seconds": 6.5,
+      "output": "15003 rows, 9 columns: V1, case id, age, gender, status, date onset, date sample, lab, region\nage: missing 6.6%, numbers 89.4%, dates 0.0%, text 10.6%\ngender: missing 15.8%, numbers 5.6%, dates 0.0%, text 94.4%\nstatus: missing 10.6%, numbers 0.0%, dates 0.0%, text 100.0%\ndate onset: missing 0.0%, numbers 0.0%, dates 100.0%, text 0.0%\ndate sample: missing 0.0%, numbers 0.0%, dates 100.0%, text 0.0%\nregion: missing 0.0%, numbers 0.0%, dates 0.0%, text 100.0%\nnames: row, case_id, age, gender, status, date_onset, date_sample, lab, region\ncolumns left: row, case_id, age, gender, status, date_onset, date_sample\nsmall example: columns a, b, 2 rows\n3 repeated rows removed, 15000 left\nsmall example: 6 of 12 values are missing\nmissing: age 986, gender 2368, status 1593, date_onset 3, date_sample 2\ncase 14905: onset 2015-03-15, sample 2015-04-06\ncase 13043: onset 2013-09-11, sample 2014-01-03\ncase 14364: onset 2014-02-09, sample 2015-03-03\ncase 14675: onset 2014-10-19, sample 2014-12-31\nno date can be read from 1259 onsets, such as Dec /29/Y and Apr /06/Y\nfirst 100 cases: 63 with both dates, 24 sampled before they fell ill, 39 in order\nall cases: 13736 with both dates, 676 in the wrong order\n11972 people with a delay from 0 to 49 days: median 5, mean 5.81\nwritten 9 ways before: female 6114, male 6518, not known 2368\ntwenty-five is 25.0; ages known 14014, mean 34.82, highest 100.0\n15000 rows, 8 columns\ncase numbers from 1 to 15000, 1143 used again\ndate_onset: 1833 with slashes, 1136 surely month first, 0 surely day first, 642 could be either\ndate_sample: 2087 with slashes, 1265 surely month first, 0 surely day first, 755 could be either\nread with the month first, 642 onsets and 755 samples change; 678 are in the wrong order\nPS001P2: admitted 0 days after the test, born 1972-06-01, 52 years and 7 months\nPS002P2: admitted 27 days after the test, born 1952-02-20, 72 years and 10 months\nPS004P2-1: admitted 4 days after the test, born 1961-06-15, 63 years and 6 months\nPS003P2: admitted 10 days after the test, born 1947-11-11, 77 years and 1 months\nP0005P2: admitted 1 days after the test, born 2000-09-26, 24 years and 3 months\nPS006P2: admitted -74 days after the test, born NA, NA years and NA months\nPB500P2: admitted 9 days after the test, born 1989-11-03, 35 years and 2 months\nPS008P2: admitted -210 days after the test, born 1976-10-05, 48 years and 2 months\nPS010P2: admitted 4 days after the test, born 1991-09-23, 33 years and 3 months\nPS011P2: admitted 2 days after the test, born 1991-02-08, 33 years and 10 months",
+      "tables": "473904333e09c28d"
+    },
+    "pandas": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "3.1.2",
+      "system": "win32 x64",
+      "inputs": "825bf18c6b04b3c3",
+      "seconds": 1.4,
+      "output": "15003 rows, 9 columns: , case id, age, gender, status, date onset, date sample, lab, region\nage: missing 6.6%, numbers 89.4%, dates 0.0%, text 10.6%\ngender: missing 15.8%, numbers 5.6%, dates 0.0%, text 94.4%\nstatus: missing 10.6%, numbers 0.0%, dates 0.0%, text 100.0%\ndate onset: missing 0.0%, numbers 0.0%, dates 100.0%, text 0.0%\ndate sample: missing 0.0%, numbers 0.0%, dates 100.0%, text 0.0%\nregion: missing 0.0%, numbers 0.0%, dates 0.0%, text 100.0%\nnames: row, case_id, age, gender, status, date_onset, date_sample, lab, region\ncolumns left: row, case_id, age, gender, status, date_onset, date_sample\nsmall example: columns a, b, 2 rows\n3 repeated rows removed, 15000 left\nsmall example: 6 of 12 values are missing\nmissing: age 986, gender 2368, status 1593, date_onset 3, date_sample 2\ncase 14905: onset 2015-03-15, sample 2015-04-06\ncase 13043: onset 2013-09-11, sample 2014-01-03\ncase 14364: onset 2014-02-09, sample 2015-03-03\ncase 14675: onset 2014-10-19, sample 2014-12-31\nno date can be read from 1259 onsets, such as Dec /29/Y and Apr /06/Y\nfirst 100 cases: 63 with both dates, 24 sampled before they fell ill, 39 in order\nall cases: 13736 with both dates, 676 in the wrong order\n11972 people with a delay from 0 to 49 days: median 5, mean 5.81\nwritten 9 ways before: female 6114, male 6518, not known 2368\ntwenty-five is 25.0; ages known 14014, mean 34.82, highest 100.0\n15000 rows, 8 columns\ncase numbers from 1 to 15000, 1143 used again\ndate_onset: 1833 with slashes, 1136 surely month first, 0 surely day first, 642 could be either\ndate_sample: 2087 with slashes, 1265 surely month first, 0 surely day first, 755 could be either\nread with the month first, 642 onsets and 755 samples change; 678 are in the wrong order\nPS001P2: admitted 0 days after the test, born 1972-06-01, 52 years and 7 months\nPS002P2: admitted 27 days after the test, born 1952-02-20, 72 years and 10 months\nPS004P2-1: admitted 4 days after the test, born 1961-06-15, 63 years and 6 months\nPS003P2: admitted 10 days after the test, born 1947-11-11, 77 years and 1 months\nP0005P2: admitted 1 days after the test, born 2000-09-26, 24 years and 3 months\nPS006P2: admitted -74 days after the test, born NA, NA years and NA months\nPB500P2: admitted 9 days after the test, born 1989-11-03, 35 years and 2 months\nPS008P2: admitted -210 days after the test, born 1976-10-05, 48 years and 2 months\nPS010P2: admitted 4 days after the test, born 1991-09-23, 33 years and 3 months\nPS011P2: admitted 2 days after the test, born 1991-02-08, 33 years and 10 months",
+      "tables": "282e60b3205561e6"
+    }
+  },
+  "comparisons": {
+    "cleanepi": [
+      {
+        "table": "scan.csv",
+        "column": "missing",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.3634472757261866e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scan.csv",
+        "column": "number",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "scan.csv",
+        "column": "date",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "scan.csv",
+        "column": "text",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "missing.csv",
+        "column": "missing",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "case_id",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "age",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "gender",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "status",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "date_onset",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "date_sample",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "reporting_delay",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "formats.csv",
+        "column": "slashes",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "formats.csv",
+        "column": "month_first",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "formats.csv",
+        "column": "day_first",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "formats.csv",
+        "column": "either",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "positive_test",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "admission",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "days_to_admission",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "date_of_birth",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "age_in_years",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "remainder_months",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas": [
+      {
+        "table": "scan.csv",
+        "column": "missing",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.108726671862665e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scan.csv",
+        "column": "number",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "scan.csv",
+        "column": "date",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "scan.csv",
+        "column": "text",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "missing.csv",
+        "column": "missing",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "case_id",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "age",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "gender",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "status",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "date_onset",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "date_sample",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cleaned.csv",
+        "column": "reporting_delay",
+        "rows": 15000,
+        "same": 15000,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "formats.csv",
+        "column": "slashes",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "formats.csv",
+        "column": "month_first",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "formats.csv",
+        "column": "day_first",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "formats.csv",
+        "column": "either",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "positive_test",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "admission",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "days_to_admission",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "date_of_birth",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "age_in_years",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "patients.csv",
+        "column": "remainder_months",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "delays.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/delays.svg"
+      },
+      "cleanepi": {
+        "state": "SAVED",
+        "file": "figures/cleanepi-delays.svg"
+      },
+      "pandas": {
+        "state": "SAVED",
+        "file": "figures/pandas-delays.svg"
+      }
+    },
+    "admissions.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/admissions.svg"
+      },
+      "cleanepi": {
+        "state": "SAVED",
+        "file": "figures/cleanepi-admissions.svg"
+      },
+      "pandas": {
+        "state": "SAVED",
+        "file": "figures/pandas-admissions.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-22",
+    "inputs": "a2af8d4299cca311"
+  },
+  "problems": []
+}

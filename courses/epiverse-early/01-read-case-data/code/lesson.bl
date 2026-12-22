@@ -1,0 +1,54 @@
+# Read case data: a table from a file, a file inside an archive, and a database of linked tables.
+# Data of the course: Ebola cases by day, and the 2023 Marburg outbreak in Equatorial Guinea.
+
+# Read a table from a file.
+let daily = read_csv("data/ebola_cases_2.csv")
+println(f"{nrow(daily)} days, columns {colnames(daily) |> join(", ")}")
+println(f"{daily |> col("confirm") |> sum()} confirmed cases")
+
+# The date is spread over three columns: one date is easier to use.
+let two = |n| pad_left(str(n), 2, "0")
+let days = daily |> mutate("date", |r| f"{r.year}-{two(r.month)}-{two(r.day)}") |> select("date", "confirm")
+let dates = days |> col("date")
+println(f"from {dates[0]} to {dates[len(dates) - 1]}")
+
+# Plot the cases of each day.
+# One value for each case, the days since the first one: then a histogram with a bar per day is the plot.
+let since = days |> to_records() |> flat_map(|r| range(0, r.confirm) |> map(|i| date_diff(r.date, dates[0], "days")))
+save_svg(histogram(since, {bins: max(since) + 1, width: 560, height: 320, title: "", xlabel: f"Days since {dates[0]}", ylabel: "Confirmed cases"}), "daily_cases.svg")
+
+# Read a file inside an archive.
+let path = unzip("data/Marburg.zip", ".")[0]
+let marburg = read_csv(path)
+println(f"{nrow(marburg)} people, {ncol(marburg)} columns")
+
+# Two spellings of "not known" become missing values.
+let known = |v| if v == nil || v == "NK" { nil } else { v }
+let people = marburg |> to_records() |> map(|r| {id: r.ID, gender: r.Gender, age: r.Age, district: known(r.Location_District)})
+let reports = marburg |> to_records() |> map(|r| {id: r.ID, status: r.Case_status, outcome: known(r.Outcome), died: known(r.Date_death)})
+println(f"district not known for {people |> filter(|p| p.district == nil) |> len()}, outcome for {reports |> filter(|p| p.outcome == nil) |> len()}")
+
+# Put the tables in a database.
+let db = sqlite()
+sql(db, "CREATE TABLE people (id INTEGER PRIMARY KEY, gender TEXT, age TEXT, district TEXT)")
+sql(db, "CREATE TABLE reports (id INTEGER REFERENCES people (id), status TEXT, outcome TEXT, died TEXT)")
+println(f"{sql_insert(db, "people", people)} people and {sql_insert(db, "reports", reports)} reports stored")
+println(f"tables: {sql_tables(db) |> join(", ")}")
+
+# Ask the database a question.
+let women = sql(db, "SELECT id, gender, age, district FROM people WHERE gender = 'female' AND district IS NOT NULL ORDER BY id DESC LIMIT 5")
+women |> to_records() |> each(|r| println(f"{r.id}: {r.gender}, {r.age}, {r.district}"))
+
+# Join two tables in the database.
+let bata = sql(db, "SELECT people.id, age, status, outcome, died FROM people LEFT JOIN reports ON people.id = reports.id WHERE district = ? AND outcome = 'death' ORDER BY died IS NULL, died, people.id", ["Bata"])
+println(f"{nrow(bata)} deaths in Bata, the first on {(bata |> col("died"))[0]}")
+
+# Take only the answer.
+let districts = sql(db, "SELECT coalesce(district, 'not known') AS district, count(*) AS people, sum(status = 'confirmed') AS confirmed, sum(status = 'probable') AS probable, sum(outcome = 'death') AS deaths FROM people LEFT JOIN reports ON people.id = reports.id WHERE status <> 'discarded' GROUP BY 1 ORDER BY 2 DESC, 1")
+districts |> to_records() |> each(|r| println(f"{r.district}: {r.people} people, {r.confirmed} confirmed, {r.probable} probable, {r.deaths} deaths"))
+sql_close(db)
+
+write_csv(days, "daily.csv")
+write_csv(women, "women.csv")
+write_csv(bata, "bata.csv")
+write_csv(districts, "districts.csv")
