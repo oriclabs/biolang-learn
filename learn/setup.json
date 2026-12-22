@@ -252,5 +252,25 @@
     "text": "Download <a href=\"https://www.bioinformatics.babraham.ac.uk/projects/fastqc/\">FastQC 0.12.1</a> and put its <code>fastqc</code> on the PATH, or name it in the FASTQC environment variable; it needs Java 11 or later. bwa 0.7.17, samtools 1.9, bcftools 1.8 and Perl 5.32 run in their BioContainers images, which the program pulls: install <a href=\"https://docs.docker.com/get-docker/\">Docker</a> or <a href=\"https://podman.io/\">Podman</a> and start it before running.",
     "install": "pip install pandas",
     "check": "fastqc --version"
+  },
+  "rio-dbi": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"rio\", \"DBI\", \"RSQLite\", \"dbplyr\", \"ggplot2\"))",
+    "check": "Rscript -e \"packageVersion('rio')\""
+  },
+  "cleanepi": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"cleanepi\", \"numberize\", \"rio\", \"dplyr\", \"ggplot2\"))",
+    "check": "Rscript -e \"packageVersion('cleanepi')\""
+  },
+  "linelist": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"linelist\", \"rio\", \"dplyr\"))",
+    "check": "Rscript -e \"packageVersion('linelist')\""
+  },
+  "incidence2": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"incidence2\", \"dplyr\", \"tidyr\", \"ggplot2\"))",
+    "check": "Rscript -e \"packageVersion('incidence2')\""
   }
 }

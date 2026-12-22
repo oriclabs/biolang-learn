@@ -1,0 +1,13 @@
+let cases = read_csv("data/cleaned_data.csv")
+
+# 1. Is every age between 0 and 120?
+let ages = cases |> col("age") |> filter(|v| v != nil)
+println(f"1. {ages |> all(|v| v >= 0 && v <= 120)}: from {min(ages)} to {max(ages)}")
+
+# 2. Is every case number used once?
+let ids = cases |> col("case_id")
+println(f"2. {len(unique(ids)) == len(ids)}: {len(ids) - len(unique(ids))} of {len(ids)} rows repeat a number")
+
+# 3. Which of these columns are missing today?
+let wanted = ["case_id", "date_onset", "outcome", "hospital"]
+println(f"3. {wanted |> filter(|name| !contains(colnames(cases), name)) |> join(" and ")}")

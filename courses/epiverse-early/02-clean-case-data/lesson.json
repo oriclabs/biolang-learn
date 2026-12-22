@@ -1,0 +1,277 @@
+{
+ "schema": 3,
+ "id": "epiverse-clean-case-data",
+ "type": "lesson",
+ "title": "Clean a messy table of cases, and question the dates",
+ "summary": "15,003 simulated Ebola cases with repeated rows, ages in words and dates written in four ways, cleaned step by step, and a check that finds hundreds of dates read the wrong way round.",
+ "category": "Public health",
+ "tags": [
+  "cleaning",
+  "dates",
+  "missing data",
+  "outbreak"
+ ],
+ "level": "Beginner",
+ "minutes": 70,
+ "needs": [
+  "Lesson 1 of this course: read a table"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "epiverse-early",
+  "title": "Outbreak analytics, the first steps, in every language",
+  "order": 2
+ },
+ "source": {
+  "title": "Outbreak analytics early tasks",
+  "authors": "Epiverse-TRACE",
+  "url": "https://epiverse-trace.github.io/tutorials-early/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the episode in its order. \"Question the guess\" is our addition, and so are the counts of repeated case numbers. The dates of birth in the last step are read with the month first, so some ages differ from the course's. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/simulated_ebola_2.csv",
+   "title": "15,003 simulated Ebola cases with the faults of real data",
+   "url": "https://raw.githubusercontent.com/epiverse-trace/tutorials-early/19cee1ed0e0418c9f821753b92776e059e4534bb/episodes/data/simulated_ebola_2.csv",
+   "page": "https://epiverse-trace.github.io/tutorials-early/",
+   "bytes": 1095133,
+   "sha256": "5117f72b10ea388b8007862811fa293f0b4d25748557dc41b939d6d50b972d9e"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Clean case data",
+   "url": "https://github.com/epiverse-trace/tutorials-early/blob/19cee1ed0e0418c9f821753b92776e059e4534bb/episodes/clean-data.Rmd"
+  }
+ ],
+ "references": [
+  {
+   "id": "cleanepi",
+   "name": "R",
+   "tool": "cleanepi, numberize, dplyr and ggplot2",
+   "file": "reference/cleaning.R",
+   "run": "Rscript cleaning.R",
+   "made": "The course's tool, cleanepi, does the cleaning. The counts it doesn't make are ours, in base R",
+   "differences": []
+  },
+  {
+   "id": "pandas",
+   "name": "Python reference",
+   "tool": "pandas and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "scan.csv",
+   "rows": "columns",
+   "what": "What each column holds, as a share in percent",
+   "columns": [
+    "missing",
+    "number",
+    "date",
+    "text"
+   ]
+  },
+  {
+   "file": "missing.csv",
+   "rows": "columns",
+   "what": "Missing values after cleaning",
+   "columns": [
+    "missing"
+   ]
+  },
+  {
+   "file": "cleaned.csv",
+   "rows": "cases",
+   "what": "The cleaned table",
+   "columns": [
+    "case_id",
+    "age",
+    "gender",
+    "status",
+    "date_onset",
+    "date_sample",
+    "reporting_delay"
+   ]
+  },
+  {
+   "file": "formats.csv",
+   "rows": "columns",
+   "what": "How the dates with slashes are written",
+   "columns": [
+    "slashes",
+    "month_first",
+    "day_first",
+    "either"
+   ]
+  },
+  {
+   "file": "patients.csv",
+   "rows": "patients",
+   "what": "Ten patients, their wait and their age",
+   "columns": [
+    "positive_test",
+    "admission",
+    "days_to_admission",
+    "date_of_birth",
+    "age_in_years",
+    "remainder_months"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "delays.svg",
+   "what": "Days from falling ill to the sample",
+   "step": "Measure the time between two dates.",
+   "references": {
+    "cleanepi": "delays.svg",
+    "pandas": "delays.svg"
+   }
+  },
+  {
+   "file": "admissions.svg",
+   "what": "Days from a positive test to admission, without the two impossible ones",
+   "step": "Practise on ten patients.",
+   "references": {
+    "cleanepi": "admissions.svg",
+    "pandas": "admissions.svg"
+   }
+  }
+ ],
+ "columns": {
+  "column": "Column",
+  "missing": "Missing",
+  "number": "Numbers",
+  "date": "Dates",
+  "text": "Text",
+  "row": "Row",
+  "case_id": "Case",
+  "age": "Age",
+  "gender": "Gender",
+  "status": "Status",
+  "date_onset": "Fell ill",
+  "date_sample": "Sample",
+  "reporting_delay": "Days between",
+  "slashes": "With slashes",
+  "month_first": "Surely month first",
+  "day_first": "Surely day first",
+  "either": "Could be either",
+  "study_id": "Patient",
+  "positive_test": "Positive test",
+  "admission": "Admitted",
+  "days_to_admission": "Days to admission",
+  "date_of_birth": "Born",
+  "age_in_years": "Age in years",
+  "remainder_months": "and months"
+ },
+ "checks": [
+  {
+   "what": "Repeated rows",
+   "pattern": "^(\\d+) repeated rows removed"
+  },
+  {
+   "what": "Dates that can't be read",
+   "pattern": "no date can be read from (\\d+) onsets"
+  },
+  {
+   "what": "Wrong order among the first 100",
+   "pattern": "first 100 cases: .* (\\d+) sampled before"
+  },
+  {
+   "what": "Wrong order in all",
+   "pattern": "with both dates, (\\d+) in the wrong order"
+  },
+  {
+   "what": "Median delay",
+   "pattern": "0 to 49 days: median (\\d+)"
+  },
+  {
+   "what": "Women",
+   "pattern": "female (\\d+)"
+  },
+  {
+   "what": "Onsets that change with the month first",
+   "pattern": "month first, (\\d+) onsets"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Tidy column names",
+    "rename(t, old, new)",
+    "cleanepi::standardize_column_names(t)",
+    "t.rename(columns=f)"
+   ],
+   [
+    "Remove repeated rows",
+    "distinct(t)",
+    "cleanepi::remove_duplicates(t)",
+    "t.drop_duplicates()"
+   ],
+   [
+    "Missing values",
+    "mutate(t, name, |r| ...)",
+    "cleanepi::replace_missing_values(t)",
+    "t.mask(is_missing)"
+   ],
+   [
+    "Dates",
+    "date_parse and regex_match",
+    "cleanepi::standardize_dates(t)",
+    "pd.to_datetime(column, format=...)"
+   ],
+   [
+    "Days between two dates",
+    "date_diff(a, b, \"days\")",
+    "cleanepi::timespan(t, ...)",
+    "(a - b).dt.days"
+   ],
+   [
+    "Codes",
+    "dictionary[value]",
+    "cleanepi::clean_using_dictionary(t, d)",
+    "column.map(dictionary)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "2: confirmed, suspected",
+   "1, 1, 0, 0, 1",
+   "29 days"
+  ]
+ }
+}
