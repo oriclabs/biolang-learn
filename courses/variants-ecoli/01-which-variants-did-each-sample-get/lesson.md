@@ -32,8 +32,8 @@ columns taken from the VCF file of each sample.
 A **SNP** changes one base, so its `ALT` is one letter; an insertion or deletion has a longer
 one. Of the 801 calls, 707 are SNPs: 211 to A, 139 to C, 154 to G and 203 to T. In the course
 these are a factor, and `plot()` of a factor draws one bar for each level, in alphabetical
-order: here a bar layer that counts the rows of each base, in the plain look of R's base
-graphics (`theme: "base"`).
+order. Here `plot()` with `type: "bar"` draws them from the counts. The colours only tell the
+bars apart; R draws them all grey.
 
 The second plot puts the bars from the rarest base to the commonest, as the course does by
 giving the factor its levels in order of their counts: C, G, T, A.

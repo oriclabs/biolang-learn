@@ -2,9 +2,10 @@
 // the SNPs change to, and the counts that sum up each sample.
 // Three E. coli samples from a long-term evolution experiment, each called
 // against the ancestor's genome. One row per variant of a sample.
+import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create({ write: true });
+const bl = await BioLang.create();
 const variants = bl.readCsv("data/combined_tidy_vcf.csv").toRows();
 console.log(`variants ${variants.length} columns ${Object.keys(variants[0]).length}`);
 
@@ -15,14 +16,13 @@ const counts = new Map();
 for (const s of snps) counts.set(s.ALT, (counts.get(s.ALT) ?? 0) + 1);
 const bases = [...counts].map(([base, count]) => ({ base, count })).sort((a, b) => (a.base < b.base ? -1 : 1));
 for (const b of bases) console.log(`${b.base} ${b.count}`);
-const bars = (levels) => bl.layeredPlot(bl.table(snps), {
-  x: "ALT", x_levels: levels, theme: "base", width: 504, height: 504,
-  xlabel: "", ylabel: "", legend: false, layers: [{ geom: "bar" }],
+const bars = (counted) => bl.plot(bl.table(counted), {
+  type: "bar", x: "base", y: "count", width: 504, height: 504,
 });
-bl.saveSvg(bars(bases.map((b) => b.base)), "snps.svg");
+writeFileSync("snps.svg", bars(bases));
 // The same bars from the rarest base to the commonest.
 const rising = [...bases].sort((a, b) => a.count - b.count);
-bl.saveSvg(bars(rising.map((b) => b.base)), "snps_ordered.svg");
+writeFileSync("snps_ordered.svg", bars(rising));
 console.log(`rarest ${rising[0].base} commonest ${rising[3].base}`);
 
 // Which calls pass a filter?
@@ -59,6 +59,7 @@ for (const s of samples) console.log(`${s.sample_id} ${s.variants} variants, ${s
 console.log(`indels ${variants.filter((v) => v.INDEL).length}`);
 
 // Save the results.
-bl.writeCsv(bl.table(bases), "alt_bases.csv");
-bl.writeCsv(bl.table(samples), "samples.csv");
+const csv = (file, rows) => writeFileSync(file, [Object.keys(rows[0]), ...rows.map(Object.values)].map((r) => r.join(",") + "\n").join(""));
+csv("alt_bases.csv", bases);
+csv("samples.csv", samples);
 console.log("saved alt_bases.csv samples.csv snps.svg snps_ordered.svg");

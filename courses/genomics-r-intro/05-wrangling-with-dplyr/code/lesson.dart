@@ -43,7 +43,7 @@ void main() {
 
   // Read the table.
   // BioLang reads the CSV file; Dart does the wrangling.
-  final table = bl.toTable(bl.readCsv('data/combined_tidy_vcf.csv'));
+  final table = bl.readCsv('data/combined_tidy_vcf.csv') as BlTable;
   final names = table.columns;
   final variants = table.toRecords();
   print('rows ${variants.length} columns ${names.length}');

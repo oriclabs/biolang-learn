@@ -15,7 +15,7 @@ for col in ["POS", "QUAL", "DP"] {
 # Keep four columns.
 # R's variants[, c(1:3, 6)] keeps the 1st to 3rd and the 6th column.
 let names = columns(variants)
-let subset = variants |> select([0, 1, 2, 5] |> map(|i| names[i]))
+let subset = variants |> select(...([0, 1, 2, 5] |> map(|i| names[i])))
 println(f"subset {columns(subset) |> join(\" \")}")
 let alt_alleles = subset.ALT
 println(f"first ALT {alt_alleles |> head(6) |> join(\" \")}")
@@ -27,10 +27,8 @@ let levels = snps |> unique() |> sort()
 let counts = levels |> map(|b| snps |> filter(|s| s == b) |> len())
 println(f"levels {levels |> join(\" \")} counts {counts |> join(\" \")}")
 # plot() of a factor draws one bar for each level.
-let bars = |order| layered_plot(table({ALT: snps}), {
-    x: "ALT", x_levels: order, theme: "base", width: 504, height: 504,
-    xlabel: "", ylabel: "", legend: false, layers: [{geom: "bar"}]
-})
+let bars = |order| plot(table({base: order, count: order |> map(|b| counts[index_of(levels, b)])}),
+    {type: "bar", x: "base", y: "count", width: 504, height: 504})
 save_svg(bars(levels), "snps.svg")
 # Levels in the order of their counts, from the rarest base to the commonest.
 let ordered = range(0, len(levels)) |> sort_by(|i| counts[i]) |> map(|i| levels[i])

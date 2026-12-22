@@ -5,7 +5,7 @@
 import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create({ write: true });
+const bl = await BioLang.create();
 const words = (xs) => xs.join(" ");
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b), half = s.length >> 1;
@@ -41,14 +41,13 @@ const levels = [...new Set(snps)].sort();
 const counts = levels.map((b) => snps.filter((s) => s === b).length);
 console.log(`levels ${words(levels)} counts ${words(counts)}`);
 // plot() of a factor draws one bar for each level.
-const bars = (order) => bl.layeredPlot(bl.table(snps.map((s) => ({ ALT: s }))), {
-  x: "ALT", x_levels: order, theme: "base", width: 504, height: 504,
-  xlabel: "", ylabel: "", legend: false, layers: [{ geom: "bar" }],
+const bars = (order) => bl.plot(bl.table(order.map((b) => ({ base: b, count: counts[levels.indexOf(b)] }))), {
+  type: "bar", x: "base", y: "count", width: 504, height: 504,
 });
-bl.saveSvg(bars(levels), "snps.svg");
+writeFileSync("snps.svg", bars(levels));
 // Levels in the order of their counts, from the rarest base to the commonest.
 const ordered = levels.map((b, i) => i).sort((a, b) => counts[a] - counts[b]).map((i) => levels[i]);
-bl.saveSvg(bars(ordered), "snps_ordered.svg");
+writeFileSync("snps_ordered.svg", bars(ordered));
 console.log(`ordered levels ${words(ordered)}`);
 
 // Pick values by row and column.

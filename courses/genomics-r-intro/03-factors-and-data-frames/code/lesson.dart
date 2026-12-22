@@ -27,7 +27,7 @@ void main() {
   final bl = BioLang.open().session();
 
   // Read the table of variant calls.
-  final table = bl.toTable(bl.readCsv('data/combined_tidy_vcf.csv'));
+  final table = bl.readCsv('data/combined_tidy_vcf.csv') as BlTable;
   final names = table.columns;
   final variants = table.toRecords();
   print('dim ${variants.length} ${names.length}');
@@ -54,9 +54,8 @@ void main() {
   final counts = [for (final b in levels) snps.where((s) => s == b).length];
   print('levels ${words(levels)} counts ${words(counts)}');
   // plot() of a factor draws one bar for each level.
-  Object? bars(List<String> order) => bl.layeredPlot(BlTable(['ALT'], [for (final s in snps) [s]]), {
-        'x': 'ALT', 'x_levels': order, 'theme': 'base', 'width': 504, 'height': 504,
-        'xlabel': '', 'ylabel': '', 'legend': false, 'layers': [{'geom': 'bar'}],
+  Object? bars(List<String> order) => bl.plot(BlTable(['base', 'count'], [for (final b in order) [b, counts[levels.indexOf(b)]]]), {
+        'type': 'bar', 'x': 'base', 'y': 'count', 'width': 504, 'height': 504,
       });
   bl.saveSvg(bars(levels), 'snps.svg');
   // Levels in the order of their counts, from the rarest base to the commonest.

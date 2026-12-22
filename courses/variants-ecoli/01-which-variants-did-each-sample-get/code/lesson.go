@@ -55,17 +55,15 @@ func main() {
 	bl := must(library.Session())
 	defer bl.Close()
 
-	variants := must(bl.ToTable(must(bl.ReadCsv("data/combined_tidy_vcf.csv"))))
+	variants := must(bl.ReadCsv("data/combined_tidy_vcf.csv")).(biolang.Table)
 	rows := variants.Records()
 	fmt.Printf("variants %d columns %d\n", len(rows), len(variants.Columns))
 
 	// Which bases do the SNPs change to?
 	// A SNP's ALT is one base; an indel's is longer. Bars as R's plot() of a factor draws them.
-	var snps []Record
 	counts := map[string]int{}
 	for _, v := range rows {
 		if alt, ok := v["ALT"].(string); ok && slices.Contains([]string{"A", "C", "G", "T"}, alt) {
-			snps = append(snps, Record{"ALT": alt})
 			counts[alt]++
 		}
 	}
@@ -77,10 +75,13 @@ func main() {
 	for _, b := range letters {
 		fmt.Printf("%s %d\n", b, counts[b])
 	}
-	bars := func(levels []string) any {
-		return must(bl.LayeredPlot(must(bl.Table(snps)), map[string]any{
-			"x": "ALT", "x_levels": levels, "theme": "base", "width": 504, "height": 504,
-			"xlabel": "", "ylabel": "", "legend": false, "layers": []any{map[string]any{"geom": "bar"}},
+	bars := func(order []string) any {
+		var counted []Record
+		for _, b := range order {
+			counted = append(counted, Record{"base": b, "count": counts[b]})
+		}
+		return must(bl.Plot(must(bl.Table(counted)), map[string]any{
+			"type": "bar", "x": "base", "y": "count", "width": 504, "height": 504,
 		}))
 	}
 	must(bl.SaveSvg(bars(letters), "snps.svg"))

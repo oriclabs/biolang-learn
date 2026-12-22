@@ -17,7 +17,7 @@ num median(List<num> xs) {
 
 void main() {
   final bl = BioLang.open().session();
-  final variants = bl.toTable(bl.readCsv('data/combined_tidy_vcf.csv')).toRecords();
+  final variants = (bl.readCsv('data/combined_tidy_vcf.csv') as BlTable).toRecords();
   print('variants ${variants.length} columns ${variants.first.length}');
   num of(Map<String, Object?> v, String c) => v[c] as num;
 
@@ -37,14 +37,13 @@ void main() {
   for (final b in bases) {
     print('${b['base']} ${b['count']}');
   }
-  Object? bars(List<Object?> levels) => bl.layeredPlot(BlTable.fromRecords(snps), {
-        'x': 'ALT', 'x_levels': levels, 'theme': 'base', 'width': 504, 'height': 504,
-        'xlabel': '', 'ylabel': '', 'legend': false, 'layers': [{'geom': 'bar'}],
+  Object? bars(List<Map<String, Object?>> counted) => bl.plot(BlTable.fromRecords(counted), {
+        'type': 'bar', 'x': 'base', 'y': 'count', 'width': 504, 'height': 504,
       });
-  bl.saveSvg(bars([for (final b in bases) b['base']]), 'snps.svg');
+  bl.saveSvg(bars(bases), 'snps.svg');
   // The same bars from the rarest base to the commonest.
   final rising = [...bases]..sort((a, b) => (a['count'] as int).compareTo(b['count'] as int));
-  bl.saveSvg(bars([for (final b in rising) b['base']]), 'snps_ordered.svg');
+  bl.saveSvg(bars(rising), 'snps_ordered.svg');
   print('rarest ${rising.first['base']} commonest ${rising[3]['base']}');
 
   // Which calls pass a filter?

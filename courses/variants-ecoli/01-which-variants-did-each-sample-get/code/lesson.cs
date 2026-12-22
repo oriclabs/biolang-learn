@@ -3,13 +3,14 @@
 // Three E. coli samples from a long-term evolution experiment, each called
 // against the ancestor's genome. One row per variant of a sample.
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using BioLang;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 using var bl = new Session();
 
-var variants = bl.ToTable(bl.ReadCsv("data/combined_tidy_vcf.csv"));
+var variants = bl.Read("data/combined_tidy_vcf.csv");
 Console.WriteLine($"variants {variants.RowCount} columns {variants.Columns.Count}");
 var ids = variants.Column<string>("sample_id");
 var alt = variants.Column<string?>("ALT");
@@ -26,18 +27,16 @@ string[] letters = ["A", "C", "G", "T"];
 var snps = rows.Where(i => letters.Contains(alt[i])).Select(i => alt[i]!).ToArray();
 var bases = snps.GroupBy(b => b).Select(g => (Base: g.Key, Count: g.Count())).OrderBy(b => b.Base, StringComparer.Ordinal).ToArray();
 foreach (var b in bases) Console.WriteLine($"{b.Base} {b.Count}");
-JsonNode? Bars(IEnumerable<string> levels) => bl.LayeredPlot(
-    new Table(["ALT"], snps.Select(b => new JsonNode?[] { b })),
+JsonNode? Bars(IEnumerable<(string Base, int Count)> counted) => bl.Plot(
+    new Table(["base", "count"], counted.Select(b => new JsonNode?[] { b.Base, b.Count })),
     new JsonObject
     {
-        ["x"] = "ALT", ["x_levels"] = new JsonArray(levels.Select(l => (JsonNode)l).ToArray()), ["theme"] = "base",
-        ["width"] = 504, ["height"] = 504, ["xlabel"] = "", ["ylabel"] = "", ["legend"] = false,
-        ["layers"] = new JsonArray(new JsonObject { ["geom"] = "bar" }),
+        ["type"] = "bar", ["x"] = "base", ["y"] = "count", ["width"] = 504, ["height"] = 504,
     });
-bl.SaveSvg(Bars(bases.Select(b => b.Base)), "snps.svg");
+bl.SaveSvg(Bars(bases), "snps.svg");
 // The same bars from the rarest base to the commonest.
 var rising = bases.OrderBy(b => b.Count).ToArray();
-bl.SaveSvg(Bars(rising.Select(b => b.Base)), "snps_ordered.svg");
+bl.SaveSvg(Bars(rising), "snps_ordered.svg");
 Console.WriteLine($"rarest {rising[0].Base} commonest {rising[3].Base}");
 
 // Which calls pass a filter?
@@ -77,3 +76,18 @@ bl.WriteCsv(new Table(["base", "count"], bases.Select(b => new JsonNode?[] { b.B
 bl.WriteCsv(new Table(["sample_id", "variants", "indels", "mean_DP", "median_DP", "min_DP", "max_DP"],
     samples.Select(s => new JsonNode?[] { s.Id, s.Variants, s.Indels, s.Mean, s.Median, s.Min, s.Max })), "samples.csv");
 Console.WriteLine("saved alt_bases.csv samples.csv snps.svg snps_ordered.svg");
+
+// The tables that ReadCsv() gives, with their columns as C# values.
+static class Tables
+{
+    public static Table Read(this Session bl, string path)
+    {
+        var table = bl.ReadCsv(path)!["$table"]!;
+        return new Table(table["columns"]!.AsArray().Select(c => c!.GetValue<string>()).ToArray(),
+            table["rows"]!.AsArray().Select(r => r!.AsArray().Select(v => v?.DeepClone()).ToArray()));
+    }
+
+    // A missing value is null, which only a type like string? or double? can hold.
+    public static T[] Column<T>(this Table table, string name) => table.Column(name)
+        .Select(v => v is null && default(T) is not null ? throw new InvalidDataException($"{name} has missing values") : v.Deserialize<T>()!).ToArray();
+}

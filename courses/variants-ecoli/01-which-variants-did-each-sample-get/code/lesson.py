@@ -17,16 +17,13 @@ bases = snps["ALT"].value_counts().sort_index().rename_axis("base").reset_index(
 for b in bases.itertuples():
     print(f"{b.base} {b.count}")
 
-def bars(levels):
-    return bl.layered_plot(snps, {
-        "x": "ALT", "x_levels": list(levels), "theme": "base", "width": 504, "height": 504,
-        "xlabel": "", "ylabel": "", "legend": False, "layers": [{"geom": "bar"}],
-    })
+def bars(counted):
+    return bl.plot(counted, {"type": "bar", "x": "base", "y": "count", "width": 504, "height": 504})
 
-bl.save_svg(bars(bases["base"]), "snps.svg")
+bl.save_svg(bars(bases), "snps.svg")
 # The same bars from the rarest base to the commonest.
 rising = bases.sort_values("count", kind="stable")
-bl.save_svg(bars(rising["base"]), "snps_ordered.svg")
+bl.save_svg(bars(rising), "snps_ordered.svg")
 print(f"rarest {rising['base'].iloc[0]} commonest {rising['base'].iloc[3]}")
 
 # Which calls pass a filter?
