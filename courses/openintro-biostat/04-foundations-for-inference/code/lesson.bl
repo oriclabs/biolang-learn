@@ -1,0 +1,190 @@
+# Foundations for inference: how sample means vary, confidence intervals and hypothesis tests, with
+# a survey of 20,000 adults as the population and 60 of them as the sample.
+# Every probability comes from the normal distribution, as in the book's chapter.
+
+let blue = "#569BBD"
+let red = "#F05133"
+let pale = "#C6DEE9"
+let grey = "#D9D9D9"
+let draw = |rows, options, file| save_svg(layered_plot(rows, {theme: "base", width: 600, height: 320, legend: false, xlabel: "", ylabel: "", ...options}), file)
+# The edges of equal bins, from one number to another.
+let edges = |lowest, highest, step| range(0, round((highest - lowest) / step) + 1) |> map(|i| lowest + i * step)
+let hist = |values, xlabel, breaks, file| draw(values |> map(|v| {x: v}) |> table(), {x: "x", xlabel: xlabel, ylabel: "Frequency",
+    layers: [{geom: "histogram", breaks: breaks, fill: blue}]}, file)
+# The points of the standard normal curve between two values.
+let curve = |low, high| range(0, 201) |> map(|i| low + (high - low) * i / 200) |> map(|x| {x: x, y: dnorm(x)}) |> table()
+let area = |low, high, colour| {geom: "area", data: curve(low, high), fill: colour}
+# The curve over areas and lines, with a word under some of its values.
+let curve_plot = |layers, marks, file| draw(curve(-3.6, 3.6), {x: "x", y: "y", x_breaks: [], y_breaks: [], height: 320, border_color: "white",
+    layers: layers + [{geom: "line", color: "black"}, {geom: "text", data: marks |> map(|m| {x: m[0], y: -0.04, words: m[1]}) |> table(), label: "words"}]}, file)
+
+# Take a sample from a population.
+let cdc = read_csv("data/cdc.csv")
+let sample = read_csv("data/cdc.samp.csv")
+let mu = mean(cdc.weight)
+println(f"population: {nrow(cdc)} adults, mean weight {mu:.1f} lbs, SD {stdev(cdc.weight):.2f}")
+println(f"sample: {nrow(sample)} adults, mean weight {mean(sample.weight):.1f} lbs, SD {stdev(sample.weight):.2f}")
+let men = sample |> filter(|a| a.gender == "m") |> col("weight")
+let women = sample |> filter(|a| a.gender == "f") |> col("weight")
+println(f"{len(men)} men {mean(men):.1f} lbs, {len(women)} women {mean(women):.1f} lbs: a difference of {mean(men) - mean(women):.1f}")
+hist(sample.weight, "Weight (lbs)", edges(100, 400, 20), "weight_sample.svg")
+hist(women, "Weight of women (lbs)", edges(100, 400, 20), "weight_women.svg")
+
+# Watch sample means vary.
+# A small random number generator (Lehmer's, 1951), the same in every language, picks adults.
+let pick = |count, seed| scan(range(0, count), seed, |s, i| s * 48271 % 2147483647) |> filter(|s| s != seed) |> map(|s| cdc.weight[int(s * 20000 / 2147483647)])
+# The sums of consecutive pieces, from the running total at the end of each.
+let piece_sums = |values, ends| {
+    let total = cumsum(values)
+    range(0, len(ends)) |> map(|i| total[ends[i] - 1] - (if i == 0 { 0 } else { total[ends[i - 1] - 1] }))
+}
+let equal = |count, size| range(1, count + 1) |> map(|i| i * size)
+let sizes = range(1, 501)
+let growing = piece_sums(pick(125250, 7), cumsum(sizes)) |> enumerate() |> map(|s| {size: s[0] + 1, mean: s[1] / (s[0] + 1)}) |> table()
+let settled = growing |> filter(|g| [10, 50, 100, 250, 500] |> contains(g.size))
+settled |> each(|g| println(f"a sample of {g.size}: mean weight {g.mean:.1f}"))
+draw(growing, {x: "size", y: "mean", xlabel: "Sample size", ylabel: "Mean weight (lbs)", layers: [{geom: "line", color: blue}, {geom: "hline", yintercept: mu, color: red, linetype: "dashed"}]}, "means_by_size.svg")
+let picked = pick(600000, 51)
+let means = piece_sums(picked, equal(10000, 60)) |> map(|s| s / 60)
+let means200 = piece_sums(pick(200000, 11), equal(1000, 200)) |> map(|s| s / 200)
+
+let sigma = stdev(cdc.weight)
+# A histogram of sample means over bands 1, 2 and 3 standard errors to each side of the population's mean.
+let means_hist = |values, size, step, top, file| {
+    let se = sigma / sqrt(size)
+    let band = |k, colour| {geom: "area", data: [{x: mu - k * se, y: top}, {x: mu + k * se, y: top}] |> table(), fill: colour}
+    let bins = values |> map(|v| int(ceil((v - 145) / step))) |> frequencies()
+    let counts = range(1, int(51 / step) + 1) |> map(|b| {x: 145 + (b - 0.5) * step, y: bins[str(b)] ?? 0}) |> table()
+    draw(counts, {x: "x", y: "y", xlabel: "Sample mean (lbs)", ylabel: "Frequency", x_limits: [148, 192],
+        layers: [band(3, "#F2F2F2"), band(2, "#E6E6E6"), band(1, grey), {geom: "col", width: step, fill: blue}, {geom: "vline", xintercept: mu, color: red}]}, file)
+}
+means_hist(range(0, 1000) |> map(|i| means[i]), 60, 1, 100, "means_1000.svg")
+means_hist(means, 60, 0.5, 450, "means_10000.svg")
+means_hist(means200, 200, 1, 160, "means_n200.svg")
+let ordered = sort(means)
+let quantiles = range(0, 10000) |> map(|i| {x: qnorm((i + 0.5) / 10000), y: ordered[i]})
+let q1 = quantile(means, 0.25)
+let slope = (quantile(means, 0.75) - q1) / (2 * qnorm(0.75))
+draw(quantiles |> table(), {x: "x", y: "y", xlabel: "Theoretical quantiles", ylabel: "Sample mean (lbs)", width: 420, height: 340,
+    layers: [{geom: "point", color: blue, size: 1.5}, {geom: "line", data: [-3.9, 3.9] |> map(|x| {x: x, y: q1 + slope * (x + qnorm(0.75))}) |> table(), color: "black"}]}, "means_qq.svg")
+
+# Measure the standard error.
+let spread = [[60, 10000, means], [200, 1000, means200]] |> map(|s| {size: s[0], samples: s[1], mean: mean(s[2]), sd: stdev(s[2]), standard_error: sigma / sqrt(s[0])}) |> table()
+spread |> each(|s| println(f"{s.samples} samples of {s.size}: mean of the means {s.mean:.2f}, their SD {s.sd:.3f}, sigma / sqrt(n) {s.standard_error:.3f}"))
+let error = |sd, n| sd / sqrt(n)
+let se = error(stdev(sample.weight), 60)
+println(f"standard error from the one sample: {se:.2f}")
+
+# Build a confidence interval.
+# How many standard errors to each side hold this share of a normal distribution.
+let z_star = |level| qnorm(1 - (1 - level) / 2)
+let interval = |what, average, sd, n, level| {
+    let margin = z_star(level) * error(sd, n)
+    {what: what, level: level, lower: average - margin, upper: average + margin}
+}
+let tell = |i| println(f"{i.what}, {100 * i.level:.0f}%: {i.lower:.2f} to {i.upper:.2f}")
+let weight = mean(sample.weight)
+let weight_sd = stdev(sample.weight)
+let first = [interval("weight", weight, weight_sd, 60, 0.95), interval("weight of women", mean(women), stdev(women), len(women), 0.95)]
+first |> each(tell)
+
+let squares = piece_sums(picked |> map(|w| w * w), equal(10000, 60))
+let all_intervals = range(0, 10000) |> map(|i| {
+    let sd = sqrt((squares[i] - 60 * means[i] ** 2) / 59)
+    let ends = interval("", means[i], sd, 60, 0.95)
+    {sample: i + 1, mean: means[i], lower: ends.lower, upper: ends.upper, holds: if ends.lower <= mu && mu <= ends.upper { "yes" } else { "no" }}
+})
+let shown = range(0, 25) |> map(|i| all_intervals[i]) |> table()
+println(f"intervals that hold the population's mean: {shown |> filter(|s| s.holds == "yes") |> nrow()} of the first 25, {count_if(all_intervals, |s| s.holds == "yes")} of 10000")
+let bars = |holds, colour| [
+    {geom: "line", data: shown |> filter(|s| s.holds == holds) |> flat_map(|s| [{x: s.lower, y: s.sample, sample: str(s.sample)}, {x: s.upper, y: s.sample, sample: str(s.sample)}]) |> table(), group: "sample", color: colour, linewidth: 1.5},
+    {geom: "point", data: shown |> filter(|s| s.holds == holds) |> map(|s| {x: s.mean, y: s.sample}) |> table(), color: colour, size: 3}]
+draw(shown |> mutate("x", |s| s.mean) |> mutate("y", |s| s.sample), {x: "x", y: "y", xlabel: "Weight (lbs)", ylabel: "Sample", height: 420, x_limits: [140, 200],
+    layers: [{geom: "vline", xintercept: mu, linetype: "dashed"}] + bars("yes", blue) + bars("no", red)}, "intervals_25.svg")
+
+# Change the confidence level.
+let levels = [0.5, 0.99] |> map(|l| interval("weight", weight, weight_sd, 60, l))
+levels |> each(tell)
+println(f"z* for 50%, 95% and 99%: {z_star(0.5):.3f}, {z_star(0.95):.3f}, {z_star(0.99):.3f}")
+let across = |z, y| {geom: "line", data: [{x: -z, y: y}, {x: z, y: y}] |> table(), color: "black"}
+let label = |y, words| {geom: "text", data: [{x: 0, y: y, words: words}] |> table(), label: "words"}
+curve_plot([area(-2.576, 2.576, pale), area(-1.96, 1.96, blue), across(1.96, 0.42), label(0.45, "95%: -1.96 to 1.96"), across(2.576, 0.5), label(0.53, "99%: -2.58 to 2.58")], [[-2.576, "-2.58"], [-1.96, "-1.96"], [0, "0"], [1.96, "1.96"], [2.576, "2.58"]], "choosing_z.svg")
+# One-sided intervals have all of the remaining share on one side.
+let one_sided = |what, average, sd, n, side, level| {what: what, side: side, level: level, bound: average + (if side == "at least" { -1 } else { 1 }) * qnorm(level) * error(sd, n)}
+let bounds = [one_sided("weight", weight, weight_sd, 60, "at least", 0.95), one_sided("weight", weight, weight_sd, 60, "at most", 0.99)]
+bounds |> each(|b| println(f"{b.what}, {100 * b.level:.0f}% confident: {b.side} {b.bound:.2f}"))
+
+# Estimate the average BMI.
+let nhanes = read_csv("data/nhanes.samp.adult.csv")
+hist(nhanes.BMI, "BMI", edges(15, 70, 2.5), "bmi.svg")
+# The largest value, 69.0, looks like an error of recording, so the book leaves it out.
+let bmi = nhanes.BMI |> filter(|b| b < 69)
+println(f"BMI of {len(bmi)} adults: mean {mean(bmi):.1f}, SD {stdev(bmi):.1f}, standard error {error(stdev(bmi), len(bmi)):.2f}")
+let bmi_interval = interval("BMI", mean(bmi), stdev(bmi), len(bmi), 0.95)
+tell(bmi_interval)
+
+# Test a hypothesis in five steps.
+# The probability of a mean as far from the claimed value as this one, or farther.
+let test = |what, average, claimed, sd, n, alternative| {
+    let t = (average - claimed) / error(sd, n)
+    let p = if alternative == "different" { 2 * pnorm(-abs(t)) } else if alternative == "less" { pnorm(t) } else { 1 - pnorm(t) }
+    {what: what, alternative: alternative, mean: average, claimed: claimed, t: t, p: p}
+}
+let excess = sample |> map(|a| a.weight - a.wtdesire)
+println(f"weight minus desired weight: mean {mean(excess):.1f} lbs, SD {stdev(excess):.2f}")
+let wishes = [test("weight minus desired weight", mean(excess), 0, stdev(excess), 60, "different"), test("a mean of 7 lbs instead", 7, 0, stdev(excess), 60, "different")]
+wishes |> each(|r| println(f"{r.what}: t = {r.t:.2f}, p = {r.p:.6f}"))
+curve_plot([area(-3.6, -1.06, blue), area(1.06, 3.6, blue)], [[-1.06, "-t"], [0, "0"], [1.06, "t"]], "p_two_sided.svg")
+curve_plot([area(2, 3.6, blue)], [[0, "0"], [2, "t"]], "p_one_sided.svg")
+
+# Test the mercury in tuna and the hours of sleep.
+let hours = nhanes.SleepHrsNight
+println(f"sleep of {len(hours)} adults: mean {mean(hours):.2f} hours, SD {stdev(hours):.2f}")
+let asked = [test("mercury in tuna", 0.52, 0.5, 0.16, 23, "different"), test("hours of sleep", mean(hours), 7, stdev(hours), len(hours), "less"), test("hours of sleep", mean(hours), 7, stdev(hours), len(hours), "more")]
+asked |> each(|r| println(f"{r.what}, {r.alternative}: t = {r.t:.3f}, p = {r.p:.3f}"))
+let mercury = asked[0].t
+let sleep = asked[1].t
+let beyond = [[-3.6, -1.96], [1.96, 3.6]] |> map(|a| area(a[0], a[1], grey))
+curve_plot([area(-3.6, -mercury, blue), area(mercury, 3.6, blue)] + beyond, [[-1.96, "-1.96"], [0, "0"], [mercury, f"t = {mercury:.3f}"], [1.96, "1.96"]], "p_tuna.svg")
+curve_plot([area(-3.6, sleep, blue), area(-3.6, qnorm(0.05), grey)], [[qnorm(0.05), "-1.64"], [sleep, f"t = {sleep:.3f}"], [0, "0"]], "p_sleep.svg")
+curve_plot([area(sleep, 3.6, blue)], [[sleep, f"t = {sleep:.3f}"]], "p_sleep_more.svg")
+
+# Compare tests with intervals.
+let tuna = interval("mercury in tuna, 21 fish", 0.53, 0.16, 21, 0.95)
+println(f"mercury in 21 tuna, 95%: {tuna.lower:.3f} to {tuna.upper:.3f} ppm")
+let asleep = one_sided("hours of sleep", mean(hours), stdev(hours), len(hours), "at most", 0.95)
+println(f"hours of sleep, 95% confident: at most {asleep.bound:.2f}")
+
+# Choose one side or two.
+let sides = ["different", "more"] |> map(|a| test("t = 1.80", 1.8, 0, 1, 1, a))
+sides |> each(|r| println(f"t = 1.80, {r.alternative}: p = {r.p:.3f}"))
+curve_plot([area(qnorm(0.95), 3.6, pale), area(1.96, 3.6, blue), area(-3.6, -1.96, blue), {geom: "line", data: [{x: 1.8, y: 0}, {x: 1.8, y: 0.28}] |> table(), color: red}, {geom: "text", data: [{x: 1.8, y: 0.3, words: "t = 1.80"}] |> table(), label: "words", color: red}], [[-1.96, "-1.96"], [0, "0"], [1.96, "1.96"]], "one_or_two_sides.svg")
+let false_alarms = count_if(all_intervals, |s| s.holds == "no")
+println(f"tests at 0.05 of a true hypothesis: {false_alarms} of 10000 reject it")
+
+# Practise on more samples.
+let eggs = read_rdata("data/blue_eggs_data.R").blue_eggs_data["OR.BGC"] |> filter(|v| v != nil)
+let heights = read_csv("data/bdims.csv").hgt
+let spending = read_csv("data/thanksgiving_spend.csv").spending
+let ages = read_csv("data/age_at_mar.csv").age
+let gifted = read_csv("data/gifted.csv")
+hist(eggs, "Blue-green chroma", edges(0.565, 0.64, 0.005), "blue_eggs.svg")
+hist(heights, "Height (cm)", edges(145, 200, 5), "adult_heights.svg")
+hist(spending, "Spending (US$)", edges(0, 300, 20), "spending.svg")
+hist(ages, "Age at first marriage", edges(10, 44, 2), "marriage_age.svg")
+hist(gifted.count, "Age at counting to 10 (months)", edges(20, 40, 2), "gifted_count.svg")
+hist(gifted.motheriq, "Mother's IQ", edges(100, 135, 5), "gifted_mother_iq.svg")
+let practice = [["blue-green chroma of eggs", eggs], ["height (cm)", heights], ["spending (US$)", spending], ["age at first marriage", ages], ["age at counting to 10 (months)", gifted.count], ["mother's IQ", gifted.motheriq]] |> map(|d| {
+    let ends = interval(d[0], mean(d[1]), stdev(d[1]), len(d[1]), 0.95)
+    {data: d[0], n: len(d[1]), mean: mean(d[1]), sd: stdev(d[1]), standard_error: error(stdev(d[1]), len(d[1])), lower: ends.lower, upper: ends.upper}
+}) |> table()
+practice |> each(|d| println(f"{d.data}: n {d.n}, mean {d.mean:.4f}, SD {d.sd:.4f}, standard error {d.standard_error:.4f}, 95% interval {d.lower:.4f} to {d.upper:.4f}"))
+let mothers = test("mother's IQ", mean(gifted.motheriq), 100, stdev(gifted.motheriq), 36, "different")
+println(f"mother's IQ against 100: t = {mothers.t:.2f}")
+# Save the results.
+# Each row is named by what it is about and its level or side.
+let intervals = first + levels + [bmi_interval, tuna] |> map(|i| {...i, what: f"{i.what}, {100 * i.level:.0f}%"}) |> table()
+let one_sided_bounds = bounds + [asleep] |> map(|b| {...b, what: f"{b.what}, {b.side}, {100 * b.level:.0f}%"}) |> table()
+let tests = wishes + asked + sides + [mothers] |> map(|r| {...r, what: f"{r.what}, {r.alternative}"}) |> table()
+[[settled, "settled.csv"], [spread, "standard_errors.csv"], [shown, "samples_25.csv"], [intervals, "intervals.csv"], [one_sided_bounds, "bounds.csv"], [tests, "tests.csv"], [practice, "practice.csv"]] |> each(|t| write_csv(t[0], t[1]))
+println("saved 7 tables and 22 plots")

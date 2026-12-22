@@ -1,0 +1,9 @@
+# 1. How large must a sample be for a standard error of 2 lbs, with an SD of 40.08 lbs?
+println(f"1. {ceil((40.08 / 2) ** 2):.0f}")
+
+# 2. The mean pulse of 80 patients is 74.6, SD 11.2. A 90% confidence interval:
+let se = 11.2 / sqrt(80)
+println(f"2. {74.6 - qnorm(0.95) * se:.1f} to {74.6 + qnorm(0.95) * se:.1f}")
+
+# 3. Does the mean differ from 72?
+println(f"3. {2 * pnorm(-abs((74.6 - 72) / se)):.3f}")
