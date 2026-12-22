@@ -1,0 +1,21 @@
+let folder = "data/unix_lesson"
+let samples = ["Irrel_kd_1", "Irrel_kd_2", "Irrel_kd_3", "Mov10_oe_1", "Mov10_oe_2", "Mov10_oe_3"]
+unzip("data/unix_lesson.zip", folder)
+mkdir("results/fastqc")
+container_run("quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0", f"fastqc -t 3 --extract --delete -o results/fastqc {samples |> map(|s| f"{folder}/{s}.subset.fq") |> join(" ")}")
+let marks = samples |> map(|s| read_text(f"results/fastqc/{s}.subset_fastqc/summary.txt") |> replace("\r", "") |> trim() |> split("\n") |> map(|l| split(l, "\t")))
+
+# 1. Checks with one mark for all.
+let same = marks[0] |> enumerate() |> filter(|m| marks |> map(|s| s[m[0]][0]) |> unique() |> len() == 1) |> map(|m| m[1][1])
+println(f"1. {len(same)}: {join(same, ", ")}")
+
+# 2. Low scores in the first read.
+let read = fastq(f"{folder}/Mov10_oe_1.subset.fq") |> first()
+println(f"2. {parse_qual(read.quality) |> filter(|q| q < 20) |> len()} bases")
+
+# 3. Without lining up: one missing letter shifts all the rest.
+let exons = read_text(f"{folder}/chr1-hg19_genes.gtf") |> split("\n") |> filter(|l| contains(l, "\texon\t") && contains(l, "transcript_id \"NM_001130079\"")) |> map(|l| split(l, "\t")) |> map(|l| [int(l[3]), int(l[4])]) |> sort_by(|e| e[0])
+let chr1 = (read_fasta(f"{folder}/chr1.fa") |> first()).seq
+let human = exons |> map(|e| str(slice(chr1, e[0] - 1, e[1]))) |> join("") |> upper()
+let mouse = str((read_fasta("data/mouse_mov10.fa") |> first()).seq)
+println(f"3. {hamming_distance(substr(human, 0, 1000), substr(mouse, 0, 1000))}, about what two unrelated sequences give")

@@ -164,6 +164,9 @@ const how = {
   "plain-python": { version: () => command(".", tool("PYTHON", "python"), "-c", "import platform; print(platform.python_version())") },
   pandas: python(tool("PYTHON", "python"), "pandas"),
   "pandas-rdata": python(tool("PYTHON", "python"), "rdata"),
+  // The course's tools run in pinned images; the version is the library that reads what they write.
+  "containers-r": r(tool("RSCRIPT", "Rscript"), "dplyr"),
+  "containers-pandas": python(tool("PYTHON", "python"), "pandas"),
   "pandas-excel": python(tool("PYTHON", "python"), "openpyxl"),
   "pandas-scipy": python(tool("PYTHON", "python"), "scipy"),
   "pandas-scipy-rdata": python(tool("PYTHON", "python"), "rdata"),
