@@ -25,8 +25,13 @@ const appList = apps().map((a) => {
 const html = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // The languages to choose from: JavaScript, which most readers know, then BioLang and the others.
 const options = (list) => [...list].sort((a, b) => (b.id === "javascript") - (a.id === "javascript")).map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("");
-const inline = (s) => html(s)
-  .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+// Code is set aside while the text around it becomes bold or italic, so that it keeps its asterisks.
+const inline = (s) => {
+  const code = [];
+  return html(s).replace(/`([^`]+)`/g, (_, c) => `\u0001${code.push(c) - 1}\u0002`)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?![\w*])/g, "$1<em>$2</em>")
+    .replace(/\u0001(\d+)\u0002/g, (_, i) => `<code>${code[i]}</code>`);
+};
 
 /** The small part of Markdown the lessons use. */
 function markdown(text) {

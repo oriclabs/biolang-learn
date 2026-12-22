@@ -1,0 +1,18 @@
+let daily = read_csv("data/ebola_cases_2.csv")
+let marburg = read_csv(unzip("data/Marburg.zip", ".")[0])
+
+# 1. The day with the most confirmed cases:
+let top = daily |> to_records() |> reduce(|best, r| if r.confirm > best.confirm { r } else { best })
+println(f"1. {top.confirm} on {top.day}/{top.month}/{top.year}")
+
+# 2. Ask a database how many women and men there are:
+let db = sqlite()
+sql(db, "CREATE TABLE people (id INTEGER, gender TEXT, status TEXT)")
+sql_insert(db, "people", marburg |> to_records() |> map(|r| {id: r.ID, gender: r.Gender, status: r.Case_status}))
+let genders = sql(db, "SELECT gender, count(*) AS people FROM people GROUP BY gender ORDER BY gender") |> to_records()
+println(f"2. {genders |> map(|r| f"{r.gender} {r.people}") |> join(", ")}")
+
+# 3. And how many people have each status:
+let statuses = sql(db, "SELECT status, count(*) AS people FROM people GROUP BY status ORDER BY people DESC") |> to_records()
+println(f"3. {statuses |> map(|r| f"{r.status} {r.people}") |> join(", ")}")
+sql_close(db)

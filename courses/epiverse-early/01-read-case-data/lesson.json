@@ -1,0 +1,233 @@
+{
+ "schema": 3,
+ "id": "epiverse-read-case-data",
+ "type": "lesson",
+ "title": "Get outbreak data out of files and databases",
+ "summary": "Ebola and Marburg cases from a table, a zip archive and an SQL database, and how to ask a health information system such as DHIS2.",
+ "category": "Public health",
+ "tags": [
+  "files",
+  "SQL",
+  "databases",
+  "outbreak"
+ ],
+ "level": "Beginner",
+ "minutes": 45,
+ "needs": [
+  "Run your first lesson; nothing else"
+ ],
+ "biolang": "1.9.2",
+ "pairs": true,
+ "series": {
+  "id": "epiverse-early",
+  "title": "Outbreak analytics, the first steps, in BioLang, R and Python",
+  "order": 1
+ },
+ "source": {
+  "title": "Outbreak analytics early tasks",
+  "authors": "Epiverse-TRACE",
+  "url": "https://epiverse-trace.github.io/tutorials-early/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the episode in its order. A small database of our own replaces its public MySQL server, and holds the Marburg outbreak. Reading from DHIS2 is shown in the text but not run with the lesson; SORMAS is only mentioned. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/ebola_cases_2.csv",
+   "title": "Confirmed Ebola cases by day, 2014",
+   "url": "https://raw.githubusercontent.com/epiverse-trace/tutorials-early/19cee1ed0e0418c9f821753b92776e059e4534bb/episodes/data/ebola_cases_2.csv",
+   "page": "https://epiverse-trace.github.io/tutorials-early/",
+   "bytes": 1493,
+   "sha256": "2d09ec83f3753d8ae2ee698b86a2aa0652fca5ccdf611f3d50eaf42068602e1f"
+  },
+  {
+   "path": "data/Marburg.zip",
+   "title": "43 people of the 2023 Marburg outbreak in Equatorial Guinea",
+   "url": "https://raw.githubusercontent.com/epiverse-trace/tutorials-early/19cee1ed0e0418c9f821753b92776e059e4534bb/episodes/data/Marburg.zip",
+   "page": "https://epiverse-trace.github.io/tutorials-early/",
+   "bytes": 1581,
+   "sha256": "3cbc3e73c0a74c479e0204b725ec4860513a67f1aa88af52be51d35e0f8e5974"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Not written yet: this course is done in BioLang and the references first.",
+  "r": "Not written yet: this course is done in BioLang and the references first.",
+  "javascript": "Not written yet: this course is done in BioLang and the references first.",
+  "dart": "Not written yet: this course is done in BioLang and the references first.",
+  "dotnet": "Not written yet: this course is done in BioLang and the references first.",
+  "go": "Not written yet: this course is done in BioLang and the references first.",
+  "c": "Not written yet: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Read case data",
+   "url": "https://github.com/epiverse-trace/tutorials-early/blob/19cee1ed0e0418c9f821753b92776e059e4534bb/episodes/read-case-data.Rmd"
+  }
+ ],
+ "references": [
+  {
+   "id": "rio-dbi",
+   "name": "R",
+   "tool": "rio, DBI, RSQLite, dplyr and ggplot2",
+   "file": "reference/readers.R",
+   "run": "Rscript readers.R",
+   "made": "The course's packages, with SQLite in place of its MySQL server. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas",
+   "name": "Python reference",
+   "tool": "pandas, sqlite3 and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "daily.csv",
+   "rows": "days",
+   "what": "Confirmed cases of each day",
+   "columns": [
+    "confirm"
+   ]
+  },
+  {
+   "file": "women.csv",
+   "rows": "women",
+   "what": "Five women whose district is known",
+   "columns": [
+    "gender",
+    "age",
+    "district"
+   ]
+  },
+  {
+   "file": "bata.csv",
+   "rows": "deaths",
+   "what": "Deaths in Bata, with the report of each",
+   "columns": [
+    "age",
+    "status",
+    "outcome",
+    "died"
+   ]
+  },
+  {
+   "file": "districts.csv",
+   "rows": "districts",
+   "what": "Cases and deaths of each district",
+   "columns": [
+    "people",
+    "confirmed",
+    "probable",
+    "deaths"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "daily_cases.svg",
+   "what": "Confirmed Ebola cases of each day",
+   "step": "Plot the cases of each day.",
+   "references": {
+    "rio-dbi": "daily_cases.svg",
+    "pandas": "daily_cases.svg"
+   }
+  }
+ ],
+ "columns": {
+  "date": "Date",
+  "confirm": "Confirmed cases",
+  "id": "Number",
+  "gender": "Gender",
+  "age": "Age group",
+  "district": "District",
+  "status": "Status",
+  "outcome": "Outcome",
+  "died": "Died on",
+  "people": "People",
+  "confirmed": "Confirmed",
+  "probable": "Probable",
+  "deaths": "Deaths"
+ },
+ "checks": [
+  {
+   "what": "Confirmed cases",
+   "pattern": "^(\\d+) confirmed cases"
+  },
+  {
+   "what": "People in the archive",
+   "pattern": "^(\\d+) people, 22 columns"
+  },
+  {
+   "what": "Districts not known",
+   "pattern": "district not known for (\\d+)"
+  },
+  {
+   "what": "Deaths in Bata",
+   "pattern": "^(\\d+) deaths in Bata"
+  },
+  {
+   "what": "Cases in Nsoc Nsomo",
+   "pattern": "^Nsoc Nsomo: (\\d+) people"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Read a table",
+    "read_csv(path)",
+    "rio::import(path)",
+    "pd.read_csv(path)"
+   ],
+   [
+    "Take a file out of an archive",
+    "unzip(path, folder)",
+    "rio::import(zip)",
+    "pd.read_csv(zip)"
+   ],
+   [
+    "Start a database",
+    "sqlite()",
+    "dbConnect(RSQLite::SQLite(), \":memory:\")",
+    "sqlite3.connect(\":memory:\")"
+   ],
+   [
+    "Store a table",
+    "sql_insert(db, \"people\", rows)",
+    "dbWriteTable(db, \"people\", people)",
+    "people.to_sql(\"people\", db)"
+   ],
+   [
+    "Ask",
+    "sql(db, query, [value])",
+    "dbGetQuery(db, query, params = list(value))",
+    "pd.read_sql(query, db, params=[value])"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "84 on 16/9/2014",
+   "NK 10, female 21, male 12",
+   "probable 23, confirmed 17, discarded 3"
+  ]
+ }
+}

@@ -1,0 +1,280 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "1.9.2",
+      "system": "win32 x64",
+      "inputs": "798d0027a3fbc605",
+      "seconds": 0.2,
+      "output": "120 days, columns year, month, day, confirm\n1847 confirmed cases\nfrom 2014-05-18 to 2014-09-17\n43 people, 22 columns\ndistrict not known for 4, outcome for 2\n43 people and 43 reports stored\ntables: people, reports\n40: female, 0-4, Bata\n38: female, 0-14, Bata\n30: female, 30-34, Evinayong\n29: female, 80-84, Ebibeyin\n27: female, 30-34, Ebibeyin\n12 deaths in Bata, the first on 2023-02-28\nBata: 16 people, 11 confirmed, 5 probable, 12 deaths\nNsoc Nsomo: 11 people, 0 confirmed, 11 probable, 11 deaths\nEbibeyin: 6 people, 3 confirmed, 3 probable, 5 deaths\nnot known: 4 people, 0 confirmed, 4 probable, 3 deaths\nEvinayong: 2 people, 2 confirmed, 0 probable, 2 deaths\nNsork: 1 people, 1 confirmed, 0 probable, 1 deaths",
+      "tables": "c34f3253c10e16e5"
+    },
+    "rio-dbi": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "1.3.1",
+      "system": "win32 x64",
+      "inputs": "067a5eb941e2cd26",
+      "seconds": 1.4,
+      "output": "120 days, columns year, month, day, confirm\n1847 confirmed cases\nfrom 2014-05-18 to 2014-09-17 \n43 people, 22 columns\ndistrict not known for 4, outcome for 2\n43 people and 43 reports stored\ntables: people, reports \n40: female, 0-4, Bata\n38: female, 0-14, Bata\n30: female, 30-34, Evinayong\n29: female, 80-84, Ebibeyin\n27: female, 30-34, Ebibeyin\n12 deaths in Bata, the first on 2023-02-28 \nBata: 16 people, 11 confirmed, 5 probable, 12 deaths\nNsoc Nsomo: 11 people, 0 confirmed, 11 probable, 11 deaths\nEbibeyin: 6 people, 3 confirmed, 3 probable, 5 deaths\nnot known: 4 people, 0 confirmed, 4 probable, 3 deaths\nEvinayong: 2 people, 2 confirmed, 0 probable, 2 deaths\nNsork: 1 people, 1 confirmed, 0 probable, 1 deaths",
+      "tables": "c34f3253c10e16e5"
+    },
+    "pandas": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "3.1.2",
+      "system": "win32 x64",
+      "inputs": "f21726a68d70629c",
+      "seconds": 1.3,
+      "output": "120 days, columns year, month, day, confirm\n1847 confirmed cases\nfrom 2014-05-18 to 2014-09-17\n43 people, 22 columns\ndistrict not known for 4, outcome for 2\n43 people and 43 reports stored\ntables: people, reports\n40: female, 0-4, Bata\n38: female, 0-14, Bata\n30: female, 30-34, Evinayong\n29: female, 80-84, Ebibeyin\n27: female, 30-34, Ebibeyin\n12 deaths in Bata, the first on 2023-02-28\nBata: 16 people, 11 confirmed, 5 probable, 12 deaths\nNsoc Nsomo: 11 people, 0 confirmed, 11 probable, 11 deaths\nEbibeyin: 6 people, 3 confirmed, 3 probable, 5 deaths\nnot known: 4 people, 0 confirmed, 4 probable, 3 deaths\nEvinayong: 2 people, 2 confirmed, 0 probable, 2 deaths\nNsork: 1 people, 1 confirmed, 0 probable, 1 deaths",
+      "tables": "c34f3253c10e16e5"
+    }
+  },
+  "comparisons": {
+    "rio-dbi": [
+      {
+        "table": "daily.csv",
+        "column": "confirm",
+        "rows": 120,
+        "same": 120,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "women.csv",
+        "column": "gender",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "women.csv",
+        "column": "age",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "women.csv",
+        "column": "district",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "bata.csv",
+        "column": "age",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "bata.csv",
+        "column": "status",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "bata.csv",
+        "column": "outcome",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "bata.csv",
+        "column": "died",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "districts.csv",
+        "column": "people",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "districts.csv",
+        "column": "confirmed",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "districts.csv",
+        "column": "probable",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "districts.csv",
+        "column": "deaths",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas": [
+      {
+        "table": "daily.csv",
+        "column": "confirm",
+        "rows": 120,
+        "same": 120,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "women.csv",
+        "column": "gender",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "women.csv",
+        "column": "age",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "women.csv",
+        "column": "district",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "bata.csv",
+        "column": "age",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "bata.csv",
+        "column": "status",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "bata.csv",
+        "column": "outcome",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "bata.csv",
+        "column": "died",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "districts.csv",
+        "column": "people",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "districts.csv",
+        "column": "confirmed",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "districts.csv",
+        "column": "probable",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "districts.csv",
+        "column": "deaths",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "daily_cases.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/daily_cases.svg"
+      },
+      "rio-dbi": {
+        "state": "SAVED",
+        "file": "figures/rio-dbi-daily_cases.svg"
+      },
+      "pandas": {
+        "state": "SAVED",
+        "file": "figures/pandas-daily_cases.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-22",
+    "inputs": "99a654650edf6402"
+  },
+  "problems": []
+}
