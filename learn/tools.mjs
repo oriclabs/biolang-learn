@@ -164,6 +164,7 @@ const how = {
   "plain-python": { version: () => command(".", tool("PYTHON", "python"), "-c", "import platform; print(platform.python_version())") },
   pandas: python(tool("PYTHON", "python"), "pandas"),
   "pandas-rdata": python(tool("PYTHON", "python"), "rdata"),
+  "pandas-excel": python(tool("PYTHON", "python"), "openpyxl"),
   "pandas-scipy": python(tool("PYTHON", "python"), "scipy"),
   "pandas-scipy-rdata": python(tool("PYTHON", "python"), "rdata"),
   "pandas-statsmodels": python(tool("PYTHON", "python"), "statsmodels"),

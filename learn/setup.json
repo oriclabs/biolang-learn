@@ -150,6 +150,11 @@
     "install": "pip install pandas rdata",
     "check": "python -c \"import rdata; print(rdata.__version__)\""
   },
+  "pandas-excel": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas scipy matplotlib openpyxl",
+    "check": "python -c \"import openpyxl, scipy; print(openpyxl.__version__)\""
+  },
   "pandas-scipy": {
     "needs": "Python 3.11 or later",
     "install": "pip install pandas scipy matplotlib",

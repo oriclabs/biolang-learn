@@ -1,0 +1,241 @@
+{
+ "schema": 3,
+ "id": "harvard-plan-the-experiment",
+ "type": "lesson",
+ "title": "Plan an RNA-seq experiment before you touch a tube",
+ "summary": "Choose replicates over reads, find a confounded plan, and spread 12 samples over six batches.",
+ "category": "RNA-seq",
+ "tags": [
+  "experimental design",
+  "batch effects",
+  "RNA-seq"
+ ],
+ "level": "Beginner",
+ "minutes": 45,
+ "needs": [
+  "How to run a BioLang program"
+ ],
+ "biolang": "1.9.2",
+ "pairs": true,
+ "series": {
+  "id": "harvard-bulk-rnaseq",
+  "title": "From reads to counts: Harvard's bulk RNA-seq, in every language",
+  "order": 1
+ },
+ "source": {
+  "title": "Introduction to bulk RNA-seq",
+  "authors": "Harvard Chan Bioinformatics Core",
+  "url": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the lesson in its order. The formula for the chance to notice a gene, the test for confounding and the batches of three are our additions. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/exp_design_table.xlsx",
+   "title": "The course's plan of 12 samples",
+   "url": "https://raw.githubusercontent.com/hbctraining/Intro-to-bulk-RNAseq/b88420b94ffed30877f1e43a788884c5dbc2c256/data/exp_design_table.xlsx",
+   "page": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+   "bytes": 41013,
+   "sha256": "6356d309d93b1e2a455081b38affc2fe8d21cd26b693c79c58bc7865ac5f07b6"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Not written yet: this course is done in BioLang and the references first.",
+  "r": "Not written yet: this course is done in BioLang and the references first.",
+  "javascript": "Not written yet: this course is done in BioLang and the references first.",
+  "dart": "Not written yet: this course is done in BioLang and the references first.",
+  "dotnet": "Not written yet: this course is done in BioLang and the references first.",
+  "go": "Not written yet: this course is done in BioLang and the references first.",
+  "c": "Not written yet: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Introduction to RNA-seq",
+   "url": "https://github.com/hbctraining/Intro-to-bulk-RNAseq/blob/b88420b94ffed30877f1e43a788884c5dbc2c256/lessons/01_intro-to-RNAseq.md"
+  },
+  {
+   "title": "Experimental design considerations",
+   "url": "https://github.com/hbctraining/Intro-to-bulk-RNAseq/blob/b88420b94ffed30877f1e43a788884c5dbc2c256/lessons/02_experimental_planning_considerations.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "readxl",
+   "name": "R",
+   "tool": "readxl, dplyr and ggplot2",
+   "file": "reference/planning.R",
+   "run": "Rscript planning.R",
+   "made": "Written by us",
+   "differences": []
+  },
+  {
+   "id": "pandas-excel",
+   "name": "Python reference",
+   "tool": "pandas, NumPy and SciPy",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "chances.csv",
+   "rows": "settings",
+   "what": "The chance to notice the gene",
+   "columns": [
+    "replicates",
+    "million",
+    "chance"
+   ]
+  },
+  {
+   "file": "plans.csv",
+   "rows": "plans",
+   "what": "The three plans compared",
+   "columns": [
+    "batches",
+    "columns",
+    "independent",
+    "confounded",
+    "error"
+   ]
+  },
+  {
+   "file": "final_plan.csv",
+   "rows": "samples",
+   "what": "The finished plan",
+   "columns": [
+    "treatment",
+    "sex",
+    "replicate",
+    "batch",
+    "researcher"
+   ]
+  },
+  {
+   "file": "shares.csv",
+   "rows": "shares",
+   "what": "Who prepares what",
+   "columns": [
+    "researcher",
+    "treatment",
+    "samples"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "chances.svg",
+   "step": "See what reads and replicates buy.",
+   "what": "The chance to notice a gene that rises 1.5 times, by reads per sample and number of replicates",
+   "references": {
+    "readxl": "chances.svg",
+    "pandas-excel": "chances.svg"
+   }
+  }
+ ],
+ "columns": {
+  "setting": "Replicates x million reads",
+  "replicates": "Replicates",
+  "million": "Million reads",
+  "chance": "Chance",
+  "plan": "Plan",
+  "batches": "Batches",
+  "columns": "Columns",
+  "independent": "Independent",
+  "confounded": "Confounded",
+  "error": "Error of B against A",
+  "sample": "Sample",
+  "treatment": "Treatment",
+  "sex": "Sex",
+  "replicate": "Replicate",
+  "batch": "Batch",
+  "researcher": "Prepared by",
+  "share": "Share",
+  "samples": "Samples"
+ },
+ "checks": [
+  {
+   "what": "Samples",
+   "pattern": "^(\\d+) samples,"
+  },
+  {
+   "what": "Chance with 3 x 40 million, %",
+   "pattern": "3 replicates, 40 million reads each: (\\d+)%"
+  },
+  {
+   "what": "Chance with 12 x 10 million, %",
+   "pattern": "12 replicates, 10 million reads each: (\\d+)%"
+  },
+  {
+   "what": "In the order of the list, confounded",
+   "pattern": "in order: .*confounded: (\\w+)"
+  },
+  {
+   "what": "Mixed, confounded",
+   "pattern": "mixed: .*confounded: (\\w+)"
+  },
+  {
+   "what": "Error with batches of three",
+   "pattern": "batches of three: error of B against A ([\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Read an Excel file",
+    "read_excel(file)",
+    "read_excel(file)",
+    "pd.read_excel(file)"
+   ],
+   [
+    "Make the design",
+    "model_matrix(plan, \"~ treatment + batch\")",
+    "model.matrix(~ treatment + batch, plan)",
+    "pd.get_dummies(plan[...], drop_first=True)"
+   ],
+   [
+    "Count independent columns",
+    "svd(design).d |> filter(|d| d > 0.000001) |> len()",
+    "qr(design)$rank",
+    "np.linalg.matrix_rank(x)"
+   ],
+   [
+    "Chance under a normal curve",
+    "pnorm(x)",
+    "pnorm(x)",
+    "norm.cdf(x)"
+   ],
+   [
+    "Invert a matrix",
+    "inverse(m)",
+    "solve(m)",
+    "np.linalg.inv(m)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "yes, with 10 samples",
+   "no, C links them",
+   "15 replicates"
+  ]
+ }
+}
