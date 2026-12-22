@@ -1,0 +1,10 @@
+# 1. Half of the margin needs four times the people:
+let ask = |margin| int(ceil((qnorm(0.975) / margin) ** 2 * 0.25))
+println(f"1. {ask(0.05)} and {ask(0.025)}")
+
+# 2. Relative risk 0.2 against 0.1, and the odds of the same table:
+println(f"2. {(20 / 100) / (10 / 100):.2f} and {(20 * 90) / (80 * 10):.2f}")
+
+# 3. Three quarters round and one quarter wrinkled, as Mendel expected:
+let peas = chi_square([5474, 1850], [0.75 * 7324, 0.25 * 7324])
+println(f"3. chi-square {peas.statistic:.2f}, p = {peas.p_value:.2f}")

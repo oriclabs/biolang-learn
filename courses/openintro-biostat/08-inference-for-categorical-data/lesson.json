@@ -1,0 +1,361 @@
+{
+ "schema": 3,
+ "id": "openintro-categorical-data",
+ "type": "lesson",
+ "title": "Did the drug work, or was it luck?",
+ "summary": "Tests for things that are counted: one proportion, two proportions, chi-square, Fisher's exact test and the odds ratio, with drug trials, mammograms, peanuts and genotypes.",
+ "category": "Statistics",
+ "tags": [
+  "proportions",
+  "chi-square",
+  "Fisher's exact test",
+  "odds ratio",
+  "sample size"
+ ],
+ "level": "Beginner",
+ "minutes": 70,
+ "needs": [
+  "The foundations of inference, lesson 4 of this course"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "openintro-biostat",
+  "title": "Introductory statistics for the life sciences, in every language",
+  "order": 8
+ },
+ "source": {
+  "title": "Introductory Statistics for the Life and Biomedical Sciences",
+  "authors": "Julie Vu and David Harrington (OpenIntro)",
+  "url": "https://www.openintro.org/book/biostat/",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changed": "The steps follow the book's eighth chapter, \"Inference for categorical data\": its examples and plots in the same order, then its exercises. Four plots are our own additions. The text, the exercises and all the code are ours; this adapted lesson is under CC BY-SA 3.0 as well."
+ },
+ "datasets": [
+  {
+   "path": "data/famuss.csv",
+   "title": "Race and genotype of 595 people, the FAMuSS study",
+   "url": "https://www.openintro.org/data/csv/famuss.csv",
+   "page": "https://www.openintro.org/data/index.php?data=famuss",
+   "bytes": 26213,
+   "sha256": "19440cb1b209ab3e656bf7f1e0e19bf520dae9ccdfb0abf881150271474f2c01"
+  },
+  {
+   "path": "data/LEAP.csv",
+   "title": "The LEAP trial: 530 children, their group and the food challenge's result",
+   "url": "https://www.openintro.org/data/csv/LEAP.csv",
+   "page": "https://www.openintro.org/data/index.php?data=LEAP",
+   "bytes": 30764,
+   "sha256": "6cbca548e0c82ff4eaa758578041f3ff84611b9f06dc418d1c2cfaaf128e8978"
+  },
+  {
+   "path": "data/prevend.samp.csv",
+   "title": "Statin use and education of 500 adults, the PREVEND study",
+   "url": "https://www.openintro.org/data/csv/prevend.samp.csv",
+   "page": "https://www.openintro.org/data/index.php?data=prevend.samp",
+   "bytes": 68218,
+   "sha256": "97e2dc7611451133c40a248eb7d253c82e723ab85db8711d9e94226885f0a4cd"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Inference for categorical data",
+   "url": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_inference_for_props_oi_biostat/TeX/ch_inference_for_props_oi_biostat.tex"
+  }
+ ],
+ "references": [
+  {
+   "id": "base-r",
+   "name": "R",
+   "tool": "base R",
+   "file": "reference/proportions.R",
+   "run": "Rscript proportions.R",
+   "made": "The book's tables and plots in base R, whose graphics draw the book's own figures. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas-statsmodels",
+   "name": "Python reference",
+   "tool": "statsmodels, scipy, pandas and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "intervals.csv",
+   "rows": "intervals",
+   "what": "Every interval of a proportion or of a difference",
+   "columns": [
+    "estimate",
+    "std_error",
+    "lower",
+    "upper"
+   ]
+  },
+  {
+   "file": "z_tests.csv",
+   "rows": "z-tests",
+   "what": "Every z-test",
+   "columns": [
+    "distance",
+    "std_error",
+    "z",
+    "p"
+   ]
+  },
+  {
+   "file": "exact.csv",
+   "rows": "exact tests",
+   "what": "Binomial and Fisher's exact tests",
+   "columns": [
+    "p"
+   ]
+  },
+  {
+   "file": "chi_square.csv",
+   "rows": "chi-square tests",
+   "what": "Every chi-square test, without a correction",
+   "columns": [
+    "statistic",
+    "p"
+   ]
+  },
+  {
+   "file": "cells.csv",
+   "rows": "cells",
+   "what": "Every cell of those tables",
+   "columns": [
+    "expected",
+    "residual"
+   ]
+  },
+  {
+   "file": "measures.csv",
+   "rows": "measures",
+   "what": "Odds ratios and relative risks",
+   "columns": [
+    "value"
+   ]
+  },
+  {
+   "file": "sizes.csv",
+   "rows": "sample sizes",
+   "what": "How many people to ask",
+   "columns": [
+    "needed",
+    "n"
+   ]
+  },
+  {
+   "file": "critical_values.csv",
+   "rows": "cut-offs",
+   "what": "Chi-square for eight p-values",
+   "columns": [
+    "p300",
+    "p200",
+    "p100",
+    "p050",
+    "p020",
+    "p010",
+    "p005",
+    "p001"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "liver_exact.svg",
+   "what": "Complications in 62 surgeries, if 10% is usual: 3 or fewer in red",
+   "step": "Use exact probabilities when counts are small.",
+   "references": {
+    "base-r": "liver_exact.svg",
+    "pandas-statsmodels": "liver_exact.svg"
+   }
+  },
+  {
+   "file": "chi_square_curves.svg",
+   "what": "Chi-square with 2, 4 and 9 degrees of freedom",
+   "step": "Turn chi-square into a p-value.",
+   "references": {
+    "base-r": "chi_square_curves.svg",
+    "pandas-statsmodels": "chi_square_curves.svg"
+   }
+  },
+  {
+   "file": "mammogram_p.svg",
+   "what": "The p-value of the mammogram study is nearly the whole curve",
+   "step": "Turn chi-square into a p-value.",
+   "references": {
+    "base-r": "mammogram_p.svg",
+    "pandas-statsmodels": "mammogram_p.svg"
+   }
+  },
+  {
+   "file": "race_genotype.svg",
+   "what": "Genotypes at ACTN3 in five groups of volunteers",
+   "step": "See which cells stand out.",
+   "references": {
+    "base-r": "race_genotype.svg",
+    "pandas-statsmodels": "race_genotype.svg"
+   }
+  },
+  {
+   "file": "infusion_tables.svg",
+   "what": "All tables with the same totals; those as unlikely as the one seen in red",
+   "step": "Add up the tables: Fisher's exact test.",
+   "references": {
+    "base-r": "infusion_tables.svg",
+    "pandas-statsmodels": "infusion_tables.svg"
+   }
+  },
+  {
+   "file": "poll_intervals.svg",
+   "what": "Eight polls with their intervals",
+   "step": "Practise on one proportion.",
+   "references": {
+    "base-r": "poll_intervals.svg",
+    "pandas-statsmodels": "poll_intervals.svg"
+   }
+  }
+ ],
+ "columns": {
+  "what": "What",
+  "estimate": "Estimate",
+  "std_error": "Standard error",
+  "level": "Confidence",
+  "lower": "Lower end",
+  "upper": "Upper end",
+  "distance": "Distance from the null value",
+  "z": "z",
+  "p": "p",
+  "statistic": "Chi-square",
+  "df": "Degrees of freedom",
+  "observed": "Seen",
+  "expected": "Expected",
+  "residual": "Residual",
+  "value": "Value",
+  "margin": "Margin",
+  "needed": "People, exactly",
+  "n": "People",
+  "p300": "p = 0.3",
+  "p200": "p = 0.2",
+  "p100": "p = 0.1",
+  "p050": "p = 0.05",
+  "p020": "p = 0.02",
+  "p010": "p = 0.01",
+  "p005": "p = 0.005",
+  "p001": "p = 0.001"
+ },
+ "checks": [
+  {
+   "what": "Response to the melanoma drugs",
+   "pattern": "melanoma, response: ([\\d.]+),"
+  },
+  {
+   "what": "Lower end of its interval",
+   "pattern": "melanoma, response: .*interval ([\\d.]+) to"
+  },
+  {
+   "what": "z for the mammograms",
+   "pattern": "^breast cancer deaths: z = (-[\\d.]+)"
+  },
+  {
+   "what": "Chi-square of the HIV trial",
+   "pattern": "HIV in infants: chi-square ([\\d.]+)"
+  },
+  {
+   "what": "Chi-square of race and genotype",
+   "pattern": "genotype by race: chi-square ([\\d.]+)"
+  },
+  {
+   "what": "Fisher's p for the infusions",
+   "pattern": "infusion, two-sided: p = (\\S+)"
+  },
+  {
+   "what": "Odds ratio of the ill newborns",
+   "pattern": "odds ratio: ill newborn with SSRI ([\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "One proportion",
+    "proportion_test(x, n, {p: 0.3})",
+    "prop.test(x, n, 0.3)",
+    "proportions_ztest(x, n, 0.3, prop_var=0.3)"
+   ],
+   [
+    "Two proportions",
+    "proportion_test([x1, x2], [n1, n2])",
+    "prop.test(c(x1, x2), c(n1, n2))",
+    "proportions_ztest([x1, x2], [n1, n2])"
+   ],
+   [
+    "Exact test of one proportion",
+    "binomial_test(x, n, {p: 0.3})",
+    "binom.test(x, n, 0.3)",
+    "stats.binomtest(x, n, 0.3)"
+   ],
+   [
+    "Table of counts",
+    "chi_square_contingency(rows)",
+    "chisq.test(m)",
+    "stats.chi2_contingency(rows)"
+   ],
+   [
+    "Residuals of the cells",
+    "chi_square_contingency(rows).residuals",
+    "chisq.test(m)$residuals",
+    "(observed - expected) / np.sqrt(expected)"
+   ],
+   [
+    "Counts against a model",
+    "chi_square(observed, expected)",
+    "chisq.test(x, p = shares)",
+    "stats.chisquare(observed, expected)"
+   ],
+   [
+    "Small 2 × 2 table",
+    "fisher_exact(a, b, c, d)",
+    "fisher.test(m)",
+    "stats.fisher_exact(rows)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "385 and 1537",
+   "2.00 and 2.25",
+   "chi-square 0.26, p = 0.61"
+  ]
+ }
+}
