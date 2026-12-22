@@ -1,0 +1,289 @@
+{
+ "schema": 3,
+ "id": "harvard-check-the-reads",
+ "type": "lesson",
+ "title": "Check your reads, and find a gene that isn't human",
+ "summary": "Run FastQC on six RNA-seq samples, learn which warnings are normal, and trace the repeated reads to a mouse gene in human cells.",
+ "category": "Reads and quality",
+ "tags": [
+  "FastQC",
+  "quality control",
+  "RNA-seq"
+ ],
+ "level": "Beginner",
+ "minutes": 50,
+ "needs": [
+  "How to run a BioLang program",
+  "Docker or Podman, installed and running"
+ ],
+ "biolang": "1.9.2",
+ "pairs": true,
+ "series": {
+  "id": "harvard-bulk-rnaseq",
+  "title": "From reads to counts: Harvard's bulk RNA-seq, in every language",
+  "order": 2
+ },
+ "source": {
+  "title": "Introduction to bulk RNA-seq",
+  "authors": "Harvard Chan Bioinformatics Core",
+  "url": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the lesson in its order. Finding that the added gene is mouse Mov10 is our addition. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/unix_lesson.zip",
+   "title": "The course's files: reads of six samples, chromosome 1 and its genes",
+   "url": "https://www.dropbox.com/scl/fi/sfuftv7qx2fdi37wytep3/unix_lesson.zip?rlkey=hdx8yq1ppp80mqurrxcxj67tz&dl=1",
+   "page": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+   "bytes": 169125647,
+   "sha256": "3e98da7381504cf6cdc99e824c199bbf491b26a1880b8d7c58a342991adb3527"
+  },
+  {
+   "path": "data/mouse_mov10.fa",
+   "title": "The mouse messenger RNA of Mov10, NM_008619.3",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NM_008619.3&rettype=fasta&retmode=text",
+   "page": "https://www.ncbi.nlm.nih.gov/nuccore/NM_008619.3",
+   "bytes": 3687,
+   "sha256": "7a004e027a8ee0a2dc7ad2690e0a585d655b938c0e3600bb0898023e026dfd94"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Not written yet: this course is done in BioLang and the references first.",
+  "r": "Not written yet: this course is done in BioLang and the references first.",
+  "javascript": "Not written yet: this course is done in BioLang and the references first.",
+  "dart": "Not written yet: this course is done in BioLang and the references first.",
+  "dotnet": "Not written yet: this course is done in BioLang and the references first.",
+  "go": "Not written yet: this course is done in BioLang and the references first.",
+  "c": "Not written yet: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Data management",
+   "url": "https://github.com/hbctraining/Intro-to-bulk-RNAseq/blob/b88420b94ffed30877f1e43a788884c5dbc2c256/lessons/04b_data_organization.md"
+  },
+  {
+   "title": "Quality control with FastQC",
+   "url": "https://github.com/hbctraining/Intro-to-bulk-RNAseq/blob/b88420b94ffed30877f1e43a788884c5dbc2c256/lessons/05_qc_running_fastqc_interactively.md"
+  },
+  {
+   "title": "Assessing the results from FastQC",
+   "url": "https://github.com/hbctraining/Intro-to-bulk-RNAseq/blob/b88420b94ffed30877f1e43a788884c5dbc2c256/lessons/07_qc_fastqc_assessment.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "containers-r",
+   "name": "R",
+   "tool": "FastQC, dplyr and ggplot2",
+   "file": "reference/checking.R",
+   "run": "Rscript checking.R",
+   "made": "The course's tool, FastQC, in its container; the R code is ours",
+   "differences": []
+  },
+  {
+   "id": "containers-pandas",
+   "name": "Python reference",
+   "tool": "FastQC and pandas",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "The course's tool, FastQC, in its container; the Python code is ours",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "statistics.csv",
+   "rows": "samples",
+   "what": "The samples in numbers",
+   "columns": [
+    "reads",
+    "length",
+    "gc",
+    "duplicates"
+   ]
+  },
+  {
+   "file": "verdicts.csv",
+   "rows": "checks",
+   "what": "FastQC's marks",
+   "columns": [
+    "Irrel_kd_1",
+    "Irrel_kd_2",
+    "Irrel_kd_3",
+    "Mov10_oe_1",
+    "Mov10_oe_2",
+    "Mov10_oe_3"
+   ]
+  },
+  {
+   "file": "quality.csv",
+   "rows": "places",
+   "what": "Quality along the read",
+   "columns": [
+    "sample",
+    "position",
+    "mean",
+    "lower_quartile"
+   ]
+  },
+  {
+   "file": "bases.csv",
+   "rows": "places",
+   "what": "Bases along the read",
+   "columns": [
+    "position",
+    "base",
+    "percent"
+   ]
+  },
+  {
+   "file": "gc.csv",
+   "rows": "places",
+   "what": "GC of the reads",
+   "columns": [
+    "sample",
+    "gc",
+    "percent"
+   ]
+  },
+  {
+   "file": "repeated.csv",
+   "rows": "samples",
+   "what": "Where the repeated sequences come from",
+   "columns": [
+    "sequences",
+    "human",
+    "mouse",
+    "percent"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "quality.svg",
+   "step": "Follow the quality along the read.",
+   "what": "Mean quality at each position of the read, for six samples",
+   "references": {
+    "containers-r": "quality.svg",
+    "containers-pandas": "quality.svg"
+   }
+  },
+  {
+   "file": "bases.svg",
+   "step": "See the first bases, which are never random.",
+   "what": "Share of each base at each position of the read, sample Mov10_oe_1",
+   "references": {
+    "containers-r": "bases.svg",
+    "containers-pandas": "bases.svg"
+   }
+  },
+  {
+   "file": "gc.svg",
+   "step": "Compare the GC of the reads.",
+   "what": "How many reads have each GC content, for six samples",
+   "references": {
+    "containers-r": "gc.svg",
+    "containers-pandas": "gc.svg"
+   }
+  }
+ ],
+ "columns": {
+  "sample": "Sample",
+  "reads": "Reads",
+  "length": "Bases",
+  "gc": "GC, %",
+  "duplicates": "Duplicates, %",
+  "module": "Check",
+  "place": "Sample and place",
+  "position": "Position",
+  "mean": "Mean",
+  "lower_quartile": "Lower quartile",
+  "base": "Base",
+  "percent": "% of reads",
+  "sequences": "Repeated sequences",
+  "human": "In human MOV10",
+  "mouse": "In mouse Mov10",
+  "Irrel_kd_1": "Irrel_kd_1",
+  "Irrel_kd_2": "Irrel_kd_2",
+  "Irrel_kd_3": "Irrel_kd_3",
+  "Mov10_oe_1": "Mov10_oe_1",
+  "Mov10_oe_2": "Mov10_oe_2",
+  "Mov10_oe_3": "Mov10_oe_3"
+ },
+ "checks": [
+  {
+   "what": "Reads of Mov10_oe_1",
+   "pattern": "^Mov10_oe_1: (\\d+) reads"
+  },
+  {
+   "what": "Spread of the first 12 positions",
+   "pattern": "differ by up to ([\\d.]+) points"
+  },
+  {
+   "what": "GC peak of Mov10_oe_1, %",
+   "pattern": "^Mov10_oe_1: highest at GC (\\d+)%"
+  },
+  {
+   "what": "Repeated sequences of Mov10_oe_1 in mouse Mov10",
+   "pattern": "^Mov10_oe_1: .* (\\d+) in mouse Mov10"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Unpack a zip",
+    "unzip(file, folder)",
+    "unzip(file, exdir = folder)",
+    "zipfile.ZipFile(file).extractall(folder)"
+   ],
+   [
+    "Run a tool in its container",
+    "container_run(image, command)",
+    "system2(\"docker\", c(\"run\", ...))",
+    "subprocess.run([\"docker\", \"run\", ...])"
+   ],
+   [
+    "Quality scores of a read",
+    "parse_qual(read.quality)",
+    "utf8ToInt(quality) - 33",
+    "[ord(c) - 33 for c in quality]"
+   ],
+   [
+    "Turn a sequence around",
+    "reverse_complement(seq)",
+    "chartr(\"ACGT\", \"TGCA\", seq), then rev()",
+    "seq.translate(...)[::-1]"
+   ],
+   [
+    "Find a sequence in a gene",
+    "contains(gene, seq)",
+    "grepl(seq, gene, fixed = TRUE)",
+    "seq in gene"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "6: Basic Statistics, Per sequence quality scores, Per base sequence content, Per base N content, Sequence Length Distribution, Adapter Content",
+   "4 bases",
+   "759, about what two unrelated sequences give"
+  ]
+ }
+}
