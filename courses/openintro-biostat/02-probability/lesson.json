@@ -1,0 +1,424 @@
+{
+ "schema": 3,
+ "id": "openintro-probability",
+ "type": "lesson",
+ "title": "What does a positive test mean?",
+ "summary": "Probability from a die to a diagnosis: combining events, distributions of birth weights and heights, independent events, conditional probability, and why only 4 in 100 positive mammograms are cancer.",
+ "category": "Statistics",
+ "tags": [
+  "probability",
+  "distribution",
+  "conditional probability",
+  "Bayes' theorem",
+  "sensitivity and specificity"
+ ],
+ "level": "Beginner",
+ "minutes": 50,
+ "needs": [
+  "Fractions and percentages"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "openintro-biostat",
+  "title": "Introductory statistics for the life sciences, in every language",
+  "order": 2
+ },
+ "source": {
+  "title": "Introductory Statistics for the Life and Biomedical Sciences",
+  "authors": "Julie Vu and David Harrington (OpenIntro)",
+  "url": "https://www.openintro.org/book/biostat/",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changed": "The steps follow the book's second chapter, \"Probability\": its examples and plots in the same order, from the die to the case study of white cats. The random numbers come from a generator written out in the code, so that every language rolls the same faces. The text, the exercises and all the code are ours; this adapted lesson is under CC BY-SA 3.0 as well."
+ },
+ "datasets": [
+  {
+   "path": "data/fdicHistograms.rda",
+   "title": "Heights of 3,000,000 US adults: counts in bins of 0.5 cm, and their density curve",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_probability_oi_biostat/figures/fdicHistograms/fdicHistograms.rda",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_probability_oi_biostat/figures/fdicHistograms/fdicHistograms.rda",
+   "bytes": 11759,
+   "sha256": "38e9fd8b0af6c57b71b21e5c016f8ab5070d0d4172e58a32ff58be6e0c44ca3d"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Probability",
+   "url": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_probability_oi_biostat/TeX/ch_probability_oi_biostat.tex"
+  }
+ ],
+ "references": [
+  {
+   "id": "base-r",
+   "name": "R",
+   "tool": "base R",
+   "file": "reference/probability.R",
+   "run": "Rscript probability.R",
+   "made": "The book's tables and plots in base R, whose graphics draw the book's own figures. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas-scipy-rdata",
+   "name": "Python reference",
+   "tool": "numpy, pandas, matplotlib and rdata",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "die.csv",
+   "rows": "rolls",
+   "what": "The proportion of ones after 10 to 100,000 rolls",
+   "columns": [
+    "ones",
+    "proportion"
+   ]
+  },
+  {
+   "file": "events.csv",
+   "rows": "events",
+   "what": "Probabilities of events of one die",
+   "columns": [
+    "probability"
+   ]
+  },
+  {
+   "file": "dice.csv",
+   "rows": "sums",
+   "what": "The distribution of the sum of two dice",
+   "columns": [
+    "ways",
+    "probability"
+   ]
+  },
+  {
+   "file": "births.csv",
+   "rows": "weights",
+   "what": "Births in the United States in 2010 by weight",
+   "columns": [
+    "babies",
+    "probability"
+   ]
+  },
+  {
+   "file": "diabetes.csv",
+   "rows": "ages",
+   "what": "Diabetes by age: joint, marginal and conditional probabilities",
+   "columns": [
+    "diabetes",
+    "none",
+    "joint",
+    "marginal",
+    "given_age",
+    "given_diabetes"
+   ]
+  },
+  {
+   "file": "tests.csv",
+   "rows": "tests",
+   "what": "What a positive and a negative result of two tests mean",
+   "columns": [
+    "prevalence",
+    "sensitivity",
+    "specificity",
+    "ppv",
+    "npv"
+   ]
+  },
+  {
+   "file": "cats.csv",
+   "rows": "eyes",
+   "what": "Blue eyes among all white cats, and among the deaf, hearing, blind and seeing",
+   "columns": [
+    "share",
+    "given_deaf",
+    "given_hearing",
+    "given_blind",
+    "given_seeing"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "die_proportion.svg",
+   "what": "Proportion of ones as a die is rolled 100,000 times",
+   "step": "Roll a die 100,000 times.",
+   "references": {
+    "base-r": "die_proportion.svg",
+    "pandas-scipy-rdata": "die_proportion.svg"
+   }
+  },
+  {
+   "file": "die_events.svg",
+   "what": "Four events: the faces that belong to each",
+   "step": "Add the probabilities of events.",
+   "references": {
+    "base-r": "die_events.svg",
+    "pandas-scipy-rdata": "die_events.svg"
+   }
+  },
+  {
+   "file": "cards_venn.svg",
+   "what": "Diamonds and face cards in a pack of 52",
+   "step": "Add the probabilities of events.",
+   "references": {
+    "base-r": "cards_venn.svg",
+    "pandas-scipy-rdata": "cards_venn.svg"
+   }
+  },
+  {
+   "file": "dice_sum.svg",
+   "what": "Probability of each sum of two dice",
+   "step": "List every outcome of two dice.",
+   "references": {
+    "base-r": "dice_sum.svg",
+    "pandas-scipy-rdata": "dice_sum.svg"
+   }
+  },
+  {
+   "file": "two_dice.svg",
+   "what": "The 36 outcomes of two dice: first die 1, and both 1",
+   "step": "List every outcome of two dice.",
+   "references": {
+    "base-r": "two_dice.svg",
+    "pandas-scipy-rdata": "two_dice.svg"
+   }
+  },
+  {
+   "file": "birth_weights.svg",
+   "what": "Births in the United States in 2010 by weight",
+   "step": "Describe birth weights with a distribution.",
+   "references": {
+    "base-r": "birth_weights.svg",
+    "pandas-scipy-rdata": "birth_weights.svg"
+   }
+  },
+  {
+   "file": "heights_density.svg",
+   "what": "Heights of 3 million adults with their density curve",
+   "step": "Measure areas under a density curve.",
+   "references": {
+    "base-r": "heights_density.svg",
+    "pandas-scipy-rdata": "heights_density.svg"
+   }
+  },
+  {
+   "file": "heights_histogram_shaded.svg",
+   "what": "Adults of 180 to 185 cm among all",
+   "step": "Measure areas under a density curve.",
+   "references": {
+    "base-r": "heights_histogram_shaded.svg",
+    "pandas-scipy-rdata": "heights_histogram_shaded.svg"
+   }
+  },
+  {
+   "file": "heights_density_shaded.svg",
+   "what": "The area under the curve from 180 to 185 cm",
+   "step": "Measure areas under a density curve.",
+   "references": {
+    "base-r": "heights_density_shaded.svg",
+    "pandas-scipy-rdata": "heights_density_shaded.svg"
+   }
+  },
+  {
+   "file": "cf_inheritance.svg",
+   "what": "Children of two carriers of cystic fibrosis",
+   "step": "Multiply independent events.",
+   "references": {
+    "base-r": "cf_inheritance.svg",
+    "pandas-scipy-rdata": "cf_inheritance.svg"
+   }
+  },
+  {
+   "file": "abo_inheritance.svg",
+   "what": "Children of two parents with blood group AB",
+   "step": "Multiply independent events.",
+   "references": {
+    "base-r": "abo_inheritance.svg",
+    "pandas-scipy-rdata": "abo_inheritance.svg"
+   }
+  },
+  {
+   "file": "mammogram_tree.svg",
+   "what": "Mammogram results of women with and without cancer",
+   "step": "Turn a test around with Bayes' theorem.",
+   "references": {
+    "base-r": "mammogram_tree.svg",
+    "pandas-scipy-rdata": "mammogram_tree.svg"
+   }
+  },
+  {
+   "file": "cat_tree_hearing.svg",
+   "what": "White cats by hearing, then eyes: blind with two blue eyes in green",
+   "step": "Case study: deaf and blind white cats.",
+   "references": {
+    "base-r": "cat_tree_hearing.svg",
+    "pandas-scipy-rdata": "cat_tree_hearing.svg"
+   }
+  },
+  {
+   "file": "cat_tree_eyes.svg",
+   "what": "White cats by eyes, then hearing: blind with two blue eyes in green",
+   "step": "Case study: deaf and blind white cats.",
+   "references": {
+    "base-r": "cat_tree_eyes.svg",
+    "pandas-scipy-rdata": "cat_tree_eyes.svg"
+   }
+  },
+  {
+   "file": "cat_tree_seeing.svg",
+   "what": "White cats by eyes, then hearing: seeing with one blue eye in red",
+   "step": "Case study: deaf and blind white cats.",
+   "references": {
+    "base-r": "cat_tree_seeing.svg",
+    "pandas-scipy-rdata": "cat_tree_seeing.svg"
+   }
+  }
+ ],
+ "columns": {
+  "rolls": "Rolls",
+  "ones": "Ones",
+  "proportion": "Proportion",
+  "event": "Event",
+  "probability": "Probability",
+  "sum": "Sum",
+  "ways": "Ways",
+  "grams": "Weight (g)",
+  "babies": "Babies",
+  "age": "Age",
+  "diabetes": "Diabetes (thousands)",
+  "none": "No diabetes (thousands)",
+  "joint": "P(age and diabetes)",
+  "marginal": "P(age)",
+  "given_age": "P(diabetes | age)",
+  "given_diabetes": "P(age | diabetes)",
+  "test": "Test",
+  "prevalence": "Prevalence",
+  "sensitivity": "Sensitivity",
+  "specificity": "Specificity",
+  "ppv": "PPV",
+  "npv": "NPV",
+  "blue_eyes": "Blue eyes",
+  "share": "All",
+  "given_deaf": "Deaf",
+  "given_hearing": "Hearing",
+  "given_blind": "Blind",
+  "given_seeing": "Seeing"
+ },
+ "checks": [
+  {
+   "what": "Ones in 100,000 rolls",
+   "pattern": "after 100000 rolls: (\\d+) ones"
+  },
+  {
+   "what": "Diamonds or face cards",
+   "pattern": "either (\\d+) of 52"
+  },
+  {
+   "what": "Area under the curve, 180 to 185 cm",
+   "pattern": "180 to 185 cm ([\\d.]+), elsewhere"
+  },
+  {
+   "what": "At least one false positive in 150",
+   "pattern": "at least one false positive: ([\\d.]+)"
+  },
+  {
+   "what": "P(20 or older | diabetes)",
+   "pattern": "P\\(20 or older \\| diabetes\\) ([\\d.]+)"
+  },
+  {
+   "what": "PPV of a mammogram",
+   "pattern": "mammogram: PPV ([\\d.]+)"
+  },
+  {
+   "what": "PPV of the test for trisomy 21",
+   "pattern": "trisomy 21: PPV ([\\d.]+)"
+  },
+  {
+   "what": "Prevalence of deafness in white cats",
+   "pattern": "P\\(deaf\\) ([\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Running total",
+    "cumsum(v)",
+    "cumsum(v)",
+    "np.cumsum(v)"
+   ],
+   [
+    "Every pair of two lists",
+    "a |> flat_map(|x| b |> map(|y| ...))",
+    "outer(a, b, \"+\")",
+    "np.add.outer(a, b)"
+   ],
+   [
+    "Venn diagram",
+    "venn({\"A\": a, \"B\": b})",
+    "symbols(x, y, circles = r)",
+    "ax.add_patch(plt.Circle(...))"
+   ],
+   [
+    "Shaded area",
+    "layers: [{geom: \"area\"}]",
+    "polygon(x, y)",
+    "ax.fill_between(x, y)"
+   ],
+   [
+    "Coloured squares",
+    "layers: [{geom: \"tile\"}]",
+    "image(m), rect(...)",
+    "plt.Rectangle(...)"
+   ],
+   [
+    "Logarithmic axis",
+    "x_scale: \"log10\"",
+    "plot(x, y, log = \"x\")",
+    "ax.semilogx(x, y)"
+   ],
+   [
+    "Read an R data file",
+    "read_rdata(path)",
+    "load(path)",
+    "rdata.read_rda(path)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "0.973",
+   "0.316",
+   "0.262"
+  ]
+ }
+}

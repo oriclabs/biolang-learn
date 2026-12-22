@@ -1,0 +1,15 @@
+# 1. A company tests 300 employees who took nothing with the first drug test, which wrongly accuses
+#    1.2% of them. How likely is at least one false accusation?
+println(f"1. {1 - (1 - 0.012) ** 300:.3f}")
+
+# 2. What would a positive mammogram mean for women among whom cancer is ten times as common?
+let prevalence = 10 * 0.0035
+let ill = 0.89 * prevalence
+let well = (1 - 0.93) * (1 - prevalence)
+println(f"2. {ill / (ill + well):.3f}")
+
+# 3. A white cat sees. How likely is it to be deaf?
+let cats = [{share: 0.6, deaf: 0.19, blind: 0.2}, {share: 0.3, deaf: 0.4, blind: 0.4}, {share: 0.1, deaf: 0.73, blind: 0.2}]
+let deaf_sees = cats |> map(|c| c.share * c.deaf * (1 - c.blind)) |> sum()
+let hears_sees = cats |> map(|c| c.share * (1 - c.deaf) * (1 - 0.1)) |> sum()
+println(f"3. {deaf_sees / (deaf_sees + hears_sees):.3f}")
