@@ -1,0 +1,202 @@
+# Probability: a die rolled 100,000 times, the rules for combining events, distributions of birth
+# weights and heights, and conditional probability: what a positive mammogram means, and which
+# white cats are deaf or blind. One data file of the book: the heights of 3 million US adults.
+
+let blue = "#569BBD"
+let red = "#F05133"
+let green = "#4C721D"
+let pale = "#C6DEE9"
+let grey = "#D9D9D9"
+let draw = |rows, options, file| save_svg(layered_plot(rows, {theme: "base", width: 600, height: 320, legend: false, xlabel: "", ylabel: "", ...options}), file)
+# A tree of probabilities: every branch goes from one node to the next and carries its probability.
+# The rows are drawn from left to right; a node is {level, y, label}, a branch {from_y, level, y, p, color}.
+let tree = |nodes, branches, titles, height, file| {
+    let ends = branches |> enumerate() |> flat_map(|e| {
+        let b = e[1]
+        [{x: b.level - 0.72, y: b.from_y, branch: str(e[0]), color: b.color}, {x: b.level - 0.28, y: b.y, branch: str(e[0]), color: b.color}]
+    }) |> table()
+    let numbers = branches |> map(|b| {x: b.level - 0.5, y: (b.from_y + b.y) / 2, text: str(b.p)}) |> table()
+    let names = nodes |> map(|n| {x: n.level, y: n.y, text: n.label}) |> table()
+    let heads = titles |> enumerate() |> map(|t| {x: t[0], y: 1.08, text: t[1]}) |> table()
+    draw(ends, {x: "x", y: "y", height: height, width: 720, x_breaks: [], y_breaks: [], border_color: "white", x_limits: [-0.3, len(titles) - 0.6], y_limits: [-0.06, 1.12],
+        layers: ["#555555", green, red] |> filter(|c| ends.color |> contains(c)) |> map(|c| {geom: "line", data: ends |> filter(|e| e.color == c), group: "branch", color: c})
+            + [{geom: "text", data: numbers, label: "text", vjust: -0.4, text_size: 11}, {geom: "text", data: names, label: "text", text_size: 12}, {geom: "text", data: heads, label: "text", text_size: 13}]}, file)
+}
+
+# Roll a die 100,000 times.
+# A small random number generator (Lehmer's, 1951), the same in every language, so that all roll alike.
+let seeds = scan(range(0, 100000), 51, |seed, i| seed * 48271 % 2147483647)
+let rolls = seeds |> filter(|s| s != 51) |> map(|s| int(s * 6 / 2147483647) + 1)
+let ones = cumsum(rolls |> map(|r| if r == 1 { 1 } else { 0 }))
+let after = |n| {rolls: n, ones: ones[n - 1], proportion: ones[n - 1] / n}
+let convergence = [10, 100, 1000, 10000, 100000] |> map(after) |> table()
+convergence |> each(|c| println(f"after {c.rolls} rolls: {c.ones} ones, {c.proportion:.4f}"))
+let shown = (range(1, 101) + (range(51, 251) |> map(|i| i * 2)) + (range(51, 151) |> map(|i| i * 10)) + (range(31, 201) |> map(|i| i * 50)) + (range(101, 251) |> map(|i| i * 100)) + (range(101, 401) |> map(|i| i * 250))) |> map(after) |> table()
+draw(shown, {x: "rolls", y: "proportion", x_scale: "log10", xlabel: "Number of rolls", ylabel: "Proportion of ones",
+    layers: [{geom: "line", color: blue}, {geom: "hline", yintercept: 1 / 6, linetype: "dashed"}]}, "die_proportion.svg")
+
+# Add the probabilities of events.
+let faces = range(1, 7)
+# Every face is equally likely, so an event's probability is its share of the faces.
+let chance = |event| (faces |> filter(event) |> len()) / 6
+let events = [
+    {event: "A: 1 or 2", probability: chance(|f| f <= 2)}, {event: "B: 4 or 6", probability: chance(|f| f == 4 || f == 6)}, {event: "D: 2 or 3", probability: chance(|f| f == 2 || f == 3)},
+    {event: "A or B", probability: chance(|f| f <= 2 || f == 4 || f == 6)}, {event: "A or D", probability: chance(|f| f <= 3)}, {event: "not D", probability: chance(|f| f != 2 && f != 3)}] |> table()
+events |> each(|e| println(f"P({e.event}) = {e.probability:.3f}"))
+let drawn = [["A", [1, 2]], ["B", [4, 6]], ["D", [2, 3]], ["not D", [1, 4, 5, 6]]]
+let cells = drawn |> flat_map(|e| faces |> map(|f| {event: e[0], face: str(f), color: if e[1] |> contains(f) { blue } else { "white" }})) |> table()
+draw(cells, {x: "face", y: "event", y_levels: ["not D", "D", "B", "A"], xlabel: "Face of the die", height: 260,
+    layers: [{geom: "tile", data: cells |> filter(|c| c.color == blue), fill: blue, color: "black"}, {geom: "tile", data: cells |> filter(|c| c.color != blue), fill: "white", color: "black"}, {geom: "text", label: "face"}]}, "die_events.svg")
+let suits = ["clubs", "diamonds", "hearts", "spades"]
+let ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+let cards = suits |> flat_map(|s| ranks |> map(|r| {suit: s, rank: r}))
+let named = |test| cards |> filter(test) |> map(|c| c.rank + " of " + c.suit)
+let diamonds = named(|c| c.suit == "diamonds")
+let face_cards = named(|c| ["J", "Q", "K"] |> contains(c.rank))
+let either = named(|c| c.suit == "diamonds" || (["J", "Q", "K"] |> contains(c.rank)))
+println(f"diamonds {len(diamonds)}, face cards {len(face_cards)}, either {len(either)} of 52: {len(either) / 52:.3f}")
+save_svg(venn({"Diamonds": diamonds, "Face cards": face_cards}, {title: "", width: 480, height: 320, fill: [red, blue]}), "cards_venn.svg")
+
+# List every outcome of two dice.
+let pairs = faces |> flat_map(|a| faces |> map(|b| {first: a, second: b, sum: a + b}))
+let sums = range(2, 13) |> map(|s| {sum: s, ways: pairs |> filter(|p| p.sum == s) |> len()}) |> table() |> mutate("probability", |r| r.ways / 36)
+let summed = |test| (pairs |> filter(test) |> len()) / 36
+println(f"not 6 {summed(|p| p.sum != 6):.3f}, at least 4 {summed(|p| p.sum >= 4):.3f}, at most 10 {summed(|p| p.sum <= 10):.3f}, below 12 {summed(|p| p.sum < 12):.3f}")
+draw(sums, {x: "sum", y: "probability", xlabel: "Sum of two dice", ylabel: "Probability", x_breaks: range(2, 13),
+    layers: [{geom: "col", width: 0.5, fill: blue}]}, "dice_sum.svg")
+println(f"both 1: {summed(|p| p.first == 1 && p.second == 1):.4f} = 1/36; three dice all 1: {(1 / 6) ** 3:.4f} = 1/216")
+let squares = pairs |> table()
+let layer_of = |test, colour| {geom: "tile", data: squares |> filter(test), fill: colour, color: "white"}
+draw(squares, {x: "first", y: "second", xlabel: "First die", ylabel: "Second die", width: 400, height: 380, x_breaks: faces, y_breaks: faces,
+    layers: [layer_of(|p| p.first != 1, grey), layer_of(|p| p.first == 1 && p.second != 1, pale), layer_of(|p| p.first == 1 && p.second == 1, blue), {geom: "text", label: "sum"}]}, "two_dice.svg")
+
+# Describe birth weights with a distribution.
+# Births in the United States in 2010 by weight, from table 23 of the CDC's report on that year.
+let weights = ["499 or less", "500-999", "1000-1499", "1500-1999", "2000-2499", "2500-2999", "3000-3499", "3500-3999", "4000-4499", "4500-4999", "5000-8165", "Not stated"]
+let babies = [5980, 22015, 29846, 63427, 204295, 744181, 1566755, 1055004, 262997, 36706, 4216, 3964]
+let births = zip(weights, babies) |> map(|b| {grams: b[0], babies: b[1], probability: b[1] / sum(babies)}) |> table()
+println(f"{sum(babies)} births; P(2500 to 4999 g) {births.probability |> slice(5, 10) |> sum():.3f}, P(under 1000 g) {births.probability |> slice(0, 2) |> sum():.4f}")
+draw(births, {x: "grams", y: "probability", x_levels: weights, xlabel: "Birth weight (g)", ylabel: "Probability", width: 1100, layers: [{geom: "col", fill: blue}]}, "birth_weights.svg")
+
+# Measure areas under a density curve.
+let heights = read_rdata("data/fdicHistograms.rda")
+# Bins of 0.5 cm, gathered into bins of 2.5 cm.
+let bins = range(0, 38) |> map(|b| {
+    let left = 115 + b * 2.5
+    let inside = zip(heights.br |> drop(1), heights.counts) |> filter(|c| c[0] - 0.25 >= left && c[0] - 0.25 < left + 2.5)
+    {left: left, middle: left + 1.25, adults: inside |> map(|c| c[1]) |> sum()}
+}) |> table() |> mutate("density", |b| b.adults / sum(heights.counts) / 2.5)
+let between = |b| b.left >= 180 && b.left < 185
+let tall = bins |> filter(between)
+println(f"{sum(heights.counts)} adults; 180 to 185 cm: {tall.adults |> map(str) |> join(\" + \")} = {sum(tall.adults) / sum(heights.counts):.4f}")
+let curve = zip(heights.dens.x, heights.dens.y) |> map(|p| {height: p[0], density: p[1]}) |> table()
+# The area under the curve between two heights, in thin trapezoids.
+let at = |x| {
+    let above = curve |> filter(|p| p.height > x) |> first()
+    let below = curve |> filter(|p| p.height <= x) |> last()
+    below.density + (above.density - below.density) * (x - below.height) / (above.height - below.height)
+}
+let part = ([{height: 180.0, density: at(180)}] + (curve |> filter(|p| p.height > 180 && p.height < 185) |> to_records()) + [{height: 185.0, density: at(185)}]) |> table()
+let area = |t| range(1, nrow(t)) |> map(|i| (t.height[i] - t.height[i - 1]) * (t.density[i] + t.density[i - 1]) / 2) |> sum()
+println(f"area under the curve: all {area(curve):.3f}, 180 to 185 cm {area(part):.4f}, elsewhere {1 - area(part):.4f}")
+println(f"three adults all between 180 and 185 cm {area(part) ** 3:.4f}, none of them {(1 - area(part)) ** 3:.3f}")
+let axes = {xlabel: "Height (cm)", ylabel: "Density", width: 560, height: 340}
+draw(bins, {...axes, x: "middle", y: "density", layers: [{geom: "col", width: 2.5, fill: pale, color: "white"}, {geom: "line", data: curve |> mutate("middle", |p| p.height), linewidth: 1.5}]}, "heights_density.svg")
+draw(bins, {...axes, ylabel: "Adults", x: "middle", y: "adults", layers: [{geom: "col", width: 2.5, fill: pale, color: "white"}, {geom: "col", data: tall, width: 2.5, fill: blue, color: "white"}]}, "heights_histogram_shaded.svg")
+draw(curve, {...axes, x: "height", y: "density", layers: [{geom: "area", fill: pale}, {geom: "area", data: part, fill: blue}, {geom: "line", linewidth: 1.5}]}, "heights_density_shaded.svg")
+
+# Multiply independent events.
+let missed = 1 - 0.012
+println(f"150 drug tests, at least one false positive: {1 - missed ** 150:.3f}; two tests both wrong: {0.012 * 0.008:.6f}")
+# A child gets one of the mother's two copies and, independently, one of the father's.
+let cross = |mother, father| mother |> flat_map(|m| father |> map(|f| {mother: m, father: f, child: [m, f] |> sort() |> join(" ")}))
+let share_of = |children, genotype| (children |> filter(|c| c.child == genotype) |> len()) / len(children)
+let carriers = cross(["+", "-"], ["+", "-"])
+println(f"two CF carriers: affected {share_of(carriers, \"- -\")}, carrier {share_of(carriers, \"+ -\")}; affected father, carrier mother: {share_of(cross([\"+\", \"-\"], [\"-\", \"-\"]), \"- -\")}")
+let ab = cross(["A", "B"], ["A", "B"])
+println(f"two AB parents: group A {share_of(ab, \"A A\")}, two children with group A {share_of(ab, \"A A\") ** 2}")
+println(f"hearts and ace {1 / 4 * 1 / 13:.4f}, ace of hearts {1 / 52:.4f}: independent")
+let square = |children, levels, shaded, titles, file| {
+    let t = children |> table()
+    draw(t, {x: "father", y: "mother", x_levels: levels, y_levels: reverse(levels), xlabel: titles[0], ylabel: titles[1], width: 380, height: 340,
+        layers: [{geom: "tile", data: t |> filter(|c| c.child != shaded), fill: grey, color: "white"}, {geom: "tile", data: t |> filter(|c| c.child == shaded), fill: blue, color: "white"}, {geom: "text", label: "child", text_size: 16}]}, file)
+}
+square(carriers, ["+", "-"], "- -", ["Copy from the father", "Copy from the mother"], "cf_inheritance.svg")
+square(ab, ["A", "B"], "A A", ["Allele from the father", "Allele from the mother"], "abo_inheritance.svg")
+
+# Condition on age.
+# Thousands of people in the United States in 2012, as the book gives them.
+let diabetes = [{age: "under 20", diabetes: 200, none: 86664}, {age: "20 to 44", diabetes: 4300, none: 98724}, {age: "45 to 64", diabetes: 13400, none: 68526}, {age: "over 64", diabetes: 11200, none: 30306}] |> table()
+let everyone = sum(diabetes.diabetes) + sum(diabetes.none)
+let by_age = diabetes |> mutate("joint", |d| d.diabetes / everyone) |> mutate("marginal", |d| (d.diabetes + d.none) / everyone) |> mutate("given_age", |d| d.joint / d.marginal) |> mutate("given_diabetes", |d| d.diabetes / sum(diabetes.diabetes))
+println(f"P(diabetes) {sum(by_age.joint):.3f}")
+by_age |> each(|d| println(f"{d.age}: P(age and diabetes) {d.joint:.3f}, P(age) {d.marginal:.3f}, P(diabetes | age) {d.given_age:.3f}, P(age | diabetes) {d.given_diabetes:.3f}"))
+println(f"P(20 or older | diabetes) {1 - by_age.given_diabetes[0]:.3f}")
+println(f"P(hypertension and male) {0.18 * 0.5:.3f}, if independent {0.15 * 0.5:.3f}")
+
+# Turn a test around with Bayes' theorem.
+let positive = |prevalence, sensitivity, specificity| sensitivity * prevalence / (sensitivity * prevalence + (1 - specificity) * (1 - prevalence))
+let negative = |prevalence, sensitivity, specificity| specificity * (1 - prevalence) / (specificity * (1 - prevalence) + (1 - sensitivity) * prevalence)
+let tests = [{test: "mammogram", prevalence: 0.0035, sensitivity: 0.89, specificity: 0.93}, {test: "trisomy 21", prevalence: 1 / 800, sensitivity: 0.98, specificity: 0.995}] |> table()
+    |> mutate("ppv", |t| positive(t.prevalence, t.sensitivity, t.specificity)) |> mutate("npv", |t| negative(t.prevalence, t.sensitivity, t.specificity))
+tests |> each(|t| println(f"{t.test}: PPV {t.ppv:.4f}, NPV {t.npv:.6f}"))
+let women = 100000
+let ill = women * 0.0035
+println(f"of {women} women {ill * 0.89:.1f} true and {(women - ill) * 0.07:.1f} false positives: {ill * 0.89 / (ill * 0.89 + (women - ill) * 0.07):.4f}")
+let ends = [{from_y: 0.5, level: 1, y: 0.75, p: 0.0035, color: "#555555"}, {from_y: 0.5, level: 1, y: 0.25, p: 0.9965, color: "#555555"},
+    {from_y: 0.75, level: 2, y: 0.9, p: 0.89, color: green}, {from_y: 0.75, level: 2, y: 0.6, p: 0.11, color: "#555555"}, {from_y: 0.25, level: 2, y: 0.4, p: 0.07, color: green}, {from_y: 0.25, level: 2, y: 0.1, p: 0.93, color: "#555555"}]
+tree([{level: 0, y: 0.5, label: "Women"}, {level: 1, y: 0.75, label: "cancer"}, {level: 1, y: 0.25, label: "no cancer"},
+    {level: 2, y: 0.9, label: "positive 0.00312"}, {level: 2, y: 0.6, label: "negative 0.00038"}, {level: 2, y: 0.4, label: "positive 0.06976"}, {level: 2, y: 0.1, label: "negative 0.92675"}],
+    ends, ["", "Cancer status", "Mammogram"], 360, "mammogram_tree.svg")
+
+# Case study: deaf and blind white cats.
+# P(eyes), P(deaf | eyes) and P(blind | deaf, eyes) for 0, 1 and 2 blue eyes; a hearing cat is blind with 0.10.
+let cats = [{blue_eyes: 0, share: 0.6, deaf: 0.19, blind: 0.2}, {blue_eyes: 1, share: 0.3, deaf: 0.4, blind: 0.4}, {blue_eyes: 2, share: 0.1, deaf: 0.73, blind: 0.2}] |> table()
+let p_deaf = cats |> map(|c| c.share * c.deaf) |> sum()
+let p_deaf_blind = cats |> map(|c| c.share * c.deaf * c.blind) |> sum()
+let p_blind = p_deaf_blind + 0.1 * (1 - p_deaf)
+println(f"P(deaf) {p_deaf:.3f}, P(blind | deaf) {p_deaf_blind / p_deaf:.3f}, P(blind) {p_blind:.3f}")
+let eyes = cats |> map(|c| {
+    let blind = c.share * (c.deaf * c.blind + (1 - c.deaf) * 0.1)
+    {blue_eyes: c.blue_eyes, share: c.share, given_deaf: c.share * c.deaf / p_deaf, given_hearing: c.share * (1 - c.deaf) / (1 - p_deaf), given_blind: blind / p_blind, given_seeing: (c.share - blind) / (1 - p_blind)}
+}) |> table()
+eyes |> each(|e| println(f"{e.blue_eyes} blue eyes: {e.share:.2f} of all, {e.given_deaf:.3f} of the deaf, {e.given_blind:.3f} of the blind, {e.given_seeing:.3f} of the seeing"))
+# A tree of three levels: the first splits into `groups`, each of those again, and each end into blind or not.
+let cat_tree = |groups, titles, marked, colour, file| {
+    let second = len(groups[0].next)
+    let ends = len(groups) * second * 2
+    let place = |g, k, e| 1 - (g * second * 2 + k * 2 + e + 0.5) / ends
+    let on = |g, k, e| marked |> any(|m| m[0] == g && (k == nil || m[1] == k) && (e == nil || m[2] == e))
+    let paint = |yes| if yes { colour } else { "#555555" }
+    let middle = |g| (place(g, 0, 0) + place(g, second - 1, 1)) / 2
+    let branches = groups |> enumerate() |> flat_map(|x| {
+        let g = x[0]
+        let group = x[1]
+        [{from_y: 0.5, level: 1, y: middle(g), p: f"{group.p:.3f}", color: paint(on(g, nil, nil)), label: group.name}] + (group.next |> enumerate() |> flat_map(|y| {
+            let k = y[0]
+            let n = y[1]
+            let here = (place(g, k, 0) + place(g, k, 1)) / 2
+            [{from_y: middle(g), level: 2, y: here, p: f"{n.p:.3f}", color: paint(on(g, k, nil)), label: n.name},
+                {from_y: here, level: 3, y: place(g, k, 0), p: f"{n.blind:.2f}", color: paint(on(g, k, 0)), label: "blind"},
+                {from_y: here, level: 3, y: place(g, k, 1), p: f"{1 - n.blind:.2f}", color: paint(on(g, k, 1)), label: "sees"}]
+        }))
+    })
+    tree([{level: 0, y: 0.5, label: "White cats"}] + branches, branches, titles, 560, file)
+}
+let named_eyes = ["no blue eye", "one blue eye", "two blue eyes"]
+let by_hearing = [{name: "deaf", p: p_deaf, next: range(0, 3) |> map(|i| {name: named_eyes[i], p: eyes.given_deaf[i], blind: cats.blind[i]})},
+    {name: "hears", p: 1 - p_deaf, next: range(0, 3) |> map(|i| {name: named_eyes[i], p: eyes.given_hearing[i], blind: 0.1})}]
+let by_eyes = range(0, 3) |> map(|i| {name: named_eyes[i], p: cats.share[i], next: [{name: "deaf", p: cats.deaf[i], blind: cats.blind[i]}, {name: "hears", p: 1 - cats.deaf[i], blind: 0.1}]})
+cat_tree(by_hearing, ["", "Hearing", "Eyes", "Sight"], [[0, 2, 0], [1, 2, 0]], green, "cat_tree_hearing.svg")
+cat_tree(by_eyes, ["", "Eyes", "Hearing", "Sight"], [[2, 0, 0], [2, 1, 0]], green, "cat_tree_eyes.svg")
+cat_tree(by_eyes, ["", "Eyes", "Hearing", "Sight"], [[1, 0, 1], [1, 1, 1]], red, "cat_tree_seeing.svg")
+
+# Save the results.
+write_csv(convergence, "die.csv")
+write_csv(events, "events.csv")
+write_csv(sums, "dice.csv")
+write_csv(births, "births.csv")
+write_csv(by_age, "diabetes.csv")
+write_csv(tests, "tests.csv")
+write_csv(eyes, "cats.csv")
+println("saved 7 tables and 15 plots")
