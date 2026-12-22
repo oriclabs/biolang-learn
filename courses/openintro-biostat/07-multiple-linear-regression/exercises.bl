@@ -1,0 +1,12 @@
+# 1. Adjusted R squared: a predictor more costs a degree of freedom.
+let left = 249.28 / 332.57
+println(f"1. {1 - left * 1235 / 1229:.3f}")
+
+# 2. The 95% interval of the coefficient, with 34 degrees of freedom:
+let margin = qt(0.975, 34) * 1.25
+println(f"2. {4.28 - margin:.2f} to {4.28 + margin:.2f}")
+
+# 3. For a boy both terms with sexM count:
+let girl = 97.7709 - 3.0156 * 10
+let boy = girl - 16.2848 + 2.9369 * 10
+println(f"3. {girl:.1f} and {boy:.1f}")

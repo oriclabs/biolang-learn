@@ -1,0 +1,829 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "1.9.2",
+      "build": "notebook-courses bd9ab26c",
+      "system": "win32 x64",
+      "inputs": "0e19bf21507754df",
+      "seconds": 0.4,
+      "output": "NonUser: 385 people, median age 51\nUser: 115 people, median age 61\nRFFT by statin: n 500, R2 0.0239, adjusted 0.0219\n    (Intercept): 70.7143, standard error 1.3808, p = 1.4e-200\n    StatinUser: -10.0534, standard error 2.8792, p = 5.2e-04\nRFFT by statin and age: n 500, R2 0.2852, adjusted 0.2823\n    (Intercept): 137.8822, standard error 5.1221, p = 4.0e-99\n    StatinUser: 0.8509, standard error 2.5957, p = 7.4e-01\n    Age: -1.2710, standard error 0.0943, p = 1.7e-35\naged 67: 52.73 without statins, 53.58 with; ten years more: -12.71\nsupport by ethnicity and age: n 777, R2 0.7227, adjusted 0.7220\n    (Intercept): -3920.0617, standard error 645.8902, p = 2.0e-09\n    ethnicityWhite not Hispanic: 4489.6128, standard error 773.9305, p = 9.6e-09\n    age: 862.4824, standard error 21.0481, p = 4.6e-196\nRFFT by statin: R2 = 1 - 0.9761 = 0.0239, adjusted 1 - 0.9761 x 499/498 = 0.0219\nRFFT by statin and age: R2 = 1 - 0.7148 = 0.2852, adjusted 1 - 0.7148 x 499/497 = 0.2823\nRFFT by statin and gender: n 500, R2 0.0240, adjusted 0.0201\n    (Intercept): 70.4068, standard error 1.8477, p = 1.4e-149\n    StatinUser: -9.9700, standard error 2.9011, p = 6.4e-04\n    Gender: 0.6133, standard error 2.4461, p = 8.0e-01\nmeans of the four groups: 70.41, 71.02, 60.44, 61.05\nRFFT by statin and age: F = 99.1 on 2 and 497 degrees of freedom, p = 5.9e-37\nRFFT of a statin user of 67: 53.58, mean 49.20 to 57.95, new 7.77 to 99.39\nRFFT by education: n 500, R2 0.3072, adjusted 0.3030\n    (Intercept): 40.9412, standard error 3.2027, p = 1.5e-32\n    EducationHigherSecond: 32.1335, standard error 3.7631, p = 1.7e-16\n    EducationLowerSecond: 14.7786, standard error 3.6864, p = 7.0e-05\n    EducationUniv: 44.9639, standard error 3.6835, p = 3.8e-30\nRFFT by education as a number: n 500, R2 0.3059, adjusted 0.3045\n    (Intercept): 41.1484, standard error 2.1044, p = 1.3e-63\n    Education_code: 15.1577, standard error 1.0232, p = 2.1e-41\nmean scores: 40.94, 55.72, 73.07, 85.91\nfrom the number: 41.15, 56.31, 71.46, 86.62\nRFFT by statin, age, education and CVD: n 500, R2 0.4355, adjusted 0.4286\n    (Intercept): 99.0351, standard error 6.3301, p = 4.3e-45\n    StatinUser: 4.6905, standard error 2.4480, p = 5.6e-02\n    Age: -0.9203, standard error 0.0904, p = 3.2e-22\n    EducationHigherSecond: 21.3015, standard error 3.5777, p = 5.0e-09\n    EducationLowerSecond: 10.0883, standard error 3.3756, p = 2.9e-03\n    EducationUniv: 33.1246, standard error 3.5471, p = 3.4e-19\n    CVDPresent: -7.5665, standard error 3.6516, p = 3.9e-02\ncholesterol by age and diabetes: n 473, R2 0.0170, adjusted 0.0128\n    (Intercept): 4.8000, standard error 0.1561, p = 1.3e-114\n    Age: 0.0075, standard error 0.0030, p = 1.4e-02\n    DiabetesYes: -0.3177, standard error 0.1607, p = 4.9e-02\ncholesterol by age x diabetes: n 473, R2 0.0323, adjusted 0.0261\n    (Intercept): 4.6957, standard error 0.1597, p = 1.7e-108\n    Age: 0.0096, standard error 0.0031, p = 2.0e-03\n    DiabetesYes: 1.7187, standard error 0.7639, p = 2.5e-02\n    Age:DiabetesYes: -0.0335, standard error 0.0123, p = 6.7e-03\nOne slope for both: 4.80 + 0.0075 age without diabetes, 4.48 + 0.0075 age with\nA slope for each: 4.70 + 0.0096 age without diabetes, 6.41 + -0.0238 age with\n56 patches: abundance 1.5 to 39.6, median 21.05, mean 19.51\nabundance: 1.00 0.74 0.13 0.12 0.39 -0.48\nlog_area: 0.74 1.00 0.30 0.38 0.28 -0.25\nlog_nearest: 0.13 0.30 1.00 0.60 -0.22 0.02\nlog_larger: 0.12 0.38 0.60 1.00 -0.27 0.15\naltitude: 0.39 0.28 -0.22 -0.27 1.00 -0.29\nlog_isolation: -0.48 -0.25 0.02 0.15 -0.29 1.00\nbirds, first model: R2 0.728, adjusted 0.688\nbirds, without altitude: R2 0.727, adjusted 0.694\nbirds, without isolation: R2 0.728, adjusted 0.694\nbirds, area and grazing: R2 0.727, adjusted 0.700\nbirds, and distance to the nearest: R2 0.727, adjusted 0.694\nbirds, and distance to a larger: R2 0.728, adjusted 0.694\nbirds, and both distances: R2 0.728, adjusted 0.688\nbirds, area and heavy grazing: R2 0.724, adjusted 0.714\nbirds, area x heavy grazing: R2 0.725, adjusted 0.709\nbirds, every predictor: R2 0.729, adjusted 0.676\nbirds, first model: n 56, R2 0.7279, adjusted 0.6882\n    (Intercept): 14.1509, standard error 6.3006, p = 2.9e-02\n    log_area: 3.1222, standard error 0.5648, p = 1.3e-06\n    altitude: 0.0080, standard error 0.0216, p = 7.1e-01\n    log_isolation: 0.1300, standard error 1.9193, p = 9.5e-01\n    grazingaverage: -0.1617, standard error 2.7535, p = 9.5e-01\n    grazingheavy: -11.7435, standard error 4.3370, p = 9.4e-03\n    grazingless than average: 0.2967, standard error 2.9921, p = 9.2e-01\n    grazingmoderately heavy: -1.5936, standard error 3.0350, p = 6.0e-01\nbirds, area and grazing: n 56, R2 0.7270, adjusted 0.6997\n    (Intercept): 15.7164, standard error 2.7674, p = 6.9e-07\n    log_area: 3.1474, standard error 0.5451, p = 4.9e-07\n    grazingaverage: -0.1893, standard error 2.5498, p = 9.4e-01\n    grazingheavy: -11.8938, standard error 2.9311, p = 1.7e-04\n    grazingless than average: 0.3826, standard error 2.9123, p = 9.0e-01\n    grazingmoderately heavy: -1.5916, standard error 2.9762, p = 6.0e-01\nbirds, area and heavy grazing: n 56, R2 0.7244, adjusted 0.7140\n    (Intercept): 15.3736, standard error 1.4507, p = 1.1e-14\n    log_area: 3.1822, standard error 0.4523, p = 4.0e-09\n    grazedheavy: -11.5783, standard error 1.9862, p = 3.4e-07\nbirds, every predictor: n 56, R2 0.7293, adjusted 0.6763\n    (Intercept): 10.8120, standard error 9.9985, p = 2.9e-01\n    log_area: 2.9720, standard error 0.6587, p = 4.4e-05\n    log_nearest: 0.1390, standard error 1.1937, p = 9.1e-01\n    log_larger: 0.3496, standard error 0.9301, p = 7.1e-01\n    altitude: 0.0117, standard error 0.0233, p = 6.2e-01\n    log_isolation: 0.2155, standard error 1.9635, p = 9.1e-01\n    grazingaverage: 0.1344, standard error 2.9870, p = 9.6e-01\n    grazingheavy: -12.0642, standard error 4.5657, p = 1.1e-02\n    grazingless than average: 0.5163, standard error 3.2631, p = 8.7e-01\n    grazingmoderately heavy: -1.2535, standard error 3.2000, p = 7.0e-01\nANOVA: F = 73.3038 on 3 and 496, p = 3.0e-39\nregression: F = 73.3038 on 3 and 496, p = 3.0e-39\nbirth weight by smoking and first birth: n 1226, R2 0.0599, adjusted 0.0584\n    (Intercept): 123.5660, standard error 0.7153, p = 0.0e+00\n    smoke: -8.9604, standard error 1.0322, p = 1.2e-17\n    parity: -1.9844, standard error 1.1547, p = 8.6e-02\nbirth weight by six predictors: n 1174, R2 0.2580, adjusted 0.2541\n    (Intercept): -80.4109, standard error 14.3466, p = 2.6e-08\n    gestation: 0.4440, standard error 0.0291, p = 4.6e-48\n    parity: -3.3272, standard error 1.1289, p = 3.3e-03\n    age: -0.0090, standard error 0.0858, p = 9.2e-01\n    height: 1.1540, standard error 0.2050, p = 2.3e-08\n    weight: 0.0502, standard error 0.0252, p = 4.7e-02\n    smoke: -8.4007, standard error 0.9538, p = 4.5e-18\nfirst baby: residual -2.00; variances 249.28 and 335.94\nlow birth weight by toxemia: n 100, R2 0.0001, adjusted -0.0101\n    (Intercept): 1097.2152, standard error 30.5291, p = 3.1e-58\n    toxemiaYes: 7.7848, standard error 66.6199, p = 9.1e-01\nlow birth weight by toxemia and gestation: n 100, R2 0.5170, adjusted 0.5070\n    (Intercept): -1286.2003, standard error 234.9178, p = 3.4e-07\n    toxemiaYes: -206.5908, standard error 51.0777, p = 1.1e-04\n    gestage: 84.0580, standard error 8.2508, p = 5.3e-17\ndays absent by background, sex and learner: n 146, R2 0.0893, adjusted 0.0701\n    (Intercept): 18.9318, standard error 2.5704, p = 1.3e-11\n    ethN: -9.1122, standard error 2.5989, p = 6.1e-04\n    sexM: 3.1043, standard error 2.6371, p = 2.4e-01\n    lrnSL: 2.1542, standard error 2.6505, p = 4.2e-01\nvolume of cherry trees: n 31, R2 0.9480, adjusted 0.9442\n    (Intercept): -57.9877, standard error 8.6382, p = 2.7e-07\n    height: 0.3393, standard error 0.1302, p = 1.4e-02\n    diam: 4.7082, standard error 0.2643, p = 8.2e-17\ngrades of students: n 55, R2 0.0302, adjusted -0.0474\n    (Intercept): 3.4471, standard error 0.3499, p = 2.7e-13\n    studyweek: 0.0010, standard error 0.0039, p = 7.9e-01\n    sleepnight: 0.0057, standard error 0.0497, p = 9.1e-01\n    out: 0.0522, standard error 0.0519, p = 3.2e-01\n    gendermale: -0.0798, standard error 0.1170, p = 5.0e-01\nbirth weight by six predictors, without gestation: adjusted R2 0.1061\nbirth weight by six predictors, without parity: adjusted R2 0.2492\nbirth weight by six predictors, without age: adjusted R2 0.2548\nbirth weight by six predictors, without height: adjusted R2 0.2345\nbirth weight by six predictors, without weight: adjusted R2 0.2523\nbirth weight by six predictors, without smoke: adjusted R2 0.2052\ndays absent by background, sex and learner, without eth: adjusted R2 -0.0033\ndays absent by background, sex and learner, without sex: adjusted R2 0.0676\ndays absent by background, sex and learner, without lrn: adjusted R2 0.0723\ntree of 79 ft and 11.3 in: predicted 22.02, residual 2.18\nprison, change by treatment: n 42, R2 0.1460, adjusted 0.1022\n    (Intercept): -3.2143, standard error 2.6174, p = 2.3e-01\n    treatmentNeutral: 6.0714, standard error 3.7015, p = 1.1e-01\n    treatmentTherapeutic: 9.4286, standard error 3.7015, p = 1.5e-02\nprison, after by before and treatment: n 42, R2 0.3959, adjusted 0.3482\n    (Intercept): 28.4053, standard error 12.2949, p = 2.6e-02\n    pre: 0.6593, standard error 0.1628, p = 2.4e-04\n    treatmentNeutral: -5.7307, standard error 3.5545, p = 1.2e-01\n    treatmentTherapeutic: -9.7450, standard error 3.5540, p = 9.3e-03\nprison, after by before x treatment: n 42, R2 0.5377, adjusted 0.4735\n    (Intercept): -17.5790, standard error 17.7090, p = 3.3e-01\n    pre: 1.2813, standard error 0.2376, p = 4.5e-06\n    treatmentNeutral: 67.7518, standard error 30.6168, p = 3.3e-02\n    treatmentTherapeutic: 64.4183, standard error 24.2124, p = 1.2e-02\n    pre:treatmentNeutral: -0.9890, standard error 0.4082, p = 2.1e-02\n    pre:treatmentTherapeutic: -1.0080, standard error 0.3266, p = 3.9e-03\npoverty by education: n 461, R2 0.1977, adjusted 0.1906\n    (Intercept): 1.4555, standard error 0.2703, p = 1.2e-07\n    Education9 - 11th Grade: 0.9931, standard error 0.3302, p = 2.8e-03\n    EducationCollege Grad: 2.4948, standard error 0.2958, p = 4.5e-16\n    EducationHigh School: 1.0900, standard error 0.3113, p = 5.1e-04\n    EducationSome College: 1.4943, standard error 0.2976, p = 7.4e-07\nRFFT by statin x age: n 500, R2 0.2866, adjusted 0.2823\n    (Intercept): 140.2031, standard error 5.6209, p = 1.4e-89\n    StatinUser: -13.9720, standard error 15.0113, p = 3.5e-01\n    Age: -1.3149, standard error 0.1040, p = 5.7e-32\n    StatinUser:Age: 0.2474, standard error 0.2468, p = 3.2e-01\nantibiotics by metropolitan area x degree: n 621, R2 0.3686, adjusted 0.3656\n    (Intercept): 0.8482, standard error 0.3311, p = 1.1e-02\n    metroYes: 2.3035, standard error 0.9612, p = 1.7e-02\n    edu: 0.5711, standard error 0.0319, p = 5.2e-58\n    metroYes:edu: -0.1838, standard error 0.0752, p = 1.5e-02\nbirth weight with toxemia at 31 weeks (g): 1113.01, mean 1030.89 to 1195.12, new 727.91 to 1498.10\nvolume of a tree of 79 ft and 11.3 in: 22.02, mean 19.85 to 24.18, new 13.78 to 30.26\npoverty ratio with high school: 2.55, mean 2.24 to 2.85, new -0.33 to 5.42\nafter 73 before, without a tape: 76.53, mean 71.44 to 81.62, new 56.84 to 96.22\nantibiotics, metropolitan, 10% with a degree: 7.02, mean 6.13 to 7.92, new 1.11 to 12.94",
+      "tables": "075b58532158727a"
+    },
+    "base-r": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "4.5.2",
+      "system": "win32 x64",
+      "inputs": "f1dc6af486cd0c5a",
+      "seconds": 1.1,
+      "output": "NonUser: 385 people, median age 51\nUser: 115 people, median age 61\nRFFT by statin: n 500, R2 0.0239, adjusted 0.0219\n    (Intercept): 70.7143, standard error 1.3808, p = 1.4e-200\n    StatinUser: -10.0534, standard error 2.8792, p = 5.2e-04\nRFFT by statin and age: n 500, R2 0.2852, adjusted 0.2823\n    (Intercept): 137.8822, standard error 5.1221, p = 4.0e-99\n    StatinUser: 0.8509, standard error 2.5957, p = 7.4e-01\n    Age: -1.2710, standard error 0.0943, p = 1.7e-35\naged 67: 52.73 without statins, 53.58 with; ten years more: -12.71\nsupport by ethnicity and age: n 777, R2 0.7227, adjusted 0.7220\n    (Intercept): -3920.0617, standard error 645.8902, p = 2.0e-09\n    ethnicityWhite not Hispanic: 4489.6128, standard error 773.9305, p = 9.6e-09\n    age: 862.4824, standard error 21.0481, p = 4.6e-196\nRFFT by statin: R2 = 1 - 0.9761 = 0.0239, adjusted 1 - 0.9761 x 499/498 = 0.0219\nRFFT by statin and age: R2 = 1 - 0.7148 = 0.2852, adjusted 1 - 0.7148 x 499/497 = 0.2823\nRFFT by statin and gender: n 500, R2 0.0240, adjusted 0.0201\n    (Intercept): 70.4068, standard error 1.8477, p = 1.4e-149\n    StatinUser: -9.9700, standard error 2.9011, p = 6.4e-04\n    Gender: 0.6133, standard error 2.4461, p = 8.0e-01\nmeans of the four groups: 70.41, 71.02, 60.44, 61.05\nRFFT by statin and age: F = 99.1 on 2 and 497 degrees of freedom, p = 5.9e-37\nRFFT of a statin user of 67: 53.58, mean 49.20 to 57.95, new 7.77 to 99.39\nRFFT by education: n 500, R2 0.3072, adjusted 0.3030\n    (Intercept): 40.9412, standard error 3.2027, p = 1.5e-32\n    EducationLowerSecond: 14.7786, standard error 3.6864, p = 7.0e-05\n    EducationHigherSecond: 32.1335, standard error 3.7631, p = 1.7e-16\n    EducationUniv: 44.9639, standard error 3.6835, p = 3.8e-30\nRFFT by education as a number: n 500, R2 0.3059, adjusted 0.3045\n    (Intercept): 41.1484, standard error 2.1044, p = 1.3e-63\n    Education_code: 15.1577, standard error 1.0232, p = 2.1e-41\nmean scores: 40.94, 55.72, 73.07, 85.91\nfrom the number: 41.15, 56.31, 71.46, 86.62\nRFFT by statin, age, education and CVD: n 500, R2 0.4355, adjusted 0.4286\n    (Intercept): 99.0351, standard error 6.3301, p = 4.3e-45\n    StatinUser: 4.6905, standard error 2.4480, p = 5.6e-02\n    Age: -0.9203, standard error 0.0904, p = 3.2e-22\n    EducationLowerSecond: 10.0883, standard error 3.3756, p = 2.9e-03\n    EducationHigherSecond: 21.3015, standard error 3.5777, p = 5.0e-09\n    EducationUniv: 33.1246, standard error 3.5471, p = 3.4e-19\n    CVDPresent: -7.5665, standard error 3.6516, p = 3.9e-02\ncholesterol by age and diabetes: n 473, R2 0.0170, adjusted 0.0128\n    (Intercept): 4.8000, standard error 0.1561, p = 1.3e-114\n    Age: 0.0075, standard error 0.0030, p = 1.4e-02\n    DiabetesYes: -0.3177, standard error 0.1607, p = 4.9e-02\ncholesterol by age x diabetes: n 473, R2 0.0323, adjusted 0.0261\n    (Intercept): 4.6957, standard error 0.1597, p = 1.7e-108\n    Age: 0.0096, standard error 0.0031, p = 2.0e-03\n    DiabetesYes: 1.7187, standard error 0.7639, p = 2.5e-02\n    Age:DiabetesYes: -0.0335, standard error 0.0123, p = 6.7e-03\nOne slope for both: 4.80 + 0.0075 age without diabetes, 4.48 + 0.0075 age with\nA slope for each: 4.70 + 0.0096 age without diabetes, 6.41 + -0.0238 age with\n56 patches: abundance 1.5 to 39.6, median 21.05, mean 19.51\nabundance: 1.00 0.74 0.13 0.12 0.39 -0.48\nlog_area: 0.74 1.00 0.30 0.38 0.28 -0.25\nlog_nearest: 0.13 0.30 1.00 0.60 -0.22 0.02\nlog_larger: 0.12 0.38 0.60 1.00 -0.27 0.15\naltitude: 0.39 0.28 -0.22 -0.27 1.00 -0.29\nlog_isolation: -0.48 -0.25 0.02 0.15 -0.29 1.00\nbirds, first model: R2 0.728, adjusted 0.688\nbirds, without altitude: R2 0.727, adjusted 0.694\nbirds, without isolation: R2 0.728, adjusted 0.694\nbirds, area and grazing: R2 0.727, adjusted 0.700\nbirds, and distance to the nearest: R2 0.727, adjusted 0.694\nbirds, and distance to a larger: R2 0.728, adjusted 0.694\nbirds, and both distances: R2 0.728, adjusted 0.688\nbirds, area and heavy grazing: R2 0.724, adjusted 0.714\nbirds, area x heavy grazing: R2 0.725, adjusted 0.709\nbirds, every predictor: R2 0.729, adjusted 0.676\nbirds, first model: n 56, R2 0.7279, adjusted 0.6882\n    (Intercept): 14.1509, standard error 6.3006, p = 2.9e-02\n    log_area: 3.1222, standard error 0.5648, p = 1.3e-06\n    altitude: 0.0080, standard error 0.0216, p = 7.1e-01\n    log_isolation: 0.1300, standard error 1.9193, p = 9.5e-01\n    grazingless than average: 0.2967, standard error 2.9921, p = 9.2e-01\n    grazingaverage: -0.1617, standard error 2.7535, p = 9.5e-01\n    grazingmoderately heavy: -1.5936, standard error 3.0350, p = 6.0e-01\n    grazingheavy: -11.7435, standard error 4.3370, p = 9.4e-03\nbirds, area and grazing: n 56, R2 0.7270, adjusted 0.6997\n    (Intercept): 15.7164, standard error 2.7674, p = 6.9e-07\n    log_area: 3.1474, standard error 0.5451, p = 4.9e-07\n    grazingless than average: 0.3826, standard error 2.9123, p = 9.0e-01\n    grazingaverage: -0.1893, standard error 2.5498, p = 9.4e-01\n    grazingmoderately heavy: -1.5916, standard error 2.9762, p = 6.0e-01\n    grazingheavy: -11.8938, standard error 2.9311, p = 1.7e-04\nbirds, area and heavy grazing: n 56, R2 0.7244, adjusted 0.7140\n    (Intercept): 15.3736, standard error 1.4507, p = 1.1e-14\n    log_area: 3.1822, standard error 0.4523, p = 4.0e-09\n    grazedheavy: -11.5783, standard error 1.9862, p = 3.4e-07\nbirds, every predictor: n 56, R2 0.7293, adjusted 0.6763\n    (Intercept): 10.8120, standard error 9.9985, p = 2.9e-01\n    log_area: 2.9720, standard error 0.6587, p = 4.4e-05\n    log_nearest: 0.1390, standard error 1.1937, p = 9.1e-01\n    log_larger: 0.3496, standard error 0.9301, p = 7.1e-01\n    altitude: 0.0117, standard error 0.0233, p = 6.2e-01\n    log_isolation: 0.2155, standard error 1.9635, p = 9.1e-01\n    grazingless than average: 0.5163, standard error 3.2631, p = 8.7e-01\n    grazingaverage: 0.1344, standard error 2.9870, p = 9.6e-01\n    grazingmoderately heavy: -1.2535, standard error 3.2000, p = 7.0e-01\n    grazingheavy: -12.0642, standard error 4.5657, p = 1.1e-02\nANOVA: F = 73.3038 on 3 and 496, p = 3.0e-39\nregression: F = 73.3038 on 3 and 496, p = 3.0e-39\nbirth weight by smoking and first birth: n 1226, R2 0.0599, adjusted 0.0584\n    (Intercept): 123.5660, standard error 0.7153, p = 0.0e+00\n    smoke: -8.9604, standard error 1.0322, p = 1.2e-17\n    parity: -1.9844, standard error 1.1547, p = 8.6e-02\nbirth weight by six predictors: n 1174, R2 0.2580, adjusted 0.2541\n    (Intercept): -80.4109, standard error 14.3466, p = 2.6e-08\n    gestation: 0.4440, standard error 0.0291, p = 4.6e-48\n    parity: -3.3272, standard error 1.1289, p = 3.3e-03\n    age: -0.0090, standard error 0.0858, p = 9.2e-01\n    height: 1.1540, standard error 0.2050, p = 2.3e-08\n    weight: 0.0502, standard error 0.0252, p = 4.7e-02\n    smoke: -8.4007, standard error 0.9538, p = 4.5e-18\nfirst baby: residual -2.00; variances 249.28 and 335.94\nlow birth weight by toxemia: n 100, R2 0.0001, adjusted -0.0101\n    (Intercept): 1097.2152, standard error 30.5291, p = 3.1e-58\n    toxemiaYes: 7.7848, standard error 66.6199, p = 9.1e-01\nlow birth weight by toxemia and gestation: n 100, R2 0.5170, adjusted 0.5070\n    (Intercept): -1286.2003, standard error 234.9178, p = 3.4e-07\n    toxemiaYes: -206.5908, standard error 51.0777, p = 1.1e-04\n    gestage: 84.0580, standard error 8.2508, p = 5.3e-17\ndays absent by background, sex and learner: n 146, R2 0.0893, adjusted 0.0701\n    (Intercept): 18.9318, standard error 2.5704, p = 1.3e-11\n    ethN: -9.1122, standard error 2.5989, p = 6.1e-04\n    sexM: 3.1043, standard error 2.6371, p = 2.4e-01\n    lrnSL: 2.1542, standard error 2.6505, p = 4.2e-01\nvolume of cherry trees: n 31, R2 0.9480, adjusted 0.9442\n    (Intercept): -57.9877, standard error 8.6382, p = 2.7e-07\n    height: 0.3393, standard error 0.1302, p = 1.4e-02\n    diam: 4.7082, standard error 0.2643, p = 8.2e-17\ngrades of students: n 55, R2 0.0302, adjusted -0.0474\n    (Intercept): 3.4471, standard error 0.3499, p = 2.7e-13\n    studyweek: 0.0010, standard error 0.0039, p = 7.9e-01\n    sleepnight: 0.0057, standard error 0.0497, p = 9.1e-01\n    out: 0.0522, standard error 0.0519, p = 3.2e-01\n    gendermale: -0.0798, standard error 0.1170, p = 5.0e-01\nbirth weight by six predictors, without gestation: adjusted R2 0.1061\nbirth weight by six predictors, without parity: adjusted R2 0.2492\nbirth weight by six predictors, without age: adjusted R2 0.2548\nbirth weight by six predictors, without height: adjusted R2 0.2345\nbirth weight by six predictors, without weight: adjusted R2 0.2523\nbirth weight by six predictors, without smoke: adjusted R2 0.2052\ndays absent by background, sex and learner, without eth: adjusted R2 -0.0033\ndays absent by background, sex and learner, without sex: adjusted R2 0.0676\ndays absent by background, sex and learner, without lrn: adjusted R2 0.0723\ntree of 79 ft and 11.3 in: predicted 22.02, residual 2.18\nprison, change by treatment: n 42, R2 0.1460, adjusted 0.1022\n    (Intercept): -3.2143, standard error 2.6174, p = 2.3e-01\n    treatmentNeutral: 6.0714, standard error 3.7015, p = 1.1e-01\n    treatmentTherapeutic: 9.4286, standard error 3.7015, p = 1.5e-02\nprison, after by before and treatment: n 42, R2 0.3959, adjusted 0.3482\n    (Intercept): 28.4053, standard error 12.2949, p = 2.6e-02\n    pre: 0.6593, standard error 0.1628, p = 2.4e-04\n    treatmentNeutral: -5.7307, standard error 3.5545, p = 1.2e-01\n    treatmentTherapeutic: -9.7450, standard error 3.5540, p = 9.3e-03\nprison, after by before x treatment: n 42, R2 0.5377, adjusted 0.4735\n    (Intercept): -17.5790, standard error 17.7090, p = 3.3e-01\n    pre: 1.2813, standard error 0.2376, p = 4.5e-06\n    treatmentNeutral: 67.7518, standard error 30.6168, p = 3.3e-02\n    treatmentTherapeutic: 64.4183, standard error 24.2124, p = 1.2e-02\n    pre:treatmentNeutral: -0.9890, standard error 0.4082, p = 2.1e-02\n    pre:treatmentTherapeutic: -1.0080, standard error 0.3266, p = 3.9e-03\npoverty by education: n 461, R2 0.1977, adjusted 0.1906\n    (Intercept): 1.4555, standard error 0.2703, p = 1.2e-07\n    Education9 - 11th Grade: 0.9931, standard error 0.3302, p = 2.8e-03\n    EducationCollege Grad: 2.4948, standard error 0.2958, p = 4.5e-16\n    EducationHigh School: 1.0900, standard error 0.3113, p = 5.1e-04\n    EducationSome College: 1.4943, standard error 0.2976, p = 7.4e-07\nRFFT by statin x age: n 500, R2 0.2866, adjusted 0.2823\n    (Intercept): 140.2031, standard error 5.6209, p = 1.4e-89\n    StatinUser: -13.9720, standard error 15.0113, p = 3.5e-01\n    Age: -1.3149, standard error 0.1040, p = 5.7e-32\n    StatinUser:Age: 0.2474, standard error 0.2468, p = 3.2e-01\nantibiotics by metropolitan area x degree: n 621, R2 0.3686, adjusted 0.3656\n    (Intercept): 0.8482, standard error 0.3311, p = 1.1e-02\n    metroYes: 2.3035, standard error 0.9612, p = 1.7e-02\n    edu: 0.5711, standard error 0.0319, p = 5.2e-58\n    metroYes:edu: -0.1838, standard error 0.0752, p = 1.5e-02\nbirth weight with toxemia at 31 weeks (g): 1113.01, mean 1030.89 to 1195.12, new 727.91 to 1498.10\nvolume of a tree of 79 ft and 11.3 in: 22.02, mean 19.85 to 24.18, new 13.78 to 30.26\npoverty ratio with high school: 2.55, mean 2.24 to 2.85, new -0.33 to 5.42\nafter 73 before, without a tape: 76.53, mean 71.44 to 81.62, new 56.84 to 96.22\nantibiotics, metropolitan, 10% with a degree: 7.02, mean 6.13 to 7.92, new 1.11 to 12.94",
+      "tables": "4baf5e84c76046b0"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "0.15.0",
+      "system": "win32 x64",
+      "inputs": "543f0033feb432ca",
+      "seconds": 6.2,
+      "output": "NonUser: 385 people, median age 51\nUser: 115 people, median age 61\nRFFT by statin: n 500, R2 0.0239, adjusted 0.0219\n    (Intercept): 70.7143, standard error 1.3808, p = 1.4e-200\n    StatinUser: -10.0534, standard error 2.8792, p = 5.2e-04\nRFFT by statin and age: n 500, R2 0.2852, adjusted 0.2823\n    (Intercept): 137.8822, standard error 5.1221, p = 4.0e-99\n    StatinUser: 0.8509, standard error 2.5957, p = 7.4e-01\n    Age: -1.2710, standard error 0.0943, p = 1.7e-35\naged 67: 52.73 without statins, 53.58 with; ten years more: -12.71\nsupport by ethnicity and age: n 777, R2 0.7227, adjusted 0.7220\n    (Intercept): -3920.0617, standard error 645.8902, p = 2.0e-09\n    ethnicityWhite not Hispanic: 4489.6128, standard error 773.9305, p = 9.6e-09\n    age: 862.4824, standard error 21.0481, p = 4.6e-196\nRFFT by statin: R2 = 1 - 0.9761 = 0.0239, adjusted 1 - 0.9761 x 499/498 = 0.0219\nRFFT by statin and age: R2 = 1 - 0.7148 = 0.2852, adjusted 1 - 0.7148 x 499/497 = 0.2823\nRFFT by statin and gender: n 500, R2 0.0240, adjusted 0.0201\n    (Intercept): 70.4068, standard error 1.8477, p = 1.4e-149\n    StatinUser: -9.9700, standard error 2.9011, p = 6.4e-04\n    Gender: 0.6133, standard error 2.4461, p = 8.0e-01\nmeans of the four groups: 70.41, 71.02, 60.44, 61.05\nRFFT by statin and age: F = 99.1 on 2 and 497 degrees of freedom, p = 5.9e-37\nRFFT of a statin user of 67: 53.58, mean 49.20 to 57.95, new 7.77 to 99.39\nRFFT by education: n 500, R2 0.3072, adjusted 0.3030\n    (Intercept): 40.9412, standard error 3.2027, p = 1.5e-32\n    EducationLowerSecond: 14.7786, standard error 3.6864, p = 7.0e-05\n    EducationHigherSecond: 32.1335, standard error 3.7631, p = 1.7e-16\n    EducationUniv: 44.9639, standard error 3.6835, p = 3.8e-30\nRFFT by education as a number: n 500, R2 0.3059, adjusted 0.3045\n    (Intercept): 41.1484, standard error 2.1044, p = 1.3e-63\n    Education_code: 15.1577, standard error 1.0232, p = 2.1e-41\nmean scores: 40.94, 55.72, 73.07, 85.91\nfrom the number: 41.15, 56.31, 71.46, 86.62\nRFFT by statin, age, education and CVD: n 500, R2 0.4355, adjusted 0.4286\n    (Intercept): 99.0351, standard error 6.3301, p = 4.3e-45\n    StatinUser: 4.6905, standard error 2.4480, p = 5.6e-02\n    EducationLowerSecond: 10.0883, standard error 3.3756, p = 2.9e-03\n    EducationHigherSecond: 21.3015, standard error 3.5777, p = 5.0e-09\n    EducationUniv: 33.1246, standard error 3.5471, p = 3.4e-19\n    CVDPresent: -7.5665, standard error 3.6516, p = 3.9e-02\n    Age: -0.9203, standard error 0.0904, p = 3.2e-22\ncholesterol by age and diabetes: n 473, R2 0.0170, adjusted 0.0128\n    (Intercept): 4.8000, standard error 0.1561, p = 1.3e-114\n    DiabetesYes: -0.3177, standard error 0.1607, p = 4.9e-02\n    Age: 0.0075, standard error 0.0030, p = 1.4e-02\ncholesterol by age x diabetes: n 473, R2 0.0323, adjusted 0.0261\n    (Intercept): 4.6957, standard error 0.1597, p = 1.7e-108\n    DiabetesYes: 1.7187, standard error 0.7639, p = 2.5e-02\n    Age: 0.0096, standard error 0.0031, p = 2.0e-03\n    Age:DiabetesYes: -0.0335, standard error 0.0123, p = 6.7e-03\nOne slope for both: 4.80 + 0.0075 age without diabetes, 4.48 + 0.0075 age with\nA slope for each: 4.70 + 0.0096 age without diabetes, 6.41 + -0.0238 age with\n56 patches: abundance 1.5 to 39.6, median 21.05, mean 19.51\nabundance: 1.00 0.74 0.13 0.12 0.39 -0.48\nlog_area: 0.74 1.00 0.30 0.38 0.28 -0.25\nlog_nearest: 0.13 0.30 1.00 0.60 -0.22 0.02\nlog_larger: 0.12 0.38 0.60 1.00 -0.27 0.15\naltitude: 0.39 0.28 -0.22 -0.27 1.00 -0.29\nlog_isolation: -0.48 -0.25 0.02 0.15 -0.29 1.00\nbirds, first model: R2 0.728, adjusted 0.688\nbirds, without altitude: R2 0.727, adjusted 0.694\nbirds, without isolation: R2 0.728, adjusted 0.694\nbirds, area and grazing: R2 0.727, adjusted 0.700\nbirds, and distance to the nearest: R2 0.727, adjusted 0.694\nbirds, and distance to a larger: R2 0.728, adjusted 0.694\nbirds, and both distances: R2 0.728, adjusted 0.688\nbirds, area and heavy grazing: R2 0.724, adjusted 0.714\nbirds, area x heavy grazing: R2 0.725, adjusted 0.709\nbirds, every predictor: R2 0.729, adjusted 0.676\nbirds, first model: n 56, R2 0.7279, adjusted 0.6882\n    (Intercept): 14.1509, standard error 6.3006, p = 2.9e-02\n    grazingless than average: 0.2967, standard error 2.9921, p = 9.2e-01\n    grazingaverage: -0.1617, standard error 2.7535, p = 9.5e-01\n    grazingmoderately heavy: -1.5936, standard error 3.0350, p = 6.0e-01\n    grazingheavy: -11.7435, standard error 4.3370, p = 9.4e-03\n    log_area: 3.1222, standard error 0.5648, p = 1.3e-06\n    altitude: 0.0080, standard error 0.0216, p = 7.1e-01\n    log_isolation: 0.1300, standard error 1.9193, p = 9.5e-01\nbirds, area and grazing: n 56, R2 0.7270, adjusted 0.6997\n    (Intercept): 15.7164, standard error 2.7674, p = 6.9e-07\n    grazingless than average: 0.3826, standard error 2.9123, p = 9.0e-01\n    grazingaverage: -0.1893, standard error 2.5498, p = 9.4e-01\n    grazingmoderately heavy: -1.5916, standard error 2.9762, p = 6.0e-01\n    grazingheavy: -11.8938, standard error 2.9311, p = 1.7e-04\n    log_area: 3.1474, standard error 0.5451, p = 4.9e-07\nbirds, area and heavy grazing: n 56, R2 0.7244, adjusted 0.7140\n    (Intercept): 15.3736, standard error 1.4507, p = 1.1e-14\n    grazedheavy: -11.5783, standard error 1.9862, p = 3.4e-07\n    log_area: 3.1822, standard error 0.4523, p = 4.0e-09\nbirds, every predictor: n 56, R2 0.7293, adjusted 0.6763\n    (Intercept): 10.8120, standard error 9.9985, p = 2.9e-01\n    grazingless than average: 0.5163, standard error 3.2631, p = 8.7e-01\n    grazingaverage: 0.1344, standard error 2.9870, p = 9.6e-01\n    grazingmoderately heavy: -1.2535, standard error 3.2000, p = 7.0e-01\n    grazingheavy: -12.0642, standard error 4.5657, p = 1.1e-02\n    log_area: 2.9720, standard error 0.6587, p = 4.4e-05\n    log_nearest: 0.1390, standard error 1.1937, p = 9.1e-01\n    log_larger: 0.3496, standard error 0.9301, p = 7.1e-01\n    altitude: 0.0117, standard error 0.0233, p = 6.2e-01\n    log_isolation: 0.2155, standard error 1.9635, p = 9.1e-01\nANOVA: F = 73.3038 on 3 and 496, p = 3.0e-39\nregression: F = 73.3038 on 3 and 496, p = 3.0e-39\nbirth weight by smoking and first birth: n 1226, R2 0.0599, adjusted 0.0584\n    (Intercept): 123.5660, standard error 0.7153, p = 0.0e+00\n    smoke: -8.9604, standard error 1.0322, p = 1.2e-17\n    parity: -1.9844, standard error 1.1547, p = 8.6e-02\nbirth weight by six predictors: n 1174, R2 0.2580, adjusted 0.2541\n    (Intercept): -80.4109, standard error 14.3466, p = 2.6e-08\n    gestation: 0.4440, standard error 0.0291, p = 4.6e-48\n    parity: -3.3272, standard error 1.1289, p = 3.3e-03\n    age: -0.0090, standard error 0.0858, p = 9.2e-01\n    height: 1.1540, standard error 0.2050, p = 2.3e-08\n    weight: 0.0502, standard error 0.0252, p = 4.7e-02\n    smoke: -8.4007, standard error 0.9538, p = 4.5e-18\nfirst baby: residual -2.00; variances 249.28 and 335.94\nlow birth weight by toxemia: n 100, R2 0.0001, adjusted -0.0101\n    (Intercept): 1097.2152, standard error 30.5291, p = 3.1e-58\n    toxemiaYes: 7.7848, standard error 66.6199, p = 9.1e-01\nlow birth weight by toxemia and gestation: n 100, R2 0.5170, adjusted 0.5070\n    (Intercept): -1286.2003, standard error 234.9178, p = 3.4e-07\n    toxemiaYes: -206.5908, standard error 51.0777, p = 1.1e-04\n    gestage: 84.0580, standard error 8.2508, p = 5.3e-17\ndays absent by background, sex and learner: n 146, R2 0.0893, adjusted 0.0701\n    (Intercept): 18.9318, standard error 2.5704, p = 1.3e-11\n    ethN: -9.1122, standard error 2.5989, p = 6.1e-04\n    sexM: 3.1043, standard error 2.6371, p = 2.4e-01\n    lrnSL: 2.1542, standard error 2.6505, p = 4.2e-01\nvolume of cherry trees: n 31, R2 0.9480, adjusted 0.9442\n    (Intercept): -57.9877, standard error 8.6382, p = 2.7e-07\n    height: 0.3393, standard error 0.1302, p = 1.4e-02\n    diam: 4.7082, standard error 0.2643, p = 8.2e-17\ngrades of students: n 55, R2 0.0302, adjusted -0.0474\n    (Intercept): 3.4471, standard error 0.3499, p = 2.7e-13\n    gendermale: -0.0798, standard error 0.1170, p = 5.0e-01\n    studyweek: 0.0010, standard error 0.0039, p = 7.9e-01\n    sleepnight: 0.0057, standard error 0.0497, p = 9.1e-01\n    out: 0.0522, standard error 0.0519, p = 3.2e-01\nbirth weight by six predictors, without gestation: adjusted R2 0.1061\nbirth weight by six predictors, without parity: adjusted R2 0.2492\nbirth weight by six predictors, without age: adjusted R2 0.2548\nbirth weight by six predictors, without height: adjusted R2 0.2345\nbirth weight by six predictors, without weight: adjusted R2 0.2523\nbirth weight by six predictors, without smoke: adjusted R2 0.2052\ndays absent by background, sex and learner, without eth: adjusted R2 -0.0033\ndays absent by background, sex and learner, without sex: adjusted R2 0.0676\ndays absent by background, sex and learner, without lrn: adjusted R2 0.0723\ntree of 79 ft and 11.3 in: predicted 22.02, residual 2.18\nprison, change by treatment: n 42, R2 0.1460, adjusted 0.1022\n    (Intercept): -3.2143, standard error 2.6174, p = 2.3e-01\n    treatmentNeutral: 6.0714, standard error 3.7015, p = 1.1e-01\n    treatmentTherapeutic: 9.4286, standard error 3.7015, p = 1.5e-02\nprison, after by before and treatment: n 42, R2 0.3959, adjusted 0.3482\n    (Intercept): 28.4053, standard error 12.2949, p = 2.6e-02\n    treatmentNeutral: -5.7307, standard error 3.5545, p = 1.2e-01\n    treatmentTherapeutic: -9.7450, standard error 3.5540, p = 9.3e-03\n    pre: 0.6593, standard error 0.1628, p = 2.4e-04\nprison, after by before x treatment: n 42, R2 0.5377, adjusted 0.4735\n    (Intercept): -17.5790, standard error 17.7090, p = 3.3e-01\n    treatmentNeutral: 67.7518, standard error 30.6168, p = 3.3e-02\n    treatmentTherapeutic: 64.4183, standard error 24.2124, p = 1.2e-02\n    pre: 1.2813, standard error 0.2376, p = 4.5e-06\n    pre:treatmentNeutral: -0.9890, standard error 0.4082, p = 2.1e-02\n    pre:treatmentTherapeutic: -1.0080, standard error 0.3266, p = 3.9e-03\npoverty by education: n 461, R2 0.1977, adjusted 0.1906\n    (Intercept): 1.4555, standard error 0.2703, p = 1.2e-07\n    Education9 - 11th Grade: 0.9931, standard error 0.3302, p = 2.8e-03\n    EducationHigh School: 1.0900, standard error 0.3113, p = 5.1e-04\n    EducationSome College: 1.4943, standard error 0.2976, p = 7.4e-07\n    EducationCollege Grad: 2.4948, standard error 0.2958, p = 4.5e-16\nRFFT by statin x age: n 500, R2 0.2866, adjusted 0.2823\n    (Intercept): 140.2031, standard error 5.6209, p = 1.4e-89\n    StatinUser: -13.9720, standard error 15.0113, p = 3.5e-01\n    Age: -1.3149, standard error 0.1040, p = 5.7e-32\n    StatinUser:Age: 0.2474, standard error 0.2468, p = 3.2e-01\nantibiotics by metropolitan area x degree: n 621, R2 0.3686, adjusted 0.3656\n    (Intercept): 0.8482, standard error 0.3311, p = 1.1e-02\n    metroYes: 2.3035, standard error 0.9612, p = 1.7e-02\n    edu: 0.5711, standard error 0.0319, p = 5.2e-58\n    metroYes:edu: -0.1838, standard error 0.0752, p = 1.5e-02\nbirth weight with toxemia at 31 weeks (g): 1113.01, mean 1030.89 to 1195.12, new 727.91 to 1498.10\nvolume of a tree of 79 ft and 11.3 in: 22.02, mean 19.85 to 24.18, new 13.78 to 30.26\npoverty ratio with high school: 2.55, mean 2.24 to 2.85, new -0.33 to 5.42\nafter 73 before, without a tape: 76.53, mean 71.44 to 81.62, new 56.84 to 96.22\nantibiotics, metropolitan, 10% with a degree: 7.02, mean 6.13 to 7.92, new 1.11 to 12.94",
+      "tables": "c2f7640f9e031060"
+    }
+  },
+  "comparisons": {
+    "base-r": [
+      {
+        "table": "models.csv",
+        "column": "r_squared",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 7.648684862152853e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "adj_r_squared",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 1.1651390070086945e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "residual_sd",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 7.048119734595893e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "f",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 1.0165346652586219e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "p",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 1.3423151268695314e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 2.030216051411815e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "std_error",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 9.259088697558374e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 2.183672960474937e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 1.1752529114018998e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "lower",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 2.1472991666073342e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "upper",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 1.7674594552651382e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "predicted",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.634304027468554e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "se_mean",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.392752530891979e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "mean_lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.431470922883665e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "mean_upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.9103845433782034e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "new_lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.1810283968203327e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "new_upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.8212904553703082e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "abundance",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.4098132496927666e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "log_area",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 7.256748094978809e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "log_nearest",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.2812071693707974e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "log_larger",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.2153783628968244e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "altitude",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.5441268359207846e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "log_isolation",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.5441268359207846e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "models.csv",
+        "column": "r_squared",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "adj_r_squared",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 1.6415734139439012e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "residual_sd",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 1.5348762179910706e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "f",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 3.263851180721252e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "p",
+        "rows": 41,
+        "same": 41,
+        "share": 1,
+        "typical": 1.9553449125474865e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 3.026353282539694e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "std_error",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 9.287888861191298e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 3.684236311902859e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 1.61834064899631e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "lower",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 2.0352552914038856e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "upper",
+        "rows": 196,
+        "same": 196,
+        "share": 1,
+        "typical": 1.9502863864042653e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "predicted",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.2274801387322655e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "se_mean",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.452614937541357e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "mean_lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.6227424325045195e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "mean_upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.0440201179909327e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "new_lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.733635399404021e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "predictions.csv",
+        "column": "new_upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.692324348548171e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "abundance",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.754893418191763e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "log_area",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1075165909189016e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "log_nearest",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.4696832241777268e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "log_larger",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.3540488569872836e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "altitude",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.754893418191763e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "log_isolation",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1075165909189016e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "statin_age_rfft.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/statin_age_rfft.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-statin_age_rfft.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-statin_age_rfft.svg"
+      }
+    },
+    "statin_age.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/statin_age.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-statin_age.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-statin_age.svg"
+      }
+    },
+    "rfft_statin.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/rfft_statin.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-rfft_statin.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-rfft_statin.svg"
+      }
+    },
+    "statin_age_residuals.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/statin_age_residuals.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-statin_age_residuals.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-statin_age_residuals.svg"
+      }
+    },
+    "statin_age_checks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/statin_age_checks.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-statin_age_checks.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-statin_age_checks.svg"
+      }
+    },
+    "support_checks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/support_checks.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-support_checks.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-support_checks.svg"
+      }
+    },
+    "education_rfft.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/education_rfft.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-education_rfft.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-education_rfft.svg"
+      }
+    },
+    "rfft_full_checks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/rfft_full_checks.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-rfft_full_checks.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-rfft_full_checks.svg"
+      }
+    },
+    "cholesterol_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cholesterol_lines.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-cholesterol_lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-cholesterol_lines.svg"
+      }
+    },
+    "cholesterol_residuals.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cholesterol_residuals.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-cholesterol_residuals.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-cholesterol_residuals.svg"
+      }
+    },
+    "cholesterol_normal.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cholesterol_normal.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-cholesterol_normal.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-cholesterol_normal.svg"
+      }
+    },
+    "birds_abundance.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_abundance.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-birds_abundance.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_abundance.svg"
+      }
+    },
+    "birds_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_box.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-birds_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_box.svg"
+      }
+    },
+    "birds_predictors.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_predictors.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-birds_predictors.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_predictors.svg"
+      }
+    },
+    "birds_logs.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_logs.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-birds_logs.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_logs.svg"
+      }
+    },
+    "birds_matrix.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_matrix.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-birds_matrix.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_matrix.svg"
+      }
+    },
+    "birds_normal.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_normal.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-birds_normal.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_normal.svg"
+      }
+    },
+    "birds_residuals.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_residuals.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-birds_residuals.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_residuals.svg"
+      }
+    },
+    "birds_residual_boxes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_residual_boxes.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-birds_residual_boxes.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_residual_boxes.svg"
+      }
+    },
+    "birds_full_checks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_full_checks.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-birds_full_checks.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_full_checks.svg"
+      }
+    },
+    "babies_checks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/babies_checks.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-babies_checks.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-babies_checks.svg"
+      }
+    },
+    "babies_birth.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/babies_birth.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-babies_birth.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-babies_birth.svg"
+      }
+    },
+    "babies_smoke.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/babies_smoke.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-babies_smoke.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-babies_smoke.svg"
+      }
+    },
+    "babies_matrix.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/babies_matrix.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-babies_matrix.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-babies_matrix.svg"
+      }
+    },
+    "toxemia_checks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/toxemia_checks.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-toxemia_checks.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-toxemia_checks.svg"
+      }
+    },
+    "antibiotics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/antibiotics.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-antibiotics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-antibiotics.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-22",
+    "inputs": "a778da34a612dcd9"
+  },
+  "problems": []
+}

@@ -1,0 +1,236 @@
+# Multiple linear regression: several predictors at once, to adjust for a confounder, to compare
+# groups, to let a slope differ between groups, and to choose a model. Data of the book: statins and
+# thinking, cholesterol, birds in patches of forest, and its exercises.
+
+let blue = "#569BBD"
+let red = "#F05133"
+let draw = |rows, options, file| save_svg(layered_plot(rows, {x: "x", y: "y", theme: "base", width: 600, height: 340, legend: false, xlabel: "", ylabel: "", ...options}), file)
+let points = |x, y| range(0, len(x)) |> map(|i| {x: x[i], y: y[i]})
+let cloud = {geom: "point", color: blue, alpha: 0.5, size: 2.5}
+let boxes = |rows, x, levels, y, labels, file| draw(rows, {x: x, x_levels: levels, y: y, xlabel: labels[0], ylabel: labels[1], width: 480, layers: [{geom: "boxplot", fill: "#C6DEE9"}]}, file)
+# Several plots in one figure. A panel has a title, and points, bars or lines. Marks are red points.
+let blank = {points: [], marks: [], bars: [], line: [], dashed: [], blue_line: [], red_line: []}
+let ends = |x, line| [min(x), max(x)] |> map(|v| {x: v, y: line[0] + line[1] * v})
+let dots = |title, x, y| {...blank, title: title, points: points(x, y)}
+let residual_dots = |title, x, residuals| {...dots(title, x, residuals), dashed: ends(x, [0, 0])}
+let histogram = |title, values, low, step, count, scale| {
+    let counts = values |> map(|v| int(ceil((v - low) / step - 0.000000001))) |> frequencies()
+    {...blank, title: title, bars: range(1, count + 1) |> map(|b| {x: low + (b - 0.5) * step, y: (counts[str(b)] ?? 0) * scale})}
+}
+let panels = |sets, columns, options, file| {
+    let rows = |part| sets |> flat_map(|s| s[part] |> map(|p| {...p, panel: s.title}))
+    let shown = [["points", {...cloud, size: 1.7}], ["marks", {...cloud, size: 1.7, color: red}], ["line", {geom: "line", color: "black"}], ["dashed", {geom: "line", color: "black", linetype: "dashed"}],
+        ["blue_line", {geom: "line", color: blue, linewidth: 2}], ["red_line", {geom: "line", color: red, linewidth: 2}]] |> filter(|l| len(rows(l[0])) > 0) |> map(|l| {...l[1], data: table(rows(l[0]))})
+    let bars = sets |> filter(|s| len(s.bars) > 0) |> map(|s| {geom: "col", data: s.bars |> map(|b| {...b, panel: s.title}) |> table(), width: s.bars[1].x - s.bars[0].x, fill: blue})
+    draw(table(rows(if len(rows("points")) > 0 { "points" } else { "bars" })), {facet_by: "panel", facet_levels: sets |> map(|s| s.title), facet_columns: columns, facet_scales: "free", width: 700, height: 300, ...options, layers: bars + shown}, file)
+}
+# A histogram of residuals with the normal curve of the same SD, and a normal probability plot.
+let bars = |values, low, step, count| {
+    let sd = stdev(values)
+    {...histogram("Histogram of the residuals", values, low, step, count, 1 / (len(values) * step)), line: range(0, 101) |> map(|i| low + i * count * step / 100) |> map(|x| {x: x, y: dnorm(x, 0, sd)})}
+}
+let quantiles = |values| {
+    let ordered = sort(values)
+    let x = range(0, len(ordered)) |> map(|i| qnorm((i + 0.5) / len(ordered)))
+    let quarter = quantile(ordered, 0.25)
+    let slope = (quantile(ordered, 0.75) - quarter) / (2 * qnorm(0.75))
+    {...dots("Normal probability plot", x, ordered), line: ends(x, [quarter + slope * qnorm(0.75), slope])}
+}
+let by_prediction = |f| residual_dots("Residuals by prediction", f.model.fitted, f.model.residuals)
+
+# See why age matters.
+let prevend = read_csv("data/prevend.samp.csv")
+    |> mutate("Statin", |p| if p.Statin == 1 { "User" } else { "NonUser" })
+    |> mutate("Education_code", |p| p.Education)
+    |> mutate("Education", |p| ["Primary", "LowerSecond", "HigherSecond", "Univ"][p.Education])
+    |> mutate("CVD", |p| if p.CVD == 1 { "Present" } else { "Absent" })
+let of_statin = |use, colour| {...cloud, data: prevend |> filter(|p| p.Statin == use) |> map(|p| {x: p.Age, y: p.RFFT}) |> table(), color: colour}
+draw(table(points(prevend.Age, prevend.RFFT)), {xlabel: "Age (years)", ylabel: "RFFT score", layers: [of_statin("NonUser", blue), of_statin("User", red)] + ([40, 50, 60, 70, 80] |> map(|age| {geom: "vline", xintercept: age, linetype: "dashed"}))}, "statin_age_rfft.svg")
+boxes(prevend, "Statin", ["NonUser", "User"], "Age", ["Statin use", "Age (years)"], "statin_age.svg")
+["NonUser", "User"] |> each(|use| println(f"{use}: {len(prevend |> filter(|p| p.Statin == use))} people, median age {median((prevend |> filter(|p| p.Statin == use)).Age):.0f}"))
+
+# Adjust for age.
+# A linear model, a row for each coefficient with its 95% interval, and a row for the whole model.
+fn fit(what, formula, rows, options = {}) {
+    let model = lm(formula, rows, {...options, residuals: true})
+    let margin = qt(0.975, model.df)
+    {what: what, model: model, b: model.coefficients,
+        terms: range(0, len(model.terms)) |> map(|i| {what: what + ": " + model.terms[i], estimate: model.coefficients[i], std_error: model.std_errors[i], t: model.t_values[i], p: model.p_values[i],
+            lower: model.coefficients[i] - margin * model.std_errors[i], upper: model.coefficients[i] + margin * model.std_errors[i]}),
+        row: {what: what, n: model.rows_used, coefficients: len(model.terms), r_squared: model.r_squared, adj_r_squared: model.adj_r_squared, residual_sd: model.sigma, f: model.f_statistic, df: model.df, p: model.f_p_value}}
+}
+let tell = |f| {
+    println(f"{f.what}: n {f.row.n}, R2 {f.row.r_squared:.4f}, adjusted {f.row.adj_r_squared:.4f}")
+    f.terms |> each(|t| println(f"    {t.what |> split(": ") |> last()}: {t.estimate:.4f}, standard error {t.std_error:.4f}, p = {t.p:.1e}"))
+}
+let statin = fit("RFFT by statin", "RFFT ~ Statin", prevend)
+let with_age = fit("RFFT by statin and age", "RFFT ~ Statin + Age", prevend)
+[statin, with_age] |> each(tell)
+panels([histogram("RFFT scores", prevend.RFFT, 0, 10, 15, 1), {...dots("RFFT by statin use (0 no, 1 yes)", prevend.Statin |> map(|s| if s == "User" { 1 } else { 0 }), prevend.RFFT), line: ends([0, 1], statin.b)}], 2, {}, "rfft_statin.svg")
+println(f"aged 67: {with_age.b[0] + 67 * with_age.b[2]:.2f} without statins, {with_age.b[0] + with_age.b[1] + 67 * with_age.b[2]:.2f} with; ten years more: {10 * with_age.b[2]:.2f}")
+
+# Check the residuals.
+draw(table(points(prevend.Age, with_age.model.residuals)), {xlabel: "Age (years)", ylabel: "Residual", layers: [cloud, {geom: "hline", yintercept: 0, linetype: "dashed"}]}, "statin_age_residuals.svg")
+panels([by_prediction(with_age), quantiles(with_age.model.residuals)], 2, {}, "statin_age_checks.svg")
+let support = read_csv("data/dds.discr.csv") |> filter(|d| d.ethnicity == "Hispanic" || d.ethnicity == "White not Hispanic")
+let spending = fit("support by ethnicity and age", "expenditures ~ ethnicity + age", support)
+tell(spending)
+panels([by_prediction(spending), quantiles(spending.model.residuals)], 2, {}, "support_checks.svg")
+
+# Count what each predictor adds.
+let shares = |f| {
+    let left = variance(f.model.residuals) / variance(range(0, f.row.n) |> map(|i| f.model.fitted[i] + f.model.residuals[i]))
+    println(f"{f.what}: R2 = 1 - {left:.4f} = {1 - left:.4f}, adjusted 1 - {left:.4f} x {f.row.n - 1}/{f.row.df} = {1 - left * (f.row.n - 1) / f.row.df:.4f}")
+}
+[statin, with_age] |> each(shares)
+
+# Test the model and predict with it.
+let gender = fit("RFFT by statin and gender", "RFFT ~ Statin + Gender", prevend)
+tell(gender)
+println(f"means of the four groups: {gender.b[0]:.2f}, {gender.b[0] + gender.b[2]:.2f}, {gender.b[0] + gender.b[1]:.2f}, {sum(gender.b):.2f}")
+println(f"{with_age.what}: F = {with_age.row.f:.1f} on 2 and {with_age.row.df} degrees of freedom, p = {with_age.row.p:.1e}")
+# The prediction for one new row, with the interval of the mean of such rows and of the row itself.
+let predict = |what, formula, rows, new| {
+    let average = lm_predict(formula, rows, table([new])) |> first()
+    let single = lm_predict(formula, rows, table([new]), {interval: "prediction"}) |> first()
+    println(f"{what}: {average.fit:.2f}, mean {average.lower:.2f} to {average.upper:.2f}, new {single.lower:.2f} to {single.upper:.2f}")
+    {what: what, predicted: average.fit, se_mean: average.std_error, mean_lower: average.lower, mean_upper: average.upper, new_lower: single.lower, new_upper: single.upper}
+}
+let user67 = predict("RFFT of a statin user of 67", "RFFT ~ Statin + Age", prevend, {Statin: "User", Age: 67})
+
+# Give each category its own number.
+let schools = ["Primary", "LowerSecond", "HigherSecond", "Univ"]
+boxes(prevend, "Education", schools, "RFFT", ["Education", "RFFT score"], "education_rfft.svg")
+let education = fit("RFFT by education", "RFFT ~ Education", prevend, {reference: {Education: "Primary"}})
+let as_number = fit("RFFT by education as a number", "RFFT ~ Education_code", prevend)
+[education, as_number] |> each(tell)
+let school_scores = schools |> map(|s| (prevend |> filter(|p| p.Education == s)).RFFT)
+println(f"mean scores: {school_scores |> map(|g| f"{mean(g):.2f}") |> join(", ")}")
+println(f"from the number: {range(0, 4) |> map(|i| f"{as_number.b[0] + i * as_number.b[1]:.2f}") |> join(", ")}")
+
+# Adjust for more than age.
+let full = fit("RFFT by statin, age, education and CVD", "RFFT ~ Statin + Age + Education + CVD", prevend, {reference: {Education: "Primary"}})
+tell(full)
+panels([by_prediction(full), quantiles(full.model.residuals)], 2, {}, "rfft_full_checks.svg")
+
+# Let the slopes differ.
+let nhanes = read_csv("data/nhanes.samp.adult.500.csv") |> filter(|p| p.TotChol != nil)
+let together = fit("cholesterol by age and diabetes", "TotChol ~ Age + Diabetes", nhanes)
+let crossed = fit("cholesterol by age x diabetes", "TotChol ~ Age * Diabetes", nhanes)
+[together, crossed] |> each(tell)
+let healthy = nhanes |> filter(|p| p.Diabetes == "No")
+let diabetic = nhanes |> filter(|p| p.Diabetes == "Yes")
+let two_lines = |title, f, extra| {
+    let other = [f.b[0] + f.b[2], f.b[1] + extra]
+    println(f"{title}: {f.b[0]:.2f} + {f.b[1]:.4f} age without diabetes, {other[0]:.2f} + {other[1]:.4f} age with")
+    {...dots(title, healthy.Age, healthy.TotChol), marks: points(diabetic.Age, diabetic.TotChol), blue_line: ends(nhanes.Age, [f.b[0], f.b[1]]), red_line: ends(nhanes.Age, other)}
+}
+panels([two_lines("One slope for both", together, 0), two_lines("A slope for each", crossed, crossed.b[3])], 2, {height: 320}, "cholesterol_lines.svg")
+draw(table(points(crossed.model.fitted, crossed.model.residuals)), {xlabel: "Predicted cholesterol (mmol/L)", ylabel: "Residual", layers: [cloud, {geom: "hline", yintercept: 0, linetype: "dashed"}]}, "cholesterol_residuals.svg")
+panels([bars(crossed.model.residuals, -3, 0.5, 15), quantiles(crossed.model.residuals)], 2, {}, "cholesterol_normal.svg")
+
+# Explore before you model.
+let levels = ["light", "less than average", "average", "moderately heavy", "heavy"]
+let birds = read_csv("data/forest.birds.csv")
+    |> mutate("grazing", |b| b["grazing.intensity"])
+    |> mutate("grazing_code", |b| (range(0, 5) |> filter(|i| levels[i] == b.grazing) |> first()) + 1)
+    |> mutate("grazed", |b| if b.grazing == "heavy" { "heavy" } else { "not heavy" })
+    |> mutate("log_area", |b| log(b["patch.area"])) |> mutate("log_nearest", |b| log(b["dist.nearest"]))
+    |> mutate("log_larger", |b| log(b["dist.larger"])) |> mutate("log_isolation", |b| log(b["yrs.isolation"]))
+println(f"{len(birds)} patches: abundance {min(birds.abundance)} to {max(birds.abundance)}, median {median(birds.abundance):.2f}, mean {mean(birds.abundance):.2f}")
+let single = histogram("Birds", birds.abundance, 0, 5, 8, 1).bars
+draw(table(single), {xlabel: "Birds per count", ylabel: "Patches", layers: [{geom: "col", width: 5, fill: blue}]}, "birds_abundance.svg")
+boxes(birds |> mutate("all", |b| "56 patches"), "all", ["56 patches"], "abundance", ["", "Birds per count"], "birds_box.svg")
+panels([histogram("Area (hectares)", birds["patch.area"], 0, 200, 9, 1), histogram("Altitude (m)", birds.altitude, 50, 25, 9, 1), histogram("Distance to the nearest patch", birds["dist.nearest"], 0, 200, 8, 1),
+    histogram("Distance to a larger patch", birds["dist.larger"], 0, 500, 9, 1), histogram("Years of isolation", birds["yrs.isolation"], 0, 10, 10, 1), histogram("Grazing, 1 light to 5 heavy", birds.grazing_code, 0.5, 1, 5, 1)], 3, {width: 720, height: 440}, "birds_predictors.svg")
+panels([histogram("log area", birds.log_area, -3, 1, 11, 1), histogram("log distance to the nearest", birds.log_nearest, 3, 0.5, 9, 1), histogram("log distance to a larger", birds.log_larger, 3, 0.5, 11, 1), histogram("log years of isolation", birds.log_isolation, 1.5, 0.5, 7, 1)], 2, {height: 440}, "birds_logs.svg")
+let numbers = ["abundance", "log_area", "log_nearest", "log_larger", "altitude", "log_isolation"]
+save_svg(scatterplot_matrix(birds, {columns: numbers + ["grazing_code"], title: "", regression: false, smooth: false, spread: false, boxed_panels: true, panel_size: 105, margin: 35}), "birds_matrix.svg")
+let correlations = numbers |> reduce(|t, b| t |> mutate(b, |r| cor(birds[r.what], birds[b])), table({what: numbers}))
+correlations |> each(|r| println(f"{r.what}: {numbers |> map(|b| f"{r[b]:.2f}") |> join(" ")}"))
+
+# Choose a model.
+let light = {reference: {grazing: "light"}}
+let choices = [fit("birds, first model", "abundance ~ log_area + altitude + log_isolation + grazing", birds, light),
+    fit("birds, without altitude", "abundance ~ log_area + log_isolation + grazing", birds, light),
+    fit("birds, without isolation", "abundance ~ log_area + altitude + grazing", birds, light),
+    fit("birds, area and grazing", "abundance ~ log_area + grazing", birds, light),
+    fit("birds, and distance to the nearest", "abundance ~ log_area + grazing + log_nearest", birds, light),
+    fit("birds, and distance to a larger", "abundance ~ log_area + grazing + log_larger", birds, light),
+    fit("birds, and both distances", "abundance ~ log_area + grazing + log_nearest + log_larger", birds, light),
+    fit("birds, area and heavy grazing", "abundance ~ log_area + grazed", birds, {reference: {grazed: "not heavy"}}),
+    fit("birds, area x heavy grazing", "abundance ~ log_area * grazed", birds, {reference: {grazed: "not heavy"}}),
+    fit("birds, every predictor", "abundance ~ log_area + log_nearest + log_larger + altitude + log_isolation + grazing", birds, light)]
+choices |> each(|f| println(f"{f.what}: R2 {f.row.r_squared:.3f}, adjusted {f.row.adj_r_squared:.3f}"))
+let chosen = choices[7]
+[choices[0], choices[3], chosen, choices[9]] |> each(tell)
+
+# Check the model you chose.
+panels([bars(chosen.model.residuals, -20, 5, 8), quantiles(chosen.model.residuals)], 2, {}, "birds_normal.svg")
+let heavy = range(0, len(birds)) |> filter(|i| birds.grazed[i] == "heavy")
+let others = range(0, len(birds)) |> filter(|i| birds.grazed[i] != "heavy")
+let pick = |values, places| places |> map(|i| values[i])
+let left = chosen.model.residuals
+panels([by_prediction(chosen), {...dots("Residuals by log area", pick(birds.log_area, others), pick(left, others)), marks: points(pick(birds.log_area, heavy), pick(left, heavy)), dashed: ends(birds.log_area, [0, 0])}], 2, {}, "birds_residuals.svg")
+boxes(range(0, len(birds)) |> map(|i| {grazed: birds.grazed[i], left: left[i]}) |> table(), "grazed", ["not heavy", "heavy"], "left", ["Grazing", "Residual"], "birds_residual_boxes.svg")
+panels([by_prediction(choices[9]), quantiles(choices[9].model.residuals)], 2, {}, "birds_full_checks.svg")
+
+# Find the ANOVA inside the model.
+let test = anova(school_scores)
+println(f"ANOVA: F = {test.f_statistic:.4f} on {int(test.df_between)} and {int(test.df_within)}, p = {test.p_value:.1e}")
+println(f"regression: F = {education.row.f:.4f} on {education.row.coefficients - 1} and {education.row.df}, p = {education.row.p:.1e}")
+
+# Practise on weights, days and trees.
+let babies = read_csv("data/babies.csv") |> filter(|b| b.gestation != nil && b.age != nil && b.height != nil && b.weight != nil && b.smoke != nil)
+let two = fit("birth weight by smoking and first birth", "bwt ~ smoke + parity", read_csv("data/babies.csv"))
+let six = fit("birth weight by six predictors", "bwt ~ gestation + parity + age + height + weight + smoke", babies)
+[two, six] |> each(tell)
+println(f"first baby: residual {six.model.residuals[0]:.2f}; variances {variance(six.model.residuals):.2f} and {variance(babies.bwt):.2f}")
+let without = |f, outcome, all, rows| all |> map(|gone| fit(f"{f.what}, without {gone}", outcome + " ~ " + (all |> filter(|p| p != gone) |> join(" + ")), rows))
+let fewer = without(six, "bwt", ["gestation", "parity", "age", "height", "weight", "smoke"], babies)
+let by_column = |title, column| residual_dots(title, babies[column], six.model.residuals)
+panels([histogram("Histogram of the residuals", six.model.residuals, -60, 10, 12, 1), by_prediction(six), residual_dots("In order of collection", range(1, len(babies) + 1) |> collect(), six.model.residuals), by_column("By gestation (days)", "gestation"),
+    by_column("By first birth", "parity"), by_column("By height (in)", "height"), by_column("By weight (lb)", "weight"), by_column("By smoking", "smoke")], 4, {width: 860, height: 440}, "babies_checks.svg")
+let named = babies |> mutate("birth", |b| if b.parity == 1 { "first born" } else { "not first born" }) |> mutate("mother", |b| if b.smoke == 1 { "smoker" } else { "nonsmoker" })
+boxes(named, "birth", ["not first born", "first born"], "bwt", ["", "Birth weight (oz)"], "babies_birth.svg")
+boxes(named, "mother", ["nonsmoker", "smoker"], "bwt", ["", "Birth weight (oz)"], "babies_smoke.svg")
+save_svg(scatterplot_matrix(babies, {columns: ["bwt", "gestation", "age", "height", "weight"], title: "", regression: false, smooth: false, spread: false, boxed_panels: true, panel_size: 125, margin: 35}), "babies_matrix.svg")
+let small = read_rdata("data/low_bwt.Rdata")["low.bwt"]
+let toxemia = fit("low birth weight by toxemia", "birthwt ~ toxemia", small)
+let toxemia_age = fit("low birth weight by toxemia and gestation", "birthwt ~ toxemia + gestage", small)
+[toxemia, toxemia_age] |> each(tell)
+panels([residual_dots("Residuals by gestation (weeks)", small.gestage, toxemia_age.model.residuals), by_prediction(toxemia_age), quantiles(toxemia_age.model.residuals)], 3, {width: 780, height: 280}, "toxemia_checks.svg")
+let absent = read_csv("data/absenteeism.csv")
+let days = fit("days absent by background, sex and learner", "days ~ eth + sex + lrn", absent)
+let fewer_days = without(days, "days", ["eth", "sex", "lrn"], absent)
+let trees = fit("volume of cherry trees", "volume ~ height + diam", read_csv("data/cherry.csv"))
+let grades = fit("grades of students", "gpa ~ studyweek + sleepnight + out + gender", read_csv("data/gpa.csv"))
+[days, trees, grades] |> each(tell)
+fewer + fewer_days |> each(|f| println(f"{f.what}: adjusted R2 {f.row.adj_r_squared:.4f}"))
+let tree = trees.b[0] + 79 * trees.b[1] + 11.3 * trees.b[2]
+println(f"tree of 79 ft and 11.3 in: predicted {tree:.2f}, residual {24.2 - tree:.2f}")
+
+# Practise on categories and slopes.
+let prison = read_csv("data/prison.csv")
+let treated = [["Therapeutic", "1"], ["Neutral", "2"], ["Absent", "3"]] |> flat_map(|t| prison |> map(|p| {treatment: t[0], pre: p["pre_trt" + t[1]], post: p["post_trt" + t[1]], change: p["pre_trt" + t[1]] - p["post_trt" + t[1]]})) |> table()
+let models = [fit("prison, change by treatment", "change ~ treatment", treated),
+    fit("prison, after by before and treatment", "post ~ pre + treatment", treated),
+    fit("prison, after by before x treatment", "post ~ pre * treatment", treated),
+    fit("poverty by education", "Poverty ~ Education", read_csv("data/nhanes.samp.adult.500.csv"), {reference: {Education: "8th Grade"}}),
+    fit("RFFT by statin x age", "RFFT ~ Statin * Age", prevend)]
+let china = read_rdata("data/antibiotics_2010.Rdata")["antibiotics.2010"]
+let antibiotics = fit("antibiotics by metropolitan area x degree", "consumption ~ metro * edu", china)
+models + [antibiotics] |> each(tell)
+let by = |title, column| dots(title, china[column], china.consumption)
+panels([by("By % women", "female"), by("By life expectancy (years)", "lifeexp"), by("By % illiterate", "illiteracy"), by("By 1,000 people per km²", "popdensity")], 2, {height: 480}, "antibiotics.svg")
+let predictions = [user67, predict("birth weight with toxemia at 31 weeks (g)", "birthwt ~ toxemia + gestage", small, {toxemia: "Yes", gestage: 31}),
+    predict("volume of a tree of 79 ft and 11.3 in", "volume ~ height + diam", read_csv("data/cherry.csv"), {height: 79, diam: 11.3}),
+    predict("poverty ratio with high school", "Poverty ~ Education", read_csv("data/nhanes.samp.adult.500.csv"), {Education: "High School"}),
+    predict("after 73 before, without a tape", "post ~ pre + treatment", treated, {pre: 73, treatment: "Absent"}),
+    predict("antibiotics, metropolitan, 10% with a degree", "consumption ~ metro * edu", china, {metro: "Yes", edu: 10})]
+
+let every = [statin, with_age, spending, gender, education, as_number, full, together, crossed] + choices + [two, six] + fewer + [toxemia, toxemia_age, days] + fewer_days + [trees, grades] + models + [antibiotics]
+write_csv(table(every |> map(|f| f.row)), "models.csv")
+write_csv(table(every |> flat_map(|f| f.terms)), "coefficients.csv")
+write_csv(table(predictions), "predictions.csv")
+write_csv(correlations, "correlations.csv")

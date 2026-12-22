@@ -162,6 +162,7 @@ const how = {
   "pandas-rdata": python(tool("PYTHON", "python"), "rdata"),
   "pandas-scipy": python(tool("PYTHON", "python"), "scipy"),
   "pandas-scipy-rdata": python(tool("PYTHON", "python"), "rdata"),
+  "pandas-statsmodels": python(tool("PYTHON", "python"), "statsmodels"),
   "pydeseq2-rdata": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   "bioconductor-exploratory": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DESeq2"),
   "pydeseq2-glmpca": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),

@@ -1,0 +1,578 @@
+{
+ "schema": 3,
+ "id": "openintro-multiple-regression",
+ "type": "lesson",
+ "title": "Is it the pill, or is it age?",
+ "summary": "Models with several predictors: adjust for a confounder, compare groups, let slopes differ and choose between models, with statins and thinking, cholesterol, forest birds and birth weights.",
+ "category": "Statistics",
+ "tags": [
+  "multiple regression",
+  "confounding",
+  "interaction",
+  "model selection",
+  "ANOVA"
+ ],
+ "level": "Beginner",
+ "minutes": 80,
+ "needs": [
+  "Simple linear regression, as in the lesson before"
+ ],
+ "biolang": "1.10.0",
+ "pairs": true,
+ "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+ "series": {
+  "id": "openintro-biostat",
+  "title": "Introductory statistics for the life sciences, in every language",
+  "order": 7
+ },
+ "source": {
+  "title": "Introductory Statistics for the Life and Biomedical Sciences",
+  "authors": "Julie Vu and David Harrington (OpenIntro)",
+  "url": "https://www.openintro.org/book/biostat/",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changed": "The steps follow the book's seventh chapter, \"Multiple linear regression\": its examples and plots in the same order, then the exercises whose data are published. The text, the exercises and all the code are ours; this adapted lesson is under CC BY-SA 3.0 as well."
+ },
+ "datasets": [
+  {
+   "path": "data/prevend.samp.csv",
+   "title": "Age, RFFT score and health of 500 adults, the PREVEND study",
+   "url": "https://www.openintro.org/data/csv/prevend.samp.csv",
+   "page": "https://www.openintro.org/data/index.php?data=prevend.samp",
+   "bytes": 68218,
+   "sha256": "97e2dc7611451133c40a248eb7d253c82e723ab85db8711d9e94226885f0a4cd"
+  },
+  {
+   "path": "data/dds.discr.csv",
+   "title": "Support for 1,000 people with developmental disabilities, California",
+   "url": "https://www.openintro.org/data/csv/dds.discr.csv",
+   "page": "https://www.openintro.org/data/index.php?data=dds.discr",
+   "bytes": 38264,
+   "sha256": "9c7d1fdcb15a842bfcea07f754d437145556240802f10a0c61023fc462f1870b"
+  },
+  {
+   "path": "data/nhanes.samp.adult.500.csv",
+   "title": "500 adults of the US health survey NHANES",
+   "url": "https://www.openintro.org/data/csv/nhanes.samp.adult.500.csv",
+   "page": "https://www.openintro.org/data/index.php?data=nhanes.samp.adult.500",
+   "bytes": 166663,
+   "sha256": "fb73fc1cb8cb9faff9e498886fc2468724d4c773829784cd9d0b8115997696b3"
+  },
+  {
+   "path": "data/forest.birds.csv",
+   "title": "Birds in 56 patches of forest, Victoria",
+   "url": "https://www.openintro.org/data/csv/forest.birds.csv",
+   "page": "https://www.openintro.org/data/index.php?data=forest.birds",
+   "bytes": 2139,
+   "sha256": "9d259f233dad74765c83cd7081f682973b4dfdaddadcf78ce24bd09f6a3a343f"
+  },
+  {
+   "path": "data/babies.csv",
+   "title": "Birth weight of 1,236 babies, and their mothers",
+   "url": "https://www.openintro.org/data/csv/babies.csv",
+   "page": "https://www.openintro.org/data/index.php?data=babies",
+   "bytes": 32081,
+   "sha256": "4d8e93f1bdbd96b2f8b97b3722071403d6eb7b1211fd312b39421ad07e6b6e8c"
+  },
+  {
+   "path": "data/low_bwt.Rdata",
+   "title": "100 babies of low birth weight",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_multiple_linear_regression_oi_biostat/figures/eoce/bwt_toxemia/low_bwt.Rdata",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_multiple_linear_regression_oi_biostat/figures/eoce/bwt_toxemia/low_bwt.Rdata",
+   "bytes": 1155,
+   "sha256": "794589ad91099e5a680f758f5ae645aac6db999a8b00175de175d5f2339fb1e1"
+  },
+  {
+   "path": "data/absenteeism.csv",
+   "title": "School days missed by 146 children",
+   "url": "https://www.openintro.org/data/csv/absenteeism.csv",
+   "page": "https://www.openintro.org/data/index.php?data=absenteeism",
+   "bytes": 1854,
+   "sha256": "a2bfe6b3e66804044eac4387d839f4069c1591ea23aa364696148d19ca81b8c3"
+  },
+  {
+   "path": "data/cherry.csv",
+   "title": "Size of 31 cherry trees",
+   "url": "https://www.openintro.org/data/csv/cherry.csv",
+   "page": "https://www.openintro.org/data/index.php?data=cherry",
+   "bytes": 399,
+   "sha256": "e600bf120695303de5ff9f8a0270e335e097e929d3ea9bbcf46402da695f73dc"
+  },
+  {
+   "path": "data/gpa.csv",
+   "title": "Grades and habits of 55 students",
+   "url": "https://www.openintro.org/data/csv/gpa.csv",
+   "page": "https://www.openintro.org/data/index.php?data=gpa",
+   "bytes": 1053,
+   "sha256": "ede420b124252717f38ed1b5b27debcf318bbfb30f3fb091a2e6945d71c9bec7"
+  },
+  {
+   "path": "data/prison.csv",
+   "title": "Scores of 42 prisoners before and after treatment",
+   "url": "https://www.openintro.org/data/csv/prison.csv",
+   "page": "https://www.openintro.org/data/index.php?data=prison",
+   "bytes": 311,
+   "sha256": "2e67f36b4cd34c438823f0d8e78db6ce1ecf1853b69c054a7943eac34af11708"
+  },
+  {
+   "path": "data/antibiotics_2010.Rdata",
+   "title": "Antibiotics in 621 counties of China, 2010",
+   "url": "https://raw.githubusercontent.com/OI-Biostat/oi_biostat_text/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_multiple_linear_regression_oi_biostat/figures/eoce/antibiotic/antibiotics_2010.Rdata",
+   "page": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_multiple_linear_regression_oi_biostat/figures/eoce/antibiotic/antibiotics_2010.Rdata",
+   "bytes": 41014,
+   "sha256": "7d244cdd34e369d53378af74e0eb490867ae6e1578f51e0d3c5cea7b21280dca"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+  "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Multiple linear regression",
+   "url": "https://github.com/OI-Biostat/oi_biostat_text/blob/a9f72a38a625fba7e520c1006f8ac868c4a5137e/ch_multiple_linear_regression_oi_biostat/TeX/ch_multiple_linear_regression_oi_biostat.tex"
+  }
+ ],
+ "references": [
+  {
+   "id": "base-r",
+   "name": "R",
+   "tool": "base R",
+   "file": "reference/regression.R",
+   "run": "Rscript regression.R",
+   "made": "The book's tables and plots in base R, whose graphics draw the book's own figures. The R code is ours",
+   "differences": []
+  },
+  {
+   "id": "pandas-statsmodels",
+   "name": "Python reference",
+   "tool": "statsmodels, scipy, pandas and matplotlib",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "Written by us",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "models.csv",
+   "rows": "models",
+   "what": "Every model of the lesson",
+   "columns": [
+    "r_squared",
+    "adj_r_squared",
+    "residual_sd",
+    "f",
+    "p"
+   ]
+  },
+  {
+   "file": "coefficients.csv",
+   "rows": "coefficients",
+   "what": "Every coefficient, its test and its 95% interval",
+   "columns": [
+    "estimate",
+    "std_error",
+    "t",
+    "p",
+    "lower",
+    "upper"
+   ]
+  },
+  {
+   "file": "predictions.csv",
+   "rows": "predictions",
+   "what": "Predictions with 95% intervals for the average and for a new observation",
+   "columns": [
+    "predicted",
+    "se_mean",
+    "mean_lower",
+    "mean_upper",
+    "new_lower",
+    "new_upper"
+   ]
+  },
+  {
+   "file": "correlations.csv",
+   "rows": "variables",
+   "what": "Correlations of the forest birds' numbers",
+   "columns": [
+    "abundance",
+    "log_area",
+    "log_nearest",
+    "log_larger",
+    "altitude",
+    "log_isolation"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "statin_age_rfft.svg",
+   "what": "Score on the RFFT by age: statin users in red",
+   "step": "See why age matters.",
+   "references": {
+    "base-r": "statin_age_rfft.svg",
+    "pandas-statsmodels": "statin_age_rfft.svg"
+   }
+  },
+  {
+   "file": "statin_age.svg",
+   "what": "Statin users are older",
+   "step": "See why age matters.",
+   "references": {
+    "base-r": "statin_age.svg",
+    "pandas-statsmodels": "statin_age.svg"
+   }
+  },
+  {
+   "file": "rfft_statin.svg",
+   "what": "The scores, and the line from non-users (0) to users (1)",
+   "step": "Adjust for age.",
+   "references": {
+    "base-r": "rfft_statin.svg",
+    "pandas-statsmodels": "rfft_statin.svg"
+   }
+  },
+  {
+   "file": "statin_age_residuals.svg",
+   "what": "Residuals of the model with statins and age, by age",
+   "step": "Check the residuals.",
+   "references": {
+    "base-r": "statin_age_residuals.svg",
+    "pandas-statsmodels": "statin_age_residuals.svg"
+   }
+  },
+  {
+   "file": "statin_age_checks.svg",
+   "what": "The same residuals by prediction, and against the normal distribution",
+   "step": "Check the residuals.",
+   "references": {
+    "base-r": "statin_age_checks.svg",
+    "pandas-statsmodels": "statin_age_checks.svg"
+   }
+  },
+  {
+   "file": "support_checks.svg",
+   "what": "Residuals of a model that does not suit its data",
+   "step": "Check the residuals.",
+   "references": {
+    "base-r": "support_checks.svg",
+    "pandas-statsmodels": "support_checks.svg"
+   }
+  },
+  {
+   "file": "education_rfft.svg",
+   "what": "RFFT score by education",
+   "step": "Give each category its own number.",
+   "references": {
+    "base-r": "education_rfft.svg",
+    "pandas-statsmodels": "education_rfft.svg"
+   }
+  },
+  {
+   "file": "rfft_full_checks.svg",
+   "what": "Residuals of the model with education and heart disease",
+   "step": "Adjust for more than age.",
+   "references": {
+    "base-r": "rfft_full_checks.svg",
+    "pandas-statsmodels": "rfft_full_checks.svg"
+   }
+  },
+  {
+   "file": "cholesterol_lines.svg",
+   "what": "Cholesterol by age, with diabetes (red) and without: one slope, or two",
+   "step": "Let the slopes differ.",
+   "references": {
+    "base-r": "cholesterol_lines.svg",
+    "pandas-statsmodels": "cholesterol_lines.svg"
+   }
+  },
+  {
+   "file": "cholesterol_residuals.svg",
+   "what": "Residuals of the model with two slopes",
+   "step": "Let the slopes differ.",
+   "references": {
+    "base-r": "cholesterol_residuals.svg",
+    "pandas-statsmodels": "cholesterol_residuals.svg"
+   }
+  },
+  {
+   "file": "cholesterol_normal.svg",
+   "what": "Too many large residuals above the line",
+   "step": "Let the slopes differ.",
+   "references": {
+    "base-r": "cholesterol_normal.svg",
+    "pandas-statsmodels": "cholesterol_normal.svg"
+   }
+  },
+  {
+   "file": "birds_abundance.svg",
+   "what": "Birds in 56 patches of forest",
+   "step": "Explore before you model.",
+   "references": {
+    "base-r": "birds_abundance.svg",
+    "pandas-statsmodels": "birds_abundance.svg"
+   }
+  },
+  {
+   "file": "birds_box.svg",
+   "what": "The same as a box plot",
+   "step": "Explore before you model.",
+   "references": {
+    "base-r": "birds_box.svg",
+    "pandas-statsmodels": "birds_box.svg"
+   }
+  },
+  {
+   "file": "birds_predictors.svg",
+   "what": "The six predictors",
+   "step": "Explore before you model.",
+   "references": {
+    "base-r": "birds_predictors.svg",
+    "pandas-statsmodels": "birds_predictors.svg"
+   }
+  },
+  {
+   "file": "birds_logs.svg",
+   "what": "Four of them as logarithms",
+   "step": "Explore before you model.",
+   "references": {
+    "base-r": "birds_logs.svg",
+    "pandas-statsmodels": "birds_logs.svg"
+   }
+  },
+  {
+   "file": "birds_matrix.svg",
+   "what": "Every pair of variables",
+   "step": "Explore before you model.",
+   "references": {
+    "base-r": "birds_matrix.svg",
+    "pandas-statsmodels": "birds_matrix.svg"
+   }
+  },
+  {
+   "file": "birds_normal.svg",
+   "what": "Residuals of the chosen model",
+   "step": "Check the model you chose.",
+   "references": {
+    "base-r": "birds_normal.svg",
+    "pandas-statsmodels": "birds_normal.svg"
+   }
+  },
+  {
+   "file": "birds_residuals.svg",
+   "what": "Residuals by prediction and by area, heavily grazed patches in red",
+   "step": "Check the model you chose.",
+   "references": {
+    "base-r": "birds_residuals.svg",
+    "pandas-statsmodels": "birds_residuals.svg"
+   }
+  },
+  {
+   "file": "birds_residual_boxes.svg",
+   "what": "The spread is smaller for heavily grazed patches",
+   "step": "Check the model you chose.",
+   "references": {
+    "base-r": "birds_residual_boxes.svg",
+    "pandas-statsmodels": "birds_residual_boxes.svg"
+   }
+  },
+  {
+   "file": "birds_full_checks.svg",
+   "what": "Residuals of the model with every predictor",
+   "step": "Check the model you chose.",
+   "references": {
+    "base-r": "birds_full_checks.svg",
+    "pandas-statsmodels": "birds_full_checks.svg"
+   }
+  },
+  {
+   "file": "babies_checks.svg",
+   "what": "Eight looks at the residuals of birth weight",
+   "step": "Practise on weights, days and trees.",
+   "references": {
+    "base-r": "babies_checks.svg",
+    "pandas-statsmodels": "babies_checks.svg"
+   }
+  },
+  {
+   "file": "babies_birth.svg",
+   "what": "Birth weight by birth order",
+   "step": "Practise on weights, days and trees.",
+   "references": {
+    "base-r": "babies_birth.svg",
+    "pandas-statsmodels": "babies_birth.svg"
+   }
+  },
+  {
+   "file": "babies_smoke.svg",
+   "what": "Birth weight by smoking",
+   "step": "Practise on weights, days and trees.",
+   "references": {
+    "base-r": "babies_smoke.svg",
+    "pandas-statsmodels": "babies_smoke.svg"
+   }
+  },
+  {
+   "file": "babies_matrix.svg",
+   "what": "Birth weight, gestation, and the mother's age, height and weight",
+   "step": "Practise on weights, days and trees.",
+   "references": {
+    "base-r": "babies_matrix.svg",
+    "pandas-statsmodels": "babies_matrix.svg"
+   }
+  },
+  {
+   "file": "toxemia_checks.svg",
+   "what": "Residuals of low birth weight by toxemia and gestation",
+   "step": "Practise on weights, days and trees.",
+   "references": {
+    "base-r": "toxemia_checks.svg",
+    "pandas-statsmodels": "toxemia_checks.svg"
+   }
+  },
+  {
+   "file": "antibiotics.svg",
+   "what": "Antibiotics by four features of 621 counties",
+   "step": "Practise on categories and slopes.",
+   "references": {
+    "base-r": "antibiotics.svg",
+    "pandas-statsmodels": "antibiotics.svg"
+   }
+  }
+ ],
+ "columns": {
+  "what": "What",
+  "n": "Rows used",
+  "coefficients": "Coefficients",
+  "r_squared": "R²",
+  "adj_r_squared": "Adjusted R²",
+  "residual_sd": "SD of the residuals",
+  "f": "F",
+  "df": "Degrees of freedom",
+  "p": "p-value",
+  "estimate": "Coefficient",
+  "std_error": "Standard error",
+  "t": "t",
+  "lower": "Lower end",
+  "upper": "Upper end",
+  "predicted": "Prediction",
+  "se_mean": "Standard error of the average",
+  "mean_lower": "Average, lower end",
+  "mean_upper": "Average, upper end",
+  "new_lower": "New value, lower end",
+  "new_upper": "New value, upper end",
+  "abundance": "Birds",
+  "log_area": "Log area",
+  "log_nearest": "Log distance to the nearest",
+  "log_larger": "Log distance to a larger",
+  "altitude": "Altitude",
+  "log_isolation": "Log years of isolation"
+ },
+ "checks": [
+  {
+   "what": "Prediction for a statin user of 67",
+   "pattern": "aged 67: .*statins, ([\\d.]+) with"
+  },
+  {
+   "what": "Adjusted R² with statins and age",
+   "pattern": "RFFT by statin and age: R2 = .* = ([\\d.]+)$"
+  },
+  {
+   "what": "F for statins and age",
+   "pattern": "statin and age: F = ([\\d.]+)"
+  },
+  {
+   "what": "Mean score with primary school",
+   "pattern": "mean scores: ([\\d.]+),"
+  },
+  {
+   "what": "Slope of age with diabetes",
+   "pattern": "A slope for each: .* \\+ (-[\\d.]+) age with$"
+  },
+  {
+   "what": "Adjusted R² of the chosen model",
+   "pattern": "area and heavy grazing: R2 [\\d.]+, adjusted ([\\d.]+)"
+  },
+  {
+   "what": "F of the ANOVA",
+   "pattern": "ANOVA: F = ([\\d.]+)"
+  },
+  {
+   "what": "Residual of the first baby",
+   "pattern": "first baby: residual (-[\\d.]+)"
+  },
+  {
+   "what": "Residual of the cherry tree",
+   "pattern": "tree of 79 ft and 11.3 in: .*residual ([\\d.]+)"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Fit a model",
+    "lm(\"y ~ a + b\", table)",
+    "lm(y ~ a + b, table)",
+    "ols(\"y ~ a + b\", table).fit()"
+   ],
+   [
+    "An interaction",
+    "\"y ~ a * b\"",
+    "y ~ a * b",
+    "\"y ~ a * b\""
+   ],
+   [
+    "Reference category",
+    "{reference: {group: \"control\"}}",
+    "relevel(group, \"control\")",
+    "pd.Categorical(group, [\"control\", …])"
+   ],
+   [
+    "Residuals",
+    "lm(…, {residuals: true}).residuals",
+    "resid(model)",
+    "model.resid"
+   ],
+   [
+    "Predict a new row",
+    "lm_predict(formula, table, new, {interval: \"prediction\"})",
+    "predict(model, new, interval = \"prediction\")",
+    "model.get_prediction(new).summary_frame()"
+   ],
+   [
+    "Every pair of variables",
+    "scatterplot_matrix(table)",
+    "pairs(table)",
+    "pd.plotting.scatter_matrix(table)"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "0.247",
+   "1.74 to 6.82",
+   "67.6 and 80.7"
+  ]
+ }
+}
