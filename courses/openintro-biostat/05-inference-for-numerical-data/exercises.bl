@@ -1,0 +1,9 @@
+# 1. The critical value for a 99% interval from a sample of 12:
+println(f"1. {qt(0.995, 11):.3f}")
+
+# 2. The mean difference of 171 pairs is 2.7, SD 15.9:
+let t = 2.7 / (15.9 / sqrt(171))
+println(f"2. {2 * pt(-abs(t), 170):.3f}")
+
+# 3. Patients per group for 90% power, a difference of 3 and an SD of 12:
+println(f"3. {ceil(2 * 12 ** 2 * (qnorm(0.975) + qnorm(0.9)) ** 2 / 3 ** 2):.0f}")
