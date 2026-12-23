@@ -70,6 +70,16 @@
     "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"UpSetR\"))\nBiocManager::install(\"ChIPpeakAnno\")",
     "check": "Rscript -e \"packageVersion('ChIPpeakAnno')\""
   },
+  "diffbind": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"dplyr\"))\nBiocManager::install(c(\"DiffBind\", \"DESeq2\", \"edgeR\"))",
+    "check": "Rscript -e \"packageVersion('DiffBind')\""
+  },
+  "pydeseq2-diffbind": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 rdata scipy statsmodels matplotlib matplotlib-venn",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
   "chipseeker": {
     "needs": "R 4.5 or later",
     "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"stringr\", \"ggplot2\"))\nBiocManager::install(c(\"ChIPseeker\", \"ChIPpeakAnno\", \"ggupset\", \"TxDb.Mmusculus.UCSC.mm10.knownGene\", \"org.Mm.eg.db\"))",

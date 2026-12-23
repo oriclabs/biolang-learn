@@ -1,0 +1,525 @@
+{
+  "schema": 3,
+  "id": "peaks-which-peaks-change",
+  "type": "lesson",
+  "title": "Which peaks change?",
+  "summary": "Test 85,868 sites for a change of H3K27ac between normal and PRDM16-knockout mouse cortex with DESeq2's and edgeR's methods, and draw the result.",
+  "category": "Epigenomics",
+  "tags": [
+    "ChIP-seq",
+    "differential binding",
+    "DESeq2",
+    "edgeR",
+    "PCA"
+  ],
+  "level": "Intermediate",
+  "minutes": 50,
+  "needs": [
+    "The first four lessons of this course",
+    "What a p-value is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "peaks-prdm16",
+    "title": "ChIP-seq peaks: where a histone mark changes",
+    "order": 5
+  },
+  "source": {
+    "title": "Introduction to Peak Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-peak-analysis/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the R code follow the course's lesson on differential binding analysis, with every figure. The second exercise, the text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/dbObj.rds",
+      "title": "The course's DiffBind object: sites, samples and the reads counted at each site",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/05_diffbind_analysis.html",
+      "bytes": 9677009,
+      "sha256": "a5a05063888fc3832002d536642581558ee6318f01a57e7c75083f23f289d3a6",
+      "archive": {
+        "member": "Peak_analysis/data/DiffBind/dbObj.rds",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "diffbind",
+      "name": "Bioconductor",
+      "tool": "DiffBind 3.20.0 with DESeq2 1.50.2 and edgeR 4.8.2",
+      "file": "reference/diffbind.R",
+      "run": "Rscript diffbind.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "note": "Two of the numbers the course prints come from older versions of the packages.",
+      "differences": [
+        {
+          "tables": [
+            "deseq2.csv"
+          ],
+          "columns": [
+            "fold"
+          ],
+          "reason": "SEARCH",
+          "least": 0
+        },
+        {
+          "tables": [
+            "deseq2.csv"
+          ],
+          "columns": [
+            "pvalue"
+          ],
+          "reason": "SEARCH",
+          "least": 0.98
+        },
+        {
+          "tables": [
+            "deseq2.csv"
+          ],
+          "columns": [
+            "padj",
+            "list"
+          ],
+          "reason": "SEARCH",
+          "least": 0.98
+        },
+        {
+          "tables": [
+            "edger.csv"
+          ],
+          "columns": [
+            "fold"
+          ],
+          "reason": "DEFAULTS",
+          "least": 0.4
+        },
+        {
+          "tables": [
+            "edger.csv"
+          ],
+          "columns": [
+            "pvalue"
+          ],
+          "reason": "DEFAULTS",
+          "least": 0.98
+        },
+        {
+          "tables": [
+            "edger.csv"
+          ],
+          "columns": [
+            "padj",
+            "list"
+          ],
+          "reason": "DEFAULTS",
+          "least": 0.99
+        },
+        {
+          "tables": [
+            "changed.csv"
+          ],
+          "columns": [
+            "edger"
+          ],
+          "reason": "DEFAULTS",
+          "least": 0
+        },
+        {
+          "tables": [
+            "changed.csv"
+          ],
+          "columns": [
+            "deseq2",
+            "both"
+          ],
+          "reason": "SEARCH",
+          "least": 0
+        },
+        {
+          "tables": [
+            "pca_changed.csv"
+          ],
+          "columns": [
+            "PC1",
+            "PC2"
+          ],
+          "reason": "SEARCH",
+          "least": 0
+        }
+      ]
+    },
+    {
+      "id": "pydeseq2-diffbind",
+      "name": "Python reference",
+      "tool": "PyDESeq2, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no statistics for counts, and there is no edgeR for Python that installs everywhere, so its test is written in a simpler form.",
+      "differences": [
+        {
+          "tables": [
+            "deseq2.csv"
+          ],
+          "columns": [
+            "fold",
+            "pvalue",
+            "padj",
+            "list"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "edger.csv"
+          ],
+          "columns": [
+            "fold",
+            "pvalue",
+            "padj",
+            "list"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "changed.csv"
+          ],
+          "columns": [
+            "edger",
+            "deseq2",
+            "both"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "pca_changed.csv"
+          ],
+          "columns": [
+            "PC1",
+            "PC2"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Differential binding analysis",
+      "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/lessons/05_diffbind_analysis.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "DiffBind",
+      "PyDESeq2 and SciPy"
+    ],
+    "rows": [
+      [
+        "Reads less the control",
+        "max([reads - control, 0]) for each site",
+        "inside dba.count() and dba.analyze()",
+        "np.maximum(reads - control, 0)"
+      ],
+      [
+        "PCA of the samples",
+        "pca(rows, 2)",
+        "dba.plotPCA(dbObj, attributes = DBA_CONDITION)",
+        "np.linalg.svd(centred)"
+      ],
+      [
+        "Correlation heatmap",
+        "clustered_heatmap(table, {style: \"heatmap.2\", distance: \"cosine\"})",
+        "dba.plotHeatmap(dbObj)",
+        "linkage(rows, metric=\"cosine\"), ax.imshow(rows)"
+      ],
+      [
+        "DESeq2's test",
+        "nb_test(nb_fit(counts, design, {trend: \"local\"}), \"ConditioncKO\")",
+        "dba.analyze(dbObj, method = DBA_DESEQ2)",
+        "DeseqDataSet(...), DeseqStats(...)"
+      ],
+      [
+        "The change, drawn towards 0",
+        "nb_shrink(fit, \"ConditioncKO\", {prior: \"adaptive\"})",
+        "dba.report(dbObj)$Fold",
+        "stats.lfc_shrink(coeff)"
+      ],
+      [
+        "edgeR's quasi-likelihood test",
+        "nb_ql_test(counts, design, \"ConditioncKO\", {lib_sizes: reads})",
+        "dba.analyze(dbObj, method = DBA_EDGER)",
+        "an F test written out"
+      ],
+      [
+        "Venn diagram",
+        "venn({edgeR: a, DESeq2: b})",
+        "dba.plotVenn(dbObj, method = DBA_ALL_METHODS)",
+        "venn2_unweighted(sizes)"
+      ],
+      [
+        "Density behind the MA plot",
+        "kernel_density_2d(x, y)",
+        "dba.plotMA(dbObj)",
+        "ax.hexbin(x, y)"
+      ],
+      [
+        "Smooth curve",
+        "lowess(x, y)",
+        "inside dba.plotMA()",
+        "lowess(y, x)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "deseq2.csv",
+      "rows": "sites",
+      "what": "DESeq2's test of every site",
+      "columns": [
+        "chrom",
+        "start",
+        "end",
+        "conc",
+        "conc_cko",
+        "conc_wt",
+        "fold",
+        "pvalue",
+        "padj"
+      ]
+    },
+    {
+      "file": "edger.csv",
+      "rows": "sites",
+      "what": "edgeR's quasi-likelihood test of every site",
+      "columns": [
+        "fold",
+        "pvalue",
+        "padj"
+      ]
+    },
+    {
+      "file": "changed.csv",
+      "rows": "limits",
+      "what": "Changed sites at three limits of the FDR",
+      "columns": [
+        "edger",
+        "deseq2",
+        "both"
+      ]
+    },
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "Reads of each sample, and how many are in the sites",
+      "columns": [
+        "reads",
+        "frip",
+        "peak_reads"
+      ]
+    },
+    {
+      "file": "pca.csv",
+      "rows": "samples",
+      "what": "The samples by all sites",
+      "columns": [
+        "PC1",
+        "PC2"
+      ]
+    },
+    {
+      "file": "pca_changed.csv",
+      "rows": "samples",
+      "what": "The samples by the changed sites",
+      "columns": [
+        "PC1",
+        "PC2"
+      ]
+    },
+    {
+      "file": "correlation.csv",
+      "rows": "samples",
+      "what": "Correlation of the samples over all sites",
+      "columns": [
+        "WT_REP1",
+        "WT_REP2",
+        "WT_REP3",
+        "cKO_REP1",
+        "cKO_REP2",
+        "cKO_REP3"
+      ]
+    },
+    {
+      "file": "heatmap.csv",
+      "rows": "sites",
+      "what": "The 1,000 most variable sites, each scaled to mean 0 and standard deviation 1",
+      "columns": [
+        "WT_REP1",
+        "WT_REP2",
+        "WT_REP3",
+        "cKO_REP1",
+        "cKO_REP2",
+        "cKO_REP3"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pca.svg",
+      "what": "The samples by all 85,868 sites",
+      "step": "Compare the samples in two dimensions.",
+      "references": {
+        "diffbind": "pca.svg",
+        "pydeseq2-diffbind": "pca.svg"
+      },
+      "numbers": "pca.csv"
+    },
+    {
+      "file": "correlation.svg",
+      "what": "Correlation of the samples",
+      "step": "Draw how alike the samples are.",
+      "references": {
+        "diffbind": "correlation.svg",
+        "pydeseq2-diffbind": "correlation.svg"
+      },
+      "numbers": "correlation.csv"
+    },
+    {
+      "file": "venn.svg",
+      "what": "Changed sites found by each test, at an FDR of 0.05",
+      "step": "Compare the two tests.",
+      "references": {
+        "diffbind": "venn.svg",
+        "pydeseq2-diffbind": "venn.svg"
+      },
+      "numbers": "changed.csv"
+    },
+    {
+      "file": "pca_changed.svg",
+      "what": "The samples by the changed sites",
+      "step": "Draw the samples again, by the changed sites only.",
+      "references": {
+        "diffbind": "pca_changed.svg",
+        "pydeseq2-diffbind": "pca_changed.svg"
+      },
+      "numbers": "pca_changed.csv",
+      "notes": {
+        "diffbind": "DiffBind's axes point the other way, which means nothing in a PCA, and it swaps the two colours"
+      }
+    },
+    {
+      "file": "ma.png",
+      "what": "Change against strength, with the density of all sites in blue",
+      "step": "Draw the change against the strength.",
+      "references": {
+        "diffbind": "ma.png",
+        "pydeseq2-diffbind": "ma.png"
+      },
+      "numbers": "deseq2.csv"
+    },
+    {
+      "file": "volcano.png",
+      "what": "Change against evidence",
+      "step": "Draw the change against the evidence.",
+      "references": {
+        "diffbind": "volcano.png",
+        "pydeseq2-diffbind": "volcano.png"
+      },
+      "numbers": "deseq2.csv"
+    },
+    {
+      "file": "heatmap.svg",
+      "what": "The 1,000 most variable sites",
+      "step": "Draw the most variable sites as a heatmap.",
+      "references": {
+        "diffbind": "heatmap.svg",
+        "pydeseq2-diffbind": "heatmap.svg"
+      },
+      "numbers": "heatmap.csv"
+    }
+  ],
+  "columns": {
+    "chrom": "Chromosome",
+    "start": "Start",
+    "end": "End",
+    "conc": "Strength",
+    "conc_cko": "Strength in cKO",
+    "conc_wt": "Strength in WT",
+    "fold": "Fold (log2)",
+    "pvalue": "p-value",
+    "padj": "FDR",
+    "edger": "edgeR",
+    "deseq2": "DESeq2",
+    "both": "Both",
+    "reads": "Reads",
+    "frip": "FRiP",
+    "peak_reads": "Reads in the sites",
+    "PC1": "PC1",
+    "PC2": "PC2",
+    "WT_REP1": "WT_REP1",
+    "WT_REP2": "WT_REP2",
+    "WT_REP3": "WT_REP3",
+    "cKO_REP1": "cKO_REP1",
+    "cKO_REP2": "cKO_REP2",
+    "cKO_REP3": "cKO_REP3"
+  },
+  "checks": [
+    {
+      "what": "Sites",
+      "pattern": "(\\d+) sites in 6"
+    },
+    {
+      "what": "Percent of the variation on the first axis",
+      "pattern": "all sites: PC1 ([\\d.]+)%"
+    },
+    {
+      "what": "Percent on the first axis, changed sites",
+      "pattern": "changed sites: PC1 ([\\d.]+)%"
+    }
+  ],
+  "explained": [
+    "**What is the same.** The counts less the control, the strengths, both sample figures and their numbers, and the 1,000 sites of the heatmap with their values are the same in BioLang, DiffBind and Python.",
+    "**DESeq2's test.** BioLang finds 934 sites at an FDR of 0.05 and DESeq2 925, all of them among the 934. For half the sites the p-values differ by less than 0.2%, and the folds by less than 0.0005. The method is the same; the search for each site's dispersion is not. For 86 of the 85,868 sites DESeq2 keeps the rough first value of its search, where BioLang goes on to the best one. That moves the curve all sites are drawn towards by about 1%, and so every p-value a little. Given DESeq2's own first values, BioLang finds 924. The largest single difference is site 12859, with a p-value of 0.034 here and 0.0017 there.",
+    "**edgeR's test.** BioLang finds 2,613 sites and DiffBind 2,625. DiffBind gives edgeR a dispersion it has worked out beforehand, 0.00644, where edgeR and BioLang each work it out from these counts, 0.00807. Run by itself on the same counts, edgeR finds 1,197, 2,613 and 4,042 sites, as BioLang does; the last lines of its part of `diffbind.R` show it.",
+    "**The site without counts.** Site 84146 has no reads left once the control is taken off. DiffBind leaves it out of edgeR's table, as BioLang does, and gives it a p-value of 1 in DESeq2's. The Python table has it with a p-value of 1 in both.",
+    "**PyDESeq2** finds 568 sites, all of them also found by the second Python test. It has no local curve for the dispersions, only a parametric one, and draws the folds towards 0 with another prior (apeglm in place of ashr), which leaves most folds at 0 and some large. The second Python test is a plain quasi-likelihood F test, without edgeR's correction for small counts, and finds 1,594 sites. Neither is a match, and neither is meant as one.",
+    "**The course's numbers.** The course prints 926 sites for DESeq2 and 2,467 for edgeR. Its own code gives 925 and 2,625 with the versions used here."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "458 1411",
+      "chr2 76"
+    ]
+  }
+}

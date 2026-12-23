@@ -1,0 +1,22 @@
+# The counts and the DESeq2 test of the lesson.
+let db = read_rds("data/dbObj.rds")
+let samples = db.samples.SampleID
+let place = db.peaks[0]
+let reads = db.class[7] |> map(|v| float(v))
+let sites = range(1, len(place) + 1) |> map(|i| str(i))
+let counts = (enumerate(samples) |> reduce(|t, s| {
+    let column = zip(db.peaks[s[0]].Reads, db.peaks[s[0]].cReads) |> map(|v| max([v[0] - v[1], 0]))
+    t |> mutate(s[1], |r| column[r.at])
+}, table({site: sites, at: range(0, len(sites))}))) |> drop_cols("at")
+let design = model_matrix(db.samples |> select(["SampleID", "Condition"]), "~ Condition", {rows: "SampleID", reference: {Condition: "WT"}})
+let test = |rows| nb_test(nb_fit(rows, design, {size_factors: reads |> map(|v| v / mean(reads)), trend: "local"}), "ConditioncKO").results
+let result = test(counts) |> mutate("pvalue", |r| r.pvalue ?? 1.0)
+let fdr = p_adjust(result.pvalue, "bh")
+let found = |limit| fdr |> filter(|q| q <= limit) |> len()
+
+# 1. How many sites does DESeq2 find at an FDR of 0.01, and how many at 0.1?
+println(f"1. {found(0.01)} {found(0.1)}")
+
+# 2. On which chromosome are most of the sites found at 0.05, and how many are there?
+let on = range(0, len(sites)) |> filter(|i| fdr[i] <= 0.05) |> map(|i| place.Chr[i]) |> map(|c| {chrom: c}) |> to_table() |> value_counts("chrom")
+println(f"2. {on.value[0]} {on.count[0]}")

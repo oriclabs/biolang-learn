@@ -1,0 +1,941 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses ff4e9c77",
+      "system": "win32 x64",
+      "inputs": "896555d8413e22a6",
+      "seconds": 28.1,
+      "output": "85868 sites in 6 samples\nTable: 6 rows x 4 cols\n sample   | reads    | frip  | peak_reads\n <str>    | <int>    | <dbl> | <int>     \n ---------+----------+-------+-----------\n WT_REP1  | 14916464 | 0.2   | 2983293   \n WT_REP2  | 21174308 | 0.18  | 3811375   \n WT_REP3  | 14433557 | 0.2   | 2886711   \n cKO_REP1 | 13292841 | 0.22  | 2924425   \n cKO_REP2 | 13900397 | 0.2   | 2780079   \n cKO_REP3 | 16677061 | 0.2   | 3335412   \n\nall sites: PC1 31.6%, PC2 21.8%\nFDR 0.01: edgeR 1197, DESeq2 458, both 457\nFDR 0.05: edgeR 2613, DESeq2 934, both 934\nFDR 0.1: edgeR 4042, DESeq2 1411, both 1411\nchanged sites: PC1 87.6%, PC2 3.7%\n1000 sites in the heatmap, 246 of them changed\nstronger in cKO 600, stronger in WT 334\nTable: 5 rows x 10 cols\n site  | chrom | start    | end      | conc              | conc_cko           | conc_wt            | fold                | pvalue    | padj     \n <str> | <str> | <int>    | <int>    | <dbl>             | <dbl>              | <dbl>              | <dbl>               | <dbl>     | <dbl>    \n ------+-------+----------+----------+-------------------+--------------------+--------------------+---------------------+-----------+----------\n 49848 | chr3  | 30416730 | 30417130 | 6.117943482368557 | 6.922824944593423  | 4.135139970415087  | 2.6659787813637714  | 4.315e-29 | 3.705e-24\n 35260 | chr17 | 35752313 | 35752713 | 5.387000958014812 | 6.162463742609645  | 3.5924482685636803 | 2.406824837638818   | 2.261e-17 | 9.706e-13\n 6541  | chr10 | 19836109 | 19836509 | 4.981466706665674 | 5.918939770530249  | 1.4221714141915462 | 4.125370090583499   | 1.112e-16 | 3.182e-12\n 45132 | chr2  | 71683577 | 71683977 | 6.087952550302173 | 6.678692001590968  | 5.070481593041075  | 1.5646660353211532  | 2.939e-14 | 6.308e-10\n 60772 | chr5  | 39856175 | 39856575 | 4.755518267371911 | 1.7734881778567404 | 5.6612028729708745 | -3.5286911005278494 | 2.458e-13 | 4.222e-9",
+      "tables": "f5dfe064981cd06e"
+    },
+    "diffbind": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "3.20.0",
+      "system": "win32 x64",
+      "inputs": "8a5900694046ed23",
+      "seconds": 103,
+      "output": "85868 sites in 6 samples\n         LibReads FRiP peakReads\nWT_REP1  14916464 0.20   2983293\nWT_REP2  21174308 0.18   3811375\nWT_REP3  14433557 0.20   2886711\ncKO_REP1 13292841 0.22   2924425\ncKO_REP2 13900397 0.20   2780079\ncKO_REP3 16677061 0.20   3335412\nall sites: PC1 31.6%, PC2 21.8%\n     Factor Group Samples Group2 Samples2 DB.edgeR DB.DESeq2\n1 Condition   cKO       3     WT        3     2625       925\nFDR 0.01: edgeR 1200, DESeq2 455, both 454\nFDR 0.05: edgeR 2625, DESeq2 925, both 925\nFDR 0.1: edgeR 4052, DESeq2 1399, both 1399\nFDR 0.01: edgeR by itself 1197\nFDR 0.05: edgeR by itself 2613\nFDR 0.1: edgeR by itself 4042\nchanged sites: PC1 87.7%, PC2 3.7%\n1000 sites in the heatmap, 245 of them changed\nGRanges object with 85868 ranges and 6 metadata columns:\n              seqnames              ranges strand |      Conc  Conc_cKO\n                 <Rle>           <IRanges>  <Rle> | <numeric> <numeric>\n  49848           chr3   30416730-30417130      * |   6.11794   6.92282\n  35260          chr17   35752313-35752713      * |   5.38700   6.16246\n   6541          chr10   19836109-19836509      * |   4.98147   5.91894\n  45132           chr2   71683577-71683977      * |   6.08795   6.67869\n  60772           chr5   39856175-39856575      * |   4.75552   1.77349\n    ...            ...                 ...    ... .       ...       ...\n  51430           chr3   87949757-87950157      * |   3.71883   3.73308\n  57367           chr4 117361114-117361514      * |   3.38110   3.37527\n  67053           chr6   55543641-55544041      * |   3.02659   3.02324\n  13506          chr11   87064690-87065090      * |   3.03299   3.03534\n  84146 chrUn_JH584304         94029-94429      * |   0.00000   0.00000\n          Conc_WT         Fold     p-value         FDR\n        <numeric>    <numeric>   <numeric>   <numeric>\n  49848   4.13514      2.66589 5.07333e-29 4.35632e-24\n  35260   3.59245      2.40668 2.54646e-17 1.09328e-12\n   6541   1.42217      4.12486 1.18563e-16 3.39355e-12\n  45132   5.07048      1.56466 3.26905e-14 7.01758e-10\n  60772   5.66120     -3.52789 2.61047e-13 4.48306e-09\n    ...       ...          ...         ...         ...\n  51430   3.70444 -2.86747e-06    0.999945    0.999979\n  57367   3.38692  1.86532e-06    0.999963    0.999979\n  67053   3.02994 -1.50856e-06    0.999967    0.999979\n  13506   3.03063  4.93071e-07    0.999989    0.999989\n  84146   0.00000  0.00000e+00    1.000000    1.000000\n  -------\n  seqinfo: 29 sequences from an unspecified genome; no seqlengths\nstronger in cKO 594, stronger in WT 331",
+      "tables": "3bf3800a48a5e7b1"
+    },
+    "pydeseq2-diffbind": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "b66c8ae2bc456b8a",
+      "seconds": 178.4,
+      "output": "85868 sites in 6 samples\n  sample    reads  frip  peak_reads\n WT_REP1 14916464  0.20     2983293\n WT_REP2 21174308  0.18     3811375\n WT_REP3 14433557  0.20     2886711\ncKO_REP1 13292841  0.22     2924425\ncKO_REP2 13900397  0.20     2780079\ncKO_REP3 16677061  0.20     3335412\nall sites: PC1 31.6%, PC2 21.8%\nFDR 0.01: quasi-likelihood 527, PyDESeq2 172, both 172\nFDR 0.05: quasi-likelihood 1594, PyDESeq2 568, both 568\nFDR 0.1: quasi-likelihood 2851, PyDESeq2 933, both 933\nchanged sites: PC1 90.8%, PC2 2.9%\n1000 sites in the heatmap, 243 of them changed\nstronger in cKO 329, stronger in WT 239",
+      "tables": "51043692e99a2fd0"
+    }
+  },
+  "comparisons": {
+    "diffbind": [
+      {
+        "table": "deseq2.csv",
+        "column": "chrom",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "start",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "end",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "conc",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 5.837907248091971e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "conc_cko",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 5.87030299957333e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "conc_wt",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 5.806643442090428e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "fold",
+        "rows": 85868,
+        "same": 412,
+        "share": 0.004798062141892207,
+        "typical": 0.012410064864082294,
+        "worst": {
+          "row": "3415",
+          "ours": 0.000008722816819003883,
+          "theirs": -0.00000551661932359016
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "pvalue",
+        "rows": 85868,
+        "same": 84372,
+        "share": 0.9825779102808962,
+        "typical": 0.00170842187727907,
+        "worst": {
+          "row": "12859",
+          "ours": 0.0340451580749747,
+          "theirs": 0.00172167272371304
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "padj",
+        "rows": 85868,
+        "same": 84663,
+        "share": 0.9859668328131551,
+        "typical": 0.0018393799556096074,
+        "worst": {
+          "row": "12859",
+          "ours": 0.46425117255549114,
+          "theirs": 0.10338102920774
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "list",
+        "ours": 934,
+        "theirs": 925,
+        "shared": 925,
+        "rows": 934,
+        "same": 925,
+        "share": 0.9903640256959315,
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "edger.csv",
+        "column": "fold",
+        "rows": 85867,
+        "same": 34734,
+        "share": 0.4045092992651426,
+        "typical": 0.0014705717524089652,
+        "worst": {
+          "row": "4566",
+          "ours": 0.000881618787317599,
+          "theirs": -0.0000496574067450236
+        },
+        "state": "DIFFERENT",
+        "reason": "DEFAULTS"
+      },
+      {
+        "table": "edger.csv",
+        "column": "pvalue",
+        "rows": 85867,
+        "same": 84193,
+        "share": 0.9805047340654733,
+        "typical": 0.0019573099218753998,
+        "worst": {
+          "row": "68477",
+          "ours": 3.794478298383278e-21,
+          "theirs": 2.66133314376401e-21
+        },
+        "state": "DIFFERENT",
+        "reason": "DEFAULTS"
+      },
+      {
+        "table": "edger.csv",
+        "column": "padj",
+        "rows": 85867,
+        "same": 85359,
+        "share": 0.994083873898005,
+        "typical": 0.0012797496419361637,
+        "worst": {
+          "row": "68477",
+          "ours": 1.0860682268242565e-16,
+          "theirs": 7.61735643518613e-17
+        },
+        "state": "DIFFERENT",
+        "reason": "DEFAULTS"
+      },
+      {
+        "table": "edger.csv",
+        "column": "list",
+        "ours": 2613,
+        "theirs": 2625,
+        "shared": 2612,
+        "rows": 2626,
+        "same": 2612,
+        "share": 0.9946686976389947,
+        "state": "DIFFERENT",
+        "reason": "DEFAULTS"
+      },
+      {
+        "table": "changed.csv",
+        "column": "edger",
+        "rows": 3,
+        "same": 0,
+        "share": 0,
+        "typical": 0.0025,
+        "worst": {
+          "row": "0.05",
+          "ours": 2613,
+          "theirs": 2625
+        },
+        "state": "DIFFERENT",
+        "reason": "DEFAULTS"
+      },
+      {
+        "table": "changed.csv",
+        "column": "deseq2",
+        "rows": 3,
+        "same": 0,
+        "share": 0,
+        "typical": 0.008504606661941885,
+        "worst": {
+          "row": "0.05",
+          "ours": 934,
+          "theirs": 925
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "changed.csv",
+        "column": "both",
+        "rows": 3,
+        "same": 0,
+        "share": 0,
+        "typical": 0.008504606661941885,
+        "worst": {
+          "row": "0.05",
+          "ours": 934,
+          "theirs": 925
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "reads",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "frip",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "peak_reads",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.188634701263164e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1725642935725628e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca_changed.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.004337052000886983,
+        "worst": {
+          "row": "WT_REP2",
+          "ours": -30.21004281682088,
+          "theirs": -30.0634192917188
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "pca_changed.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.11464920542214985,
+        "worst": {
+          "row": "cKO_REP1",
+          "ours": 2.323910774394559,
+          "theirs": 1.73288699306524
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_REP1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 9.70889912279571e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_REP2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.761585985565538e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_REP3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1669186954978987e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_REP1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.0730608641206995e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_REP2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.181717868933095e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_REP3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.7190189477591647e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "WT_REP1",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.391042733441774e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "WT_REP2",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 4.6010860543681e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "WT_REP3",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.456044577444757e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "cKO_REP1",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.285761377156382e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "cKO_REP2",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.369513554724276e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "cKO_REP3",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.388285011353081e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-diffbind": [
+      {
+        "table": "deseq2.csv",
+        "column": "chrom",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "start",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "end",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "conc",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "conc_cko",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "conc_wt",
+        "rows": 85868,
+        "same": 85868,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "fold",
+        "rows": 85868,
+        "same": 5,
+        "share": 0.00005822890948898309,
+        "typical": 0.9701647240046418,
+        "worst": {
+          "row": "45",
+          "ours": -0.00013552280419712652,
+          "theirs": 0.00007585894255545367
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "pvalue",
+        "rows": 85868,
+        "same": 17500,
+        "share": 0.2038011832114408,
+        "typical": 0.11342271986439273,
+        "worst": {
+          "row": "49848",
+          "ours": 4.3145607009363796e-29,
+          "theirs": 8.085043263080528e-16
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "padj",
+        "rows": 85868,
+        "same": 14081,
+        "share": 0.1639842549028742,
+        "typical": 0.11261345348047147,
+        "worst": {
+          "row": "49848",
+          "ours": 3.7048269826800504e-24,
+          "theirs": 6.942464949141988e-11
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "list",
+        "ours": 934,
+        "theirs": 568,
+        "shared": 507,
+        "rows": 995,
+        "same": 507,
+        "share": 0.5095477386934674,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "edger.csv",
+        "column": "fold",
+        "rows": 85868,
+        "same": 3143,
+        "share": 0.03660269250477477,
+        "typical": 0.013131638407974851,
+        "worst": {
+          "row": "84146",
+          "ours": null,
+          "theirs": 0
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "edger.csv",
+        "column": "pvalue",
+        "rows": 85868,
+        "same": 19234,
+        "share": 0.22399496902222016,
+        "typical": 0.0898558935768202,
+        "worst": {
+          "row": "84146",
+          "ours": null,
+          "theirs": 1
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "edger.csv",
+        "column": "padj",
+        "rows": 85868,
+        "same": 34930,
+        "share": 0.40678716169003587,
+        "typical": 0.03460149934336357,
+        "worst": {
+          "row": "84146",
+          "ours": null,
+          "theirs": 1
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "edger.csv",
+        "column": "list",
+        "ours": 2613,
+        "theirs": 1594,
+        "shared": 1455,
+        "rows": 2752,
+        "same": 1455,
+        "share": 0.5287063953488372,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "changed.csv",
+        "column": "edger",
+        "rows": 3,
+        "same": 0,
+        "share": 0,
+        "typical": 0.38997321086873327,
+        "worst": {
+          "row": "0.01",
+          "ours": 1197,
+          "theirs": 527
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "changed.csv",
+        "column": "deseq2",
+        "rows": 3,
+        "same": 0,
+        "share": 0,
+        "typical": 0.39186295503211993,
+        "worst": {
+          "row": "0.01",
+          "ours": 458,
+          "theirs": 172
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "changed.csv",
+        "column": "both",
+        "rows": 3,
+        "same": 0,
+        "share": 0,
+        "typical": 0.39186295503211993,
+        "worst": {
+          "row": "0.01",
+          "ours": 457,
+          "theirs": 172
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "samples.csv",
+        "column": "reads",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "frip",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "peak_reads",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 7.851041250863436e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.5038732078875172e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca_changed.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.046389947733440705,
+        "worst": {
+          "row": "WT_REP3",
+          "ours": -34.507860268142366,
+          "theirs": -32.51476456920761
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pca_changed.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.17891636761025487,
+        "worst": {
+          "row": "cKO_REP1",
+          "ours": 2.323910774394559,
+          "theirs": 0.6971666807411153
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_REP1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 9.497260994778385e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_REP2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.81293869526609e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_REP3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.176596931124065e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_REP1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.0808744141021601e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_REP2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.2078462266448684e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_REP3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.69235931372505e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "WT_REP1",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 1.3335278119408932e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "WT_REP2",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 1.2977555929492157e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "WT_REP3",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 1.2602875189598432e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "cKO_REP1",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 1.2913600943731e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "cKO_REP2",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 1.2577505905432663e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "cKO_REP3",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 1.266560639823794e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "pca.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca.svg"
+      },
+      "diffbind": {
+        "state": "SAVED",
+        "file": "figures/diffbind-pca.svg"
+      },
+      "pydeseq2-diffbind": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-diffbind-pca.svg"
+      }
+    },
+    "correlation.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/correlation.svg"
+      },
+      "diffbind": {
+        "state": "SAVED",
+        "file": "figures/diffbind-correlation.svg"
+      },
+      "pydeseq2-diffbind": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-diffbind-correlation.svg"
+      }
+    },
+    "venn.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/venn.svg"
+      },
+      "diffbind": {
+        "state": "SAVED",
+        "file": "figures/diffbind-venn.svg"
+      },
+      "pydeseq2-diffbind": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-diffbind-venn.svg"
+      }
+    },
+    "pca_changed.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_changed.svg"
+      },
+      "diffbind": {
+        "state": "SAVED",
+        "file": "figures/diffbind-pca_changed.svg"
+      },
+      "pydeseq2-diffbind": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-diffbind-pca_changed.svg"
+      }
+    },
+    "ma.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ma.png"
+      },
+      "diffbind": {
+        "state": "SAVED",
+        "file": "figures/diffbind-ma.png"
+      },
+      "pydeseq2-diffbind": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-diffbind-ma.png"
+      }
+    },
+    "volcano.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/volcano.png"
+      },
+      "diffbind": {
+        "state": "SAVED",
+        "file": "figures/diffbind-volcano.png"
+      },
+      "pydeseq2-diffbind": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-diffbind-volcano.png"
+      }
+    },
+    "heatmap.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap.svg"
+      },
+      "diffbind": {
+        "state": "SAVED",
+        "file": "figures/diffbind-heatmap.svg"
+      },
+      "pydeseq2-diffbind": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-diffbind-heatmap.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "1f4fe40c6cfd8a31"
+  },
+  "problems": []
+}
