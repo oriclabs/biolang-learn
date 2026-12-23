@@ -1,0 +1,175 @@
+{
+  "schema": 3,
+  "id": "ph525x-collinearity",
+  "type": "lesson",
+  "title": "Why can't the model find the effect?",
+  "summary": "See why a design that gives two treatments only to males can't tell sex from treatment, how the rank of the design reveals it, and how a balanced design repairs it.",
+  "category": "Statistics",
+  "tags": [
+    "collinearity",
+    "confounding",
+    "experimental design",
+    "rank",
+    "design matrix"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "The lesson on the t-test as a linear model"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 12
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The first three steps follow the book's chapter \"Collinearity\". The steps with made-up weights, the text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Collinearity",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/linear/collinearity.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "base-r",
+      "name": "R",
+      "tool": "R",
+      "file": "reference/lm.R",
+      "run": "Rscript lm.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "NumPy and pandas",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "ranks.csv",
+      "rows": "designs",
+      "what": "Columns and rank",
+      "columns": [
+        "columns",
+        "rank"
+      ]
+    },
+    {
+      "file": "balanced.csv",
+      "rows": "effects",
+      "what": "The balanced design finds the effects",
+      "columns": [
+        "truth",
+        "estimate"
+      ]
+    },
+    {
+      "file": "answers.csv",
+      "rows": "answers",
+      "what": "Three answers that fit equally well",
+      "columns": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "residual_ss"
+      ]
+    }
+  ],
+  "figures": [],
+  "columns": {
+    "columns": "Columns",
+    "rank": "Rank",
+    "truth": "Truth",
+    "estimate": "Estimate",
+    "A": "A",
+    "B": "B",
+    "C": "C",
+    "D": "D",
+    "residual_ss": "Sum of squared errors"
+  },
+  "checks": [
+    {
+      "what": "Rank of the mixed-up design",
+      "pattern": "mixed up: columns 5,? rank (\\d)"
+    },
+    {
+      "what": "Rank of the balanced design",
+      "pattern": "balanced: columns 5,? rank (\\d)"
+    },
+    {
+      "what": "Sex effect, balanced",
+      "pattern": "balanced: Sex ([\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Rank",
+        "rank(m)",
+        "qr(m)$rank",
+        "np.linalg.matrix_rank(m)"
+      ],
+      [
+        "Design matrix",
+        "model_matrix(t, \"~ batch + group\")",
+        "model.matrix(~ batch + group, t)",
+        "patsy.dmatrix(\"batch + group\", t)"
+      ],
+      [
+        "Collinear columns in a model",
+        "lm stops with an error",
+        "lm gives NA for one of them",
+        "np.linalg.lstsq picks one answer"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree.",
+    "**What the programs do with a design that has no answer** differs, and the lesson shows it. R leaves one column out. NumPy returns the answer with the smallest coefficients. BioLang stops."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "rank 3, 4 columns",
+      "rank 4, 4 columns"
+    ]
+  }
+}

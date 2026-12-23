@@ -288,6 +288,11 @@
     "install": "pip install pandas scipy matplotlib openpyxl",
     "check": "python -c \"import openpyxl, scipy; print(openpyxl.__version__)\""
   },
+  "r-contrast": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"contrast\", \"multcomp\", \"rafalib\"))",
+    "check": "Rscript -e \"packageVersion('contrast')\""
+  },
   "rafalib": {
     "needs": "R 4.5 or later",
     "install": "install.packages(c(\"dplyr\", \"rafalib\"))",

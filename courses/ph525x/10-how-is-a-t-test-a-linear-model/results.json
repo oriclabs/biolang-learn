@@ -1,0 +1,295 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses bc764e05",
+      "system": "win32 x64",
+      "inputs": "dbc5493e60d8cd6b",
+      "seconds": 0.3,
+      "output": "chow: 12 mice, mean 23.81 g\nhf: 12 mice, mean 26.83 g\ncolumns of the design matrix: (Intercept) Diethf\nfirst mouse: 1 0 | last mouse: 1 1\nby matrices: 23.8133 and 3.0208\nby the means: 23.8133 and 3.0208\n(Intercept): 23.8133, standard error 1.0394, t 22.912, p-value 7.6e-17\nDiethf: 3.0208, standard error 1.4699, t 2.055, p-value 0.052\nthe diet explains 16.1% of the variance\nt of the model 2.055174, t of the t-test 2.055174\nwith equal variances: p-value 0.0519; Welch's test: p-value 0.0530\nsaved coefficients.csv design.csv tests.csv",
+      "tables": "2df5febc841a3fc3"
+    },
+    "base-r": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "4.5.2",
+      "system": "win32 x64",
+      "inputs": "8bfce5a653a98d7a",
+      "seconds": 0.7,
+      "output": "chow: 12 mice, mean 23.81 g\nhf: 12 mice, mean 26.83 g\ncolumns of the design matrix: (Intercept) Diethf \nfirst mouse: 1 0 | last mouse: 1 1 \nby matrices: 23.8133 and 3.0208\nby the means: 23.8133 and 3.0208\n(Intercept): 23.8133, standard error 1.0394, t 22.912, p-value 7.6e-17\nDiethf: 3.0208, standard error 1.4699, t 2.055, p-value 0.052\nthe diet explains 16.1% of the variance\nt of the model 2.055174, t of the t-test 2.055174\nwith equal variances: p-value 0.0519; Welch's test: p-value 0.0530\nsaved coefficients.csv design.csv tests.csv",
+      "tables": "874b6bb79bb0a328"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.15.0",
+      "system": "win32 x64",
+      "inputs": "2b1ba60862600e90",
+      "seconds": 4.3,
+      "output": "chow: 12 mice, mean 23.81 g\nhf: 12 mice, mean 26.83 g\ncolumns of the design matrix: (Intercept) Diethf\nfirst mouse: 1 0 | last mouse: 1 1\nby matrices: 23.8133 and 3.0208\nby the means: 23.8133 and 3.0208\n(Intercept): 23.8133, standard error 1.0394, t 22.912, p-value 7.6e-17\nDiethf: 3.0208, standard error 1.4699, t 2.055, p-value 0.052\nthe diet explains 16.1% of the variance\nt of the model 2.055174, t of the t-test 2.055174\nwith equal variances: p-value 0.0519; Welch's test: p-value 0.0530\nsaved coefficients.csv design.csv tests.csv",
+      "tables": "5ae2a49e12ff0fad"
+    }
+  },
+  "comparisons": {
+    "base-r": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.3427109368366955e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "std_error",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.204559301543977e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 7.753060859121771e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.935441889278744e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "intercept",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "diethf",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "weight",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "fitted",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 1.3427109368366955e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "residual",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 2.2631278463525724e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "t",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.1608351003516667e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 6.681675936326355e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.940176837628001e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "std_error",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 4.531931225672343e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.457336160562669e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.2027016685387235e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "intercept",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "diethf",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "weight",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "fitted",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 5.967604163718643e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "residual",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 4.589081178213778e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "t",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.0804175501758333e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 8.117368371311235e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "diets.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/diets.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-diets.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-diets.svg"
+      }
+    },
+    "arrows.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/arrows.svg"
+      },
+      "base-r": {
+        "state": "SAVED",
+        "file": "figures/base-r-arrows.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-arrows.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "7ef7f1b0ecfdd91c"
+  },
+  "problems": []
+}

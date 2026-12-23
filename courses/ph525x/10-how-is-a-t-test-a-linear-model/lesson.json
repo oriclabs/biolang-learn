@@ -1,0 +1,230 @@
+{
+  "schema": 3,
+  "id": "ph525x-linear-model",
+  "type": "lesson",
+  "title": "How is a t-test a linear model?",
+  "summary": "Write the comparison of two diets as a design matrix with two coefficients, solve it by hand and with lm, and find the t-test inside.",
+  "category": "Statistics",
+  "tags": [
+    "linear model",
+    "design matrix",
+    "t-test",
+    "coefficients",
+    "least squares"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "The lesson on the t-test"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 10
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Linear models in practice\". The comparison with Welch's test, the text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/femaleMiceWeights.csv",
+      "title": "Weights of 24 female mice on two diets",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/femaleMiceWeights.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 252,
+      "sha256": "189ac1ce9a5b92c6e5e2c3d73841b1ff8dadecc2f39eef3299bf12f0850f8929"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Linear models in practice",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/linear/linear_models_in_practice.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "base-r",
+      "name": "R",
+      "tool": "R",
+      "file": "reference/lm.R",
+      "run": "Rscript lm.R",
+      "made": "The course's own code, with the figures saved, Welch's test added and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy, statsmodels and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "coefficients.csv",
+      "rows": "coefficients",
+      "what": "The coefficients",
+      "columns": [
+        "estimate",
+        "std_error",
+        "t",
+        "p"
+      ]
+    },
+    {
+      "file": "design.csv",
+      "rows": "mice",
+      "what": "The design matrix and the fit",
+      "columns": [
+        "intercept",
+        "diethf",
+        "weight",
+        "fitted",
+        "residual"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "The model and two t-tests",
+      "columns": [
+        "t",
+        "df",
+        "p"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "diets.svg",
+      "what": "Weights of the mice on each diet",
+      "step": "Look at the two diets.",
+      "references": {
+        "base-r": "diets.svg",
+        "pandas-statsmodels": "diets.svg"
+      }
+    },
+    {
+      "file": "arrows.svg",
+      "what": "The two coefficients drawn as arrows",
+      "step": "See the coefficients as arrows.",
+      "references": {
+        "base-r": "arrows.svg",
+        "pandas-statsmodels": "arrows.svg"
+      },
+      "numbers": "coefficients.csv"
+    }
+  ],
+  "columns": {
+    "estimate": "Estimate",
+    "std_error": "Standard error",
+    "t": "t",
+    "p": "p-value",
+    "intercept": "(Intercept)",
+    "diethf": "Diethf",
+    "weight": "Weight, g",
+    "fitted": "Fitted",
+    "residual": "Residual",
+    "df": "Degrees of freedom"
+  },
+  "checks": [
+    {
+      "what": "Difference between the diets",
+      "pattern": "Diethf: ([\\d.]+)"
+    },
+    {
+      "what": "t of the model",
+      "pattern": "t of the model ([\\d.]+)"
+    },
+    {
+      "what": "Variance explained",
+      "pattern": "explains ([\\d.]+)%"
+    },
+    {
+      "what": "Welch's p-value",
+      "pattern": "Welch's test: p-value ([\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Linear model",
+        "lm(\"y ~ x\", t)",
+        "summary(lm(y ~ x, t))",
+        "smf.ols(\"y ~ x\", t).fit()"
+      ],
+      [
+        "Design matrix",
+        "model_matrix(t, \"~ x\")",
+        "model.matrix(~ x, t)",
+        "fit.model.exog"
+      ],
+      [
+        "Matrix product",
+        "mat_mul(a, b)",
+        "a %*% b",
+        "a @ b"
+      ],
+      [
+        "Inverse",
+        "inverse(m)",
+        "solve(m)",
+        "np.linalg.inv(m)"
+      ],
+      [
+        "t-test with equal variances",
+        "ttest(a, b, {variance: \"equal\"})",
+        "t.test(a, b, var.equal = TRUE)",
+        "ttest_ind(a, b)"
+      ],
+      [
+        "Another reference",
+        "{reference: {Diet: \"hf\"}}",
+        "relevel(Diet, \"hf\")",
+        "C(Diet, Treatment(\"hf\"))"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree. The points of the plots lie at the same places too, because BioLang and Python draw the random shifts of R's `set.seed(1)`.",
+    "**The figures.** R writes the key of the arrows inside the plot. BioLang puts it beside the plot."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "26.83 and -3.02",
+      "23.81 and 26.83"
+    ]
+  }
+}

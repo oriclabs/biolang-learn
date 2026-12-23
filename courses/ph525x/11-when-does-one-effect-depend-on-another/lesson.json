@@ -1,0 +1,302 @@
+{
+  "schema": 3,
+  "id": "ph525x-interactions",
+  "type": "lesson",
+  "title": "When does one effect depend on another?",
+  "summary": "Model the friction of a spider's legs with two factors, compare any groups with contrasts, and test whether the effect of pushing differs between the legs.",
+  "category": "Statistics",
+  "tags": [
+    "interaction",
+    "contrast",
+    "linear model",
+    "analysis of variance",
+    "design matrix"
+  ],
+  "level": "Intermediate",
+  "minutes": 50,
+  "needs": [
+    "The lesson on the t-test as a linear model"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 11
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Interactions and contrasts\". The text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/spider_wolff_gorb_2013.csv",
+      "title": "Friction of the legs of a hunting spider",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/spider_wolff_gorb_2013.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 3742,
+      "sha256": "7c402d83203b7edd012b63887ff79a4350b33510dd422fd89464a7fc0a69044f"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Interactions and contrasts",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/linear/interactions_and_contrasts.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "r-contrast",
+      "name": "R",
+      "tool": "contrast, multcomp and rafalib",
+      "file": "reference/contrast.R",
+      "run": "Rscript contrast.R",
+      "made": "The course's own code, with the arrows drawn in a loop, the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, statsmodels and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "The eight groups",
+      "columns": [
+        "n",
+        "mean",
+        "sd"
+      ]
+    },
+    {
+      "file": "coefficients.csv",
+      "rows": "coefficients",
+      "what": "The coefficients of three models",
+      "columns": [
+        "estimate",
+        "std_error",
+        "t",
+        "p"
+      ]
+    },
+    {
+      "file": "contrasts.csv",
+      "rows": "questions",
+      "what": "The contrasts",
+      "columns": [
+        "estimate",
+        "std_error",
+        "t",
+        "p"
+      ]
+    },
+    {
+      "file": "anova.csv",
+      "rows": "terms",
+      "what": "Analysis of variance",
+      "columns": [
+        "df",
+        "sum_sq",
+        "mean_sq",
+        "f",
+        "p"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "friction.svg",
+      "what": "Friction by leg pair and movement",
+      "step": "Look at the friction of each leg.",
+      "references": {
+        "r-contrast": "friction.svg",
+        "pandas-statsmodels": "friction.svg"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "matrix_one.svg",
+      "what": "Design matrix with one factor",
+      "step": "Compare push and pull for one leg.",
+      "references": {
+        "r-contrast": "matrix_one.svg",
+        "pandas-statsmodels": "matrix_one.svg"
+      }
+    },
+    {
+      "file": "arrows_one.svg",
+      "what": "Coefficients for leg pair L1",
+      "step": "Compare push and pull for one leg.",
+      "references": {
+        "r-contrast": "arrows_one.svg",
+        "pandas-statsmodels": "arrows_one.svg"
+      }
+    },
+    {
+      "file": "matrix_two.svg",
+      "what": "Design matrix with two factors",
+      "step": "Add the leg to the model.",
+      "references": {
+        "r-contrast": "matrix_two.svg",
+        "pandas-statsmodels": "matrix_two.svg"
+      }
+    },
+    {
+      "file": "arrows_two.svg",
+      "what": "Coefficients of the model with two factors",
+      "step": "Add the leg to the model.",
+      "references": {
+        "r-contrast": "arrows_two.svg",
+        "pandas-statsmodels": "arrows_two.svg"
+      }
+    },
+    {
+      "file": "matrix_interactions.svg",
+      "what": "Design matrix with interactions",
+      "step": "Let each leg have its own push.",
+      "references": {
+        "r-contrast": "matrix_interactions.svg",
+        "pandas-statsmodels": "matrix_interactions.svg"
+      }
+    },
+    {
+      "file": "arrows_interactions.svg",
+      "what": "Coefficients of the model with interactions",
+      "step": "Let each leg have its own push.",
+      "references": {
+        "r-contrast": "arrows_interactions.svg",
+        "pandas-statsmodels": "arrows_interactions.svg"
+      },
+      "numbers": "coefficients.csv"
+    },
+    {
+      "file": "matrix_groups.svg",
+      "what": "Design matrix with one column for each group",
+      "step": "Give each group its own mean.",
+      "references": {
+        "r-contrast": "matrix_groups.svg",
+        "pandas-statsmodels": "matrix_groups.svg"
+      }
+    },
+    {
+      "file": "arrows_groups.svg",
+      "what": "Coefficients of the model with one mean for each group",
+      "step": "Give each group its own mean.",
+      "references": {
+        "r-contrast": "arrows_groups.svg",
+        "pandas-statsmodels": "arrows_groups.svg"
+      }
+    }
+  ],
+  "columns": {
+    "n": "Measurements",
+    "mean": "Mean",
+    "sd": "SD",
+    "estimate": "Estimate",
+    "std_error": "Standard error",
+    "t": "t",
+    "p": "p-value",
+    "df": "Degrees of freedom",
+    "sum_sq": "Sum of squares",
+    "mean_sq": "Mean square",
+    "f": "F"
+  },
+  "checks": [
+    {
+      "what": "Push against pull, all legs",
+      "pattern": "typepush: (-[\\d.]+)"
+    },
+    {
+      "what": "L3 against L2",
+      "pattern": "L3 - L2: (-[\\d.]+)"
+    },
+    {
+      "what": "F of the interaction",
+      "pattern": "type:leg: .*F ([\\d.]+)"
+    },
+    {
+      "what": "Push in L2",
+      "pattern": "push - pull in L2: (-[\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Two factors with interaction",
+        "lm(\"y ~ a * b\", t)",
+        "lm(y ~ a * b, t)",
+        "smf.ols(\"y ~ a * b\", t).fit()"
+      ],
+      [
+        "A contrast",
+        "lm_contrast(\"y ~ a\", t, {ab: 1, ac: -1})",
+        "contrast(fit, list(a = \"b\"), list(a = \"c\"))",
+        "fit.t_test([0, 1, -1])"
+      ],
+      [
+        "Any weights",
+        "lm_contrast(\"y ~ a\", t, [0, 1, -1])",
+        "glht(fit, linfct = matrix(c(0, 1, -1), 1))",
+        "fit.t_test([0, 1, -1])"
+      ],
+      [
+        "Analysis of variance",
+        "anova(\"y ~ a * b\", t)",
+        "anova(fit)",
+        "sm.stats.anova_lm(fit)"
+      ],
+      [
+        "No intercept",
+        "\"y ~ 0 + a\"",
+        "y ~ 0 + a",
+        "\"y ~ 0 + a\""
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree.",
+    "**A p-value of 0.** The R package contrast prints 0 when a p-value is below about 10⁻¹⁶. Our table takes it from the package's own t instead, 8.5 × 10⁻¹⁷.",
+    "**The boxes, with R.** For L1 pull R's box ends a little higher, at 1.04 instead of 1.01, because `boxplot` uses hinges and BioLang and matplotlib quartiles. So R's whisker reaches one point further.",
+    "**A slip in the course.** Its text calls the second coefficient the pull effect. It is the effect of the push."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "-0.012, p-value 0.83",
+      "10.7"
+    ]
+  }
+}

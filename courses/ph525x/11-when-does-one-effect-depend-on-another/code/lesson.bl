@@ -1,0 +1,113 @@
+# When does one effect depend on another? How well the legs of a spider hold on when they push and when they pull.
+
+let dark2 = ["#1B9E77", "#D95F02", "#7570B3", "#E7298A", "#66A61E", "#E6AB02", "#A6761D", "#666666"]
+let base = {theme: "base", base_size: 16, legend: false, width: 700, height: 700}
+# Small p-values as 5.7e-14, others as 0.21.
+let short = |p| if p < 0.001 { f"{p:.1e}" } else { f"{signif(p, 2)}" }
+let coefficients_of = |fit| range(0, len(fit.terms)) |> map(|i| {term: fit.terms[i], estimate: fit.coefficients[i], std_error: fit.std_errors[i], t: fit.t_values[i], p: fit.p_values[i]})
+
+# A block for each 1 of a design matrix, one row for each measurement.
+let matrix_image = |design, step, title, file| {
+    let n = nrow(design)
+    let blocks = range(0, n) |> flat_map(|i| range(0, ncol(design)) |> filter(|j| matrix_at(design, i, j) == 1) |> map(|j| {x: j + 1, y: -1 - i}))
+    let marks = range(step, n, step)
+    save_svg(layered_plot(table(blocks), {...base, x: "x", y: "y", title: title, xlabel: "", ylabel: "", x_breaks: range(1, ncol(design) + 1), y_breaks: marks |> map(|m| -m), y_labels: marks |> map(|m| str(m)),
+        x_limits: [0.5, ncol(design) + 0.5], y_limits: [-n - 0.5, -0.5], x_expand: [0, 0], y_expand: [0, 0], layers: [{geom: "tile", width: 1, height: 1, fill: "#7F7F7F"}]}), file)
+}
+
+# Look at the friction of each leg.
+let spider = read_csv("data/spider_wolff_gorb_2013.csv", {skip: 1}) |> mutate("group", |r| r.leg + r.type)
+let names = spider.group |> unique() |> sort()
+let sets = names |> map(|name| (spider |> filter(|r| r.group == name)).friction)
+save_svg(layered_plot(spider, {...base, x: "group", y: "friction", fill_by: "type", palette: ["#E5E5E5", "#666666"], width: 1050, las: 2, x_levels: names, xlabel: "", title: "Comparison of friction coefficients of different leg pairs", layers: [{geom: "boxplot"}]}), "friction.svg")
+let groups = table(range(0, 8) |> map(|i| {group: names[i], n: len(sets[i]), mean: mean(sets[i]), sd: stdev(sets[i])}))
+groups |> each(|g| println(f"{g.group}: {g.n} values, mean {g.mean:.4f}, SD {g.sd:.3f}"))
+
+# Compare push and pull for one leg.
+let first_legs = spider |> filter(|r| r.leg == "L1")
+let one = lm("friction ~ type", first_legs)
+println(f"leg pair L1: pull {one.coefficients[0]:.4f}, push - pull {one.coefficients[1]:.4f}, p-value {short(one.p_values[1])}")
+matrix_image(model_matrix(first_legs, "~ type"), 10, "Model matrix for linear model with one variable", "matrix_one.svg")
+# The points are moved sideways a little by random numbers, those of R's set.seed(1).
+set_seed(1, {generator: "R"})
+let arrows_plot = |sets, labels, terms, arrows, layers, file| {
+    let points = sets |> enumerate() |> flat_map(|g| zip(g[1], runif(len(g[1]), -0.1, 0.1)) |> map(|p| {x: g[0] + 1 + p[1], y: p[0], term: terms[0]}))
+    let few = len(sets) == 2
+    save_svg(layered_plot(table(points), {...base, x: "x", y: "y", width: if few { 700 } else { 1050 }, x_limits: [0, if few { 3 } else { 11 }], y_limits: [0, 2], x_breaks: range(1, len(sets) + 1), x_labels: labels, las: 2, xlabel: "", ylabel: "",
+        legend: true, legend_title: "", color_levels: terms, palette: take(dark2, len(terms)), layers: [{geom: "point", shape: "circle open", size: 2.5}, {geom: "hline", yintercept: 0}] + layers + [{geom: "segment", data: table(arrows), xend: "x2", yend: "to", color_by: "term", linewidth: 3, arrow: 10}]}), file)
+}
+# An arrow beside group `at`, from one height to another.
+let arrow = |term, at, low, high| {term: term, x: at - 0.25, y: low, x2: at - 0.25, to: high}
+let level = |y, color| {geom: "hline", yintercept: y, color: color}
+let b = one.coefficients
+arrows_plot([sets[0], sets[1]], ["pull", "push"], one.terms, [arrow(one.terms[0], 1, 0.0, b[0]), arrow(one.terms[1], 2, b[0], b[0] + b[1])], [level(b[0], dark2[0]), level(b[0] + b[1], dark2[1])], "arrows_one.svg")
+
+# Add the leg to the model.
+let two = lm("friction ~ type + leg", spider)
+matrix_image(model_matrix(spider, "~ type + leg"), 50, "Model matrix for linear model with two factors", "matrix_two.svg")
+coefficients_of(two) |> each(|c| println(f"{c.term}: {c.estimate:.4f}, standard error {c.std_error:.4f}"))
+let weighted = [0, 2, 4, 6] |> map(|i| len(sets[i]) * (mean(sets[i + 1]) - mean(sets[i]))) |> sum()
+println(f"push - pull, each leg pair weighted by its size: {weighted / sum([0, 2, 4, 6] |> map(|i| len(sets[i]))):.4f}")
+println(f"L1push: model {two.coefficients[0] + two.coefficients[1]:.4f}, mean of the data {mean(sets[1]):.4f}")
+let all_arrows = |fit| {
+    let b = fit.coefficients
+    let t = fit.terms
+    let of_leg = |i| {
+        let top = b[0] + b[i]
+        let more = if len(b) == 8 { [arrow(t[i + 3], 2 * i, top + b[1], top + b[1] + b[i + 3])] } else { [] }
+        [arrow(t[i], 2 * i - 1, b[0], top), arrow(t[1], 2 * i, top, top + b[1])] + more
+    }
+    [arrow(t[0], 1, 0.0, b[0]), arrow(t[1], 2, b[0], b[0] + b[1])] + ([2, 3, 4] |> flat_map(|i| of_leg(i)))
+}
+let steps = |fit| {
+    let b = fit.coefficients
+    [level(b[0], dark2[0])] + ([2, 3, 4] |> map(|i| {geom: "segment", data: table([{term: fit.terms[i], x: 2 * i - 1.25, y: b[0] + b[i], x2: 2 * i - 0.25, to: b[0] + b[i]}]), xend: "x2", yend: "to", color_by: "term", linewidth: 3}))
+}
+arrows_plot(sets, names, two.terms, all_arrows(two), steps(two), "arrows_two.svg")
+
+# Compare two legs with a contrast.
+let legs = lm_contrast("friction ~ type + leg", spider, {legL3: 1, legL2: -1})
+println("weights of the coefficients: 0 0 -1 1 0")
+println(f"L3 - L2: {legs.estimate:.4f}, standard error {legs.std_error:.4f}, t {legs.t_value:.2f}")
+# The same by matrices: the variance of the coefficients is sigma squared times the inverse of X'X.
+let design = model_matrix(spider, "~ type + leg")
+let unscaled = inverse(mat_mul(transpose(design), design))
+let sigma = lm("friction ~ type + leg", spider, {residuals: true}).sigma
+let spread = matrix_at(unscaled, 2, 2) + matrix_at(unscaled, 3, 3) - 2 * matrix_at(unscaled, 2, 3)
+println(f"by matrices: {two.coefficients[3] - two.coefficients[2]:.4f}, standard error {sigma * sqrt(spread):.4f}")
+
+# Let each leg have its own push.
+let full = lm("friction ~ type * leg", spider)
+matrix_image(model_matrix(spider, "~ type * leg"), 50, "Model matrix for linear model with interactions", "matrix_interactions.svg")
+coefficients_of(full) |> each(|c| println(f"{c.term}: {c.estimate:.4f}, standard error {c.std_error:.4f}, p-value {short(c.p)}"))
+arrows_plot(sets, names, full.terms, all_arrows(full), steps(full), "arrows_interactions.svg")
+
+# Ask whether two legs differ in their push.
+let in_l2 = lm_contrast("friction ~ type * leg", spider, {typepush: 1, "typepush:legL2": 1})
+println(f"push - pull in L2: {in_l2.estimate:.4f}, standard error {in_l2.std_error:.4f}")
+let l3_l2 = lm_contrast("friction ~ type * leg", spider, {"typepush:legL3": 1, "typepush:legL2": -1})
+println(f"push - pull in L3 against L2: {l3_l2.estimate:.4f}, standard error {l3_l2.std_error:.4f}, p-value {short(l3_l2.p_value)}")
+
+# Ask about all legs at once.
+let variance = anova("friction ~ type * leg", spider)
+take(variance, 3) |> each(|v| println(f"{v.term}: df {v.df}, sum of squares {v.sum_sq:.3f}, F {v.f_value:.1f}, p-value {short(v.p_value)}"))
+let squares = |values| values |> map(|v| (v - mean(values)) ** 2) |> sum()
+let before = squares(spider.friction)
+let after = ["pull", "push"] |> map(|type| squares((spider |> filter(|r| r.type == type)).friction)) |> sum()
+println(f"sum of squares: {before:.3f} with the mean only, {after:.3f} with the type, {before - after:.3f} less")
+
+# Give each group its own mean.
+let means = lm("friction ~ 0 + group", spider)
+matrix_image(model_matrix(spider, "~ 0 + group"), 50, "Model matrix for linear model with group variable", "matrix_groups.svg")
+arrows_plot(sets, names, means.terms, range(0, 8) |> map(|i| arrow(means.terms[i], i + 1, 0.0, means.coefficients[i])), [], "arrows_groups.svg")
+let by_groups = lm_contrast("friction ~ 0 + group", spider, {groupL2push: 1, groupL2pull: -1})
+let by_groups_l3 = lm_contrast("friction ~ 0 + group", spider, [0, 0, 1, -1, -1, 1, 0, 0])
+println(f"push - pull in L2: {by_groups.estimate:.4f}; in L3 against L2: {by_groups_l3.estimate:.4f}, p-value {short(by_groups_l3.p_value)}")
+
+# Save the results.
+write_csv(groups, "groups.csv")
+write_csv(table([["one leg", one], ["type + leg", two], ["type * leg", full]] |> flat_map(|m| coefficients_of(m[1]) |> map(|c| {...c, term: f"{m[0]}: {c.term}"}))), "coefficients.csv")
+let questions = [["L3 - L2", legs], ["push - pull in L2", in_l2], ["push - pull in L3 against L2", l3_l2], ["push - pull in L2, by groups", by_groups], ["push - pull in L3 against L2, by groups", by_groups_l3]]
+write_csv(table(questions |> map(|q| {question: q[0], estimate: q[1].estimate, std_error: q[1].std_error, t: q[1].t_value, p: q[1].p_value})), "contrasts.csv")
+write_csv(table(variance |> map(|v| {term: v.term, df: v.df, sum_sq: v.sum_sq, mean_sq: v.mean_sq, f: v.f_value, p: v.p_value})), "anova.csv")
+println("saved groups.csv coefficients.csv contrasts.csv anova.csv")

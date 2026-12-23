@@ -1,0 +1,58 @@
+# How is a t-test a linear model? The weights of 24 mice on two diets, written as a line of numbers.
+
+# Look at the two diets.
+let mice = read_csv("data/femaleMiceWeights.csv")
+let weights = mice.Bodyweight
+let of_diet = |diet| (mice |> filter(|m| m.Diet == diet)).Bodyweight
+let chow = of_diet("chow")
+let hf = of_diet("hf")
+println(f"chow: {len(chow)} mice, mean {mean(chow):.2f} g")
+println(f"hf: {len(hf)} mice, mean {mean(hf):.2f} g")
+# The points are moved sideways a little by random numbers, those of R's set.seed(1).
+set_seed(1, {generator: "R"})
+let spread = |groups| table(groups |> enumerate() |> flat_map(|g| zip(g[1], runif(len(g[1]), -0.1, 0.1)) |> map(|p| {x: g[0] + 1 + p[1], y: p[0], term: "(Intercept)"})))
+let strip = |options, layers| layered_plot(spread([chow, hf]), {theme: "base", base_size: 16, x: "x", y: "y", x_breaks: [1, 2], x_labels: ["chow", "hf"], width: 700, height: 700,
+    title: "Bodyweight over Diet", xlabel: "", ylabel: "Bodyweight", ...options, layers: [{geom: "point", shape: "square open", size: 2.5}] + layers})
+save_svg(strip({}, []), "diets.svg")
+
+# Turn the diet into numbers.
+let design = model_matrix(mice, "~ Diet")
+let rows = matrix_to_table(design) |> to_records()
+let first = rows[0]
+let last = rows[len(rows) - 1]
+println(f"columns of the design matrix: {colnames(design) |> join(" ")}")
+println(f"first mouse: {first["(Intercept)"]:.0f} {first.Diethf:.0f} | last mouse: {last["(Intercept)"]:.0f} {last.Diethf:.0f}")
+
+# Solve for the coefficients.
+let outcome = matrix(weights |> map(|w| [w]))
+let beta = mat_mul(mat_mul(inverse(mat_mul(transpose(design), design)), transpose(design)), outcome)
+println(f"by matrices: {matrix_at(beta, 0, 0):.4f} and {matrix_at(beta, 1, 0):.4f}")
+println(f"by the means: {mean(chow):.4f} and {mean(hf) - mean(chow):.4f}")
+
+# Let lm do the work.
+let fit = lm("Bodyweight ~ Diet", mice, {residuals: true})
+# Small p-values as 7.6e-17, others as 0.052.
+let short = |p| if p < 0.001 { f"{p:.1e}" } else { f"{signif(p, 2)}" }
+let coefficients = table(range(0, 2) |> map(|i| {term: fit.terms[i], estimate: fit.coefficients[i], std_error: fit.std_errors[i], t: fit.t_values[i], p: fit.p_values[i]}))
+coefficients |> each(|c| println(f"{c.term}: {c.estimate:.4f}, standard error {c.std_error:.4f}, t {c.t:.3f}, p-value {short(c.p)}"))
+println(f"the diet explains {100 * fit.r_squared:.1f}% of the variance")
+
+# See the coefficients as arrows.
+let start = fit.coefficients[0]
+let top = start + fit.coefficients[1]
+let arrows = table([{x: 0.75, y: 0.0, to: start, term: fit.terms[0]}, {x: 1.75, y: start, to: top, term: fit.terms[1]}])
+save_svg(strip({x_limits: [0, 3], y_limits: [0, 40], color_levels: fit.terms, palette: ["#1B9E77", "#D95F02", "#7570B3"], legend_title: ""}, [
+    {geom: "hline", yintercept: 0}, {geom: "hline", yintercept: start, color: "#1B9E77"}, {geom: "hline", yintercept: top, color: "#D95F02"},
+    {geom: "segment", data: arrows, xend: "x", yend: "to", color_by: "term", linewidth: 3, arrow: 10}]), "arrows.svg")
+
+# Compare with the t-test.
+let equal = ttest(hf, chow, {variance: "equal"})
+let welch = ttest(hf, chow)
+println(f"t of the model {fit.t_values[1]:.6f}, t of the t-test {equal.statistic:.6f}")
+println(f"with equal variances: p-value {equal.p_value:.4f}; Welch's test: p-value {welch.p_value:.4f}")
+
+# Save the results.
+write_csv(coefficients, "coefficients.csv")
+write_csv(table(range(0, len(weights)) |> map(|i| {mouse: i + 1, intercept: rows[i]["(Intercept)"], diethf: rows[i].Diethf, weight: weights[i], fitted: fit.fitted[i], residual: fit.residuals[i]})), "design.csv")
+write_csv(table([{test: "linear model", t: fit.t_values[1], df: fit.df, p: fit.p_values[1]}, {test: "t-test with equal variances", t: equal.statistic, df: equal.df, p: equal.p_value}, {test: "Welch's t-test", t: welch.statistic, df: welch.df, p: welch.p_value}]), "tests.csv")
+println("saved coefficients.csv design.csv tests.csv")
