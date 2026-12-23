@@ -1,0 +1,212 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses bc764e05",
+      "system": "win32 x64",
+      "inputs": "331b5a007b0cd2f2",
+      "seconds": 6.6,
+      "output": "50151 cells, 36 facts about each\nTable: 5 rows x 5 cols\n cell_id | age_days | tissue_groups | nFeature_expressed_in_sample | cell_type_unified_ensemble\n <dbl>   | <int>    | <str>         | <int>                        | <str>                     \n --------+----------+---------------+------------------------------+---------------------------\n 15.0    | 14600    | breast        | 1701                         | cd14 mono                 \n 16.0    | 14600    | breast        | 2438                         | cd16 mono                 \n 17.0    | 14600    | breast        | 2122                         | cd14 mono                 \n 18.0    | 14600    | breast        | 1894                         | cd14 mono                 \n 19.0    | 14600    | breast        | 1876                         | cd16 mono                 \n\nTable: 5 rows x 2 cols\n tissue             | studies\n <str>              | <int>  \n -------------------+--------\n blood              | 10     \n respiratory system | 7      \n bone marrow        | 6      \n renal system       | 4      \n breast             | 3      \n\nTable: 15 rows x 2 cols\n origin                             | studies\n <str>                              | <int>  \n -----------------------------------+--------\n European                           | 25     \n unknown                            | 17     \n African                            | 7      \n East Asian                         | 5      \n South Asian                        | 5      \n Hispanic/Latin American            | 2      \n Japanese                           | 2      \n African American                   | 1      \n African American or Afro-Caribbean | 1      \n American                           | 1      \n Asian                              | 1      \n Hispanic or Latin American         | 1      \n Korean                             | 1      \n Singaporean Chinese                | 1      \n Singaporean Indian                 | 1      \n\nTable: 5 rows x 2 cols\n tissue                              | cells\n <str>                               | <int>\n ------------------------------------+------\n respiratory system                  | 36611\n renal system                        | 10844\n blood                               | 1242 \n breast                              | 318  \n nasal, oral, and pharyngeal regions | 224  \n\n2415 of 50151 cells are wanted, from 10 files\nall files have the same genes: true\nSparseMatrix: 2415x56239 (2237270 non-zero, 98.4% sparse)\nFCN1 is on in 20 of 2415 cells, 4.666 per million on average\nTable: 10 rows x 4 cols\n file     | cells | median_total       | whole\n <str>    | <int> | <dbl>              | <int>\n ---------+-------+--------------------+------\n 26b19092 | 15    | 7511.825420000034  | 0    \n 42aee2e1 | 679   | 7345.777449999969  | 0    \n 59389603 | 217   | 7400.695080000094  | 0    \n 606cdd75 | 292   | 7393.059090000004  | 0    \n 733e9a04 | 290   | 7545.585429999956  | 0    \n 856f5c49 | 303   | 7389.805389999965  | 0    \n 859a3cf1 | 116   | 7537.771249999998  | 0    \n 99265177 | 187   | 11.195480000000087 | 0    \n ac728a7b | 291   | 7513.292459999916  | 0    \n fc45a232 | 25    | 7500.656809999948  | 0    \n\n30 MB written\n45653 good cells, 118 of the rare group",
+      "tables": "28031e0727b7b650"
+    },
+    "singlecell-atlas": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.99.30",
+      "system": "win32 x64",
+      "inputs": "e84fb58dbbf93e10",
+      "seconds": 25.2,
+      "output": "Rows: 50,151\nColumns: 10\n$ cell_id                      <dbl> 15, 16, 17, 18, 19, 20, 14, 2, 3, 4, 5, 2…\n$ dataset_id                   <chr> \"842c6f5d-4a94-4eef-8510-8c792d1124bc\", \"…\n$ sample_id                    <chr> \"1119f4825edbcfb74341b89d9dec4ac8\", \"1119…\n$ sample_                      <chr> \"1119f4825edbcfb74341b89d9dec4ac8\", \"1119…\n$ experiment___                <chr> \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"…\n$ run_from_cell_id             <chr> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…\n$ sample_heuristic             <chr> \"182a61cc-b041-4c9b-bf33-1d065115274d___P…\n$ age_days                     <int> 14600, 14600, 14600, 14600, 14600, 14600,…\n$ tissue_groups                <chr> \"breast\", \"breast\", \"breast\", \"breast\", \"…\n$ nFeature_expressed_in_sample <int> 1701, 2438, 2122, 1894, 1876, 1441, 1547,…\n# A tibble: 6 × 2\n  tissue_groups          n\n  <chr>              <int>\n1 blood                 10\n2 respiratory system     7\n3 bone marrow            6\n4 renal system           4\n5 breast                 3\n6 thymus                 3\n# A tibble: 15 × 2\n   imputed_ethnicity                      n\n   <chr>                              <int>\n 1 African                                7\n 2 African American                       1\n 3 African American or Afro-Caribbean     1\n 4 American                               1\n 5 Asian                                  1\n 6 East Asian                             5\n 7 European                              25\n 8 Hispanic or Latin American             1\n 9 Hispanic/Latin American                2\n10 Japanese                               2\n11 Korean                                 1\n12 Singaporean Chinese                    1\n13 Singaporean Indian                     1\n14 South Asian                            5\n15 unknown                               17\n[1] 2415\nclass: SingleCellExperiment \ndim: 56239 2415 \nmetadata(0):\nassays(1): counts\nrownames(56239): ENSG00000121410 ENSG00000268895 ... ENSG00000135605\n  ENSG00000109501\nrowData names(0):\ncolnames(2415): 3031_1 2077_1 ... 1889_10 330_10\ncolData names(36): dataset_id sample_id ... atlas_id original_cell_\nreducedDimNames(0):\nmainExpName: NULL\naltExpNames(0):\nFCN1 is on in 20 of 2415 cells, 4.666127 per million on average\n       file cells median_total whole\n1  26b19092    15   7511.82542     0\n2  42aee2e1   679   7345.77745     0\n3  59389603   217   7400.69508     0\n4  606cdd75   292   7393.05909     0\n5  733e9a04   290   7545.58543     0\n6  856f5c49   303   7389.80539     0\n7  859a3cf1   116   7537.77125     0\n8  99265177   187     11.19548     0\n9  ac728a7b   291   7513.29246     0\n10 fc45a232    25   7500.65681     0\n[1] 45653   118\nclass: SingleCellExperiment \ndim: 56239 118 \nmetadata(0):\nassays(1): counts\nrownames(56239): ENSG00000121410 ENSG00000268895 ... ENSG00000135605\n  ENSG00000109501\nrowData names(0):\ncolnames(118): 5440_1 3381_1 ... 3517_4 3570_4\ncolData names(36): dataset_id sample_id ... atlas_id original_cell_\nreducedDimNames(0):\nmainExpName: NULL\naltExpNames(0):",
+      "tables": "7d0afe213294a74c"
+    },
+    "scanpy-atlas": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.13.5",
+      "system": "win32 x64",
+      "inputs": "23a859a2102525fe",
+      "seconds": 6.9,
+      "output": "(50151, 36)\n               tissue  studies\n0               blood       10\n1  respiratory system        7\n2         bone marrow        6\n3        renal system        4\n4              breast        3\n2415 cells are wanted\nAnnData object with n_obs × n_vars = 2415 × 56239\n    obs: 'donor_id', 'dataset_id', 'sample_id', 'cell_type'\n    layers: None (.X)\nFCN1 is on in 20 of 2415 cells, 4.666126867409452 per million on average\n       file  cells  median_total  whole\n0  26b19092     15    7511.82542      0\n1  42aee2e1    679    7345.77745      0\n2  59389603    217    7400.69508      0\n3  606cdd75    292    7393.05909      0\n4  733e9a04    290    7545.58543      0\n5  856f5c49    303    7389.80539      0\n6  859a3cf1    116    7537.77125      0\n7  99265177    187      11.19548      0\n8  ac728a7b    291    7513.29246      0\n9  fc45a232     25    7500.65681      0\n45653 good cells, 118 of the rare group",
+      "tables": "0b64b4a13d91f6f1"
+    }
+  },
+  "comparisons": {
+    "singlecell-atlas": [
+      {
+        "table": "files.csv",
+        "column": "cells",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "files.csv",
+        "column": "median_total",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 7.111467745267142e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "files.csv",
+        "column": "whole",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "studies.csv",
+        "column": "studies",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "origins.csv",
+        "column": "studies",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tissues.csv",
+        "column": "cells",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "total",
+        "rows": 2415,
+        "same": 2415,
+        "share": 1,
+        "typical": 5.82460150468816e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "fcn1",
+        "rows": 2415,
+        "same": 2415,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rare.csv",
+        "column": "total",
+        "rows": 118,
+        "same": 118,
+        "share": 1,
+        "typical": 2.474214392018228e-16,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-atlas": [
+      {
+        "table": "files.csv",
+        "column": "cells",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "files.csv",
+        "column": "median_total",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 5.785600877505479e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "files.csv",
+        "column": "whole",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "studies.csv",
+        "column": "studies",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "origins.csv",
+        "column": "studies",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tissues.csv",
+        "column": "cells",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "total",
+        "rows": 2415,
+        "same": 2415,
+        "share": 1,
+        "typical": 5.924087464210806e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "fcn1",
+        "rows": 2415,
+        "same": 2415,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rare.csv",
+        "column": "total",
+        "rows": 118,
+        "same": 118,
+        "share": 1,
+        "typical": 1.0182550018891184e-14,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "e76be0284b0ce74b"
+  },
+  "problems": []
+}

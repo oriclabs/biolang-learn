@@ -116,6 +116,36 @@
     "install": "pip install scanpy igraph rdata",
     "check": "python -c \"import scanpy; print(scanpy.__version__)\""
   },
+  "singlecell-samples": {
+    "needs": "R 4.6 or later",
+    "install": "install.packages(c(\"BiocManager\", \"pheatmap\"))\nBiocManager::install(c(\"scrapper\", \"scater\", \"edgeR\"))",
+    "check": "Rscript -e \"packageVersion('edgeR')\""
+  },
+  "scanpy-samples": {
+    "needs": "Python 3.12 or later",
+    "install": "pip install scanpy rdata harmonypy==0.0.10 pydeseq2==0.7.0",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "singlecell-large": {
+    "needs": "R 4.6 or later",
+    "install": "install.packages(c(\"BiocManager\", \"ggplot2\"))\nBiocManager::install(c(\"HDF5Array\", \"scrapper\", \"BiocNeighbors\", \"bluster\", \"zellkonverter\", \"anndataR\"))",
+    "check": "Rscript -e \"packageVersion('HDF5Array')\""
+  },
+  "scanpy-large": {
+    "needs": "Python 3.12 or later",
+    "install": "pip install h5py anndata annoy igraph rdata scikit-learn statsmodels matplotlib",
+    "check": "python -c \"import anndata; print(anndata.__version__)\""
+  },
+  "singlecell-atlas": {
+    "needs": "R 4.6 or later",
+    "install": "install.packages(c(\"BiocManager\", \"remotes\", \"dplyr\"))\nBiocManager::install(\"SingleCellExperiment\")\nremotes::install_github(\"MangiolaLaboratory/cellNexus@7ae098dfc76ef7511bcf41e11d7628fe46c35ad7\")",
+    "check": "Rscript -e \"packageVersion('cellNexus')\""
+  },
+  "scanpy-atlas": {
+    "needs": "Python 3.12 or later",
+    "install": "pip install pandas pyarrow anndata",
+    "check": "python -c \"import anndata; print(anndata.__version__)\""
+  },
   "scanpy-object": {
     "needs": "Python 3.12 or later",
     "install": "pip install anndata rdata matplotlib",

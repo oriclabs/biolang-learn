@@ -1,0 +1,9 @@
+# 1. Which type of cell in which tissue has the most cells in the table? How many?
+let metadata = read_parquet("data/metadata.parquet")
+let pairs = metadata |> map(|r| f"{r.tissue_groups}: {r.cell_type_unified_ensemble}") |> frequencies()
+let most = keys(pairs) |> sort_by(|k| -pairs[k]) |> first()
+println(f"1. {most}, {pairs[most]}")
+
+# 2. Which tissue has the most different types of cells? How many types?
+let types = metadata |> select(["tissue_groups", "cell_type_unified_ensemble"]) |> distinct() |> count_by("tissue_groups") |> sort_by(|r| -r.count)
+println(f"2. {types[0].key}, {types[0].count}")

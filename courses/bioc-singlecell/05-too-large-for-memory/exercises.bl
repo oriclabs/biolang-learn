@@ -1,0 +1,13 @@
+# 1. Write the counts of sample 5 into an HDF5 file as a sparse table and read them back. How many numbers are not 0?
+let counts = transpose(read_rds("data/counts-5.rds", {sparse: true}))
+write_h5({counts: counts}, "counts.h5")
+let filled = read_h5("counts.h5", "counts/data")
+println(f"1. {len(filled)}")
+
+# 2. How many of the 20,000 brain cells have fewer than 1,000 genes?
+let brain = read_rds("data/brain-genes.rds")
+let few = range(0, 10) |> map(|k| {
+    let piece = read_h5("data/brain-counts.h5", "counts", {rows: [k * 2000, (k + 1) * 2000], sparse: true})
+    count_if(cell_qc(piece, brain.Symbol, "mt-").n_genes, |n| n < 1000)
+})
+println(f"2. {sum(few)}")

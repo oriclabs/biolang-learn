@@ -1,0 +1,27 @@
+# 1. How many genes change in Surface ectoderm cells, with the pools in the model?
+let genes = read_rds("data/genes.rds").listData
+let facts = range(5, 11) |> map(|s| {
+    let c = read_rds(f"data/cells-{s}.rds").listData
+    table({sample: c.sample, type: c["celltype.mapped"], row: range(0, len(c.cell))})
+}) |> reduce(|a, b| concat(a, b)) |> filter(|r| r.type != "Doublet")
+let cells = sample(facts, 0.5, {by: facts.sample, r_seed: 29482})
+let wanted = cells |> filter(|r| r.type == "Surface ectoderm")
+let sums = range(5, 11) |> reduce(|t, s| {
+    let all = transpose(read_rds(f"data/counts-{s}.rds", {sparse: true}))
+    let mine = sc_subset_cells({matrix: all, n_cells: 0, n_genes: 0}, (wanted |> filter(|r| r.sample == s)).row).matrix
+    mutate(t, f"{s}", sparse_col_sums(mine))
+}, table({gene: genes.ENSEMBL}))
+let tomato = ["yes", "no", "yes", "no", "yes", "no"]
+let libs = range(5, 11) |> map(|s| sum(sums[f"{s}"]))
+let keep = filter_by_expr(sums, {group: tomato})
+let y = range(0, nrow(sums)) |> filter(|i| keep[i]) |> map(|i| sums[i]) |> to_table()
+let use = {lib_sizes: libs, norm_factors: tmm_factors(y, {lib_sizes: libs}).factors}
+let design = model_matrix(table({pool: ["3", "3", "4", "4", "5", "5"], tomato: tomato}), "~ pool + tomato")
+let common = nb_dispersions(y, design, use).common
+let tested = nb_ql_test(y, design, "tomatoyes", {...use, robust: true, abundance_dispersion: common}).results
+println(f"1. {count_if(tested.padj, |p| p < 0.05)}")
+
+# 2. How many of the 30 types have more injected cells than own cells in all three pools?
+let number_of = |t| range(5, 11) |> map(|s| nrow(cells |> filter(|r| r.type == t && r.sample == s)))
+let rows = unique(cells.type) |> map(number_of) |> filter(|n| sum(n) >= 10)
+println(f"2. {count_if(rows, |n| n[0] > n[1] && n[2] > n[3] && n[4] > n[5])}")

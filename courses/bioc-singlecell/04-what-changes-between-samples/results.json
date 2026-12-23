@@ -1,0 +1,941 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8ceb1278",
+      "system": "win32 x64",
+      "inputs": "361124877889496c",
+      "seconds": 107.6,
+      "output": "SparseMatrix: 9712x29453 (37248843 non-zero, 87.0% sparse)\nTable: 2 rows x 2 cols\n state  | own_sample         \n <str>  | <dbl>              \n -------+--------------------\n before | 0.5345071389346513 \n after  | 0.24156370126304227\n\n29453 genes in 179 pairs of type and sample\n9029 genes are tested\nTable: 6 rows x 4 cols\n row                | logFC              | p         | padj                 \n <str>              | <dbl>              | <dbl>     | <dbl>                \n -------------------+--------------------+-----------+----------------------\n ENSMUSG00000010760 | -4.174858087989336 | 7.103e-12 | 6.413e-8             \n ENSMUSG00000096768 | 1.9735594303297321 | 8.109e-10 | 3.661e-6             \n ENSMUSG00000086503 | -6.493605470609887 | 1.605e-8  | 4.831e-5             \n ENSMUSG00000035299 | 1.7717582218186188 | 2.584e-7  | 0.0005832467803665492\n tomato-td          | 9.25250237656745   | 1.396e-6  | 0.002521796650557353 \n ENSMUSG00000101609 | 1.355556186157431  | 2.021e-6  | 0.003040571538218292 \n\n14 genes change\nerythroid_pool.csv 18 genes change\nerythroid_plain.csv 16 genes change\nTable: 4 rows x 4 cols\n row               | logFC               | p                     | padj                \n <str>             | <dbl>               | <dbl>                 | <dbl>               \n ------------------+---------------------+-----------------------+---------------------\n ExE ectoderm      | -5.696784507391768  | 4.282e-8              | 1.285e-6            \n Parietal endoderm | -6.93422247396139   | 1.922e-6              | 2.884e-5            \n Mesenchyme        | 1.0591456027305228  | 0.0054028608914083835 | 0.054028608914083835\n Erythroid3        | -0.8284748885783028 | 0.02277833842639486   | 0.17083753819796144 \n\nTable: 4 rows x 4 cols\n row               | logFC              | p                     | padj                  \n <str>             | <dbl>              | <dbl>                 | <dbl>                 \n ------------------+--------------------+-----------------------+-----------------------\n ExE ectoderm      | -5.50590674546279  | 5.593e-6              | 0.00016779711984344262\n Parietal endoderm | -6.58764848259984  | 0.0001084608354924919 | 0.0016269125323873784 \n Mesenchyme        | 1.1585553448508545 | 0.14214785933409219   | 0.9868699636680547    \n Endothelium       | 1.0472519145184385 | 0.22026343573586035   | 0.9868699636680547",
+      "tables": "33030595725474a5"
+    },
+    "singlecell-samples": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "4.10.7",
+      "system": "win32 x64",
+      "inputs": "50331294755ef1b3",
+      "seconds": 86.9,
+      "output": "class: SingleCellExperiment \ndim: 29453 9712 \nmetadata(0):\nassays(1): counts\nrownames(29453): ENSMUSG00000051951 ENSMUSG00000089699 ...\n  ENSMUSG00000095742 tomato-td\nrowData names(0):\ncolnames(9712): cell_11460 cell_11733 ... cell_30556 cell_28656\ncolData names(5): cell sample tomato pool celltype.mapped\nreducedDimNames(0):\nmainExpName: NULL\naltExpNames(0):\n   state own_sample\n1 before  0.5345071\n2  after  0.2410763\nclass: SummarizedExperiment \ndim: 29453 179 \nmetadata(1): aggregated\nassays(2): sums detected\nrownames(29453): ENSMUSG00000051951 ENSMUSG00000089699 ...\n  ENSMUSG00000095742 tomato-td\nrowData names(5): means variances fitted residuals hvg\ncolnames: NULL\ncolData names(9): factor.celltype.mapped factor.sample ...\n  celltype.mapped sizeFactor\nkeep\nFALSE  TRUE \n20424  9029 \n       factor(tomato)TRUE\nDown                    7\nNotSig               9015\nUp                      7\n                 row     logFC            p         padj\n1 ENSMUSG00000010760 -4.174846 6.915577e-12 6.244074e-08\n2 ENSMUSG00000096768  1.973558 7.975424e-10 3.600505e-06\n3 ENSMUSG00000086503 -6.493563 1.548202e-08 4.659572e-05\n4 ENSMUSG00000035299  1.771755 2.559075e-07 5.776472e-04\n5          tomato-td  9.252500 1.378176e-06 2.488710e-03\n6 ENSMUSG00000101609  1.355563 2.003017e-06 3.014206e-03\nerythroid_pool.csv 18 genes change\nerythroid_plain.csv 17 genes change\n                row      logFC            p         padj\n1      ExE ectoderm -5.6970752 4.314632e-08 1.294390e-06\n2 Parietal endoderm -6.9343274 1.933682e-06 2.900523e-05\n3        Mesenchyme  1.0591666 5.358128e-03 5.358128e-02\n4        Erythroid3 -0.8284517 2.264659e-02 1.698494e-01\n5      Neural crest -0.9204499 3.137771e-02 1.757223e-01\n6       Endothelium  0.9757928 3.514446e-02 1.757223e-01\n                  row      logFC            p         padj\n1        ExE ectoderm -5.5058860 5.592128e-06 0.0001677638\n2   Parietal endoderm -6.5876372 1.082776e-04 0.0016241640\n3          Mesenchyme  1.1585522 1.421326e-01 0.9868717188\n4         Endothelium  1.0472338 2.202573e-01 0.9868717188\n5 Caudal neurectoderm -1.4667120 3.113339e-01 0.9868717188\n6      Cardiomyocytes  0.8596508 3.533892e-01 0.9868717188",
+      "tables": "7543ac56f1c82468"
+    },
+    "scanpy-samples": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "10aaf584e6538220",
+      "seconds": 148.7,
+      "output": "(9712, 29453)\n state  own_sample\nbefore    0.534301\n after    0.243760\n9029 genes are tested\n               row     logFC             p          padj\nENSMUSG00000010760 -4.184632 2.203287e-164 1.989348e-160\nENSMUSG00000037664 -5.988155  6.755905e-45  3.049953e-41\nENSMUSG00000096768  1.975590  1.661041e-34  4.999179e-31\nENSMUSG00000035299  1.780518  9.111136e-12  2.056611e-08\n         tomato-td  7.669418  7.303301e-10  1.318830e-06\nENSMUSG00000101609  1.340660  5.868905e-09  8.831723e-06\n16 genes change\nerythroid_pool.csv 21 genes change\nerythroid_plain.csv 27 genes change\n              row     logFC        p     padj\n     ExE ectoderm -5.891971 0.000126 0.003767\nParietal endoderm -5.451209 0.002025 0.030375\n       Erythroid3 -1.018729 0.003641 0.036410\n       Mesenchyme  0.873327 0.027755 0.208160\n                row     logFC        p     padj\n       ExE ectoderm -5.891971 0.001452 0.043559\n  Parietal endoderm -5.451209 0.011725 0.175868\nCaudal neurectoderm -1.910403 0.787024 1.000000\n       Neural crest -1.106595 0.856114 1.000000",
+      "tables": "a14cd736f45b88e6"
+    }
+  },
+  "comparisons": {
+    "singlecell-samples": [
+      {
+        "table": "mixing.csv",
+        "column": "own_sample",
+        "rows": 2,
+        "same": 1,
+        "share": 0.5,
+        "typical": 0.0020175613082885303,
+        "worst": {
+          "row": "after",
+          "ours": 0.24156370126304227,
+          "theirs": 0.241076331685887
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "mesenchyme_samples.csv",
+        "column": "cells",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mesenchyme_samples.csv",
+        "column": "total",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mesenchyme_samples.csv",
+        "column": "factor",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.774043085492268e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "mesenchyme.csv",
+        "column": "logFC",
+        "rows": 9029,
+        "same": 8960,
+        "share": 0.9923579576918817,
+        "typical": 0.000017449579736352045,
+        "worst": {
+          "row": "ENSMUSG00000032103",
+          "ours": 0.0000020835223109831273,
+          "theirs": -0.00000892431087970766
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "mesenchyme.csv",
+        "column": "p",
+        "rows": 9029,
+        "same": 8703,
+        "share": 0.9638941189500498,
+        "typical": 0.00012220123826168613,
+        "worst": {
+          "row": "ENSMUSG00000027750",
+          "ours": 0.008322141490087894,
+          "theirs": 0.00847835993935467
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "mesenchyme.csv",
+        "column": "padj",
+        "rows": 9029,
+        "same": 9027,
+        "share": 0.9997784915273009,
+        "typical": 0.00009755818975944213,
+        "worst": {
+          "row": "ENSMUSG00000086503",
+          "ours": 0.00004831376038330706,
+          "theirs": 0.000046595721896803
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "mesenchyme.csv",
+        "column": "list",
+        "ours": 14,
+        "theirs": 14,
+        "shared": 14,
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "erythroid_pool.csv",
+        "column": "logFC",
+        "rows": 8642,
+        "same": 8630,
+        "share": 0.9986114325387642,
+        "typical": 0.0000015868951765386588,
+        "worst": {
+          "row": "ENSMUSG00000014771",
+          "ours": 0.00006870140225344761,
+          "theirs": 0.0000723780497581915
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_pool.csv",
+        "column": "p",
+        "rows": 8642,
+        "same": 7958,
+        "share": 0.920851654709558,
+        "typical": 0.00021872611583332,
+        "worst": {
+          "row": "ENSMUSG00000051627",
+          "ours": 0.19632751468690376,
+          "theirs": 0.211619515602122
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_pool.csv",
+        "column": "padj",
+        "rows": 8642,
+        "same": 8641,
+        "share": 0.999884286044897,
+        "typical": 0.00014768560844859564,
+        "worst": {
+          "row": "ENSMUSG00000086503",
+          "ours": 4.002642676998263e-7,
+          "theirs": 3.88173467430829e-7
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_pool.csv",
+        "column": "list",
+        "ours": 18,
+        "theirs": 18,
+        "shared": 18,
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "erythroid_plain.csv",
+        "column": "logFC",
+        "rows": 8642,
+        "same": 8642,
+        "share": 1,
+        "typical": 9.930886593323301e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "erythroid_plain.csv",
+        "column": "p",
+        "rows": 8642,
+        "same": 8509,
+        "share": 0.9846100439713029,
+        "typical": 0.000057852985429226616,
+        "worst": {
+          "row": "ENSMUSG00000078503",
+          "ours": 0.00011591610393004231,
+          "theirs": 0.0000719823536128298
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_plain.csv",
+        "column": "padj",
+        "rows": 8642,
+        "same": 8636,
+        "share": 0.9993057162693821,
+        "typical": 3.454991130839007e-8,
+        "worst": {
+          "row": "ENSMUSG00000078503",
+          "ours": 0.05449440517879645,
+          "theirs": 0.0365924411718868
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_plain.csv",
+        "column": "list",
+        "ours": 16,
+        "theirs": 17,
+        "shared": 16,
+        "rows": 17,
+        "same": 16,
+        "share": 0.9411764705882353,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s5",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s6",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s7",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s8",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s9",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s10",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types_normalised.csv",
+        "column": "logFC",
+        "rows": 30,
+        "same": 23,
+        "share": 0.7666666666666667,
+        "typical": 0.00022457751563835577,
+        "worst": {
+          "row": "Rostral neurectoderm",
+          "ours": 0.034125084290540855,
+          "theirs": 0.0343718776067701
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "types_normalised.csv",
+        "column": "p",
+        "rows": 30,
+        "same": 18,
+        "share": 0.6,
+        "typical": 0.0010001365718789574,
+        "worst": {
+          "row": "Mesenchyme",
+          "ours": 0.0054028608914083835,
+          "theirs": 0.00535812796959272
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "types_normalised.csv",
+        "column": "padj",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0.0010001365718790968,
+        "state": "MATCH"
+      },
+      {
+        "table": "types_normalised.csv",
+        "column": "list",
+        "ours": 2,
+        "theirs": 2,
+        "shared": 2,
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "types_beyond_two.csv",
+        "column": "logFC",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0.00002108366263405826,
+        "state": "MATCH"
+      },
+      {
+        "table": "types_beyond_two.csv",
+        "column": "p",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0.00003310016899959377,
+        "state": "MATCH"
+      },
+      {
+        "table": "types_beyond_two.csv",
+        "column": "padj",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0.0000017784367724015237,
+        "state": "MATCH"
+      },
+      {
+        "table": "types_beyond_two.csv",
+        "column": "list",
+        "ours": 2,
+        "theirs": 2,
+        "shared": 2,
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "sample",
+        "rows": 9712,
+        "same": 9712,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "type",
+        "rows": 9712,
+        "same": 9712,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-samples": [
+      {
+        "table": "mixing.csv",
+        "column": "own_sample",
+        "rows": 2,
+        "same": 1,
+        "share": 0.5,
+        "typical": 0.009011292275632939,
+        "worst": {
+          "row": "after",
+          "ours": 0.24156370126304227,
+          "theirs": 0.24376029654036244
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "mesenchyme_samples.csv",
+        "column": "cells",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mesenchyme_samples.csv",
+        "column": "total",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mesenchyme_samples.csv",
+        "column": "factor",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1548086170984536e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "mesenchyme.csv",
+        "column": "logFC",
+        "rows": 9029,
+        "same": 137,
+        "share": 0.01517333037988703,
+        "typical": 0.061302166202538595,
+        "worst": {
+          "row": "ENSMUSG00000034981",
+          "ours": -0.26481138382258734,
+          "theirs": 0.06477457206159154
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "mesenchyme.csv",
+        "column": "p",
+        "rows": 9029,
+        "same": 22,
+        "share": 0.0024365931996898882,
+        "typical": 0.3234337863278225,
+        "worst": {
+          "row": "ENSMUSG00000037664",
+          "ours": 0.005920353209520785,
+          "theirs": 6.75590460625683e-45
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "mesenchyme.csv",
+        "column": "padj",
+        "rows": 9029,
+        "same": 592,
+        "share": 0.0655665079189279,
+        "typical": 0.2004041198633298,
+        "worst": {
+          "row": "ENSMUSG00000010760",
+          "ours": 6.41331165892003e-8,
+          "theirs": 1.989347747186431e-160
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "mesenchyme.csv",
+        "column": "list",
+        "ours": 14,
+        "theirs": 16,
+        "shared": 12,
+        "rows": 18,
+        "same": 12,
+        "share": 0.6666666666666666,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_pool.csv",
+        "column": "logFC",
+        "rows": 8642,
+        "same": 55,
+        "share": 0.006364267530664198,
+        "typical": 0.06906460427514727,
+        "worst": {
+          "row": "ENSMUSG00000040904",
+          "ours": -0.17471598213179412,
+          "theirs": 0.00763438384953849
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_pool.csv",
+        "column": "p",
+        "rows": 8642,
+        "same": 26,
+        "share": 0.003008562832677621,
+        "typical": 0.317998207684536,
+        "worst": {
+          "row": "ENSMUSG00000035299",
+          "ours": 0.000009169843111993936,
+          "theirs": 2.029036633171032e-17
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_pool.csv",
+        "column": "padj",
+        "rows": 8642,
+        "same": 967,
+        "share": 0.1118953945845869,
+        "typical": 0.1473633143105521,
+        "worst": {
+          "row": "ENSMUSG00000035299",
+          "ours": 0.006736420269960954,
+          "theirs": 8.76746729193203e-14
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_pool.csv",
+        "column": "list",
+        "ours": 18,
+        "theirs": 21,
+        "shared": 18,
+        "rows": 21,
+        "same": 18,
+        "share": 0.8571428571428571,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_plain.csv",
+        "column": "logFC",
+        "rows": 8642,
+        "same": 66,
+        "share": 0.007637121036797038,
+        "typical": 0.04831791521024552,
+        "worst": {
+          "row": "ENSMUSG00000069300",
+          "ours": 0.10446187139927178,
+          "theirs": -0.020674659918125296
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_plain.csv",
+        "column": "p",
+        "rows": 8642,
+        "same": 62,
+        "share": 0.0071742652163850965,
+        "typical": 0.12615127273159593,
+        "worst": {
+          "row": "ENSMUSG00000078503",
+          "ours": 0.00011591610393004231,
+          "theirs": 8.326057390770363e-10
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_plain.csv",
+        "column": "padj",
+        "rows": 8642,
+        "same": 7352,
+        "share": 0.8507289979171488,
+        "typical": 0.000060226382045563224,
+        "worst": {
+          "row": "ENSMUSG00000086503",
+          "ours": 0.0006326735466122243,
+          "theirs": 2.4678388935121886e-18
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "erythroid_plain.csv",
+        "column": "list",
+        "ours": 16,
+        "theirs": 27,
+        "shared": 16,
+        "rows": 27,
+        "same": 16,
+        "share": 0.5925925925925926,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s5",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s6",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s7",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s8",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s9",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "abundance.csv",
+        "column": "s10",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types_normalised.csv",
+        "column": "logFC",
+        "rows": 30,
+        "same": 0,
+        "share": 0,
+        "typical": 0.3981641027964163,
+        "worst": {
+          "row": "ExE mesoderm",
+          "ours": 0.12347074465149636,
+          "theirs": -0.054161154180970214
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "types_normalised.csv",
+        "column": "p",
+        "rows": 30,
+        "same": 0,
+        "share": 0,
+        "typical": 0.39554930414262635,
+        "worst": {
+          "row": "ExE ectoderm",
+          "ours": 4.282151676801521e-8,
+          "theirs": 0.00012556263030667137
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "types_normalised.csv",
+        "column": "padj",
+        "rows": 30,
+        "same": 0,
+        "share": 0,
+        "typical": 0.12415446473889363,
+        "worst": {
+          "row": "ExE ectoderm",
+          "ours": 0.0000012846455030404564,
+          "theirs": 0.0037668789092001414
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "types_normalised.csv",
+        "column": "list",
+        "ours": 2,
+        "theirs": 3,
+        "shared": 2,
+        "rows": 3,
+        "same": 2,
+        "share": 0.6666666666666666,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "types_beyond_two.csv",
+        "column": "logFC",
+        "rows": 30,
+        "same": 0,
+        "share": 0,
+        "typical": 0.5854302826825584,
+        "worst": {
+          "row": "Caudal epiblast",
+          "ours": -0.2453317350165905,
+          "theirs": 0.32231763059260304
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "types_beyond_two.csv",
+        "column": "p",
+        "rows": 30,
+        "same": 0,
+        "share": 0,
+        "typical": 0.21324136756606105,
+        "worst": {
+          "row": "ExE ectoderm",
+          "ours": 0.000005593237328114754,
+          "theirs": 0.0014519635934684334
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "types_beyond_two.csv",
+        "column": "padj",
+        "rows": 30,
+        "same": 28,
+        "share": 0.9333333333333333,
+        "typical": 0.013130036331945316,
+        "worst": {
+          "row": "ExE ectoderm",
+          "ours": 0.00016779711984344262,
+          "theirs": 0.043558907804053
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "types_beyond_two.csv",
+        "column": "list",
+        "ours": 2,
+        "theirs": 1,
+        "shared": 1,
+        "rows": 2,
+        "same": 1,
+        "share": 0.5,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "cells.csv",
+        "column": "sample",
+        "rows": 9712,
+        "same": 9712,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "type",
+        "rows": 9712,
+        "same": 9712,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "samples_before.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/samples_before.png"
+      },
+      "singlecell-samples": {
+        "state": "SAVED",
+        "file": "figures/singlecell-samples-samples_before.png"
+      },
+      "scanpy-samples": {
+        "state": "SAVED",
+        "file": "figures/scanpy-samples-samples_before.png"
+      }
+    },
+    "types_before.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/types_before.png"
+      },
+      "singlecell-samples": {
+        "state": "SAVED",
+        "file": "figures/singlecell-samples-types_before.png"
+      },
+      "scanpy-samples": {
+        "state": "SAVED",
+        "file": "figures/scanpy-samples-types_before.png"
+      }
+    },
+    "samples_after.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/samples_after.png"
+      },
+      "singlecell-samples": {
+        "state": "SAVED",
+        "file": "figures/singlecell-samples-samples_after.png"
+      },
+      "scanpy-samples": {
+        "state": "SAVED",
+        "file": "figures/scanpy-samples-samples_after.png"
+      }
+    },
+    "types_after.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/types_after.png"
+      },
+      "singlecell-samples": {
+        "state": "SAVED",
+        "file": "figures/singlecell-samples-types_after.png"
+      },
+      "scanpy-samples": {
+        "state": "SAVED",
+        "file": "figures/scanpy-samples-types_after.png"
+      }
+    },
+    "md.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/md.png"
+      },
+      "singlecell-samples": {
+        "state": "SAVED",
+        "file": "figures/singlecell-samples-md.png"
+      },
+      "scanpy-samples": {
+        "state": "SAVED",
+        "file": "figures/scanpy-samples-md.png"
+      }
+    },
+    "mds.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mds.png"
+      },
+      "singlecell-samples": {
+        "state": "SAVED",
+        "file": "figures/singlecell-samples-mds.png"
+      },
+      "scanpy-samples": {
+        "state": "SAVED",
+        "file": "figures/scanpy-samples-mds.png"
+      }
+    },
+    "bcv.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/bcv.png"
+      },
+      "singlecell-samples": {
+        "state": "SAVED",
+        "file": "figures/singlecell-samples-bcv.png"
+      },
+      "scanpy-samples": {
+        "state": "SAVED",
+        "file": "figures/scanpy-samples-bcv.png"
+      }
+    },
+    "ql.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ql.png"
+      },
+      "singlecell-samples": {
+        "state": "SAVED",
+        "file": "figures/singlecell-samples-ql.png"
+      },
+      "scanpy-samples": {
+        "state": "SAVED",
+        "file": "figures/scanpy-samples-ql.png"
+      }
+    },
+    "abundance.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/abundance.png"
+      },
+      "singlecell-samples": {
+        "state": "SAVED",
+        "file": "figures/singlecell-samples-abundance.png"
+      },
+      "scanpy-samples": {
+        "state": "SAVED",
+        "file": "figures/scanpy-samples-abundance.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "d6288e9816b4a7ab"
+  },
+  "problems": []
+}

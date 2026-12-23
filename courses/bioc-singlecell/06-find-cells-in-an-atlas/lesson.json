@@ -1,0 +1,295 @@
+{
+  "schema": 3,
+  "id": "singlecell-find-cells-in-an-atlas",
+  "type": "lesson",
+  "title": "Find cells in an atlas",
+  "summary": "Ask a table of public human cells which ones you need, fetch the counts of just those, and check what you got.",
+  "category": "Single cell",
+  "tags": [
+    "single cell",
+    "public data",
+    "Human Cell Atlas",
+    "cell types",
+    "human lung"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "The lesson \"Which cells are worth keeping?\""
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "bioc-singlecell",
+    "title": "Single-cell RNA-seq with Bioconductor",
+    "order": 6
+  },
+  "source": {
+    "title": "Introduction to single-cell analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-scrnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the R code follow the course's sixth episode and its exercises. The step \"Check what you got\", the text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/metadata.parquet",
+      "title": "A sample of the table of cells of cellNexus",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-metadata/sample_hca2024_v2.3.1.parquet",
+      "page": "https://cellnexus.org",
+      "bytes": 825732,
+      "sha256": "c8a51ec1622210433a4aedf3be551020c731874e5ca67e643808bcd24c9f44a9"
+    },
+    {
+      "path": "data/26b190922f0f47e443214434ba91980a___1.h5ad",
+      "title": "Counts of a group of cells, file 1 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/26b190922f0f47e443214434ba91980a___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 10153070,
+      "sha256": "0876b5a2cc4db2b927d6b0ad43979038fa5d4c4ca98e8526c05ad6806a52dd31"
+    },
+    {
+      "path": "data/42aee2e14ea6c943b3acbd620fc1ea46___1.h5ad",
+      "title": "Counts of a group of cells, file 2 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/42aee2e14ea6c943b3acbd620fc1ea46___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 17576350,
+      "sha256": "85a9113fb86a04b4b27ba6035a1e14871d477a371e17eb7563e57319a13ceb0c"
+    },
+    {
+      "path": "data/59389603d9fad694f0760c835905c94c___1.h5ad",
+      "title": "Counts of a group of cells, file 3 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/59389603d9fad694f0760c835905c94c___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 7016621,
+      "sha256": "7db06bd226c01b89ca26ada87860e75a25272a79409a500e80f9c5c35dc61a14"
+    },
+    {
+      "path": "data/606cdd757c9a4577a1a8c6942da6438a___1.h5ad",
+      "title": "Counts of a group of cells, file 4 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/606cdd757c9a4577a1a8c6942da6438a___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 20033997,
+      "sha256": "f3fcce50dab9a01646658adad762929100e2910b1366375358a95c3eb7937166"
+    },
+    {
+      "path": "data/733e9a04f79866de98378d1163b54bbd___1.h5ad",
+      "title": "Counts of a group of cells, file 5 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/733e9a04f79866de98378d1163b54bbd___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 12294742,
+      "sha256": "4820ed165f111639643d7b6c3d8fd7918195982aefb75a074d8f1cba00f86e63"
+    },
+    {
+      "path": "data/856f5c494bc735b52fc0ecb332a10357___1.h5ad",
+      "title": "Counts of a group of cells, file 6 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/856f5c494bc735b52fc0ecb332a10357___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 9925363,
+      "sha256": "e6a5af2b3a268a9004ea41be9641f81e44eb8a3a3bfd7c2d704f21b1f71191a6"
+    },
+    {
+      "path": "data/859a3cf112fe19ac82731a923c267db7___1.h5ad",
+      "title": "Counts of a group of cells, file 7 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/859a3cf112fe19ac82731a923c267db7___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 10553349,
+      "sha256": "4a9dfaee255a9988376575a81bdb591f52f606ebed0bb7d8035af2369f184693"
+    },
+    {
+      "path": "data/992651777713f623bd4c8c25eb9af0aa___1.h5ad",
+      "title": "Counts of a group of cells, file 8 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/992651777713f623bd4c8c25eb9af0aa___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 12887693,
+      "sha256": "baac7487ea9a3ddab6920498cb29bea5bbc8b447956cd0ec2b3b0bf71a2bdec7"
+    },
+    {
+      "path": "data/ac728a7b5cdf74781b19925bf463cc38___1.h5ad",
+      "title": "Counts of a group of cells, file 9 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/ac728a7b5cdf74781b19925bf463cc38___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 10249644,
+      "sha256": "c645d179d442c04e47a5d32cb48178f12da07b919bf84b21f6014430f199d9ba"
+    },
+    {
+      "path": "data/fc45a232a1286da409e59218daf3a532___1.h5ad",
+      "title": "Counts of a group of cells, file 10 of 10",
+      "url": "https://object-store.rc.nectar.org.au/v1/AUTH_06d6e008e3e642da99d806ba3ea629c5/cellNexus-anndata/hca_2024/0.4.1/counts/fc45a232a1286da409e59218daf3a532___1.h5ad",
+      "page": "https://cellnexus.org",
+      "bytes": 8467763,
+      "sha256": "f606de385aa0f667493eae166ea436a97201ef3c0e2e211a2483d2c76b789865"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "singlecell-atlas",
+      "name": "Bioconductor",
+      "tool": "cellNexus 0.99.30, the version of the course",
+      "file": "reference/cellnexus.R",
+      "run": "Rscript cellnexus.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "note": "A newer cellNexus has no column tissue_groups, so the version is fixed.",
+      "differences": []
+    },
+    {
+      "id": "scanpy-atlas",
+      "name": "Python reference",
+      "tool": "pandas and anndata 0.13.5",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "It reads the same files.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Accessing data from the Human Cell Atlas (HCA)",
+      "url": "https://github.com/carpentries-incubator/bioc-scrnaseq/blob/main/episodes/hca.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Read the table",
+        "read_parquet(path)",
+        "get_metadata() |> collect()",
+        "pd.read_parquet(path)"
+      ],
+      [
+        "Each pair once",
+        "distinct(table)",
+        "distinct(tissue_groups, dataset_id)",
+        "table.drop_duplicates()"
+      ],
+      [
+        "Count",
+        "count_by(table, \"tissue_groups\")",
+        "count(tissue_groups)",
+        "table.tissue_groups.value_counts()"
+      ],
+      [
+        "Choose rows",
+        "filter(table, |r| r.tissue_groups == \"blood\")",
+        "filter(tissue_groups == \"blood\")",
+        "table[table.tissue_groups == \"blood\"]"
+      ],
+      [
+        "Fetch the counts",
+        "read_h5ad(path), sc_subset_cells(cells, rows)",
+        "get_single_cell_experiment()",
+        "anndata.read_h5ad(path)[names]"
+      ],
+      [
+        "Join pieces",
+        "concat(a, b)",
+        "cbind(a, b)",
+        "anndata.concat([a, b])"
+      ],
+      [
+        "Good cells",
+        "filter(table, |r| r.alive == true)",
+        "keep_quality_cells()",
+        "table[table.alive]"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "files.csv",
+      "rows": "files",
+      "what": "What came from each file",
+      "columns": [
+        "cells",
+        "median_total",
+        "whole"
+      ]
+    },
+    {
+      "file": "studies.csv",
+      "rows": "tissues",
+      "what": "Studies of each tissue",
+      "columns": [
+        "studies"
+      ]
+    },
+    {
+      "file": "origins.csv",
+      "rows": "origins",
+      "what": "Studies with people of each origin",
+      "columns": [
+        "studies"
+      ]
+    },
+    {
+      "file": "tissues.csv",
+      "rows": "tissues",
+      "what": "Cells of each tissue",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "cells.csv",
+      "rows": "cells",
+      "what": "The chosen cells and FCN1",
+      "columns": [
+        "total",
+        "fcn1"
+      ]
+    },
+    {
+      "file": "rare.csv",
+      "rows": "cells",
+      "what": "The cells of the rare group",
+      "columns": [
+        "total"
+      ]
+    }
+  ],
+  "figures": [],
+  "columns": {
+    "cells": "Cells",
+    "median_total": "Middle total",
+    "whole": "Cells with a whole total",
+    "studies": "Studies",
+    "total": "Total",
+    "fcn1": "FCN1 per million"
+  },
+  "checks": [],
+  "explained": [
+    "**All three programs give the same results:** the same studies, the same 2,415 and 118 cells, and the same values for each cell.",
+    "**The version of cellNexus matters.** The course uses 0.99.30. The newest version comes with another sample table of 49,908 cells, and the course's code stops there because the column of tissues is gone."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "respiratory system: t cd4, 15019",
+      "respiratory system, 24"
+    ]
+  }
+}

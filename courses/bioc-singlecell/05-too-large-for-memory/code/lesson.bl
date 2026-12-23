@@ -1,0 +1,75 @@
+# Too large for memory? Work through a big matrix piece by piece, and see what fast approximations cost.
+
+# Look into the file.
+let path = "data/brain-counts.h5"
+println(h5_contents(path))
+let genes = read_rds("data/brain-genes.rds")
+println(read_h5(path, "counts", {rows: [0, 5], cols: [0, 6]}))
+println(f"{file_size(path) / 1000000:.0f} MB on disk")
+
+# Read it piece by piece.
+let n_cells = 20000
+let share = 2000
+let mito = range(0, len(genes.Symbol)) |> filter(|i| starts_with(genes.Symbol[i], "mt-"))
+let measured = |m| {
+    let all = sparse_row_sums(m)
+    let some = sparse_row_sums(sc_subset_genes({matrix: m, n_cells: 0, n_genes: 0}, mito).matrix)
+    let found = cell_qc(m, genes.Symbol, "mt-").n_genes
+    table({sum: all, detected: found, mito: range(0, len(all)) |> map(|i| some[i] / all[i])})
+}
+let piece = |k| read_h5(path, "counts", {rows: [k * share, (k + 1) * share], sparse: true})
+let qc = range(0, int(n_cells / share)) |> map(|k| measured(piece(k))) |> reduce(|a, b| concat(a, b))
+println(qc |> head(4))
+println(f"{nrow(qc)} cells, {mean(qc.sum):.1f} counts each, {mean(qc.mito) * 100:.2f}% from mitochondria")
+qc |> mutate("cell", range(1, n_cells + 1)) |> select(["cell", "sum", "detected", "mito"]) |> write_csv("brain.csv")
+
+# Use every processor.
+let root = |x| sqrt(x)
+println(par_map([4, 9, 16, 25], root))
+let same = par_map(range(0, 2), |k| measured(piece(k))) |> reduce(|a, b| concat(a, b))
+println(f"The first {nrow(same)} cells in parallel: the same is {count_if(range(0, nrow(same)), |i| same.sum[i] == qc.sum[i] && same.detected[i] == qc.detected[i]) == nrow(same)}")
+
+# Find near neighbours fast.
+let counts = transpose(read_rds("data/counts-5.rds", {sparse: true}))
+let logcounts = normalize_total(counts, mean(sparse_row_sums(counts))) |> log1p_transform(2)
+let stats = gene_variances(logcounts)
+let hvg = range(0, len(stats)) |> sort_by(|i| -stats.residual[i]) |> filter(|i| stats.residual[i] > 0) |> take(4000) |> sort()
+let genes_of = |m, i| sc_subset_genes({matrix: m, n_cells: 0, n_genes: 0}, i).matrix
+let points = sc_pca(genes_of(logcounts, hvg), 25).scores
+let grouped = |exact| {
+    let found = louvain_graph(snn_graph(points, 10, {weight: "rank", exact: exact}), len(points), 1.0)
+    let seen = unique(found)
+    found |> map(|c| find_index(seen, |s| s == c) + 1)
+}
+let edges = |exact| set(knn_graph(points, 10, {exact: exact}) |> map(|e| f"{e.source} {e.target}"))
+let near = edges(true)
+let kept = len(intersection(near, edges(false))) / len(near)
+let ways = {exact: grouped(true), fast: grouped(false)}
+println(f"the fast search finds {kept * 100:.1f}% of the neighbours")
+println(f"{max(ways.exact)} clusters with all neighbours, {max(ways.fast)} with the fast search, agreement {ari(ways.exact, ways.fast):.3f}")
+table({what: ["exact", "fast"], clusters: [max(ways.exact), max(ways.fast)], neighbours: [1.0, kept], agreement: [1.0, ari(ways.exact, ways.fast)]}) |> write_csv("neighbours.csv")
+let both = table({exact: ways.exact, fast: ways.fast |> map(|c| f"{c}")}) |> cross_tab("exact", "fast")
+println(both)
+
+# Find components fast.
+let some = to_dense(genes_of(logcounts, hvg |> take(500)))
+let full = pca(some, 5)
+let quick = sc_pca(some, 5)
+# The sign of a component is arbitrary, so both are turned the same way.
+let turned = |scores| scores |> map(|r| if scores[0][0] < 0 then 0 - r[0] else r[0])
+let first = table({cell: range(1, len(full.scores) + 1), exact: turned(full.scores), fast: turned(quick.scores)}) |> mutate("diff", |r| r.exact - r.fast)
+println(f"the largest difference in component 1 is below 1e-8: {max(first.diff |> map(|d| abs(d))) < 0.00000001}")
+first |> select(["cell", "exact", "fast"]) |> write_csv("component.csv")
+let gg = {theme: "grey", minor_grid: true, width: 700, height: 700}
+layered_plot(first, {...gg, x: "exact", y: "fast", layers: [{geom: "abline", slope: 1, intercept: 0, color: "grey", linetype: "dashed"}, {geom: "point"}]}) |> save_png("component.png")
+layered_plot(first, {...gg, x: "diff", layers: [{geom: "histogram", bins: 30}]}) |> save_png("difference.png")
+
+# Exchange the data with other programs.
+let example = read_h5ad("data/krumsiek11.h5ad")
+println(example.obs |> head(3))
+println(f"{example.n_cells} cells and {example.n_genes} genes: {join(example.genes, ", ")}")
+example.obs |> count_by("cell_type") |> map(|r| {cell_type: r.key, cells: r.count}) |> to_table() |> write_csv("example.csv")
+let cells = read_rds("data/cells-5.rds").listData
+write_h5ad({matrix: counts, genes: read_rds("data/genes.rds").listData.ENSEMBL, barcodes: cells.cell, obs: table({cell: cells.cell, type: cells["celltype.mapped"]}), layers: {logcounts: logcounts}}, "sample-5.h5ad")
+let back = read_h5ad("sample-5.h5ad")
+println(f"read back: {back.n_cells} cells, {back.n_genes} genes, the same counts: {sparse_row_sums(back.matrix) == sparse_row_sums(counts)}")
