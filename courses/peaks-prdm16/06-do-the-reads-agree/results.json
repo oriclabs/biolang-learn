@@ -1,0 +1,509 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 2ad0e8c3",
+      "system": "win32 x64",
+      "inputs": "e4c2b2a5077efc0f",
+      "seconds": 23.5,
+      "output": "332 sites stronger in WT, 594 stronger in cKO\nTable: 4 rows x 4 cols\n track           | one_read  | reads    | area              \n <str>           | <dbl>     | <int>    | <dbl>             \n ----------------+-----------+----------+-------------------\n WT ChIP Rep_3   | 0.0662649 | 15090946 | 199999625.8426863 \n WT Input Rep_3  | 0.0592159 | 16887356 | 199999304.411251  \n cKO ChIP Rep_3  | 0.0575616 | 17372693 | 199999435.47227228\n cKO Input Rep_3 | 0.0506262 | 19752618 | 199998803.37698445\n\nTable: 3 rows x 6 cols\n view                     | wt_chip  | wt_input | cko_chip | cko_input | shared  \n <str>                    | <dbl>    | <dbl>    | <dbl>    | <dbl>     | <dbl>   \n -------------------------+----------+----------+----------+-----------+---------\n chr13:64398361-64403563  | 0.993973 | 0.236864 | 0.230246 | 0.303757  | 0.993973\n chr1:131490297-131494519 | 1.78915  | 0.236864 | 1.38148  | 0.253131  | 1.78915 \n chr7:130674445-130680728 | 1.65662  | 0.236864 | 0.518054 | 0.253131  | 1.65662 \n\nTable: 3 rows x 7 cols\n site                     | wt_chip            | wt_input             | cko_chip            | cko_input           | wt_list | cko_list\n <str>                    | <dbl>              | <dbl>                | <dbl>               | <dbl>               | <int>   | <int>   \n -------------------------+--------------------+----------------------+---------------------+---------------------+---------+---------\n chr13:64400764-64401164  | 0.7041265236907731 | 0.14397904663341643  | 0.07952392369077307 | 0.14985854114713218 | 1       | 0       \n chr1:131492210-131492610 | 1.038591029925187  | 0.029534114713216958 | 1.0966848329177057  | 0.07196223541147131 | 0       | 0       \n chr7:130677389-130677789 | 1.110804568578554  | 0.08121891745635909  | 0.40264419451371575 | 0.05857985037406484 | 0       | 0",
+      "tables": "15e87f9d7e0ad34f"
+    },
+    "gviz": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.54.0",
+      "system": "win32 x64",
+      "inputs": "9ddd72e9eef2a32e",
+      "seconds": 110.8,
+      "output": "332 sites stronger in WT, 594 stronger in cKO\n            track  one_read    reads      area\n1   WT ChIP Rep_3 0.0662649 15090946 199999626\n2  WT Input Rep_3 0.0592159 16887356 199999303\n3  cKO ChIP Rep_3 0.0575616 17372693 199999436\n4 cKO Input Rep_3 0.0506262 19752618 199998802\nnull device \n          1 \nnull device \n          1 \nnull device \n          1 \n                      view  wt_chip wt_input cko_chip cko_input   shared\n1  chr13:64398361-64403563 0.993973 0.236864 0.230246  0.303757 0.993973\n2 chr1:131490297-131494519 1.789150 0.236864 1.381480  0.253131 1.789150\n3 chr7:130674445-130680728 1.656620 0.236864 0.518054  0.253131 1.656620\n                      site   wt_chip   wt_input   cko_chip  cko_input wt_list\n1  chr13:64400764-64401164 0.7041265 0.14397904 0.07952392 0.14985854       1\n2 chr1:131492210-131492610 1.0385910 0.02953411 1.09668483 0.07196223       0\n3 chr7:130677389-130677789 1.1108046 0.08121892 0.40264419 0.05857985       0\n  cko_list\n1        0\n2        0\n3        0",
+      "tables": "448e031dcb07b118"
+    },
+    "pybigtools": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.3.0",
+      "system": "win32 x64",
+      "inputs": "aa402f0fd3a2e109",
+      "seconds": 17.5,
+      "output": "332 sites stronger in WT, 594 stronger in cKO\n          track  one_read    reads         area\n  WT ChIP Rep_3  0.066265 15090946 1.999996e+08\n WT Input Rep_3  0.059216 16887356 1.999993e+08\n cKO ChIP Rep_3  0.057562 17372693 1.999994e+08\ncKO Input Rep_3  0.050626 19752618 1.999988e+08\n                    view  wt_chip  wt_input  cko_chip  cko_input   shared\n chr13:64398361-64403563 0.993973  0.236864  0.230246   0.303757 0.993973\nchr1:131490297-131494519 1.789150  0.236864  1.381480   0.253131 1.789150\nchr7:130674445-130680728 1.656620  0.236864  0.518054   0.253131 1.656620\n                    site  wt_chip  wt_input  cko_chip  cko_input  wt_list  cko_list\n chr13:64400764-64401164 0.704127  0.143979  0.079524   0.149859        1         0\nchr1:131492210-131492610 1.038591  0.029534  1.096685   0.071962        0         0\nchr7:130677389-130677789 1.110805  0.081219  0.402644   0.058580        0         0",
+      "tables": "a9796aa5ba927d1f"
+    }
+  },
+  "comparisons": {
+    "gviz": [
+      {
+        "table": "sites.csv",
+        "column": "wt_chip",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.4772170133499185e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "wt_input",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.483205723125797e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "cko_chip",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 4.932827485491771e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "cko_input",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.5204861911950944e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "wt_list",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "cko_list",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "wt_chip",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.5474139928143596e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "wt_input",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.359383520071297e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "cko_chip",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6376452837735198e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "cko_input",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 8.642675053834204e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "shared",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.5474139928143596e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "depth.csv",
+        "column": "one_read",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.2268901448178646e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "depth.csv",
+        "column": "reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "depth.csv",
+        "column": "area",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 7.640392896100638e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "intervals.csv",
+        "column": "end",
+        "rows": 190,
+        "same": 190,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "intervals.csv",
+        "column": "value",
+        "rows": 190,
+        "same": 190,
+        "share": 1,
+        "typical": 2.2268901448178646e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "genome.csv",
+        "column": "wt_chip",
+        "rows": 557,
+        "same": 557,
+        "share": 1,
+        "typical": 2.3509103657783037e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "genome.csv",
+        "column": "wt_input",
+        "rows": 557,
+        "same": 557,
+        "share": 1,
+        "typical": 8.759111355503667e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "genome.csv",
+        "column": "cko_chip",
+        "rows": 557,
+        "same": 557,
+        "share": 1,
+        "typical": 1.49091699399388e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "genome.csv",
+        "column": "cko_input",
+        "rows": 557,
+        "same": 557,
+        "share": 1,
+        "typical": 7.494218816634802e-9,
+        "state": "MATCH"
+      }
+    ],
+    "pybigtools": [
+      {
+        "table": "sites.csv",
+        "column": "wt_chip",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.477213615129934e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "wt_input",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.48320584059832e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "cko_chip",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 4.932807238598747e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "cko_input",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.5204861556595277e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "wt_list",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "cko_list",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "wt_chip",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.5474137247449195e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "wt_input",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.359384105968172e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "cko_chip",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6376452194815932e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "cko_input",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 8.642674615237981e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranges.csv",
+        "column": "shared",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.5474137247449195e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "depth.csv",
+        "column": "one_read",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.2268902292009557e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "depth.csv",
+        "column": "reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "depth.csv",
+        "column": "area",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.356938517664521e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "intervals.csv",
+        "column": "end",
+        "rows": 190,
+        "same": 190,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "intervals.csv",
+        "column": "value",
+        "rows": 190,
+        "same": 190,
+        "share": 1,
+        "typical": 2.2268902292009557e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "genome.csv",
+        "column": "wt_chip",
+        "rows": 557,
+        "same": 557,
+        "share": 1,
+        "typical": 2.350909826194123e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "genome.csv",
+        "column": "wt_input",
+        "rows": 557,
+        "same": 557,
+        "share": 1,
+        "typical": 8.759111529493692e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "genome.csv",
+        "column": "cko_chip",
+        "rows": 557,
+        "same": 557,
+        "share": 1,
+        "typical": 1.49091699399388e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "genome.csv",
+        "column": "cko_input",
+        "rows": 557,
+        "same": 557,
+        "share": 1,
+        "typical": 7.494218367937736e-9,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "genome.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/genome.svg"
+      },
+      "gviz": {
+        "state": "SAVED",
+        "file": "figures/gviz-genome.svg"
+      },
+      "pybigtools": {
+        "state": "SAVED",
+        "file": "figures/pybigtools-genome.svg"
+      }
+    },
+    "own_ranges.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/own_ranges.svg"
+      },
+      "gviz": {
+        "state": "SAVED",
+        "file": "figures/gviz-own_ranges.svg"
+      },
+      "pybigtools": {
+        "state": "SAVED",
+        "file": "figures/pybigtools-own_ranges.svg"
+      }
+    },
+    "range_0_2.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/range_0_2.svg"
+      },
+      "gviz": {
+        "state": "SAVED",
+        "file": "figures/gviz-range_0_2.svg"
+      },
+      "pybigtools": {
+        "state": "SAVED",
+        "file": "figures/pybigtools-range_0_2.svg"
+      }
+    },
+    "one_range.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/one_range.svg"
+      },
+      "gviz": {
+        "state": "SAVED",
+        "file": "figures/gviz-one_range.svg"
+      },
+      "pybigtools": {
+        "state": "SAVED",
+        "file": "figures/pybigtools-one_range.svg"
+      }
+    },
+    "site_chr13.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/site_chr13.svg"
+      },
+      "gviz": {
+        "state": "SAVED",
+        "file": "figures/gviz-site_chr13.svg"
+      },
+      "pybigtools": {
+        "state": "SAVED",
+        "file": "figures/pybigtools-site_chr13.svg"
+      }
+    },
+    "site_chr1.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/site_chr1.svg"
+      },
+      "gviz": {
+        "state": "SAVED",
+        "file": "figures/gviz-site_chr1.svg"
+      },
+      "pybigtools": {
+        "state": "SAVED",
+        "file": "figures/pybigtools-site_chr1.svg"
+      }
+    },
+    "site_chr7.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/site_chr7.svg"
+      },
+      "gviz": {
+        "state": "SAVED",
+        "file": "figures/gviz-site_chr7.svg"
+      },
+      "pybigtools": {
+        "state": "SAVED",
+        "file": "figures/pybigtools-site_chr7.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "ccf4cc80bf21fa51"
+  },
+  "problems": []
+}

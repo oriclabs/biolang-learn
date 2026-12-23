@@ -1,0 +1,10 @@
+# 1. How many reads lie over the highest point of the WT ChIP track in chr13:64,399,764-64,402,164?
+let wt = "data/WT_H3K27ac_ChIPseq_REP3.bigWig"
+let highest = max(read_bigwig(wt, "chr13:64399764-64402164").value)
+let one_read = min(bigwig_summary(wt).min)
+println(f"1. {int(round(highest / one_read))}")
+
+# 2. What are the mean signals of WT ChIP and cKO ChIP at the first site of cKO_enriched.bed?
+let first = read_bed("data/cKO_enriched.bed") |> collect() |> to_table() |> head(1)
+let mean_at = |file| round(bigwig_summary(file, {windows: first}).mean0[0], 2)
+println(f"2. {mean_at(wt)} {mean_at(\"data/cKO_H3K27ac_ChIPseq_REP3.bigWig\")}")

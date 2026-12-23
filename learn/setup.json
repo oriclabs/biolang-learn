@@ -70,6 +70,16 @@
     "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"UpSetR\"))\nBiocManager::install(\"ChIPpeakAnno\")",
     "check": "Rscript -e \"packageVersion('ChIPpeakAnno')\""
   },
+  "gviz": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"ggplot2\"))\nBiocManager::install(c(\"rtracklayer\", \"Gviz\"))",
+    "check": "Rscript -e \"packageVersion('Gviz')\""
+  },
+  "pybigtools": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pybigtools==0.3.0 pandas matplotlib",
+    "check": "python -c \"import pybigtools; print(pybigtools.__version__)\""
+  },
   "diffbind": {
     "needs": "R 4.5 or later",
     "install": "install.packages(c(\"BiocManager\", \"dplyr\"))\nBiocManager::install(c(\"DiffBind\", \"DESeq2\", \"edgeR\"))",

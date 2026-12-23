@@ -1,0 +1,377 @@
+{
+  "schema": 3,
+  "id": "peaks-do-the-reads-agree",
+  "type": "lesson",
+  "title": "Do the reads agree with the call?",
+  "summary": "Draw the signal of a normal and a PRDM16-knockout sample at three sites from bigWig files, with the scales IGV offers, and judge whether each call looks right.",
+  "category": "Epigenomics",
+  "tags": [
+    "ChIP-seq",
+    "bigWig",
+    "IGV",
+    "genome browser",
+    "Gviz"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The first five lessons of this course",
+    "738 MB of free download"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "peaks-prdm16",
+    "title": "ChIP-seq peaks: where a histone mark changes",
+    "order": 6
+  },
+  "source": {
+    "title": "Introduction to Peak Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-peak-analysis/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The views and the three sites follow the course's lesson on visualizing peaks with IGV and its answer key. The programs, the numbers, the exercises and the text are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP3.bigWig",
+      "title": "H3K27ac signal of a normal sample",
+      "url": "https://www.dropbox.com/s/7pzb1yvpgopzar9/bigWig.zip?st=jgzjx01b&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/06_peak_visualization_with_igv.html",
+      "bytes": 168406183,
+      "sha256": "e9391c49e0f10ff8d8a6bcfb977a67b7b305c95b1e9571db55dba6188e8650a6",
+      "archive": {
+        "member": "bigWig/WT_H3K27ac_ChIPseq_REP3.bigWig",
+        "sha256": "29620791efac34e75423e111331e623565e1db09fecee09bcfbc2ed75efda5e9",
+        "bytes": 737964535
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_input_REP3.bigWig",
+      "title": "Its control",
+      "url": "https://www.dropbox.com/s/7pzb1yvpgopzar9/bigWig.zip?st=jgzjx01b&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/06_peak_visualization_with_igv.html",
+      "bytes": 184067554,
+      "sha256": "00fb7215669cb89591af7372f0ad653d9e09742a371eccb3862dc4fdaaa59253",
+      "archive": {
+        "member": "bigWig/WT_H3K27ac_input_REP3.bigWig",
+        "sha256": "29620791efac34e75423e111331e623565e1db09fecee09bcfbc2ed75efda5e9",
+        "bytes": 737964535
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP3.bigWig",
+      "title": "H3K27ac signal of a sample without PRDM16",
+      "url": "https://www.dropbox.com/s/7pzb1yvpgopzar9/bigWig.zip?st=jgzjx01b&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/06_peak_visualization_with_igv.html",
+      "bytes": 189740031,
+      "sha256": "0e041481e34d952c796b62cc93fc2e31175d641307a988e6e2615ee8edb5d793",
+      "archive": {
+        "member": "bigWig/cKO_H3K27ac_ChIPseq_REP3.bigWig",
+        "sha256": "29620791efac34e75423e111331e623565e1db09fecee09bcfbc2ed75efda5e9",
+        "bytes": 737964535
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_input_REP3.bigWig",
+      "title": "Its control",
+      "url": "https://www.dropbox.com/s/7pzb1yvpgopzar9/bigWig.zip?st=jgzjx01b&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/06_peak_visualization_with_igv.html",
+      "bytes": 213103674,
+      "sha256": "3c77b53e0eb783d669495cefd3c509b4926e73e5f23ed424584f1c3f3fde4e28",
+      "archive": {
+        "member": "bigWig/cKO_H3K27ac_input_REP3.bigWig",
+        "sha256": "29620791efac34e75423e111331e623565e1db09fecee09bcfbc2ed75efda5e9",
+        "bytes": 737964535
+      }
+    },
+    {
+      "path": "data/WT_enriched.bed",
+      "title": "Sites found stronger in WT",
+      "url": "https://www.dropbox.com/scl/fi/lwwm49gfgh433pzhxzdnu/DiffBind.zip?rlkey=b8xwzcftsn0dyjha1uzpdnn3q&st=jfyqpmco&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/06_peak_visualization_with_igv.html",
+      "bytes": 7957,
+      "sha256": "3a1b19ffa59f1387a842ef3c46312e9efd7efc2a2ecfeaf0ad740a0b5ccd495f",
+      "archive": {
+        "member": "DiffBind/WT_enriched.bed",
+        "sha256": "e35d86e00758a19786be7963ccde2619b651136330113d51b9e0e0e5b90a2c4b",
+        "bytes": 11143
+      }
+    },
+    {
+      "path": "data/cKO_enriched.bed",
+      "title": "Sites found stronger in cKO",
+      "url": "https://www.dropbox.com/scl/fi/lwwm49gfgh433pzhxzdnu/DiffBind.zip?rlkey=b8xwzcftsn0dyjha1uzpdnn3q&st=jfyqpmco&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/06_peak_visualization_with_igv.html",
+      "bytes": 14220,
+      "sha256": "4bace19ebb8589451ddc6e36b244534ca7a3407c805d1a4ccd558fb030023e9d",
+      "archive": {
+        "member": "DiffBind/cKO_enriched.bed",
+        "sha256": "e35d86e00758a19786be7963ccde2619b651136330113d51b9e0e0e5b90a2c4b",
+        "bytes": 11143
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "gviz",
+      "name": "Bioconductor",
+      "tool": "rtracklayer 1.70.1 and Gviz 1.54.0",
+      "file": "reference/gviz.R",
+      "run": "Rscript gviz.R",
+      "made": "Written by us: the course uses IGV, which has no program to compare with",
+      "note": "The highest value of each view equals the range IGV writes on the tracks in the course's pictures.",
+      "differences": []
+    },
+    {
+      "id": "pybigtools",
+      "name": "Python reference",
+      "tool": "pybigtools 0.3.0 and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython does not read bigWig files.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Peak visualization using a genome browser",
+      "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/lessons/06_peak_visualization_with_igv.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "rtracklayer and Gviz",
+      "pybigtools and matplotlib"
+    ],
+    "rows": [
+      [
+        "Read one region",
+        "read_bigwig(file, \"chr13:64399764-64402164\")",
+        "import(BigWigFile(file), which = region)",
+        "b.records(chrom, start, end)"
+      ],
+      [
+        "Statistics of the whole track",
+        "bigwig_summary(file)",
+        "import(file, as = \"Rle\"), then min and sum",
+        "b.info()[\"summary\"]"
+      ],
+      [
+        "Means of 5 Mb",
+        "bigwig_summary(file, {width: 5000000})",
+        "binnedAverage(tileGenome(...), track, \"mean\")",
+        "b.values(chrom, 0, size, bins=n, exact=True)"
+      ],
+      [
+        "Mean over given sites",
+        "bigwig_summary(file, {windows: sites})",
+        "mean(track[[chrom]][start:end])",
+        "b.values(chrom, start, end, bins=1, exact=True)"
+      ],
+      [
+        "Draw the tracks",
+        "track_plot([{type: \"axis\"}, {type: \"data\", plot: \"histogram\"}, ...])",
+        "plotTracks(list(GenomeAxisTrack(), DataTrack(type = \"histogram\"), ...))",
+        "ax.bar(...) for each track"
+      ],
+      [
+        "A range you choose",
+        "limits: [0, 2]",
+        "ylim = c(0, 2)",
+        "ax.set_ylim(0, 2)"
+      ],
+      [
+        "One range for all",
+        "group: \"all\"",
+        "ylim = c(0, max(highest)) in each",
+        "ax.set_ylim(0, max(top)) in each"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "sites.csv",
+      "rows": "sites",
+      "what": "Mean signal over each site, and the lists it is in",
+      "columns": [
+        "wt_chip",
+        "wt_input",
+        "cko_chip",
+        "cko_input",
+        "wt_list",
+        "cko_list"
+      ]
+    },
+    {
+      "file": "ranges.csv",
+      "rows": "views",
+      "what": "The highest value of each track in each view, and of all four",
+      "columns": [
+        "wt_chip",
+        "wt_input",
+        "cko_chip",
+        "cko_input",
+        "shared"
+      ]
+    },
+    {
+      "file": "depth.csv",
+      "rows": "tracks",
+      "what": "What one read is worth, and the number of reads",
+      "columns": [
+        "one_read",
+        "reads",
+        "area"
+      ]
+    },
+    {
+      "file": "intervals.csv",
+      "rows": "intervals",
+      "what": "Every interval of the four tracks around the site on chromosome 13",
+      "columns": [
+        "end",
+        "value"
+      ]
+    },
+    {
+      "file": "genome.csv",
+      "rows": "bins",
+      "what": "Mean of every 5 Mb of the genome",
+      "columns": [
+        "wt_chip",
+        "wt_input",
+        "cko_chip",
+        "cko_input"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "genome.svg",
+      "what": "The four tracks over the whole genome",
+      "step": "Draw the whole genome.",
+      "references": {
+        "gviz": "genome.svg",
+        "pybigtools": "genome.svg"
+      },
+      "numbers": "genome.csv"
+    },
+    {
+      "file": "own_ranges.svg",
+      "what": "The site on chromosome 13, each track with its own scale",
+      "step": "Go to one site.",
+      "references": {
+        "gviz": "own_ranges.svg",
+        "pybigtools": "own_ranges.svg"
+      },
+      "numbers": "intervals.csv"
+    },
+    {
+      "file": "range_0_2.svg",
+      "what": "The same with the first track set to 0-2",
+      "step": "Give the tracks one range.",
+      "references": {
+        "gviz": "range_0_2.svg",
+        "pybigtools": "range_0_2.svg"
+      },
+      "numbers": "intervals.csv"
+    },
+    {
+      "file": "one_range.svg",
+      "what": "The same with one range for all",
+      "step": "Give the tracks one range.",
+      "references": {
+        "gviz": "one_range.svg",
+        "pybigtools": "one_range.svg"
+      },
+      "numbers": "intervals.csv"
+    },
+    {
+      "file": "site_chr13.svg",
+      "what": "Chromosome 13: called stronger in WT",
+      "step": "Judge three sites.",
+      "references": {
+        "gviz": "site_chr13.svg",
+        "pybigtools": "site_chr13.svg"
+      },
+      "numbers": "ranges.csv"
+    },
+    {
+      "file": "site_chr1.svg",
+      "what": "Chromosome 1: not called",
+      "step": "Judge three sites.",
+      "references": {
+        "gviz": "site_chr1.svg",
+        "pybigtools": "site_chr1.svg"
+      },
+      "numbers": "ranges.csv"
+    },
+    {
+      "file": "site_chr7.svg",
+      "what": "Chromosome 7: just misses the limit",
+      "step": "Judge three sites.",
+      "references": {
+        "gviz": "site_chr7.svg",
+        "pybigtools": "site_chr7.svg"
+      },
+      "numbers": "ranges.csv"
+    }
+  ],
+  "columns": {
+    "wt_chip": "WT ChIP",
+    "wt_input": "WT Input",
+    "cko_chip": "cKO ChIP",
+    "cko_input": "cKO Input",
+    "wt_list": "In the WT list",
+    "cko_list": "In the cKO list",
+    "shared": "All four",
+    "one_read": "One read",
+    "reads": "Reads",
+    "area": "Sum over the genome",
+    "end": "End",
+    "value": "Value"
+  },
+  "checks": [
+    {
+      "what": "Sites stronger in WT",
+      "pattern": "(\\d+) sites stronger in WT"
+    },
+    {
+      "what": "Sites stronger in cKO",
+      "pattern": "(\\d+) stronger in cKO"
+    }
+  ],
+  "explained": [
+    "**All numbers are the same.** The values of every interval, the means and the highest values are equal in BioLang, R and Python.",
+    "**The same as IGV.** With one range for all, the course's pictures of the three sites say 0-0.99, 0-1.79 and 0-1.66. The highest values here are 0.994, 1.789 and 1.657. Before that step IGV shows ranges of its own choice, such as 0-1.06, which are not the highest values of the view.",
+    "**The look differs.** BioLang draws the tracks as Gviz does, matplotlib puts the names above them, and IGV writes the range as text. IGV also shows the genes, which are left out here."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "15",
+      "0.46 3.59"
+    ]
+  }
+}
