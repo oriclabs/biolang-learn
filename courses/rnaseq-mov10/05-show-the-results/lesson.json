@@ -1,0 +1,460 @@
+{
+  "schema": 3,
+  "id": "rnaseq-show-the-results",
+  "type": "lesson",
+  "title": "What do the changes look like?",
+  "summary": "Plot one gene sample by sample, the twenty surest genes, a heatmap of every gene that changes, and a volcano plot.",
+  "category": "RNA-seq",
+  "tags": [
+    "heatmap",
+    "volcano plot",
+    "normalized counts",
+    "plots",
+    "DESeq2"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "What RNA-seq measures",
+    "Running a script in one of the languages below"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "rnaseq-mov10",
+    "title": "RNA-seq: which genes change",
+    "order": 5
+  },
+  "source": {
+    "title": "Introduction to Differential Gene Expression Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-DGE/",
+    "doi": "10.5281/zenodo.24484892",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the DESeq2 code follow the course. The text and the other code are ours, and the counts are those the study published."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE50499_GEO_Ceman_counts.txt.gz",
+      "title": "Read counts of study GSE50499",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50499/suppl/GSE50499_GEO_Ceman_counts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50499",
+      "bytes": 327885,
+      "sha256": "ee183b666d7f8543f76d4bb297c2b8fa77f8044a88cbfdb7a9261df5986edb20"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "bioconductor-results",
+      "name": "Bioconductor",
+      "tool": "DESeq2 1.50.2, ggplot2, ggrepel, pheatmap",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "Adapted from the course",
+      "gives": [
+        "dispersions.csv"
+      ],
+      "differences": [
+        {
+          "tables": [
+            "volcano.csv"
+          ],
+          "columns": [
+            "list"
+          ],
+          "reason": "SEARCH",
+          "least": 0.99
+        },
+        {
+          "tables": [
+            "volcano.csv"
+          ],
+          "columns": [
+            "padj",
+            "changes"
+          ],
+          "reason": "SEARCH",
+          "least": 0.999
+        },
+        {
+          "tables": [
+            "volcano.csv"
+          ],
+          "columns": [
+            "shrunk"
+          ],
+          "reason": "SEARCH",
+          "least": 0.4
+        },
+        {
+          "tables": [
+            "heatmap.csv"
+          ],
+          "columns": [
+            "OE.1",
+            "OE.2",
+            "OE.3",
+            "IR.1",
+            "IR.2",
+            "IR.3"
+          ],
+          "reason": "SEARCH",
+          "least": 0.99
+        }
+      ]
+    },
+    {
+      "id": "pydeseq2",
+      "name": "Python reference",
+      "tool": "PyDESeq2 0.7.0, scipy, matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no RNA-seq tools. PyDESeq2 is the Python version of DESeq2.",
+      "differences": [
+        {
+          "tables": [
+            "volcano.csv"
+          ],
+          "columns": [
+            "list"
+          ],
+          "reason": "METHOD",
+          "least": 0.95
+        },
+        {
+          "tables": [
+            "volcano.csv"
+          ],
+          "columns": [
+            "changes"
+          ],
+          "reason": "METHOD",
+          "least": 0.95
+        },
+        {
+          "tables": [
+            "volcano.csv"
+          ],
+          "columns": [
+            "padj"
+          ],
+          "reason": "METHOD",
+          "least": 0.4
+        },
+        {
+          "tables": [
+            "volcano.csv"
+          ],
+          "columns": [
+            "shrunk"
+          ],
+          "reason": "METHOD",
+          "least": 0.2
+        },
+        {
+          "tables": [
+            "heatmap.csv"
+          ],
+          "columns": [
+            "OE.1",
+            "OE.2",
+            "OE.3",
+            "IR.1",
+            "IR.2",
+            "IR.3"
+          ],
+          "reason": "METHOD",
+          "least": 0.9
+        },
+        {
+          "tables": [
+            "top_20.csv"
+          ],
+          "columns": [
+            "KD.2",
+            "KD.3",
+            "OE.1",
+            "OE.2",
+            "OE.3",
+            "IR.1",
+            "IR.2",
+            "IR.3"
+          ],
+          "reason": "METHOD",
+          "least": 0.9
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Visualizing the results",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/06_DGE_visualizing_results.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "DESeq2",
+      "PyDESeq2"
+    ],
+    "rows": [
+      [
+        "Normalized counts",
+        "counts divided by fit.size_factors",
+        "counts(dds, normalized = TRUE)",
+        "dds.layers[\"normed_counts\"]"
+      ],
+      [
+        "One gene",
+        "layered_plot(one, {x: \"group\", y: \"count\", ...})",
+        "plotCounts(dds, gene = \"MOV10\", intgroup = \"sampletype\")",
+        "matplotlib"
+      ],
+      [
+        "Names clear of the points",
+        "{geom: \"text\", label: \"sample\", repel: true}",
+        "geom_text_repel() (ggrepel)",
+        "placed by hand"
+      ],
+      [
+        "Heatmap",
+        "clustered_heatmap(level, {scale: \"row\", order: \"hierarchical\"})",
+        "pheatmap(m, scale = \"row\")",
+        "scipy linkage() and matplotlib"
+      ],
+      [
+        "Volcano plot",
+        "layered_plot(genes, {x: \"shrunk\", y: \"sure\", color_by: \"changes\"})",
+        "ggplot() + geom_point()",
+        "matplotlib"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "one_gene.csv",
+      "what": "MOV10, sample by sample",
+      "columns": [
+        "group",
+        "count"
+      ]
+    },
+    {
+      "file": "top_20.csv",
+      "what": "Normalized counts of the 20 surest genes",
+      "columns": [
+        "KD.2",
+        "KD.3",
+        "OE.1",
+        "OE.2",
+        "OE.3",
+        "IR.1",
+        "IR.2",
+        "IR.3"
+      ]
+    },
+    {
+      "file": "heatmap.csv",
+      "what": "The scaled rows of the heatmap",
+      "columns": [
+        "OE.1",
+        "OE.2",
+        "OE.3",
+        "IR.1",
+        "IR.2",
+        "IR.3"
+      ]
+    },
+    {
+      "file": "volcano.csv",
+      "what": "Every tested gene of the volcano plot",
+      "columns": [
+        "shrunk",
+        "padj",
+        "changes"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "one_gene.svg",
+      "what": "MOV10 on a log scale",
+      "step": "Plot one gene.",
+      "references": {
+        "bioconductor-results": "one_gene.svg",
+        "pydeseq2": "one_gene.svg"
+      },
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib; the sideways spread is random"
+      },
+      "numbers": "one_gene.csv"
+    },
+    {
+      "file": "one_gene_named.svg",
+      "what": "MOV10 with each sample named",
+      "step": "Plot one gene.",
+      "references": {
+        "bioconductor-results": "one_gene_named.svg",
+        "pydeseq2": "one_gene_named.svg"
+      },
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib"
+      },
+      "numbers": "one_gene.csv"
+    },
+    {
+      "file": "top_20.svg",
+      "what": "The 20 surest genes, sample by sample",
+      "step": "Plot the 20 surest genes.",
+      "references": {
+        "bioconductor-results": "top_20.svg",
+        "pydeseq2": "top_20.svg"
+      },
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib"
+      },
+      "numbers": "top_20.csv"
+    },
+    {
+      "file": "heatmap.png",
+      "what": "Every gene that changes, scaled by row",
+      "step": "Draw every gene that changes as a heatmap.",
+      "references": {
+        "bioconductor-results": "heatmap.png",
+        "pydeseq2": "heatmap.png"
+      },
+      "notes": {
+        "pydeseq2": "Clustered with scipy, drawn with matplotlib"
+      },
+      "numbers": "heatmap.csv"
+    },
+    {
+      "file": "volcano.png",
+      "what": "Every tested gene: its change and how sure it is",
+      "step": "Draw a volcano plot.",
+      "references": {
+        "bioconductor-results": "volcano.png",
+        "pydeseq2": "volcano.png"
+      },
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib"
+      },
+      "numbers": "volcano.csv"
+    },
+    {
+      "file": "volcano_named.png",
+      "what": "The same, with the ten surest genes named",
+      "step": "Name the ten surest genes.",
+      "references": {
+        "bioconductor-results": "volcano_named.png",
+        "pydeseq2": "volcano_named.png"
+      },
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib"
+      },
+      "numbers": "volcano.csv"
+    }
+  ],
+  "columns": {
+    "group": "Group",
+    "count": "Normalized count + 0.5",
+    "KD.2": "Sample KD.2",
+    "KD.3": "Sample KD.3",
+    "OE.1": "Sample OE.1",
+    "OE.2": "Sample OE.2",
+    "OE.3": "Sample OE.3",
+    "IR.1": "Sample IR.1",
+    "IR.2": "Sample IR.2",
+    "IR.3": "Sample IR.3",
+    "shrunk": "Shrunken log2 fold change",
+    "padj": "Adjusted p-value",
+    "changes": "Changes by half or more",
+    "list": "Which genes have padj below 0.05"
+  },
+  "checks": [
+    {
+      "what": "Genes that change by half or more",
+      "pattern": "change by half or more: (\\d+) genes"
+    },
+    {
+      "what": "The ten surest genes",
+      "pattern": "surest: (.+)"
+    }
+  ],
+  "explained": [
+    "**DESeq2:** the same counts for MOV10 and for the 20 surest genes, which are the same 20. 950 genes change by half or more in BioLang, 951 in DESeq2, and 949 are on both lists.",
+    "The three genes on one list only: CTNS and PEX10 lie at the threshold of 0.58 (their shrunken changes differ by less than 0.002). C2orf84 has 45 reads in all, and its shrunken change could be either of two values: BioLang's 0.21 or one near apeglm's 1.20. We computed its posterior apart from both programs, and it is higher at BioLang's value.",
+    "The scaled values of the 949 shared genes are the same in both, and so are the two trees above the columns: controls on one side, overexpression on the other.",
+    "**PyDESeq2:** it fits dispersions and shrinks in its own ways (see lesson 3), so 983 genes change by half or more, among them all 950 of BioLang's. Of the 20 surest genes 19 are the same: it has C1orf95 where BioLang and DESeq2 have COL2A1. The ten surest are the same, in the same order.",
+    "Labels are placed by each plotting library in its own way, so the names stand in other places. The points do not."
+  ],
+  "proof": {
+    "file": "proof.bl",
+    "with": "bioconductor-results",
+    "what": "Given DESeq2's dispersions, BioLang gives DESeq2's adjusted p-values for every gene. The shrunken changes come from a search, as lesson 4 explains.",
+    "differences": [
+      {
+        "tables": [
+          "volcano.csv"
+        ],
+        "columns": [
+          "shrunk"
+        ],
+        "reason": "SEARCH",
+        "least": 0.5
+      },
+      {
+        "tables": [
+          "volcano.csv"
+        ],
+        "columns": [
+          "changes"
+        ],
+        "reason": "SEARCH",
+        "least": 0.999
+      },
+      {
+        "tables": [
+          "heatmap.csv"
+        ],
+        "columns": [
+          "OE.1",
+          "OE.2",
+          "OE.3",
+          "IR.1",
+          "IR.2",
+          "IR.3"
+        ],
+        "reason": "SEARCH",
+        "least": 0.99
+      }
+    ]
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "2828 in the control and 7599 in the overexpression",
+      "18 of 20"
+    ]
+  }
+}

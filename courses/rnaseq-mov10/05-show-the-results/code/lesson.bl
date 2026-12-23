@@ -1,0 +1,86 @@
+# What do the changes look like? One gene, the twenty surest, every gene that
+# changes as a heatmap, and all genes at once as a volcano plot.
+# Counts of study GSE50499: three control samples, two with MOV10 knocked down
+# and three that make too much of it.
+
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+let names = samples.sample
+let groups = samples.group
+
+# Get the changes and the normalized counts.
+# The test and the shrunken changes of the last lesson; each count is divided by its
+# sample's size factor, so the samples can be compared.
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+let test = nb_test(fit, "groupoverexpression", {alpha: 0.05})
+let shrunk = nb_shrink(fit, "groupoverexpression")
+let genes = test.results |> select("gene", "padj")
+    |> bind_cols(shrunk.results |> select("log2fc") |> rename("log2fc", "shrunk"))
+let changed = genes |> filter(|g| g.padj != nil && g.padj < 0.05 && abs(g.shrunk) > 0.58)
+println(f"change by half or more: {len(changed)} genes")
+let normalized = range(0, 8) |> reduce(|t, i| t |> mutate(names[i], |g| g[names[i]] / fit.size_factors[i]),
+    counts |> rename(colnames(counts)[0], "gene"))
+
+# Plot one gene.
+# DESeq2's plotCounts adds 0.5, so a count of 0 can sit on a log scale.
+let mov10 = (normalized |> filter(|g| g.gene == "MOV10"))[0]
+let one = table(range(0, 8) |> map(|i| {sample: names[i], group: groups[i], count: mov10[names[i]] + 0.5}))
+one |> each(|s| println(f"{s.sample} {s.count:.1f}"))
+let by_group = {x: "group", y: "count", x_levels: ["control", "knockdown", "overexpression"]}
+save_svg(layered_plot(one, {...by_group, y_scale: "log10", theme: "base", title: "MOV10", xlabel: "group",
+    ylabel: "normalized count", layers: [{geom: "jitter", jitter_width: 0.05, shape: "circle open"}],
+    width: 432, height: 432}), "one_gene.svg")
+save_svg(layered_plot(one, {...by_group, color_by: "group", theme: "bw", title: "MOV10", title_align: "center",
+    layers: [{geom: "point"}, {geom: "text", label: "sample", repel: true}], width: 700, height: 500}), "one_gene_named.svg")
+
+# Plot the 20 surest genes.
+let surest = genes |> filter(|g| g.padj != nil) |> sort_by(|g| g.padj)
+let first20 = (surest |> head(20)).gene
+let top = normalized |> filter(|g| contains(first20, g.gene))
+let long = table(top |> flat_map(|g| range(0, 8) |> map(|i| {gene: g.gene, group: groups[i], count: g[names[i]]})))
+save_svg(layered_plot(long, {x: "gene", y: "count", x_levels: sort(first20), y_scale: "log10", color_by: "group",
+    theme: "bw", title: "Top 20 Significant DE Genes", title_align: "center", xlabel: "Genes",
+    ylabel: "log10 Normalized Counts", x_tick_angle: 45, x_tick_hjust: 1, layers: [{geom: "point"}],
+    width: 700, height: 500}), "top_20.svg")
+
+# Draw every gene that changes as a heatmap.
+# scale: "row" colours each gene by its distance from its own mean, in standard deviations.
+let shown = ["OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"]
+let is_changed = set(changed.gene)
+let level = normalized |> filter(|g| contains(is_changed, g.gene)) |> select("gene", ...shown)
+let yellow_red = ["#FFFFB2", "#FED976", "#FEB24C", "#FD8D3C", "#F03B20", "#BD0026"]
+save_png(clustered_heatmap(level, {scale: "row", order: "hierarchical", style: "pheatmap", colors: yellow_red, border: false,
+    row_labels: false, column_annotations: {sampletype: ["overexpression", "overexpression", "overexpression",
+        "control", "control", "control"]},
+    annotation_colors: {sampletype: {control: "#00dae0", overexpression: "#ff9289"}},
+    width: 576, height: 672}), "heatmap.png")
+
+# Draw a volcano plot.
+let volcano = genes |> filter(|g| g.padj != nil)
+    |> mutate("changes", |g| if g.padj < 0.05 && abs(g.shrunk) >= 0.58 { "yes" } else { "no" })
+    |> mutate("sure", |g| 0 - log10(g.padj))
+let look = {x: "shrunk", y: "sure", color_by: "changes", legend: false, title: "Mov10 overexpression",
+    title_align: "center", title_size: 20, axis_size: 17, xlabel: "log2 fold change",
+    ylabel: "-log10 adjusted p-value", width: 600, height: 600}
+save_png(layered_plot(volcano, {...look, layers: [{geom: "point"}]}), "volcano.png")
+
+# Name the ten surest genes.
+let first10 = (surest |> head(10)).gene
+println(f"surest: {join(first10, " ")}")
+let named = volcano |> filter(|g| contains(first10, g.gene))
+save_png(layered_plot(volcano, {...look, layers: [{geom: "point"},
+    {geom: "text", data: named, label: "gene", color: "black", repel: true}]}), "volcano_named.png")
+
+# Save the results.
+write_csv(one, "one_gene.csv")
+write_csv(top, "top_20.csv")
+let spread = level |> mutate("mean", |g| mean(shown |> map(|s| g[s])))
+    |> mutate("sd", |g| stdev(shown |> map(|s| g[s])))
+let z = shown |> reduce(|t, s| t |> mutate(s, |g| (g[s] - g.mean) / g.sd), spread) |> select("gene", ...shown)
+write_csv(z, "heatmap.csv")
+write_csv(volcano |> select("gene", "shrunk", "padj", "changes"), "volcano.csv")
+println("saved one_gene.csv, top_20.csv, heatmap.csv, volcano.csv and the plots")

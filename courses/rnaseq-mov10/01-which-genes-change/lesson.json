@@ -109,7 +109,7 @@
   "explained": [
     "**DESeq2:** the same formulas, and the same search for how much each gene varies. The two agree for all but 61 of 19,748 genes: for 54 of these DESeq2's search did not settle and it took a value from a coarse grid instead (lesson 3 shows them).",
     "The standard errors are then the same for every gene, and the lists of genes that change differ by one gene: BioLang finds 6,512 for the overexpression, DESeq2 the same less FAM110B. The knockdown lists are the same 4,909.",
-    "The likelihood ratio test differs more, also when BioLang is given DESeq2's dispersions: DESeq2 stops its fit of each gene's model earlier. A typical BioLang statistic is right to 10 digits, a DESeq2 one to 2; 434 of DESeq2's are below 0, which this test cannot be. Two genes, C12orf60 and CHN2, are on DESeq2's list and not on BioLang's.",
+    "The likelihood ratio test differs more, also when BioLang is given DESeq2's dispersions: DESeq2 stops its fit of each gene's model earlier. A typical BioLang statistic is right to 10 digits, a DESeq2 one to 2; 434 of DESeq2's are a little below 0, and 9 of BioLang's, for genes with a handful of reads; their p-value is 1. Two genes, C12orf60 and CHN2, are on DESeq2's list and not on BioLang's.",
     "**PyDESeq2:** its search for how much each gene varies goes on to the top of the likelihood, where DESeq2 stops earlier, and BioLang does as DESeq2. So before the genes are compared with each other, its values and BioLang's agree for 72% of genes. Then it fits another curve through them and treats fewer genes as outliers. BioLang follows DESeq2 there too.",
     "None of this changes what you would conclude about MOV10."
   ],

@@ -1,0 +1,39 @@
+# DESeq2 and BioLang differ in one step: how much each gene varies, the
+# dispersion (see lesson 3). Given DESeq2's dispersions, BioLang must give
+# DESeq2's lists and tables. The runner puts them in dispersions.csv.
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+let names = samples.sample
+let groups = samples.group
+let theirs = read_csv("dispersions.csv").dispersion |> map(|d| if d == nil { nil } else { float(d) })
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}), {dispersions: theirs})
+let test = nb_test(fit, "groupoverexpression", {alpha: 0.05})
+let shrunk = nb_shrink(fit, "groupoverexpression")
+let genes = test.results |> select("gene", "padj")
+    |> bind_cols(shrunk.results |> select("log2fc") |> rename("log2fc", "shrunk"))
+let changed = genes |> filter(|g| g.padj != nil && g.padj < 0.05 && abs(g.shrunk) > 0.58)
+let normalized = range(0, 8) |> reduce(|t, i| t |> mutate(names[i], |g| g[names[i]] / fit.size_factors[i]),
+    counts |> rename(colnames(counts)[0], "gene"))
+# DESeq2's plotCounts adds 0.5, so a count of 0 can sit on a log scale.
+let mov10 = (normalized |> filter(|g| g.gene == "MOV10"))[0]
+let one = table(range(0, 8) |> map(|i| {sample: names[i], group: groups[i], count: mov10[names[i]] + 0.5}))
+let surest = genes |> filter(|g| g.padj != nil) |> sort_by(|g| g.padj)
+let first20 = (surest |> head(20)).gene
+let top = normalized |> filter(|g| contains(first20, g.gene))
+let shown = ["OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"]
+let is_changed = set(changed.gene)
+let level = normalized |> filter(|g| contains(is_changed, g.gene)) |> select("gene", ...shown)
+let volcano = genes |> filter(|g| g.padj != nil)
+    |> mutate("changes", |g| if g.padj < 0.05 && abs(g.shrunk) >= 0.58 { "yes" } else { "no" })
+    |> mutate("sure", |g| 0 - log10(g.padj))
+write_csv(one, "one_gene.csv")
+write_csv(top, "top_20.csv")
+let spread = level |> mutate("mean", |g| mean(shown |> map(|s| g[s])))
+    |> mutate("sd", |g| stdev(shown |> map(|s| g[s])))
+let z = shown |> reduce(|t, s| t |> mutate(s, |g| (g[s] - g.mean) / g.sd), spread) |> select("gene", ...shown)
+write_csv(z, "heatmap.csv")
+write_csv(volcano |> select("gene", "shrunk", "padj", "changes"), "volcano.csv")

@@ -1,0 +1,33 @@
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+let levels = ["control", "knockdown", "overexpression"]
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+let any = nb_test(fit, {reduced: model_matrix(samples, "~ 1", {rows: "sample"})}).results
+let changed = any |> filter(|g| g.padj != nil && g.padj < 0.05) |> sort_by(|g| g.padj)
+
+# 1. In the list of the test of all groups, and in neither pairwise list.
+let pairs = ["overexpression", "knockdown"] |> flat_map(|level|
+    (nb_test(fit, {factor: "group", level: level, versus: "control"}, {alpha: 0.05}).results
+        |> filter(|g| g.padj != nil && g.padj < 0.05)).gene)
+let in_pairs = set(pairs)
+println(f"1. {changed |> filter(|g| !contains(in_pairs, g.gene)) |> len()} genes")
+
+# 2. The tree cut into six groups.
+let surest = (changed |> head(1000)).gene
+let level = table({gene: surest})
+    |> left_join(any |> select("gene") |> bind_cols(matrix_to_table(rlog(counts))), "gene")
+let in_group = {control: ["IR.1", "IR.2", "IR.3"], knockdown: ["KD.2", "KD.3"], overexpression: ["OE.1", "OE.2", "OE.3"]}
+let means = levels |> reduce(|t, l| t |> mutate(l, |g| mean(in_group[l] |> map(|s| g[s]))), level)
+    |> select("gene", ...levels)
+
+let agree = cor_matrix(transpose(matrix_from_table(means, levels)), {method: "kendall"})
+let tree = cluster_tree(agree |> mat_map(|r| (1 - r) * (1 - r)), {distance: "given", linkage: "divisive"})
+let six = means |> bind_cols(cut_tree(tree, {groups: 6}) |> select("cluster"))
+    |> mutate("order", |g| join(levels |> sort_by(|l| g[l]), " < "))
+let sizes = range(1, 7) |> map(|k| six |> filter(|g| g.cluster == k) |> len())
+let orders = range(1, 7) |> map(|k| (six |> filter(|g| g.cluster == k)).order |> unique() |> len())
+println(f"2. {join(sizes, ", ")} genes, with {join(orders, ", ")} orders")
