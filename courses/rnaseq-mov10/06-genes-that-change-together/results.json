@@ -1,0 +1,374 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses b1e2c481",
+      "system": "win32 x64",
+      "inputs": "767eac2d73e1f0fd",
+      "seconds": 6.5,
+      "output": "change in some group: 9511 genes\noverexpression: 6512 genes, 6286 of them in the list\nknockdown: 4909 genes, 4790 of them in the list\ncut at 1.0000\ngroup 1: 342 genes\n  control < knockdown < overexpression: 137\n  knockdown < control < overexpression: 205\ngroup 2: 494 genes\n  overexpression < control < knockdown: 399\n  overexpression < knockdown < control: 95\ngroup 3: 85 genes\n  control < overexpression < knockdown: 85\ngroup 4: 79 genes\n  knockdown < overexpression < control: 79\nsaved any.csv, patterns.csv and the plot",
+      "tables": "3fb8e7deffd5b523"
+    },
+    "bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "4776bf01e4f148dc",
+      "seconds": 33.1,
+      "output": "change in some group: 9513 genes\noverexpression: 6511 genes, 6285 of them in the list\nknockdown: 4909 genes, 4790 of them in the list\ncut at 1.0000 \n\n  1   2   3   4 \n342 494  85  79 \nsaved any.csv, patterns.csv and the plot",
+      "tables": "99665e831543c715"
+    },
+    "pydeseq2": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "5bd84a58fdb4fe80",
+      "seconds": 123.9,
+      "output": "change in some group: 9695 genes\noverexpression: 6567 genes, 6377 of them in the list\nknockdown: 4970 genes, 4881 of them in the list\ncut at 1.0000\ngroup 1: 357 genes\n  control < knockdown < overexpression: 143\n  knockdown < control < overexpression: 214\ngroup 2: 479 genes\n  overexpression < control < knockdown: 387\n  overexpression < knockdown < control: 92\ngroup 3: 85 genes\n  control < overexpression < knockdown: 85\ngroup 4: 79 genes\n  knockdown < overexpression < control: 79\nsaved any.csv, patterns.csv and the plot",
+      "tables": "9714a7d1e97eafbd"
+    }
+  },
+  "comparisons": {
+    "bioconductor": [
+      {
+        "table": "any.csv",
+        "column": "stat",
+        "rows": 19748,
+        "same": 11269,
+        "share": 0.5706400648166903,
+        "typical": 0.000657873056826749,
+        "worst": {
+          "row": "AAA1",
+          "ours": 0.1895831058989765,
+          "theirs": -0.0340447753277138
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "any.csv",
+        "column": "pvalue",
+        "rows": 19748,
+        "same": 17872,
+        "share": 0.9050030382823577,
+        "typical": 0.0027940793685950014,
+        "worst": {
+          "row": "DHRS2",
+          "ours": 5.461117320574186e-86,
+          "theirs": 4.50231909263208e-86
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "any.csv",
+        "column": "padj",
+        "rows": 19748,
+        "same": 18969,
+        "share": 0.9605529673891027,
+        "typical": 0.0026116990313306407,
+        "worst": {
+          "row": "DHRS2",
+          "ours": 9.335233947789515e-83,
+          "theirs": 7.69626425694527e-83
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "any.csv",
+        "column": "list",
+        "ours": 9511,
+        "theirs": 9513,
+        "shared": 9511,
+        "rows": 9513,
+        "same": 9511,
+        "share": 0.9997897613791653,
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "control",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 2.1369272741099436e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "knockdown",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 3.817603798501114e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "overexpression",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 3.90780712867999e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "group",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2": [
+      {
+        "table": "any.csv",
+        "column": "stat",
+        "rows": 19748,
+        "same": 300,
+        "share": 0.015191411788535548,
+        "typical": 0.04112540574353786,
+        "worst": {
+          "row": "ALOX12",
+          "ours": -0.004772920356373647,
+          "theirs": 0.01821723661810637
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "any.csv",
+        "column": "pvalue",
+        "rows": 19748,
+        "same": 3533,
+        "share": 0.17890419282965364,
+        "typical": 0.12014010781985925,
+        "worst": {
+          "row": "HNRNPU-AS1",
+          "ours": 5.52527810403512e-9,
+          "theirs": 4.529256187498743e-19
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "any.csv",
+        "column": "padj",
+        "rows": 19748,
+        "same": 3916,
+        "share": 0.19829856187968403,
+        "typical": 0.14644648115921952,
+        "worst": {
+          "row": "A2ML1",
+          "ours": 0.28683549513809076,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "any.csv",
+        "column": "list",
+        "ours": 9511,
+        "theirs": 9695,
+        "shared": 9488,
+        "rows": 9718,
+        "same": 9488,
+        "share": 0.9763325787199012,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "control",
+        "rows": 1024,
+        "same": 35,
+        "share": 0.0341796875,
+        "typical": 0.010430080728963011,
+        "worst": {
+          "row": "HDLBP",
+          "ours": 13.948242043503619,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "knockdown",
+        "rows": 1024,
+        "same": 20,
+        "share": 0.01953125,
+        "typical": 0.013867870181172134,
+        "worst": {
+          "row": "HDLBP",
+          "ours": 13.910094350169388,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "overexpression",
+        "rows": 1024,
+        "same": 45,
+        "share": 0.0439453125,
+        "typical": 0.008837013375683584,
+        "worst": {
+          "row": "HDLBP",
+          "ours": 13.754779728706538,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "group",
+        "rows": 1024,
+        "same": 975,
+        "share": 0.9521484375,
+        "typical": 0,
+        "worst": {
+          "row": "HDLBP",
+          "ours": 2,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "patterns.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/patterns.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-patterns.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-patterns.png"
+      }
+    }
+  },
+  "proof": {
+    "state": "PROVED",
+    "date": "2026-12-23",
+    "inputs": "03acfbb9bfc4e6bb",
+    "rows": [
+      {
+        "table": "any.csv",
+        "column": "stat",
+        "rows": 19748,
+        "same": 10424,
+        "share": 0.5278509216123152,
+        "typical": 0.0008646387939693279,
+        "worst": {
+          "row": "AAA1",
+          "ours": 0.1895831058989765,
+          "theirs": -0.0340447753277138
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "any.csv",
+        "column": "pvalue",
+        "rows": 19748,
+        "same": 17569,
+        "share": 0.8896597123759368,
+        "typical": 0.003280629317136987,
+        "worst": {
+          "row": "DHRS2",
+          "ours": 5.679074299854242e-86,
+          "theirs": 4.50231909263208e-86
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "any.csv",
+        "column": "padj",
+        "rows": 19748,
+        "same": 18686,
+        "share": 0.9462224022685841,
+        "typical": 0.0032389533723632333,
+        "worst": {
+          "row": "DHRS2",
+          "ours": 9.707809608170842e-83,
+          "theirs": 7.69626425694527e-83
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "any.csv",
+        "column": "list",
+        "ours": 9510,
+        "theirs": 9513,
+        "shared": 9510,
+        "rows": 9513,
+        "same": 9510,
+        "share": 0.9996846420687481,
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "control",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 2.1369272741099436e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "knockdown",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 3.817603798501114e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "overexpression",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 3.90780712867999e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "patterns.csv",
+        "column": "group",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "7d31692df68a0fbd"
+  },
+  "problems": []
+}

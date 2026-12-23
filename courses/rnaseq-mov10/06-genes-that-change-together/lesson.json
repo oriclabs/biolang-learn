@@ -1,0 +1,353 @@
+{
+  "schema": 3,
+  "id": "rnaseq-genes-that-change-together",
+  "type": "lesson",
+  "title": "Which genes change together?",
+  "summary": "Test three groups at once with a likelihood ratio test, and sort the genes that change by the shape of their change.",
+  "category": "RNA-seq",
+  "tags": [
+    "likelihood ratio test",
+    "clustering",
+    "expression patterns",
+    "time course",
+    "DESeq2"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "What RNA-seq measures",
+    "Running a script in one of the languages below"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "rnaseq-mov10",
+    "title": "RNA-seq: which genes change",
+    "order": 6
+  },
+  "source": {
+    "title": "Introduction to Differential Gene Expression Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-DGE/",
+    "doi": "10.5281/zenodo.24484892",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the DESeq2 code follow the course. The text and the other code are ours, and the counts are those the study published."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE50499_GEO_Ceman_counts.txt.gz",
+      "title": "Read counts of study GSE50499",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50499/suppl/GSE50499_GEO_Ceman_counts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50499",
+      "bytes": 327885,
+      "sha256": "ee183b666d7f8543f76d4bb297c2b8fa77f8044a88cbfdb7a9261df5986edb20"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "bioconductor",
+      "name": "Bioconductor",
+      "tool": "DESeq2 1.50.2, DEGreport 1.46.0",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "Adapted from the course",
+      "gives": [
+        "dispersions.csv"
+      ],
+      "differences": [
+        {
+          "tables": [
+            "any.csv"
+          ],
+          "columns": [
+            "stat"
+          ],
+          "reason": "SEARCH",
+          "least": 0.55
+        },
+        {
+          "tables": [
+            "any.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "padj"
+          ],
+          "reason": "SEARCH",
+          "least": 0.9
+        },
+        {
+          "tables": [
+            "any.csv"
+          ],
+          "columns": [
+            "list"
+          ],
+          "reason": "SEARCH",
+          "least": 0.99
+        }
+      ]
+    },
+    {
+      "id": "pydeseq2",
+      "name": "Python reference",
+      "tool": "PyDESeq2 0.7.0, numpy, scipy",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no RNA-seq tools. PyDESeq2 has no likelihood ratio test and no rlog, and scipy builds trees only by joining, so the test and the dividing tree are written out, and vst takes rlog's place.",
+      "differences": [
+        {
+          "tables": [
+            "any.csv"
+          ],
+          "columns": [
+            "stat"
+          ],
+          "reason": "METHOD",
+          "least": 0.01
+        },
+        {
+          "tables": [
+            "any.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "padj"
+          ],
+          "reason": "METHOD",
+          "least": 0.05
+        },
+        {
+          "tables": [
+            "any.csv"
+          ],
+          "columns": [
+            "list"
+          ],
+          "reason": "METHOD",
+          "least": 0.9
+        },
+        {
+          "tables": [
+            "patterns.csv"
+          ],
+          "columns": [
+            "control",
+            "knockdown",
+            "overexpression"
+          ],
+          "reason": "METHOD",
+          "least": 0.01
+        },
+        {
+          "tables": [
+            "patterns.csv"
+          ],
+          "columns": [
+            "group"
+          ],
+          "reason": "METHOD",
+          "least": 0.9
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Likelihood ratio test",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/08a_DGE_LRT_results.md"
+    },
+    {
+      "title": "Time course analyses",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/08b_time_course_analyses.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "DESeq2 and DEGreport",
+      "Python"
+    ],
+    "rows": [
+      [
+        "All groups at once",
+        "nb_test(fit, {reduced: model_matrix(samples, \"~ 1\")})",
+        "DESeq(dds, test = \"LRT\", reduced = ~ 1)",
+        "written out"
+      ],
+      [
+        "Steadied log2 levels",
+        "rlog(counts)",
+        "rlog(dds, blind = TRUE)",
+        "dds.vst()"
+      ],
+      [
+        "Rank correlation of genes",
+        "cor_matrix(m, {method: \"kendall\"})",
+        "cor(m, method = \"kendall\"), in degPatterns()",
+        "np.sign() of the differences"
+      ],
+      [
+        "Dividing tree",
+        "cluster_tree(d, {distance: \"given\", linkage: \"divisive\"})",
+        "diana(d), in degPatterns()",
+        "written out"
+      ],
+      [
+        "Groups from the tree",
+        "cut_tree(tree, {height: tree.coefficient})",
+        "cutree(tree, h = tree$dc), in degPatterns()",
+        "written out"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "any.csv",
+      "what": "The test of all three groups, every gene",
+      "columns": [
+        "stat",
+        "pvalue",
+        "padj"
+      ]
+    },
+    {
+      "file": "patterns.csv",
+      "what": "The 1000 surest genes, their means and group",
+      "columns": [
+        "control",
+        "knockdown",
+        "overexpression",
+        "group"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "patterns.png",
+      "what": "The four groups of genes",
+      "step": "Plot each group.",
+      "references": {
+        "bioconductor": "patterns.png",
+        "pydeseq2": "patterns.png"
+      },
+      "notes": {
+        "bioconductor": "degPatterns joins the means with a smooth curve",
+        "pydeseq2": "Drawn with matplotlib"
+      },
+      "numbers": "patterns.csv"
+    }
+  ],
+  "columns": {
+    "stat": "Test statistic",
+    "pvalue": "p-value",
+    "padj": "Adjusted p-value",
+    "control": "Mean of the control",
+    "knockdown": "Mean of the knockdown",
+    "overexpression": "Mean of the overexpression",
+    "group": "Group",
+    "list": "Which genes have padj below 0.05"
+  },
+  "checks": [
+    {
+      "what": "Genes that change in some group",
+      "pattern": "change in some group: (\\d+)",
+      "table": "any.csv"
+    },
+    {
+      "what": "Of the overexpression, in the list",
+      "pattern": "overexpression: \\d+ genes, (\\d+)"
+    },
+    {
+      "what": "Of the knockdown, in the list",
+      "pattern": "knockdown: \\d+ genes, (\\d+)"
+    },
+    {
+      "what": "Genes in group 1",
+      "pattern": "group 1: (\\d+)"
+    },
+    {
+      "what": "Genes in group 2",
+      "pattern": "group 2: (\\d+)"
+    },
+    {
+      "what": "Genes in group 3",
+      "pattern": "group 3: (\\d+)"
+    },
+    {
+      "what": "Genes in group 4",
+      "pattern": "group 4: (\\d+)"
+    }
+  ],
+  "explained": [
+    "**DESeq2 and DEGreport:** the same 1000 genes, the same three means for each, and the same group for every one of them.",
+    "The test differs as in lesson 1: DESeq2 stops its fit of each gene's model earlier. It finds 9,513 genes and BioLang 9,511.",
+    "For genes with a handful of reads both follow the same rule, that a fitted mean is never below half a read, and so both give a few statistics just below 0, 9 in BioLang and 434 in DESeq2. Their p-value is 1.",
+    "**Python:** given DESeq2's dispersions, the test written out in Python gives BioLang's statistic to 13 digits for a typical gene. PyDESeq2's own dispersions are different (see lesson 3), and with them it finds 9,695 genes.",
+    "Its 1000 surest genes share 976 with BioLang's, and 975 of these are in the same group. The means differ by about 1%, because vst takes the place of rlog."
+  ],
+  "proof": {
+    "file": "proof.bl",
+    "with": "bioconductor",
+    "what": "Given DESeq2's dispersions, BioLang sorts the same genes into the same groups. The test's statistic differs as in lesson 1, because DESeq2 stops its fits earlier.",
+    "differences": [
+      {
+        "tables": [
+          "any.csv"
+        ],
+        "columns": [
+          "stat"
+        ],
+        "reason": "SEARCH",
+        "least": 0.5
+      },
+      {
+        "tables": [
+          "any.csv"
+        ],
+        "columns": [
+          "pvalue",
+          "padj"
+        ],
+        "reason": "SEARCH",
+        "least": 0.85
+      },
+      {
+        "tables": [
+          "any.csv"
+        ],
+        "columns": [
+          "list"
+        ],
+        "reason": "SEARCH",
+        "least": 0.99
+      }
+    ]
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "871 genes",
+      "205, 137, 399, 85, 79, 95 genes, with 1, 1, 1, 1, 1, 1 orders"
+    ]
+  }
+}
