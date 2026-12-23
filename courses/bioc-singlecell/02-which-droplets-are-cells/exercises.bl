@@ -1,0 +1,18 @@
+# 1. How many droplets of sample 7 hold a cell?
+let m = read_rds("data/raw-7.rds")
+let counts = sparse_matrix({rows: m.j, cols: m.i, vals: m.x, nrow: m.Dim[1], ncol: m.Dim[0]})
+let tested = empty_droplets(counts, {seed: 100})
+let is_cell = tested.droplets |> filter(|d| d.fdr != nil && d.fdr <= 0.001) |> map(|d| d.droplet)
+println(f"1. {len(is_cell)}")
+
+# 2. How many of them are left with the limits of this lesson?
+let genes = read_rds("data/genes.rds").listData |> table()
+let cells = sc_subset_cells({matrix: counts, n_cells: 0, n_genes: 0}, is_cell).matrix
+let qc = cell_qc(cells, genes.SYMBOL, "mt-")
+let logs = |v| v |> map(|x| log(x))
+let low = |v| exp(median(logs(v)) - 3 * mad(logs(v)))
+let least_sum = low(qc.total_counts)
+let least_genes = low(qc.n_genes)
+let most_mito = median(qc.pct_mito) + 3 * mad(qc.pct_mito)
+let kept = qc |> filter(|c| c.total_counts >= least_sum && c.n_genes >= least_genes && c.pct_mito <= most_mito)
+println(f"2. {len(kept)}")

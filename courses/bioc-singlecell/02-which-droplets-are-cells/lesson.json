@@ -1,0 +1,591 @@
+{
+  "schema": 3,
+  "id": "singlecell-which-droplets-are-cells",
+  "type": "lesson",
+  "title": "Which droplets are cells?",
+  "summary": "Go from 522,554 droplets to 2,474 good cells: test each droplet against the loose RNA, set limits from the data, choose genes, draw maps and look for doublets.",
+  "category": "Single cell",
+  "tags": [
+    "single cell",
+    "quality control",
+    "empty droplets",
+    "UMAP",
+    "doublets"
+  ],
+  "level": "Intermediate",
+  "minutes": 75,
+  "needs": [
+    "The lesson \"One object for all of it\"",
+    "What a median is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "bioc-singlecell",
+    "title": "Single-cell RNA-seq with Bioconductor",
+    "order": 2
+  },
+  "source": {
+    "title": "Introduction to single-cell analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-scrnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps, the R code and the figures follow the course's second episode. The text, the exercises and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/raw-5.rds",
+      "title": "Counts of every droplet of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/3035",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 52230561,
+      "sha256": "b9467dfde1a28a34d03d4ab8c4b36fa03470716122643635bb4f148f2ddec51e"
+    },
+    {
+      "path": "data/genes.rds",
+      "title": "Identifier and symbol of each gene",
+      "url": "https://experimenthub.bioconductor.org/fetch/3083",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 234878,
+      "sha256": "6aa51706d34ea4ec7eb6a65b05418a8cc105a4a5e05a5b9010a0eca78adc8ccd"
+    },
+    {
+      "path": "data/counts-5.rds",
+      "title": "Counts of the cells the authors kept in sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/2985",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 29233326,
+      "sha256": "c247ef8514c493e3c7b061f391a32629615df74f6703372724f50bd16b62a8a0"
+    },
+    {
+      "path": "data/raw-7.rds",
+      "title": "Counts of every droplet of sample 7, for the exercises",
+      "url": "https://experimenthub.bioconductor.org/fetch/3037",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 36477192,
+      "sha256": "673802cb9047cbbe717c2a3ca0c42cea6cf440141b7bdc5dba5718acccd9d2ed"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "singlecell-qc",
+      "name": "Bioconductor",
+      "tool": "DropletUtils 1.32.1, scrapper 1.6.3, scater 1.40.2 and scDblFinder 1.26.9",
+      "file": "reference/scrapper.R",
+      "run": "Rscript scrapper.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "note": "The course looks the mitochondrial genes up in the Ensembl database; here their symbols are used, which gives the same 13.",
+      "differences": [
+        {
+          "tables": [
+            "cells.csv"
+          ],
+          "columns": [
+            "sum",
+            "detected",
+            "mito"
+          ],
+          "reason": "RANDOM",
+          "least": 0.97
+        },
+        {
+          "tables": [
+            "limits.csv"
+          ],
+          "columns": [
+            "sum",
+            "mito"
+          ],
+          "reason": "RANDOM",
+          "least": 0
+        },
+        {
+          "tables": [
+            "doublets.csv"
+          ],
+          "columns": [
+            "cells",
+            "sum",
+            "detected"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "doublet_cells.csv"
+          ],
+          "columns": [
+            "score"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "doublet_cells.csv"
+          ],
+          "columns": [
+            "class"
+          ],
+          "reason": "METHOD",
+          "least": 0.95
+        }
+      ]
+    },
+    {
+      "id": "scanpy-qc",
+      "name": "Python reference",
+      "tool": "scanpy 1.12.6, with SciPy for the test of the droplets",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Scanpy has no test for empty droplets, so the program writes one out. It takes the knee from R.",
+      "differences": [
+        {
+          "tables": [
+            "cells.csv"
+          ],
+          "columns": [
+            "sum",
+            "detected",
+            "mito"
+          ],
+          "reason": "RANDOM",
+          "least": 0.97
+        },
+        {
+          "tables": [
+            "limits.csv"
+          ],
+          "columns": [
+            "sum",
+            "detected",
+            "mito"
+          ],
+          "reason": "RANDOM",
+          "least": 0
+        },
+        {
+          "tables": [
+            "varying.csv"
+          ],
+          "columns": [
+            "mean",
+            "variance",
+            "fitted",
+            "residual"
+          ],
+          "reason": "RANDOM",
+          "least": 0.2
+        },
+        {
+          "tables": [
+            "explained.csv"
+          ],
+          "columns": [
+            "pct_var"
+          ],
+          "reason": "RANDOM",
+          "least": 0.5
+        },
+        {
+          "tables": [
+            "doublets.csv"
+          ],
+          "columns": [
+            "cells"
+          ],
+          "reason": "RANDOM",
+          "least": 0
+        },
+        {
+          "tables": [
+            "doublet_cells.csv"
+          ],
+          "columns": [
+            "score"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "doublet_cells.csv"
+          ],
+          "columns": [
+            "class"
+          ],
+          "reason": "RANDOM",
+          "least": 0.98
+        }
+      ],
+      "without": [
+        "curve.csv"
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Exploratory data analysis and quality control",
+      "url": "https://github.com/carpentries-incubator/bioc-scrnaseq/blob/main/episodes/eda_qc.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "scanpy"
+    ],
+    "rows": [
+      [
+        "Knee and inflection",
+        "barcode_ranks(totals)",
+        "barcodeRanks(counts)",
+        "(none)"
+      ],
+      [
+        "Test the droplets",
+        "empty_droplets(counts)",
+        "emptyDrops(counts)",
+        "(none)"
+      ],
+      [
+        "Measure each cell",
+        "cell_qc(counts, symbols, \"mt-\")",
+        "computeRnaQcMetrics(counts)",
+        "sc.pp.calculate_qc_metrics(adata)"
+      ],
+      [
+        "Normalise",
+        "normalize_total(m, target) |> log1p_transform(2)",
+        "normalizeRnaCounts.se(sce)",
+        "sc.pp.normalize_total; sc.pp.log1p"
+      ],
+      [
+        "Variances and their curve",
+        "gene_variances(logcounts)",
+        "modelGeneVariances(logcounts)",
+        "sc.pp.highly_variable_genes(adata)"
+      ],
+      [
+        "Principal components",
+        "sc_pca(m, 25)",
+        "runPca.se(sce)",
+        "sc.pp.pca(adata)"
+      ],
+      [
+        "Maps",
+        "tsne(scores), umap(scores)",
+        "runTsne.se(sce), runUmap.se(sce)",
+        "sc.tl.tsne(adata), sc.tl.umap(adata)"
+      ],
+      [
+        "Doublets",
+        "doublet_score(counts, {components: 30, details: true})",
+        "scDblFinder(sce)",
+        "sc.pp.scrublet(adata)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "curve.csv",
+      "rows": "measures",
+      "what": "The curve of the droplets",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "limits.csv",
+      "rows": "limits",
+      "what": "The limits, and the cells they keep",
+      "columns": [
+        "sum",
+        "detected",
+        "mito",
+        "kept"
+      ]
+    },
+    {
+      "file": "varying.csv",
+      "rows": "genes",
+      "what": "The 20 genes that vary most for their mean",
+      "columns": [
+        "symbol",
+        "mean",
+        "variance",
+        "fitted",
+        "residual"
+      ]
+    },
+    {
+      "file": "explained.csv",
+      "rows": "components",
+      "what": "Variance held by each component",
+      "columns": [
+        "pct_var"
+      ]
+    },
+    {
+      "file": "doublets.csv",
+      "rows": "kinds",
+      "what": "Doublets and other cells",
+      "columns": [
+        "cells",
+        "sum",
+        "detected"
+      ]
+    },
+    {
+      "file": "cells.csv",
+      "rows": "cells",
+      "what": "Every droplet that holds a cell",
+      "columns": [
+        "sum",
+        "detected",
+        "mito"
+      ]
+    },
+    {
+      "file": "doublet_cells.csv",
+      "rows": "cells",
+      "what": "Doublet score of each kept cell",
+      "columns": [
+        "score",
+        "class"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "knee.png",
+      "what": "The droplets by rank and total count, with the knee (blue) and the inflection (red)",
+      "step": "Rank the droplets.",
+      "references": {
+        "singlecell-qc": "knee.png",
+        "scanpy-qc": "knee.png"
+      }
+    },
+    {
+      "file": "qc_sum.png",
+      "what": "Total count of each cell",
+      "step": "Set the limits.",
+      "references": {
+        "singlecell-qc": "qc_sum.png",
+        "scanpy-qc": "qc_sum.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "qc_detected.png",
+      "what": "Genes found in each cell",
+      "step": "Set the limits.",
+      "references": {
+        "singlecell-qc": "qc_detected.png",
+        "scanpy-qc": "qc_detected.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "qc_mito.png",
+      "what": "Share of counts from mitochondria",
+      "step": "Set the limits.",
+      "references": {
+        "singlecell-qc": "qc_mito.png",
+        "scanpy-qc": "qc_mito.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "qc_both.png",
+      "what": "Share from mitochondria against total count",
+      "step": "Set the limits.",
+      "references": {
+        "singlecell-qc": "qc_both.png",
+        "scanpy-qc": "qc_both.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "size_factors.png",
+      "what": "The size factors",
+      "step": "Make the cells comparable.",
+      "references": {
+        "singlecell-qc": "size_factors.png",
+        "scanpy-qc": "size_factors.png"
+      }
+    },
+    {
+      "file": "variances.png",
+      "what": "Variance of each gene against its mean, and the curve",
+      "step": "Find the genes that vary.",
+      "references": {
+        "singlecell-qc": "variances.png",
+        "scanpy-qc": "variances.png"
+      }
+    },
+    {
+      "file": "explained.png",
+      "what": "Variance held by each component",
+      "step": "Reduce to 25 dimensions.",
+      "references": {
+        "singlecell-qc": "explained.png",
+        "scanpy-qc": "explained.png"
+      },
+      "numbers": "explained.csv"
+    },
+    {
+      "file": "pca_sum.png",
+      "what": "The first two components, coloured by total count",
+      "step": "Reduce to 25 dimensions.",
+      "references": {
+        "singlecell-qc": "pca_sum.png",
+        "scanpy-qc": "pca_sum.png"
+      }
+    },
+    {
+      "file": "pca_hbax.png",
+      "what": "The first two components, coloured by Hba-x",
+      "step": "Reduce to 25 dimensions.",
+      "references": {
+        "singlecell-qc": "pca_hbax.png",
+        "scanpy-qc": "pca_hbax.png"
+      }
+    },
+    {
+      "file": "pca_three.png",
+      "what": "The first three components in pairs",
+      "step": "Reduce to 25 dimensions.",
+      "references": {
+        "singlecell-qc": "pca_three.png",
+        "scanpy-qc": "pca_three.png"
+      }
+    },
+    {
+      "file": "tsne.png",
+      "what": "t-SNE of the cells",
+      "step": "Draw a map.",
+      "references": {
+        "singlecell-qc": "tsne.png",
+        "scanpy-qc": "tsne.png"
+      }
+    },
+    {
+      "file": "tsne_sox17.png",
+      "what": "t-SNE, coloured by Sox17",
+      "step": "Draw a map.",
+      "references": {
+        "singlecell-qc": "tsne_sox17.png",
+        "scanpy-qc": "tsne_sox17.png"
+      }
+    },
+    {
+      "file": "umap.png",
+      "what": "UMAP of the cells",
+      "step": "Draw a map.",
+      "references": {
+        "singlecell-qc": "umap.png",
+        "scanpy-qc": "umap.png"
+      }
+    },
+    {
+      "file": "umap_author.png",
+      "what": "UMAP of the cells the authors kept",
+      "step": "Map the authors' cells the same way.",
+      "references": {
+        "singlecell-qc": "umap_author.png",
+        "scanpy-qc": "umap_author.png"
+      }
+    },
+    {
+      "file": "tsne_doublets.png",
+      "what": "t-SNE, with the doublets marked",
+      "step": "Look for doublets.",
+      "references": {
+        "singlecell-qc": "tsne_doublets.png",
+        "scanpy-qc": "tsne_doublets.png"
+      },
+      "numbers": "doublet_cells.csv"
+    },
+    {
+      "file": "doublet_score.png",
+      "what": "Genes found against total count, coloured by doublet score",
+      "step": "Look for doublets.",
+      "references": {
+        "singlecell-qc": "doublet_score.png",
+        "scanpy-qc": "doublet_score.png"
+      },
+      "numbers": "doublet_cells.csv"
+    },
+    {
+      "file": "doublet_class.png",
+      "what": "Genes found against total count, with the doublets marked",
+      "step": "Look for doublets.",
+      "references": {
+        "singlecell-qc": "doublet_class.png",
+        "scanpy-qc": "doublet_class.png"
+      },
+      "numbers": "doublet_cells.csv"
+    }
+  ],
+  "columns": {
+    "value": "Value",
+    "sum": "Total count",
+    "detected": "Genes found",
+    "mito": "Share from mitochondria",
+    "kept": "Cells kept",
+    "symbol": "Symbol",
+    "mean": "Mean",
+    "variance": "Variance",
+    "fitted": "Usual variance",
+    "residual": "Above the usual",
+    "pct_var": "Variance (%)",
+    "cells": "Cells",
+    "score": "Doublet score",
+    "class": "Kind"
+  },
+  "checks": [
+    {
+      "what": "Droplets with a cell",
+      "pattern": "(\\d+) droplets hold a cell"
+    },
+    {
+      "what": "Variance in 8 components",
+      "pattern": "the first 8 hold ([\\d.]+)% of the variance"
+    }
+  ],
+  "explained": [
+    "**Which droplets are cells: the draws are random.** BioLang calls 3,395, R 3,396 and Python 3,380. With other seeds R itself gives 3,383 to 3,401. 3,378 of the cells are the same in BioLang and R; the ones that differ are weak droplets near the limit, and none of them passes the quality limits.",
+    "**The limits follow the cells.** They are medians over all called cells, so a few other weak cells move them a little: 5,389 counts in BioLang and 5,378 in R. From the same cells the programs give the same limits. BioLang and R keep the same 2,474 cells, and Python all but one of them.",
+    "**From there on the numbers are the same.** Means, variances, the fitted curve and the variance of the components agree with R to ten digits. Python's differ from the third digit on, since it has one cell less.",
+    "**Doublets: R uses another method.** BioLang and Python follow Scrublet and call 8 and 6; scDblFinder calls 74 and includes 7 of BioLang's 8. BioLang chooses the genes by the curve above, scanpy by its own rule, so their scores differ too.",
+    "**The maps cannot be compared number by number.** t-SNE and UMAP start from random places. Compare which cells form groups, not where the groups lie."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "3185",
+      "2971"
+    ]
+  }
+}

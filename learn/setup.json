@@ -80,6 +80,26 @@
     "install": "pip install pandas scipy networkx rdata matplotlib",
     "check": "python -c \"import scipy; print(scipy.__version__)\""
   },
+  "singlecell-object": {
+    "needs": "R 4.6 or later",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"SingleCellExperiment\", \"scater\"))",
+    "check": "Rscript -e \"packageVersion('SingleCellExperiment')\""
+  },
+  "singlecell-qc": {
+    "needs": "R 4.6 or later",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DropletUtils\", \"scrapper\", \"scater\", \"scDblFinder\"))",
+    "check": "Rscript -e \"packageVersion('scrapper')\""
+  },
+  "scanpy-qc": {
+    "needs": "Python 3.12 or later",
+    "install": "pip install \"scanpy[scrublet]\" rdata",
+    "check": "python -c \"import scanpy; print(scanpy.__version__)\""
+  },
+  "scanpy-object": {
+    "needs": "Python 3.12 or later",
+    "install": "pip install anndata rdata matplotlib",
+    "check": "python -c \"import anndata; print(anndata.__version__)\""
+  },
   "gviz": {
     "needs": "R 4.5 or later",
     "install": "install.packages(c(\"BiocManager\", \"ggplot2\"))\nBiocManager::install(c(\"rtracklayer\", \"Gviz\"))",
