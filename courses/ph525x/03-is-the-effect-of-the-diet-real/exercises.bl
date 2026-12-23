@@ -1,0 +1,12 @@
+# The answers to the exercises.
+let few = read_csv("data/femaleMiceWeights.csv")
+let of_diet = |diet| few |> filter(|m| m.Diet == diet) |> col("Bodyweight")
+
+# 1. Only one tail counts. You must decide this before you see the data.
+println(f"1. {ttest(of_diet("hf"), of_diet("chow"), {alternative: "greater"}).p_value:.4f}")
+
+# 2. Males and females on chow.
+let chow = read_csv("data/mice_pheno.csv") |> filter(|m| m.Diet == "chow" && m.Bodyweight != nil)
+let of_sex = |sex| chow |> filter(|m| m.Sex == sex) |> col("Bodyweight")
+let test = ttest(of_sex("M"), of_sex("F"))
+println(f"2. {mean(of_sex("M")) - mean(of_sex("F")):.2f} g, {test.confidence_interval.lower:.2f} to {test.confidence_interval.upper:.2f}")

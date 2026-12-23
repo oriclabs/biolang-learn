@@ -1,0 +1,288 @@
+{
+  "schema": 3,
+  "id": "ph525x-random-variables",
+  "type": "lesson",
+  "title": "Could chance alone make this difference?",
+  "summary": "Pick mice from a population ten thousand times, see what chance does without any diet, and learn what a p-value counts.",
+  "category": "Statistics",
+  "tags": [
+    "p-value",
+    "null hypothesis",
+    "simulation",
+    "distribution"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "Nothing: this is the first lesson"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 1
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Random variables\". The text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/femaleMiceWeights.csv",
+      "title": "Weights of 24 female mice on two diets",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/femaleMiceWeights.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 252,
+      "sha256": "189ac1ce9a5b92c6e5e2c3d73841b1ff8dadecc2f39eef3299bf12f0850f8929"
+    },
+    {
+      "path": "data/femaleControlsPopulation.csv",
+      "title": "Weights of 225 female mice on chow",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/femaleControlsPopulation.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 1329,
+      "sha256": "368ec7be8fb67cbe63ad4f3f81eaab2bf46a2efd45c84e33f7ee33b0bcb75d25"
+    },
+    {
+      "path": "data/father.son.rda",
+      "title": "Heights of 1,078 fathers and sons, collected by Karl Pearson",
+      "url": "https://raw.githubusercontent.com/cran/UsingR/756cf817e19d6e66e57e1511475e6a9562c3598b/data/father.son.rda",
+      "page": "https://cran.r-project.org/package=UsingR",
+      "bytes": 12280,
+      "sha256": "5a73beaa8d0240b029742cd798eed84d41787ac61a403b4ab9b74a730583e155"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Random variables",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/inference/random_variables.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib",
+      "name": "R",
+      "tool": "dplyr and rafalib",
+      "file": "reference/rafalib.R",
+      "run": "Rscript rafalib.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy-rdata",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib, rdata",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "diets.csv",
+      "rows": "diets",
+      "what": "The two diets",
+      "columns": [
+        "mice",
+        "mean",
+        "sd",
+        "lightest",
+        "heaviest"
+      ]
+    },
+    {
+      "file": "picked.csv",
+      "rows": "values",
+      "what": "Means of three samples and ten heights",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "null.csv",
+      "rows": "whole grams",
+      "what": "The null distribution",
+      "columns": [
+        "count"
+      ]
+    },
+    {
+      "file": "heights.csv",
+      "rows": "heights in inches",
+      "what": "Share of the fathers at most this tall",
+      "columns": [
+        "share"
+      ]
+    },
+    {
+      "file": "hundred.csv",
+      "rows": "differences",
+      "what": "The first hundred differences",
+      "columns": [
+        "difference",
+        "y"
+      ]
+    },
+    {
+      "file": "answers.csv",
+      "rows": "quantities",
+      "what": "The difference and its p-values",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "heights_ecdf.svg",
+      "what": "Share of the fathers up to each height",
+      "step": "Describe many numbers by their distribution.",
+      "references": {
+        "rafalib": "heights_ecdf.svg",
+        "pandas-scipy-rdata": "heights_ecdf.svg"
+      },
+      "numbers": "heights.csv"
+    },
+    {
+      "file": "heights.svg",
+      "what": "Heights of the fathers",
+      "step": "Describe many numbers by their distribution.",
+      "references": {
+        "rafalib": "heights.svg",
+        "pandas-scipy-rdata": "heights.svg"
+      }
+    },
+    {
+      "file": "null_grows.svg",
+      "what": "The first hundred differences without a diet",
+      "step": "Watch the null distribution grow.",
+      "references": {
+        "rafalib": "null_grows.svg",
+        "pandas-scipy-rdata": "null_grows.svg"
+      },
+      "numbers": "hundred.csv"
+    },
+    {
+      "file": "null.svg",
+      "what": "Ten thousand differences without a diet, and the real one",
+      "step": "Mark the difference of the diets.",
+      "references": {
+        "rafalib": "null.svg",
+        "pandas-scipy-rdata": "null.svg"
+      },
+      "numbers": "null.csv"
+    }
+  ],
+  "columns": {
+    "mice": "Mice",
+    "mean": "Mean",
+    "sd": "SD",
+    "lightest": "Lightest",
+    "heaviest": "Heaviest",
+    "value": "Value",
+    "count": "Differences",
+    "share": "Share",
+    "difference": "Difference",
+    "y": "Place in the pile"
+  },
+  "checks": [
+    {
+      "what": "Difference between the diets",
+      "pattern": "difference: ([\\d.]+) g"
+    },
+    {
+      "what": "Chance differences as large",
+      "pattern": "(\\d+) of 10000 differences"
+    },
+    {
+      "what": "Tall men",
+      "pattern": "72 inches: (\\d+) men"
+    },
+    {
+      "what": "p-value by the normal curve",
+      "pattern": "p-value of ([\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Pick 12 mice",
+        "sample(population, 12)",
+        "sample(population, 12)",
+        "rng.choice(population, 12, replace=False)"
+      ],
+      [
+        "Start the random numbers",
+        "set_seed(1)",
+        "set.seed(1)",
+        "rng = np.random.default_rng(1)"
+      ],
+      [
+        "Repeat",
+        "range(0, 10000) |> map(|i| chance())",
+        "replicate(10000, chance())",
+        "[chance() for _ in range(10000)]"
+      ],
+      [
+        "Histogram",
+        "layered_plot(t, {layers: [{geom: \"histogram\", breaks: \"Sturges\"}]})",
+        "hist(x)",
+        "ax.hist(x, bins=\"sturges\")"
+      ],
+      [
+        "Area under the normal curve",
+        "pnorm(x, mean, sd)",
+        "pnorm(x, mean, sd)",
+        "norm.cdf(x, mean, sd)"
+      ],
+      [
+        "Mean and SD",
+        "mean(x), stdev(x)",
+        "mean(x), sd(x)",
+        "x.mean(), x.std(ddof=1)"
+      ]
+    ]
+  },
+  "explained": [
+    "**The same random numbers.** R, BioLang and Python draw from the same generator, started in the same way: `set.seed(1)` in R, `set_seed(1, {generator: \"R\"})` here, and a small class in the Python program. So all three pick the same mice, and every table agrees.",
+    "**The book's numbers.** R 3.6 changed how `sample` picks. The book was printed before, so its numbers differ a little from ours. Ours are those of R 4.5.",
+    "**The seed.** The course sets no seed in its text, but its file sets `set.seed(1)` out of sight. We use the same.",
+    "**The pile of numbers.** The course's plot stops at 30, but the middle column holds 39 numbers, so R cuts off its top. BioLang and Python show all of it.",
+    "**The figures.** R's own graphics, BioLang's `base` theme and matplotlib differ only in fonts, axis marks and spacing."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "14.0%",
+      "51%"
+    ]
+  }
+}

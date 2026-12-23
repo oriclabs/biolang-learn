@@ -80,6 +80,17 @@
     "install": "pip install pandas scipy networkx rdata matplotlib",
     "check": "python -c \"import scipy; print(scipy.__version__)\""
   },
+  "streme": {
+    "needs": "R 4.5 or later, and Docker or Podman",
+    "text": "STREME and Tomtom run in the image of the <a href=\"https://meme-suite.org/meme/doc/copyright.html\">MEME Suite</a>, which the program pulls (4 GB). It is free for non-profit use; others need a licence. Install <a href=\"https://docs.docker.com/get-docker/\">Docker</a> or <a href=\"https://podman.io/\">Podman</a> and start it before running. With Podman, set the variable <code>CONTAINER</code> to <code>podman</code>.",
+    "install": "install.packages(c(\"BiocManager\", \"ggplot2\", \"ggseqlogo\", \"jsonlite\"))\nBiocManager::install(c(\"ChIPseeker\", \"ChIPpeakAnno\", \"Biostrings\", \"universalmotif\", \"TxDb.Mmusculus.UCSC.mm10.knownGene\"))",
+    "check": "docker version"
+  },
+  "memelite": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas memelite matplotlib",
+    "check": "python -c \"import memelite; print(memelite.__version__)\""
+  },
   "singlecell-object": {
     "needs": "R 4.6 or later",
     "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"SingleCellExperiment\", \"scater\"))",
@@ -139,6 +150,26 @@
     "needs": "Python 3.12 or later",
     "install": "pip install anndata rdata matplotlib",
     "check": "python -c \"import anndata; print(anndata.__version__)\""
+  },
+  "peak-homework-r": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"tidyr\", \"stringr\", \"ggplot2\", \"pheatmap\", \"ggrepel\", \"UpSetR\"))\nBiocManager::install(c(\"DESeq2\", \"ChIPpeakAnno\"))",
+    "check": "Rscript -e \"packageVersion('DESeq2')\""
+  },
+  "pydeseq2-homework": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2 matplotlib matplotlib-venn",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "peak-homework-2-r": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"ggplot2\"))\nBiocManager::install(c(\"DiffBind\", \"ChIPseeker\", \"TxDb.Mmusculus.UCSC.mm10.knownGene\"))",
+    "check": "Rscript -e \"packageVersion('DiffBind')\""
+  },
+  "pydeseq2-homework-2": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2 rdata matplotlib",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
   },
   "gviz": {
     "needs": "R 4.5 or later",
@@ -286,6 +317,11 @@
     "needs": "Python 3.11 or later",
     "install": "pip install pandas scipy matplotlib openpyxl",
     "check": "python -c \"import openpyxl, scipy; print(openpyxl.__version__)\""
+  },
+  "rafalib": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"rafalib\"))",
+    "check": "Rscript -e \"packageVersion('rafalib')\""
   },
   "pandas-scipy": {
     "needs": "Python 3.11 or later",

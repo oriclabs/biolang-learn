@@ -1,0 +1,18 @@
+# The answers to the exercises. Each is found by changing one thing in the lesson's program.
+
+# 1. The PCA without the chromosomes X and Y.
+let raw = read_tsv("data/multiBAMsummary.tab")
+let chrom = columns(raw)[0]
+let names = ["cKO_1", "cKO_2", "cKO_3", "cKO_i1", "cKO_i2", "cKO_i3", "WT_1", "WT_2", "WT_3", "WT_i1", "WT_i2", "WT_i3"]
+let counts = names |> reduce(|t, n| rename(t, f"'{n}'", n), raw |> filter(|r| r[chrom] != "chrX" && r[chrom] != "chrY")
+    |> mutate("bin", |r| f"{r[chrom]}:{r[\"'start'\"]}") |> select(["bin", ...names |> map(|n| f"'{n}'")]))
+let p = matrix_from_table(to_table(vst(counts, {nsub: 1000, trend: "local"})), names) |> transpose() |> pca(2)
+let second = p.scores |> map(|r| r[1])
+let far = argmax(second |> map(|v| abs(v)))
+println(f"1. {names[far]} lies farthest away on it, cKO_i3 at {round(100 * abs(second[5] / second[far]))}% of its distance; it holds {round(100 * p.explained_variance_ratio[1])}%")
+
+# 2. The regions of two or three replicates.
+let peaks = |k| read_tsv(f"data/cKO_H3K27ac_ChIPseq_REP{k}_peaks.narrowPeak", {header: false})
+    |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end") |> select(["chrom", "start", "end"])
+let regions = interval_membership({one: peaks(1), two: peaks(2), three: peaks(3)})
+println(f"2. {len(regions |> filter(|r| r.n_sets > 1))} of {len(regions)} regions")

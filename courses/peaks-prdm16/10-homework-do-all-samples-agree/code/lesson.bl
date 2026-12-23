@@ -1,0 +1,105 @@
+# Do all samples agree with the call? The course's second homework judges three sites by eye, from one sample of each group,
+# and says where changed sites lie. Here all six samples and the numbers behind the words are asked.
+# ChIP-seq of H3K27ac in mouse cortex: three normal (WT) samples and three without PRDM16 (cKO).
+
+# Read the reads at every site.
+# As in the lesson on which peaks change: the reads of the control taken off, and every sample scaled to the same depth.
+let db = read_rds("data/dbObj.rds")
+let samples = db.samples.SampleID
+let reads = db.class[7] |> map(|v| float(v))  # the eighth row holds the reads of each sample
+let factors = reads |> map(|v| v / mean(reads))
+let place = db.peaks[0]
+let sites = table({chrom: place.Chr, start: place.Start |> map(|v| int(v)), end: place.End |> map(|v| int(v))})
+    |> mutate("site", |s| f"{s.chrom}:{s.start}-{s.end}")
+let counts = enumerate(samples) |> reduce(|t, s| {
+    let p = db.peaks[s[0]]
+    let less = zip(p.Reads, p.cReads) |> map(|v| max([v[0] - v[1], 0]))
+    t |> mutate(s[1], |r| less[r.at])
+}, table({site: sites.site, at: range(0, len(sites))})) |> drop_cols("at")
+println(f"{len(counts)} sites in {len(samples)} samples")
+
+# Look at the three sites in all six samples.
+let asked = ["chr13:64400764-64401164", "chr1:131492210-131492610", "chr7:130677389-130677789"]
+let at = asked |> map(|s| index_of(sites.site, s))
+let shown = table(asked |> enumerate() |> flat_map(|a| enumerate(samples) |> map(|s| {
+    key: f"{a[1]} {s[1]}", site: a[1], sample: s[1], group: split(s[1], "_")[0], reads: counts[s[1]][at[a[0]]] / factors[s[0]]
+})))
+asked |> each(|a| println(f"{a}: " + ((shown |> filter(|r| r.site == a) |> map(|r| f"{r.sample} {round(r.reads)}")) |> join(", "))))
+let names = samples |> map(|s| replace(s, "_REP", " "))
+save_svg(layered_plot(shown |> mutate("sample", |r| replace(r.sample, "_REP", " ")), {
+    x: "sample", y: "reads", fill_by: "group", x_levels: names, palette: {WT: "#0000B2", cKO: "#FF8C00"},
+    facet_by: "site", facet_levels: asked, theme: "bw", width: 900, height: 400, xlabel: "", ylabel: "Reads, less the control", legend_title: "",
+    layers: [{geom: "col"}]}), "three_sites.svg")
+
+# Test them.
+let design = model_matrix(db.samples |> select(["SampleID", "Condition"]), "~ Condition", {rows: "SampleID", reference: {Condition: "WT"}})
+let tested = nb_test(nb_fit(counts, design, {size_factors: factors, trend: "local"}), "ConditioncKO").results |> mutate("pvalue", |r| r.pvalue ?? 1.0)
+let fdr = p_adjust(tested.pvalue, "bh")
+let mean_of = |a, g| mean((shown |> filter(|r| r.site == a && r.group == g)).reads)
+let judged = table(enumerate(asked) |> map(|a| {site: a[1], times: mean_of(a[1], "cKO") / mean_of(a[1], "WT"), pvalue: tested.pvalue[at[a[0]]], fdr: fdr[at[a[0]]]}))
+judged |> each(|j| println(f"{j.site}: cKO over WT {j.times:.2f}, p-value {j.pvalue:.1e}, FDR {j.fdr:.4f}"))
+
+# See how many sites lie near the limit.
+let limits = [[0, 0.01], [0.01, 0.04], [0.04, 0.05], [0.05, 0.06], [0.06, 0.1]] |> map(|l| {
+    range: f"{l[0]} to {l[1]}", sites: len(fdr |> filter(|f| f <= l[1] && (f > l[0] || l[0] == 0)))
+}) |> table()
+limits |> each(|l| println(f"FDR {l.range}: {l.sites} sites"))
+
+# Name the kind of place of every changed site.
+# As in the lesson on what the changes are for, with the course's own two lists.
+let listed = |file, name| read_bed(file) |> collect() |> to_table() |> select(["chrom", "start", "end"]) |> mutate("change", |s| name) |> to_records()
+let changed = table([...listed("data/cKO_enriched.bed", "up"), ...listed("data/WT_enriched.bed", "down")])
+if !file_exists("data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite") {
+    untar("data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz", "data", "TxDb.Mmusculus.UCSC.mm10.knownGene/inst/extdata/")
+}
+let txdb = sqlite("data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite", {read_only: true})
+let model = sql(txdb, """
+WITH tx AS (SELECT t.*, g.gene_id FROM transcript t LEFT JOIN gene g USING (_tx_id))
+SELECT tx_chrom AS chrom, 'transcript' AS feature, tx_start AS start, tx_end AS end, tx_strand AS strand, tx_name AS transcript_id, gene_id FROM tx
+UNION ALL SELECT tx_chrom, 'exon', exon_start, exon_end, tx_strand, tx_name, gene_id FROM splicing JOIN tx USING (_tx_id) JOIN exon USING (_exon_id)
+UNION ALL SELECT tx_chrom, 'CDS', cds_start, cds_end, tx_strand, tx_name, gene_id FROM splicing JOIN tx USING (_tx_id) JOIN cds USING (_cds_id)""")
+let parts = transcript_parts(model, {downstream: 300})
+let transcripts = parts |> filter(|p| p.part == "transcript")
+# Where a site covers the starts of several genes, the first in this list is taken. ChIPseeker lists them by gene ID, as text.
+let of_genes = transcripts |> filter(|t| t.gene_id != "") |> rename("gene_id", "gene") |> select(["chrom", "start", "end", "strand", "gene"]) |> sort_by(|t| t.gene)
+let regions = parts |> filter(|p| p.part != "transcript" && (p.part != "downstream" || p.gene_id != ""))
+let kinds = ["five_prime_utr", "three_prime_utr", "exon", "intron", "downstream"]
+let feature = |p| {
+    let d = abs(p.distance_to_tss)
+    if d <= 1000 { "Promoter (<=1kb)" } else if d <= 2000 { "Promoter (1-2kb)" } else if d <= 3000 { "Promoter (2-3kb)" }
+    else if p.part == "five_prime_utr" { "5' UTR" } else if p.part == "three_prime_utr" { "3' UTR" }
+    else if p.part == "exon" { if p.part_number == 1 { "1st Exon" } else { "Other Exon" } }
+    else if p.part == "intron" { if p.part_number == 1 { "1st Intron" } else { "Other Intron" } }
+    else if p.part == "downstream" { "Downstream (<=300)" } else { "Distal Intergenic" }
+}
+let annotated = nearest_tss(changed, of_genes) |> filter(|p| p.distance_to_tss != nil)
+    |> overlap_labels(regions, {priority: kinds, prefer: ["order", "number"]})
+    |> mutate("feature", feature)
+let up = annotated |> filter(|s| s.change == "up")
+let down = annotated |> filter(|s| s.change == "down")
+println(f"{len(up)} sites stronger in cKO, {len(down)} weaker")
+
+# Test the difference between the two lists.
+# Fisher's exact test asks of each kind of place whether the stronger and the weaker sites have it equally often.
+let kind_of = |f| if starts_with(f, "Promoter") { "Promoter" } else if ends_with(f, "Exon") { "Exon" } else if starts_with(f, "Downstream") { "Downstream" } else { f }
+let up_kinds = up |> map(|s| kind_of(s.feature))
+let down_kinds = down |> map(|s| kind_of(s.feature))
+let places = table(["Promoter", "5' UTR", "3' UTR", "Exon", "1st Intron", "Other Intron", "Downstream", "Distal Intergenic"] |> map(|k| {
+    let u = len(up_kinds |> filter(|x| x == k))
+    let d = len(down_kinds |> filter(|x| x == k))
+    {place: k, up: u, down: d, up_percent: 100.0 * u / len(up), down_percent: 100.0 * d / len(down),
+        pvalue: fisher_exact(u, len(up) - u, d, len(down) - d).p_value}
+}))
+places |> each(|p| println(f"{p.place}: {p.up} up ({p.up_percent:.1f}%), {p.down} down ({p.down_percent:.1f}%), p-value {p.pvalue:.1e}"))
+# How far the sites lie from the nearest start of a gene, compared by ranks (Mann-Whitney).
+let away = |t| t |> map(|s| abs(s.distance_to_tss))
+let distances = table([{measure: "distance", up: median(away(up)), down: median(away(down)), pvalue: wilcoxon(away(up), away(down)).p_value}])
+distances |> each(|d| println(f"median distance to a start: {round(d.up)} up, {round(d.down)} down, p-value {d.pvalue:.1e}"))
+
+# Save the results.
+write_csv(shown |> select(["key", "reads"]), "reads.csv")
+write_csv(judged, "judged.csv")
+write_csv(limits, "limits.csv")
+write_csv(places, "places.csv")
+write_csv(distances, "distances.csv")
+println("saved reads.csv judged.csv limits.csv places.csv distances.csv")

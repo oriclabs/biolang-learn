@@ -1,0 +1,219 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8ceb1278",
+      "system": "win32 x64",
+      "inputs": "7cf8f894b4122008",
+      "seconds": 0.9,
+      "output": "mean of all 225 mice: 23.893 g; of a sample of 30: 24.033 g, standard error 0.688 g\nshare of the normal curve within 2 SDs: 0.9545\n95% confidence interval: 22.685 to 25.380 g; the true mean is inside\nn30: 243 of 250 intervals hold the true mean\nn5: 222 of 250 intervals hold the true mean\nlimits for 95%: 1.960 by the normal curve, 2.776 by the t-distribution with 4 degrees of freedom\nn5_t: 240 of 250 intervals hold the true mean\n30 mice, normal curve: 95.4% of 10000 intervals hold the true mean\n5 mice, normal curve: 87.2% of 10000 intervals hold the true mean\n5 mice, t-distribution: 95.0% of 10000 intervals hold the true mean\n30 mice put back, t-distribution: 95.2% of 10000 intervals hold the true mean\ndifference of the diets, 95% interval: -0.043 to 6.085 g\ndifference of the diets, 90% interval: 0.487 to 5.555 g\np-value: 0.0530\nsaved intervals.csv coverage.csv diets.csv",
+      "tables": "bf3b5b4bdb7d5403"
+    },
+    "rafalib": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.0.4",
+      "system": "win32 x64",
+      "inputs": "bf764f21b31b23d9",
+      "seconds": 2.2,
+      "output": "mean of all 225 mice: 23.893 g; of a sample of 30: 24.033 g, standard error 0.688 g\nshare of the normal curve within 2 SDs: 0.9545\n95% confidence interval: 22.685 to 25.380 g; the true mean is inside\nn30: 243 of 250 intervals hold the true mean\nn5: 222 of 250 intervals hold the true mean\nlimits for 95%: 1.960 by the normal curve, 2.776 by the t-distribution with 4 degrees of freedom\nn5_t: 240 of 250 intervals hold the true mean\n30 mice, normal curve: 95.4% of 10000 intervals hold the true mean\n5 mice, normal curve: 87.2% of 10000 intervals hold the true mean\n5 mice, t-distribution: 95.0% of 10000 intervals hold the true mean\n30 mice put back, t-distribution: 95.2% of 10000 intervals hold the true mean\ndifference of the diets, 95% interval: -0.043 to 6.085 g\ndifference of the diets, 90% interval: 0.487 to 5.555 g\np-value: 0.0530\nsaved intervals.csv coverage.csv diets.csv",
+      "tables": "df4e72210ff1c0b0"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.18.1",
+      "system": "win32 x64",
+      "inputs": "b998f4e983babd71",
+      "seconds": 8.7,
+      "output": "mean of all 225 mice: 23.893 g; of a sample of 30: 24.033 g, standard error 0.688 g\nshare of the normal curve within 2 SDs: 0.9545\n95% confidence interval: 22.685 to 25.380 g; the true mean is inside\nn30: 243 of 250 intervals hold the true mean\nn5: 222 of 250 intervals hold the true mean\nlimits for 95%: 1.960 by the normal curve, 2.776 by the t-distribution with 4 degrees of freedom\nn5_t: 240 of 250 intervals hold the true mean\n30 mice, normal curve: 95.4% of 10000 intervals hold the true mean\n5 mice, normal curve: 87.2% of 10000 intervals hold the true mean\n5 mice, t-distribution: 95.0% of 10000 intervals hold the true mean\n30 mice put back, t-distribution: 95.2% of 10000 intervals hold the true mean\ndifference of the diets, 95% interval: -0.043 to 6.085 g\ndifference of the diets, 90% interval: 0.487 to 5.555 g\np-value: 0.0530\nsaved intervals.csv coverage.csv diets.csv",
+      "tables": "d9973e6d214a7266"
+    }
+  },
+  "comparisons": {
+    "rafalib": [
+      {
+        "table": "intervals.csv",
+        "column": "low",
+        "rows": 751,
+        "same": 751,
+        "share": 1,
+        "typical": 1.1606704632992974e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "intervals.csv",
+        "column": "high",
+        "rows": 751,
+        "same": 751,
+        "share": 1,
+        "typical": 9.507406090315443e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "intervals.csv",
+        "column": "covered",
+        "rows": 751,
+        "same": 751,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coverage.csv",
+        "column": "limit",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.9259324729945776e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coverage.csv",
+        "column": "covered",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "diets.csv",
+        "column": "low",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.0335918404316629e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "diets.csv",
+        "column": "high",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 7.995114780088906e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "intervals.csv",
+        "column": "low",
+        "rows": 751,
+        "same": 751,
+        "share": 1,
+        "typical": 1.584550530520531e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "intervals.csv",
+        "column": "high",
+        "rows": 751,
+        "same": 751,
+        "share": 1,
+        "typical": 1.3704900879952265e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "intervals.csv",
+        "column": "covered",
+        "rows": 751,
+        "same": 751,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coverage.csv",
+        "column": "limit",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.0856707743267885e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coverage.csv",
+        "column": "covered",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "diets.csv",
+        "column": "low",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 6.201551042589593e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "diets.csv",
+        "column": "high",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 8.758245792720052e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "intervals_n30.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/intervals_n30.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-intervals_n30.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-intervals_n30.svg"
+      }
+    },
+    "intervals_n5.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/intervals_n5.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-intervals_n5.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-intervals_n5.svg"
+      }
+    },
+    "intervals_n5_t.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/intervals_n5_t.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-intervals_n5_t.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-intervals_n5_t.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "83a33d40d26a3762"
+  },
+  "problems": []
+}

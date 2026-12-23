@@ -1,0 +1,99 @@
+# What does a plot show that a test hides? Fathers and sons, the pay of chief executives, and what a mean leaves out.
+
+let base = {theme: "base", base_size: 16, legend: false}
+let circles = {geom: "point", shape: "circle open", size: 2.5}
+let ramp = {geom: "abline", color: "black"}
+
+# Compare the heights with a normal curve.
+let family = read_rdata("data/father.son.rda")["father.son"]
+let fathers = family.fheight
+let sons = family.sheight
+# The SD of a whole population divides by n; stdev, for a sample, by n - 1.
+let popsd = |v| stdev(v) * sqrt((len(v) - 1) / len(v))
+let ps = range(0, 100) |> map(|i| (i + 0.5) / 100)
+let by_curve = |p| qnorm(p, mean(fathers), popsd(fathers))
+let percentiles = table(ps |> map(|p| {percentile: round(100 * p, 1), normal: by_curve(p), height: quantile(fathers, p)}))
+save_svg(layered_plot(percentiles, {...base, x: "normal", y: "height", width: 700, height: 700, xlabel: "Normal percentiles", ylabel: "Height percentiles",
+    layers: [circles, {...ramp, intercept: 0, slope: 1}]}), "percentiles.svg")
+println(f"{len(fathers)} fathers: mean {mean(fathers):.2f} inches, SD {popsd(fathers):.3f}; the 10th percentile is {quantile(fathers, 0.1):.2f}, by the normal curve {by_curve(0.1):.2f}")
+
+# See the plot for numbers that are normal.
+# A quantile plot: the sorted values against those of a normal curve, with the line through the quartiles.
+let slope = |v| (quantile(v, 0.75) - quantile(v, 0.25)) / (2 * qnorm(0.75))
+let qq_points = |v| sort(v) |> enumerate() |> map(|p| {x: qnorm((p[0] + 0.5) / len(v)), y: p[1]}) |> collect()
+let qq = |v, options| layered_plot(table(qq_points(v)), {...base, x: "x", y: "y", width: 700, height: 700, title: "Normal Q-Q Plot", xlabel: "Theoretical Quantiles", ylabel: "Sample Quantiles",
+    layers: [circles, {...ramp, intercept: quantile(v, 0.25) + slope(v) * qnorm(0.75), slope: slope(v)}], ...options})
+save_svg(qq(fathers, {}), "heights_qq.svg")
+# One panel for each set of values.
+let qq_panels = |sets, options, file| save_svg(layered_plot(table(sets |> flat_map(|s| qq_points(s.values) |> map(|p| {...p, title: s.title}))), {...base, x: "x", y: "y", facet_by: "title", facet_levels: sets |> map(|s| s.title), facet_columns: 2,
+    width: 750, height: 750, ylabel: "Sample Quantiles", ...options, layers: [circles, {geom: "line", color: "black", data: table(sets |> flat_map(|s| [-3, 3] |> map(|x| {title: s.title, x: x, y: quantile(s.values, 0.25) + slope(s.values) * (qnorm(0.75) + x)})))}]}), file)
+# The random numbers are those of R's set.seed(1).
+set_seed(1, {generator: "R"})
+let normal = rnorm(1000)
+save_svg(qq(normal, {}), "normal_qq.svg")
+let shapes = table([["heights", fathers], ["normal numbers", normal]] |> map(|s| {what: s[0], slope: slope(s[1]), sd: stdev(s[1]), smallest: min(s[1]), largest: max(s[1])}))
+shapes |> each(|s| println(f"{s.what}: from {s.smallest:.2f} to {s.largest:.2f}, SD {s.sd:.3f}, slope of the line {s.slope:.3f}"))
+
+# Recognize fat tails.
+# A random number between 0 and 1, sent through the quantiles of the t-distribution, follows that distribution.
+let from_t = |df| runif(1000) |> map(|u| qt(u, df))
+let drawn = [3, 6, 12, 30] |> map(|df| {df: df, values: from_t(df)}) |> collect()
+qq_panels(drawn |> map(|t| {title: f"d.f={t.df}", values: t.values}), {xlabel: "t quantiles", y_limits: [-6, 6]}, "fat_tails.svg")
+let tails = table(drawn |> map(|t| {df: t.df, slope: slope(t.values), beyond: count_if(t.values, |v| abs(v) > 3)}))
+tails |> each(|t| println(f"t with {t.df} degrees of freedom: {t.beyond} of 1000 numbers beyond 3, slope {t.slope:.3f}"))
+
+# Look at data that are not normal.
+let pay = read_rdata("data/exec.pay.rda")["exec.pay"]
+let bars = layered_plot(table({pay: pay}), {...base, x: "pay", width: 525, height: 525, title: "Histogram of exec.pay", xlabel: "exec.pay", ylabel: "Frequency", layers: [{geom: "histogram", breaks: "Sturges"}]})
+save_svg(plot_grid([bars, qq(pay, {width: 525, height: 525})], {columns: 2, width: 1050, height: 525, tight: true, panel_labels: ["", ""]}), "pay.svg")
+let within = count_if(pay, |p| abs(p - mean(pay)) < stdev(pay)) / len(pay)
+println(f"{len(pay)} chief executives: mean {mean(pay):.1f}, SD {stdev(pay):.1f}, median {median(pay):.0f}; {100 * within:.0f}% are within one SD of the mean")
+
+# Draw a boxplot.
+save_svg(layered_plot(table(pay |> map(|p| {all: " ", pay: p})), {...base, x: "all", y: "pay", width: 600, height: 600, xlabel: "", ylabel: "10,000s of dollars", y_limits: [0, 400], layers: [{geom: "boxplot", width: 0.4, fill: "#D3D3D3"}]}), "pay_box.svg")
+let box = [quantile(pay, 0.25), quantile(pay, 0.75)]
+let whisker = max(pay |> filter(|p| p <= box[1] + 1.5 * (box[1] - box[0])))
+let beyond = count_if(pay, |p| p > whisker)
+println(f"half of them earn {box[0]:.1f} to {box[1]:.1f}; {beyond} points lie beyond the whiskers, the largest at {max(pay):.0f}")
+
+# Plot two measurements against each other.
+let r = cor(fathers, sons)
+save_svg(layered_plot(family, {...base, x: "fheight", y: "sheight", width: 700, height: 700, title: f"correlation = {signif(r, 2)}", xlabel: "Father's height in inches", ylabel: "Son's height in inches", layers: [circles]}), "scatter.svg")
+println(f"correlation of fathers and sons: {r:.4f}")
+
+# Guess the height of a son.
+let whole = |x| round(x, {half: "even"})
+let pairs = family |> mutate("inches", |f| whole(f.fheight))
+let of_fathers = |inches| pairs |> filter(|p| p.inches == inches) |> col("sheight")
+let sizes = range(whole(min(fathers)), whole(max(fathers)) + 1) |> collect()
+save_svg(layered_plot(pairs |> mutate("group", |p| str(p.inches)), {...base, x: "group", y: "sheight", x_levels: sizes |> map(|i| str(i)), width: 1050, height: 525, xlabel: "", ylabel: "", layers: [{geom: "boxplot", fill: "#D3D3D3"}]}), "strata.svg")
+let strata = table(sizes |> map(|i| {inches: i, sons: len(of_fathers(i)), mean: mean(of_fathers(i)), median: median(of_fathers(i))}))
+let z = (72 - mean(fathers)) / stdev(fathers)
+let guess = mean(sons) + r * z * stdev(sons)
+println(f"all sons: {mean(sons):.2f} inches on average; sons of fathers of 72 inches: {mean(of_fathers(72)):.2f}")
+println(f"a father of 72 inches is {z:.2f} SDs above the mean; the correlation predicts a son of {guess:.2f} inches")
+
+# Look at single strata.
+let some = [63, 66, 69, 72]
+qq_panels(some |> map(|i| {title: f"X={i} strata", values: of_fathers(i)}), {xlabel: "Theoretical Quantiles", x_limits: [-2.5, 2.5], y_limits: [min(sons), max(sons)]}, "strata_qq.svg")
+some |> each(|i| println(f"fathers of {i} inches: {len(of_fathers(i))} sons, SD {stdev(of_fathers(i)):.2f}"))
+println(f"all sons have an SD of {stdev(sons):.2f}; the correlation predicts {sqrt(1 - r * r) * stdev(sons):.2f} within a stratum")
+
+# Find the line through the averages.
+let standard = |v| {
+    let m = mean(v)
+    let s = stdev(v)
+    v |> map(|x| (x - m) / s)
+}
+let steps = table({father: standard(fathers) |> map(|f| whole(4 * f) / 4), son: standard(sons)})
+let averages = table(unique(steps.father) |> sort() |> map(|f| {father: f, son: mean(steps |> filter(|s| s.father == f) |> col("son"))}))
+save_svg(layered_plot(averages, {...base, x: "father", y: "son", width: 700, height: 700, xlabel: "fatherheights", ylabel: "average of strata of son heights", y_limits: [min(averages.father), max(averages.father)],
+    layers: [circles, {...ramp, intercept: 0, slope: r}]}), "averages.svg")
+println(f"the line rises by {r:.3f} SDs of the sons for each SD of the fathers; {100 * r * r:.0f}% of the variance is explained")
+
+# Save the results.
+let two = |rows| table(rows |> map(|a| {what: a[0], value: a[1]}))
+let pay_summary = two([["mean", mean(pay)], ["sd", stdev(pay)], ["median", median(pay)], ["lower end of the box", box[0]], ["upper end of the box", box[1]], ["end of the upper whisker", whisker], ["points beyond", beyond], ["largest", max(pay)]])
+let answers = two([["correlation", r], ["mean of the sons", mean(sons)], ["sons of fathers of 72 inches", mean(of_fathers(72))], ["SDs above the mean", z], ["predicted height", guess]])
+[[percentiles, "percentiles.csv"], [shapes, "shapes.csv"], [tails, "tails.csv"], [pay_summary, "pay.csv"], [strata, "strata.csv"], [averages, "averages.csv"], [answers, "answers.csv"]] |> each(|t| write_csv(t[0], t[1]))
+println("saved percentiles.csv shapes.csv tails.csv pay.csv strata.csv averages.csv answers.csv")

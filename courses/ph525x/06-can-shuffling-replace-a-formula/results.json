@@ -1,0 +1,187 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8ceb1278",
+      "system": "win32 x64",
+      "inputs": "2e5ff145cabe30d7",
+      "seconds": 0.4,
+      "output": "12 mice of each diet: a difference of 3.021 g\n50 of 1000 shuffled differences are larger: p-value 0.0509; the t-test gives 0.0530\n5 mice of each diet: a difference of 2.332 g; 356 shuffled differences are larger: p-value 0.3566; the t-test gives 0.3485\n252 ways to split 10 mice in two groups; 90 give a difference at least as large: exact p-value 0.3571\n2 mice of each: 6 splits, smallest possible p-value 0.3333\n3 mice of each: 20 splits, smallest possible p-value 0.1000\n4 mice of each: 70 splits, smallest possible p-value 0.0286\n5 mice of each: 252 splits, smallest possible p-value 0.0079\n6 mice of each: 924 splits, smallest possible p-value 0.0022\nsaved tests.csv shuffled.csv smallest.csv",
+      "tables": "5add1135f1e7e982"
+    },
+    "dplyr": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.2.1",
+      "system": "win32 x64",
+      "inputs": "697aa0cff3025435",
+      "seconds": 1.2,
+      "output": "12 mice of each diet: a difference of 3.021 g\n50 of 1000 shuffled differences are larger: p-value 0.0509; the t-test gives 0.0530\n5 mice of each diet: a difference of 2.332 g; 356 shuffled differences are larger: p-value 0.3566; the t-test gives 0.3485\n252 ways to split 10 mice in two groups; 90 give a difference at least as large: exact p-value 0.3571\n2 mice of each: 6 splits, smallest possible p-value 0.3333\n3 mice of each: 20 splits, smallest possible p-value 0.1000\n4 mice of each: 70 splits, smallest possible p-value 0.0286\n5 mice of each: 252 splits, smallest possible p-value 0.0079\n6 mice of each: 924 splits, smallest possible p-value 0.0022\nsaved tests.csv shuffled.csv smallest.csv",
+      "tables": "c2d30fdbb7860657"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.18.1",
+      "system": "win32 x64",
+      "inputs": "b32de67ddfba6756",
+      "seconds": 4,
+      "output": "12 mice of each diet: a difference of 3.021 g\n50 of 1000 shuffled differences are larger: p-value 0.0509; the t-test gives 0.0530\n5 mice of each diet: a difference of 2.332 g; 356 shuffled differences are larger: p-value 0.3566; the t-test gives 0.3485\n252 ways to split 10 mice in two groups; 90 give a difference at least as large: exact p-value 0.3571\n2 mice of each: 6 splits, smallest possible p-value 0.3333\n3 mice of each: 20 splits, smallest possible p-value 0.1000\n4 mice of each: 70 splits, smallest possible p-value 0.0286\n5 mice of each: 252 splits, smallest possible p-value 0.0079\n6 mice of each: 924 splits, smallest possible p-value 0.0022\nsaved tests.csv shuffled.csv smallest.csv",
+      "tables": "913d484d61556238"
+    }
+  },
+  "comparisons": {
+    "dplyr": [
+      {
+        "table": "tests.csv",
+        "column": "twelve",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.470088418813997e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "five",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 9.338934854199837e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shuffled.csv",
+        "column": "twelve",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shuffled.csv",
+        "column": "five",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "smallest.csv",
+        "column": "splits",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "smallest.csv",
+        "column": "smallest",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 9.71445146547011e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "tests.csv",
+        "column": "twelve",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.1760707350511993e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "five",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.046924252830608e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "shuffled.csv",
+        "column": "twelve",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shuffled.csv",
+        "column": "five",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "smallest.csv",
+        "column": "splits",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "smallest.csv",
+        "column": "smallest",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "shuffled_12.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/shuffled_12.svg"
+      },
+      "dplyr": {
+        "state": "SAVED",
+        "file": "figures/dplyr-shuffled_12.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-shuffled_12.svg"
+      }
+    },
+    "shuffled_5.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/shuffled_5.svg"
+      },
+      "dplyr": {
+        "state": "SAVED",
+        "file": "figures/dplyr-shuffled_5.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-shuffled_5.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "106a54e2f010adcb"
+  },
+  "problems": []
+}

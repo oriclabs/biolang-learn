@@ -1,0 +1,92 @@
+# What if one number is wrong? A single typing error can move a mean, an SD, a correlation and a t-test.
+# Medians and ranks hardly notice.
+
+let base = {theme: "base", base_size: 16, legend: false, width: 700, height: 700}
+let dots = {geom: "point", size: 2.5, color: "#1B9E77"}
+let two_panels = |left, right, file| save_svg(plot_grid([left, right], {columns: 2, width: 1050, height: 525, tight: true, panel_labels: ["", ""]}), file)
+let small = {...base, width: 525, height: 525}
+
+# Make one mistake in a hundred.
+# The random numbers are those of R's set.seed(1). The mistake is made in the 23rd of them.
+set_seed(1, {generator: "R"})
+let clean = rnorm(100)
+let put = |values, places| values |> enumerate() |> map(|v| {
+    let wrong = places |> filter(|p| p[0] == v[0] + 1)
+    if len(wrong) > 0 { wrong[0][1] } else { v[1] }
+}) |> collect()
+let x = put(clean, [[23, 100.0]])
+save_svg(layered_plot(table(x |> map(|v| {all: " ", x: v})), {...base, x: "all", y: "x", xlabel: "", ylabel: "", layers: [{geom: "boxplot", width: 0.4, fill: "#D3D3D3"}]}), "outlier_box.svg")
+println(f"The average is {signif(mean(x), 4)} and the SD is {signif(stdev(x), 4)}")
+
+# Use the median and the MAD.
+let summaries = table([["mean", mean], ["median", median], ["SD", stdev], ["MAD", mad]] |> map(|s| {
+    let summary = s[1]
+    {what: s[0], before: summary(clean), after: summary(x)}
+}))
+summaries |> each(|s| println(f"{s.what}: {s.before:.3f} before the mistake, {s.after:.3f} after it"))
+
+# Make two mistakes in one row.
+set_seed(1, {generator: "R"})
+let first = put(rnorm(100), [[23, 100.0]])
+let second = rnorm(100)
+let y = put(second, [[23, 84.0]])
+let leave_out = |values| values |> enumerate() |> filter(|v| v[0] != 22) |> map(|v| v[1]) |> collect()
+let r = cor(first, y)
+let without = cor(leave_out(first), leave_out(y))
+let cloud = |a, b, title, options, layers| layered_plot(table({x: a, y: b}), {...options, x: "x", y: "y", x_limits: [-3, 100], y_limits: [-3, 100], title: f"correlation={round(title, 3)}", layers: [dots] + layers})
+let diagonal = {geom: "abline", intercept: 0, slope: 1, color: "black"}
+save_svg(cloud(first, y, r, {...base, xlabel: "x", ylabel: "y"}, [diagonal]), "outlier_scatter.svg")
+println(f"correlation of 100 pairs with one mistake: {r:.3f}; without that pair {without:.3f}")
+
+# Replace values by ranks.
+let place = |values, v| count_if(values, |w| w < v) + (count_if(values, |w| w == v) + 1) / 2
+let ranks = |values| values |> map(|v| place(values, v))
+let by_rank = cor(ranks(first), ranks(y))
+two_panels(cloud(first, y, r, {...small, xlabel: "x", ylabel: "y"}, []), cloud(ranks(first), ranks(y), by_rank, {...small, xlabel: "rank(x)", ylabel: "rank(y)"}, [diagonal]), "ranks.svg")
+println(f"Spearman's correlation: {by_rank:.3f}")
+let correlations = table([{what: "Pearson", with_mistake: r, without: without}, {what: "Spearman", with_mistake: by_rank, without: cor(ranks(leave_out(first)), ranks(leave_out(y)))}])
+
+# Take the log of ratios.
+let above = rnorm(100) |> map(|v| 2 ** v)
+let under = rnorm(100) |> map(|v| 2 ** v)
+let ratios = zip(above, under) |> map(|p| p[0] / p[1]) |> collect()
+let logs = ratios |> map(|v| log2(v))
+let histogram = |values, name| layered_plot(table({v: values}), {...small, x: "v", title: f"Histogram of {name}", xlabel: name, ylabel: "Frequency", layers: [{geom: "histogram", breaks: "Sturges"}]})
+two_panels(histogram(ratios, "ratios"), histogram(logs, "logratios"), "log_ratios.svg")
+println(f"100 ratios without any effect: mean {mean(ratios):.2f}, from {min(ratios):.3f} to {max(ratios):.1f}; {count_if(ratios, |v| v > 1)} are above 1")
+println(f"their logs: mean {mean(logs):.2f}, from {min(logs):.2f} to {max(logs):.2f}")
+let powers = table(range(-5, 6) |> map(|k| {place: k + 6, ratio: 2.0 ** k, name: if k < 0 { f"1/{int(2 ** (0 - k))}" } else { f"{int(2 ** k)}" }}))
+let written = |scale| layered_plot(powers, {...small, x: "place", y: "ratio", y_scale: scale, xlabel: "", ylabel: "", x_breaks: [], layers: [{geom: "text", label: "name", text_size: 16}, {geom: "hline", yintercept: 1}]})
+two_panels(written("linear"), written("log10"), "log_symmetry.svg")
+
+# Test with ranks.
+# The course chose 779 because this seed shows the point well.
+set_seed(779, {generator: "R"})
+let a = rnorm(25)
+let b = rnorm(25)
+let wrong = put(a, [[1, 5.0], [2, 7.0]])
+let tests = table([["t-test", |u, v| ttest(u, v).p_value], ["Wilcoxon", |u, v| wilcoxon(u, v).p_value]] |> map(|t| {
+    let test = t[1]
+    {what: t[0], before: test(a, b), after: test(wrong, b)}
+}))
+tests |> each(|t| println(f"{t.what}: p-value {t.before:.4f} before the mistakes, {t.after:.4f} after them"))
+
+# See what the ranks do.
+let all = ranks([...wrong, ...b])
+let ws = wrong |> map(|v| count_if(b, |w| w < v))
+let strip = |values, options, layers| layered_plot(table(values |> enumerate() |> map(|v| {group: if v[0] < 25 { 1 } else { 2 }, value: v[1]})), {...small, x: "group", y: "value", xlabel: "", x_limits: [0.5, 2.5], x_breaks: [1, 2], ...options, layers: [dots] + layers})
+let words = table(range(0, 25) |> map(|i| {group: 1.05, value: all[i], below: str(ws[i])}))
+two_panels(strip([...wrong, ...b], {ylabel: "Observations", y_limits: [-7, 7]}, [{geom: "hline", yintercept: 0}]), strip(all, {ylabel: "Ranks"}, [{geom: "text", data: words, label: "below", hjust: 0, text_size: 11}]), "rank_test.svg")
+let w = sum(ws)
+let z = (mean(ws) - 25 / 2) / sqrt(25 * 51 / 12 / 25)
+let by_normal = 2 * pnorm(-abs(z))
+println(f"W = {w} of {25 * 25} pairs; Z = {z:.3f}, p-value {by_normal:.4f} by the normal curve")
+
+# Save the results.
+write_csv(summaries, "summaries.csv")
+write_csv(correlations, "correlations.csv")
+write_csv(table([["ratios", ratios], ["logs", logs]] |> map(|s| {what: s[0], mean: mean(s[1]), median: median(s[1]), smallest: min(s[1]), largest: max(s[1])})), "ratios.csv")
+write_csv(tests, "tests.csv")
+write_csv(table(range(0, 25) |> map(|i| {number: i + 1, value: wrong[i], rank: all[i], below: ws[i]})), "ranks.csv")
+write_csv(table([{what: "W", value: w}, {what: "Z", value: z}, {what: "p-value by the normal curve", value: by_normal}]), "rank_test.csv")
+println("saved summaries.csv correlations.csv ratios.csv tests.csv ranks.csv rank_test.csv")

@@ -21,7 +21,7 @@ function command(work, program, ...rest) {
   // npm is a script on Windows, as is FastQC when it is run from a .bat or .cmd file: scripts need a shell. Their
   // arguments here have no spaces.
   const script = win && (program === "npm" || /\.(bat|cmd)$/i.test(program));
-  const ran = spawnSync(script && /\s/.test(program) ? `"${program}"` : program, rest, { cwd: work, env, encoding: "utf8", timeout: 1_200_000, maxBuffer: 1 << 28, shell: script });
+  const ran = spawnSync(script && /\s/.test(program) ? `"${program}"` : program, rest, { cwd: work, env, encoding: "utf8", timeout: 7_200_000, maxBuffer: 1 << 28, shell: script });
   if (ran.error?.code === "ENOENT") throw new Missing(`${program} is not installed`);
   if (ran.error) throw ran.error;
   if (ran.status !== 0) throw new Error(`${program} ${rest.join(" ")}\n${ran.stdout}\n${ran.stderr}`.trim());
@@ -202,6 +202,12 @@ const how = {
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
   clusterprofiler: r(tool("RSCRIPT", "Rscript"), "clusterProfiler"),
   "pydeseq2-functions": python(tool("PYDESEQ2_PYTHON", "python"), "scipy"),
+  streme: r(tool("RSCRIPT", "Rscript"), "ChIPseeker"),
+  memelite: python(tool("PYTHON", "python"), "memelite"),
+  "peak-homework-r": r(tool("RSCRIPT", "Rscript"), "DESeq2"),
+  "pydeseq2-homework": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "peak-homework-2-r": r(tool("RSCRIPT", "Rscript"), "DiffBind"),
+  "pydeseq2-homework-2": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   gviz: r(tool("RSCRIPT", "Rscript"), "Gviz"),
   pybigtools: python(tool("PYTHON", "python"), "pybigtools"),
   diffbind: r(tool("RSCRIPT", "Rscript"), "DiffBind"),
@@ -218,6 +224,7 @@ const how = {
   "scanpy-atlas": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "anndata"),
   "singlecell-names": r(tool("SINGLECELL_RSCRIPT", tool("RSCRIPT", "Rscript")), "SingleR"),
   "scanpy-names": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "scanpy"),
+  rafalib: r(tool("RSCRIPT", "Rscript"), "rafalib"),
   chipseeker: r(tool("RSCRIPT", "Rscript"), "ChIPseeker"),
   "annotation-python": python(tool("PYTHON", "python"), "pandas"),
 };

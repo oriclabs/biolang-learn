@@ -1,0 +1,13 @@
+# The answers to the exercises. Each is found by changing one thing in the lesson's program.
+let page = split(read_text("data/STREME_Results.html"), "var data = ")[1]
+let report = parse_json(split(page, "};\n    </script>")[0] + "}")
+
+# 1. The motifs of the course's report with an E-value below 0.05.
+let sure = report.motifs |> filter(|m| float(m.test_evalue) < 0.05)
+println(f"1. {len(sure)} of {len(report.motifs)} motifs")
+
+# 2. The known motif that is most like 17-ATGCAAATGA.
+let known = read_motifs("data/HOCOMOCOv11_core_MOUSE_mono_meme_format.meme")
+let motif = (report.motifs |> filter(|m| m.id == "17-ATGCAAATGA"))[0]
+let fit = compare_motifs(table(motif.pwm |> map(|r| {A: r[0], C: r[1], G: r[2], T: r[3]})), known)
+println(f"2. {split(fit.name[0], "_")[0]}, E-value of the fit {round(fit.e_value[0], 4)}, of the motif {float(motif.test_evalue)}")

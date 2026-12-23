@@ -1,0 +1,64 @@
+# How sure is an average? One sample gives one mean. A confidence interval says how far the true mean may be from it.
+
+# Take a sample of 30 mice.
+# The random numbers are those of R's set.seed(1), so every program here picks the same mice.
+set_seed(1, {generator: "R"})
+let mice = read_csv("data/mice_pheno.csv")
+let population = mice |> filter(|m| m.Sex == "F" && m.Diet == "chow") |> col("Bodyweight")
+let mu = mean(population)
+let first = sample(population, 30)
+let error = |v| stdev(v) / sqrt(len(v))
+println(f"mean of all {len(population)} mice: {mu:.3f} g; of a sample of 30: {mean(first):.3f} g, standard error {error(first):.3f} g")
+
+# Build the interval.
+println(f"share of the normal curve within 2 SDs: {pnorm(2) - pnorm(-2):.4f}")
+let by_normal = qnorm(0.975)
+let interval = |v, limit| {
+    let half = limit * error(v)
+    let low = mean(v) - half
+    let high = mean(v) + half
+    {low: low, high: high, covered: if low <= mu && mu <= high { 1 } else { 0 }}
+}
+let one = interval(first, by_normal)
+println(f"95% confidence interval: {one.low:.3f} to {one.high:.3f} g; the true mean is {if one.covered == 1 { "inside" } else { "outside" }}")
+
+# Repeat it 250 times.
+let repeated = |n, limit, name| {
+    let rows = range(0, 250) |> map(|i| interval(sample(population, n), limit)) |> collect()
+    let drawn = table(rows |> enumerate() |> map(|r| {number: r[0] + 1, low: r[1].low, high: r[1].high, holds: if r[1].covered == 1 { "yes" } else { "no" }}))
+    save_svg(layered_plot(drawn, {theme: "base", base_size: 16, x: "low", y: "number", color_by: "holds", palette: {yes: "#1B9E77", no: "#D95F02"}, legend: false, width: 700, height: 800, xlabel: "weight", ylabel: "interval",
+        x_limits: [mu - 7, mu + 7], layers: [{geom: "vline", xintercept: mu}, {geom: "segment", xend: "high", yend: "number"}]}), f"intervals_{name}.svg")
+    println(f"{name}: {sum(rows |> map(|r| r.covered))} of 250 intervals hold the true mean")
+    rows |> enumerate() |> map(|r| {row: f"{name} {r[0] + 1}", ...r[1]}) |> collect()
+}
+let large = repeated(30, by_normal, "n30")
+
+# Try it with 5 mice.
+let small = repeated(5, by_normal, "n5")
+
+# Use the t-distribution.
+println(f"limits for 95%: {by_normal:.3f} by the normal curve, {qt(0.975, 4):.3f} by the t-distribution with 4 degrees of freedom")
+let small_t = repeated(5, qt(0.975, 4), "n5_t")
+
+# Count ten thousand intervals.
+let share = |n, limit, back| (range(0, 10000) |> count_if(|i| interval(sample(population, n, {replace: back}), limit).covered == 1)) / 10000
+let coverage = table([["30 mice, normal curve", 30, by_normal, false], ["5 mice, normal curve", 5, by_normal, false], ["5 mice, t-distribution", 5, qt(0.975, 4), false], ["30 mice put back, t-distribution", 30, qt(0.975, 29), true]]
+    |> map(|k| {what: k[0], limit: k[2], covered: share(k[1], k[2], k[3])}))
+coverage |> each(|c| println(f"{c.what}: {100 * c.covered:.1f}% of 10000 intervals hold the true mean"))
+
+# Read a p-value from an interval.
+let diet = read_csv("data/femaleMiceWeights.csv")
+let chow = diet |> filter(|m| m.Diet == "chow") |> col("Bodyweight")
+let hf = diet |> filter(|m| m.Diet == "hf") |> col("Bodyweight")
+let diets = table([0.95, 0.9] |> map(|level| {
+    let ends = ttest(hf, chow, {confidence: level}).confidence_interval
+    {level: f"{100 * level:.0f}%", low: ends.lower, high: ends.upper}
+}))
+diets |> each(|d| println(f"difference of the diets, {d.level} interval: {d.low:.3f} to {d.high:.3f} g"))
+println(f"p-value: {ttest(hf, chow).p_value:.4f}")
+
+# Save the results.
+write_csv(table([{row: "one sample", ...one}, ...large, ...small, ...small_t]), "intervals.csv")
+write_csv(coverage, "coverage.csv")
+write_csv(diets, "diets.csv")
+println("saved intervals.csv coverage.csv diets.csv")

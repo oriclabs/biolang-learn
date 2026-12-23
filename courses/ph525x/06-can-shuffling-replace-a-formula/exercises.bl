@@ -1,0 +1,17 @@
+# The answers to the exercises.
+let mice = read_csv("data/femaleMiceWeights.csv")
+let weights = |diet| mice |> filter(|m| m.Diet == diet) |> col("Bodyweight")
+let chow = weights("chow")
+let hf = weights("hf")
+
+# 1. Only the statistic changes.
+set_seed(1, {generator: "R"})
+let observed = median(hf) - median(chow)
+let shuffled = range(0, 1000) |> map(|i| {
+    let mixed = sample(chow + hf, 24)
+    median(mixed |> drop(12)) - median(mixed |> take(12))
+}) |> collect()
+println(f"1. {(count_if(shuffled, |s| abs(s) > abs(observed)) + 1) / 1001:.4f}")
+
+# 2. Two splits of all must be less than 0.001.
+println(f"2. {range(2, 20) |> find(|n| 2 / choose(2 * n, n) < 0.001)}")

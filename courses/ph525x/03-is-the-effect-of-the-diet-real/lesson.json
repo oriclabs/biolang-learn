@@ -1,0 +1,211 @@
+{
+  "schema": 3,
+  "id": "ph525x-t-test",
+  "type": "lesson",
+  "title": "Is the effect of the diet real?",
+  "summary": "Build a t-test by hand from 24 mice, see why the normal curve makes the p-value too small, and check the answer with all 841 mice.",
+  "category": "Statistics",
+  "tags": [
+    "t-test",
+    "standard error",
+    "p-value",
+    "quantile plot"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "The lessons on chance and on sample size"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 3
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"t-tests in practice\". The separate tests of females and males are ours, as are the text, the exercises and the BioLang and Python programs."
+  },
+  "datasets": [
+    {
+      "path": "data/femaleMiceWeights.csv",
+      "title": "Weights of 24 female mice on two diets",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/femaleMiceWeights.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 252,
+      "sha256": "189ac1ce9a5b92c6e5e2c3d73841b1ff8dadecc2f39eef3299bf12f0850f8929"
+    },
+    {
+      "path": "data/mice_pheno.csv",
+      "title": "Weights of 846 mice of both sexes on two diets",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/mice_pheno.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 10108,
+      "sha256": "c4e29df7df01922a9ae0fcd06eaad82a3f8ed7fe1a844614bf200d6700417505"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "t-tests in practice",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/inference/t-tests_in_practice.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib",
+      "name": "R",
+      "tool": "dplyr and rafalib",
+      "file": "reference/rafalib.R",
+      "run": "Rscript rafalib.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "steps.csv",
+      "rows": "quantities",
+      "what": "From the difference to the p-value",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "groups of mice",
+      "what": "The t-tests",
+      "columns": [
+        "n_hf",
+        "n_chow",
+        "difference",
+        "t",
+        "df",
+        "pvalue",
+        "low",
+        "high"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "weights_qq.svg",
+      "what": "Quantile plots of the weights on both diets",
+      "step": "See whether the weights follow a normal curve.",
+      "references": {
+        "rafalib": "weights_qq.svg",
+        "pandas-scipy": "weights_qq.svg"
+      }
+    }
+  ],
+  "columns": {
+    "value": "Value",
+    "n_hf": "Mice, high-fat",
+    "n_chow": "Mice, chow",
+    "difference": "Difference",
+    "t": "t",
+    "df": "Degrees of freedom",
+    "pvalue": "p-value",
+    "low": "Lower end",
+    "high": "Upper end"
+  },
+  "checks": [
+    {
+      "what": "t of the 24 mice",
+      "pattern": "24 females: t = ([\\d.]+)"
+    },
+    {
+      "what": "p-value by the normal curve",
+      "pattern": "normal curve: ([\\d.]+)"
+    },
+    {
+      "what": "Degrees of freedom of the 24 mice",
+      "pattern": "24 females: .*df = ([\\d.]+)"
+    },
+    {
+      "what": "t of all mice",
+      "pattern": "all mice: t = ([\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Welch's t-test",
+        "ttest(a, b)",
+        "t.test(a, b)",
+        "ttest_ind(a, b, equal_var=False)"
+      ],
+      [
+        "Variance",
+        "variance(x)",
+        "var(x)",
+        "x.var(ddof=1)"
+      ],
+      [
+        "Area of the t-distribution",
+        "pt(t, df)",
+        "pt(t, df)",
+        "t.cdf(x, df)"
+      ],
+      [
+        "Its quantile",
+        "qt(0.975, df)",
+        "qt(0.975, df)",
+        "t.ppf(0.975, df)"
+      ],
+      [
+        "Leave out missing weights",
+        "filter(|m| m.Bodyweight != nil)",
+        "!is.na(Bodyweight)",
+        "dropna()"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** Every number agrees: t, the degrees of freedom, the p-values and the intervals.",
+    "**Missing weights.** Five males in `mice_pheno.csv` have no weight. R's `t.test` leaves them out by itself; the other programs drop them first.",
+    "**The figures.** R's own graphics, BioLang's `base` theme and matplotlib differ only in fonts, axis marks and spacing."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0.0265",
+      "7.07 g, 6.33 to 7.81"
+    ]
+  }
+}

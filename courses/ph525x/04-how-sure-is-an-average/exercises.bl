@@ -1,0 +1,11 @@
+# The answers to the exercises.
+
+# 1. The first sample of the lesson, with 29 degrees of freedom.
+set_seed(1, {generator: "R"})
+let population = read_csv("data/mice_pheno.csv") |> filter(|m| m.Sex == "F" && m.Diet == "chow") |> col("Bodyweight")
+let chow = sample(population, 30)
+let half = qt(0.995, 29) * stdev(chow) / sqrt(30)
+println(f"1. {mean(chow) - half:.2f} to {mean(chow) + half:.2f} g")
+
+# 2. Compare the two limits.
+println(f"2. {100 * (qt(0.975, 11) / qnorm(0.975) - 1):.0f}%")

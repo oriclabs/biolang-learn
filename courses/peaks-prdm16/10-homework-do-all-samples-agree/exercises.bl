@@ -1,0 +1,11 @@
+# The answers to the exercises.
+
+# 1. The changed sites on the chromosomes X and Y.
+let listed = |file| read_bed(file) |> collect() |> to_table()
+let up = listed("data/cKO_enriched.bed")
+let down = listed("data/WT_enriched.bed")
+let on = |t, chrom| len(t |> filter(|s| s.chrom == chrom))
+println(f"1. X has {on(up, \"chrX\")} of the {len(up)} stronger and {on(down, \"chrX\")} of the {len(down)} weaker sites, Y has {on(up, \"chrY\")} and {on(down, \"chrY\")}")
+
+# 2. The chance that none of the 332 weaker sites lies in a 5' UTR, if they are there as often as the stronger ones.
+println(f"2. {round(100 * pow(1 - 1.0 / 594, 332))}%")
