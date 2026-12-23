@@ -80,7 +80,7 @@ const OWN_TOOLS = { bioconductor: { Rscript: ["DESEQ2_RSCRIPT", "RSCRIPT"] }, py
 export function shownCommand(line, id, env, work, win = process.platform === "win32") {
   const [first, ...rest] = line.trim().split(/\s+/);
   if (first.startsWith("./")) return [join(work, first.slice(2) + (win ? ".exe" : "")), ...rest];
-  const names = OWN_TOOLS[id]?.[first] ?? TOOLS[first] ?? [];
+  const names = OWN_TOOLS[String(id).split("-")[0]]?.[first] ?? TOOLS[first] ?? [];
   return [names.map((n) => env[n]).find(Boolean) ?? first, ...rest];
 }
 

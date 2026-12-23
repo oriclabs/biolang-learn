@@ -1,0 +1,28 @@
+import "genesets" as gs
+
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({sample: colnames(counts) |> drop(1),
+    group: ["knockdown", "knockdown", "over", "over", "over", "control", "control", "control"]})
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+let chromosomes = [...(range(1, 23) |> map(|n| str(n))), "X", "Y", "MT"]
+let ids = gtf("data/Homo_sapiens.GRCh37.75.gtf.gz")
+    |> filter(|r| r.type == "gene" && contains(chromosomes, r.seqid))
+    |> map(|r| {gene: r.attributes.gene_name, ensembl: r.attributes.gene_id}) |> collect() |> table() |> distinct("gene")
+let changed = nb_test(fit, "groupover", {alpha: 0.05}).results
+    |> filter(|g| g.padj != nil && g.padj < 0.05) |> inner_join(ids, "gene")
+
+let unpack = |archive, folder, file| {
+    if !file_exists(file) { untar(archive, "data", folder) }
+    sqlite(file, {read_only: true})
+}
+let human = unpack("data/org.Hs.eg.db_3.22.0.tar.gz", "org.Hs.eg.db/inst/extdata/", "data/org.Hs.eg.sqlite")
+let members = sql(human, "SELECT DISTINCT go_id, ensembl_id FROM go_bp_all JOIN ensembl USING (_id)")
+
+# 1. No universe: every gene of the sets is the background.
+let all = gs.enricher(changed.ensembl, gs.sets_from_table(members, "go_id", "ensembl_id"))
+println(f"1. {len(gs.significant(all, {qvalue: 0.05}))} processes, not 38")
+
+# 2. GO:0042254 is ribosome biogenesis.
+let ribosome = set((members |> filter(|m| m.go_id == "GO:0042254")).ensembl_id)
+let its = changed |> filter(|g| contains(ribosome, g.ensembl))
+println(f"2. {its |> filter(|g| g.log2fc < 0) |> len()} go down, {its |> filter(|g| g.log2fc > 0) |> len()} go up")

@@ -1,0 +1,491 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8f061b39",
+      "system": "win32 x64",
+      "inputs": "be110d2bbf60676f",
+      "seconds": 28.5,
+      "output": "tested genes: 15577, with an identifier: 14352, changed: 6100\nprocesses: 15044, genes in them: 21338\nprocesses tested: 5627, over-represented: 38\nTable: 8 rows x 4 cols\n Description                              | GeneRatio | BgRatio   | p.adjust             \n <str>                                    | <str>     | <str>     | <dbl>                \n -----------------------------------------+-----------+-----------+----------------------\n post-transcriptional regulation of gene~ | 269/5519  | 487/12542 | 0.0008813549891295855\n regulation of cellular response to stre~ | 272/5519  | 494/12542 | 0.0008813549891295855\n RNA splicing                             | 232/5519  | 416/12542 | 0.0008897515471021232\n regulation of translation                | 194/5519  | 340/12542 | 0.0008897515471021232\n ribonucleoprotein complex biogenesis     | 238/5519  | 429/12542 | 0.0008897515471021232\n regulation of RNA splicing               | 105/5519  | 170/12542 | 0.001955368180440857 \n regulation of translational initiation   | 66/5519   | 99/12542  | 0.003390791190434125 \n RNA localization                         | 111/5519  | 186/12542 | 0.007636389630003699 \n\nover-represented among the 2861 that go up: 127\nover-represented among the 3239 that go down: 344\ntop of up: extracellular matrix organization, extracellular structure organization, external encapsulating structure organization, regulation of nervous system development, regulation of cellular response to growth factor stimulus\ntop of down: ribonucleoprotein complex biogenesis, mRNA processing, RNA splicing, ribosome biogenesis, RNA splicing, via transesterification reactions\npairs that share genes: 73\ngenes in the top five: 826, in three or more of them: 70\nsaved processes.csv, all_processes.csv, up_and_down.csv and links.csv",
+      "tables": "ffb778595a78bf3e"
+    },
+    "bioconductor-over": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "4.18.4",
+      "system": "win32 x64",
+      "inputs": "cd61e3950c1629f7",
+      "seconds": 88.8,
+      "output": "tested genes: 15577 , with an identifier: 14352 , changed: 6099 \nprocesses: 15044 , genes in them: 21338 \nprocesses tested: 5627 , over-represented: 38 \n                                        Description GeneRatio   BgRatio\n post-transcriptional regulation of gene expression  269/5519 487/12542\n          regulation of cellular response to stress  272/5519 494/12542\n                                       RNA splicing  232/5519 416/12542\n                          regulation of translation  194/5519 340/12542\n               ribonucleoprotein complex biogenesis  238/5519 429/12542\n                         regulation of RNA splicing  105/5519 170/12542\n             regulation of translational initiation   66/5519  99/12542\n                                   RNA localization  111/5519 186/12542\n     p.adjust\n 0.0008813550\n 0.0008813550\n 0.0008897515\n 0.0008897515\n 0.0008897515\n 0.0019553682\n 0.0033907912\n 0.0076363896\nover-represented among the 2860 that go up: 127 \nover-represented among the 3239 that go down: 344 \ntop of up: extracellular matrix organization, extracellular structure organization, external encapsulating structure organization, regulation of nervous system development, regulation of cellular response to growth factor stimulus \ntop of down: ribonucleoprotein complex biogenesis, mRNA processing, RNA splicing, ribosome biogenesis, RNA splicing, via transesterification reactions \npairs that share genes: 73 \ngenes in the top five: 826 , in three or more of them: 70 \nsaved processes.csv, all_processes.csv, up_and_down.csv and links.csv",
+      "tables": "bd929e91da9d4b23"
+    },
+    "pydeseq2-over": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "3a978df9660ee6e6",
+      "seconds": 53.6,
+      "output": "tested genes: 15956, with an identifier: 14673, changed: 6147\nprocesses: 15044, genes in them: 21338\nprocesses tested: 5674, over-represented: 56\n                                       Description GeneRatio   BgRatio  p.adjust\n         regulation of cellular response to stress  273/5558 495/12797  0.000345\n                                      RNA splicing  233/5558 417/12797  0.000402\n              ribonucleoprotein complex biogenesis  237/5558 430/12797  0.000605\n                         regulation of translation  195/5558 345/12797  0.000605\npost-transcriptional regulation of gene expression  269/5558 496/12797  0.000605\n                        regulation of RNA splicing  105/5558 170/12797  0.000941\n            regulation of translational initiation   66/5558  99/12797  0.001984\n                                  RNA localization  111/5558 186/12797  0.003745\nover-represented among the 2900 that go up: 176\ntop of up: extracellular matrix organization, extracellular structure organization, external encapsulating structure organization, regulation of nervous system development, regulation of cellular response to growth factor stimulus\nover-represented among the 3247 that go down: 364\ntop of down: ribonucleoprotein complex biogenesis, mRNA processing, RNA splicing, ribosome biogenesis, RNA splicing, via transesterification reactions\npairs that share genes: 133\ngenes in the top five: 828, in three or more of them: 69\nsaved processes.csv, all_processes.csv, up_and_down.csv and links.csv",
+      "tables": "c391e86dac87500a"
+    }
+  },
+  "comparisons": {
+    "bioconductor-over": [
+      {
+        "table": "processes.csv",
+        "column": "Description",
+        "rows": 38,
+        "same": 38,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "processes.csv",
+        "column": "GeneRatio",
+        "rows": 38,
+        "same": 38,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "processes.csv",
+        "column": "BgRatio",
+        "rows": 38,
+        "same": 38,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "processes.csv",
+        "column": "p.adjust",
+        "rows": 38,
+        "same": 38,
+        "share": 1,
+        "typical": 5.317729759658038e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "processes.csv",
+        "column": "Count",
+        "rows": 38,
+        "same": 38,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "Description",
+        "rows": 5627,
+        "same": 5627,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "GeneRatio",
+        "rows": 5627,
+        "same": 5627,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "BgRatio",
+        "rows": 5627,
+        "same": 5627,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "p.adjust",
+        "rows": 5627,
+        "same": 5627,
+        "share": 1,
+        "typical": 1.2628420066853322e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "Count",
+        "rows": 5627,
+        "same": 5627,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "Description",
+        "rows": 471,
+        "same": 471,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "GeneRatio",
+        "rows": 471,
+        "same": 471,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "BgRatio",
+        "rows": 471,
+        "same": 471,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "p.adjust",
+        "rows": 471,
+        "same": 471,
+        "share": 1,
+        "typical": 9.060931854221741e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "Count",
+        "rows": 471,
+        "same": 471,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "links.csv",
+        "column": "weight",
+        "rows": 73,
+        "same": 73,
+        "share": 1,
+        "typical": 3.992907369265912e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-over": [
+      {
+        "table": "processes.csv",
+        "column": "Description",
+        "rows": 56,
+        "same": 38,
+        "share": 0.6785714285714286,
+        "typical": null,
+        "worst": {
+          "row": "GO:2000042",
+          "ours": null,
+          "theirs": "negative regulation of double-strand break repair via homologous recombination"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "processes.csv",
+        "column": "GeneRatio",
+        "rows": 56,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "GO:0010608",
+          "ours": "269/5519",
+          "theirs": "269/5558"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "processes.csv",
+        "column": "BgRatio",
+        "rows": 56,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "GO:0010608",
+          "ours": "487/12542",
+          "theirs": "496/12797"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "processes.csv",
+        "column": "p.adjust",
+        "rows": 56,
+        "same": 1,
+        "share": 0.017857142857142856,
+        "typical": 0.3853471143296487,
+        "worst": {
+          "row": "GO:2000042",
+          "ours": null,
+          "theirs": 0.01880164216828916
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "processes.csv",
+        "column": "Count",
+        "rows": 56,
+        "same": 18,
+        "share": 0.32142857142857145,
+        "typical": 0.004149377593360996,
+        "worst": {
+          "row": "GO:2000042",
+          "ours": null,
+          "theirs": 23
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "Description",
+        "rows": 5676,
+        "same": 5625,
+        "share": 0.991014799154334,
+        "typical": null,
+        "worst": {
+          "row": "GO:0009896",
+          "ours": "positive regulation of catabolic process",
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "GeneRatio",
+        "rows": 5676,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "GO:0010608",
+          "ours": "269/5519",
+          "theirs": "269/5558"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "BgRatio",
+        "rows": 5676,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "GO:0010608",
+          "ours": "487/12542",
+          "theirs": "496/12797"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "p.adjust",
+        "rows": 5676,
+        "same": 935,
+        "share": 0.16472868217054262,
+        "typical": 0.02940398095091943,
+        "worst": {
+          "row": "GO:0009896",
+          "ours": 0.20177308168728564,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "all_processes.csv",
+        "column": "Count",
+        "rows": 5676,
+        "same": 3914,
+        "share": 0.6895701198026779,
+        "typical": 0,
+        "worst": {
+          "row": "GO:0009896",
+          "ours": 248,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "Description",
+        "rows": 547,
+        "same": 464,
+        "share": 0.8482632541133455,
+        "typical": null,
+        "worst": {
+          "row": "up GO:0007423",
+          "ours": "sensory organ development",
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "GeneRatio",
+        "rows": 547,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "up GO:0030198",
+          "ours": "98/2522",
+          "theirs": "100/2555"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "BgRatio",
+        "rows": 547,
+        "same": 0,
+        "share": 0,
+        "typical": null,
+        "worst": {
+          "row": "up GO:0030198",
+          "ours": "240/12542",
+          "theirs": "246/12797"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "p.adjust",
+        "rows": 547,
+        "same": 42,
+        "share": 0.07678244972577697,
+        "typical": 0.2387956665514102,
+        "worst": {
+          "row": "up GO:0007423",
+          "ours": 0.008776979152687946,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "up_and_down.csv",
+        "column": "Count",
+        "rows": 547,
+        "same": 307,
+        "share": 0.5612431444241316,
+        "typical": 0,
+        "worst": {
+          "row": "up GO:0007423",
+          "ours": 135,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "links.csv",
+        "column": "weight",
+        "rows": 134,
+        "same": 22,
+        "share": 0.16417910447761194,
+        "typical": 0.0035842293906809507,
+        "worst": {
+          "row": "intrinsic apoptotic signaling pathway - regulation of cellular response to stress",
+          "ours": 0.2,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "dotplot.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dotplot.svg"
+      },
+      "bioconductor-over": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-over-dotplot.svg"
+      },
+      "pydeseq2-over": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-over-dotplot.svg"
+      }
+    },
+    "process_map.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/process_map.png"
+      },
+      "bioconductor-over": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-over-process_map.png"
+      },
+      "pydeseq2-over": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-over-process_map.png"
+      }
+    },
+    "top_five_genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/top_five_genes.png"
+      },
+      "bioconductor-over": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-over-top_five_genes.png"
+      },
+      "pydeseq2-over": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-over-top_five_genes.png"
+      }
+    },
+    "chosen_genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/chosen_genes.png"
+      },
+      "bioconductor-over": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-over-chosen_genes.png"
+      },
+      "pydeseq2-over": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-over-chosen_genes.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "a93e5bcc410c49a6"
+  },
+  "problems": []
+}
