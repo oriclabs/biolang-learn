@@ -208,6 +208,12 @@ const how = {
   pybigtools: python(tool("PYTHON", "python"), "pybigtools"),
   diffbind: r(tool("RSCRIPT", "Rscript"), "DiffBind"),
   "pydeseq2-diffbind": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "singlecell-object": r(tool("SINGLECELL_RSCRIPT", tool("RSCRIPT", "Rscript")), "SingleCellExperiment"),
+  "scanpy-object": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "anndata"),
+  "singlecell-qc": r(tool("SINGLECELL_RSCRIPT", tool("RSCRIPT", "Rscript")), "scrapper"),
+  "scanpy-qc": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "scanpy"),
+  "singlecell-names": r(tool("SINGLECELL_RSCRIPT", tool("RSCRIPT", "Rscript")), "SingleR"),
+  "scanpy-names": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "scanpy"),
   chipseeker: r(tool("RSCRIPT", "Rscript"), "ChIPseeker"),
   "annotation-python": python(tool("PYTHON", "python"), "pandas"),
 };

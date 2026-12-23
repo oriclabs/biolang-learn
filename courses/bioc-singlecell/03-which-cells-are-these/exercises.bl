@@ -1,0 +1,18 @@
+# 1. Take only 5 neighbours for the graph. How many clusters do you get from the 1,000 cells?
+let m = read_rds("data/counts-5.rds")
+let all_counts = sparse_matrix({rows: m.j, cols: m.i, vals: m.x, nrow: m.Dim[1], ncol: m.Dim[0]})
+let chosen = sample(range(0, m.Dim[1]), 1000, {r_seed: 123})
+let counts = sc_subset_cells({matrix: all_counts, n_cells: 0, n_genes: 0}, chosen).matrix
+let logcounts = normalize_total(counts, mean(sparse_row_sums(counts))) |> log1p_transform(2)
+let stats = gene_variances(logcounts)
+let hvg = range(0, len(stats)) |> sort_by(|i| -stats.residual[i]) |> filter(|i| stats.residual[i] > 0) |> take(4000) |> sort()
+let pca = sc_pca(sc_subset_genes({matrix: logcounts, n_cells: 0, n_genes: 0}, hvg).matrix, 25)
+let cluster = louvain_graph(snn_graph(pca.scores, 5, {weight: "rank"}), 1000, 1.0)
+println(f"1. {len(unique(cluster))}")
+
+# 2. Which gene marks Cardiomyocytes best among the cells of the authors' own labels, by the mean AUC?
+let genes = read_rds("data/genes.rds").listData
+let known = read_rds("data/cells-5.rds").listData["celltype.mapped"]
+let marks = marker_effects(logcounts, chosen |> map(|i| known[i]), {genes: genes.SYMBOL})
+let heart = marks |> filter(|r| r.group == "Cardiomyocytes") |> to_records() |> sort_by(|r| -r.auc_mean)
+println(f"2. {heart[0].gene}")

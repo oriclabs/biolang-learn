@@ -1,0 +1,140 @@
+# Which cells are these? Group the cells of an embryo and give each one a name, in two ways.
+
+# Load the cells.
+let genes = read_rds("data/genes.rds").listData |> table()
+let parts = |m, i| sc_subset_cells({matrix: m, n_cells: 0, n_genes: 0}, i).matrix
+let genes_of = |m, i| sc_subset_genes({matrix: m, n_cells: 0, n_genes: 0}, i).matrix
+let load = |file| {
+    let m = read_rds(file)
+    sparse_matrix({rows: m.j, cols: m.i, vals: m.x, nrow: m.Dim[1], ncol: m.Dim[0]})
+}
+let all_counts = load("data/counts-5.rds")
+let all_cells = read_rds("data/cells-5.rds").listData |> table()
+# The 1,000 cells that the course draws with set.seed(123) in R.
+let chosen = sample(range(0, len(all_cells)), 1000, {r_seed: 123})
+let counts = parts(all_counts, chosen)
+let cells = chosen |> map(|i| {cell: all_cells.cell[i], known: all_cells["celltype.mapped"][i]}) |> to_table()
+let lognorm = |m| normalize_total(m, mean(sparse_row_sums(m))) |> log1p_transform(2)
+let logcounts = lognorm(counts)
+let stats = gene_variances(logcounts)
+let hvg = range(0, len(stats)) |> sort_by(|i| -stats.residual[i]) |> filter(|i| stats.residual[i] > 0) |> take(4000) |> sort()
+let pca = sc_pca(genes_of(logcounts, hvg), 25)
+println(counts)
+
+# Group the cells.
+let numbered = |found| {
+    # Clusters are numbered in the order in which they first appear.
+    let seen = unique(found)
+    found |> map(|c| find_index(seen, |s| s == c) + 1)
+}
+let grouped = |k| louvain_graph(snn_graph(pca.scores, k, {weight: "rank"}), len(cells), 1.0) |> numbered()
+let cluster = grouped(10)
+let cluster_30 = grouped(30)
+let cluster_leiden = leiden_graph(snn_graph(pca.scores, 10, {weight: "rank"}), len(cells), 0.5) |> numbered()
+let ways = table({way: ["louvain_10", "louvain_30", "leiden"], clusters: [cluster, cluster_30, cluster_leiden] |> map(|c| len(unique(c)))})
+println(ways)
+ways |> write_csv("ways.csv")
+table({cell: cells.cell, cluster: cluster, known: cells.known}) |> write_csv("clusters.csv")
+let spots = umap(pca.scores, 2, {seed: 111})
+let tableau = ["#1F77B4", "#AEC7E8", "#FF7F0E", "#FFBB78", "#2CA02C", "#98DF8A", "#D62728", "#FF9896", "#9467BD", "#C5B0D5", "#8C564B", "#C49C94", "#E377C2", "#F7B6D2", "#7F7F7F", "#C7C7C7", "#BCBD22", "#DBDB8D", "#17BECF", "#9EDAE5"]
+let scater = {theme: "bw", minor_grid: true, base_size: 10, width: 700, height: 700}
+let dots = {geom: "point", alpha: 0.6, size: 1.7}
+let numbers = |c| range(1, max(c) + 1) |> map(|n| f"{n}")
+let drawn = |c| {
+    let points = table({x: transpose(spots)[0], y: transpose(spots)[1], cluster: c |> map(|n| f"{n}")})
+    layered_plot(points, {...scater, x: "x", y: "y", color_by: "cluster", color_levels: numbers(c), palette: tableau, layers: [dots], xlabel: "UMAP 1", ylabel: "UMAP 2"})
+}
+drawn(cluster) |> save_png("clusters.png")
+drawn(cluster_30) |> save_png("clusters_30.png")
+drawn(cluster_leiden) |> save_png("clusters_leiden.png")
+
+# Find the genes that mark a cluster.
+let marks = marker_effects(logcounts, cluster, {genes: genes.SYMBOL})
+let first = marks |> filter(|r| r.group == 1) |> to_records() |> sort_by(|r| -r.auc_mean) |> take(6)
+let top = first |> map(|r| {gene: r.gene, mean: r.mean, auc: r.auc_mean}) |> to_table()
+println(top)
+top |> write_csv("markers.csv")
+let values_of = |m, symbol| transpose(to_dense(genes_of(m, [find_index(genes.SYMBOL, |g| g == symbol)])))[0]
+let long = top.gene |> flat_map(|g| {
+    let v = values_of(logcounts, g)
+    range(0, len(cells)) |> map(|i| {gene: g, cluster: f"{cluster[i]}", value: v[i]})
+}) |> to_table()
+layered_plot(long, {
+    ...scater, width: 1000, height: 1000, x: "cluster", y: "value", x_levels: numbers(cluster), facet_by: "gene", facet_levels: top.gene, facet_columns: 2,
+    color_levels: numbers(cluster), palette: tableau, xlabel: "clusters", ylabel: "Expression (logcounts)",
+    layers: [{geom: "violin", fill: "none", color: "#999999", width: 0.8}, {geom: "quasirandom", color_by: "cluster", alpha: 0.6, size: 1.7}]
+}) |> save_png("expression.png")
+
+# Load a labelled atlas.
+let atlas_all = load("data/atlas-counts.rds")
+let facts = read_rds("data/atlas-cells.rds").listData
+let maps = read_rds("data/atlas-maps.rds").listData
+let picked = sample(range(0, len(facts.cell)), 2000, {r_seed: 123})
+let named = picked |> filter(|i| facts.celltype[i] != nil)
+let types = named |> map(|i| facts.celltype[i])
+let frequent = table({celltype: types}) |> count_by("celltype") |> sort_by(|r| -r.count)
+println(frequent |> take(5) |> to_table())
+frequent |> map(|r| {celltype: r.key, cells: r.count}) |> to_table() |> write_csv("atlas.csv")
+let place = named |> filter(|i| !is_nan(maps.umap[i][0]))
+let sorted_types = unique(types) |> sort()
+let atlas_spots = place |> map(|i| {x: maps.umap[i][0], y: maps.umap[i][1], celltype: facts.celltype[i]}) |> to_table()
+layered_plot(atlas_spots, {...scater, width: 1000, x: "x", y: "y", color_by: "celltype", color_levels: sorted_types, palette: "viridis", layers: [dots], xlabel: "umap 1", ylabel: "umap 2"}) |> save_png("atlas.png")
+let enough = frequent |> filter(|r| r.count >= 10) |> map(|r| r.key)
+let used = range(0, len(picked)) |> filter(|i| facts.celltype[picked[i]] != nil && contains(enough, facts.celltype[picked[i]]))
+let labels = used |> map(|i| facts.celltype[picked[i]])
+# A symbol that two genes have counts once, for the first of them. The atlas has the same genes, without tdTomato.
+let shared = table({symbol: genes.SYMBOL, at: range(0, len(genes))}) |> filter(|r| r.at < 29452) |> distinct("symbol")
+println(f"{len(shared)} genes, {len(used)} cells of the atlas")
+let atlas = parts(lognorm(parts(atlas_all, picked)), used) |> genes_of(shared.at)
+let ours = genes_of(logcounts, shared.at)
+
+# Name each cell after the most alike cells.
+let found = label_cells(ours, atlas, labels, {genes: shared.symbol})
+let matched = found.cells |> mutate("cell", cells.cell)
+table({cell: cells.cell, label: matched.label, sure: matched.sure_label, margin: matched.margin}) |> write_csv("labels.csv")
+let kinds = unique(labels) |> sort()
+let scores = found.scores
+kinds |> reduce(|t, k| mutate(t, k, scores[k]), table({cell: cells.cell})) |> write_csv("scores.csv")
+let agree = |names| count_if(range(0, len(cells)), |i| names[i] == cells.known[i])
+println(f"{agree(matched.label)} of 1000 cells have the label of the authors")
+# Each cell's scores are put between 0 and 1, and cubed to bring out the highest.
+let by_label = range(0, len(cells)) |> sort_by(|i| [find_index(kinds, |k| k == matched.label[i]), i])
+let spread = by_label |> map(|i| {
+    let row = kinds |> map(|k| scores[k][i])
+    row |> map(|s| pow((s - min(row)) / (max(row) - min(row)), 3))
+})
+let pheat = {style: "pheatmap", order: "hierarchical", linkage: "complete", distance: "euclidean", colors: "viridis", width: 1000, height: 1000}
+clustered_heatmap(transpose(matrix(spread)), {...pheat, row_labels: kinds, col_labels: false, border: false, column_order: range(0, len(cells)), dendrogram: "row", title: "Scores", column_annotations: {Labels: by_label |> map(|i| matched.label[i])}, names: false}) |> save_png("scores.png")
+let counted = |down, across, file| {
+    let t = table({down: down, across: across}) |> filter(|r| r.down != nil) |> cross_tab("down", "across")
+    let names = columns(t) |> filter(|c| c != "down")
+    let m = matrix(t |> to_records() |> map(|r| names |> map(|n| log(r[n] + 1))))
+    clustered_heatmap(m, {...pheat, row_labels: t.down, col_labels: names}) |> save_png(file)
+}
+counted(matched.sure_label, cluster |> map(|c| f"{c}"), "labels_clusters.png")
+counted(matched.sure_label, cells.known, "labels_known.png")
+
+# Name each cell by sets of genes.
+let atlas_marks = marker_effects(atlas, labels, {genes: shared.symbol})
+let sets = kinds |> map(|k| {
+    let mine = atlas_marks |> filter(|r| r.group == k) |> to_records() |> sort_by(|r| [-r.auc_median, -r.cohens_d_mean])
+    {name: k, genes: mine |> take(100) |> map(|r| r.gene), auc: mine |> take(100) |> map(|r| r.auc_median)}
+})
+sets |> flat_map(|s| range(0, 100) |> map(|i| {row: f"{s.name} {s.genes[i]}", auc: s.auc[i]})) |> to_table() |> write_csv("sets.csv")
+let auc = gene_set_scores(genes_of(counts, shared.at), sets, {genes: shared.symbol, seed: 1})
+kinds |> reduce(|t, k| mutate(t, k, auc[k]), table({cell: cells.cell})) |> write_csv("auc.csv")
+let highest = range(0, len(cells)) |> map(|i| {
+    let row = kinds |> map(|k| auc[k][i])
+    kinds[find_index(row, |v| v == max(row))]
+})
+table({cell: cells.cell, label: highest}) |> write_csv("set_labels.csv")
+println(f"{agree(highest)} of 1000 cells have the label of the authors")
+let nine = |which| plot_grid(which |> map(|k| layered_plot(table({auc: auc[k]}), {
+    theme: "base", width: 330, height: 330, x: "auc", title: k, xlabel: "AUC histogram", ylabel: "Density",
+    layers: [{geom: "histogram", bins: 60, freq: false, fill: "#C9DFF6"}, {geom: "density", color: "blue"}]
+})), {columns: 3, tight: true})
+nine(kinds |> take(9)) |> save_png("auc.png")
+nine(kinds |> slice(9, 18)) |> save_png("auc_next.png")
+let set_of = |k| (sets |> filter(|s| s.name == k))[0].genes
+let both = set_of("Erythroid2") |> filter(|g| contains(set_of("Erythroid3"), g))
+println(f"Erythroid2 and Erythroid3 share {len(both)} of 100 genes")

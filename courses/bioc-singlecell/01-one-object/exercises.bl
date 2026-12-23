@@ -1,0 +1,10 @@
+let counts = read_rds("data/counts-6.rds")
+let matrix6 = sparse_matrix({rows: counts.j, cols: counts.i, vals: counts.x, nrow: counts.Dim[1], ncol: counts.Dim[0]})
+let cells = read_rds("data/cells-6.rds").listData |> table()
+
+# 1. Load sample 6. How many cells does it hold, and how many counts has its first cell?
+println(f"1. {len(cells)} {int(sparse_row_sums(matrix6)[0])}")
+
+# 2. What is the most common cell type of sample 6, and how many cells have it?
+let types = cells |> count_by("celltype.mapped") |> sort_by(|r| -r.count)
+println(f"2. {types[0].key} {types[0].count}")
