@@ -1,0 +1,194 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8b1514a8",
+      "system": "win32 x64",
+      "inputs": "fc4ec7cc44582af3",
+      "seconds": 24.5,
+      "output": "counts: 23368 genes\nannotation: 63677 genes with 56638 names\nfound by name: 20869 genes, not found: 2499\nthe first of those: 1/2-SBSRNA4, A2LD1, AA06, AAA1, ABHD11-AS1, ABP1, ACCN1, ACCN2\ntheir share of all reads: 3.0%\nwith several identifiers: 1450 genes\n  still several without the alternative sequences: 174\none identifier each: 20850 genes\n  protein_coding: 18332\n  miRNA: 1065\n  pseudogene: 530\n  snoRNA: 356\n  lincRNA: 256\nwith several Entrez identifiers: 212 genes\nwithout one: 1432 genes, 507 of them protein-coding\nEntrez identifiers that two or more of our genes share: 33\nTable: 4 rows x 5 cols\n gene  | ensembl         | chrom | biotype        | entrez\n <str> | <str>           | <str> | <str>          | <str> \n ------+-----------------+-------+----------------+-------\n H1F0  | ENSG00000189060 | 22    | protein_coding | 3005  \n MOV10 | ENSG00000155363 | 1     | protein_coding | 4343  \n NEAT1 | ENSG00000245532 | 11    | lincRNA        | 283131\n TXNIP | ENSG00000117289 | 1     | protein_coding | nil   \n\ntranscripts of these genes: 144291, 18 of them of MOV10\nsaved annotated.csv, biotypes.csv, tx2gene.csv and not_found.csv",
+      "tables": "70fc841b1978d70f"
+    },
+    "bioconductor-identifiers": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.70.1",
+      "system": "win32 x64",
+      "inputs": "13532eb8c52fdc42",
+      "seconds": 11.8,
+      "output": "counts: 23368 genes\nannotation: 63677 genes with 56638 names\nfound by name: 20869 genes, not found: 2499 \nthe first of those: 1/2-SBSRNA4, A2LD1, AA06, AAA1, ABHD11-AS1, ABP1, ACCN1, ACCN2 \ntheir share of all reads: 3.0% \nwith several identifiers: 1450 genes\n  still several without the alternative sequences: 174 \none identifier each: 20850 genes\n         biotype count\n1 protein_coding 18332\n2          miRNA  1065\n3     pseudogene   530\n4         snoRNA   356\n5        lincRNA   256\nwith several Entrez identifiers: 212 genes\nwithout one: 1432 genes, 507 of them protein-coding\nEntrez identifiers that two or more of our genes share: 33 \n   gene         ensembl chrom        biotype entrez\n1  H1F0 ENSG00000189060    22 protein_coding   3005\n2 MOV10 ENSG00000155363     1 protein_coding   4343\n3 NEAT1 ENSG00000245532    11        lincRNA 283131\n4 TXNIP ENSG00000117289     1 protein_coding   <NA>\ntranscripts of these genes: 144291 , 18 of them of MOV10\nsaved annotated.csv, biotypes.csv, tx2gene.csv and not_found.csv",
+      "tables": "ce0711361887beaf"
+    },
+    "pandas": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "3.0.5",
+      "system": "win32 x64",
+      "inputs": "189901a3b7f03560",
+      "seconds": 9.3,
+      "output": "counts: 23368 genes\nannotation: 63677 genes with 56638 names\nfound by name: 20869 genes, not found: 2499\nthe first of those: 1/2-SBSRNA4, A2LD1, AA06, AAA1, ABHD11-AS1, ABP1, ACCN1, ACCN2\ntheir share of all reads: 3.0%\nwith several identifiers: 1450 genes\n  still several without the alternative sequences: 174\none identifier each: 20850 genes\n  protein_coding: 18332\n  miRNA: 1065\n  pseudogene: 530\n  snoRNA: 356\n  lincRNA: 256\nwith several Entrez identifiers: 212 genes\nwithout one: 1432 genes, 507 of them protein-coding\nEntrez identifiers that two or more of our genes share: 33\n gene         ensembl chrom        biotype entrez\n H1F0 ENSG00000189060    22 protein_coding   3005\nMOV10 ENSG00000155363     1 protein_coding   4343\nNEAT1 ENSG00000245532    11        lincRNA 283131\nTXNIP ENSG00000117289     1 protein_coding    NaN\ntranscripts of these genes: 144291, 18 of them of MOV10\nsaved annotated.csv, biotypes.csv, tx2gene.csv and not_found.csv",
+      "tables": "70fc841b1978d70f"
+    }
+  },
+  "comparisons": {
+    "bioconductor-identifiers": [
+      {
+        "table": "annotated.csv",
+        "column": "ensembl",
+        "rows": 20850,
+        "same": 20850,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "annotated.csv",
+        "column": "chrom",
+        "rows": 20850,
+        "same": 20850,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "annotated.csv",
+        "column": "biotype",
+        "rows": 20850,
+        "same": 20850,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "annotated.csv",
+        "column": "entrez",
+        "rows": 20850,
+        "same": 20850,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "biotypes.csv",
+        "column": "count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tx2gene.csv",
+        "column": "ensembl",
+        "rows": 144291,
+        "same": 144291,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "tx2gene.csv",
+        "column": "gene",
+        "rows": 144291,
+        "same": 144291,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "not_found.csv",
+        "column": "reads",
+        "rows": 2499,
+        "same": 2499,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas": [
+      {
+        "table": "annotated.csv",
+        "column": "ensembl",
+        "rows": 20850,
+        "same": 20850,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "annotated.csv",
+        "column": "chrom",
+        "rows": 20850,
+        "same": 20850,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "annotated.csv",
+        "column": "biotype",
+        "rows": 20850,
+        "same": 20850,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "annotated.csv",
+        "column": "entrez",
+        "rows": 20850,
+        "same": 20850,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "biotypes.csv",
+        "column": "count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tx2gene.csv",
+        "column": "ensembl",
+        "rows": 144291,
+        "same": 144291,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "tx2gene.csv",
+        "column": "gene",
+        "rows": 144291,
+        "same": 144291,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "not_found.csv",
+        "column": "reads",
+        "rows": 2499,
+        "same": 2499,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "df5df3d1a8008ede"
+  },
+  "problems": []
+}

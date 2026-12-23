@@ -176,6 +176,7 @@ const how = {
   "pydeseq2-glmpca": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   "bioconductor-results": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "apeglm"),
   "bioconductor-patterns": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DEGreport"),
+  "bioconductor-identifiers": r(tool("RSCRIPT", "Rscript"), "rtracklayer"),
   "bioconductor-plotting": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "apeglm"),
   "bioconductor-limma": r(tool("RSCRIPT", "Rscript"), "limma"),
   "bioconductor-annotating": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "Gviz"),
