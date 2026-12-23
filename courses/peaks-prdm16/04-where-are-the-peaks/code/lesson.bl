@@ -1,0 +1,155 @@
+# Where are the peaks? H3K27ac marks active promoters and enhancers, so its peaks
+# should lie at the starts of genes and also far from them.
+# ChIP-seq of H3K27ac in mouse cortex: three normal (WT) and three PRDM16-knockout (cKO) samples.
+
+# Read the peaks and the genes.
+let peaks = |name| read_tsv(f"data/{name}_peaks.narrowPeak", {header: false})
+    |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end") |> rename("col4", "peak")
+    |> select(["peak", "chrom", "start", "end"])
+let samples = {
+    WT1: peaks("WT_H3K27ac_ChIPseq_REP1"), WT2: peaks("WT_H3K27ac_ChIPseq_REP2"), WT3: peaks("WT_H3K27ac_ChIPseq_REP3"),
+    cKO1: peaks("cKO_H3K27ac_ChIPseq_REP1"), cKO2: peaks("cKO_H3K27ac_ChIPseq_REP2"), cKO3: peaks("cKO_H3K27ac_ChIPseq_REP3")
+}
+let names = keys(samples)
+# The gene models are UCSC's known genes for mm10, in a Bioconductor package that holds a SQLite file: a row for each transcript, exon and coding part.
+let unpack = |archive, folder, file| {
+    if !file_exists(file) { untar(archive, "data", folder) }
+    sqlite(file, {read_only: true})
+}
+let txdb = unpack("data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz", "TxDb.Mmusculus.UCSC.mm10.knownGene/inst/extdata/", "data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite")
+let org = unpack("data/org.Mm.eg.db_3.22.0.tar.gz", "org.Mm.eg.db/inst/extdata/", "data/org.Mm.eg.sqlite")
+let model = sql(txdb, """
+WITH tx AS (SELECT t.*, g.gene_id FROM transcript t LEFT JOIN gene g USING (_tx_id))
+SELECT tx_chrom AS chrom, 'transcript' AS feature, tx_start AS start, tx_end AS end, tx_strand AS strand, tx_name AS transcript_id, gene_id FROM tx
+UNION ALL SELECT tx_chrom, 'exon', exon_start, exon_end, tx_strand, tx_name, gene_id FROM splicing JOIN tx USING (_tx_id) JOIN exon USING (_exon_id)
+UNION ALL SELECT tx_chrom, 'CDS', cds_start, cds_end, tx_strand, tx_name, gene_id FROM splicing JOIN tx USING (_tx_id) JOIN cds USING (_cds_id)""")
+let symbols = sql(org, "SELECT gene_id AS gene, symbol FROM genes JOIN gene_info USING (_id)")
+let parts = transcript_parts(model, {downstream: 300})
+let transcripts = parts |> filter(|p| p.part == "transcript")
+let of_genes = transcripts |> filter(|t| t.gene_id != "") |> rename("gene_id", "gene") |> select(["chrom", "start", "end", "strand", "gene"])
+println(f"transcripts {len(transcripts)}, of a known gene {len(of_genes)}")
+
+# Name the nearest gene and the feature of each peak.
+# A peak within 3 kb of a start of transcription is in a promoter, whatever else is there. The others take
+# the first of these that they overlap; what overlaps none is far from any gene.
+let regions = parts |> filter(|p| p.part != "transcript" && (p.part != "downstream" || p.gene_id != ""))
+let kinds = ["five_prime_utr", "three_prime_utr", "exon", "intron", "downstream"]
+let feature = |p| {
+    let d = abs(p.distance_to_tss)
+    if d <= 1000 { "Promoter (<=1kb)" } else if d <= 2000 { "Promoter (1-2kb)" } else if d <= 3000 { "Promoter (2-3kb)" }
+    else if p.part == "five_prime_utr" { "5' UTR" } else if p.part == "three_prime_utr" { "3' UTR" }
+    else if p.part == "exon" { if p.part_number == 1 { "1st Exon" } else { "Other Exon" } }
+    else if p.part == "intron" { if p.part_number == 1 { "1st Intron" } else { "Other Intron" } }
+    else if p.part == "downstream" { "Downstream (<=300)" } else { "Distal Intergenic" }
+}
+let annotate = |name| nearest_tss(samples[name], of_genes) |> filter(|p| p.distance_to_tss != nil)
+    |> overlap_labels(regions, {priority: kinds, prefer: ["order", "number"], flags: true})
+    |> mutate("feature", feature) |> mutate("sample", |p| name)
+let annotated = names |> map(annotate)
+let wt1 = annotated[0]
+println(f"WT1: {len(wt1)} of {len(samples.WT1)} peaks annotated")
+
+# Count the features.
+let features = ["Promoter (<=1kb)", "Promoter (1-2kb)", "Promoter (2-3kb)", "5' UTR", "3' UTR", "1st Exon", "Other Exon",
+    "1st Intron", "Other Intron", "Downstream (<=300)", "Distal Intergenic"]
+let shares = |t| {
+    let counts = count_by(t, "feature") |> table()
+    let count = |f| sum((counts |> filter(|c| c.key == f)).count)
+    features |> map(|f| {sample: t.sample[0], feature: f, percent: 100.0 * count(f) / len(t)})
+}
+let by_feature = table(annotated |> flat_map(shares))
+let of_wt1 = by_feature |> filter(|r| r.sample == "WT1")
+of_wt1 |> each(|r| println(f"{r.feature} {round(r.percent, 2)}%"))
+
+# Draw the features as a pie.
+let colours = ["#a6cee3", "#1f78b4", "#b2df8a", "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00", "#cab2d6", "#6a3d9a", "#ffff99"]
+save_svg(pie_chart(of_wt1, {label: "feature", value: "percent", palette: colours, width: 700, height: 500}), "pie.svg")
+
+# Draw them as a bar.
+let look = {theme: "bw", flip: true, minor_grid: true, legend_title: "Feature", legend_reverse: true, width: 700, height: 500, xlabel: ""}
+let feature_bars = |t, more| layered_plot(t, {...look, ...more, x: "sample", y: "percent", fill_by: "feature", color_levels: reverse(features),
+    palette: reverse(colours), title: "Feature Distribution", ylabel: "Percentage(%)", layers: [{geom: "col"}]})
+save_svg(feature_bars(of_wt1 |> mutate("sample", |r| " "), {}), "features.svg")
+
+# Draw which features a peak has at once.
+# Each peak has one label, but it may overlap several kinds of region. Downstream is here less than
+# 300 bases past the end of the nearest gene.
+let past_end = |p| if p.nearest_strand == "-" { p.nearest_start - p.end } else { p.start - p.nearest_end }
+let several = wt1 |> mutate("genic", |p| p.exon || p.intron) |> mutate("intergenic", |p| !p.genic)
+    |> mutate("downstream", |p| past_end(p) > 0 && past_end(p) < 300) |> mutate("promoter", |p| abs(p.distance_to_tss) <= 3000)
+    |> mutate("distal", |p| p.intergenic && !p.promoter && !p.downstream)
+let sets = ["genic", "intergenic", "promoter", "five_prime_utr", "three_prime_utr", "exon", "intron", "downstream", "distal"]
+let together = several |> mutate("combination", |p| sets |> filter(|s| p[s]) |> join("&")) |> count_by("combination") |> table()
+    |> rename("key", "combination") |> select(["combination", "count"]) |> sort_by(|c| -c.count)
+together |> head(3) |> each(|c| println(f"{c.combination} {c.count}"))
+save_svg(upset_plot(several, {sets: sets, order_by: "freq", max_intersections: 20, width: 900, height: 500}), "together.svg")
+
+# Draw how far the peaks are from the start of a gene.
+# A peak over the start itself counts half on each side.
+let bins = ["0-1 kb", "1-3 kb", "3-5 kb", "5-10 kb", "10-100 kb", ">100 kb"]
+let bin = |d| if d <= 1000 { 0 } else if d <= 3000 { 1 } else if d <= 5000 { 2 } else if d <= 10000 { 3 } else if d <= 100000 { 4 } else { 5 }
+let sides = |t| {
+    let counts = t |> mutate("place", |p| f"{if p.distance_to_tss < 0 { -1 } else if p.distance_to_tss > 0 { 1 } else { 0 }} {bin(abs(p.distance_to_tss))}") |> count_by("place") |> table()
+    let count = |place| sum((counts |> filter(|c| c.key == place)).count)
+    [-1, 1] |> flat_map(|side| range(0, 6) |> map(|b| {sample: t.sample[0], side: if side < 0 { "upstream" } else { "downstream" },
+        distance: bins[b], percent: 100.0 * (count(f"{side} {b}") + count(f"0 {b}") / 2.0) / len(t)}))
+}
+let by_distance = table(annotated |> flat_map(sides))
+let distance_colours = ["#9ecae1", "#3182bd", "#c7a76c", "#86b875", "#39beb1", "#cd99d8"]
+let distance_bars = |t, more| layered_plot(t |> mutate("percent", |r| if r.side == "upstream" { -r.percent } else { r.percent }), {...look, ...more,
+    x: "sample", y: "percent", fill_by: "distance", color_levels: reverse(bins), palette: reverse(distance_colours),
+    title: "Distribution of transcription factor-binding loci relative to TSS", ylabel: "Binding sites (%) (5'->3')",
+    y_breaks: range(-5, 7) |> map(|t| t * 10) |> filter(|t| t >= -50 && t <= 50), y_labels: [50, 40, 30, 20, 10, "TSS", 10, 20, 30, 40, 50],
+    layers: [{geom: "col"}, {geom: "hline", yintercept: 0, linewidth: 1.5}]})
+save_svg(distance_bars(by_distance |> filter(|r| r.sample == "WT1") |> mutate("sample", |r| " "), {}), "distance.svg")
+let near = |s| sum((by_distance |> filter(|r| r.sample == s && r.distance == "0-1 kb")).percent)
+println(f"within 1 kb of a start: WT {names |> take(3) |> map(|s| round(near(s), 1)) |> join(\" \")}, cKO {names |> drop(3) |> map(|s| round(near(s), 1)) |> join(\" \")}")
+
+# Compare the six samples.
+save_svg(feature_bars(by_feature, {x_levels: reverse(names)}), "features_all.svg")
+save_svg(distance_bars(by_distance, {x_levels: reverse(names)}), "distance_all.svg")
+
+# Count the peaks around the start of every gene.
+# One window for each gene, 2 kb to each side of its start; genes that start at the same base share one.
+let promoters = sql(txdb, """
+SELECT gene_id, tx_chrom AS chrom, tx_strand AS strand, MIN(tx_start) AS low, MAX(tx_end) AS high
+FROM gene JOIN transcript USING (_tx_id) GROUP BY gene_id HAVING COUNT(DISTINCT tx_chrom || tx_strand) = 1""")
+    |> mutate("tss", |g| if g.strand == "-" { g.high } else { g.low })
+    |> mutate("start", |g| g.tss - 2000) |> mutate("end", |g| g.tss + 2000)
+    |> select(["chrom", "start", "end", "strand"]) |> distinct()
+println(f"promoters {len(promoters)}")
+let profile = |name, again| window_coverage(promoters, samples[name], {from: -2000, bootstrap: again, confidence: 0.95})
+    |> mutate("sample", |r| name)
+
+# Draw the average profile.
+let around = {theme: "bw", minor_grid: true, x: "pos", y: "share", xlabel: "Genomic Region (5'->3')", ylabel: "Peak Count Frequency", legend_title: "",
+    x_breaks: [-2000, -1000, 0, 1000, 2000], x_labels: ["-2000bp", "-1000bp", "TSS", "1000bp", "2000bp"], width: 700, height: 500}
+let start = {geom: "vline", xintercept: 0, linetype: "longdash"}
+let of_first = profile("WT1", 1000)
+save_svg(layered_plot(of_first, {...around, ylabel: "Read Count Frequency",
+    layers: [{geom: "area", data: of_first |> mutate("share", |r| r.upper), y_low: "lower", fill: "#333333", color: "none", alpha: 0.2}, {geom: "line"}, start]}), "profile.svg")
+
+# Draw every promoter as a row.
+let rows = {from: -2000, legend_title: "values"}
+save_png(coverage_heatmap(promoters, samples.WT1, rows), "heatmap.png", {scale: 1})
+
+# Compare the profiles of the six samples.
+let profiles = names |> map(|n| profile(n, 500))
+let every = table(profiles |> flat_map(to_records))
+let six = {...around, color_by: "sample", color_levels: names, palette: colours |> take(6)}
+save_svg(layered_plot(every, {...six, layers: [{geom: "line"}, start]}), "profiles.svg")
+save_svg(layered_plot(every, {...six, fill_by: "sample", facet_by: "sample", facet_levels: names, facet_layout: "rows", facet_scales: "free_y",
+    legend_position: "none", height: 1000,
+    layers: [{geom: "area", data: every |> mutate("share", |r| r.upper), y_low: "lower", color: "none", alpha: 0.2}, {geom: "line"}, start]}), "profiles_apart.svg")
+save_png(coverage_heatmap(promoters, samples, {...rows, width: 1500}), "heatmaps.png", {scale: 1})
+let middle = |t| (t |> filter(|r| r.pos == 0)).count[0]
+println(f"peaks over the start itself: {range(0, 6) |> map(|i| f\"{names[i]} {middle(profiles[i])}\") |> join(\", \")}")
+
+# Save the results.
+let named = wt1 |> rename("nearest_gene", "gene") |> rename("distance_to_tss", "distance") |> left_join(symbols, "gene")
+write_csv(named |> select(["peak", "feature", "distance", "gene", "symbol"]), "annotated.csv")
+write_csv(by_feature |> mutate("key", |r| f"{r.sample} {r.feature}") |> select(["key", "percent"]), "features.csv")
+write_csv(by_distance |> mutate("key", |r| f"{r.sample} {r.side} {r.distance}") |> select(["key", "percent"]), "distances.csv")
+write_csv(together, "combinations.csv")
+write_csv(pivot_wider(every |> select(["pos", "sample", "share"]), "sample", "share"), "profiles.csv")
+println(f"saved annotated.csv ({len(named)} peaks), features.csv, distances.csv, combinations.csv and profiles.csv")

@@ -70,6 +70,16 @@
     "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"UpSetR\"))\nBiocManager::install(\"ChIPpeakAnno\")",
     "check": "Rscript -e \"packageVersion('ChIPpeakAnno')\""
   },
+  "chipseeker": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"stringr\", \"ggplot2\"))\nBiocManager::install(c(\"ChIPseeker\", \"ChIPpeakAnno\", \"ggupset\", \"TxDb.Mmusculus.UCSC.mm10.knownGene\", \"org.Mm.eg.db\"))",
+    "check": "Rscript -e \"packageVersion('ChIPseeker')\""
+  },
+  "annotation-python": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install numpy pandas matplotlib",
+    "check": "python -c \"import pandas; print(pandas.__version__)\""
+  },
   "matplotlib": {
     "needs": "Python 3.11 or later",
     "install": "pip install pandas matplotlib matplotlib-venn",
