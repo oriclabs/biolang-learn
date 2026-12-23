@@ -1,0 +1,69 @@
+# Does the diet's name matter? Shuffle which mouse had which diet, and see how often chance makes as large a difference.
+# No curve and no population are needed.
+
+# Read the weights.
+let mice = read_csv("data/femaleMiceWeights.csv")
+let weights = |diet| mice |> filter(|m| m.Diet == diet) |> col("Bodyweight")
+let chow = weights("chow")
+let hf = weights("hf")
+println(f"12 mice of each diet: a difference of {mean(hf) - mean(chow):.3f} g")
+
+# Shuffle the diets.
+# The random numbers are those of R's set.seed(1), so every program here shuffles in the same way.
+set_seed(1, {generator: "R"})
+let shuffled = |a, b| {
+    let n = len(a)
+    let both = a + b
+    range(0, 1000) |> map(|i| {
+        let mixed = sample(both, 2 * n)
+        mean(mixed |> drop(n)) - mean(mixed |> take(n))
+    }) |> collect()
+}
+let picture = |differences, observed, file| save_svg(layered_plot(table({difference: differences}), {theme: "base", base_size: 16, x: "difference", width: 700, height: 500, xlabel: "avgdiff", ylabel: "Frequency", title: "Histogram of avgdiff",
+    layers: [{geom: "histogram", breaks: "Sturges"}, {geom: "vline", xintercept: observed, color: "red", linewidth: 2}]}), file)
+let twelve = shuffled(chow, hf)
+picture(twelve, mean(hf) - mean(chow), "shuffled_12.svg")
+
+# Count the larger differences.
+# One is added above and below: the real order is one of the possible ones.
+let judge = |differences, a, b| {
+    let observed = mean(b) - mean(a)
+    let large = count_if(differences, |d| abs(d) > abs(observed))
+    {difference: observed, large: large, pvalue: (large + 1) / (len(differences) + 1), ttest: ttest(b, a).p_value}
+}
+let with12 = judge(twelve, chow, hf)
+println(f"{with12.large} of 1000 shuffled differences are larger: p-value {with12.pvalue:.4f}; the t-test gives {with12.ttest:.4f}")
+
+# Do it with 5 mice.
+let chow5 = sample(chow, 5)
+let hf5 = sample(hf, 5)
+let five = shuffled(chow5, hf5)
+let with5 = judge(five, chow5, hf5)
+picture(five, with5.difference, "shuffled_5.svg")
+println(f"5 mice of each diet: a difference of {with5.difference:.3f} g; {with5.large} shuffled differences are larger: p-value {with5.pvalue:.4f}; the t-test gives {with5.ttest:.4f}")
+
+# Try every split.
+let ten = chow5 + hf5
+let splits = combinations(range(0, 10), 5) |> map(|c| {
+    let first = sum(c |> map(|i| ten[i]))
+    (sum(ten) - 2 * first) / 5
+}) |> collect()
+# A split counts as large when it equals the real one, but for rounding.
+let as_large = count_if(splits, |d| abs(d) >= abs(with5.difference) - 0.000000001)
+println(f"{len(splits)} ways to split 10 mice in two groups; {as_large} give a difference at least as large: exact p-value {as_large / len(splits):.4f}")
+let smallest = table(range(2, 7) |> map(|n| {
+    let ways = choose(2 * n, n)
+    {mice: n, splits: ways, smallest: 2 / ways}
+}))
+smallest |> each(|s| println(f"{s.mice} mice of each: {s.splits} splits, smallest possible p-value {s.smallest:.4f}"))
+
+# Save the results.
+let rows = [["difference", |j| j.difference], ["larger when shuffled", |j| j.large], ["p-value by shuffling", |j| j.pvalue], ["p-value of the t-test", |j| j.ttest]]
+write_csv(table(rows |> map(|r| {
+    let take_it = r[1]
+    {what: r[0], twelve: take_it(with12), five: take_it(with5)}
+})), "tests.csv")
+let in_bin = |v, b| count_if(v, |d| d > b && d <= b + 1)
+write_csv(table(range(-7, 7) |> map(|b| {from: b, twelve: in_bin(twelve, b), five: in_bin(five, b)})), "shuffled.csv")
+write_csv(smallest, "smallest.csv")
+println("saved tests.csv shuffled.csv smallest.csv")

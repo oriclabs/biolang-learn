@@ -1,0 +1,62 @@
+# Is the diet's effect significant? One experiment with 24 mice gives one difference. A t-test turns it into a p-value
+# without weighing thousands of other mice.
+
+# Read the weights.
+let mice = read_csv("data/femaleMiceWeights.csv")
+let chow = mice |> filter(|m| m.Diet == "chow") |> col("Bodyweight")
+let hf = mice |> filter(|m| m.Diet == "hf") |> col("Bodyweight")
+let difference = mean(hf) - mean(chow)
+println(f"{len(hf)} mice on high-fat food and {len(chow)} on chow: a difference of {difference:.3f} g")
+
+# Divide the difference by its standard error.
+println(f"standard error of the mean of the chow mice: {stdev(chow) / sqrt(len(chow)):.3f} g")
+let se = sqrt(variance(hf) / len(hf) + variance(chow) / len(chow))
+let t = difference / se
+println(f"standard error of the difference: {se:.3f} g; t = {t:.3f}")
+
+# Ask the normal curve.
+let by_normal = pnorm(-abs(t)) + (1 - pnorm(abs(t)))
+println(f"p-value by the normal curve: {by_normal:.4f}")
+
+# See whether the weights follow a normal curve.
+let titles = ["High-fat food", "Chow"]
+let groups = [hf, chow]
+let line_through = |v| {
+    let slope = (quantile(v, 0.75) - quantile(v, 0.25)) / (2 * qnorm(0.75))
+    {slope: slope, intercept: quantile(v, 0.25) + slope * qnorm(0.75)}
+}
+let points = range(0, 2) |> flat_map(|k| {
+    let ordered = sort(groups[k])
+    range(0, len(ordered)) |> map(|i| {diet: titles[k], x: qnorm((i + 0.5) / len(ordered)), y: ordered[i]})
+})
+let lines = range(0, 2) |> flat_map(|k| {
+    let l = line_through(groups[k])
+    [-1.8, 1.8] |> map(|x| {diet: titles[k], x: x, y: l.intercept + l.slope * x})
+})
+save_svg(layered_plot(table(points), {theme: "base", base_size: 16, x: "x", y: "y", facet_by: "diet", facet_levels: titles, facet_scales: "free", width: 1050, height: 525,
+    xlabel: "Theoretical Quantiles", ylabel: "Sample Quantiles", legend: false, layers: [{geom: "point", shape: "circle open", size: 3}, {geom: "line", data: table(lines), color: "#D95F02"}]}), "weights_qq.svg")
+
+# Ask the t-distribution.
+let test = |what, a, b| {
+    let r = ttest(a, b)
+    let both = variance(a) / len(a) + variance(b) / len(b)
+    let margin = qt(0.975, r.df) * sqrt(both)
+    let gap = mean(a) - mean(b)
+    {what: what, n_hf: len(a), n_chow: len(b), difference: gap, t: r.statistic, df: r.df, pvalue: r.p_value, low: gap - margin, high: gap + margin}
+}
+let tell = |r| println(f"{r.what}: t = {r.t:.4f}, df = {r.df:.3f}, p-value {r.pvalue:.3e}, 95% interval {r.low:.3f} to {r.high:.3f} g")
+let first = test("24 females", hf, chow)
+tell(first)
+
+# Run the test on all mice.
+let all = read_csv("data/mice_pheno.csv") |> filter(|m| m.Bodyweight != nil)
+let group = |sexes, diet| all |> filter(|m| sexes |> contains(m.Sex) && m.Diet == diet) |> col("Bodyweight")
+let both = test("all mice", group(["F", "M"], "hf"), group(["F", "M"], "chow"))
+tell(both)
+let separate = [["F", "all females"], ["M", "all males"]] |> map(|s| test(s[1], group([s[0]], "hf"), group([s[0]], "chow")))
+separate |> each(tell)
+
+# Save the results.
+write_csv(table([first, both, ...separate]), "tests.csv")
+write_csv(table([["difference", difference], ["standard error", se], ["t", t], ["p-value, normal curve", by_normal], ["p-value, t-distribution", first.pvalue]] |> map(|s| {what: s[0], value: s[1]})), "steps.csv")
+println("saved tests.csv steps.csv")

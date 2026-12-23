@@ -1,0 +1,349 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8ceb1278",
+      "system": "win32 x64",
+      "inputs": "779a7f43d05c8fa4",
+      "seconds": 5,
+      "output": "chow: 225 female mice, mean 23.893 g, SD 3.4164, with n - 1 3.4241\nhf: 200 female mice, mean 26.269 g, SD 5.0699, with n - 1 5.0826\ndifference: 2.376 g\none experiment with 12 mice each: a difference of 2.49 g\nn = 3: mean 2.397, SD 3.5195; theory 3.5297, for mice that are not put back 3.5125\nn = 12: mean 2.378, SD 1.7239; theory 1.7648, for mice that are not put back 1.7171\nn = 25: mean 2.373, SD 1.1499; theory 1.2227, for mice that are not put back 1.1493\nn = 50: mean 2.381, SD 0.7558; theory 0.8646, for mice that are not put back 0.7549\nn = 3: ratios from -10.0 to 12.5; without a diet 11.7% are beyond 1.96\nn = 12: ratios from -3.1 to 5.9; without a diet 5.5% are beyond 1.96\nn = 25: ratios from -1.4 to 5.8; without a diet 4.0% are beyond 1.96\nn = 50: ratios from -0.7 to 6.1; without a diet 2.8% are beyond 1.96\nsaved populations.csv spread.csv tails.csv",
+      "tables": "70aa4755984bfd96"
+    },
+    "rafalib": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.0.4",
+      "system": "win32 x64",
+      "inputs": "af6d7a866f46e3e7",
+      "seconds": 7.5,
+      "output": "chow: 225 female mice, mean 23.893 g, SD 3.4164, with n - 1 3.4241\nhf: 200 female mice, mean 26.269 g, SD 5.0699, with n - 1 5.0826\ndifference: 2.376 g\none experiment with 12 mice each: a difference of 2.49 g\nn = 3: mean 2.397, SD 3.5195; theory 3.5297, for mice that are not put back 3.5125\nn = 12: mean 2.378, SD 1.7239; theory 1.7648, for mice that are not put back 1.7171\nn = 25: mean 2.373, SD 1.1499; theory 1.2227, for mice that are not put back 1.1493\nn = 50: mean 2.381, SD 0.7558; theory 0.8646, for mice that are not put back 0.7549\nn = 3: ratios from -10.0 to 12.5; without a diet 11.7% are beyond 1.96\nn = 12: ratios from -3.1 to 5.9; without a diet 5.5% are beyond 1.96\nn = 25: ratios from -1.4 to 5.8; without a diet 4.0% are beyond 1.96\nn = 50: ratios from -0.7 to 6.1; without a diet 2.8% are beyond 1.96\nsaved populations.csv spread.csv tails.csv",
+      "tables": "58de98f408e01270"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.18.1",
+      "system": "win32 x64",
+      "inputs": "06609b96942c6575",
+      "seconds": 18,
+      "output": "chow: 225 female mice, mean 23.893 g, SD 3.4164, with n - 1 3.4241\nhf: 200 female mice, mean 26.269 g, SD 5.0699, with n - 1 5.0826\ndifference: 2.376 g\none experiment with 12 mice each: a difference of 2.49 g\nn = 3: mean 2.397, SD 3.5195; theory 3.5297, for mice that are not put back 3.5125\nn = 12: mean 2.378, SD 1.7239; theory 1.7648, for mice that are not put back 1.7171\nn = 25: mean 2.373, SD 1.1499; theory 1.2227, for mice that are not put back 1.1493\nn = 50: mean 2.381, SD 0.7558; theory 0.8646, for mice that are not put back 0.7549\nn = 3: ratios from -10.0 to 12.5; without a diet 11.7% are beyond 1.96\nn = 12: ratios from -3.1 to 5.9; without a diet 5.5% are beyond 1.96\nn = 25: ratios from -1.4 to 5.8; without a diet 4.0% are beyond 1.96\nn = 50: ratios from -0.7 to 6.1; without a diet 2.8% are beyond 1.96\nsaved populations.csv spread.csv tails.csv",
+      "tables": "204d87e38259f512"
+    }
+  },
+  "comparisons": {
+    "rafalib": [
+      {
+        "table": "populations.csv",
+        "column": "mice",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "populations.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 8.921418424408942e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "populations.csv",
+        "column": "sd",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.1698741083370367e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "populations.csv",
+        "column": "sample_sd",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 9.078778279521166e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.674448123820035e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "theory",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.1323458567978662e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "slope",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.508155865543577e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "exact",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.3907397669553233e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 4.100147753280262e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "sd",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.265112112443583e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "slope",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.8326638561629444e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "smallest",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 7.133981184116904e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "largest",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 7.615973375884704e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "false_alarms",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "populations.csv",
+        "column": "mice",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "populations.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "populations.csv",
+        "column": "sd",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "populations.csv",
+        "column": "sample_sd",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.8676100598291605e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.4690237602893539e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "theory",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.2841062784765767e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "slope",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.01047486338111e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "exact",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.598261682072283e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "sd",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "slope",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.8585081496419674e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "smallest",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.997514731552733e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "largest",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.995392978633892e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tails.csv",
+        "column": "false_alarms",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "differences.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/differences.png"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-differences.png"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-differences.png"
+      }
+    },
+    "ratios.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ratios.png"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-ratios.png"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-ratios.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "07a0f65d76b65b89"
+  },
+  "problems": []
+}

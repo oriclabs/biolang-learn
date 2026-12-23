@@ -1,0 +1,204 @@
+{
+  "schema": 3,
+  "id": "ph525x-permutation",
+  "type": "lesson",
+  "title": "Can shuffling replace a formula?",
+  "summary": "Test the diet without any formula by shuffling its labels, then try every possible split and see how small a p-value can get.",
+  "category": "Statistics",
+  "tags": [
+    "permutation test",
+    "p-value",
+    "exact test",
+    "simulation"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "The lesson on the t-test"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 6
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Permutation tests\". The step with every split is ours, as are the text, the exercises and the BioLang and Python programs."
+  },
+  "datasets": [
+    {
+      "path": "data/femaleMiceWeights.csv",
+      "title": "Weights of 24 female mice on two diets",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/femaleMiceWeights.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 252,
+      "sha256": "189ac1ce9a5b92c6e5e2c3d73841b1ff8dadecc2f39eef3299bf12f0850f8929"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Permutation tests",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/inference/permutation_tests.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "dplyr",
+      "name": "R",
+      "tool": "dplyr and base R",
+      "file": "reference/base.R",
+      "run": "Rscript base.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "tests.csv",
+      "rows": "quantities",
+      "what": "The tests with 12 and with 5 mice of each diet",
+      "columns": [
+        "twelve",
+        "five"
+      ]
+    },
+    {
+      "file": "shuffled.csv",
+      "rows": "whole grams",
+      "what": "The shuffled differences",
+      "columns": [
+        "twelve",
+        "five"
+      ]
+    },
+    {
+      "file": "smallest.csv",
+      "rows": "mice of each diet",
+      "what": "The smallest possible p-value",
+      "columns": [
+        "splits",
+        "smallest"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "shuffled_12.svg",
+      "what": "1,000 shuffled differences, 12 mice of each diet",
+      "step": "Shuffle the diets.",
+      "references": {
+        "dplyr": "shuffled_12.svg",
+        "pandas-scipy": "shuffled_12.svg"
+      },
+      "numbers": "shuffled.csv"
+    },
+    {
+      "file": "shuffled_5.svg",
+      "what": "1,000 shuffled differences, 5 mice of each diet",
+      "step": "Do it with 5 mice.",
+      "references": {
+        "dplyr": "shuffled_5.svg",
+        "pandas-scipy": "shuffled_5.svg"
+      },
+      "numbers": "shuffled.csv"
+    }
+  ],
+  "columns": {
+    "twelve": "12 mice",
+    "five": "5 mice",
+    "splits": "Splits",
+    "smallest": "Smallest p-value"
+  },
+  "checks": [
+    {
+      "what": "Larger shuffled differences, 12 mice",
+      "pattern": "(\\d+) of 1000 shuffled"
+    },
+    {
+      "what": "Larger shuffled differences, 5 mice",
+      "pattern": "g; (\\d+) shuffled"
+    },
+    {
+      "what": "Exact p-value",
+      "pattern": "exact p-value ([\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Shuffle",
+        "sample(x, len(x))",
+        "sample(x)",
+        "rng.permutation(x)"
+      ],
+      [
+        "Every way to pick",
+        "combinations(x, 5)",
+        "combn(x, 5)",
+        "itertools.combinations(x, 5)"
+      ],
+      [
+        "How many ways",
+        "choose(10, 5)",
+        "choose(10, 5)",
+        "math.comb(10, 5)"
+      ],
+      [
+        "A ready-made test",
+        "permutation_test(a, b, \"mean_diff\")",
+        "coin::oneway_test(y ~ group)",
+        "scipy.stats.permutation_test((a, b), statistic)"
+      ]
+    ]
+  },
+  "explained": [
+    "**The same random numbers.** R, BioLang and Python draw from the same generator, started in the same way: `set.seed(1)` in R, `set_seed(1, {generator: \"R\"})` here, and a small class in the Python program. So all three pick the same mice, and every table agrees.",
+    "**The book's numbers.** R 3.6 changed how `sample` picks. The book was printed before, so its numbers differ a little from ours. Ours are those of R 4.5.",
+    "**Larger, or at least as large.** The course counts shuffled differences that are strictly larger. The exact test counts those that are at least as large, because the real split is one of them.",
+    "**The figures.** R's own graphics, BioLang's `base` theme and matplotlib differ only in fonts, axis marks and spacing."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0.2507",
+      "7"
+    ]
+  }
+}

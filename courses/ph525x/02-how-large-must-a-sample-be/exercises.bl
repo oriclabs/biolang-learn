@@ -1,0 +1,13 @@
+# The answers to the exercises.
+let mice = read_csv("data/mice_pheno.csv")
+let females = |diet| mice |> filter(|m| m.Sex == "F" && m.Diet == diet) |> col("Bodyweight")
+let both = [females("chow"), females("hf")]
+let popvar = |v| variance(v) * (len(v) - 1) / len(v)
+
+# 1. The factor is much smaller than 1: a hundred mice are half of all on high-fat food.
+let theory = |n| sqrt(sum(both |> map(|v| popvar(v) / n)))
+let not_put_back = |n| sqrt(sum(both |> map(|v| popvar(v) / n * (1 - (n - 1) / (len(v) - 1)))))
+println(f"1. {theory(100):.3f} g without it, {not_put_back(100):.3f} g with it")
+
+# 2. The first size with a smaller SD.
+println(f"2. {range(1, 200) |> find(|n| theory(n) < 1)}")

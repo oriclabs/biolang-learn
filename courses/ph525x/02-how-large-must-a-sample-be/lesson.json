@@ -1,0 +1,229 @@
+{
+  "schema": 3,
+  "id": "ph525x-clt",
+  "type": "lesson",
+  "title": "How large must a sample be?",
+  "summary": "Repeat an experiment with 3, 12, 25 and 50 mice ten thousand times and see when the normal curve can be trusted, and when it gives false alarms.",
+  "category": "Statistics",
+  "tags": [
+    "central limit theorem",
+    "standard error",
+    "simulation",
+    "quantile plot"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "The lesson before: samples, the null hypothesis and p-values"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 2
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Central limit theorem in practice\". The factor for mice that are not put back and the count of false alarms are ours, as are the text, the exercises and the BioLang and Python programs."
+  },
+  "datasets": [
+    {
+      "path": "data/mice_pheno.csv",
+      "title": "Weights of 846 mice of both sexes on two diets",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/mice_pheno.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 10108,
+      "sha256": "c4e29df7df01922a9ae0fcd06eaad82a3f8ed7fe1a844614bf200d6700417505"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Central limit theorem in practice",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/inference/clt_in_practice.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib",
+      "name": "R",
+      "tool": "dplyr and rafalib",
+      "file": "reference/rafalib.R",
+      "run": "Rscript rafalib.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "populations.csv",
+      "rows": "diets",
+      "what": "All female mice",
+      "columns": [
+        "mice",
+        "mean",
+        "sd",
+        "sample_sd"
+      ]
+    },
+    {
+      "file": "spread.csv",
+      "rows": "sample sizes",
+      "what": "Differences of the means",
+      "columns": [
+        "mean",
+        "sd",
+        "theory",
+        "slope",
+        "exact"
+      ]
+    },
+    {
+      "file": "tails.csv",
+      "rows": "sample sizes",
+      "what": "Differences over their estimated standard errors",
+      "columns": [
+        "mean",
+        "sd",
+        "slope",
+        "smallest",
+        "largest",
+        "false_alarms"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "differences.png",
+      "what": "Quantile plots of the differences of the means",
+      "step": "Repeat an experiment ten thousand times.",
+      "references": {
+        "rafalib": "differences.png",
+        "pandas-scipy": "differences.png"
+      },
+      "numbers": "spread.csv"
+    },
+    {
+      "file": "ratios.png",
+      "what": "Quantile plots of the differences over their estimated standard errors",
+      "step": "Divide by the estimated standard error.",
+      "references": {
+        "rafalib": "ratios.png",
+        "pandas-scipy": "ratios.png"
+      },
+      "numbers": "tails.csv"
+    }
+  ],
+  "columns": {
+    "mice": "Mice",
+    "mean": "Mean",
+    "sd": "SD",
+    "sample_sd": "SD with n - 1",
+    "theory": "Theory",
+    "slope": "Slope of the line",
+    "exact": "Theory, not put back",
+    "smallest": "Smallest",
+    "largest": "Largest",
+    "false_alarms": "Beyond 1.96 without a diet"
+  },
+  "checks": [
+    {
+      "what": "Mice on chow",
+      "pattern": "chow: (\\d+) female"
+    },
+    {
+      "what": "SD with 3 mice",
+      "pattern": "n = 3: mean [\\d.]+, SD ([\\d.]+)"
+    },
+    {
+      "what": "Theory with 50 mice",
+      "pattern": "n = 50: .*theory ([\\d.]+),"
+    },
+    {
+      "what": "False alarms with 3 mice",
+      "pattern": "n = 3: ratios .*diet ([\\d.]+)%"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "SD of a whole population",
+        "stdev(v) * sqrt((n - 1) / n)",
+        "popsd(v)",
+        "v.std()"
+      ],
+      [
+        "Repeat",
+        "range(0, 10000) |> map(|i| experiment(n))",
+        "replicate(10000, experiment(n))",
+        "[experiment(n) for _ in range(10000)]"
+      ],
+      [
+        "Quantile plot",
+        "layered_plot(t, {x: \"expected\", y: \"value\"})",
+        "qqnorm(v); qqline(v)",
+        "scipy.stats.probplot(v, plot=ax)"
+      ],
+      [
+        "A normal quantile",
+        "qnorm(0.975)",
+        "qnorm(0.975)",
+        "norm.ppf(0.975)"
+      ],
+      [
+        "Round to three digits",
+        "signif(x, 3)",
+        "signif(x, 3)",
+        "f\"{x:.3g}\""
+      ]
+    ]
+  },
+  "explained": [
+    "**The same random numbers.** R, BioLang and Python draw from the same generator, started in the same way: `set.seed(1)` in R, `set_seed(1, {generator: \"R\"})` here, and a small class in the Python program. So all three pick the same mice, and every table agrees.",
+    "**The book's numbers.** R 3.6 changed how `sample` picks. The book was printed before, so its numbers differ a little from ours. Ours are those of R 4.5.",
+    "**What the course does not say.** Its table of theory and simulation drifts apart for 50 mice, 0.865 against 0.756. The reason is sampling without putting back from only 200 and 225 mice. The column *Theory, not put back* corrects for it.",
+    "**The figures.** R's own graphics, BioLang's `base` theme and matplotlib differ only in fonts, axis marks and spacing."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0.611 g without it, 0.441 g with it",
+      "38"
+    ]
+  }
+}

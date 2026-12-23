@@ -288,6 +288,11 @@
     "install": "pip install pandas scipy matplotlib openpyxl",
     "check": "python -c \"import openpyxl, scipy; print(openpyxl.__version__)\""
   },
+  "rafalib": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"rafalib\"))",
+    "check": "Rscript -e \"packageVersion('rafalib')\""
+  },
   "pandas-scipy": {
     "needs": "Python 3.11 or later",
     "install": "pip install pandas scipy matplotlib",

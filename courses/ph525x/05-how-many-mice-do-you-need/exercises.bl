@@ -1,0 +1,12 @@
+# The answers to the exercises.
+let mice = read_csv("data/mice_pheno.csv")
+let females = |diet| mice |> filter(|m| m.Sex == "F" && m.Diet == diet) |> col("Bodyweight")
+let chow = females("chow")
+let hf = females("hf")
+let d = (mean(hf) - mean(chow)) / sqrt((variance(hf) + variance(chow)) / 2)
+
+# 1. Rounded up to a whole mouse.
+println(f"1. {power_t_test(d, 0.05, 0.9).n}")
+
+# 2. The smallest difference, in steps of 0.01 SDs, that 20 mice find in 80% of the experiments.
+println(f"2. {(range(1, 300) |> find(|k| power_t_test(k / 100, 0.05, 0.8, {n: 20}).power >= 0.8)) / 100}")
