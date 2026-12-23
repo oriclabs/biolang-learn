@@ -1,0 +1,48 @@
+# Is a gene variant linked to a disease? When you count people instead of measuring them, the t-test does not fit.
+
+# Taste the tea.
+# Eight cups, four with milk poured first. Pick four at random: how many are right?
+let guessed = table(range(0, 5) |> map(|k| {right: k, chance: dhyper(k, 4, 4, 4)}))
+guessed |> each(|g| println(f"{g.right} of 4 right: {g.chance:.4f}"))
+let tea = guessed |> filter(|g| g.right >= 3) |> col("chance") |> sum()
+println(f"3 or more right by guessing: p-value {tea:.4f}")
+
+# Count people in a table.
+let people = [["AA/Aa", "control", 180], ["AA/Aa", "cases", 20], ["aa", "control", 40], ["aa", "cases", 10]] |> flat_map(|g| range(0, g[2]) |> map(|i| {genotype: g[0], disease: g[1]}) |> collect())
+let count = |genotype, disease| people |> count_if(|p| p.genotype == genotype && p.disease == disease)
+let counts = ["AA/Aa", "aa"] |> map(|g| [count(g, "control"), count(g, "cases")])
+["AA/Aa", "aa"] |> zip(counts) |> each(|r| println(f"{r[0]}: {r[1][0]} controls, {r[1][1]} cases"))
+
+# Compare the odds.
+let odds = |c| c[1] / c[0]
+let ratio = odds(counts[1]) / odds(counts[0])
+println(f"odds of the disease: {odds(counts[1]):.3f} for aa, {odds(counts[0]):.3f} for AA/Aa; odds ratio {ratio:.2f}")
+
+# Compare with what chance expects.
+let test = chi_square_contingency(counts)
+println(f"expected cases: {test.expected[0][1]:.0f} and {test.expected[1][1]:.0f}; chi-square {test.statistic:.3f}, p-value {test.p_value:.4f}")
+let plain = chi_square_contingency(counts, {correct: false})
+let exact = fisher_exact(counts[0][0], counts[0][1], counts[1][0], counts[1][1])
+println(f"without the correction p-value {plain.p_value:.4f}; Fisher's exact test {exact.p_value:.4f}")
+
+# Take ten times as many people.
+let times = |k| counts |> map(|r| r |> map(|c| k * c))
+let growing = table([1, 2, 5, 10] |> map(|k| {people: 250 * k, odds_ratio: ratio, pvalue: chi_square_contingency(times(k)).p_value}))
+growing |> each(|g| println(f"{g.people} people: odds ratio {g.odds_ratio:.2f}, p-value {g.pvalue:.2e}"))
+
+# Give the odds ratio an interval.
+let people01 = table(people |> map(|p| {genotype: p.genotype, sick: if p.disease == "cases" { 1 } else { 0 }}))
+let fit = glm("sick ~ genotype", people01, {family: "binomial", reference: {genotype: "AA/Aa"}})
+let logit = table(range(0, 2) |> map(|i| {term: ["intercept", "aa"][i], estimate: fit.coefficients[i], error: fit.standard_errors[i], z: fit.statistics[i], pvalue: fit.p_values[i]}))
+logit |> each(|t| println(f"{t.term}: {t.estimate:.4f}, standard error {t.error:.4f}, z {t.z:.3f}, p-value {t.pvalue:.4f}"))
+let aa = logit[1]
+let ends = [-2, 2] |> map(|k| exp(aa.estimate + k * aa.error))
+println(f"odds ratio {exp(aa.estimate):.2f}, interval {ends[0]:.2f} to {ends[1]:.2f}")
+
+# Save the results.
+write_csv(guessed, "tea.csv")
+write_csv(growing, "growing.csv")
+write_csv(logit, "logit.csv")
+write_csv(table([["p-value of the tea test", tea], ["odds ratio", ratio], ["chi-square", test.statistic], ["p-value, chi-square", test.p_value], ["p-value without the correction", plain.p_value], ["p-value, Fisher's exact test", exact.p_value],
+    ["lower end", ends[0]], ["upper end", ends[1]]] |> map(|a| {what: a[0], value: a[1]})), "tests.csv")
+println("saved tea.csv growing.csv logit.csv tests.csv")

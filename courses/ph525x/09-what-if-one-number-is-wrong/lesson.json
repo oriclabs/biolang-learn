@@ -1,0 +1,289 @@
+{
+  "schema": 3,
+  "id": "ph525x-robust",
+  "type": "lesson",
+  "title": "What if one number is wrong?",
+  "summary": "Spoil good data with one absurd value, see the mean, the correlation and the t-test go wrong, and let medians, ranks and logs repair the damage.",
+  "category": "Statistics",
+  "tags": [
+    "outliers",
+    "median",
+    "rank test",
+    "correlation",
+    "log ratio"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "The lessons on the t-test and on exploratory plots"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 9
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapters \"Robust summaries\" and \"Rank tests\". The comparison before and after each mistake, the text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Robust summaries",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/robust/robust_summaries.Rmd"
+    },
+    {
+      "title": "Rank tests",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/robust/ranktest.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib",
+      "name": "R",
+      "tool": "rafalib",
+      "file": "reference/rafalib.R",
+      "run": "Rscript rafalib.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "summaries.csv",
+      "rows": "summaries",
+      "what": "One mistake in a hundred",
+      "columns": [
+        "before",
+        "after"
+      ]
+    },
+    {
+      "file": "correlations.csv",
+      "rows": "correlations",
+      "what": "Two mistakes in one row",
+      "columns": [
+        "with_mistake",
+        "without"
+      ]
+    },
+    {
+      "file": "ratios.csv",
+      "rows": "sets of numbers",
+      "what": "Ratios and their logs",
+      "columns": [
+        "mean",
+        "median",
+        "smallest",
+        "largest"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "p-values before and after the mistakes",
+      "columns": [
+        "before",
+        "after"
+      ]
+    },
+    {
+      "file": "ranks.csv",
+      "rows": "values of the first sample",
+      "what": "The ranks",
+      "columns": [
+        "value",
+        "rank",
+        "below"
+      ]
+    },
+    {
+      "file": "rank_test.csv",
+      "rows": "quantities",
+      "what": "The rank test by hand",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "outlier_box.svg",
+      "what": "A hundred numbers with one mistake",
+      "step": "Make one mistake in a hundred.",
+      "references": {
+        "rafalib": "outlier_box.svg",
+        "pandas-scipy": "outlier_box.svg"
+      },
+      "numbers": "summaries.csv"
+    },
+    {
+      "file": "outlier_scatter.svg",
+      "what": "A hundred unrelated pairs with one mistake",
+      "step": "Make two mistakes in one row.",
+      "references": {
+        "rafalib": "outlier_scatter.svg",
+        "pandas-scipy": "outlier_scatter.svg"
+      }
+    },
+    {
+      "file": "ranks.svg",
+      "what": "The pairs and their ranks",
+      "step": "Replace values by ranks.",
+      "references": {
+        "rafalib": "ranks.svg",
+        "pandas-scipy": "ranks.svg"
+      },
+      "numbers": "correlations.csv"
+    },
+    {
+      "file": "log_ratios.svg",
+      "what": "Ratios without an effect, and their logs",
+      "step": "Take the log of ratios.",
+      "references": {
+        "rafalib": "log_ratios.svg",
+        "pandas-scipy": "log_ratios.svg"
+      },
+      "numbers": "ratios.csv"
+    },
+    {
+      "file": "log_symmetry.svg",
+      "what": "Powers of two on a plain axis and on a log axis",
+      "step": "Take the log of ratios.",
+      "references": {
+        "rafalib": "log_symmetry.svg",
+        "pandas-scipy": "log_symmetry.svg"
+      }
+    },
+    {
+      "file": "rank_test.svg",
+      "what": "Two samples and their ranks",
+      "step": "See what the ranks do.",
+      "references": {
+        "rafalib": "rank_test.svg",
+        "pandas-scipy": "rank_test.svg"
+      },
+      "numbers": "ranks.csv"
+    }
+  ],
+  "columns": {
+    "before": "Before",
+    "after": "After",
+    "with_mistake": "With the mistake",
+    "without": "Without the row",
+    "mean": "Mean",
+    "median": "Median",
+    "smallest": "Smallest",
+    "largest": "Largest",
+    "value": "Value",
+    "rank": "Rank",
+    "below": "Second sample below it"
+  },
+  "checks": [
+    {
+      "what": "SD after the mistake",
+      "pattern": "SD: [\\d.]+ before the mistake, ([\\d.]+)"
+    },
+    {
+      "what": "Correlation with one mistake",
+      "pattern": "one mistake: ([\\d.]+)"
+    },
+    {
+      "what": "t-test after the mistakes",
+      "pattern": "t-test: .*mistakes, ([\\d.]+)"
+    },
+    {
+      "what": "W",
+      "pattern": "W = (\\d+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Median",
+        "median(x)",
+        "median(x)",
+        "np.median(x)"
+      ],
+      [
+        "Median absolute deviation",
+        "mad(x)",
+        "mad(x)",
+        "1.4826 * median_abs_deviation(x)"
+      ],
+      [
+        "Spearman's correlation",
+        "spearman(x, y)",
+        "cor(x, y, method = \"spearman\")",
+        "spearmanr(x, y)"
+      ],
+      [
+        "Rank test",
+        "wilcoxon(a, b)",
+        "wilcox.test(a, b)",
+        "mannwhitneyu(a, b)"
+      ],
+      [
+        "Log of base 2",
+        "log2(x)",
+        "log2(x)",
+        "np.log2(x)"
+      ],
+      [
+        "A log axis",
+        "{y_scale: \"log10\"}",
+        "plot(x, y, log = \"y\")",
+        "ax.set(yscale=\"log\")"
+      ]
+    ]
+  },
+  "explained": [
+    "**The same random numbers.** BioLang and Python draw the numbers of R's `set.seed`, so the simulated data are the same in all three programs.",
+    "**What is the same.** All tables agree, the exact p-value of the rank test included.",
+    "**A slip in the course.** Its text says that one observation in each sample is changed. The code changes two in the first sample."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "median 0.186, MAD 0.873",
+      "0.137"
+    ]
+  }
+}

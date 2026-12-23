@@ -98,7 +98,7 @@ hundred["y"] = column.groupby(column).cumcount() + 1
 fig, ax, file = picture("null_grows.svg", "Observed differences (grams)", "Frequency")
 for x, y, d in zip(column, hundred.y, hundred.difference):
     ax.text(x, y, f"{round(d, 1) + 0:g}", ha="center", va="center")
-ax.set(xlim=(-5.4, 5.4), ylim=(0, 31))
+ax.set(xlim=(-5.4, 5.4), ylim=(0, 40.5))
 fig.savefig(file)
 
 # Mark the difference of the diets.

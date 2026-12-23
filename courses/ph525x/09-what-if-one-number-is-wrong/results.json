@@ -1,0 +1,387 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8ceb1278",
+      "system": "win32 x64",
+      "inputs": "fa9b77a23880e9b9",
+      "seconds": 1.2,
+      "output": "The average is 1.108 and the SD is 10.03\nmean: 0.109 before the mistake, 1.108 after it\nmedian: 0.114 before the mistake, 0.168 after it\nSD: 0.898 before the mistake, 10.029 after it\nMAD: 0.870 before the mistake, 0.886 after it\ncorrelation of 100 pairs with one mistake: 0.990; without that pair -0.001\nSpearman's correlation: 0.066\n100 ratios without any effect: mean 1.57, from 0.065 to 11.7; 45 are above 1\ntheir logs: mean -0.02, from -3.94 to 3.54\nt-test: p-value 0.1590 before the mistakes, 0.0444 after them\nWilcoxon: p-value 0.3067 before the mistakes, 0.1310 after them\nW = 391 of 625 pairs; Z = 1.523, p-value 0.1277 by the normal curve\nsaved summaries.csv correlations.csv ratios.csv tests.csv ranks.csv rank_test.csv",
+      "tables": "6db4540d816e11dc"
+    },
+    "rafalib": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.0.4",
+      "system": "win32 x64",
+      "inputs": "7819818c0ec9d393",
+      "seconds": 1.9,
+      "output": "The average is 1.108 and the SD is 10.03 \nmean: 0.109 before the mistake, 1.108 after it\nmedian: 0.114 before the mistake, 0.168 after it\nSD: 0.898 before the mistake, 10.029 after it\nMAD: 0.870 before the mistake, 0.886 after it\ncorrelation of 100 pairs with one mistake: 0.990; without that pair -0.001\nSpearman's correlation: 0.066\n100 ratios without any effect: mean 1.57, from 0.065 to 11.7; 45 are above 1\ntheir logs: mean -0.02, from -3.94 to 3.54\nt-test: p-value 0.1590 before the mistakes, 0.0444 after them\nWilcoxon: p-value 0.3067 before the mistakes, 0.1310 after them\nW = 391 of 625 pairs; Z = 1.523, p-value 0.1277 by the normal curve\nsaved summaries.csv correlations.csv ratios.csv tests.csv ranks.csv rank_test.csv",
+      "tables": "39cb6f0160be9196"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.18.1",
+      "system": "win32 x64",
+      "inputs": "4a4ddfab8b843068",
+      "seconds": 11.5,
+      "output": "The average is 1.108 and the SD is 10.03\nmean: 0.109 before the mistake, 1.108 after it\nmedian: 0.114 before the mistake, 0.168 after it\nSD: 0.898 before the mistake, 10.029 after it\nMAD: 0.870 before the mistake, 0.886 after it\ncorrelation of 100 pairs with one mistake: 0.990; without that pair -0.001\nSpearman's correlation: 0.066\n100 ratios without any effect: mean 1.57, from 0.065 to 11.7; 45 are above 1\ntheir logs: mean -0.02, from -3.94 to 3.54\nt-test: p-value 0.1590 before the mistakes, 0.0444 after them\nWilcoxon: p-value 0.3067 before the mistakes, 0.1310 after them\nW = 391 of 625 pairs; Z = 1.523, p-value 0.1277 by the normal curve\nsaved summaries.csv correlations.csv ratios.csv tests.csv ranks.csv rank_test.csv",
+      "tables": "1e0cee07135eb36e"
+    }
+  },
+  "comparisons": {
+    "rafalib": [
+      {
+        "table": "summaries.csv",
+        "column": "before",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.041788836498815e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "summaries.csv",
+        "column": "after",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.2562600577040472e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "with_mistake",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 6.323550869957015e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "without",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.2341922352991035e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "ratios.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.1075232698809098e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "ratios.csv",
+        "column": "median",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 6.982085446161674e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "ratios.csv",
+        "column": "smallest",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.4065284623587573e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "ratios.csv",
+        "column": "largest",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 4.418516099828477e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.1348962567470676e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 6.251329144570827e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "value",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 1.371868957432824e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "rank",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "below",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rank_test.csv",
+        "column": "value",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 8.746942927112554e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "summaries.csv",
+        "column": "before",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.041788836498815e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "summaries.csv",
+        "column": "after",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.590881706005156e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "with_mistake",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.107850289985672e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "without",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.138628750852561e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "ratios.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 8.543750939081326e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "ratios.csv",
+        "column": "median",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.3964170892323339e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "ratios.csv",
+        "column": "smallest",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 4.471068606845869e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "ratios.csv",
+        "column": "largest",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.828351489584202e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 9.602968326321357e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 4.2368055969452097e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "value",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 1.7293016363062448e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "rank",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "below",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rank_test.csv",
+        "column": "value",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "outlier_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/outlier_box.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-outlier_box.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-outlier_box.svg"
+      }
+    },
+    "outlier_scatter.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/outlier_scatter.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-outlier_scatter.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-outlier_scatter.svg"
+      }
+    },
+    "ranks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ranks.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-ranks.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-ranks.svg"
+      }
+    },
+    "log_ratios.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/log_ratios.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-log_ratios.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-log_ratios.svg"
+      }
+    },
+    "log_symmetry.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/log_symmetry.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-log_symmetry.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-log_symmetry.svg"
+      }
+    },
+    "rank_test.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/rank_test.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-rank_test.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rank_test.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "b68a29f43f2761b0"
+  },
+  "problems": []
+}

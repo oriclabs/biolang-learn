@@ -1,0 +1,367 @@
+{
+  "schema": 3,
+  "id": "ph525x-exploratory",
+  "type": "lesson",
+  "title": "What does a plot show that a test hides?",
+  "summary": "Look at heights and at the pay of chief executives with quantile plots, boxplots and scatter plots, and predict the height of a son from his father's.",
+  "category": "Statistics",
+  "tags": [
+    "exploratory data analysis",
+    "quantile plot",
+    "boxplot",
+    "correlation",
+    "regression"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "Mean, SD and the normal curve, as in the first lessons"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 8
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Exploratory data analysis\". The numbers behind the plots, the text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/father.son.rda",
+      "title": "Heights of 1,078 fathers and sons, collected by Karl Pearson",
+      "url": "https://raw.githubusercontent.com/cran/UsingR/756cf817e19d6e66e57e1511475e6a9562c3598b/data/father.son.rda",
+      "page": "https://cran.r-project.org/package=UsingR",
+      "bytes": 12280,
+      "sha256": "5a73beaa8d0240b029742cd798eed84d41787ac61a403b4ab9b74a730583e155"
+    },
+    {
+      "path": "data/exec.pay.rda",
+      "title": "Pay of 199 chief executives in 2000",
+      "url": "https://raw.githubusercontent.com/cran/UsingR/756cf817e19d6e66e57e1511475e6a9562c3598b/data/exec.pay.rda",
+      "page": "https://cran.r-project.org/package=UsingR",
+      "bytes": 414,
+      "sha256": "ff08ea6d029bd4a1d00542f7d7709d83dabb851d397b067645a35310815ed1c9"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Exploratory data analysis",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/eda/exploratory_data_analysis.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib",
+      "name": "R",
+      "tool": "rafalib",
+      "file": "reference/rafalib.R",
+      "run": "Rscript rafalib.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": [
+        {
+          "tables": [
+            "tails.csv"
+          ],
+          "columns": [
+            "slope",
+            "beyond"
+          ],
+          "reason": "RANDOM",
+          "least": 0
+        }
+      ]
+    },
+    {
+      "id": "pandas-scipy-rdata",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy, rdata and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "percentiles.csv",
+      "rows": "percentiles",
+      "what": "Heights and the normal curve",
+      "columns": [
+        "normal",
+        "height"
+      ]
+    },
+    {
+      "file": "shapes.csv",
+      "rows": "sets of numbers",
+      "what": "The lines of the quantile plots",
+      "columns": [
+        "slope",
+        "sd",
+        "smallest",
+        "largest"
+      ]
+    },
+    {
+      "file": "tails.csv",
+      "rows": "degrees of freedom",
+      "what": "Fat tails",
+      "columns": [
+        "slope",
+        "beyond"
+      ]
+    },
+    {
+      "file": "pay.csv",
+      "rows": "quantities",
+      "what": "The pay",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "strata.csv",
+      "rows": "heights of the fathers",
+      "what": "Sons by the height of the father",
+      "columns": [
+        "sons",
+        "mean",
+        "median"
+      ]
+    },
+    {
+      "file": "averages.csv",
+      "rows": "SDs of the fathers",
+      "what": "Mean of the sons in each quarter of an SD",
+      "columns": [
+        "son"
+      ]
+    },
+    {
+      "file": "answers.csv",
+      "rows": "quantities",
+      "what": "Fathers and sons",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "percentiles.svg",
+      "what": "Percentiles of the heights against a normal curve",
+      "step": "Compare the heights with a normal curve.",
+      "references": {
+        "rafalib": "percentiles.svg",
+        "pandas-scipy-rdata": "percentiles.svg"
+      },
+      "numbers": "percentiles.csv"
+    },
+    {
+      "file": "heights_qq.svg",
+      "what": "Quantile plot of the heights",
+      "step": "See the plot for numbers that are normal.",
+      "references": {
+        "rafalib": "heights_qq.svg",
+        "pandas-scipy-rdata": "heights_qq.svg"
+      }
+    },
+    {
+      "file": "normal_qq.svg",
+      "what": "Quantile plot of 1,000 normal numbers",
+      "step": "See the plot for numbers that are normal.",
+      "references": {
+        "rafalib": "normal_qq.svg",
+        "pandas-scipy-rdata": "normal_qq.svg"
+      },
+      "numbers": "shapes.csv"
+    },
+    {
+      "file": "fat_tails.svg",
+      "what": "Quantile plots of numbers from four t-distributions",
+      "step": "Recognize fat tails.",
+      "references": {
+        "rafalib": "fat_tails.svg",
+        "pandas-scipy-rdata": "fat_tails.svg"
+      },
+      "numbers": "tails.csv"
+    },
+    {
+      "file": "pay.svg",
+      "what": "Histogram and quantile plot of the pay",
+      "step": "Look at data that are not normal.",
+      "references": {
+        "rafalib": "pay.svg",
+        "pandas-scipy-rdata": "pay.svg"
+      }
+    },
+    {
+      "file": "pay_box.svg",
+      "what": "Boxplot of the pay up to 400",
+      "step": "Draw a boxplot.",
+      "references": {
+        "rafalib": "pay_box.svg",
+        "pandas-scipy-rdata": "pay_box.svg"
+      },
+      "numbers": "pay.csv"
+    },
+    {
+      "file": "scatter.svg",
+      "what": "Heights of fathers and sons",
+      "step": "Plot two measurements against each other.",
+      "references": {
+        "rafalib": "scatter.svg",
+        "pandas-scipy-rdata": "scatter.svg"
+      }
+    },
+    {
+      "file": "strata.svg",
+      "what": "Sons by the height of the father",
+      "step": "Guess the height of a son.",
+      "references": {
+        "rafalib": "strata.svg",
+        "pandas-scipy-rdata": "strata.svg"
+      },
+      "numbers": "strata.csv"
+    },
+    {
+      "file": "strata_qq.svg",
+      "what": "Quantile plots of the sons in four strata",
+      "step": "Look at single strata.",
+      "references": {
+        "rafalib": "strata_qq.svg",
+        "pandas-scipy-rdata": "strata_qq.svg"
+      }
+    },
+    {
+      "file": "averages.svg",
+      "what": "Mean of the sons for each quarter of an SD of the fathers",
+      "step": "Find the line through the averages.",
+      "references": {
+        "rafalib": "averages.svg",
+        "pandas-scipy-rdata": "averages.svg"
+      },
+      "numbers": "averages.csv"
+    }
+  ],
+  "columns": {
+    "normal": "Normal curve",
+    "height": "Height",
+    "slope": "Slope of the line",
+    "sd": "SD",
+    "smallest": "Smallest",
+    "largest": "Largest",
+    "beyond": "Beyond 3",
+    "value": "Value",
+    "sons": "Sons",
+    "mean": "Mean",
+    "median": "Median",
+    "son": "Mean of the sons, SDs"
+  },
+  "checks": [
+    {
+      "what": "Median pay",
+      "pattern": "median (\\d+);"
+    },
+    {
+      "what": "Correlation of fathers and sons",
+      "pattern": "fathers and sons: ([\\d.]+)"
+    },
+    {
+      "what": "Sons of fathers of 72 inches",
+      "pattern": "of 72 inches: ([\\d.]+)"
+    },
+    {
+      "what": "Normal numbers up to",
+      "pattern": "normal numbers: from [-\\d.]+ to ([\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "A quantile",
+        "quantile(x, 0.1)",
+        "quantile(x, 0.1)",
+        "np.quantile(x, 0.1)"
+      ],
+      [
+        "Quantile plot",
+        "a point layer over qq_points(x)",
+        "qqnorm(x); qqline(x)",
+        "scipy.stats.probplot(x, plot=ax)"
+      ],
+      [
+        "Boxplot",
+        "{geom: \"boxplot\"}",
+        "boxplot(x)",
+        "ax.boxplot(x)"
+      ],
+      [
+        "Correlation",
+        "cor(x, y)",
+        "cor(x, y)",
+        "x.corr(y)"
+      ],
+      [
+        "Round halves to even",
+        "round(x, {half: \"even\"})",
+        "round(x)",
+        "x.round()"
+      ],
+      [
+        "Values by group",
+        "filter, or group_by",
+        "split(y, round(x))",
+        "y.groupby(x.round())"
+      ],
+      [
+        "Numbers from a t-distribution",
+        "runif(n) |> map(|u| qt(u, df))",
+        "rt(n, df)",
+        "rng.standard_t(df, n)"
+      ]
+    ]
+  },
+  "explained": [
+    "**The same random numbers.** BioLang and Python draw the numbers of R's `set.seed`, so the simulated data are the same in all three programs.",
+    "**Fat tails, with R.** R's `rt` turns its random numbers into t values in its own way, which we don't copy. BioLang and Python send uniform numbers through the quantiles of the t-distribution instead. So these four samples differ from R's by chance: with 3 degrees of freedom R has 53 values beyond 3, we have 55.",
+    "**The boxes, with R.** R's `boxplot` uses hinges, medians of the two halves. BioLang and matplotlib use quartiles. In small strata, such as the four fathers of 60 inches, R's box is a little longer. For the pay both give the same.",
+    "**Slips in the course.** A father of 72 inches is 1.57 SDs above the mean, not 1.75. Whiskers start at the box, not at the median. The formula of the bivariate normal distribution needs a minus sign in the exponent."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "66.8 inches",
+      "74%"
+    ]
+  }
+}
