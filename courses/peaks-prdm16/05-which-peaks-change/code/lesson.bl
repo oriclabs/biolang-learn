@@ -1,0 +1,148 @@
+# Which peaks change? H3K27ac at 85,868 sites, three normal samples and three without PRDM16.
+
+let colours = {WT: "#2E0088", cKO: "#EC008C"}
+
+# Read the counts.
+let db = read_rds("data/dbObj.rds")
+let samples = db.samples.SampleID
+let condition = db.samples.Condition
+let reads = db.class[7] |> map(|v| float(v))  # the eighth row holds the reads of each sample
+let frip = db.SN |> map(|v| float(v))
+let info = table({sample: samples, reads: reads |> map(|v| int(v)), frip: frip})
+    |> mutate("peak_reads", |r| int(round(r.reads * r.frip)))
+println(f"{len(db.peaks[0])} sites in {len(samples)} samples")
+println(info)
+
+# One table for each kind of count: a row for each site, a column for each sample.
+let place = db.peaks[0]
+let sites = range(1, len(place) + 1) |> map(|i| str(i))
+let per_sample = |values| (enumerate(samples) |> reduce(|t, s| {
+    let column = values(db.peaks[s[0]], s[0])
+    t |> mutate(s[1], |r| column[r.at])
+}, table({site: sites, at: range(0, len(sites))}))) |> drop_cols("at")
+let factors = reads |> map(|v| v / mean(reads))
+let counts = per_sample(|p, i| zip(p.Reads, p.cReads) |> map(|v| max([v[0] - v[1], 0])))
+let logs = per_sample(|p, i| zip(p.Reads, p.cReads) |> map(|v| log2(max([(v[0] - v[1]) / factors[i], 1]))))
+
+# Compare the samples in two dimensions.
+let as_samples = |t| samples |> map(|s| t[s])
+# An axis may point either way: turn them so that the first sample is at the upper left.
+let two = |t| {
+    let p = pca(as_samples(t), 2)
+    let turn = [0, 1] |> map(|i| if (p.scores[0][i] > 0) == (i == 1) { 1.0 } else { -1.0 })
+    {
+        share: p.explained_variance_ratio |> map(|v| 100 * v),
+        points: table({sample: samples, PC1: p.scores |> map(|s| s[0] * turn[0]), PC2: p.scores |> map(|s| s[1] * turn[1]), condition: condition})
+    }
+}
+let draw_pca = |p, file| {
+    let reach = 1.25 * max(p.points.PC1 |> map(|v| abs(v)))
+    layered_plot(p.points, {
+        x: "PC1", y: "PC2", x_limits: [-reach, reach], y_limits: [1.15 * min(p.points.PC2), 1.1 * max(p.points.PC2)], color_by: "condition", palette: colours, theme: "base", border_color: "black", width: 504, height: 504,
+        layers: [{geom: "point", cex: 2}, {geom: "text", label: "sample", pos: 1, offset: 1.2, color: "black", text_size: 9}],
+        title: "PCA: Condition", xlabel: f"Principal Component #1 [{int(round(p.share[0]))}%]", ylabel: f"Principal Component #2 [{int(round(p.share[1]))}%]", legend_title: ""
+    }) |> save_svg(file)
+}
+let all_sites = two(logs)
+println(f"all sites: PC1 {round(all_sites.share[0], 1)}%, PC2 {round(all_sites.share[1], 1)}%")
+draw_pca(all_sites, "pca.svg")
+
+# Draw how alike the samples are.
+let alike = samples |> reduce(|t, s| t |> mutate(s, |r| cor(logs[r.sample], logs[s])), table({sample: samples}))
+let greens = color_ramp(["#F7FCF5", "#E5F5E0", "#C7E9C0", "#A1D99B", "#74C476", "#41AB5D", "#238B45", "#006D2C", "#00441B"], 256)
+clustered_heatmap(alike |> rename("sample", "gene"), {
+    symmetric: true, style: "heatmap.2", order: "hierarchical", distance: "cosine", colors: greens, legend_title: "Correlation", legend_histogram: true, margins: [10, 10]
+}) |> save_svg("correlation.svg")
+
+# Test every site for a change.
+let design = model_matrix(db.samples |> select(["SampleID", "Condition"]), "~ Condition", {rows: "SampleID", reference: {Condition: "WT"}})
+let fit = nb_fit(counts, design, {size_factors: factors, trend: "local"})
+let deseq2 = nb_test(fit, "ConditioncKO").results |> mutate("pvalue", |r| r.pvalue ?? 1.0)
+# DiffBind corrects over all sites, where DESeq2 on its own would leave out the weakest.
+let fdr = p_adjust(deseq2.pvalue, "bh")
+let fold = nb_shrink(fit, "ConditioncKO", {prior: "adaptive"}).results.log2fc
+let edger = nb_ql_test(counts, design, "ConditioncKO", {lib_sizes: reads}).results
+
+# Compare the two tests.
+let below = |padj, limit| range(0, len(sites)) |> filter(|i| padj[i] <= limit) |> map(|i| sites[i])
+let changed = [0.01, 0.05, 0.1] |> map(|limit| {
+    let e = set(below(edger.padj, limit))
+    let d = below(fdr, limit)
+    {cutoff: limit, edger: len(e), deseq2: len(d), both: len(d |> filter(|s| s in e))}
+}) |> to_table()
+for r in changed { println(f"FDR {r.cutoff}: edgeR {r.edger}, DESeq2 {r.deseq2}, both {r.both}") }
+venn({edgeR: below(edger.padj, 0.05), DESeq2: below(fdr, 0.05)}, {
+    fill: "none", border: ["red", "#008B00"], name_colors: ["red", "#008B00"], title: "Binding Site Overlaps"
+}) |> save_svg("venn.svg")
+
+# Draw the samples again, by the changed sites only.
+let significant = set(below(fdr, 0.05))
+let by_changed = two(logs |> filter(|r| r.site in significant))
+println(f"changed sites: PC1 {round(by_changed.share[0], 1)}%, PC2 {round(by_changed.share[1], 1)}%")
+draw_pca(by_changed, "pca_changed.svg")
+
+# Draw the change against the strength.
+let strength = |which| {
+    let chosen = range(0, len(samples)) |> filter(|i| which == "all" or condition[i] == which)
+    let scaled = chosen |> map(|i| zip(db.peaks[i].Reads, db.peaks[i].cReads) |> map(|v| max([v[0] - v[1], 0]) / factors[i]))
+    range(0, len(sites)) |> map(|k| log2(max([mean(scaled |> map(|s| s[k])), 1])))
+}
+let result = table({
+    site: sites, chrom: place.Chr, start: place.Start |> map(|v| int(v)), end: place.End |> map(|v| int(v)),
+    conc: strength("all"), conc_cko: strength("cKO"), conc_wt: strength("WT"),
+    fold: fold |> map(|v| v ?? 0.0), pvalue: deseq2.pvalue, padj: fdr
+})
+let sure = result |> filter(|r| r.padj <= 0.05)
+let cloud = kernel_density_2d(result.conc, result.fold) |> mutate("shade", |r| pow(r.density, 0.25)) |> rename("x", "conc") |> rename("y", "fold")
+let trend = lowess(result.conc, result.fold)
+layered_plot(result, {
+    x: "conc", y: "fold", theme: "base", width: 504, height: 504, border_color: "black", y_limits: [-6, 6], y_breaks: range(-6, 7), x_breaks: range(0, 10), legend_position: "none",
+    fill_low: "white", fill_mid: "#6BAED6", fill_high: "#08306B", fill_midpoint: max(cloud.shade) / 2,
+    layers: [
+        {geom: "tile", data: cloud, fill_by: "shade"},
+        {geom: "point", data: sure, color: colours.cKO, cex: 0.4},
+        {geom: "hline", yintercept: 0, color: "dodgerblue"},
+        {geom: "line", data: table({conc: trend.x, fold: trend.y}), color: "red"}
+    ],
+    title: f"cKO vs. WT ({len(sure)} FDR < 0.050)", xlabel: "log concentration", ylabel: "log Fold Change: cKO - WT"
+}) |> save_png("ma.png")
+
+# Draw the change against the evidence.
+result |> mutate("evidence", |r| -log10(r.padj)) |> mutate("Legend", |r| if r.padj <= 0.05 { "FDR<=0.05" } else { "FDR >0.05" }) |> layered_plot({
+    x: "fold", y: "evidence", color_by: "Legend", palette: {"FDR >0.05": colours.WT, "FDR<=0.05": colours.cKO}, width: 504, height: 504, minor_grid: true,
+    layers: [{geom: "point", size: 1}], title: f"Contrast: cKO vs. WT  [{len(sure)} FDR<=0.050]", xlabel: "log2 Fold Change", ylabel: "-log10(FDR)"
+}) |> save_png("volcano.png")
+
+# Draw the most variable sites as a heatmap.
+let spread = logs |> mutate("spread", |r| variance(samples |> map(|s| r[s])))
+let variable = spread |> arrange("-spread") |> head(1000) |> drop_cols("spread")
+println(f"{len(variable)} sites in the heatmap, {len(variable |> filter(|r| r.site in significant))} of them changed")
+clustered_heatmap(variable |> rename("site", "gene"), {
+    style: "heatmap.2", order: "hierarchical", distance: "cosine", scale: "row", colors: color_ramp(["red", "black", "#00FF00"], 13), row_labels: false,
+    column_annotations: {Condition: condition, Replicate: db.samples.Replicate |> map(|r| str(r))}, annotation_order: ["Condition", "Replicate"],
+    annotation_colors: {Condition: colours, Replicate: {"1": "#2E0088", "2": "#EC008C", "3": "#00B6ED"}},
+    legend_histogram: true, margins: [10, 10]
+}) |> save_svg("heatmap.svg")
+
+# Save the results.
+let up = sure |> filter(|r| r.fold > 0)
+let down = sure |> filter(|r| r.fold < 0)
+println(f"stronger in cKO {len(up)}, stronger in WT {len(down)}")
+println(result |> arrange("pvalue") |> head(5))
+# BED counts from 0, so a start is one less than in the table.
+let regions = |t| t |> mutate("start", |r| r.start - 1) |> select(["chrom", "start", "end"])
+write_bed(regions(up), "cKO_enriched.bed")
+write_bed(regions(down), "WT_enriched.bed")
+let number = |t| t |> mutate("site", |r| int(r.site))
+write_csv(info, "samples.csv")
+write_csv(all_sites.points |> drop_cols("condition"), "pca.csv")
+write_csv(by_changed.points |> drop_cols("condition"), "pca_changed.csv")
+write_csv(alike, "correlation.csv")
+write_csv(changed, "changed.csv")
+write_csv(result, "deseq2.csv")
+write_csv(edger |> filter(|r| r.pvalue != nil) |> rename("gene", "site") |> rename("log2fc", "fold") |> select(["site", "fold", "pvalue", "padj"]), "edger.csv")
+let scaled = |r| { let v = samples |> map(|s| r[s])
+    let m = mean(v)
+    let d = stdev(v)
+    v |> map(|x| (x - m) / d) }
+write_csv(samples |> enumerate() |> reduce(|t, s| t |> mutate(s[1], |r| r.z[s[0]]), number(variable) |> mutate("z", scaled) |> arrange("site")) |> drop_cols("z"), "heatmap.csv")
