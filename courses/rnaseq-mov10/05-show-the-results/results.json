@@ -1,0 +1,892 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "c5e716e66b82013e",
+      "seconds": 3.4,
+      "output": "change by half or more: 950 genes\nKD.2 1020.5\nKD.3 1116.9\nOE.1 59320.2\nOE.2 58130.5\nOE.3 48964.6\nIR.1 1544.5\nIR.2 1533.9\nIR.3 1827.3\nsurest: MOV10 H1F0 HIST1H1C TXNIP NEAT1 KLF10 INSIG1 NR1D1 WDFY1 HSPA1A\nsaved one_gene.csv, top_20.csv, heatmap.csv, volcano.csv and the plots",
+      "tables": "0c6d2ae1034c2a9b"
+    },
+    "bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "ac3a9a921720ce20",
+      "seconds": 27.3,
+      "output": "change by half or more: 951 genes\nKD.2 1020.5\nKD.3 1116.9\nOE.1 59320.2\nOE.2 58130.5\nOE.3 48964.6\nIR.1 1544.5\nIR.2 1533.9\nIR.3 1827.3\ncolumns: IR.3 IR.1 IR.2 OE.3 OE.1 OE.2 \nsurest: MOV10 H1F0 HIST1H1C TXNIP NEAT1 KLF10 INSIG1 NR1D1 WDFY1 HSPA1A \nsaved one_gene.csv, top_20.csv, heatmap.csv, volcano.csv and the plots",
+      "tables": "b372a4210dccfb19"
+    },
+    "pydeseq2": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "91e643823337376f",
+      "seconds": 129.6,
+      "output": "change by half or more: 983 genes\nKD.2 1020.5\nKD.3 1116.9\nOE.1 59320.2\nOE.2 58130.5\nOE.3 48964.6\nIR.1 1544.5\nIR.2 1533.9\nIR.3 1827.3\nsurest: MOV10 H1F0 HIST1H1C TXNIP NEAT1 KLF10 INSIG1 NR1D1 WDFY1 HSPA1A\nsaved one_gene.csv, top_20.csv, heatmap.csv, volcano.csv and the plots",
+      "tables": "cc4ff56eb1e26b1b"
+    }
+  },
+  "comparisons": {
+    "bioconductor": [
+      {
+        "table": "one_gene.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "one_gene.csv",
+        "column": "count",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 6.107448503627e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "KD.2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 5.513605799943467e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "KD.3",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.460081809028465e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "OE.1",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.090095508638324e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "OE.2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.389586652805498e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "OE.3",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.320950325572821e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "IR.1",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.879630565999279e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "IR.2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.954608939866939e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "IR.3",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.011566494796099e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "OE.1",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 7.867290021119047e-16,
+        "worst": {
+          "row": "PEX10",
+          "ours": -0.9526053951576807,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "OE.2",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 1.4540004762105702e-15,
+        "worst": {
+          "row": "PEX10",
+          "ours": -0.6384798735673484,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "OE.3",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 1.0541367088940736e-15,
+        "worst": {
+          "row": "PEX10",
+          "ours": -1.108379142121089,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "IR.1",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 6.335652284477525e-16,
+        "worst": {
+          "row": "PEX10",
+          "ours": 0.7650071270044875,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "IR.2",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 5.344332838483769e-16,
+        "worst": {
+          "row": "PEX10",
+          "ours": 0.9736975523850768,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "IR.3",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 5.330819091572572e-16,
+        "worst": {
+          "row": "PEX10",
+          "ours": 0.9607597314565548,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "shrunk",
+        "rows": 15577,
+        "same": 8971,
+        "share": 0.5759132053668871,
+        "typical": 0.0007592739097467318,
+        "worst": {
+          "row": "GLT8D2",
+          "ours": 0.00009085957775372445,
+          "theirs": -0.000294846545008678
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "padj",
+        "rows": 15577,
+        "same": 15575,
+        "share": 0.9998716055723181,
+        "typical": 0.0003487973546295361,
+        "worst": {
+          "row": "C1orf95",
+          "ours": 7.562489354180877e-46,
+          "theirs": 7.76984831039375e-46
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "changes",
+        "rows": 15577,
+        "same": 15574,
+        "share": 0.9998074083584773,
+        "typical": null,
+        "worst": {
+          "row": "C2orf84",
+          "ours": "no",
+          "theirs": "yes"
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "list",
+        "ours": 6512,
+        "theirs": 6511,
+        "shared": 6511,
+        "rows": 6512,
+        "same": 6511,
+        "share": 0.9998464373464373,
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      }
+    ],
+    "pydeseq2": [
+      {
+        "table": "one_gene.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "one_gene.csv",
+        "column": "count",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "KD.2",
+        "rows": 21,
+        "same": 19,
+        "share": 0.9047619047619048,
+        "typical": 0,
+        "worst": {
+          "row": "COL2A1",
+          "ours": 4200.878187879368,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "KD.3",
+        "rows": 21,
+        "same": 19,
+        "share": 0.9047619047619048,
+        "typical": 0,
+        "worst": {
+          "row": "COL2A1",
+          "ours": 4591.64914626373,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "OE.1",
+        "rows": 21,
+        "same": 19,
+        "share": 0.9047619047619048,
+        "typical": 0,
+        "worst": {
+          "row": "COL2A1",
+          "ours": 4066.217113038286,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "OE.2",
+        "rows": 21,
+        "same": 19,
+        "share": 0.9047619047619048,
+        "typical": 0,
+        "worst": {
+          "row": "COL2A1",
+          "ours": 4134.424627803903,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "OE.3",
+        "rows": 21,
+        "same": 19,
+        "share": 0.9047619047619048,
+        "typical": 0,
+        "worst": {
+          "row": "COL2A1",
+          "ours": 3825.5623836885634,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "IR.1",
+        "rows": 21,
+        "same": 19,
+        "share": 0.9047619047619048,
+        "typical": 0,
+        "worst": {
+          "row": "COL2A1",
+          "ours": 2186.382328861577,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "IR.2",
+        "rows": 21,
+        "same": 19,
+        "share": 0.9047619047619048,
+        "typical": 0,
+        "worst": {
+          "row": "COL2A1",
+          "ours": 2194.141534473857,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "IR.3",
+        "rows": 21,
+        "same": 19,
+        "share": 0.9047619047619048,
+        "typical": 0,
+        "worst": {
+          "row": "COL2A1",
+          "ours": 2356.334711951676,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "OE.1",
+        "rows": 983,
+        "same": 950,
+        "share": 0.9664292980671414,
+        "typical": 1.4692290056206749e-16,
+        "worst": {
+          "row": "ANKRD7",
+          "ours": null,
+          "theirs": 0.5500231834280686
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "OE.2",
+        "rows": 983,
+        "same": 950,
+        "share": 0.9664292980671414,
+        "typical": 1.471645756762338e-16,
+        "worst": {
+          "row": "ANKRD7",
+          "ours": null,
+          "theirs": 0.16964243365382076
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "OE.3",
+        "rows": 983,
+        "same": 950,
+        "share": 0.9664292980671414,
+        "typical": 1.5068287335707286e-16,
+        "worst": {
+          "row": "ANKRD7",
+          "ours": null,
+          "theirs": 1.5884525797511062
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "IR.1",
+        "rows": 983,
+        "same": 950,
+        "share": 0.9664292980671414,
+        "typical": 1.3754858857981795e-16,
+        "worst": {
+          "row": "ANKRD7",
+          "ours": null,
+          "theirs": -0.27396516486848055
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "IR.2",
+        "rows": 983,
+        "same": 950,
+        "share": 0.9664292980671414,
+        "typical": 1.4275022399927786e-16,
+        "worst": {
+          "row": "ANKRD7",
+          "ours": null,
+          "theirs": -1.0450778908689426
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "IR.3",
+        "rows": 983,
+        "same": 950,
+        "share": 0.9664292980671414,
+        "typical": 1.5467945817301471e-16,
+        "worst": {
+          "row": "ANKRD7",
+          "ours": null,
+          "theirs": -0.9890751410955726
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "shrunk",
+        "rows": 15956,
+        "same": 3940,
+        "share": 0.2469290549009777,
+        "typical": 0.0036325214252897055,
+        "worst": {
+          "row": "ABCA13",
+          "ours": null,
+          "theirs": -0.05098057004636731
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "padj",
+        "rows": 15956,
+        "same": 6422,
+        "share": 0.4024818250188017,
+        "typical": 0.035838182889120954,
+        "worst": {
+          "row": "ABCA13",
+          "ours": null,
+          "theirs": 0.3993520123899063
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "changes",
+        "rows": 15956,
+        "same": 15549,
+        "share": 0.9744923539734269,
+        "typical": null,
+        "worst": {
+          "row": "ANKRD7",
+          "ours": "no",
+          "theirs": "yes"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "list",
+        "ours": 6512,
+        "theirs": 6567,
+        "shared": 6490,
+        "rows": 6589,
+        "same": 6490,
+        "share": 0.9849749582637729,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "one_gene.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/one_gene.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-one_gene.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-one_gene.svg"
+      }
+    },
+    "one_gene_named.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/one_gene_named.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-one_gene_named.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-one_gene_named.svg"
+      }
+    },
+    "top_20.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/top_20.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-top_20.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-top_20.svg"
+      }
+    },
+    "heatmap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-heatmap.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-heatmap.png"
+      }
+    },
+    "volcano.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/volcano.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-volcano.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-volcano.png"
+      }
+    },
+    "volcano_named.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/volcano_named.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-volcano_named.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-volcano_named.png"
+      }
+    }
+  },
+  "proof": {
+    "state": "PROVED",
+    "date": "2026-12-23",
+    "inputs": "c5c0852e81260248",
+    "rows": [
+      {
+        "table": "one_gene.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "one_gene.csv",
+        "column": "count",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 6.107448503627e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "KD.2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 5.513605799943467e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "KD.3",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.460081809028465e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "OE.1",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.090095508638324e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "OE.2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.389586652805498e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "OE.3",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.320950325572821e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "IR.1",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.879630565999279e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "IR.2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.954608939866939e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_20.csv",
+        "column": "IR.3",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.011566494796099e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "OE.1",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 7.867290021119047e-16,
+        "worst": {
+          "row": "PEX10",
+          "ours": -0.9526053951576807,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "OE.2",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 1.4540004762105702e-15,
+        "worst": {
+          "row": "PEX10",
+          "ours": -0.6384798735673484,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "OE.3",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 1.0541367088940736e-15,
+        "worst": {
+          "row": "PEX10",
+          "ours": -1.108379142121089,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "IR.1",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 6.335652284477525e-16,
+        "worst": {
+          "row": "PEX10",
+          "ours": 0.7650071270044875,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "IR.2",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 5.344332838483769e-16,
+        "worst": {
+          "row": "PEX10",
+          "ours": 0.9736975523850768,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "heatmap.csv",
+        "column": "IR.3",
+        "rows": 952,
+        "same": 949,
+        "share": 0.9968487394957983,
+        "typical": 5.330819091572572e-16,
+        "worst": {
+          "row": "PEX10",
+          "ours": 0.9607597314565548,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "shrunk",
+        "rows": 15577,
+        "same": 8838,
+        "share": 0.5673749759260448,
+        "typical": 0.0007739146508745503,
+        "worst": {
+          "row": "GLT8D2",
+          "ours": 0.00009068087766434197,
+          "theirs": -0.000294846545008678
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "padj",
+        "rows": 15577,
+        "same": 15577,
+        "share": 1,
+        "typical": 2.066756264697068e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "changes",
+        "rows": 15577,
+        "same": 15574,
+        "share": 0.9998074083584773,
+        "typical": null,
+        "worst": {
+          "row": "C2orf84",
+          "ours": "no",
+          "theirs": "yes"
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "volcano.csv",
+        "column": "list",
+        "ours": 6511,
+        "theirs": 6511,
+        "shared": 6511,
+        "rows": 6511,
+        "same": 6511,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "51e4b4170d641c11"
+  },
+  "problems": []
+}
