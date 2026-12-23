@@ -1,0 +1,1355 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 787f6a78",
+      "system": "win32 x64",
+      "inputs": "75084b6a79fc3da3",
+      "seconds": 84.8,
+      "output": "SparseMatrix: 1000x29453 (5327214 non-zero, 81.9% sparse)\nTable: 3 rows x 2 cols\n way        | clusters\n <str>      | <int>   \n -----------+---------\n louvain_10 | 14      \n louvain_30 | 7       \n leiden     | 7       \n\nTable: 6 rows x 3 cols\n gene   | mean               | auc               \n <str>  | <dbl>              | <dbl>             \n -------+--------------------+-------------------\n Ptn    | 5.16321229332185   | 0.9239401372730757\n Sox2   | 2.938287217814373  | 0.9191597303940656\n Tmem47 | 2.8429632017758637 | 0.902053287334782 \n Pou3f1 | 1.4800872848792692 | 0.863126133713476 \n Sfrp1  | 2.9986457215982405 | 0.8469676997852905\n Nap1l1 | 5.62444166195566   | 0.839413242011833 \n\nTable: 5 rows x 2 cols\n key                          | count\n <str>                        | <int>\n -----------------------------+------\n Forebrain/Midbrain/Hindbrain | 282  \n Erythroid3                   | 140  \n Paraxial mesoderm            | 133  \n ExE mesoderm                 | 97   \n NMP                          | 96   \n\n29411 genes, 1679 cells of the atlas\n775 of 1000 cells have the label of the authors\n505 of 1000 cells have the label of the authors\nErythroid2 and Erythroid3 share 74 of 100 genes",
+      "tables": "3d0c43440647113d"
+    },
+    "singlecell-names": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "2.14.2",
+      "system": "win32 x64",
+      "inputs": "f3243fc18b53655c",
+      "seconds": 71.8,
+      "output": "class: SingleCellExperiment \ndim: 29453 1000 \nmetadata(1): PCA\nassays(2): counts logcounts\nrownames(29453): ENSMUSG00000051951 ENSMUSG00000089699 ...\n  ENSMUSG00000095742 tomato-td\nrowData names(7): ENSEMBL SYMBOL ... residuals hvg\ncolnames(1000): cell_11995 cell_10294 ... cell_11706 cell_11860\ncolData names(11): cell barcode ... doub.density sizeFactor\nreducedDimNames(1): PCA\nmainExpName: NULL\naltExpNames(0):\n\n  1   2   3   4   5   6   7   8   9  10  11  12  13  14 \n108 162  33 128  63  61  27 134  64  64  39  46  29  42 \n           mean  auc.mean\nPtn    5.189411 0.9260494\nSox2   2.939980 0.9186968\nTmem47 2.868842 0.9083466\nPou3f1 1.460301 0.8590713\nSfrp1  3.028502 0.8502660\nNap1l1 5.631085 0.8440507\n[1] 29411  1679\n775 of 1000 cells have the label of the authors\n             mean  auc.mean\nHbb-bh1 10.376854 0.9950198\nHba-a1   8.833787 0.9984921\nHba-x    9.724279 0.9977381\nHba-a2   7.673908 0.9979960\nBlvrb    4.550188 0.9851587\nCited4   4.191455 0.9686237\n502 of 1000 cells have the label of the authors\nErythroid2 and Erythroid3 share 74 of 100 genes",
+      "tables": "fc72f86092ad348a"
+    },
+    "scanpy-names": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.12.6",
+      "system": "win32 x64",
+      "inputs": "472a016b4770b6dc",
+      "seconds": 123.1,
+      "output": "way  clusters\nlouvain_10        13\nlouvain_30         7\n    leiden         7\n  gene     mean      auc\n   Ptn 4.958977 0.939429\n  Sox2 2.808817 0.928632\n Sfrp1 3.113190 0.893325\nTmem47 2.586779 0.862986\n Sfrp2 1.870025 0.861213\nCrabp2 4.044456 0.860407\n(1679, 29411)\n775 of 1000 cells have the label of the authors\n504 of 1000 cells have the label of the authors\nErythroid2 and Erythroid3 share 74 of 100 genes",
+      "tables": "ba6ba807742b76b7"
+    }
+  },
+  "comparisons": {
+    "singlecell-names": [
+      {
+        "table": "ways.csv",
+        "column": "clusters",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "mean",
+        "rows": 6,
+        "same": 1,
+        "share": 0.16666666666666666,
+        "typical": 0.009020794353832164,
+        "worst": {
+          "row": "Pou3f1",
+          "ours": 1.4800872848792692,
+          "theirs": 1.46030052663982
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "auc",
+        "rows": 6,
+        "same": 1,
+        "share": 0.16666666666666666,
+        "typical": 0.004697804206883176,
+        "worst": {
+          "row": "Tmem47",
+          "ours": 0.902053287334782,
+          "theirs": 0.908346563053328
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "atlas.csv",
+        "column": "cells",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "labels.csv",
+        "column": "label",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "labels.csv",
+        "column": "sure",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "labels.csv",
+        "column": "margin",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.790762812936801e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Allantois",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 7.132135765600845e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Cardiomyocytes",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.932143699285535e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Endothelium",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.805364457033256e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Erythroid2",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 7.223288711687747e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Erythroid3",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 7.486857406569298e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "ExE endoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 1.0644661673401092e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "ExE mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.019211256306495e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Forebrain/Midbrain/Hindbrain",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.92566625834014e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Gut",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.649217222527221e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Haematoendothelial progenitors",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.10931517759738e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Intermediate mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.436016036204083e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Mesenchyme",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.255094984374555e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "NMP",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.088083619059227e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Neural crest",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.775736917169951e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Paraxial mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.168044411591905e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Pharyngeal mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.133114437438836e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Somitic mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.394572397049463e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Spinal cord",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.9897717682671465e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Surface ectoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.259686559062822e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "sets.csv",
+        "column": "auc",
+        "rows": 1900,
+        "same": 1900,
+        "share": 1,
+        "typical": 2.9830503083953843e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Allantois",
+        "rows": 1000,
+        "same": 76,
+        "share": 0.076,
+        "typical": 0.007899771647228626,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.06117564237944386,
+          "theirs": 0.0539035550862372
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Cardiomyocytes",
+        "rows": 1000,
+        "same": 76,
+        "share": 0.076,
+        "typical": 0.0077976931824300395,
+        "worst": {
+          "row": "cell_10224",
+          "ours": 0.07978176698345653,
+          "theirs": 0.0722984864484336
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Endothelium",
+        "rows": 1000,
+        "same": 82,
+        "share": 0.082,
+        "typical": 0.007847116522914024,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.0774938401971137,
+          "theirs": 0.0690601900739176
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Erythroid2",
+        "rows": 1000,
+        "same": 103,
+        "share": 0.103,
+        "typical": 0.005585311715885252,
+        "worst": {
+          "row": "cell_11389",
+          "ours": 0.20703273495248153,
+          "theirs": 0.195128475888772
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Erythroid3",
+        "rows": 1000,
+        "same": 90,
+        "share": 0.09,
+        "typical": 0.007567104511708734,
+        "worst": {
+          "row": "cell_11381",
+          "ours": 0.12160506863780358,
+          "theirs": 0.13165082717353
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "ExE endoderm",
+        "rows": 1000,
+        "same": 43,
+        "share": 0.043,
+        "typical": 0.010965267649758212,
+        "worst": {
+          "row": "cell_10060",
+          "ours": 0.07115804294262583,
+          "theirs": 0.0636606828581485
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "ExE mesoderm",
+        "rows": 1000,
+        "same": 92,
+        "share": 0.092,
+        "typical": 0.0058773591066435356,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.09821189721928898,
+          "theirs": 0.0884618092221049
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Forebrain/Midbrain/Hindbrain",
+        "rows": 1000,
+        "same": 175,
+        "share": 0.175,
+        "typical": 0.0031875766244370903,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.30317493840197113,
+          "theirs": 0.291270679338261
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Gut",
+        "rows": 1000,
+        "same": 88,
+        "share": 0.088,
+        "typical": 0.006239508440755394,
+        "worst": {
+          "row": "cell_10878",
+          "ours": 0.16277367124252023,
+          "theirs": 0.146378035902851
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Haematoendothelial progenitors",
+        "rows": 1000,
+        "same": 79,
+        "share": 0.079,
+        "typical": 0.0067936481473764455,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.13246744104188665,
+          "theirs": 0.117092573037663
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Intermediate mesoderm",
+        "rows": 1000,
+        "same": 118,
+        "share": 0.118,
+        "typical": 0.004740698175550291,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.1733826117564238,
+          "theirs": 0.162611756423794
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Mesenchyme",
+        "rows": 1000,
+        "same": 99,
+        "share": 0.099,
+        "typical": 0.005901478710138545,
+        "worst": {
+          "row": "cell_10878",
+          "ours": 0.13792326645547343,
+          "theirs": 0.125378387891587
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "NMP",
+        "rows": 1000,
+        "same": 171,
+        "share": 0.171,
+        "typical": 0.0031700783918615087,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.23939457937346004,
+          "theirs": 0.232038014783527
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Neural crest",
+        "rows": 1000,
+        "same": 120,
+        "share": 0.12,
+        "typical": 0.0039261360434309925,
+        "worst": {
+          "row": "cell_10878",
+          "ours": 0.34470960929250266,
+          "theirs": 0.326617388243576
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Paraxial mesoderm",
+        "rows": 1000,
+        "same": 148,
+        "share": 0.148,
+        "typical": 0.00404203718674261,
+        "worst": {
+          "row": "cell_10421",
+          "ours": 0.3595564941921858,
+          "theirs": 0.380084477296727
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Pharyngeal mesoderm",
+        "rows": 1000,
+        "same": 115,
+        "share": 0.115,
+        "typical": 0.004087512379581388,
+        "worst": {
+          "row": "cell_10421",
+          "ours": 0.29865540302710314,
+          "theirs": 0.325638859556494
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Somitic mesoderm",
+        "rows": 1000,
+        "same": 126,
+        "share": 0.126,
+        "typical": 0.004345415854508192,
+        "worst": {
+          "row": "cell_11588",
+          "ours": 0.29198169658570927,
+          "theirs": 0.281281239000352
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Spinal cord",
+        "rows": 1000,
+        "same": 174,
+        "share": 0.174,
+        "typical": 0.003328775010795206,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.2735797254487856,
+          "theirs": 0.256275959169307
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Surface ectoderm",
+        "rows": 1000,
+        "same": 78,
+        "share": 0.078,
+        "typical": 0.008939121500125515,
+        "worst": {
+          "row": "cell_10878",
+          "ours": 0.11357268567405843,
+          "theirs": 0.0978458289334741
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "set_labels.csv",
+        "column": "label",
+        "rows": 1000,
+        "same": 981,
+        "share": 0.981,
+        "typical": null,
+        "worst": {
+          "row": "cell_11906",
+          "ours": "spinal cord",
+          "theirs": "neural crest"
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "cluster",
+        "rows": 1000,
+        "same": 981,
+        "share": 0.981,
+        "typical": 0,
+        "worst": {
+          "row": "cell_10546",
+          "ours": 1,
+          "theirs": 6
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "known",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-names": [
+      {
+        "table": "ways.csv",
+        "column": "clusters",
+        "rows": 3,
+        "same": 2,
+        "share": 0.6666666666666666,
+        "typical": 0,
+        "worst": {
+          "row": "louvain_10",
+          "ours": 14,
+          "theirs": 13
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "mean",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.04406311450660053,
+        "worst": {
+          "row": "Pou3f1",
+          "ours": 1.4800872848792692,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "auc",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.04330969180091014,
+        "worst": {
+          "row": "Pou3f1",
+          "ours": 0.863126133713476,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "atlas.csv",
+        "column": "cells",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "labels.csv",
+        "column": "label",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "labels.csv",
+        "column": "sure",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "labels.csv",
+        "column": "margin",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 1.1945414316527929e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Allantois",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.341482143522739e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Cardiomyocytes",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.025008299544899e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Endothelium",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.733730226849998e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Erythroid2",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 8.088465825921504e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Erythroid3",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 9.312967940940238e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "ExE endoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 1.1225910000323947e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "ExE mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.678583316913643e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Forebrain/Midbrain/Hindbrain",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.69760819847181e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Gut",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.167366846571437e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Haematoendothelial progenitors",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.9683793672148966e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Intermediate mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.490365812140891e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Mesenchyme",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 4.938632502320131e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "NMP",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 6.69824265957852e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Neural crest",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.631993747904813e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Paraxial mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.239238191147141e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Pharyngeal mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 4.879056713190734e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Somitic mesoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.510440748641424e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Spinal cord",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.726499670624264e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Surface ectoderm",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": 5.474370861502107e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "sets.csv",
+        "column": "auc",
+        "rows": 1900,
+        "same": 1900,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Allantois",
+        "rows": 1000,
+        "same": 71,
+        "share": 0.071,
+        "typical": 0.007652252660176548,
+        "worst": {
+          "row": "cell_9894",
+          "ours": 0.12152059134107708,
+          "theirs": 0.1322632875747976
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Cardiomyocytes",
+        "rows": 1000,
+        "same": 70,
+        "share": 0.07,
+        "typical": 0.008012735473600591,
+        "worst": {
+          "row": "cell_11706",
+          "ours": 0.09579725448785639,
+          "theirs": 0.08801830341429075
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Endothelium",
+        "rows": 1000,
+        "same": 86,
+        "share": 0.086,
+        "typical": 0.007813780667722965,
+        "worst": {
+          "row": "cell_10878",
+          "ours": 0.11622668074621612,
+          "theirs": 0.12813093980992607
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Erythroid2",
+        "rows": 1000,
+        "same": 88,
+        "share": 0.088,
+        "typical": 0.005594639865996575,
+        "worst": {
+          "row": "cell_10922",
+          "ours": 0.20538542766631468,
+          "theirs": 0.19238296374516015
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Erythroid3",
+        "rows": 1000,
+        "same": 80,
+        "share": 0.08,
+        "typical": 0.007009694258016437,
+        "worst": {
+          "row": "cell_11557",
+          "ours": 0.10917282646955298,
+          "theirs": 0.11793734600492785
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "ExE endoderm",
+        "rows": 1000,
+        "same": 49,
+        "share": 0.049,
+        "typical": 0.010497202841159075,
+        "worst": {
+          "row": "cell_10421",
+          "ours": 0.06660330869412179,
+          "theirs": 0.06010559662090813
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "ExE mesoderm",
+        "rows": 1000,
+        "same": 82,
+        "share": 0.082,
+        "typical": 0.005704575798033799,
+        "worst": {
+          "row": "cell_10126",
+          "ours": 0.15139035550862373,
+          "theirs": 0.1599225624780007
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Forebrain/Midbrain/Hindbrain",
+        "rows": 1000,
+        "same": 167,
+        "share": 0.167,
+        "typical": 0.003199856989631706,
+        "worst": {
+          "row": "cell_10421",
+          "ours": 0.3908764519535375,
+          "theirs": 0.40561070045758535
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Gut",
+        "rows": 1000,
+        "same": 90,
+        "share": 0.09,
+        "typical": 0.006305498510398266,
+        "worst": {
+          "row": "cell_11658",
+          "ours": 0.15561422034494896,
+          "theirs": 0.1667933826117564
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Haematoendothelial progenitors",
+        "rows": 1000,
+        "same": 79,
+        "share": 0.079,
+        "typical": 0.0069238377843719836,
+        "worst": {
+          "row": "cell_10421",
+          "ours": 0.15053854276663148,
+          "theirs": 0.16706793382611757
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Intermediate mesoderm",
+        "rows": 1000,
+        "same": 113,
+        "share": 0.113,
+        "typical": 0.004626628160546919,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.1733826117564238,
+          "theirs": 0.1812108412530799
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Mesenchyme",
+        "rows": 1000,
+        "same": 103,
+        "share": 0.103,
+        "typical": 0.006321601104209758,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.10425906370996128,
+          "theirs": 0.12099964801126364
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "NMP",
+        "rows": 1000,
+        "same": 175,
+        "share": 0.175,
+        "typical": 0.003185332879443615,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.23939457937346004,
+          "theirs": 0.22969376979936643
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Neural crest",
+        "rows": 1000,
+        "same": 139,
+        "share": 0.139,
+        "typical": 0.003855773238849552,
+        "worst": {
+          "row": "cell_11932",
+          "ours": 0.33692361844420976,
+          "theirs": 0.35143259415698697
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Paraxial mesoderm",
+        "rows": 1000,
+        "same": 131,
+        "share": 0.131,
+        "typical": 0.003943629298845947,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.20511087645195353,
+          "theirs": 0.22204857444561774
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Pharyngeal mesoderm",
+        "rows": 1000,
+        "same": 138,
+        "share": 0.138,
+        "typical": 0.003937706769950784,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.2074269623372052,
+          "theirs": 0.22613868356212602
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Somitic mesoderm",
+        "rows": 1000,
+        "same": 128,
+        "share": 0.128,
+        "typical": 0.004072366419360177,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.1902428722280887,
+          "theirs": 0.2028229496656107
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Spinal cord",
+        "rows": 1000,
+        "same": 150,
+        "share": 0.15,
+        "typical": 0.003620744737495972,
+        "worst": {
+          "row": "cell_10218",
+          "ours": 0.2735797254487856,
+          "theirs": 0.2621964097148891
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "auc.csv",
+        "column": "Surface ectoderm",
+        "rows": 1000,
+        "same": 54,
+        "share": 0.054,
+        "typical": 0.008506981740064366,
+        "worst": {
+          "row": "cell_10126",
+          "ours": 0.12359028511087645,
+          "theirs": 0.11357972544878564
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "set_labels.csv",
+        "column": "label",
+        "rows": 1000,
+        "same": 978,
+        "share": 0.978,
+        "typical": null,
+        "worst": {
+          "row": "cell_12107",
+          "ours": "somitic mesoderm",
+          "theirs": "pharyngeal mesoderm"
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "cluster",
+        "rows": 1000,
+        "same": 670,
+        "share": 0.67,
+        "typical": 0,
+        "worst": {
+          "row": "cell_11558",
+          "ours": 9,
+          "theirs": 1
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "known",
+        "rows": 1000,
+        "same": 1000,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "clusters.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clusters.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-clusters.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-clusters.png"
+      }
+    },
+    "clusters_30.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clusters_30.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-clusters_30.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-clusters_30.png"
+      }
+    },
+    "clusters_leiden.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clusters_leiden.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-clusters_leiden.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-clusters_leiden.png"
+      }
+    },
+    "expression.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/expression.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-expression.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-expression.png"
+      }
+    },
+    "atlas.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/atlas.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-atlas.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-atlas.png"
+      }
+    },
+    "scores.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/scores.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-scores.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-scores.png"
+      }
+    },
+    "labels_clusters.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/labels_clusters.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-labels_clusters.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-labels_clusters.png"
+      }
+    },
+    "labels_known.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/labels_known.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-labels_known.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-labels_known.png"
+      }
+    },
+    "auc.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/auc.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-auc.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-auc.png"
+      }
+    },
+    "auc_next.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/auc_next.png"
+      },
+      "singlecell-names": {
+        "state": "SAVED",
+        "file": "figures/singlecell-names-auc_next.png"
+      },
+      "scanpy-names": {
+        "state": "SAVED",
+        "file": "figures/scanpy-names-auc_next.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "92d6bccc7cc81f88"
+  },
+  "problems": []
+}

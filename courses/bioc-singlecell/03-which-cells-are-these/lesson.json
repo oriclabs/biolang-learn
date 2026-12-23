@@ -1,0 +1,574 @@
+{
+  "schema": 3,
+  "id": "singlecell-which-cells-are-these",
+  "type": "lesson",
+  "title": "Which cells are these?",
+  "summary": "Group 1,000 cells of a mouse embryo, find the genes that mark a group, and name each cell from a labelled atlas and from sets of marker genes.",
+  "category": "Single cell",
+  "tags": [
+    "single cell",
+    "clustering",
+    "marker genes",
+    "cell types",
+    "mouse embryo"
+  ],
+  "level": "Intermediate",
+  "minutes": 70,
+  "needs": [
+    "The lesson \"Which droplets are cells?\""
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "bioc-singlecell",
+    "title": "Single-cell RNA-seq with Bioconductor",
+    "order": 3
+  },
+  "source": {
+    "title": "Introduction to single-cell analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-scrnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps, the R code and the figures follow the course's third episode and its exercises. The text, the exercises here and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/counts-5.rds",
+      "title": "Counts of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/2985",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 29233326,
+      "sha256": "c247ef8514c493e3c7b061f391a32629615df74f6703372724f50bd16b62a8a0"
+    },
+    {
+      "path": "data/cells-5.rds",
+      "title": "Facts about the cells of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/3005",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 54769,
+      "sha256": "a4e068338b4262d998444db8e05135aed6d1258c2d6a8b8e192889cfe30c7ff6"
+    },
+    {
+      "path": "data/genes.rds",
+      "title": "Identifier and symbol of each gene",
+      "url": "https://experimenthub.bioconductor.org/fetch/3083",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 234878,
+      "sha256": "6aa51706d34ea4ec7eb6a65b05418a8cc105a4a5e05a5b9010a0eca78adc8ccd"
+    },
+    {
+      "path": "data/atlas-counts.rds",
+      "title": "Counts of sample 29 of the atlas",
+      "url": "https://experimenthub.bioconductor.org/fetch/2744",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 60089673,
+      "sha256": "bec739c40570b80ea1fbece811a64ff0c71ea89dcc332382678425b3178356f3"
+    },
+    {
+      "path": "data/atlas-cells.rds",
+      "title": "Facts about the cells of the atlas, with their types",
+      "url": "https://experimenthub.bioconductor.org/fetch/2816",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 156220,
+      "sha256": "aba1d1f4fb94dc22fe0b76d9e39085bfbcd8d88ffbf80662ca48de8d07b240da"
+    },
+    {
+      "path": "data/atlas-maps.rds",
+      "title": "Maps of the cells of the atlas",
+      "url": "https://experimenthub.bioconductor.org/fetch/2888",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 2703043,
+      "sha256": "fb54106351ea484e68100564ab6f8b44e83aca36d608fa31034423b64120db61"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "singlecell-names",
+      "name": "Bioconductor",
+      "tool": "scrapper 1.6.3, bluster 1.22.0, SingleR 2.14.2, AUCell 1.34.0 and scater 1.40.2",
+      "file": "reference/singler.R",
+      "run": "Rscript singler.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "note": "WTChimeraData() and EmbryoAtlasData() of the course download the same files.",
+      "differences": [
+        {
+          "tables": [
+            "clusters.csv"
+          ],
+          "columns": [
+            "cluster"
+          ],
+          "reason": "SEARCH",
+          "least": 0.95
+        },
+        {
+          "tables": [
+            "markers.csv"
+          ],
+          "columns": [
+            "mean",
+            "auc"
+          ],
+          "reason": "SEARCH",
+          "least": 0
+        },
+        {
+          "tables": [
+            "auc.csv"
+          ],
+          "columns": [
+            "Allantois",
+            "Cardiomyocytes",
+            "Endothelium",
+            "Erythroid2",
+            "Erythroid3",
+            "ExE endoderm",
+            "ExE mesoderm",
+            "Forebrain/Midbrain/Hindbrain",
+            "Gut",
+            "Haematoendothelial progenitors",
+            "Intermediate mesoderm",
+            "Mesenchyme",
+            "NMP",
+            "Neural crest",
+            "Paraxial mesoderm",
+            "Pharyngeal mesoderm",
+            "Somitic mesoderm",
+            "Spinal cord",
+            "Surface ectoderm"
+          ],
+          "reason": "RANDOM",
+          "least": 0.02
+        },
+        {
+          "tables": [
+            "set_labels.csv"
+          ],
+          "columns": [
+            "label"
+          ],
+          "reason": "RANDOM",
+          "least": 0.95
+        }
+      ]
+    },
+    {
+      "id": "scanpy-names",
+      "name": "Python reference",
+      "tool": "scanpy 1.12.6 and igraph, with the methods of SingleR and AUCell written out in NumPy",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "It draws the same random cells as R.",
+      "differences": [
+        {
+          "tables": [
+            "ways.csv"
+          ],
+          "columns": [
+            "clusters"
+          ],
+          "reason": "SEARCH",
+          "least": 0.5
+        },
+        {
+          "tables": [
+            "clusters.csv"
+          ],
+          "columns": [
+            "cluster"
+          ],
+          "reason": "SEARCH",
+          "least": 0.5
+        },
+        {
+          "tables": [
+            "markers.csv"
+          ],
+          "columns": [
+            "mean",
+            "auc"
+          ],
+          "reason": "SEARCH",
+          "least": 0
+        },
+        {
+          "tables": [
+            "auc.csv"
+          ],
+          "columns": [
+            "Allantois",
+            "Cardiomyocytes",
+            "Endothelium",
+            "Erythroid2",
+            "Erythroid3",
+            "ExE endoderm",
+            "ExE mesoderm",
+            "Forebrain/Midbrain/Hindbrain",
+            "Gut",
+            "Haematoendothelial progenitors",
+            "Intermediate mesoderm",
+            "Mesenchyme",
+            "NMP",
+            "Neural crest",
+            "Paraxial mesoderm",
+            "Pharyngeal mesoderm",
+            "Somitic mesoderm",
+            "Spinal cord",
+            "Surface ectoderm"
+          ],
+          "reason": "RANDOM",
+          "least": 0.02
+        },
+        {
+          "tables": [
+            "set_labels.csv"
+          ],
+          "columns": [
+            "label"
+          ],
+          "reason": "RANDOM",
+          "least": 0.95
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Cell type annotation",
+      "url": "https://github.com/carpentries-incubator/bioc-scrnaseq/blob/main/episodes/cell_type_annotation.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Draw 1,000 cells",
+        "sample(cells, 1000, {r_seed: 123})",
+        "set.seed(123); sample(n, 1000)",
+        "(written out)"
+      ],
+      [
+        "Join the cells",
+        "snn_graph(scores, 10, {weight: \"rank\"})",
+        "buildSnnGraph (in clusterGraph.se)",
+        "sc.pp.neighbors(adata)"
+      ],
+      [
+        "Louvain",
+        "louvain_graph(graph, n, 1.0)",
+        "clusterGraph.se(sce)",
+        "community_multilevel of igraph"
+      ],
+      [
+        "Leiden",
+        "leiden_graph(graph, n, 0.5)",
+        "clusterRows(x, NNGraphParam(cluster.fun = \"leiden\"))",
+        "sc.tl.leiden(adata)"
+      ],
+      [
+        "Marker genes",
+        "marker_effects(logcounts, groups)",
+        "scoreMarkers.se(sce, groups)",
+        "sc.tl.rank_genes_groups(adata)"
+      ],
+      [
+        "Names from an atlas",
+        "label_cells(cells, atlas, labels)",
+        "SingleR(test, ref, labels)",
+        "(written out)"
+      ],
+      [
+        "Scores of gene sets",
+        "gene_set_scores(counts, sets)",
+        "AUCell_calcAUC(sets, rankings)",
+        "(written out)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "ways.csv",
+      "rows": "settings",
+      "what": "Groups found by each setting",
+      "columns": [
+        "clusters"
+      ]
+    },
+    {
+      "file": "markers.csv",
+      "rows": "genes",
+      "what": "The six genes that mark cluster 1 best",
+      "columns": [
+        "mean",
+        "auc"
+      ]
+    },
+    {
+      "file": "atlas.csv",
+      "rows": "types",
+      "what": "Types of the drawn cells of the atlas",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "labels.csv",
+      "rows": "cells",
+      "what": "The name of each cell from the atlas",
+      "columns": [
+        "label",
+        "sure",
+        "margin"
+      ]
+    },
+    {
+      "file": "scores.csv",
+      "rows": "cells",
+      "what": "The score of each cell for each type",
+      "columns": [
+        "Allantois",
+        "Cardiomyocytes",
+        "Endothelium",
+        "Erythroid2",
+        "Erythroid3",
+        "ExE endoderm",
+        "ExE mesoderm",
+        "Forebrain/Midbrain/Hindbrain",
+        "Gut",
+        "Haematoendothelial progenitors",
+        "Intermediate mesoderm",
+        "Mesenchyme",
+        "NMP",
+        "Neural crest",
+        "Paraxial mesoderm",
+        "Pharyngeal mesoderm",
+        "Somitic mesoderm",
+        "Spinal cord",
+        "Surface ectoderm"
+      ]
+    },
+    {
+      "file": "sets.csv",
+      "rows": "genes",
+      "what": "The 100 marker genes of each type",
+      "columns": [
+        "auc"
+      ]
+    },
+    {
+      "file": "auc.csv",
+      "rows": "cells",
+      "what": "The score of each cell for each set of genes",
+      "columns": [
+        "Allantois",
+        "Cardiomyocytes",
+        "Endothelium",
+        "Erythroid2",
+        "Erythroid3",
+        "ExE endoderm",
+        "ExE mesoderm",
+        "Forebrain/Midbrain/Hindbrain",
+        "Gut",
+        "Haematoendothelial progenitors",
+        "Intermediate mesoderm",
+        "Mesenchyme",
+        "NMP",
+        "Neural crest",
+        "Paraxial mesoderm",
+        "Pharyngeal mesoderm",
+        "Somitic mesoderm",
+        "Spinal cord",
+        "Surface ectoderm"
+      ]
+    },
+    {
+      "file": "set_labels.csv",
+      "rows": "cells",
+      "what": "The name of each cell from the sets",
+      "columns": [
+        "label"
+      ]
+    },
+    {
+      "file": "clusters.csv",
+      "rows": "cells",
+      "what": "The cluster of each cell",
+      "columns": [
+        "cluster",
+        "known"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "clusters.png",
+      "what": "The 14 clusters on a UMAP",
+      "step": "Group the cells.",
+      "references": {
+        "singlecell-names": "clusters.png",
+        "scanpy-names": "clusters.png"
+      },
+      "numbers": "clusters.csv"
+    },
+    {
+      "file": "clusters_30.png",
+      "what": "With 30 neighbours: 7 clusters",
+      "step": "Group the cells.",
+      "references": {
+        "singlecell-names": "clusters_30.png",
+        "scanpy-names": "clusters_30.png"
+      }
+    },
+    {
+      "file": "clusters_leiden.png",
+      "what": "Leiden with a resolution of 0.5: 7 clusters",
+      "step": "Group the cells.",
+      "references": {
+        "singlecell-names": "clusters_leiden.png",
+        "scanpy-names": "clusters_leiden.png"
+      }
+    },
+    {
+      "file": "expression.png",
+      "what": "The six best marker genes of cluster 1 in every cluster",
+      "step": "Find the genes that mark a cluster.",
+      "references": {
+        "singlecell-names": "expression.png",
+        "scanpy-names": "expression.png"
+      },
+      "numbers": "markers.csv"
+    },
+    {
+      "file": "atlas.png",
+      "what": "The drawn cells of the atlas on its own map",
+      "step": "Load a labelled atlas.",
+      "references": {
+        "singlecell-names": "atlas.png",
+        "scanpy-names": "atlas.png"
+      }
+    },
+    {
+      "file": "scores.png",
+      "what": "The scores of each cell, sorted by its name",
+      "step": "Name each cell after the most alike cells.",
+      "references": {
+        "singlecell-names": "scores.png",
+        "scanpy-names": "scores.png"
+      },
+      "numbers": "scores.csv"
+    },
+    {
+      "file": "labels_clusters.png",
+      "what": "Names against clusters (logarithm of the number of cells)",
+      "step": "Name each cell after the most alike cells.",
+      "references": {
+        "singlecell-names": "labels_clusters.png",
+        "scanpy-names": "labels_clusters.png"
+      }
+    },
+    {
+      "file": "labels_known.png",
+      "what": "Names against those of the authors (logarithm of the number of cells)",
+      "step": "Name each cell after the most alike cells.",
+      "references": {
+        "singlecell-names": "labels_known.png",
+        "scanpy-names": "labels_known.png"
+      }
+    },
+    {
+      "file": "auc.png",
+      "what": "Scores of the first nine sets of genes",
+      "step": "Name each cell by sets of genes.",
+      "references": {
+        "singlecell-names": "auc.png",
+        "scanpy-names": "auc.png"
+      },
+      "numbers": "auc.csv"
+    },
+    {
+      "file": "auc_next.png",
+      "what": "Scores of the next nine sets",
+      "step": "Name each cell by sets of genes.",
+      "references": {
+        "singlecell-names": "auc_next.png",
+        "scanpy-names": "auc_next.png"
+      },
+      "numbers": "auc.csv"
+    }
+  ],
+  "columns": {
+    "clusters": "Clusters",
+    "mean": "Mean",
+    "auc": "AUC",
+    "cells": "Cells",
+    "label": "Name",
+    "sure": "Name, if sure",
+    "margin": "Lead over the next",
+    "cluster": "Cluster",
+    "known": "Name by the authors",
+    "Allantois": "Allantois",
+    "Cardiomyocytes": "Cardiomyocytes",
+    "Endothelium": "Endothelium",
+    "Erythroid2": "Erythroid2",
+    "Erythroid3": "Erythroid3",
+    "ExE endoderm": "ExE endoderm",
+    "ExE mesoderm": "ExE mesoderm",
+    "Forebrain/Midbrain/Hindbrain": "Forebrain/Midbrain/Hindbrain",
+    "Gut": "Gut",
+    "Haematoendothelial progenitors": "Haematoendothelial progenitors",
+    "Intermediate mesoderm": "Intermediate mesoderm",
+    "Mesenchyme": "Mesenchyme",
+    "NMP": "NMP",
+    "Neural crest": "Neural crest",
+    "Paraxial mesoderm": "Paraxial mesoderm",
+    "Pharyngeal mesoderm": "Pharyngeal mesoderm",
+    "Somitic mesoderm": "Somitic mesoderm",
+    "Spinal cord": "Spinal cord",
+    "Surface ectoderm": "Surface ectoderm"
+  },
+  "checks": [
+    {
+      "what": "Cells of the atlas",
+      "pattern": "(\\d+) cells of the atlas"
+    },
+    {
+      "what": "Cells with the authors' name",
+      "pattern": "(\\d+) of 1000 cells have the label"
+    }
+  ],
+  "explained": [
+    "**The names from the atlas are the same.** All 1,000 names, the 21 doubtful ones and every score agree in BioLang, R and Python, to 14 digits. So do the 1,900 marker genes of the sets and their AUCs.",
+    "**The clusters differ a little.** Louvain and Leiden search for a good grouping, and no program finds the best one for certain. BioLang and R both find 14 groups, with 981 of the 1,000 cells in the same one; Python finds 13, since it joins two of them. The marker genes of cluster 1 follow its cells: BioLang and R find the same six genes, with an AUC that differs in the second or third digit.",
+    "**The scores of the gene sets have a random part.** Many genes of a cell have the same count, often 0, and AUCell puts them in random order. Each score moves by up to 0.03, which changes the name of about 20 cells. R itself changes as much with another seed."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "15",
+      "Myl7"
+    ]
+  }
+}
