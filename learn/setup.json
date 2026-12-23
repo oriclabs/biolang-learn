@@ -212,6 +212,16 @@
     "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"sva\", \"RUVSeq\", \"SummarizedExperiment\"))\ninstall.packages(\"magrittr\")",
     "check": "Rscript -e \"packageVersion('RUVSeq')\""
   },
+  "bioconductor-results": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"apeglm\"))\ninstall.packages(c(\"dplyr\", \"tidyr\", \"tibble\", \"ggplot2\", \"ggrepel\", \"pheatmap\", \"RColorBrewer\"))",
+    "check": "Rscript -e \"packageVersion('apeglm')\""
+  },
+  "bioconductor-patterns": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"DEGreport\"))\ninstall.packages(c(\"ggplot2\"))",
+    "check": "Rscript -e \"packageVersion('DEGreport')\""
+  },
   "pydeseq2-plotting": {
     "needs": "Python 3.11 or later",
     "install": "pip install pydeseq2==0.7.0 rdata scipy matplotlib",

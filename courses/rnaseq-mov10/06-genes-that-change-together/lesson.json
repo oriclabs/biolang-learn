@@ -63,7 +63,7 @@
   },
   "references": [
     {
-      "id": "bioconductor",
+      "id": "bioconductor-patterns",
       "name": "Bioconductor",
       "tool": "DESeq2 1.50.2, DEGreport 1.46.0",
       "file": "reference/bioconductor.R",
@@ -247,11 +247,11 @@
       "what": "The four groups of genes",
       "step": "Plot each group.",
       "references": {
-        "bioconductor": "patterns.png",
+        "bioconductor-patterns": "patterns.png",
         "pydeseq2": "patterns.png"
       },
       "notes": {
-        "bioconductor": "degPatterns joins the means with a smooth curve",
+        "bioconductor-patterns": "degPatterns joins the means with a smooth curve",
         "pydeseq2": "Drawn with matplotlib"
       },
       "numbers": "patterns.csv"
@@ -307,7 +307,7 @@
   ],
   "proof": {
     "file": "proof.bl",
-    "with": "bioconductor",
+    "with": "bioconductor-patterns",
     "what": "Given DESeq2's dispersions, BioLang sorts the same genes into the same groups. The test's statistic differs as in lesson 1, because DESeq2 stops its fits earlier.",
     "differences": [
       {

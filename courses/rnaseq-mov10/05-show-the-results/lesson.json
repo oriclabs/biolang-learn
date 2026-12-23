@@ -63,7 +63,7 @@
   },
   "references": [
     {
-      "id": "bioconductor",
+      "id": "bioconductor-results",
       "name": "Bioconductor",
       "tool": "DESeq2 1.50.2, ggplot2, ggrepel, pheatmap",
       "file": "reference/bioconductor.R",
@@ -301,7 +301,7 @@
       "what": "MOV10 on a log scale",
       "step": "Plot one gene.",
       "references": {
-        "bioconductor": "one_gene.svg",
+        "bioconductor-results": "one_gene.svg",
         "pydeseq2": "one_gene.svg"
       },
       "notes": {
@@ -314,7 +314,7 @@
       "what": "MOV10 with each sample named",
       "step": "Plot one gene.",
       "references": {
-        "bioconductor": "one_gene_named.svg",
+        "bioconductor-results": "one_gene_named.svg",
         "pydeseq2": "one_gene_named.svg"
       },
       "notes": {
@@ -327,7 +327,7 @@
       "what": "The 20 surest genes, sample by sample",
       "step": "Plot the 20 surest genes.",
       "references": {
-        "bioconductor": "top_20.svg",
+        "bioconductor-results": "top_20.svg",
         "pydeseq2": "top_20.svg"
       },
       "notes": {
@@ -340,7 +340,7 @@
       "what": "Every gene that changes, scaled by row",
       "step": "Draw every gene that changes as a heatmap.",
       "references": {
-        "bioconductor": "heatmap.png",
+        "bioconductor-results": "heatmap.png",
         "pydeseq2": "heatmap.png"
       },
       "notes": {
@@ -353,7 +353,7 @@
       "what": "Every tested gene: its change and how sure it is",
       "step": "Draw a volcano plot.",
       "references": {
-        "bioconductor": "volcano.png",
+        "bioconductor-results": "volcano.png",
         "pydeseq2": "volcano.png"
       },
       "notes": {
@@ -366,7 +366,7 @@
       "what": "The same, with the ten surest genes named",
       "step": "Name the ten surest genes.",
       "references": {
-        "bioconductor": "volcano_named.png",
+        "bioconductor-results": "volcano_named.png",
         "pydeseq2": "volcano_named.png"
       },
       "notes": {
@@ -410,7 +410,7 @@
   ],
   "proof": {
     "file": "proof.bl",
-    "with": "bioconductor",
+    "with": "bioconductor-results",
     "what": "Given DESeq2's dispersions, BioLang gives DESeq2's adjusted p-values for every gene. The shrunken changes come from a search, as lesson 4 explains.",
     "differences": [
       {
