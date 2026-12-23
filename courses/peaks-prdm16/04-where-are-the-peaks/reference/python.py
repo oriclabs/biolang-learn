@@ -128,7 +128,9 @@ for f, x in shares.WT1.items():
 
 # Draw the features as a pie.
 colours = ["#a6cee3", "#1f78b4", "#b2df8a", "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00", "#cab2d6", "#6a3d9a", "#ffff99"]
-fig, ax = plt.subplots(figsize=(7, 5), layout="constrained")
+# The pie takes the left of the figure: the legend needs room for whatever font the reader's browser has.
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.set_position([0.01, 0.1, 0.55, 0.8])
 slices = ax.pie(shares.WT1, colors=colours, wedgeprops={"edgecolor": "black", "linewidth": 0.7})[0]
 ax.legend(slices, [f"{f} ({round(x, 2):g}%)" for f, x in shares.WT1.items()], loc="center left", bbox_to_anchor=(1, 0.5), frameon=False, fontsize=9)
 fig.savefig("pie.svg")
