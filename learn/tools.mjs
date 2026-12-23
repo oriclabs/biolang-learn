@@ -225,6 +225,7 @@ const how = {
   "singlecell-names": r(tool("SINGLECELL_RSCRIPT", tool("RSCRIPT", "Rscript")), "SingleR"),
   "scanpy-names": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "scanpy"),
   "r-contrast": r(tool("RSCRIPT", "Rscript"), "contrast"),
+  "rafalib-bioconductor": r(tool("RSCRIPT", "Rscript"), "sva"),
   rafalib: r(tool("RSCRIPT", "Rscript"), "rafalib"),
   chipseeker: r(tool("RSCRIPT", "Rscript"), "ChIPseeker"),
   "annotation-python": python(tool("PYTHON", "python"), "pandas"),

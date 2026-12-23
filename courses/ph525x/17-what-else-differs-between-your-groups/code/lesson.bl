@@ -1,0 +1,157 @@
+# Does a difference between two groups say what made it? Not when something else differs between them too.
+# First a university is accused of preferring men, then thousands of genes seem to differ between two populations.
+
+let base = {theme: "base", base_size: 16, width: 525, height: 525, legend: false}
+let open = {geom: "point", shape: "circle open", size: 3}
+let sides = |plots, height, file| save_png(plot_grid(plots, {columns: 2, width: 1050, height: height, tight: true, panel_labels: plots |> map(|p| "")}), file)
+
+# Compare admissions of men and women.
+let admissions = read_csv("data/admissions.csv")
+let of = |gender| admissions |> filter(|m| m.Gender == gender) |> to_records()
+let men = of(1)
+let women = of(0)
+let admitted = |group| sum(group |> map(|m| m.Number * m.Percent / 100))
+let total = |group| sum(group |> map(|m| m.Number))
+let counts = [men, women] |> map(|group| [admitted(group), total(group) - admitted(group)])
+let chi = chi_square_contingency(counts).p_value
+println(f"admitted: {admitted(men) / total(men) * 100:.1f}% of the men, {admitted(women) / total(women) * 100:.1f}% of the women, p-value {chi:.1e}")
+
+# Compare them major by major.
+let letters = ["A", "B", "C", "D", "E", "F"]
+# The course's share of applicants uses the admitted students of each major.
+let applied = |group| group |> map(|m| m.Number * m.Percent / 100 / admitted(group) * 100)
+let shares = [applied(men), applied(women)]
+let marks = |rows, options| layered_plot(table(rows), {...base, x: "x", y: "y", color_by: "who", color_levels: ["Male", "Female"], palette: ["blue", "red", "black"], legend: true, legend_title: "", layers: [{geom: "text", label: "mark", text_size: 20}], ...options})
+let easy = range(0, 6) |> flat_map(|i| {
+    let x = (men[i].Percent + women[i].Percent) / 2
+    [{x: x, y: shares[0][i], who: "Male", mark: "1"}, {x: x, y: shares[1][i], who: "Female", mark: "2"}]
+})
+save_svg(marks(easy, {xlabel: "percent that gets in the major", ylabel: "percent that applies to major"}), "easy_majors.svg")
+# One letter for every person, in rows of 70 men and as many women as keep both blocks about as high.
+let wide = 70
+let narrow = round(wide * total(women) / total(men), 0)
+let block = |group, women_side| {
+    let across = if women_side { narrow } else { wide }
+    let left = if women_side { wide * 1.1 } else { 0 }
+    {across: across, left: left, people: range(0, 6) |> flat_map(|i| {
+        let inside = int(round(group[i].Number * group[i].Percent / 100, 0))
+        range(0, int(round(group[i].Number, 0))) |> map(|k| {major: letters[i], place: i, inside: if k < inside { "admitted" } else { "not" }})
+    })}
+}
+let blocks = [block(men, false), block(women, true)]
+let place = |b, people, up| range(0, len(people)) |> map(|k| {x: b.left + 1 + k % b.across, y: up + 1 + floor(k / b.across), major: people[k].major, inside: people[k].inside})
+let crowd = |points, layers, options, file| save_png(layered_plot(table(points), {...base, width: 1050, x: "x", y: "y", color_by: "inside", color_levels: ["admitted", "not"], palette: ["#1B9E77", "#D95F02", "black"], xlabel: "", ylabel: "",
+    x_breaks: [wide / 2, wide * 1.1 + narrow / 2], x_labels: ["Male", "Female"], y_breaks: [], ...options, layers: [{geom: "text", label: "major", text_size: 7}, {geom: "vline", xintercept: wide * 1.05, color: "black"}, ...layers]}), file)
+crowd(blocks |> flat_map(|b| place(b, [...(b.people |> filter(|p| p.inside == "admitted")), ...(b.people |> filter(|p| p.inside == "not"))], 0)), [], {}, "people.png")
+# The same people, the easiest major at the bottom.
+let rows_of = |b, i| ceil((b.people |> count_if(|p| p.place == i)) / b.across)
+let floors = range(0, 6) |> reduce(|above, i| [...above, last(above) + max(blocks |> map(|b| rows_of(b, i))) + 1], [0])
+crowd(range(0, 6) |> flat_map(|i| blocks |> flat_map(|b| place(b, b.people |> filter(|p| p.place == i), floors[i]))), [{geom: "hline", yintercept: range(1, 6) |> map(|i| floors[i]), color: "black"}],
+    {y_breaks: range(0, 6) |> map(|i| (floors[i] + floors[i + 1]) / 2), y_labels: letters, las: 1}, "people_by_major.png")
+save_svg(marks(range(0, 6) |> flat_map(|i| [{x: i + 1, y: men[i].Percent, who: "Male", mark: "1"}, {x: i + 1, y: women[i].Percent, who: "Female", mark: "2"}]), {xlabel: "major", ylabel: "percent", x_breaks: range(1, 7), x_labels: letters}), "by_major.svg")
+println(f"men less women, mean of the six majors: {mean(range(0, 6) |> map(|i| men[i].Percent - women[i].Percent)):.1f}%")
+
+# Compare two groups of people, and two years.
+let data = read_rdata("data/GSE5859.rda").e
+let values = data.assayData.exprs
+let names = rownames(values)
+let info = data.phenoData.data |> to_records()
+let year = info |> map(|s| substr(s.date, 2, 2))
+let eth = info |> map(|s| s.ethnicity)
+let years = sort(unique(year))
+println("year ASN CEU HAN")
+years |> each(|y| println(f"  {y} {join(["ASN", "CEU", "HAN"] |> map(|e| f"{range(0, len(eth)) |> count_if(|i| year[i] == y && eth[i] == e):>3}"), " ")}"))
+# The control probes, AFFX, are no genes.
+let genes = range(0, len(names)) |> filter(|g| !contains(names[g], "AFFX"))
+let all_samples = range(0, len(eth))
+let genes_only = matrix(genes |> map(|g| all_samples |> map(|j| matrix_at(values, g, j))))
+# The first group of the two less the second, as rowttests orders them.
+let compare = |samples, groups, first| {
+    let tested = row_ttest(select_cols(genes_only, samples), groups)
+    let turn = if groups[0] == first { 1 } else { -1 }
+    {dm: tested |> col("difference") |> map(|d| d * turn), p: tested |> col("p_value")}
+}
+let two = all_samples |> filter(|i| eth[i] == "CEU" || eth[i] == "ASN")
+let populations = compare(two, two |> map(|i| eth[i]), "ASN")
+let early = all_samples |> filter(|i| eth[i] == "CEU" && (year[i] == "02" || year[i] == "03"))
+let between_years = compare(early, early |> map(|i| year[i]), "02")
+let widest = 1.08 * max([...populations.dm, ...between_years.dm] |> map(|d| abs(d)))
+let highest = max([...populations.p, ...between_years.p] |> map(|p| 0 - log10(p)))
+let volcano = |r, title| layered_plot(table({dm: r.dm, y: r.p |> map(|p| 0 - log10(p))}), {...base, x: "dm", y: "y", title: title, xlabel: "Effect size", ylabel: "-log10(p-value)", x_limits: [-widest, widest], y_limits: [-0.04 * highest, 1.04 * highest], layers: [open]})
+sides([volcano(populations, "Populations"), volcano(between_years, "2003 v 2002")], 525, "volcanoes.png")
+let sure = [populations, between_years] |> map(|r| p_adjust(r.p, "bonferroni") |> count_if(|p| p < 0.05))
+println(f"{len(genes)} genes; after Bonferroni's correction {sure[0]} differ between the populations, {sure[1]} between the years")
+
+# Clean the samples and find their sex.
+let cors = cor_matrix(values)
+let twins = all_samples |> flat_map(|i| range(i + 1, len(eth)) |> filter(|j| abs(matrix_at(cors, i, j)) > 0.9999) |> map(|j| [i, j])) |> first()
+println(f"samples {twins[0] + 1} and {twins[1] + 1} are the same")
+let kept = all_samples |> filter(|j| j != twins[1])
+let n = len(kept)
+let clean = select_cols(genes_only, kept)
+let middle = row_means(clean)
+let y = matrix(range(0, len(genes)) |> map(|g| range(0, n) |> map(|j| matrix_at(clean, g, j) - middle[g])))
+let population = kept |> map(|j| eth[j])
+let year_of = kept |> map(|j| year[j])
+let month = kept |> map(|j| substr(info[j].date, 2, 2) + substr(info[j].date, 5, 2))
+# The course takes the chromosomes from two annotation packages; the table of the package GSE5859Subset has them too.
+let annotation = read_rdata("data/GSE5859Subset.rda").geneAnnotation |> to_records()
+let on_y = annotation |> filter(|a| a.CHR == "chrY") |> map(|a| a.PROBEID)
+let y_genes = range(0, len(genes)) |> filter(|g| on_y |> contains(names[genes[g]]))
+let chry = range(0, n) |> map(|j| mean(y_genes |> map(|g| matrix_at(y, g, j))))
+save_svg(layered_plot(table({v: chry}), {...base, x: "v", title: "Histogram of chryexp", xlabel: "chryexp", ylabel: "Frequency", layers: [{geom: "histogram", breaks: "Sturges"}]}), "sex.svg")
+let sex = chry |> map(|v| if v < 0 { "F" } else { "M" })
+println(f"{len(y_genes)} genes on chromosome Y; {sex |> count_if(|s| s == "F")} women and {sex |> count_if(|s| s == "M")} men")
+
+# Look at all samples at once.
+let s = svd(y)
+# Direction i of every sample. The sign means nothing: here the first sample is positive.
+let direction = |i| {
+    let sign = if matrix_at(s.vt, i, 0) < 0 { -1 } else { 1 }
+    range(0, n) |> map(|j| sign * matrix_at(s.vt, i, j))
+}
+let v = range(0, n) |> map(direction)
+let red_blue = color_ramp(["#053061", "#2166AC", "#4393C3", "#92C5DE", "#D1E5F0", "#F7F7F7", "#FDDBC7", "#F4A582", "#D6604D", "#B2182B", "#67001F"], 100)
+let c = cor_matrix(y)
+save_svg(layered_plot(table(range(0, n) |> flat_map(|i| range(0, n) |> map(|j| {i: i + 1, j: j + 1, r: matrix_at(c, i, j)}))), {...base, x: "i", y: "j", xlabel: "samples", ylabel: "samples", x_limits: [0.5, n + 0.5], y_limits: [0.5, n + 0.5], expand: 0,
+    x_breaks: [50, 100, 150, 200], y_breaks: [50, 100, 150, 200], fill_by: "r", fill_steps: red_blue, fill_limits: [-1, 1], layers: [{geom: "tile", raster: true}]}), "correlations.svg")
+let parts = |d| d |> map(|x| x * x / sum(d |> map(|w| w * w)))
+let dots = |values, xlabel, ylabel, options, file| save_svg(layered_plot(table({i: range(1, len(values) + 1), v: values}), {...base, x: "i", y: "v", xlabel: xlabel, ylabel: ylabel, layers: [open], ...options}), file)
+# As many genes and samples of independent random numbers, R's after set.seed(1), column by column.
+set_seed(1, {generator: "R"})
+let noise = parts(svd(matrix(chunk(rnorm(len(genes) * n), len(genes)))).d)
+dots(noise, "Index", "d0^2/sum(d0^2)", {y_limits: [-0.01, 0.26]}, "explained_null.svg")
+let explained = parts(s.d)
+dots(explained, "Index", "s$d^2/sum(s$d^2)", {}, "explained.svg")
+let above = range(0, n) |> find(|i| explained[i] <= noise[0])
+println(f"the first component holds {explained[0] * 100:.1f}%, of independent data {noise[0] * 100:.2f}%; {above} components lie above that")
+let map_by = |groups, file| save_svg(layered_plot(table({a: v[0], b: v[1], group: groups}), {...base, legend: true, legend_title: "", x: "a", y: "b", color_by: "group", palette: ["#1B9E77", "#D95F02", "#7570B3", "#E7298A", "#66A61E"], xlabel: "PC1", ylabel: "PC2",
+    layers: [{geom: "point", size: 3}]}), file)
+map_by(population, "map_populations.svg")
+map_by(year_of, "map_years.svg")
+
+# Ask which components follow the month.
+let months = sort(unique(month))
+let short = |m| f"{int(m)}"
+let by_month = |i| layered_plot(table({month: month |> map(short), v: v[i]}), {...base, height: 375, x: "month", y: "v", x_levels: months |> map(short), las: 2, xlabel: "", ylabel: "",
+    layers: [{geom: "boxplot", whiskers: "range", fill: "lightgrey"}, {geom: "point", shape: "circle open", size: 1.5, color: "#1B9E77"}]})
+sides(range(0, 4) |> map(by_month), 750, "months.png")
+let p = len(months)
+let f = range(0, n) |> map(|i| anova(months |> map(|m| range(0, n) |> filter(|j| month[j] == m) |> map(|j| v[i][j]))).statistic)
+# The share of the variability between months, corrected for their number: R's adjusted R-squared.
+let r2 = f |> map(|x| 1 - (n - 1) / (x * (p - 1) + n - p))
+dots(r2, "PC", "corr", {}, "month_r2.svg")
+let course_limit = qf(0.995, p - 1, n - 1)
+dots(f |> map(|x| sqrt(x)), "seq(along = Fstats)", "sqrt(Fstats)", {layers: [open, {geom: "hline", yintercept: sqrt(course_limit), color: "black"}]}, "month_f.svg")
+# The last component is empty, since every gene was centred: what is left there is rounding.
+let limit = qf(0.995, p - 1, n - p)
+let follow = take(f, n - 1) |> count_if(|x| x > limit)
+println(f"{p} months; they explain {r2[0] * 100:.0f}% of the first component; {follow} of {n - 1} components follow the month")
+
+# Save the results.
+write_csv(table(range(0, 6) |> map(|i| {major: letters[i], men: men[i].Percent, women: women[i].Percent, men_applied: shares[0][i], women_applied: shares[1][i]})), "majors.csv")
+write_csv(table(range(0, 20) |> map(|i| {component: i + 1, explained: explained[i], independent: noise[i], r2: r2[i], f: f[i]})), "components.csv")
+let ids = colnames(values)
+write_csv(table(range(0, n) |> map(|j| {sample: replace(ids[kept[j]], ".CEL.gz", ""), year: "20" + year_of[j], population: population[j], sex: sex[j], chrY: chry[j], PC1: v[0][j], PC2: v[1][j]})), "samples.csv")
+write_csv(table([["p-value of admission", chi], ["genes between populations", sure[0]], ["genes between years", sure[1]], ["components that follow the month", follow], ["limit of F", limit]] |> map(|a| {what: a[0], value: a[1]})), "answers.csv")
+println("saved majors.csv components.csv samples.csv answers.csv")

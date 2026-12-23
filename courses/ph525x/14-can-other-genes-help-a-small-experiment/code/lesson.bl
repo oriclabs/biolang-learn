@@ -1,0 +1,71 @@
+# Can other genes make a small experiment better? Three samples say little about how much a gene varies.
+# Thousands of genes together say what is usual, and that repairs the unlucky ones.
+
+let base = {theme: "base", base_size: 16, legend: false, width: 700, height: 500}
+
+# Test every gene.
+let data = read_rdata("data/rma95.rda").rma95
+let values = data.assayData.exprs
+let spiked = colnames(data.phenoData.data)
+# In the course the difference is the second group less the first.
+let tested = row_ttest(values, ["1", "1", "1", "2", "2", "2"]) |> to_records()
+let rows = tested |> map(|g| {gene: g.gene, difference: 0 - g.difference, p: g.p_value, changed: spiked |> contains(g.gene)})
+println(f"{len(rows)} genes, {rows |> count_if(|g| g.changed)} of them changed by the experimenters")
+let kind = |g| if g.changed { "changed" } else if g.p < 0.01 { "small" } else { "other" }
+let coloured = |rows, options| {...base, color_by: "kind", color_levels: ["other", "small", "changed"], palette: ["black", "red", "dodgerblue"], ...options}
+let volcano = |rows, top, file| {
+    # One gene changes by more than 1 and lies outside, as in the course.
+    let shown = rows |> filter(|g| abs(g.difference) <= 1.08 && g.y <= top * 1.04)
+    save_png(layered_plot(table(shown), coloured(rows, {x: "difference", y: "y", x_limits: [-1.08, 1.08], y_limits: [-0.04 * top, 1.04 * top], xlabel: "difference in means", ylabel: "-log10(p.value)",
+        layers: [{geom: "point", size: 1.7}, {geom: "hline", yintercept: 2, linetype: "dashed", color: "black"}, {geom: "vline", xintercept: [-0.2, 0.2], linetype: "dashed", color: "black"}]})), file)
+}
+let plain = rows |> map(|g| {...g, kind: kind(g), y: 0 - log10(g.p)})
+volcano(plain, 4.5, "volcano.png")
+# How many of the 16 pass a limit on the FDR, and how many are among the ten smallest p-values.
+let report = |p| {
+    let fdr = p_adjust(p, "BH")
+    let first = range(0, len(p)) |> sort_by(|i| p[i]) |> take(10)
+    {found: range(0, len(p)) |> count_if(|i| rows[i].changed && fdr[i] < 0.05), top: first |> count_if(|i| rows[i].changed), wrong: first |> filter(|i| !rows[i].changed)}
+}
+let p = rows |> map(|g| g.p)
+let one = report(p)
+println(f"t-test: {one.found} of 16 found at an FDR of 5%, smallest p-value {min(p):.1e}")
+println(f"among its ten smallest p-values: {one.top} changed, {10 - one.top} not")
+
+# Look at the standard deviations.
+let numbers = range(0, len(rows)) |> map(|i| range(0, 6) |> map(|j| matrix_at(values, i, j)))
+let sd = numbers |> map(|v| sqrt((variance(take(v, 3)) + variance(drop(v, 3))) / 2))
+save_png(layered_plot(table(range(0, len(rows)) |> map(|i| {sd: sd[i], y: plain[i].y, kind: plain[i].kind})), coloured(rows, {x: "sd", y: "y", x_scale: "log10", xlabel: "estimate of standard deviation", ylabel: "-log10(p.value)",
+    layers: [{geom: "point", size: 1.7}]})), "deviations.png")
+println(f"SD: median of all genes {median(sd):.3f}, of the {len(one.wrong)} false ones {median(one.wrong |> map(|i| sd[i])):.3f}")
+
+# Pull the variances towards a common value.
+let samples = table({sample: colnames(values), group: ["1", "1", "1", "2", "2", "2"]})
+let fit = gene_lm_fit(values, model_matrix(samples, "~ group", {rows: "sample"}))
+let common = fit.prior_variance
+let weight = fit.prior_df
+println(f"common value s0: {sqrt(common):.4f}, with the weight of {weight:.2f} degrees of freedom; each gene has 4")
+# The better variance: an average of the common value and the gene's own, weighted by their degrees of freedom.
+let better = sd |> map(|s| (weight * common + 4 * s * s) / (weight + 4))
+# Forty genes over the range: the first one in each of 39 steps up to 0.2.
+let step = 0.2 / 39
+let chosen = range(0, 39) |> map(|k| range(0, len(sd)) |> find(|i| pow(sd[i], 2) > k * step && pow(sd[i], 2) <= (k + 1) * step)) |> filter(|i| i != nil)
+let shrunk = table(chosen |> map(|i| {gene: rows[i].gene, before: pow(sd[i], 2), after: better[i]}))
+save_svg(layered_plot(shrunk |> mutate("low", |g| 0.1) |> mutate("high", |g| 0.9), {...base, x: "before", y: "low", x_limits: [-0.0084, 0.2184], y_limits: [-0.04, 1.04], y_breaks: [0.1, 0.9], y_labels: ["before", "after"], las: 1, margin: {left: 90},
+    xlabel: "variance estimates", ylabel: "", layers: [{geom: "segment", xend: "after", yend: "high"}]}), "shrinkage.svg")
+[shrunk[0], shrunk[nrow(shrunk) - 1]] |> each(|g| println(f"variance of {g.gene}: {g.before:.5f} before, {g.after:.5f} after"))
+
+# Test with the better variances.
+let moderated = gene_lm_test(fit, "group2").results |> col("pvalue")
+volcano(range(0, len(rows)) |> map(|i| {...plain[i], y: 0 - log10(moderated[i])}), 5, "volcano_moderated.png")
+let two = report(moderated)
+println(f"moderated t-test: {two.found} of 16 found at an FDR of 5%")
+println(f"among its ten smallest p-values: {two.top} changed, {10 - two.top} not")
+
+# Save the results.
+let changed = range(0, len(rows)) |> filter(|i| rows[i].changed)
+write_csv(table(changed |> map(|i| {gene: rows[i].gene, difference: rows[i].difference, sd: sd[i], p: p[i], sd_after: sqrt(better[i]), p_after: moderated[i]})), "changed.csv")
+write_csv(shrunk, "shrunk.csv")
+write_csv(table([["found by the t-test", one.found], ["true among its first ten", one.top], ["found by the moderated t-test", two.found], ["true among its first ten, moderated", two.top],
+    ["common SD", sqrt(common)], ["its degrees of freedom", weight]] |> map(|a| {what: a[0], value: a[1]})), "answers.csv")
+println("saved changed.csv shrunk.csv answers.csv")

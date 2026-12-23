@@ -1,0 +1,517 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 2e78f4d4",
+      "system": "win32 x64",
+      "inputs": "8a12ded47a701de8",
+      "seconds": 20.4,
+      "output": "admitted: 44.5% of the men, 30.3% of the women, p-value 9.1e-22\nmen less women, mean of the six majors: -3.5%\nyear ASN CEU HAN\n  02   0  32   0\n  03   0  54   0\n  04   0  13   0\n  05  80   3   0\n  06   2   0  24\n8746 genes; after Bonferroni's correction 3270 differ between the populations, 619 between the years\nsamples 181 and 182 are the same\n21 genes on chromosome Y; 107 women and 100 men\nthe first component holds 18.8%, of independent data 0.64%; 24 components lie above that\n21 months; they explain 93% of the first component; 34 of 206 components follow the month\nsaved majors.csv components.csv samples.csv answers.csv",
+      "tables": "c0d0ec30c7889102"
+    },
+    "rafalib-bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "3.58.0",
+      "system": "win32 x64",
+      "inputs": "56059266307501c5",
+      "seconds": 5.8,
+      "output": "admitted: 44.5% of the men, 30.3% of the women, p-value 9.1e-22\nmen less women, mean of the six majors: -3.5%\n    eth\nyear ASN CEU HAN\n  02   0  32   0\n  03   0  54   0\n  04   0  13   0\n  05  80   3   0\n  06   2   0  24\n8746 genes; after Bonferroni's correction 3270 differ between the populations, 619 between the years\nsamples 181 and 182 are the same\n21 genes on chromosome Y; 107 women and 100 men\nthe first component holds 18.8%, of independent data 0.64%; 24 components lie above that\n21 months; they explain 93% of the first component; 34 of 206 components follow the month\nsaved majors.csv components.csv samples.csv answers.csv",
+      "tables": "1b3855cb3c736234"
+    },
+    "pandas-scipy-rdata": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.1.0",
+      "system": "win32 x64",
+      "inputs": "bc193013e8d7c105",
+      "seconds": 12,
+      "output": "admitted: 44.5% of the men, 30.3% of the women, p-value 9.1e-22\nmen less women, mean of the six majors: -3.5%\ncol_0  ASN  CEU  HAN\nrow_0               \n02       0   32    0\n03       0   54    0\n04       0   13    0\n05      80    3    0\n06       2    0   24\n8746 genes; after Bonferroni's correction 3270 differ between the populations, 619 between the years\nsamples 181 and 182 are the same\n21 genes on chromosome Y; 107 women and 100 men\nthe first component holds 18.8%, of independent data 0.64%; 24 components lie above that\n21 months; they explain 93% of the first component; 34 of 206 components follow the month\nsaved majors.csv components.csv samples.csv answers.csv",
+      "tables": "d7461d50fc4dc2b8"
+    }
+  },
+  "comparisons": {
+    "rafalib-bioconductor": [
+      {
+        "table": "majors.csv",
+        "column": "men",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "majors.csv",
+        "column": "women",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "majors.csv",
+        "column": "men_applied",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.5683357862583757e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "majors.csv",
+        "column": "women_applied",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.582405961760204e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "explained",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.072617909108815e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "independent",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 2.5643331797390967e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "r2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.4988712168529e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "f",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 5.1211222008151334e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "year",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "population",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "sex",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "chrY",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": 1.3590842544436592e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC1",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": 2.074914085435529e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC2",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": 2.2347364142645195e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy-rdata": [
+      {
+        "table": "majors.csv",
+        "column": "men",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "majors.csv",
+        "column": "women",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "majors.csv",
+        "column": "men_applied",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "majors.csv",
+        "column": "women_applied",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "explained",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 5.331389564819699e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "independent",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.9044596695308335e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "r2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 3.535654901854924e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "f",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.672789203589798e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "year",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "population",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "sex",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "chrY",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": 2.5472226107637577e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC1",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": 1.944659631614085e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC2",
+        "rows": 207,
+        "same": 207,
+        "share": 1,
+        "typical": 2.2469382926763215e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "easy_majors.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/easy_majors.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-easy_majors.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-easy_majors.svg"
+      }
+    },
+    "people.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/people.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-people.png"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-people.png"
+      }
+    },
+    "people_by_major.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/people_by_major.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-people_by_major.png"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-people_by_major.png"
+      }
+    },
+    "by_major.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/by_major.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-by_major.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-by_major.svg"
+      }
+    },
+    "volcanoes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/volcanoes.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-volcanoes.png"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-volcanoes.png"
+      }
+    },
+    "sex.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sex.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-sex.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-sex.svg"
+      }
+    },
+    "correlations.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/correlations.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-correlations.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-correlations.svg"
+      }
+    },
+    "explained_null.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/explained_null.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-explained_null.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-explained_null.svg"
+      }
+    },
+    "explained.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/explained.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-explained.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-explained.svg"
+      }
+    },
+    "map_populations.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map_populations.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-map_populations.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-map_populations.svg"
+      }
+    },
+    "map_years.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map_years.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-map_years.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-map_years.svg"
+      }
+    },
+    "months.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/months.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-months.png"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-months.png"
+      }
+    },
+    "month_r2.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/month_r2.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-month_r2.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-month_r2.svg"
+      }
+    },
+    "month_f.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/month_f.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-month_f.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-month_f.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "592ab716af764da3"
+  },
+  "problems": []
+}

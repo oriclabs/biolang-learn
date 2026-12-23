@@ -1,0 +1,171 @@
+# How do you find a real difference when the samples were measured on different days?
+# Four ways to take the days out, judged by genes of which we know the answer: those on the sex chromosomes.
+
+let base = {theme: "base", base_size: 16, width: 525, height: 525, legend: false}
+let wide = {width: 700, height: 500}
+let open = {geom: "point", shape: "circle open", size: 3}
+let two_colours = ["#1B9E77", "#D95F02", "black"]
+let grid = |plots, options| plot_grid(plots, {columns: 2, width: 1050, height: 525, tight: true, panel_labels: plots |> map(|p| ""), ...options})
+let save = |plots, options, file| save_svg(grid(plots, options), file)
+
+# Look at the genes, the sexes and the months.
+let data = read_rdata("data/GSE5859Subset.rda")
+let values = data.geneExpression
+let samples = data.sampleInfo |> to_records()
+let sex = samples |> map(|s| int(s.group))
+let month = samples |> map(|s| substr(s.date, 5, 2))
+let chr = data.geneAnnotation |> col("CHR")
+let m = len(chr)
+let n = len(samples)
+println("sex 06 10")
+[0, 1] |> each(|g| println(f"  {g}  {range(0, n) |> count_if(|j| sex[j] == g && month[j] == "06")}  {range(0, n) |> count_if(|j| sex[j] == g && month[j] == "10")}"))
+# The first group less the second: June less October, or men (0) less women (1).
+let compare = |values, groups, first| {
+    let tested = row_ttest(values, groups |> map(|g| f"{g}"))
+    let turn = if groups[0] == first { 1 } else { -1 }
+    {dm: tested |> col("difference") |> map(|d| d * turn), p: tested |> col("p_value")}
+}
+let by_month = compare(values, month, "06").dm
+let order = range(0, m) |> sort_by(|g| by_month[g])
+let on_y = range(0, m) |> filter(|g| chr[g] == "chrY")
+let follow = [...take(order, 25), ...take(reverse(order), 25)] |> filter(|g| !contains(on_y, g))
+let random = sample(range(0, m), 50, {r_seed: 1}) |> filter(|g| !contains(follow, g) && !contains(on_y, g))
+let shown = [...follow, ...random, ...on_y]
+let middle = row_means(values)
+let centred = matrix(range(0, m) |> map(|g| range(0, n) |> map(|j| matrix_at(values, g, j) - middle[g])))
+let colours = color_ramp(["#313695", "#4575B4", "#74ADD1", "#ABD9E9", "#E0F3F8", "#FFFFBF", "#FEE090", "#FDAE61", "#F46D43", "#D73027", "#A50026"], 100)
+# A picture with a coloured cell for each gene (row) and sample (column).
+let image = |cells, options| {
+    let rows = nrow(cells)
+    let columns = ncol(cells)
+    let all = range(0, rows) |> flat_map(|i| range(0, columns) |> map(|j| {x: j + 1, y: i + 1, v: matrix_at(cells, i, j)}))
+    layered_plot(table(all), {...base, x: "x", y: "y", x_limits: [0.5, columns + 0.5], y_limits: [0.5, rows + 0.5], expand: 0, base_size: 10, xlabel: "", ylabel: "", x_breaks: [], y_breaks: [], fill_by: "v", fill_steps: colours,
+        fill_limits: [min(all |> map(|c| c.v)), max(all |> map(|c| c.v))], layers: [{geom: "tile", raster: true}], ...options})
+}
+let part = matrix(shown |> map(|g| range(0, n) |> map(|j| matrix_at(centred, g, j))))
+let places = range(1, n + 1)
+save_svg(image(part, {...wide, x_breaks: places, x_labels: range(0, n) |> map(|j| (if sex[j] == 1 { "F" } else { "M" }) + month[j]), las: 2}), "genes.svg")
+println(f"the picture shows {len(shown)} genes: {len(follow)} that follow the month, {len(random)} at random, {len(on_y)} of chromosome Y")
+
+# Test every gene as if nothing were wrong.
+let autosomal = range(0, m) |> filter(|g| chr[g] != "chrX" && chr[g] != "chrY")
+let report = |way, r, line, file| {
+    let q = q_values(r.p).q_values
+    let called = range(0, m) |> filter(|g| q[g] < 0.1)
+    let y = r.p |> map(|p| 0 - log10(p))
+    let kind = chr |> map(|c| if c == "chrX" { "chrX" } else if c == "chrY" { "chrY" } else { "other" })
+    let points = |keep, options| ({geom: "point", size: 3, data: table(range(0, m) |> filter(keep) |> map(|g| {dm: r.dm[g], y: y[g], kind: kind[g]})), ...options})
+    let histogram = layered_plot(table({p: autosomal |> map(|g| r.p[g])}), {...base, x: "p", xlabel: "p-values of autosomal genes", ylabel: "Frequency", y_limits: [-52, 1352], layers: [{geom: "histogram", breaks: range(0, 21) |> map(|i| i / 20)}]})
+    let limit = if line { [{geom: "hline", yintercept: min(called |> map(|g| y[g])), color: "black"}] } else { [] }
+    let volcano = layered_plot(table({dm: r.dm, y: y, kind: kind}), {...base, legend: true, legend_title: "", x: "dm", y: "y", color_by: "kind", color_levels: ["chrX", "chrY", "other"], palette: two_colours, xlabel: "Effect size", ylabel: "-log10(p-value)",
+        layers: [points(|g| true, {shape: "circle open", color: "black"}), points(|g| kind[g] == "chrX", {}), points(|g| kind[g] == "chrY", {}), ...limit]})
+    save_png(grid([histogram, volcano], {}), file)
+    let low = (autosomal |> count_if(|g| r.p[g] < 0.05)) / len(autosomal)
+    let found = {way: way, genes: len(called), chrY: called |> count_if(|g| chr[g] == "chrY"), chrX: called |> count_if(|g| chr[g] == "chrX"), low: low}
+    println(f"{way}: {found.genes} genes with a q-value below 0.1, {found.chrY} on chromosome Y, {found.chrX} on X; autosomal p-values below 0.05: {low * 100:.1f}%")
+    found
+}
+let plain = compare(values, sex, 0)
+let way1 = report("t-test", plain, true, "ttest.png")
+
+# Put the month into the model.
+let info = table(range(0, n) |> map(|j| {sample: colnames(values)[j], place: j, sex: sex[j], batch: month[j]}))
+let gene = values[7634]
+let sex_line = |formula| {
+    let fit = lm(formula, info |> mutate("y", |s| gene[int(s.place)]))
+    {estimate: fit.coefficients[1], p_value: fit.p_values[1]}
+}
+let one = sex_line("y ~ sex")
+let two = sex_line("y ~ sex + batch")
+println(f"gene 7635: difference {one.estimate:.3f} with p-value {one.p_value:.4f}; with the month in the model {two.estimate:.3f} with p-value {two.p_value:.4f}")
+# The same for every gene, in one calculation. The second coefficient, that of the sex, is tested.
+let every_gene = |design| {
+    let fit = gene_lm_fit(values, design)
+    let fitted = mat_mul(fit.coefficients, transpose(design))
+    let unscaled = sqrt(matrix_at(fit.unscaled_covariance, 1, 1))
+    let df = n - ncol(design)
+    let sigma = range(0, m) |> map(|g| sqrt(sum(range(0, n) |> map(|j| pow(matrix_at(values, g, j) - matrix_at(fitted, g, j), 2))) / df))
+    let dm = range(0, m) |> map(|g| matrix_at(fit.coefficients, g, 1))
+    {fit: fit.coefficients, dm: dm, sigma: sigma, df: df, p: range(0, m) |> map(|g| 2 * pt(0 - abs(dm[g] / (unscaled * sigma[g])), df))}
+}
+let adjusted = every_gene(model_matrix(info, "~ sex + batch", {rows: "sample"}))
+let way2 = report("month in the model", adjusted, true, "month.png")
+
+# Take the month out with ComBat.
+let sex_design = model_matrix(info, "~ sex", {rows: "sample"})
+let combed = compare(combat(values, month, {design: sex_design}), sex, 0)
+let way3 = report("ComBat", combed, true, "combat.png")
+
+# Look for what else differs.
+let sexes = {x_breaks: places, x_labels: sex |> map(|s| f"{s}")}
+save([image(part, {}), image(cor_matrix(centred), {...sexes, y_breaks: places, y_labels: sexes.x_labels, fill_limits: [-1, 1]})], {}, "genes_and_samples.svg")
+let day = samples |> map(|s| substr(s.date, 5, 5))
+let by_date = range(0, n) |> sort_by(|j| day[j])
+# Days since the first of June; the first days of the months mark the axis.
+let since = |d| int(substr(d, 3, 2)) - 1 + (if substr(d, 0, 2) == "06" { 0 } else { 122 })
+let dated = |y, options, file| save_svg(layered_plot(table(range(0, n) |> map(|i| {place: i + 1, y: y[by_date[i]], month: if month[by_date[i]] == "06" { "Month 1" } else { "Month 2" }})), {...base, ...wide, x: "place", y: "y", color_by: "month", palette: two_colours,
+    layers: [{geom: "point", size: 3}], ...options}), file)
+dated(day |> map(since), {xlabel: "Index", ylabel: "Date", y_breaks: [30, 61, 92, 122, 153], y_labels: ["Jul", "Aug", "Sep", "Oct", "Nov"]}, "dates.svg")
+let s = svd(centred)
+# Direction i of every sample. The sign means nothing: here the first sample is positive.
+let turned = |v| if v[0] < 0 { v |> map(|x| 0 - x) } else { v }
+let v = range(0, n) |> map(|i| turned(s.vt[i]))
+dated(v[0], {xlabel: "Date order", ylabel: "First PC", legend: true, legend_title: ""}, "first_component.svg")
+let explained = s.d |> map(|d| d * d / sum(s.d |> map(|e| e * e)))
+save_svg(layered_plot(table({i: places, v: explained}), {...base, ...wide, x: "i", y: "v", xlabel: "Principal component", ylabel: "% variance explained", layers: [open]}), "explained.svg")
+save(range(0, 12) |> map(|i| layered_plot(table({day: day, v: v[i]}), {...base, x: "day", y: "v", x_levels: sort(unique(day)), xlabel: "", ylabel: "", las: 2, layers: [{geom: "boxplot", fill: "lightgrey"}]})), {columns: 4, height: 1050}, "days.svg")
+println(f"{len(unique(day))} days; the first component holds {explained[0] * 100:.1f}% of the variability, the first four {sum(take(explained, 4)) * 100:.1f}%")
+
+# Take the first components out.
+let first_four = mat_mul(matrix(range(0, m) |> map(|g| range(0, 4) |> map(|i| matrix_at(s.u, g, i) * s.d[i]))), matrix(range(0, 4) |> map(|i| s.vt[i])))
+let stripped = matrix(range(0, m) |> map(|g| range(0, n) |> map(|j| matrix_at(centred, g, j) - matrix_at(first_four, g, j))))
+let way4 = report("without four components", compare(stripped, sex, 0), false, "components_out.png")
+
+# Estimate the hidden variables beside the sex.
+let days_below = {x_breaks: places, x_labels: by_date |> map(|j| day[j]), las: 2}
+let blues = ["#F7FBFF", "#DEEBF7", "#C6DBEF", "#9ECAE1", "#6BAED6", "#4292C6", "#2171B5", "#08519C", "#08306B"]
+let weights_after = |b| {
+    let w = sva(centred, sex_design, {n_sv: 5, iterations: b}).weights
+    w |> to_records() |> map(|g| g.weight_gam * (1 - g.weight_b))
+}
+let rounds = [1, 2] |> map(|b| weights_after(b))
+[0, 1] |> each(|i| println(f"after {i + 1}: a weight above one half for {rounds[i] |> count_if(|w| w > 0.5)} genes, for {on_y |> count_if(|g| rounds[i][g] > 0.5)} of the {len(on_y)} on chromosome Y"))
+let between = {geom: "vline", xintercept: 12.5, color: "black"}
+let panels = |i| {
+    let before = if i == 0 { range(0, m) |> map(|g| 1) } else { rounds[0] }
+    let weighted = matrix(shown |> map(|g| by_date |> map(|j| matrix_at(centred, g, j) * before[g])))
+    let direction = turned(svd(matrix(range(0, m) |> map(|g| range(0, n) |> map(|j| matrix_at(centred, g, j) * rounds[i][g])))).vt[0])
+    let words = table([{x: 1.6, y: 0.5, sex: "0", word: "June"}, {x: 13.9, y: 0.5, sex: "0", word: "Oct"}])
+    [image(weighted, {...days_below, layers: [{geom: "tile", raster: true}, between]}),
+        image(matrix(shown |> map(|g| [rounds[i][g]])), {fill_steps: blues, width: 158}),
+        layered_plot(table(range(0, n) |> map(|k| {x: k + 1, y: direction[by_date[k]], sex: f"{sex[by_date[k]]}"})), {...base, ...days_below, base_size: 10, legend: true, legend_title: "", x: "x", y: "y", color_by: "sex", palette: two_colours, y_limits: [-0.54, 0.54], xlabel: "", ylabel: "Surrogate variable",
+            layers: [{geom: "point", size: 3}, between, {geom: "text", data: words, label: "word", color: "black", text_size: 12}]})]
+}
+save([...panels(0), ...panels(1)], {columns: 3, widths: [5, 1.5, 5], height: 1050}, "iterations.svg")
+set_seed(1, {generator: "R"})
+let hidden = sva(values, sex_design)
+println(f"{hidden.n_sv} surrogate variables")
+let sv = range(1, hidden.n_sv + 1) |> map(|i| turned(hidden.sv |> col(f"sv{i}")))
+let with_sv = matrix(range(0, n) |> map(|j| [1, sex[j], ...(sv |> map(|x| x[j]))]))
+let found = every_gene(with_sv)
+let women_less = found.dm |> map(|d| 0 - d)
+# The course's own statistic, which leaves the correlation with the surrogate variables out of the standard error:
+let rough = range(0, m) |> map(|g| 2 * pt(0 - abs(found.dm[g] * sqrt(found.df) / (2 * found.sigma[g])), found.df))
+let way5 = report("SVA as in the course", {dm: women_less, p: rough}, true, "sva_course.png")
+let way6 = report("SVA", {dm: women_less, p: found.p}, true, "sva.png")
+# Each value is the sum of what the sex explains, what the surrogate variables explain, and the rest.
+let explained_by = |from_col, to_col| matrix(shown |> map(|g| range(0, n) |> map(|j| sum(range(from_col, to_col) |> map(|k| matrix_at(found.fit, g, k) * matrix_at(with_sv, j, k))))))
+let signal = explained_by(1, 2)
+let signal_middle = row_means(signal)
+let batch = explained_by(2, ncol(with_sv))
+let whole = explained_by(0, ncol(with_sv))
+let gene_table = |cell| matrix(range(0, len(shown)) |> map(|i| range(0, n) |> map(|j| cell(i, j))))
+let sources = [part, gene_table(|i, j| matrix_at(signal, i, j) - signal_middle[i]), batch, gene_table(|i, j| matrix_at(values, shown[i], j) - matrix_at(whole, i, j))]
+save(sources |> map(|c| image(c, {fill_limits: [-5, 5], width: 262})), {columns: 4}, "sources.svg")
+
+# Save the results.
+write_csv(table([way1, way2, way3, way4, way5, way6]), "ways.csv")
+let probes = rownames(values)
+write_csv(table(on_y |> map(|g| {probe: probes[g], ttest: plain.p[g], month: adjusted.p[g], combat: combed.p[g], sva: found.p[g]})), "chrY.csv")
+write_csv(table(range(0, n) |> map(|j| {sample: replace(colnames(values)[j], ".CEL.gz", ""), date: samples[j].date, sex: if sex[j] == 1 { "F" } else { "M" }, PC1: v[0][j], SV1: sv[0][j], SV2: sv[1][j], SV3: sv[2][j], SV4: sv[3][j], SV5: sv[4][j]})), "samples.csv")
+println("saved ways.csv chrY.csv samples.csv")

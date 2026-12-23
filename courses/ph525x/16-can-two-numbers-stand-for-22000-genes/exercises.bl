@@ -1,0 +1,9 @@
+# The answers to the exercises.
+
+# 1. The share is a square over the sum of squares.
+let d = [6, 3, 2]
+println(f"1. {pow(d[0], 2) / sum(d |> map(|v| v * v)) * 100:.1f}%")
+
+# 2. The cells of a table where every row is a multiple of the first.
+let s = svd(matrix([[1, 2, 3], [2, 4, 6], [5, 10, 15]]))
+println(f"2. {s.d |> count_if(|v| v > 1e-9)}")

@@ -1,0 +1,249 @@
+{
+  "schema": 3,
+  "id": "ph525x-distance",
+  "type": "lesson",
+  "title": "How far apart are two samples?",
+  "summary": "Measure the distance between samples with 22,215 genes, turn data without changing any distance, and see how one number can replace two.",
+  "category": "Statistics",
+  "tags": [
+    "distance",
+    "dimension reduction",
+    "rotation",
+    "principal components",
+    "gene expression"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 15
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapters \"Distance\" and \"Dimension reduction motivation\". The table of distances between the tissues and the nearest samples are added. The text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/tissuesGeneExpression.rda",
+      "title": "Expression of 22,215 genes in 189 samples of 7 tissues",
+      "url": "https://raw.githubusercontent.com/genomicsclass/tissuesGeneExpression/a43cf4b5c3755290cf4c59898c16cb044aa25179/data/tissuesGeneExpression.rda",
+      "page": "https://github.com/genomicsclass/tissuesGeneExpression",
+      "bytes": 31508043,
+      "sha256": "a9109d44462828d9b3b010090e421fd0b441023337cd8107e97ca51be3b50439"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Distance",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/highdim/distance.Rmd"
+    },
+    {
+      "title": "Dimension reduction motivation",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/highdim/pca_motivation.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib",
+      "name": "R",
+      "tool": "rafalib and MASS",
+      "file": "reference/distance.R",
+      "run": "Rscript distance.R",
+      "made": "The course's own code, with the distances between the tissues added, the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy-rdata",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "tissues.csv",
+      "rows": "tissues",
+      "what": "Average distance between samples of two tissues",
+      "columns": [
+        "cerebellum",
+        "colon",
+        "endometrium",
+        "hippocampus",
+        "kidney",
+        "liver",
+        "placenta"
+      ]
+    },
+    {
+      "file": "twins.csv",
+      "rows": "pairs",
+      "what": "The first ten pairs of twins, before and after the turn",
+      "columns": [
+        "twin1",
+        "twin2",
+        "first",
+        "second"
+      ]
+    },
+    {
+      "file": "answers.csv",
+      "rows": "answers",
+      "what": "The numbers in the text",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "triangle.svg",
+      "what": "The distance between two points",
+      "step": "Measure the distance between two points.",
+      "references": {
+        "rafalib": "triangle.svg",
+        "pandas-scipy-rdata": "triangle.svg"
+      }
+    },
+    {
+      "file": "twins.svg",
+      "what": "Heights of 100 pairs of twins",
+      "step": "Turn two measurements into one.",
+      "references": {
+        "rafalib": "twins.svg",
+        "pandas-scipy-rdata": "twins.svg"
+      }
+    },
+    {
+      "file": "average_difference.svg",
+      "what": "The heights as average and difference",
+      "step": "Turn two measurements into one.",
+      "references": {
+        "rafalib": "average_difference.svg",
+        "pandas-scipy-rdata": "average_difference.svg"
+      }
+    },
+    {
+      "file": "same_distances.png",
+      "what": "The distances before and after the turn",
+      "step": "Keep the distances with a rotation.",
+      "references": {
+        "rafalib": "same_distances.png",
+        "pandas-scipy-rdata": "same_distances.png"
+      }
+    },
+    {
+      "file": "rotation.svg",
+      "what": "The heights before and after the turn",
+      "step": "Keep the distances with a rotation.",
+      "references": {
+        "rafalib": "rotation.svg",
+        "pandas-scipy-rdata": "rotation.svg"
+      },
+      "numbers": "twins.csv"
+    },
+    {
+      "file": "one_dimension.png",
+      "what": "The distances with one number for each pair",
+      "step": "Drop one dimension.",
+      "references": {
+        "rafalib": "one_dimension.png",
+        "pandas-scipy-rdata": "one_dimension.png"
+      }
+    }
+  ],
+  "columns": {
+    "cerebellum": "Cerebellum",
+    "colon": "Colon",
+    "endometrium": "Endometrium",
+    "hippocampus": "Hippocampus",
+    "kidney": "Kidney",
+    "liver": "Liver",
+    "placenta": "Placenta",
+    "twin1": "Twin 1",
+    "twin2": "Twin 2",
+    "first": "First number",
+    "second": "Second number",
+    "value": "Value"
+  },
+  "checks": [
+    {
+      "what": "Distance between two kidneys",
+      "pattern": "kidney to kidney: ([\\d.]+)"
+    },
+    {
+      "what": "Distance between a kidney and a colon",
+      "pattern": "kidney to colon: ([\\d.]+)"
+    },
+    {
+      "what": "Correlation with the true distances",
+      "pattern": "true distances ([\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Distances between rows",
+        "dist_matrix(m, \"euclidean\")",
+        "dist(m)",
+        "pdist(m)"
+      ],
+      [
+        "Matrix product",
+        "mat_mul(a, b)",
+        "a %*% b",
+        "a @ b"
+      ],
+      [
+        "Turn rows into columns",
+        "transpose(m)",
+        "t(m)",
+        "m.T"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree. The heights are the numbers that R's `mvrnorm` gives after `set.seed(1)`.",
+    "**The names on the axes.** In two figures BioLang writes R's names, such as `as.numeric(d)`. Python says it in words.",
+    "**A slip in the course.** The formula of the distance with matrices lacks its square root. The code next to it is right."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "5",
+      "70.8"
+    ]
+  }
+}

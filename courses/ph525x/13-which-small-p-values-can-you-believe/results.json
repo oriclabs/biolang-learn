@@ -1,0 +1,307 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 2e78f4d4",
+      "system": "win32 x64",
+      "inputs": "cf3f0d41b3570035",
+      "seconds": 16.5,
+      "output": "no diet works: 409 of 10000 tests are significant\nfalse positives 361 of 9000, true positives 553 of 1000\nten more runs: false positives 355 to 396, true positives 501 to 570\nchance of a mistake in 10000 tests at 0.01: 1.0000\nlimits: Sidak 5.13e-06, Bonferroni 5.0e-06\nBonferroni: false positives 0, true positives 0\nBonferroni with 6 mice: false positives 0, true positives 0\np-value below 0.05: FDR 0.448\np-values below 0.05: 1000, below 0.01: 338\nBenjamini-Hochberg: 24 tests, p-values up to 1.2e-04\nFDR below 5%: 24 tests, below 50%: 1002; Bonferroni: 2\nBenjamini-Hochberg at 5%: FDR 0.034, no test called in 2.0% of the runs\nshare of nulls: 0.933 with lambda 0.1, 0.912 from the spline\nq-value below 5%: 29 tests, below 50%: 1194\nsaved runs.csv bars.csv best.csv answers.csv",
+      "tables": "94b1c1e5b1fc2abf"
+    },
+    "rafalib-bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "3.58.0",
+      "system": "win32 x64",
+      "inputs": "02c33feeb6a0b07e",
+      "seconds": 15.4,
+      "output": "no diet works: 409 of 10000 tests are significant\nfalse positives 361 of 9000, true positives 553 of 1000\nten more runs: false positives 355 to 396, true positives 501 to 570\nchance of a mistake in 10000 tests at 0.01: 1.0000\nlimits: Sidak 5.13e-06, Bonferroni 5e-06\nBonferroni: false positives 0, true positives 0\nBonferroni with 6 mice: false positives 0, true positives 0\np-value below 0.05: FDR 0.448\np-values below 0.05: 1000, below 0.01: 338\nBenjamini-Hochberg: 24 tests, p-values up to 0.00012\nFDR below 5%: 24 tests, below 50%: 1002; Bonferroni: 2\nBenjamini-Hochberg at 5%: FDR 0.034, no test called in 2.0% of the runs\nshare of nulls: 0.933 with lambda 0.1, 0.912 from the spline\nq-value below 5%: 29 tests, below 50%: 1194\nsaved runs.csv bars.csv best.csv answers.csv",
+      "tables": "750398bcd4d53ed2"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.18.1",
+      "system": "win32 x64",
+      "inputs": "eca1224b34928a64",
+      "seconds": 9.8,
+      "output": "no diet works: 409 of 10000 tests are significant\nfalse positives 361 of 9000, true positives 553 of 1000\nten more runs: false positives 355 to 396, true positives 501 to 570\nchance of a mistake in 10000 tests at 0.01: 1.0000\nlimits: Sidak 5.13e-06, Bonferroni 5e-06\nBonferroni: false positives 0, true positives 0\nBonferroni with 6 mice: false positives 0, true positives 0\np-value below 0.05: FDR 0.448\np-values below 0.05: 1000, below 0.01: 338\nBenjamini-Hochberg: 24 tests, p-values up to 0.00012\nFDR below 5%: 24 tests, below 50%: 1002; Bonferroni: 2\nBenjamini-Hochberg at 5%: FDR 0.034, no test called in 2.0% of the runs\nshare of nulls: 0.933 with lambda 0.1, 0.912 from the spline\nq-value below 5%: 29 tests, below 50%: 1194\nsaved runs.csv bars.csv best.csv answers.csv",
+      "tables": "a4b0f53a02b58a05"
+    }
+  },
+  "comparisons": {
+    "rafalib-bioconductor": [
+      {
+        "table": "runs.csv",
+        "column": "false_positives",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "runs.csv",
+        "column": "true_positives",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "bars.csv",
+        "column": "tests",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "test",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "p",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 1.2156301140300675e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "fdr",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 1.0584477232902463e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "q",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 4.809829484761061e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "runs.csv",
+        "column": "false_positives",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "runs.csv",
+        "column": "true_positives",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "bars.csv",
+        "column": "tests",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "test",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "p",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 7.251841829666484e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "fdr",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 8.767403358415006e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "q",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0.0000026125913797989104,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "shares.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/shares.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-shares.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-shares.svg"
+      }
+    },
+    "pvalues.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pvalues.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-pvalues.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-pvalues.svg"
+      }
+    },
+    "pvalues_fine.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pvalues_fine.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-pvalues_fine.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-pvalues_fine.svg"
+      }
+    },
+    "ranks.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ranks.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-ranks.png"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-ranks.png"
+      }
+    },
+    "fdr.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fdr.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-fdr.png"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-fdr.png"
+      }
+    },
+    "shares_bh.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/shares_bh.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-shares_bh.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-shares_bh.svg"
+      }
+    },
+    "pi0.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pi0.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-pi0.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-pi0.svg"
+      }
+    },
+    "qvalues.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/qvalues.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-qvalues.png"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-qvalues.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "abb5d61269fcdc98"
+  },
+  "problems": []
+}

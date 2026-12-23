@@ -1,0 +1,117 @@
+# Which of 10,000 small p-values can you believe? With many tests, chance alone gives many of them.
+# Two ways to choose a limit: allow no mistake, or accept a share of mistakes.
+
+let base = {theme: "base", base_size: 16, legend: false}
+let square = {width: 525, height: 525}
+let wide = {width: 700, height: 500}
+
+# Test 10,000 diets that do nothing.
+let population = read_csv("data/femaleControlsPopulation.csv") |> col("Bodyweight")
+let alpha = 0.05
+let m = 10000
+# The random numbers are those of R's set.seed(1), so every program here picks the same mice.
+let one_by_one = |n, effect| range(0, m) |> map(|i| {
+    let control = sample(population, n)
+    let treated = sample(population, n) |> map(|w| w + effect[i])
+    ttest(treated, control).p_value
+})
+set_seed(1, {generator: "R"})
+let none = one_by_one(12, repeat([0], m)) |> count_if(|p| p < 0.05)
+println(f"no diet works: {none} of {m} tests are significant")
+
+# Let one diet in ten work.
+let m0 = 9000
+let effect = range(0, m) |> map(|i| if i < m0 { 0 } else { 3 })
+# The first 9,000 diets do nothing: calling one of them is a mistake.
+let count = |p, limit| {
+    let called = range(0, m) |> filter(|i| p[i] < limit)
+    let wrong = called |> count_if(|i| i < m0)
+    {all: len(called), wrong: wrong, right: len(called) - wrong, share: if len(called) > 0 { wrong / len(called) } else { 0.0 }}
+}
+set_seed(1, {generator: "R"})
+let single = one_by_one(12, effect)
+let first = count(single, alpha)
+println(f"false positives {first.wrong} of {m0}, true positives {first.right} of {m - m0}")
+let runs = table(range(1, 11) |> map(|run| {
+    let c = count(one_by_one(12, effect), alpha)
+    {run: run, false_positives: c.wrong, true_positives: c.right}
+}))
+let span = |name| f"{min(col(runs, name))} to {max(col(runs, name))}"
+println(f"ten more runs: false positives {span("false_positives")}, true positives {span("true_positives")}")
+
+# Allow no mistake at all.
+println(f"chance of a mistake in 10000 tests at 0.01: {1 - pow(0.99, 10000):.4f}")
+let sidak = 1 - pow(1 - alpha, 1 / m)
+println(f"limits: Sidak {signif(sidak * 1e6, 3)}e-06, Bonferroni {signif(alpha / m * 1e6, 3)}e-06")
+let bonferroni = count(single, alpha / m)
+println(f"Bonferroni: false positives {bonferroni.wrong}, true positives {bonferroni.right}")
+set_seed(1, {generator: "R"})
+let six = count(one_by_one(6, effect), alpha / m)
+println(f"Bonferroni with 6 mice: false positives {six.wrong}, true positives {six.right}")
+
+# Accept a share of mistakes.
+# All 10,000 tests at once: a row for each diet, 12 control and 12 treated mice.
+let groups = repeat(["control"], 12) + repeat(["treated"], 12)
+let added = transpose(matrix(range(0, 24) |> map(|j| if j < 12 { repeat([0], m) } else { effect })))
+let experiment = || {
+    let weights = sample(population, 24 * m, {replace: true}) |> chunk(m)
+    row_ttest(mat_add(transpose(matrix(weights)), added), groups) |> col("p_value")
+}
+set_seed(1, {generator: "R"})
+let shares = range(0, 200) |> map(|i| count(experiment(), alpha).share)
+save_svg(layered_plot(table({v: shares}), {...base, ...square, x: "v", title: "Histogram of Qs", xlabel: "Qs", ylabel: "Frequency", layers: [{geom: "histogram", breaks: "Sturges"}]}), "shares.svg")
+println(f"p-value below 0.05: FDR {mean(shares):.3f}")
+set_seed(1, {generator: "R"})
+let pvals = experiment()
+let bars_of = |n| {
+    let tests = range(0, n) |> map(|i| pvals |> count_if(|p| p <= (i + 1) / n && (p > i / n || i == 0)))
+    table(range(0, n) |> map(|i| {bar: i / n, tests: tests[i], middle: (i + 0.5) / n, kind: if i == 0 { "below" } else { "above" }}))
+}
+let draw_bars = |n, file| save_svg(layered_plot(bars_of(n), {...base, ...wide, x: "middle", y: "tests", title: "Histogram of pvals", xlabel: "pvals", ylabel: "Frequency", x_breaks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+    fill_by: "kind", palette: ["lightgrey", "#BEBEBE", "white"], color_levels: ["above", "below"],
+    layers: [{geom: "col", width: 1 / n, color: "black"}, {geom: "hline", yintercept: m0 / n, color: "black"}]}), file)
+draw_bars(20, "pvalues.svg")
+draw_bars(100, "pvalues_fine.svg")
+let bars = bars_of(20)
+println(f"p-values below 0.05: {bars[0].tests}, below 0.01: {bars_of(100)[0].tests}")
+
+# Choose the limit from the p-values.
+let ascending = sort(pvals)
+let ranked = table(range(0, m) |> map(|i| {rank: i + 1, p: ascending[i], limit: (i + 1) / m * alpha}))
+let ranks = |rows, title, xlabel, ylabel| layered_plot(rows, {...base, ...square, x: "rank", y: "p", title: title, xlabel: xlabel, ylabel: ylabel,
+    layers: [{geom: "point", shape: "circle open", size: 3}, {geom: "abline", intercept: 0, slope: alpha / m, color: "black"}]})
+save_png(plot_grid([ranks(ranked, "", "i", "sort(pvals)"), ranks(head(ranked, 15), "Close-up", "i[1:15]", "sort(pvals)[1:15]")], {columns: 2, width: 1050, height: 525, tight: true, panel_labels: ["", ""]}), "ranks.png")
+let k = ranked |> filter(|r| r.p < r.limit) |> col("rank") |> max()
+let cutoff = ascending[k - 1]
+println(f"Benjamini-Hochberg: {k} tests, p-values up to {cutoff:.1e}")
+let fdr = p_adjust(pvals, "fdr")
+println(f"FDR below 5%: {count(fdr, 0.05).all} tests, below 50%: {count(fdr, 0.5).all}; Bonferroni: {count(pvals, alpha / m).all}")
+let both = table({pvals: pvals, fdr: fdr})
+save_png(layered_plot(both, {...base, ...square, x: "pvals", y: "fdr", x_scale: "log10", y_scale: "log10",
+    layers: [{geom: "point", shape: "circle open", size: 3}, {geom: "hline", yintercept: alpha, color: "black"}, {geom: "vline", xintercept: cutoff, color: "black"}]}), "fdr.png")
+
+# Check that it keeps its promise.
+let kept = range(0, 200) |> map(|i| count(p_adjust(experiment(), "fdr"), alpha))
+let shares_kept = kept |> map(|c| c.share)
+save_svg(layered_plot(table({v: shares_kept}), {...base, ...square, x: "v", title: "Histogram of Qs", xlabel: "Qs", ylabel: "Frequency", layers: [{geom: "histogram", breaks: "Sturges"}]}), "shares_bh.svg")
+println(f"Benjamini-Hochberg at 5%: FDR {mean(shares_kept):.3f}, no test called in {(kept |> count_if(|c| c.all == 0)) / 2:.1f}% of the runs")
+
+# Estimate how many tests are null.
+let pi0 = (pvals |> count_if(|p| p > 0.1)) / (0.9 * m)
+save_svg(layered_plot(bars |> mutate("density", |b| b.tests / m * 20), {...base, ...wide, x: "middle", y: "density", title: "Histogram of pvals", xlabel: "pvals", ylabel: "Density", x_breaks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+    layers: [{geom: "col", width: 0.05, color: "black", fill: "lightgrey"}, {geom: "hline", yintercept: pi0, color: "black"}]}), "pi0.svg")
+let found = q_values(pvals)
+let q = found.q_values
+save_png(layered_plot(table({pvals: pvals, qvals: q}), {...base, ...square, x: "pvals", y: "qvals", layers: [{geom: "point", shape: "circle open", size: 3}]}), "qvalues.png")
+println(f"share of nulls: {pi0:.3f} with lambda 0.1, {found.pi0:.3f} from the spline")
+println(f"q-value below 5%: {count(q, 0.05).all} tests, below 50%: {count(q, 0.5).all}")
+
+# Save the results.
+write_csv(runs, "runs.csv")
+write_csv(bars |> mutate("bar", |b| f"{b.bar:.2f}") |> select("bar", "tests"), "bars.csv")
+let best = range(0, m) |> sort_by(|i| pvals[i]) |> take(15)
+write_csv(table(range(0, 15) |> map(|r| {rank: r + 1, test: best[r] + 1, p: pvals[best[r]], fdr: fdr[best[r]], q: q[best[r]]})), "best.csv")
+write_csv(table([["significant when no diet works", none], ["false positives", first.wrong], ["true positives", first.right], ["Bonferroni", bonferroni.all], ["Bonferroni with 6 mice", six.all],
+    ["FDR of p below 0.05", mean(shares)], ["FDR of Benjamini-Hochberg", mean(shares_kept)], ["tests of Benjamini-Hochberg", k], ["tests at an FDR of 50%", count(fdr, 0.5).all],
+    ["share of nulls", pi0], ["share of nulls from the spline", found.pi0], ["tests with a q-value below 50%", count(q, 0.5).all]] |> map(|a| {what: a[0], value: a[1]})), "answers.csv")
+println("saved runs.csv bars.csv best.csv answers.csv")

@@ -323,6 +323,11 @@
     "install": "install.packages(c(\"contrast\", \"multcomp\", \"rafalib\"))",
     "check": "Rscript -e \"packageVersion('contrast')\""
   },
+  "rafalib-bioconductor": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"rafalib\", \"RColorBrewer\"))\nBiocManager::install(c(\"Biobase\", \"genefilter\", \"limma\", \"qvalue\", \"sva\"))",
+    "check": "Rscript -e \"packageVersion('sva')\""
+  },
   "rafalib": {
     "needs": "R 4.5 or later",
     "install": "install.packages(c(\"dplyr\", \"rafalib\"))",

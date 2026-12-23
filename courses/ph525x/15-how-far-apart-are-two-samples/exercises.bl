@@ -1,0 +1,10 @@
+# The answers to the exercises.
+let distance = |a, b| sqrt(sum(range(0, len(a)) |> map(|i| pow(a[i] - b[i], 2))))
+
+# 1. Three genes work as two do.
+println(f"1. {distance([1, 2, 3], [4, 6, 3]):.0f}")
+
+# 2. The first 5,000 genes of samples 1 and 87.
+let e = read_rdata("data/tissuesGeneExpression.rda").e
+let first = |j| range(0, 5000) |> map(|g| matrix_at(e, g, j))
+println(f"2. {distance(first(0), first(86)):.1f}")

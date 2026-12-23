@@ -1,0 +1,251 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 2e78f4d4",
+      "system": "win32 x64",
+      "inputs": "1edfc8996e71d307",
+      "seconds": 1.2,
+      "output": "12626 genes, 16 of them changed by the experimenters\nt-test: 1 of 16 found at an FDR of 5%, smallest p-value 1.9e-07\namong its ten smallest p-values: 4 changed, 6 not\nSD: median of all genes 0.116, of the 6 false ones 0.027\ncommon value s0: 0.1190, with the weight of 7.59 degrees of freedom; each gene has 4\nvariance of 1015_s_at: 0.00178 before, 0.00988 after\nvariance of AFFX-YEL002c/WBP1_at: 0.19868 before, 0.07785 after\nmoderated t-test: 6 of 16 found at an FDR of 5%\namong its ten smallest p-values: 8 changed, 2 not\nsaved changed.csv shrunk.csv answers.csv",
+      "tables": "c85f24819a8afa74"
+    },
+    "rafalib-bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "3.58.0",
+      "system": "win32 x64",
+      "inputs": "195d8bf2fc8db51d",
+      "seconds": 3.3,
+      "output": "12626 genes, 16 of them changed by the experimenters\nt-test: 1 of 16 found at an FDR of 5%, smallest p-value 1.9e-07\namong its ten smallest p-values: 4 changed, 6 not\nSD: median of all genes 0.116, of the 6 false ones 0.027\ncommon value s0: 0.1190, with the weight of 7.59 degrees of freedom; each gene has 4\nvariance of 1015_s_at: 0.00178 before, 0.00988 after\nvariance of AFFX-YEL002c/WBP1_at: 0.19868 before, 0.07785 after\nmoderated t-test: 6 of 16 found at an FDR of 5%\namong its ten smallest p-values: 8 changed, 2 not\nsaved changed.csv shrunk.csv answers.csv",
+      "tables": "e77b2486576f144f"
+    },
+    "pandas-scipy-rdata": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.1.0",
+      "system": "win32 x64",
+      "inputs": "9283b59e608d88a1",
+      "seconds": 2.9,
+      "output": "12626 genes, 16 of them changed by the experimenters\nt-test: 1 of 16 found at an FDR of 5%, smallest p-value 1.9e-07\namong its ten smallest p-values: 4 changed, 6 not\nSD: median of all genes 0.116, of the 6 false ones 0.027\ncommon value s0: 0.1190, with the weight of 7.59 degrees of freedom; each gene has 4\nvariance of 1015_s_at: 0.00178 before, 0.00988 after\nvariance of AFFX-YEL002c/WBP1_at: 0.19868 before, 0.07785 after\nmoderated t-test: 6 of 16 found at an FDR of 5%\namong its ten smallest p-values: 8 changed, 2 not\nsaved changed.csv shrunk.csv answers.csv",
+      "tables": "1f09378624a05048"
+    }
+  },
+  "comparisons": {
+    "rafalib-bioconductor": [
+      {
+        "table": "changed.csv",
+        "column": "difference",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 4.46043342177097e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "changed.csv",
+        "column": "sd",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 8.815634281731493e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "changed.csv",
+        "column": "p",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 4.683186929682843e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "changed.csv",
+        "column": "sd_after",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 2.15865933509567e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "changed.csv",
+        "column": "p_after",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 2.1410150637786054e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "shrunk.csv",
+        "column": "before",
+        "rows": 35,
+        "same": 35,
+        "share": 1,
+        "typical": 9.29433851832723e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shrunk.csv",
+        "column": "after",
+        "rows": 35,
+        "same": 35,
+        "share": 1,
+        "typical": 1.5724591422170753e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy-rdata": [
+      {
+        "table": "changed.csv",
+        "column": "difference",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 1.8977292153415814e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "changed.csv",
+        "column": "sd",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "changed.csv",
+        "column": "p",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 7.803740209847156e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "changed.csv",
+        "column": "sd_after",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 1.1403896253355317e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "changed.csv",
+        "column": "p_after",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 3.070976804847194e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "shrunk.csv",
+        "column": "before",
+        "rows": 35,
+        "same": 35,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shrunk.csv",
+        "column": "after",
+        "rows": 35,
+        "same": 35,
+        "share": 1,
+        "typical": 4.477050081520782e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "volcano.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/volcano.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-volcano.png"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-volcano.png"
+      }
+    },
+    "deviations.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/deviations.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-deviations.png"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-deviations.png"
+      }
+    },
+    "shrinkage.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/shrinkage.svg"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-shrinkage.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-shrinkage.svg"
+      }
+    },
+    "volcano_moderated.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/volcano_moderated.png"
+      },
+      "rafalib-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/rafalib-bioconductor-volcano_moderated.png"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-volcano_moderated.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "d0e498c1b565ee45"
+  },
+  "problems": []
+}

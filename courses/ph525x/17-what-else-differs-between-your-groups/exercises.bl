@@ -1,0 +1,13 @@
+# The answers to the exercises.
+
+# 1. Hits and times at bat in 1995 and 1996.
+let average = |hits, at_bat| f"{sum(hits) / sum(at_bat):.3f}"
+println(f"1. Jeter {average([12, 183], [48, 582])}, Justice {average([104, 45], [411, 140])}")
+
+# 2. The samples of 2005 alone: 80 ASN and 3 CEU.
+let data = read_rdata("data/GSE5859.rda").e
+let info = data.phenoData.data |> to_records()
+let chosen = range(0, len(info)) |> filter(|i| contains(info[i].date, "2005-") && info[i].ethnicity != "HAN")
+let tested = row_ttest(select_cols(data.assayData.exprs, chosen), chosen |> map(|i| info[i].ethnicity))
+let genes = tested |> filter(|g| !contains(g.gene, "AFFX"))
+println(f"2. {p_adjust(genes |> col("p_value"), "bonferroni") |> count_if(|p| p < 0.05)} genes")

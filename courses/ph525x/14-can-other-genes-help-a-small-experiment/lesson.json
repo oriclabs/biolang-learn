@@ -1,0 +1,231 @@
+{
+  "schema": 3,
+  "id": "ph525x-hierarchical-models",
+  "type": "lesson",
+  "title": "Can other genes help a small experiment?",
+  "summary": "Watch the t-test pick wrong genes from three samples in each group, then repair it by pulling each gene's variance towards what is usual for all genes.",
+  "category": "Statistics",
+  "tags": [
+    "moderated t-test",
+    "empirical Bayes",
+    "shrinkage",
+    "volcano plot",
+    "microarray"
+  ],
+  "level": "Intermediate",
+  "minutes": 30,
+  "needs": [
+    "The lesson on many tests at once"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 14
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Hierarchical models\". The counts at an FDR of 5% are added. The text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/rma95.rda",
+      "title": "Affymetrix's spike-in experiment: 12,626 genes on six arrays",
+      "url": "https://raw.githubusercontent.com/rafalab/SpikeInSubset/0fb3f401052d9eee397f54f755ce3332ac06587e/data/rma95.rda",
+      "page": "https://bioconductor.org/packages/SpikeInSubset/",
+      "bytes": 1327194,
+      "sha256": "2c2ffae6851efcc2f47513e758c3dcafc476f1e43ce32c23ee1372864062d441"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Hierarchical models",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/modeling/hierarchical_models.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib-bioconductor",
+      "name": "R",
+      "tool": "rafalib, genefilter, qvalue, limma and sva",
+      "file": "reference/hierarchical.R",
+      "run": "Rscript hierarchical.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy-rdata",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "changed.csv",
+      "rows": "genes",
+      "what": "The 16 genes that were changed",
+      "columns": [
+        "difference",
+        "sd",
+        "p",
+        "sd_after",
+        "p_after"
+      ]
+    },
+    {
+      "file": "shrunk.csv",
+      "rows": "genes",
+      "what": "Variances before and after",
+      "columns": [
+        "before",
+        "after"
+      ]
+    },
+    {
+      "file": "answers.csv",
+      "rows": "answers",
+      "what": "The numbers in the text",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "volcano.png",
+      "what": "Volcano plot of the t-tests",
+      "step": "Test every gene.",
+      "references": {
+        "rafalib-bioconductor": "volcano.png",
+        "pandas-scipy-rdata": "volcano.png"
+      }
+    },
+    {
+      "file": "deviations.png",
+      "what": "Standard deviation and evidence",
+      "step": "Look at the standard deviations.",
+      "references": {
+        "rafalib-bioconductor": "deviations.png",
+        "pandas-scipy-rdata": "deviations.png"
+      }
+    },
+    {
+      "file": "shrinkage.svg",
+      "what": "Variances before and after",
+      "step": "Pull the variances towards a common value.",
+      "references": {
+        "rafalib-bioconductor": "shrinkage.svg",
+        "pandas-scipy-rdata": "shrinkage.svg"
+      },
+      "numbers": "shrunk.csv"
+    },
+    {
+      "file": "volcano_moderated.png",
+      "what": "Volcano plot of the moderated t-tests",
+      "step": "Test with the better variances.",
+      "references": {
+        "rafalib-bioconductor": "volcano_moderated.png",
+        "pandas-scipy-rdata": "volcano_moderated.png"
+      }
+    }
+  ],
+  "columns": {
+    "difference": "Difference",
+    "sd": "SD",
+    "p": "p-value",
+    "sd_after": "Moderated SD",
+    "p_after": "Moderated p-value",
+    "before": "Before",
+    "after": "After",
+    "value": "Value"
+  },
+  "checks": [
+    {
+      "what": "Found by the t-test",
+      "pattern": "t-test: (\\d+) of 16"
+    },
+    {
+      "what": "Common SD",
+      "pattern": "common value s0: ([\\d.]+)"
+    },
+    {
+      "what": "Its degrees of freedom",
+      "pattern": "weight of ([\\d.]+)"
+    },
+    {
+      "what": "Found by the moderated t-test",
+      "pattern": "moderated t-test: (\\d+) of 16"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "A t-test for every gene",
+        "row_ttest(m, groups)",
+        "genefilter::rowttests(m, groups)",
+        "ttest_ind(a, b, axis=1)"
+      ],
+      [
+        "Linear model for every gene",
+        "gene_lm_fit(m, design)",
+        "eBayes(lmFit(m, design))",
+        "written out in the program"
+      ],
+      [
+        "The common variance",
+        "fit.prior_variance",
+        "fit$s2.prior",
+        "written out in the program"
+      ],
+      [
+        "Moderated tests",
+        "gene_lm_test(fit, \"group2\")",
+        "topTable(fit, coef = 2)",
+        "written out in the program"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree.",
+    "**The figures.** One gene with a difference of −7 lies outside both volcano plots, in every program and in the course.",
+    "**Slips in the course.** Its caption of the second volcano plot says that red marks small p-values. The code colours them by the first test, and so do we. The table called `top50` looks at the first 10 genes."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0.098",
+      "0.067"
+    ]
+  }
+}
