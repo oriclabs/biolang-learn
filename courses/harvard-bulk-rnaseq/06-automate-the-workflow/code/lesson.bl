@@ -1,0 +1,82 @@
+# One program for the whole RNA-seq workflow: from the reads of any number of samples to a table of
+# counts. It keeps a log, runs samples side by side, skips what is done, and survives a bad file.
+
+# Unpack the reads and the genome.
+let folder = "data/unix_lesson"
+unzip("data/unix_lesson.zip", folder)
+["index", "logs", "done", "results/fastqc", "results/STAR", "results/qualimap", "results/salmon"] |> each(|f| mkdir(f))
+
+# Write down the settings once.
+let genome = f"{folder}/chr1.fa"
+let genes = f"{folder}/chr1-hg19_genes.gtf"
+let at_once = 2
+let tools = {
+    fastqc: "fastqc:0.12.1--hdfd78af_0", star: "star:2.7.11b--h5ca1c30_8", qualimap: "qualimap:2.2.2c--hdfd78af_2",
+    salmon: "salmon:1.10.3--h45fbf2d_5", gffread: "gffread:0.12.7--h077b44d_6"
+}
+keys(tools) |> each(|t| println(f"{t} {split(split(tools[t], ":")[1], "--")[0]}"))
+
+# Run a step only when it is not done.
+# A step has a name, a tool and a command. Its mark in done/ is written after it worked, so a step
+# that was stopped halfway runs again.
+fn run_step(sample, step) {
+    let mark = f"done/{sample}.{step.name}"
+    if file_exists(mark) { return "kept" }
+    append_text(f"logs/{sample}.log", f"{now()} {tools[step.name]}\n{step.command}\n")
+    let run = container_run(f"quay.io/biocontainers/{tools[step.name]}", step.command)
+    append_text(f"logs/{sample}.log", f"{run.stdout}{run.stderr}\nexit code {run.exit_code}\n\n")
+    if run.exit_code != 0 { return "failed" }
+    write_text(mark, "")
+    "made"
+}
+
+# Prepare the indexes.
+let index = [
+    {name: "star", command: f"STAR --runMode genomeGenerate --runThreadN 4 --genomeDir index/star --outTmpDir /tmp/star --genomeFastaFiles {genome} --sjdbGTFfile {genes} --sjdbOverhang 99 --genomeSAindexNbases 12 --genomeSAsparseD 4 --limitGenomeGenerateRAM 3000000000 --outFileNamePrefix index/star_"},
+    {name: "gffread", command: f"gffread -w index/transcripts.fa -g {genome} {genes}"},
+    {name: "salmon", command: "salmon index -t index/transcripts.fa -i index/salmon -k 31"}
+]
+index |> each(|step| println(f"index, {step.name}: {run_step("index", step)}"))
+
+# Write the workflow for one sample.
+fn process(fq) {
+    let sample = replace(basename(fq), ".subset.fq", "")
+    let bam = f"results/STAR/{sample}_Aligned.sortedByCoord.out.bam"
+    let steps = [
+        {name: "fastqc", command: f"fastqc -o results/fastqc {fq}"},
+        {name: "star", command: f"STAR --runThreadN 2 --genomeDir index/star --outTmpDir /tmp/star --readFilesIn {fq} --outFileNamePrefix results/STAR/{sample}_ --outSAMtype BAM SortedByCoordinate --outSAMunmapped Within --outSAMattributes Standard --limitBAMsortRAM 1000000000"},
+        {name: "qualimap", command: f"qualimap rnaseq -outdir results/qualimap/{sample} -a proportional -bam {bam} -p strand-specific-reverse -gtf {genes} --java-mem-size=1500M"},
+        {name: "salmon", command: f"salmon quant -i index/salmon -l A -r {fq} -o results/salmon/{sample} --useVBOpt --validateMappings -p 1"}
+    ]
+    # After a failure the later steps are not tried.
+    let states = steps |> reduce(|so_far, step| so_far + [if contains(so_far, "failed") { "not run" } else { run_step(sample, step) }], [])
+    {sample: sample, fastqc: states[0], star: states[1], qualimap: states[2], salmon: states[3]}
+}
+fn tell(r) { println(f"{r.sample}: fastqc {r.fastqc}, star {r.star}, qualimap {r.qualimap}, salmon {r.salmon}") }
+
+# Try it on one sample.
+let reads = ["Irrel_kd_1", "Irrel_kd_2", "Irrel_kd_3", "Mov10_oe_1", "Mov10_oe_2", "Mov10_oe_3"] |> map(|s| f"{folder}/{s}.subset.fq")
+tell(process(reads[0]))
+
+# Run it on all samples, two at a time, with a damaged file among them.
+write_text(f"{folder}/Damaged.subset.fq", slice(read_text(reads[2]), 0, 20050))
+let all = reads + [f"{folder}/Damaged.subset.fq"]
+let states = range(0, len(all), at_once) |> flat_map(|i| all |> drop(i) |> take(at_once) |> par_map(process))
+states |> each(tell)
+
+# See why the file failed.
+let why = read_text("logs/Damaged.log") |> split("\n") |> filter(|l| contains(l, "truncated")) |> first()
+println(trim(split(why, "Exception: ") |> last()))
+
+# Collect the counts of the samples that worked.
+let good = states |> filter(|r| r.salmon != "failed" && r.salmon != "not run") |> map(|r| r.sample)
+let counted = good |> map(|s| read_tsv(f"results/salmon/{s}/quant.sf") |> to_records())
+let counts = counted[0] |> enumerate() |> map(|r| {
+    let reads_in = |i| counted[i][r[0]].NumReads
+    {transcript: r[1].Name, Irrel_kd_1: reads_in(0), Irrel_kd_2: reads_in(1), Irrel_kd_3: reads_in(2), Mov10_oe_1: reads_in(3), Mov10_oe_2: reads_in(4), Mov10_oe_3: reads_in(5)}
+}) |> sort_by(|r| r.transcript)
+println(f"{len(counts)} transcripts in {len(good)} samples")
+good |> enumerate() |> each(|s| println(f"{s[1]}: {counted[s[0]] |> map(|r| r.NumReads) |> sum():.0f} reads counted"))
+
+write_csv(table(states), "states.csv")
+write_csv(table(counts), "counts.csv")
