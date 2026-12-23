@@ -200,6 +200,8 @@ const how = {
   "automation-r": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
   "automation-pandas": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
+  chipseeker: r(tool("RSCRIPT", "Rscript"), "ChIPseeker"),
+  "annotation-python": python(tool("PYTHON", "python"), "pandas"),
 };
 /** The command that runs a program: the one its page shows. */
 let shown = (p, work) => shownCommand(p.run, p.id, env, work, win);

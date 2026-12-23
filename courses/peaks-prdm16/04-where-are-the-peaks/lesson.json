@@ -1,0 +1,508 @@
+{
+  "schema": 3,
+  "id": "peaks-where-are-the-peaks",
+  "type": "lesson",
+  "title": "Where are the peaks?",
+  "summary": "Name the nearest gene and the genomic feature of every peak, compare them across six samples, and draw how peaks lie around the starts of genes.",
+  "category": "Epigenomics",
+  "tags": [
+    "ChIP-seq",
+    "peak annotation",
+    "promoters",
+    "TSS",
+    "heatmap"
+  ],
+  "level": "Beginner",
+  "minutes": 45,
+  "needs": [
+    "The first three lessons of this course",
+    "What a gene, an exon and an intron are"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "peaks-prdm16",
+    "title": "ChIP-seq peaks: where a histone mark changes",
+    "order": 4
+  },
+  "source": {
+    "title": "Introduction to Peak Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-peak-analysis/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the plotting code follow the course's lesson on peak annotation. The heatmaps, which the course does not run in class for want of memory, are drawn here. The exercises, the text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 1, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/04_peak_annotation_and_visualization.html",
+      "bytes": 9239995,
+      "sha256": "022aee7a1a1f7d1a4c56d26ba5de998b639463da6b77be1b13bc36e4a73378f3",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 2, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/04_peak_annotation_and_visualization.html",
+      "bytes": 10294924,
+      "sha256": "8aa18cf00867a27b862989444b504b8fe771dac74e045031acb64b92b1c5e310",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 3, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/04_peak_annotation_and_visualization.html",
+      "bytes": 7438135,
+      "sha256": "228b7f24d276ef1c7508b0303a8817411ff53e77cad3773eb4161e01b9f5991d",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+      "title": "Peaks of cKO replicate 1, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/04_peak_annotation_and_visualization.html",
+      "bytes": 8003774,
+      "sha256": "2e5a76f0bad8288da35de5da93d82b2bf0032aad81d48743ce71c246187dc632",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/cKO_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+      "title": "Peaks of cKO replicate 2, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/04_peak_annotation_and_visualization.html",
+      "bytes": 7716869,
+      "sha256": "b130ae886492ba82fe2a91218c61299661090dec17419005f64c8f7b82a53e62",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/cKO_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+      "title": "Peaks of cKO replicate 3, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/04_peak_annotation_and_visualization.html",
+      "bytes": 8448108,
+      "sha256": "3fb28c9049f5cf6d38d380b2355f05fb01d521a9761fb35c3d7741925efe785d",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/cKO_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz",
+      "title": "UCSC's known genes of mouse genome mm10: a SQLite file inside the Bioconductor package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/TxDb.Mmusculus.UCSC.mm10.knownGene.html",
+      "bytes": 24858207,
+      "sha256": "696281749d01737c94894564d62093433045bc007a4528cc3d94f205edb54977"
+    },
+    {
+      "path": "data/org.Mm.eg.db_3.22.0.tar.gz",
+      "title": "Bioconductor's annotation of mouse genes: a SQLite file inside the package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Mm.eg.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Mm.eg.db.html",
+      "bytes": 92817018,
+      "sha256": "63eb3ea5b0da0a1650007eaf6c27aa7de4738e7b3ff03c94851fbbb9da52919a"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "chipseeker",
+      "name": "Bioconductor",
+      "tool": "ChIPseeker 1.46.1",
+      "file": "reference/chipseeker.R",
+      "run": "Rscript chipseeker.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "note": "The heatmaps are drawn with base R, because tagHeatmap needs more than 6 GB of memory for one sample.",
+      "differences": [
+        {
+          "tables": [
+            "annotated.csv"
+          ],
+          "columns": [
+            "feature"
+          ],
+          "reason": "REFERENCE",
+          "least": 0.999
+        },
+        {
+          "tables": [
+            "annotated.csv"
+          ],
+          "columns": [
+            "gene",
+            "symbol"
+          ],
+          "reason": "METHOD",
+          "least": 0.995
+        },
+        {
+          "tables": [
+            "features.csv"
+          ],
+          "columns": [
+            "percent"
+          ],
+          "reason": "REFERENCE",
+          "least": 0.8
+        },
+        {
+          "tables": [
+            "combinations.csv"
+          ],
+          "columns": [
+            "count"
+          ],
+          "reason": "REFERENCE",
+          "least": 0.1
+        },
+        {
+          "tables": [
+            "profiles.csv"
+          ],
+          "columns": [
+            "WT1",
+            "WT2",
+            "WT3",
+            "cKO1",
+            "cKO2",
+            "cKO3"
+          ],
+          "reason": "REFERENCE",
+          "least": 0
+        }
+      ]
+    },
+    {
+      "id": "annotation-python",
+      "name": "Python reference",
+      "tool": "NumPy, pandas and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython reads no gene models and has no annotation of peaks.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Peak annotation and visualization",
+      "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/lessons/04_peak_annotation_and_visualization.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "ChIPseeker",
+      "NumPy and pandas"
+    ],
+    "rows": [
+      [
+        "Exons, introns and untranslated ends of each transcript",
+        "transcript_parts(model, {downstream: 300})",
+        "inside annotatePeak()",
+        "from exon and coding coordinates, with shift(-1)"
+      ],
+      [
+        "The nearest start of a gene",
+        "nearest_tss(peaks, transcripts)",
+        "annotatePeak(peaks, TxDb = txdb)$distanceToTSS",
+        "np.searchsorted on the sorted starts"
+      ],
+      [
+        "The feature a peak lies in",
+        "overlap_labels(peaks, regions, {priority: kinds})",
+        "annotatePeak(peaks, tssRegion = c(-3000, 3000), TxDb = txdb)",
+        "the most important kind assigned last"
+      ],
+      [
+        "Pie of the features",
+        "pie_chart(table, {label: \"feature\", value: \"percent\"})",
+        "plotAnnoPie(annotation)",
+        "ax.pie(shares)"
+      ],
+      [
+        "Combinations of features",
+        "upset_plot(table, {sets: sets})",
+        "upsetplot(annotation)",
+        "matplotlib bars and dots"
+      ],
+      [
+        "Average profile around the starts",
+        "window_coverage(promoters, peaks, {from: -2000, bootstrap: 1000})",
+        "plotAvgProf(getTagMatrix(peaks, windows = promoter), conf = 0.95)",
+        "a matrix of promoters by bases, and its column sums"
+      ],
+      [
+        "A row for each promoter",
+        "coverage_heatmap(promoters, peaks, {from: -2000})",
+        "tagHeatmap(tagMatrix)",
+        "ax.imshow(rows)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "annotated.csv",
+      "rows": "peaks",
+      "what": "Each peak of WT1 with its feature and nearest gene",
+      "columns": [
+        "feature",
+        "distance",
+        "gene",
+        "symbol"
+      ]
+    },
+    {
+      "file": "features.csv",
+      "rows": "features",
+      "what": "Peaks in each feature, in each sample",
+      "columns": [
+        "percent"
+      ]
+    },
+    {
+      "file": "distances.csv",
+      "rows": "distances",
+      "what": "Peaks at each distance from a start, in each sample",
+      "columns": [
+        "percent"
+      ]
+    },
+    {
+      "file": "combinations.csv",
+      "rows": "combinations",
+      "what": "WT1 peaks with each combination of features",
+      "columns": [
+        "count"
+      ]
+    },
+    {
+      "file": "profiles.csv",
+      "rows": "places",
+      "what": "Share of the peak cover at each base around the starts",
+      "columns": [
+        "WT1",
+        "WT2",
+        "WT3",
+        "cKO1",
+        "cKO2",
+        "cKO3"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pie.svg",
+      "what": "Features of the WT1 peaks, as a pie",
+      "step": "Draw the features as a pie.",
+      "references": {
+        "chipseeker": "pie.svg",
+        "annotation-python": "pie.svg"
+      },
+      "numbers": "features.csv"
+    },
+    {
+      "file": "features.svg",
+      "what": "Features of the WT1 peaks, as a bar",
+      "step": "Draw them as a bar.",
+      "references": {
+        "chipseeker": "features.svg",
+        "annotation-python": "features.svg"
+      },
+      "numbers": "features.csv"
+    },
+    {
+      "file": "together.svg",
+      "what": "Combinations of features of the WT1 peaks, the 20 largest",
+      "step": "Draw which features a peak has at once.",
+      "references": {
+        "chipseeker": "together.svg",
+        "annotation-python": "together.svg"
+      },
+      "numbers": "combinations.csv",
+      "notes": {
+        "chipseeker": "ChIPseeker draws no bars for the size of each set"
+      }
+    },
+    {
+      "file": "distance.svg",
+      "what": "Distance of the WT1 peaks from the nearest start of a gene",
+      "step": "Draw how far the peaks are from the start of a gene.",
+      "references": {
+        "chipseeker": "distance.svg",
+        "annotation-python": "distance.svg"
+      },
+      "numbers": "distances.csv"
+    },
+    {
+      "file": "features_all.svg",
+      "what": "Features of the peaks of all six samples",
+      "step": "Compare the six samples.",
+      "references": {
+        "chipseeker": "features_all.svg",
+        "annotation-python": "features_all.svg"
+      },
+      "numbers": "features.csv"
+    },
+    {
+      "file": "distance_all.svg",
+      "what": "Distance from the nearest start, all six samples",
+      "step": "Compare the six samples.",
+      "references": {
+        "chipseeker": "distance_all.svg",
+        "annotation-python": "distance_all.svg"
+      },
+      "numbers": "distances.csv"
+    },
+    {
+      "file": "profile.svg",
+      "what": "Average profile of WT1 around the starts, with a 95% band",
+      "step": "Draw the average profile.",
+      "references": {
+        "chipseeker": "profile.svg",
+        "annotation-python": "profile.svg"
+      },
+      "numbers": "profiles.csv",
+      "notes": {
+        "chipseeker": "ChIPseeker reads some genes the wrong way round, so its curve is closer to symmetric; see Comparison"
+      }
+    },
+    {
+      "file": "heatmap.png",
+      "what": "WT1 peaks around the starts, a row for each promoter",
+      "step": "Draw every promoter as a row.",
+      "references": {
+        "chipseeker": "heatmap.png",
+        "annotation-python": "heatmap.png"
+      },
+      "notes": {
+        "chipseeker": "tagHeatmap needs more than 6 GB for one sample, so the matrix is drawn with base R, in its order and colours"
+      }
+    },
+    {
+      "file": "profiles.svg",
+      "what": "Average profiles of the six samples",
+      "step": "Compare the profiles of the six samples.",
+      "references": {
+        "chipseeker": "profiles.svg",
+        "annotation-python": "profiles.svg"
+      },
+      "numbers": "profiles.csv",
+      "notes": {
+        "chipseeker": "ChIPseeker reads some genes the wrong way round, so its curve is closer to symmetric; see Comparison"
+      }
+    },
+    {
+      "file": "profiles_apart.svg",
+      "what": "Average profiles of the six samples, apart, with 95% bands",
+      "step": "Compare the profiles of the six samples.",
+      "references": {
+        "chipseeker": "profiles_apart.svg",
+        "annotation-python": "profiles_apart.svg"
+      },
+      "numbers": "profiles.csv",
+      "notes": {
+        "chipseeker": "ChIPseeker reads some genes the wrong way round, so its curve is closer to symmetric; see Comparison. Its bands come from 100 draws, not the course's 500, to save time"
+      }
+    },
+    {
+      "file": "heatmaps.png",
+      "what": "Peaks around the starts in the six samples",
+      "step": "Compare the profiles of the six samples.",
+      "references": {
+        "chipseeker": "heatmaps.png",
+        "annotation-python": "heatmaps.png"
+      },
+      "notes": {
+        "chipseeker": "tagHeatmap needs more than 6 GB for one sample, so the matrix is drawn with base R, in its order and colours"
+      }
+    }
+  ],
+  "columns": {
+    "feature": "Feature",
+    "distance": "Distance to start",
+    "gene": "Gene ID",
+    "symbol": "Gene",
+    "percent": "Percent",
+    "count": "Peaks",
+    "WT1": "WT1",
+    "WT2": "WT2",
+    "WT3": "WT3",
+    "cKO1": "cKO1",
+    "cKO2": "cKO2",
+    "cKO3": "cKO3"
+  },
+  "checks": [
+    {
+      "what": "WT1 peaks annotated",
+      "pattern": "WT1: (\\d+) of"
+    },
+    {
+      "what": "Percent of WT1 peaks within 1 kb of a start",
+      "pattern": "Promoter \\(<=1kb\\) ([\\d.]+)%"
+    },
+    {
+      "what": "Percent of WT1 peaks in later introns",
+      "pattern": "Other Intron ([\\d.]+)%"
+    },
+    {
+      "what": "Promoter windows",
+      "pattern": "promoters (\\d+)"
+    }
+  ],
+  "explained": [
+    "**Downstream of genes on the - strand.** ChIPseeker 1.46.1 looks for peaks past the end of a gene on the + strand only: on the - strand it measures from the wrong end. BioLang and Python look past the 3' end of both, so 73 peaks of WT1 are Downstream here and Distal Intergenic there, and the combinations with `downstream` differ too. All other features agree, peak by peak.",
+    "**The profile around the starts.** ChIPseeker's `getTagMatrix` turns the windows of - strand genes round, so that every gene reads from left to right, but by then its rows are in another order than its list of strands, and it turns the wrong ones. Its curve therefore mixes upstream with downstream and looks nearly symmetric. With the rows turned correctly the peaks lie mostly just after the start, with a dip before it.",
+    "**Windows at the ends of chromosomes.** `getTagMatrix` also leaves out windows that reach past the last peak of a chromosome: 11 of WT1's 14,731. When R is given the full chromosome lengths and an ordered list of chromosomes, all 4,001 counts equal BioLang's.",
+    "**Ties.** For about 430 peaks another gene starts at the same distance, or under the same peak. ChIPseeker names one and BioLang another; the distances are the same for all peaks."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "11812",
+      "53 9"
+    ]
+  }
+}

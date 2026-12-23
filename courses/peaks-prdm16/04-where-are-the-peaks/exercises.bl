@@ -1,0 +1,17 @@
+# 1. How many peaks of cKO2 have their nearest start of a gene more than 100 kb away?
+let peaks = |name| read_tsv(f"data/{name}_peaks.narrowPeak", {header: false})
+    |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end") |> select(["chrom", "start", "end"])
+let unpack = |archive, folder, file| {
+    if !file_exists(file) { untar(archive, "data", folder) }
+    sqlite(file, {read_only: true})
+}
+let txdb = unpack("data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz", "TxDb.Mmusculus.UCSC.mm10.knownGene/inst/extdata/", "data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite")
+let transcripts = sql(txdb, "SELECT tx_chrom AS chrom, tx_start AS start, tx_end AS end, tx_strand AS strand, gene_id AS gene FROM transcript JOIN gene USING (_tx_id)")
+let near = |name| nearest_tss(peaks(name), transcripts) |> filter(|p| p.distance_to_tss != nil)
+println(f"1. {len(near(\"cKO_H3K27ac_ChIPseq_REP2\") |> filter(|p| abs(p.distance_to_tss) > 100000))}")
+
+# 2. For how many peaks of WT1 is Prdm16 the nearest gene, and how many of them are within 3 kb of its start?
+let org = unpack("data/org.Mm.eg.db_3.22.0.tar.gz", "org.Mm.eg.db/inst/extdata/", "data/org.Mm.eg.sqlite")
+let prdm16 = sql(org, "SELECT gene_id FROM genes JOIN gene_info USING (_id) WHERE symbol = 'Prdm16'").gene_id[0]
+let its = near("WT_H3K27ac_ChIPseq_REP1") |> filter(|p| p.nearest_gene == prdm16)
+println(f"2. {len(its)} {len(its |> filter(|p| abs(p.distance_to_tss) <= 3000))}")
