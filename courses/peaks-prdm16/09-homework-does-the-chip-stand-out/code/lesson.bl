@@ -1,0 +1,101 @@
+# Do the ChIP samples stand out from their inputs? The course's first homework: compare the samples with the
+# input samples beside them, then see how many peaks the replicates without PRDM16 share.
+# ChIP-seq of H3K27ac in mouse cortex: three normal (WT) samples and three without PRDM16 (cKO), each with its input.
+
+# Read the reads of the ChIP and input samples.
+# deepTools multiBamSummary counted each sample's reads in 10 kb bins; its names keep their quotes.
+let raw = read_tsv("data/multiBAMsummary.tab")
+let names = ["cKO_1", "cKO_2", "cKO_3", "cKO_i1", "cKO_i2", "cKO_i3", "WT_1", "WT_2", "WT_3", "WT_i1", "WT_i2", "WT_i3"]
+let counts = names |> reduce(|t, n| rename(t, f"'{n}'", n), raw
+    |> mutate("bin", |r| f"{r[columns(raw)[0]]}:{r[\"'start'\"]}") |> select(["bin", ...names |> map(|n| f"'{n}'")]))
+let genotype = names |> map(|n| split(n, "_")[0])
+let kind = names |> map(|n| if contains(n, "i") { "input" } else { "ChIPseq" })
+println(f"bins {len(counts)} samples {len(names)}")
+names |> each(|n| println(f"{n} {sum(counts[n])} reads"))
+
+# Draw the samples on the principal components.
+# The dispersions of these bins do not follow the curve that DESeq2 fits. It then changes to a local regression by itself; here
+# we ask for one.
+let level = vst(counts, {nsub: 1000, trend: "local"})
+let p = matrix_from_table(to_table(level), names) |> transpose() |> pca(3)
+let share = p.explained_variance_ratio
+println(f"PC1 {share[0] * 100:.1f}% PC2 {share[1] * 100:.1f}% PC3 {share[2] * 100:.1f}%")
+# The sign of a component means nothing: turn each so that cKO_1 is positive.
+let turned = range(0, 3) |> map(|c| p.scores |> map(|r| if p.scores[0][c] < 0 { 0 - r[c] } else { r[c] }))
+let places = table({sample: names, genotype: genotype, kind: kind, PC1: turned[0], PC2: turned[1], PC3: turned[2]})
+places |> each(|s| println(f"{s.sample} {s.PC1:.2f} {s.PC2:.2f} {s.PC3:.2f}"))
+save_svg(layered_plot(places |> rename("sample", "name") |> rename("kind", "sample"), {
+    x: "PC1", y: "PC2", color_by: "genotype", shape_by: "sample", theme: "bw", width: 700, height: 500,
+    xlabel: f"PC1 ({round(share[0] * 100)}% of variance)", ylabel: f"PC2 ({round(share[1] * 100)}% of variance)",
+    x_expand: [0.3, 0.3], axis_size: 22.9, tick_size: 19.1,
+    layers: [{geom: "point"}, {geom: "text", label: "name", repel: true}]}), "pca.svg")
+
+# Find out why one sample lies apart.
+# Reads in a typical bin of chromosome X and in the mean bin of Y, over those of the other chromosomes.
+let chrom = raw[columns(raw)[0]]
+let numbered = chrom |> map(|c| regex_match(c, "^chr[0-9]+$"))
+let reads_in = |n, chosen| zip(raw[f"'{n}'"], chosen) |> filter(|v| v[1]) |> map(|v| v[0])
+let sex = table(names |> map(|n| {
+    let others = reads_in(n, numbered)
+    {sample: n, x: median(reads_in(n, chrom |> map(|c| c == "chrX"))) / median(others), y: mean(reads_in(n, chrom |> map(|c| c == "chrY"))) / mean(others)}
+}))
+sex |> each(|s| println(f"{s.sample}: X {s.x:.2f}, Y {s.y:.3f}"))
+
+# Draw how alike every pair of samples is.
+let alike = cor_matrix(level)
+let pairs = to_table(alike)
+let of_pairs = names |> flat_map(|a| names |> filter(|b| a < b) |> map(|b| {
+    let ka = kind[index_of(names, a)]
+    let kb = kind[index_of(names, b)]
+    {group: if ka == kb { ka } else { "one of each" }, r: (pairs |> filter(|r| r.name == a))[b][0]}
+}))
+let groups = table(["ChIPseq", "input", "one of each"] |> map(|g| {
+    let r = of_pairs |> filter(|x| x.group == g) |> map(|x| x.r)
+    {group: g, pairs: len(r), least: min(r), most: max(r)}
+}))
+groups |> each(|g| println(f"{g.group}: {g.pairs} pairs, {g.least:.3f} to {g.most:.3f}"))
+let yl_or_rd = ["#FFFFB2", "#FED976", "#FEB24C", "#FD8D3C", "#F03B20", "#BD0026"]
+save_svg(clustered_heatmap(alike, {order: "hierarchical", style: "pheatmap", colors: yl_or_rd,
+    column_annotations: {sample: kind, genotype: genotype},
+    annotation_colors: {sample: {ChIPseq: "#00DAE0", input: "#E199FF"}, genotype: {cKO: "#96CA00", WT: "#FF9289"}},
+    width: 672, height: 576}), "heatmap.svg")
+
+# Merge the peaks of the cKO replicates.
+let peaks = |name| read_tsv(f"data/{name}_peaks.narrowPeak", {header: false})
+    |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end") |> select(["chrom", "start", "end"])
+let reps = ["cKO_H3K27ac_ChIPseq_REP1", "cKO_H3K27ac_ChIPseq_REP2", "cKO_H3K27ac_ChIPseq_REP3"]
+let cko = {
+    cKO_H3K27ac_ChIPseq_REP1: peaks("cKO_H3K27ac_ChIPseq_REP1"),
+    cKO_H3K27ac_ChIPseq_REP2: peaks("cKO_H3K27ac_ChIPseq_REP2"),
+    cKO_H3K27ac_ChIPseq_REP3: peaks("cKO_H3K27ac_ChIPseq_REP3")
+}
+let regions = interval_membership(cko)
+let short = |r| replace(r, "cKO_H3K27ac_ChIPseq_", "")
+let shared = regions |> mutate("group", |row| reps |> filter(|r| row[r]) |> map(short) |> join("&"))
+    |> count_by("group") |> table() |> rename("key", "group") |> select(["group", "count"]) |> sort_by(|c| 0 - c.count)
+println(f"regions {len(regions)}")
+shared |> each(|c| println(f"{c.group} {c.count}"))
+
+# Draw the overlaps.
+save_svg(venn(regions, {sets: reps, title: "", width: 700, height: 700,
+    fill: ["#CC79A7", "#56B4E9", "#F0E442"], border: ["#D55E00", "#0072B2", "#E69F00"],
+    name_colors: ["#D55E00", "#0072B2", "#E69F00"], opacity: 0.5, line_width: 1.5, name_size: 18, count_size: 16}), "venn.svg")
+save_svg(upset_plot(regions, {sets: reps, order_by: "freq", text_scale: 1.5, width: 700, height: 500}), "upset.svg")
+
+# Look at the peaks that only one replicate has.
+# Column 7 of the file is the enrichment of a peak: how many times more reads than the background.
+let signal = |name| read_tsv(f"data/{name}_peaks.narrowPeak", {header: false}).col7
+let alone = table(reps |> map(|r| {
+    let own = intersect(read_tsv(f"data/{r}_peaks.narrowPeak", {header: false}) |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end"),
+        regions |> filter(|x| x.n_sets == 1) |> select(["chrom", "start", "end"]))
+    {replicate: short(r), peaks: len(cko[r]), alone: len(own), median_all: median(signal(r)), median_alone: median(own.col7)}
+}))
+alone |> each(|a| println(f"{a.replicate}: {a.alone} of {a.peaks} peaks alone, median enrichment {a.median_alone:.2f} against {a.median_all:.2f}"))
+
+# Save the results.
+write_csv(places, "pca.csv")
+write_csv(rename(pairs, "name", "sample"), "correlation.csv")
+write_csv(sex, "sex.csv")
+write_csv(shared, "counts.csv")
+write_csv(alone, "alone.csv")
+println("saved pca.csv correlation.csv sex.csv counts.csv alone.csv")

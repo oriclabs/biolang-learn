@@ -204,6 +204,8 @@ const how = {
   "pydeseq2-functions": python(tool("PYDESEQ2_PYTHON", "python"), "scipy"),
   streme: r(tool("RSCRIPT", "Rscript"), "ChIPseeker"),
   memelite: python(tool("PYTHON", "python"), "memelite"),
+  "peak-homework-r": r(tool("RSCRIPT", "Rscript"), "DESeq2"),
+  "pydeseq2-homework": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   gviz: r(tool("RSCRIPT", "Rscript"), "Gviz"),
   pybigtools: python(tool("PYTHON", "python"), "pybigtools"),
   diffbind: r(tool("RSCRIPT", "Rscript"), "DiffBind"),
