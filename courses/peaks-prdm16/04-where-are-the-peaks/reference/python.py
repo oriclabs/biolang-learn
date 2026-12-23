@@ -74,11 +74,13 @@ def overlapping(peaks, places):
 
 
 # Name the nearest gene and the feature of each peak.
-sites = of_genes.assign(tss=np.where(forward, of_genes.start, of_genes.end)).sort_values(["chrom", "tss"], kind="stable")
+sites = of_genes.assign(tss=np.where(forward, of_genes.start, of_genes.end))
+sites["turn"] = sites.gene.rank(method="first")  # by gene ID, as text: the order in which ChIPseeker lists them
+sites = sites.sort_values(["chrom", "tss", "turn"])
 
 
 def nearest(peaks):
-    """The transcript whose start is nearest, and how far: 0 over it, negative before it. On a tie, the first found."""
+    """The transcript whose start is nearest, and how far: 0 over it, negative before it. Of several under one site, the first by gene ID."""
     found = []
     for chrom, one in peaks.groupby("chrom", sort=False):
         s = sites[sites.chrom == chrom]
@@ -89,6 +91,9 @@ def nearest(peaks):
         before, behind = np.maximum(i - 1, 0), np.minimum(i, last)
         gap = lambda k: np.maximum(np.maximum(one.start.to_numpy() - tss[k], tss[k] - one.end.to_numpy()), 0)
         pick = np.where((gap(before) <= gap(behind)) & (gap(behind) > 0), before, behind)
+        over = np.searchsorted(tss, one.end.to_numpy(), side="right")
+        for k in np.flatnonzero(over - i > 1):
+            pick[k] = i[k] + s.turn.to_numpy()[i[k]:over[k]].argmin()
         s = s.iloc[pick]
         after_it = np.where(tss[pick] < one.start.to_numpy(), 1, -1) * np.where(s.strand == "+", 1, -1)
         found.append(one.assign(gene=s.gene.to_numpy(), gene_start=s.start.to_numpy(), gene_end=s.end.to_numpy(), gene_strand=s.strand.to_numpy(), distance=gap(pick) * after_it))

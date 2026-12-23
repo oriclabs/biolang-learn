@@ -200,6 +200,8 @@ const how = {
   "automation-r": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
   "automation-pandas": { version: () => command(".", tool("FASTQC", "fastqc"), "--version").replace(/^FastQC v/, "") },
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
+  clusterprofiler: r(tool("RSCRIPT", "Rscript"), "clusterProfiler"),
+  "pydeseq2-functions": python(tool("PYDESEQ2_PYTHON", "python"), "scipy"),
   gviz: r(tool("RSCRIPT", "Rscript"), "Gviz"),
   pybigtools: python(tool("PYTHON", "python"), "pybigtools"),
   diffbind: r(tool("RSCRIPT", "Rscript"), "DiffBind"),

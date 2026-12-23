@@ -70,6 +70,16 @@
     "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"UpSetR\"))\nBiocManager::install(\"ChIPpeakAnno\")",
     "check": "Rscript -e \"packageVersion('ChIPpeakAnno')\""
   },
+  "clusterprofiler": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"ggplot2\", \"dplyr\"))\nBiocManager::install(c(\"ChIPseeker\", \"clusterProfiler\", \"enrichplot\", \"TxDb.Mmusculus.UCSC.mm10.knownGene\", \"org.Mm.eg.db\"))",
+    "check": "Rscript -e \"packageVersion('clusterProfiler')\""
+  },
+  "pydeseq2-functions": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas scipy networkx rdata matplotlib",
+    "check": "python -c \"import scipy; print(scipy.__version__)\""
+  },
   "gviz": {
     "needs": "R 4.5 or later",
     "install": "install.packages(c(\"BiocManager\", \"ggplot2\"))\nBiocManager::install(c(\"rtracklayer\", \"Gviz\"))",

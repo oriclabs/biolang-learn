@@ -1,0 +1,28 @@
+import "genesets" as gs
+
+# The sites, the lists of changed ones and the nearest genes of the lesson.
+let place = read_rds("data/dbObj.rds").peaks[0]
+let sites = table({chrom: place.Chr, start: place.Start |> map(|v| int(v)), end: place.End |> map(|v| int(v))})
+let unpack = |archive, folder, file| {
+    if !file_exists(file) { untar(archive, "data", folder) }
+    sqlite(file, {read_only: true})
+}
+let txdb = unpack("data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz", "TxDb.Mmusculus.UCSC.mm10.knownGene/inst/extdata/", "data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite")
+let starts = sql(txdb, """SELECT tx_chrom AS chrom, tx_start AS start, tx_end AS end, tx_strand AS strand, gene_id AS gene
+    FROM transcript JOIN gene USING (_tx_id) ORDER BY gene_id, _tx_id""")
+let near = nearest_tss(sites, starts) |> filter(|s| s.nearest_gene != nil) |> mutate("site", |s| f"{s.chrom} {s.start}")
+let genes_near = |file| {
+    let listed = set(read_bed(file) |> collect() |> map(|s| f"{s.chrom} {s.start}"))
+    unique((near |> filter(|s| contains(listed, s.site))).nearest_gene)
+}
+let up = genes_near("data/cKO_enriched.bed")
+let down = genes_near("data/WT_enriched.bed")
+let org = unpack("data/org.Mm.eg.db_3.22.0.tar.gz", "org.Mm.eg.db/inst/extdata/", "data/org.Mm.eg.sqlite")
+let sets = ["bp", "cc", "mf"] |> map(|k| gs.sets_from_table(sql(org, f"SELECT DISTINCT go_id, gene_id FROM go_{k}_all JOIN genes USING (_id)"), "go_id", "gene_id"))
+let terms = |genes, options| sum(sets |> map(|s| len(gs.significant(gs.enricher(genes, s, options), {qvalue: 0.05}))))
+
+# 1. No universe: every gene of the Gene Ontology is the background.
+println(f"1. {terms(up, {})} terms, not {terms(up, {universe: unique(near.nearest_gene)})}")
+
+# 2. Stronger and weaker sites in one list.
+println(f"2. {terms(unique([...up, ...down]), {universe: unique(near.nearest_gene)})} terms")
