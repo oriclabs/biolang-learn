@@ -1,0 +1,339 @@
+{
+  "schema": 3,
+  "id": "peaks-homework-2",
+  "type": "lesson",
+  "title": "Homework 2: do all samples agree with the call?",
+  "summary": "Check three sites in every sample, treat a value near the limit as what it is, and test whether stronger and weaker sites lie in different places.",
+  "category": "Epigenomics",
+  "tags": [
+    "ChIP-seq",
+    "differential binding",
+    "replicates",
+    "Fisher's exact test",
+    "exercise"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lessons on which peaks change, on looking at the reads and on what the changes are for"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "peaks-prdm16",
+    "title": "ChIP-seq peaks: where a histone mark changes",
+    "order": 10
+  },
+  "source": {
+    "title": "Introduction to Peak Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-peak-analysis/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The questions and the answers quoted are those of the course's homework and answer key of day 2. The look at all samples, the tests, the figure, the exercises, the text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/dbObj.rds",
+      "title": "The course's DiffBind object: sites, samples and the reads counted at each site",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/05_diffbind_analysis.html",
+      "bytes": 9677009,
+      "sha256": "a5a05063888fc3832002d536642581558ee6318f01a57e7c75083f23f289d3a6",
+      "archive": {
+        "member": "Peak_analysis/data/DiffBind/dbObj.rds",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_enriched.bed",
+      "title": "Sites found stronger in cKO",
+      "url": "https://www.dropbox.com/scl/fi/lwwm49gfgh433pzhxzdnu/DiffBind.zip?rlkey=b8xwzcftsn0dyjha1uzpdnn3q&st=jfyqpmco&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/07_DE_annotation_and_enrichment_analysis.html",
+      "bytes": 14220,
+      "sha256": "4bace19ebb8589451ddc6e36b244534ca7a3407c805d1a4ccd558fb030023e9d",
+      "archive": {
+        "member": "DiffBind/cKO_enriched.bed",
+        "sha256": "e35d86e00758a19786be7963ccde2619b651136330113d51b9e0e0e5b90a2c4b",
+        "bytes": 11143
+      }
+    },
+    {
+      "path": "data/WT_enriched.bed",
+      "title": "Sites found stronger in WT",
+      "url": "https://www.dropbox.com/scl/fi/lwwm49gfgh433pzhxzdnu/DiffBind.zip?rlkey=b8xwzcftsn0dyjha1uzpdnn3q&st=jfyqpmco&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/07_DE_annotation_and_enrichment_analysis.html",
+      "bytes": 7957,
+      "sha256": "3a1b19ffa59f1387a842ef3c46312e9efd7efc2a2ecfeaf0ad740a0b5ccd495f",
+      "archive": {
+        "member": "DiffBind/WT_enriched.bed",
+        "sha256": "e35d86e00758a19786be7963ccde2619b651136330113d51b9e0e0e5b90a2c4b",
+        "bytes": 11143
+      }
+    },
+    {
+      "path": "data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz",
+      "title": "UCSC's known genes of mouse genome mm10: a SQLite file inside the Bioconductor package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/TxDb.Mmusculus.UCSC.mm10.knownGene.html",
+      "bytes": 24858207,
+      "sha256": "696281749d01737c94894564d62093433045bc007a4528cc3d94f205edb54977"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "peak-homework-2-r",
+      "name": "Bioconductor",
+      "tool": "DiffBind 3.20.0 with DESeq2 1.50.2, and ChIPseeker 1.46.1",
+      "file": "reference/diffbind.R",
+      "run": "Rscript diffbind.R",
+      "made": "Written by us with the course's tools and settings",
+      "differences": [
+        {
+          "tables": [
+            "judged.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "fdr"
+          ],
+          "reason": "METHOD",
+          "least": 0.6
+        },
+        {
+          "tables": [
+            "limits.csv"
+          ],
+          "columns": [
+            "sites"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "places.csv"
+          ],
+          "columns": [
+            "up",
+            "up_percent",
+            "pvalue"
+          ],
+          "reason": "REFERENCE",
+          "least": 0.75
+        }
+      ]
+    },
+    {
+      "id": "pydeseq2-homework-2",
+      "name": "Python reference",
+      "tool": "PyDESeq2 0.7.0, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "PyDESeq2 has no local curve for the dispersions, so its test is another one.",
+      "differences": [
+        {
+          "tables": [
+            "judged.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "fdr"
+          ],
+          "reason": "METHOD",
+          "least": 0.3
+        },
+        {
+          "tables": [
+            "limits.csv"
+          ],
+          "columns": [
+            "sites"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Day 2 answer key",
+      "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/homework/Day_2_answer_key.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "DiffBind and ChIPseeker",
+      "PyDESeq2 and SciPy"
+    ],
+    "rows": [
+      [
+        "Reads less the control, at one depth",
+        "p.Reads - p.cReads, over the factors",
+        "dba.peakset(dbObj, bRetrieve = TRUE)",
+        "np.maximum(reads - control, 0) / factors"
+      ],
+      [
+        "Test every site",
+        "nb_test(nb_fit(counts, design, {trend: \"local\"}), \"ConditioncKO\")",
+        "dba.analyze(dbObj, method = DBA_DESEQ2)",
+        "DeseqStats(dds, contrast)"
+      ],
+      [
+        "Correct for many tests",
+        "p_adjust(pvalues, \"bh\")",
+        "dba.report(dbObj, th = 1)$FDR",
+        "false_discovery_control(pvalues)"
+      ],
+      [
+        "The kind of place",
+        "nearest_tss(sites, transcripts), overlap_labels(sites, regions)",
+        "annotatePeak(sites, TxDb = txdb)",
+        "np.searchsorted on sorted places"
+      ],
+      [
+        "Compare two shares",
+        "fisher_exact(a, b, c, d)",
+        "fisher.test(matrix(c(a, b, c, d), 2))",
+        "fisher_exact([[a, b], [c, d]])"
+      ],
+      [
+        "Compare two lists of distances",
+        "wilcoxon(a, b)",
+        "wilcox.test(a, b)",
+        "mannwhitneyu(a, b)"
+      ],
+      [
+        "One panel for each site",
+        "{facet_by: \"site\"}",
+        "facet_wrap(~site)",
+        "plt.subplots(1, 3, sharey=True)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "reads.csv",
+      "rows": "sites and samples",
+      "what": "Reads at the three sites",
+      "columns": [
+        "reads"
+      ]
+    },
+    {
+      "file": "judged.csv",
+      "rows": "sites",
+      "what": "The test of the three sites",
+      "columns": [
+        "times",
+        "pvalue",
+        "fdr"
+      ]
+    },
+    {
+      "file": "limits.csv",
+      "rows": "ranges of the FDR",
+      "what": "Sites near the limit",
+      "columns": [
+        "sites"
+      ]
+    },
+    {
+      "file": "places.csv",
+      "rows": "kinds of place",
+      "what": "Where stronger and weaker sites lie",
+      "columns": [
+        "up",
+        "down",
+        "up_percent",
+        "down_percent",
+        "pvalue"
+      ]
+    },
+    {
+      "file": "distances.csv",
+      "rows": "measures",
+      "what": "Median distance to the nearest start of a gene",
+      "columns": [
+        "up",
+        "down",
+        "pvalue"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "three_sites.svg",
+      "what": "Reads at the three sites in all six samples",
+      "step": "Look at the three sites in all six samples.",
+      "references": {
+        "peak-homework-2-r": "three_sites.svg",
+        "pydeseq2-homework-2": "three_sites.svg"
+      },
+      "numbers": "reads.csv"
+    }
+  ],
+  "columns": {
+    "reads": "Reads",
+    "times": "cKO over WT",
+    "pvalue": "p-value",
+    "fdr": "FDR",
+    "sites": "Sites",
+    "up": "Stronger",
+    "down": "Weaker",
+    "up_percent": "Stronger, percent",
+    "down_percent": "Weaker, percent"
+  },
+  "checks": [
+    {
+      "what": "Sites",
+      "pattern": "(\\d+) sites in 6 samples"
+    },
+    {
+      "what": "Sites stronger in cKO",
+      "pattern": "(\\d+) sites stronger in cKO"
+    },
+    {
+      "what": "Sites weaker in cKO",
+      "pattern": "cKO, (\\d+) weaker"
+    },
+    {
+      "what": "Median distance of the stronger sites",
+      "pattern": "start: (\\d+) up"
+    }
+  ],
+  "explained": [
+    "**What is the same.** The reads of the three sites in all samples, how many times weaker they are, and the median distances with their test. Every count of the kinds of place is the same in Python.",
+    "**The test, with DiffBind.** Both fit a local curve to the dispersions, and the curves are not quite the same. The p-value on chromosome 7 is 5.5e-4 here and 5.7e-4 in R, and the FDR 0.0503 and 0.052. Both are above the limit. Up to an FDR of 0.05 there are 934 sites here and 925 in R. The lesson *Which peaks change?* has the details. The p-value of 1 on chromosome 1 also differs, but only in digits that do not show.",
+    "**The test, with PyDESeq2.** It has no local curve and takes one mean dispersion instead. It finds 568 sites up to 0.05, and the FDR on chromosome 7 is 0.19. The answers for chromosomes 13 and 1 stay the same. The \"maybe\" becomes \"no\": such a site depends on the model.",
+    "**Downstream of genes on the - strand.** ChIPseeker looks for sites past the end of a gene on the + strand only. BioLang and Python look past the end of both. So 3 stronger sites are downstream here and 1 in R, and the other 2 are \"Distal Intergenic\" in R: 192 and not 190."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "X has 4 of the 594 stronger and 3 of the 332 weaker sites, Y has 0 and 0",
+      "57%"
+    ]
+  }
+}

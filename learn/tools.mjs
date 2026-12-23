@@ -206,6 +206,8 @@ const how = {
   memelite: python(tool("PYTHON", "python"), "memelite"),
   "peak-homework-r": r(tool("RSCRIPT", "Rscript"), "DESeq2"),
   "pydeseq2-homework": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "peak-homework-2-r": r(tool("RSCRIPT", "Rscript"), "DiffBind"),
+  "pydeseq2-homework-2": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   gviz: r(tool("RSCRIPT", "Rscript"), "Gviz"),
   pybigtools: python(tool("PYTHON", "python"), "pybigtools"),
   diffbind: r(tool("RSCRIPT", "Rscript"), "DiffBind"),
