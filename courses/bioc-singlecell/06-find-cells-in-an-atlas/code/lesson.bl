@@ -1,0 +1,65 @@
+# Find cells in an atlas: ask a table of 50,000 cells which ones you need, and download only those.
+
+# Look at the table of cells.
+let metadata = read_parquet("data/metadata.parquet")
+println(f"{nrow(metadata)} cells, {len(columns(metadata))} facts about each")
+println(metadata |> select(["cell_id", "age_days", "tissue_groups", "nFeature_expressed_in_sample", "cell_type_unified_ensemble"]) |> head(5))
+
+# Count what is there.
+# How many of the rows hold each value? The largest comes first.
+let tally = |rows, by, name| rows |> count_by(by) |> sort_by(|r| [-r.count, r.key]) |> map(|r| {tissue: r.key, n: r.count}) |> to_table() |> rename("n", name)
+let studies = metadata |> select(["tissue_groups", "dataset_id"]) |> distinct() |> tally("tissue_groups", "studies")
+println(studies |> head(5))
+studies |> write_csv("studies.csv")
+let origins = metadata |> filter(|r| r.imputed_ethnicity != nil) |> select(["imputed_ethnicity", "dataset_id"]) |> distinct() |> tally("imputed_ethnicity", "studies") |> rename("tissue", "origin")
+println(origins)
+origins |> write_csv("origins.csv")
+let cells = metadata |> tally("tissue_groups", "cells")
+println(cells |> head(5))
+cells |> write_csv("tissues.csv")
+
+# Choose cells.
+let wanted = metadata |> filter(|r| r.cell_type_unified_ensemble == "cd4 tcm" && r.tissue_groups == "respiratory system")
+println(f"{nrow(wanted)} of {nrow(metadata)} cells are wanted, from {len(unique(wanted.file_id_cellNexus_single_cell))} files")
+
+# Fetch their counts.
+# Each file holds the cells of one study and one type. Only the wanted ones are kept.
+let fetched = |rows| unique(rows.file_id_cellNexus_single_cell) |> sort() |> map(|file| {
+    let whole = read_h5ad(f"data/{file}")
+    let mine = rows |> filter(|r| r.file_id_cellNexus_single_cell == file)
+    let at = table({name: whole.barcodes, row: range(0, whole.n_cells)}) |> inner_join(table({name: mine.cell_id |> map(|i| f"{int(i)}")}), "name")
+    let kept = sc_subset_cells({matrix: whole.matrix, n_cells: whole.n_cells, n_genes: whole.n_genes}, at.row).matrix
+    {file: file, cells: at.name |> map(|n| f"{file} {n}"), matrix: kept, genes: whole.genes}
+})
+let found = fetched(wanted)
+let counts = found |> map(|f| f.matrix) |> reduce(|a, b| concat(a, b))
+let names = found |> flat_map(|f| f.cells)
+let genes = found[0].genes
+println(f"all files have the same genes: {count_if(found, |f| f.genes == genes) == len(found)}")
+println(counts)
+
+# Look at one gene.
+let totals = sparse_row_sums(counts)
+let fcn1 = find_index(genes, |g| g == "ENSG00000085265")
+let raw = transpose(to_dense(sc_subset_genes({matrix: counts, n_cells: 0, n_genes: 0}, [fcn1]).matrix))[0]
+let cpm = range(0, len(totals)) |> map(|i| raw[i] / totals[i] * 1000000)
+table({cell: names, total: totals, fcn1: cpm}) |> write_csv("cells.csv")
+println(f"FCN1 is on in {count_if(cpm, |v| v > 0)} of {len(cpm)} cells, {mean(cpm):.3f} per million on average")
+
+# Check what you got.
+let whole = |f| count_if(sparse_row_sums(f.matrix), |t| abs(t - round(t)) < 0.000001)
+let files = found |> map(|f| {file: slice(f.file, 0, 8), cells: len(f.cells), median_total: median(sparse_row_sums(f.matrix)), whole: whole(f)}) |> to_table()
+println(files)
+files |> write_csv("files.csv")
+write_h5ad({matrix: counts, genes: genes, barcodes: names, obs: table({cell: names, total: totals})}, "respiratory-cd4.h5ad")
+println(f"{file_size("respiratory-cd4.h5ad") / 1000000:.0f} MB written")
+
+# Ask for a rare group.
+let good = metadata |> filter(|r| r.empty_droplet == false && r.alive == true && r["scDblFinder.class"] != "doublet")
+let rare = good |> filter(|r| r.tissue_groups == "respiratory system" && r.cell_type_unified_ensemble == "t cd4" && r.imputed_ethnicity == "East Asian")
+println(f"{nrow(good)} good cells, {nrow(rare)} of the rare group")
+let group = fetched(rare)
+group |> flat_map(|f| {
+    let t = sparse_row_sums(f.matrix)
+    range(0, len(t)) |> map(|i| {cell: f.cells[i], total: t[i]})
+}) |> to_table() |> write_csv("rare.csv")

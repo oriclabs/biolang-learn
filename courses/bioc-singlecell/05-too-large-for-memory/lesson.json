@@ -1,0 +1,306 @@
+{
+  "schema": 3,
+  "id": "singlecell-too-large-for-memory",
+  "type": "lesson",
+  "title": "Too large for memory?",
+  "summary": "Measure 20,000 brain cells piece by piece from a file, check what fast approximations cost, and exchange data with Python and R.",
+  "category": "Single cell",
+  "tags": [
+    "single cell",
+    "large data",
+    "HDF5",
+    "file formats",
+    "mouse brain"
+  ],
+  "level": "Intermediate",
+  "minutes": 60,
+  "needs": [
+    "The lesson \"Which cells are these?\""
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "bioc-singlecell",
+    "title": "Single-cell RNA-seq with Bioconductor",
+    "order": 5
+  },
+  "source": {
+    "title": "Introduction to single-cell analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-scrnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps, the R code and the figures follow the course's fifth episode and its exercises. The text, the exercises here and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/brain-counts.h5",
+      "title": "Counts of 20,000 mouse brain cells",
+      "url": "https://experimenthub.bioconductor.org/fetch/1690",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/TENxBrainData.html",
+      "bytes": 76264332,
+      "sha256": "56254de02724ab1e450508ba462d315c723f0b4666ab2542cfa860dccaa27bc4"
+    },
+    {
+      "path": "data/brain-genes.rds",
+      "title": "Identifier and symbol of each gene of the brain cells",
+      "url": "https://experimenthub.bioconductor.org/fetch/1692",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/TENxBrainData.html",
+      "bytes": 223381,
+      "sha256": "5b1d6f1e2f487c98a0c66e0bf2c163e9f6f703e60fd566cd8ef64959073f3084"
+    },
+    {
+      "path": "data/counts-5.rds",
+      "title": "Counts of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/2985",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 29233326,
+      "sha256": "c247ef8514c493e3c7b061f391a32629615df74f6703372724f50bd16b62a8a0"
+    },
+    {
+      "path": "data/cells-5.rds",
+      "title": "Facts about the cells of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/3005",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 54769,
+      "sha256": "a4e068338b4262d998444db8e05135aed6d1258c2d6a8b8e192889cfe30c7ff6"
+    },
+    {
+      "path": "data/genes.rds",
+      "title": "Identifier and symbol of each gene",
+      "url": "https://experimenthub.bioconductor.org/fetch/3083",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 234878,
+      "sha256": "6aa51706d34ea4ec7eb6a65b05418a8cc105a4a5e05a5b9010a0eca78adc8ccd"
+    },
+    {
+      "path": "data/krumsiek11.h5ad",
+      "title": "640 simulated blood cells as an .h5ad file",
+      "url": "https://raw.githubusercontent.com/theislab/zellkonverter/f948f04acf017a805bad94b3f3123f1931307d97/inst/extdata/krumsiek11.h5ad",
+      "page": "https://bioconductor.org/packages/release/bioc/html/zellkonverter.html",
+      "bytes": 71000,
+      "sha256": "291286127ede44a1712b50f6a95399aefc1c86936c1a034b3c3c6a60f9a9bdfc"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "singlecell-large",
+      "name": "Bioconductor",
+      "tool": "HDF5Array 1.40.0, scrapper 1.6.3, zellkonverter 1.22.0 and anndataR 1.2.3",
+      "file": "reference/hdf5array.R",
+      "run": "Rscript hdf5array.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "note": "TENxBrainData20k() and WTChimeraData() of the course download the same files. The .h5ad file is written with anndataR, since writeH5AD() sets up a Python of its own.",
+      "differences": [
+        {
+          "tables": [
+            "neighbours.csv"
+          ],
+          "columns": [
+            "clusters",
+            "agreement"
+          ],
+          "reason": "SEARCH",
+          "least": 0.5
+        }
+      ]
+    },
+    {
+      "id": "scanpy-large",
+      "name": "Python reference",
+      "tool": "h5py, anndata 0.13.5, annoy 1.17.3 and igraph",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "It reads the file in the same pieces and uses the same kind of fast search as R.",
+      "differences": [
+        {
+          "tables": [
+            "neighbours.csv"
+          ],
+          "columns": [
+            "agreement"
+          ],
+          "reason": "SEARCH",
+          "least": 0.5
+        },
+        {
+          "tables": [
+            "component.csv"
+          ],
+          "columns": [
+            "exact",
+            "fast"
+          ],
+          "reason": "METHOD",
+          "least": 0.05
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Working with large data",
+      "url": "https://github.com/carpentries-incubator/bioc-scrnaseq/blob/main/episodes/large_data.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Look into a file",
+        "h5_contents(path)",
+        "rhdf5::h5ls(path)",
+        "h5py.File(path)"
+      ],
+      [
+        "Read a part",
+        "read_h5(path, \"counts\", {rows: [0, 2000], sparse: true})",
+        "HDF5Array(path, \"counts\")[, 1:2000]",
+        "file[\"counts\"][:2000]"
+      ],
+      [
+        "Measure cells",
+        "cell_qc(counts, symbols, \"mt-\")",
+        "computeRnaQcMetrics(counts, subsets)",
+        "sc.pp.calculate_qc_metrics(adata)"
+      ],
+      [
+        "Work in parallel",
+        "par_map(items, f)",
+        "bplapply(items, f, BPPARAM = param)",
+        "pool.map(f, items)"
+      ],
+      [
+        "Exact or fast neighbours",
+        "snn_graph(points, 10, {weight: \"rank\", exact: false})",
+        "buildSnnGraph(points, BNPARAM = AnnoyParam())",
+        "annoy.AnnoyIndex(25, \"euclidean\")"
+      ],
+      [
+        "Fast components",
+        "sc_pca(m, 5)",
+        "runPca(m, number = 5)",
+        "scipy.sparse.linalg.svds(m, 5)"
+      ],
+      [
+        "Read .h5ad",
+        "read_h5ad(path)",
+        "readH5AD(path)",
+        "anndata.read_h5ad(path)"
+      ],
+      [
+        "Write .h5ad",
+        "write_h5ad(object, path)",
+        "writeH5AD(sce, path)",
+        "adata.write_h5ad(path)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "neighbours.csv",
+      "rows": "ways",
+      "what": "The exact and the fast search",
+      "columns": [
+        "clusters",
+        "neighbours",
+        "agreement"
+      ]
+    },
+    {
+      "file": "brain.csv",
+      "rows": "cells",
+      "what": "What was measured of each brain cell",
+      "columns": [
+        "sum",
+        "detected",
+        "mito"
+      ]
+    },
+    {
+      "file": "component.csv",
+      "rows": "cells",
+      "what": "Component 1 of each cell, exact and fast",
+      "columns": [
+        "exact",
+        "fast"
+      ]
+    },
+    {
+      "file": "example.csv",
+      "rows": "types",
+      "what": "The types of the example file",
+      "columns": [
+        "cells"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "component.png",
+      "what": "Component 1 of each cell, exact and fast",
+      "step": "Find components fast.",
+      "references": {
+        "singlecell-large": "component.png",
+        "scanpy-large": "component.png"
+      },
+      "numbers": "component.csv"
+    },
+    {
+      "file": "difference.png",
+      "what": "The differences between both ways",
+      "step": "Find components fast.",
+      "references": {
+        "singlecell-large": "difference.png",
+        "scanpy-large": "difference.png"
+      },
+      "numbers": "component.csv"
+    }
+  ],
+  "columns": {
+    "clusters": "Clusters",
+    "neighbours": "Neighbours found",
+    "agreement": "Agreement of the clusters",
+    "sum": "Counts",
+    "detected": "Genes",
+    "mito": "From mitochondria",
+    "exact": "Exact",
+    "fast": "Fast",
+    "cells": "Cells"
+  },
+  "checks": [],
+  "explained": [
+    "**What was read from the file is the same.** The counts, genes and mitochondrial shares of all 20,000 brain cells are equal in BioLang, R and Python.",
+    "**The exact search gives 17 clusters in all three programs, and the fast one finds 99.2% of the neighbours in all three.** What the few missing neighbours do to the clusters depends on the search for groups: BioLang and Python keep 17 clusters, R splits one and gets 18.",
+    "**Component 1 is the same in BioLang and R.** In Python it differs in the second digit, since Python draws another trend through the variances and so takes a few other genes. In each program the exact and the fast component are the same."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "12869878",
+      "1053"
+    ]
+  }
+}

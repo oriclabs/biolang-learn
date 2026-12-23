@@ -1,0 +1,523 @@
+{
+  "schema": 3,
+  "id": "singlecell-what-changes-between-samples",
+  "type": "lesson",
+  "title": "What changes between samples?",
+  "summary": "Join six samples of mouse embryos, remove the batch effect, and test which genes and which types of cells differ between injected and own cells.",
+  "category": "Single cell",
+  "tags": [
+    "single cell",
+    "batch effects",
+    "differential expression",
+    "cell types",
+    "mouse embryo"
+  ],
+  "level": "Intermediate",
+  "minutes": 80,
+  "needs": [
+    "The lesson \"Which cells are these?\""
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "bioc-singlecell",
+    "title": "Single-cell RNA-seq with Bioconductor",
+    "order": 4
+  },
+  "source": {
+    "title": "Introduction to single-cell analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-scrnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps, the R code and the figures follow the course's fourth episode and its exercises. The text, the exercises here and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/counts-5.rds",
+      "title": "Counts of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/2985",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 29233326,
+      "sha256": "c247ef8514c493e3c7b061f391a32629615df74f6703372724f50bd16b62a8a0"
+    },
+    {
+      "path": "data/counts-6.rds",
+      "title": "Counts of sample 6",
+      "url": "https://experimenthub.bioconductor.org/fetch/2986",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 13361069,
+      "sha256": "40e92e86fc44b3789b2bbeda10a8b9cb2bd21159a2f5b8bb7613d9e81035527c"
+    },
+    {
+      "path": "data/counts-7.rds",
+      "title": "Counts of sample 7",
+      "url": "https://experimenthub.bioconductor.org/fetch/2987",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 27472124,
+      "sha256": "70807e66262decf4690bb3b8e23ed0a3476959bd68f1f387c50968f61150b5a3"
+    },
+    {
+      "path": "data/counts-8.rds",
+      "title": "Counts of sample 8",
+      "url": "https://experimenthub.bioconductor.org/fetch/2988",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 24256979,
+      "sha256": "038dbf8a8a7e76c00026c4a00e0954733d734fb6f6ab0d244244d1b618cf7f26"
+    },
+    {
+      "path": "data/counts-9.rds",
+      "title": "Counts of sample 9",
+      "url": "https://experimenthub.bioconductor.org/fetch/2989",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 41004695,
+      "sha256": "308740a01fd7aaef1a6653efbe2be26a4df07d7b1a369000326fc13e2746ef4e"
+    },
+    {
+      "path": "data/counts-10.rds",
+      "title": "Counts of sample 10",
+      "url": "https://experimenthub.bioconductor.org/fetch/2990",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 49838309,
+      "sha256": "108863461648b8c0ae6168df4115dc5f87d960d446c382ce6d5a34f846519177"
+    },
+    {
+      "path": "data/cells-5.rds",
+      "title": "Facts about the cells of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/3005",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 54769,
+      "sha256": "a4e068338b4262d998444db8e05135aed6d1258c2d6a8b8e192889cfe30c7ff6"
+    },
+    {
+      "path": "data/cells-6.rds",
+      "title": "Facts about the cells of sample 6",
+      "url": "https://experimenthub.bioconductor.org/fetch/3006",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 24960,
+      "sha256": "7e8743eddd128fae9a7adf3c6c172582589c733aed85deb7d7003f52db50cf25"
+    },
+    {
+      "path": "data/cells-7.rds",
+      "title": "Facts about the cells of sample 7",
+      "url": "https://experimenthub.bioconductor.org/fetch/3007",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 66253,
+      "sha256": "8daf628658f6002b052061ec2954460c5d1aa7c55c463b3cfae9619e851c9694"
+    },
+    {
+      "path": "data/cells-8.rds",
+      "title": "Facts about the cells of sample 8",
+      "url": "https://experimenthub.bioconductor.org/fetch/3008",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 66892,
+      "sha256": "d3c69103a437aafc9adc11b2f6c4e41b6bbc5137af34eaae4d8ea16471e968a4"
+    },
+    {
+      "path": "data/cells-9.rds",
+      "title": "Facts about the cells of sample 9",
+      "url": "https://experimenthub.bioconductor.org/fetch/3009",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 94448,
+      "sha256": "809b3175f80138c1b39fcceddf6d24886ffe3345ac9966cada8090118d0e7d18"
+    },
+    {
+      "path": "data/cells-10.rds",
+      "title": "Facts about the cells of sample 10",
+      "url": "https://experimenthub.bioconductor.org/fetch/3010",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 139577,
+      "sha256": "b782e832ada66e5756df37ac08ed0ab89d05c68202e82a26ee4e4b0a10279051"
+    },
+    {
+      "path": "data/genes.rds",
+      "title": "Identifier and symbol of each gene",
+      "url": "https://experimenthub.bioconductor.org/fetch/3083",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 234878,
+      "sha256": "6aa51706d34ea4ec7eb6a65b05418a8cc105a4a5e05a5b9010a0eca78adc8ccd"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "singlecell-samples",
+      "name": "Bioconductor",
+      "tool": "scrapper 1.6.3, edgeR 4.10.7 and scater 1.40.2",
+      "file": "reference/edger.R",
+      "run": "Rscript edger.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "note": "WTChimeraData() of the course downloads the same files.",
+      "differences": [
+        {
+          "tables": [
+            "mixing.csv"
+          ],
+          "columns": [
+            "own_sample"
+          ],
+          "reason": "SEARCH",
+          "least": 0.5
+        },
+        {
+          "tables": [
+            "mesenchyme.csv",
+            "erythroid_pool.csv"
+          ],
+          "columns": [
+            "logFC",
+            "p",
+            "padj"
+          ],
+          "reason": "METHOD",
+          "least": 0.9
+        },
+        {
+          "tables": [
+            "erythroid_plain.csv"
+          ],
+          "columns": [
+            "p",
+            "padj",
+            "list"
+          ],
+          "reason": "METHOD",
+          "least": 0.9
+        },
+        {
+          "tables": [
+            "types_normalised.csv"
+          ],
+          "columns": [
+            "logFC",
+            "p"
+          ],
+          "reason": "METHOD",
+          "least": 0.5
+        }
+      ]
+    },
+    {
+      "id": "scanpy-samples",
+      "name": "Python reference",
+      "tool": "scanpy 1.12.6, harmonypy 0.0.10 and PyDESeq2 0.7.0",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Harmony takes the place of mutual nearest neighbours, and PyDESeq2 that of edgeR. It draws the same random cells as R.",
+      "differences": [
+        {
+          "tables": [
+            "mixing.csv"
+          ],
+          "columns": [
+            "own_sample"
+          ],
+          "reason": "METHOD",
+          "least": 0.5
+        },
+        {
+          "tables": [
+            "mesenchyme.csv",
+            "erythroid_pool.csv",
+            "erythroid_plain.csv",
+            "types_normalised.csv",
+            "types_beyond_two.csv"
+          ],
+          "columns": [
+            "logFC",
+            "p",
+            "padj",
+            "list"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Multi-sample analyses",
+      "url": "https://github.com/carpentries-incubator/bioc-scrnaseq/blob/main/episodes/multi-sample.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Draw half of each sample",
+        "sample(cells, 0.5, {by: samples, r_seed: 29482})",
+        "set.seed(29482); tapply(cells, samples, sample)",
+        "(written out)"
+      ],
+      [
+        "Bring samples together",
+        "mnn_correct(pca, samples)",
+        "correctMnn.se(sce, block = samples)",
+        "harmonypy.run_harmony(pca, obs, \"sample\")"
+      ],
+      [
+        "Add up the cells",
+        "pseudobulk_aggregate(counts, types, samples)",
+        "aggregateAcrossCells.se(sce, factors)",
+        "(sums of rows)"
+      ],
+      [
+        "Keep expressed genes",
+        "filter_by_expr(counts, {group: group})",
+        "filterByExpr(y, group)",
+        "(written out)"
+      ],
+      [
+        "Normalise",
+        "tmm_factors(counts)",
+        "normLibSizes(y)",
+        "(written out)"
+      ],
+      [
+        "Test",
+        "nb_ql_test(y, design, \"tomatoyes\", {robust: true})",
+        "glmQLFTest(glmQLFit(y, design, robust = TRUE))",
+        "DeseqStats(dds, contrast)"
+      ],
+      [
+        "Changes beyond twofold",
+        "nb_ql_test(..., {at_least: 1})",
+        "glmTreat(fit, lfc = 1)",
+        "DeseqStats(dds, lfc_null=1)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "mixing.csv",
+      "rows": "states",
+      "what": "The share of near neighbours from the same sample",
+      "columns": [
+        "own_sample"
+      ]
+    },
+    {
+      "file": "mesenchyme_samples.csv",
+      "rows": "samples",
+      "what": "The mesenchyme cells of each sample added up",
+      "columns": [
+        "cells",
+        "total",
+        "factor"
+      ]
+    },
+    {
+      "file": "mesenchyme.csv",
+      "rows": "genes",
+      "what": "The test of each gene in mesenchyme",
+      "columns": [
+        "logFC",
+        "p",
+        "padj"
+      ]
+    },
+    {
+      "file": "erythroid_pool.csv",
+      "rows": "genes",
+      "what": "Erythroid3, with the pools in the model",
+      "columns": [
+        "logFC",
+        "p",
+        "padj"
+      ]
+    },
+    {
+      "file": "erythroid_plain.csv",
+      "rows": "genes",
+      "what": "Erythroid3, without the pools",
+      "columns": [
+        "logFC",
+        "p",
+        "padj"
+      ]
+    },
+    {
+      "file": "abundance.csv",
+      "rows": "types",
+      "what": "Cells of each type in each sample",
+      "columns": [
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10"
+      ]
+    },
+    {
+      "file": "types_normalised.csv",
+      "rows": "types",
+      "what": "The types of cells, normalised by most of them",
+      "columns": [
+        "logFC",
+        "p",
+        "padj"
+      ]
+    },
+    {
+      "file": "types_beyond_two.csv",
+      "rows": "types",
+      "what": "The types of cells, for changes beyond twofold",
+      "columns": [
+        "logFC",
+        "p",
+        "padj"
+      ]
+    },
+    {
+      "file": "cells.csv",
+      "rows": "cells",
+      "what": "The cells drawn",
+      "columns": [
+        "sample",
+        "type"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "samples_before.png",
+      "what": "Before the correction, by sample",
+      "step": "See the samples lie apart.",
+      "references": {
+        "singlecell-samples": "samples_before.png",
+        "scanpy-samples": "samples_before.png"
+      }
+    },
+    {
+      "file": "types_before.png",
+      "what": "Before the correction, by type",
+      "step": "See the samples lie apart.",
+      "references": {
+        "singlecell-samples": "types_before.png",
+        "scanpy-samples": "types_before.png"
+      }
+    },
+    {
+      "file": "samples_after.png",
+      "what": "After the correction, by sample",
+      "step": "Bring the samples together.",
+      "references": {
+        "singlecell-samples": "samples_after.png",
+        "scanpy-samples": "samples_after.png"
+      },
+      "numbers": "mixing.csv"
+    },
+    {
+      "file": "types_after.png",
+      "what": "After the correction, by type",
+      "step": "Bring the samples together.",
+      "references": {
+        "singlecell-samples": "types_after.png",
+        "scanpy-samples": "types_after.png"
+      }
+    },
+    {
+      "file": "md.png",
+      "what": "Each sample against the mean of the others",
+      "step": "Test the genes of one cell type.",
+      "references": {
+        "singlecell-samples": "md.png",
+        "scanpy-samples": "md.png"
+      },
+      "numbers": "mesenchyme_samples.csv"
+    },
+    {
+      "file": "mds.png",
+      "what": "Which samples are alike; injected cells in red",
+      "step": "Test the genes of one cell type.",
+      "references": {
+        "singlecell-samples": "mds.png",
+        "scanpy-samples": "mds.png"
+      }
+    },
+    {
+      "file": "bcv.png",
+      "what": "How much each gene varies between like samples: the trend in blue, the common value in red",
+      "step": "Test the genes of one cell type.",
+      "references": {
+        "singlecell-samples": "bcv.png",
+        "scanpy-samples": "bcv.png"
+      }
+    },
+    {
+      "file": "ql.png",
+      "what": "The quasi-dispersions before (black) and after (red) they are drawn to the trend (blue)",
+      "step": "Test the genes of one cell type.",
+      "references": {
+        "singlecell-samples": "ql.png",
+        "scanpy-samples": "ql.png"
+      },
+      "numbers": "mesenchyme.csv"
+    },
+    {
+      "file": "abundance.png",
+      "what": "The number of cells of each type in each sample",
+      "step": "Compare the number of cells.",
+      "references": {
+        "singlecell-samples": "abundance.png",
+        "scanpy-samples": "abundance.png"
+      },
+      "numbers": "abundance.csv"
+    }
+  ],
+  "columns": {
+    "own_sample": "From the same sample",
+    "cells": "Cells",
+    "total": "Total count",
+    "factor": "Factor",
+    "logFC": "Log2 fold change",
+    "p": "p-value",
+    "padj": "Adjusted p-value",
+    "sample": "Sample",
+    "type": "Type",
+    "s5": "Sample 5",
+    "s6": "Sample 6",
+    "s7": "Sample 7",
+    "s8": "Sample 8",
+    "s9": "Sample 9",
+    "s10": "Sample 10"
+  },
+  "checks": [],
+  "explained": [
+    "**BioLang gives the results of edgeR.** The same 14 genes change in mesenchyme, the same 18 in Erythroid3, and the same two types of cells. The sizes of the changes agree to four digits or more, and p-values typically to 0.02%. Without the pools, R finds one gene more, ENSMUSG00000078503. Its adjusted p-value is 0.054 here and 0.037 in R. It varies far more than the other genes, and both programs estimate a little differently how much such a gene may borrow from the others.",
+    "**PyDESeq2 finds nearly the same genes, but with much smaller p-values.** For the first gene it says 1e-160, edgeR 7e-12. PyDESeq2 takes its estimate of the spread of each gene as known. edgeR counts in that six samples cannot tell it well, and so is more careful. Of the 14 genes here, 12 are among the 16 of PyDESeq2.",
+    "**Python brings the samples together in another way.** Harmony moves groups of cells, mutual nearest neighbours moves cells by pairs. Both leave 24% of the near neighbours in the same sample.",
+    "**The maps look different in every program**, because t-SNE starts at random. Which cells lie together is what counts.",
+    "**In the figure of like samples, the vertical axis is turned over in R.** The direction of such an axis is arbitrary. The distances between the samples are the same."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "11",
+      "4"
+    ]
+  }
+}

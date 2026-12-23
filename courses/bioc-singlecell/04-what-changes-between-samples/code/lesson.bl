@@ -1,0 +1,131 @@
+# What changes between samples? Six samples of mouse embryos: join them, then compare genes and numbers of cells.
+
+# Load six samples.
+let genes = read_rds("data/genes.rds").listData |> table()
+let parts = |m, i| sc_subset_cells({matrix: m, n_cells: 0, n_genes: 0}, i).matrix
+let genes_of = |m, i| sc_subset_genes({matrix: m, n_cells: 0, n_genes: 0}, i).matrix
+let facts = range(5, 11) |> map(|s| {
+    let c = read_rds(f"data/cells-{s}.rds").listData
+    table({cell: c.cell, sample: c.sample, pool: c.pool, tomato: c.tomato, type: c["celltype.mapped"], row: range(0, len(c.cell))})
+}) |> reduce(|a, b| concat(a, b)) |> filter(|r| r.type != "Doublet")
+# Half of the cells of each sample, those that the course draws with set.seed(29482) in R.
+let cells = sample(facts, 0.5, {by: facts.sample, r_seed: 29482})
+let counts = range(5, 11) |> map(|s| {
+    let all = transpose(read_rds(f"data/counts-{s}.rds", {sparse: true}))
+    parts(all, (cells |> filter(|r| r.sample == s)).row)
+}) |> reduce(|a, b| concat(a, b))
+println(counts)
+cells |> select(["cell", "sample", "type"]) |> write_csv("cells.csv")
+
+# See the samples lie apart.
+let logcounts = normalize_total(counts, mean(sparse_row_sums(counts))) |> log1p_transform(2)
+let stats = gene_variances(logcounts)
+let hvg = range(0, len(stats)) |> sort_by(|i| -stats.residual[i]) |> filter(|i| stats.residual[i] > 0) |> take(4000) |> sort()
+let pca = matrix(sc_pca(genes_of(logcounts, hvg), 25).scores)
+let samples = ["5", "6", "7", "8", "9", "10"]
+let tableau = ["#729ECE", "#FF9E4A", "#67BF5C", "#ED665D", "#AD8BC9", "#A8786E"]
+let many = ["#5A5156", "#E4E1E3", "#F6222E", "#FE00FA", "#16FF32", "#3283FE", "#FEAF16", "#B00068", "#1CFFCE", "#90AD1C", "#2ED9FF", "#DEA0FD", "#AA0DFE", "#F8A19F", "#325A9B", "#C4451C", "#1C8356", "#85660D", "#B10DA1", "#3B00FB", "#1CBE4F", "#FA0087", "#333333", "#F7E1A0", "#C075A6", "#782AB6", "#AAF400", "#BDCDFF", "#822E1C", "#B5EFB5", "#7ED7D1", "#1C7F93", "#D85FF7", "#683B79", "#66B0FF", "#FBE426"]
+let types = unique(cells.type) |> sort()
+let scater = {theme: "bw", minor_grid: true, base_size: 10, x: "x", y: "y", xlabel: "TSNE 1", ylabel: "TSNE 2", layers: [{geom: "point", alpha: 0.6, size: 1.7}]}
+let maps = |points, state| {
+    let spots = transpose(tsne(points, 2, {seed: 1}))
+    let t = table({x: spots[0], y: spots[1], sample: cells.sample |> map(|s| f"{s}"), type: cells.type})
+    layered_plot(t, {...scater, width: 700, height: 700, color_by: "sample", color_levels: samples, palette: tableau}) |> save_png(f"samples_{state}.png")
+    layered_plot(t, {...scater, width: 900, height: 900, color_by: "type", color_levels: types, palette: many, legend_position: "bottom"}) |> save_png(f"types_{state}.png")
+}
+maps(pca, "before")
+
+# Bring the samples together.
+let merged = mnn_correct(pca, cells.sample)
+maps(merged, "after")
+# Of the 15 nearest neighbours of a cell, how many come from its own sample?
+let of_own = |points| {
+    let near = knn_graph(points, 15, {exact: true})
+    count_if(near, |e| cells.sample[e.source] == cells.sample[e.target]) / len(near)
+}
+let mixing = table({state: ["before", "after"], own_sample: [of_own(pca), of_own(merged)]})
+println(mixing)
+mixing |> write_csv("mixing.csv")
+
+# Add up the cells of each type in each sample.
+let summed = pseudobulk_aggregate(counts, cells.type, cells.sample |> map(|s| f"{s}"))
+println(f"{nrow(summed)} genes in {len(columns(summed))} pairs of type and sample")
+let of_type = |type| samples |> reduce(|t, s| mutate(t, s, summed[f"{type}__{s}"]), table({gene: genes.ENSEMBL}))
+
+# Test the genes of one cell type.
+let design_of = |formula| model_matrix(table({pool: ["3", "3", "4", "4", "5", "5"], tomato: ["yes", "no", "yes", "no", "yes", "no"]}), formula)
+let paired = design_of("~ pool + tomato")
+let ready = |type| {
+    let all = of_type(type)
+    let libs = samples |> map(|s| sum(all[s]))
+    let keep = filter_by_expr(all, {group: ["yes", "no", "yes", "no", "yes", "no"]})
+    let y = range(0, nrow(all)) |> filter(|i| keep[i]) |> map(|i| all[i]) |> to_table()
+    let use = {lib_sizes: libs, norm_factors: tmm_factors(y, {lib_sizes: libs}).factors}
+    let spread = nb_dispersions(y, paired, use)
+    {y: y, use: use, spread: spread, robust: {...use, robust: true, abundance_dispersion: spread.common}}
+}
+let result = |t| t |> to_records() |> sort_by(|r| r.pvalue) |> map(|r| {row: r.gene, logFC: r.log2fc, p: r.pvalue, padj: r.padj}) |> to_table()
+let m = ready("Mesenchyme")
+println(f"{nrow(m.y)} genes are tested")
+let number_of = |type, s| count_if(cells |> to_records(), |r| r.type == type && f"{r.sample}" == s)
+table({sample: samples, cells: samples |> map(|s| number_of("Mesenchyme", s)), total: m.use.lib_sizes, factor: m.use.norm_factors}) |> write_csv("mesenchyme_samples.csv")
+let log_cpm = cpm_matrix(m.y, {...m.use, log: true})
+let of_sample = transpose(log_cpm)
+let base = {theme: "base", xlabel: "Average log CPM"}
+plot_grid(range(0, 6) |> map(|j| {
+    let points = range(0, nrow(m.y)) |> map(|g| {
+        let rest = (sum(log_cpm[g]) - log_cpm[g][j]) / 5
+        {average: (log_cpm[g][j] + rest) / 2, ratio: log_cpm[g][j] - rest}
+    })
+    layered_plot(to_table(points), {...base, width: 330, height: 350, x: "average", y: "ratio", title: samples[j], xlabel: "Average log CPM (this sample and others)", ylabel: "log-ratio (this sample vs others)", layers: [{geom: "point", size: 0.6}, {geom: "hline", yintercept: 0, color: "grey"}]})
+}), {columns: 3, tight: true}) |> save_png("md.png")
+# The distance of two samples: the typical change of the 500 genes that differ most between them.
+let apart = |a, b| {
+    let squares = zip(of_sample[a], of_sample[b]) |> map(|p| pow(p[0] - p[1], 2)) |> sort()
+    mean(squares |> slice(len(squares) - 500, len(squares)))
+}
+let far = range(0, 6) |> map(|a| range(0, 6) |> map(|b| apart(a, b)))
+let row_mean = far |> map(|r| mean(r))
+let centred = range(0, 6) |> map(|a| range(0, 6) |> map(|b| 0 - (far[a][b] - row_mean[a] - row_mean[b] + mean(row_mean)) / 2))
+let axes = eigenvalues(matrix(centred))
+let share = axes.values |> map(|v| v / sum(axes.values |> filter(|v| v > 0)))
+let place = range(0, 6) |> map(|i| {x: axes.vectors[i][0] * sqrt(axes.values[0]), y: axes.vectors[i][1] * sqrt(axes.values[1]), sample: samples[i], cells: if i % 2 == 0 then "tomato" else "host"})
+layered_plot(to_table(place), {...base, width: 700, height: 700, x: "x", y: "y", color_by: "cells", color_levels: ["host", "tomato"], palette: ["blue", "red"], xlabel: f"Leading logFC dim 1 ({share[0] * 100:.0f}%)", ylabel: f"Leading logFC dim 2 ({share[1] * 100:.0f}%)", layers: [{geom: "text", label: "sample"}]}) |> save_png("mds.png")
+let bcv = m.spread.genes |> mutate("trend_bcv", |r| sqrt(r.trend)) |> arrange("log2_cpm")
+layered_plot(bcv, {...base, width: 700, height: 700, x: "log2_cpm", y: "bcv", ylabel: "Biological coefficient of variation", layers: [
+    {geom: "point", size: 0.6}, {geom: "hline", yintercept: sqrt(m.spread.common), color: "red"}, {geom: "line", data: bcv |> select(["log2_cpm", "trend_bcv"]) |> rename("trend_bcv", "bcv"), color: "blue"}
+]}) |> save_png("bcv.png")
+let tested = nb_ql_test(m.y, paired, "tomatoyes", m.robust)
+let quarter = |v| pow(v, 0.25)
+let ql = tested.genes |> mutate("log2_cpm", tested.results.log2_cpm) |> arrange("log2_cpm") |> to_records() |> map(|r| {x: r.log2_cpm, raw: quarter(r.quasi_dispersion), drawn: quarter(r.moderated), usual: quarter(r.trend)}) |> to_table()
+layered_plot(ql, {...base, width: 700, height: 700, x: "x", y: "raw", xlabel: "Average Log2 CPM", ylabel: "Quarter-Root Mean Deviance", layers: [
+    {geom: "point", size: 0.6}, {geom: "point", size: 0.6, color: "red", data: ql |> select(["x", "drawn"]) |> rename("drawn", "raw")}, {geom: "line", color: "blue", data: ql |> select(["x", "usual"]) |> rename("usual", "raw")}
+]}) |> save_png("ql.png")
+let found = result(tested.results)
+println(found |> head(6))
+println(f"{count_if(found.padj, |p| p < 0.05)} genes change")
+found |> write_csv("mesenchyme.csv")
+
+# Compare two designs.
+let e = ready("Erythroid3")
+[["erythroid_pool.csv", "~ pool + tomato"], ["erythroid_plain.csv", "~ tomato"]] |> each(|d| {
+    let r = result(nb_ql_test(e.y, design_of(d[1]), "tomatoyes", e.robust).results)
+    println(f"{d[0]} {count_if(r.padj, |p| p < 0.05)} genes change")
+    r |> write_csv(d[0])
+})
+
+# Compare the number of cells.
+let numbers = types |> map(|t| {type: t, s5: number_of(t, "5"), s6: number_of(t, "6"), s7: number_of(t, "7"), s8: number_of(t, "8"), s9: number_of(t, "9"), s10: number_of(t, "10")})
+let abundance = numbers |> filter(|r| r.s5 + r.s6 + r.s7 + r.s8 + r.s9 + r.s10 >= 10) |> to_table()
+abundance |> write_csv("abundance.csv")
+let few = {robust: true, trend: false, gene_col: "type"}
+let normalised = result(nb_ql_test(abundance, paired, "tomatoyes", {...few, norm_factors: tmm_factors(abundance).factors}).results)
+println(normalised |> head(4))
+normalised |> write_csv("types_normalised.csv")
+let beyond = result(nb_ql_test(abundance, paired, "tomatoyes", {...few, at_least: 1}).results)
+println(beyond |> head(4))
+beyond |> write_csv("types_beyond_two.csv")
+clustered_heatmap(matrix(abundance |> to_records() |> map(|r| [r.s5, r.s6, r.s7, r.s8, r.s9, r.s10])), {
+    style: "pheatmap", order: "hierarchical", linkage: "complete", distance: "euclidean", width: 700, height: 700, row_labels: abundance.type, col_labels: samples,
+    column_annotations: {tomato: ["tomato+", "tomato-", "tomato+", "tomato-", "tomato+", "tomato-"], pool: ["3", "3", "4", "4", "5", "5"]}
+}) |> save_png("abundance.png")
