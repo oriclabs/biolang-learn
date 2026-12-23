@@ -1,0 +1,413 @@
+{
+  "schema": 3,
+  "id": "rnaseq-do-whole-pathways-shift",
+  "type": "lesson",
+  "title": "Do whole pathways shift?",
+  "summary": "Rank every gene by its change and test whether the genes of a pathway gather at one end, without a cutoff.",
+  "category": "RNA-seq",
+  "tags": [
+    "GSEA",
+    "gene sets",
+    "Reactome",
+    "MSigDB",
+    "clusterProfiler"
+  ],
+  "level": "Beginner",
+  "minutes": 45,
+  "needs": [
+    "What RNA-seq measures",
+    "Running a script in one of the languages below"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "rnaseq-mov10",
+    "title": "RNA-seq: which genes change",
+    "order": 9
+  },
+  "source": {
+    "title": "Introduction to Differential Gene Expression Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-DGE/",
+    "doi": "10.5281/zenodo.24484892",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's lessons on gene set enrichment and pathway topology. The pathways come from Reactome in a fixed release instead of KEGG, whose service is for academic users and changes weekly; so KEGG's drawings (pathview) and SPIA, which needs KEGG's pathways, are described and not run. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE50499_GEO_Ceman_counts.txt.gz",
+      "title": "Read counts of study GSE50499",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50499/suppl/GSE50499_GEO_Ceman_counts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50499",
+      "bytes": 327885,
+      "sha256": "ee183b666d7f8543f76d4bb297c2b8fa77f8044a88cbfdb7a9261df5986edb20"
+    },
+    {
+      "path": "data/Homo_sapiens.GRCh37.75.gtf.gz",
+      "title": "Genes and transcripts of Ensembl release 75",
+      "url": "https://ftp.ensembl.org/pub/release-75/gtf/homo_sapiens/Homo_sapiens.GRCh37.75.gtf.gz",
+      "page": "https://feb2014.archive.ensembl.org/Homo_sapiens/Info/Index",
+      "bytes": 39344043,
+      "sha256": "770f48d9aecd9bdecdf147fd141c23670b215bccbdbfa459048f45b02581c2ed"
+    },
+    {
+      "path": "data/Homo_sapiens.GRCh38.115.entrez.tsv.gz",
+      "title": "Entrez identifiers of Ensembl release 115",
+      "url": "https://ftp.ensembl.org/pub/release-115/tsv/homo_sapiens/Homo_sapiens.GRCh38.115.entrez.tsv.gz",
+      "page": "https://ftp.ensembl.org/pub/release-115/tsv/homo_sapiens/",
+      "bytes": 5013146,
+      "sha256": "17d4ab7fd16a648edd0aa80d84faaf1b14c7b3698ff210d635c0f4f468c262d8"
+    },
+    {
+      "path": "data/c2.cp.reactome.v2025.1.Hs.entrez.gmt",
+      "title": "Reactome's pathways, from MSigDB 2025.1",
+      "url": "https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2025.1.Hs/c2.cp.reactome.v2025.1.Hs.entrez.gmt",
+      "page": "https://www.gsea-msigdb.org/gsea/msigdb/human/collections.jsp",
+      "bytes": 786337,
+      "sha256": "69ac5b297c9d59463a11352a213e46c9474ea6ae21e317aa8d2af9419e2e85b2"
+    },
+    {
+      "path": "data/c6.all.v2025.1.Hs.entrez.gmt",
+      "title": "Signatures of cancer genes, from MSigDB 2025.1",
+      "url": "https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2025.1.Hs/c6.all.v2025.1.Hs.entrez.gmt",
+      "page": "https://www.gsea-msigdb.org/gsea/msigdb/human/collections.jsp",
+      "bytes": 183076,
+      "sha256": "26f37c75b50c1826310bed9edebe440a9b4784fd7a5783c606a1fa9ccf6d0c55"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "bioconductor-gsea",
+      "name": "Bioconductor",
+      "tool": "clusterProfiler 4.18.4, enrichplot, DESeq2",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "Adapted from the course",
+      "differences": [
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "es"
+          ],
+          "reason": "SEARCH",
+          "least": 0.65
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "leading"
+          ],
+          "reason": "SEARCH",
+          "least": 0.85
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "nes"
+          ],
+          "reason": "RANDOM",
+          "least": 0.05
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "p_value"
+          ],
+          "reason": "RANDOM",
+          "least": 0.0
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "padj"
+          ],
+          "reason": "RANDOM",
+          "least": 0.15
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "list"
+          ],
+          "reason": "RANDOM",
+          "least": 0.85
+        }
+      ]
+    },
+    {
+      "id": "pydeseq2-gsea",
+      "name": "Python reference",
+      "tool": "PyDESeq2, GSEApy, matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no RNA-seq tools and no enrichment analysis.",
+      "differences": [
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "size"
+          ],
+          "reason": "METHOD",
+          "least": 0.15
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "es"
+          ],
+          "reason": "METHOD",
+          "least": 0.05
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "leading"
+          ],
+          "reason": "METHOD",
+          "least": 0.55
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "nes"
+          ],
+          "reason": "METHOD",
+          "least": 0.0
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "p_value"
+          ],
+          "reason": "METHOD",
+          "least": 0.0
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "padj"
+          ],
+          "reason": "METHOD",
+          "least": 0.05
+        },
+        {
+          "tables": [
+            "pathways.csv",
+            "signatures.csv"
+          ],
+          "columns": [
+            "list"
+          ],
+          "reason": "METHOD",
+          "least": 0.7
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Functional analysis: functional class scoring",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/11_FA_functional_class_scoring.md"
+    },
+    {
+      "title": "Pathway topology",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/pathway_topology.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "clusterProfiler",
+      "GSEApy"
+    ],
+    "rows": [
+      [
+        "Read gene sets",
+        "read_gmt(file)",
+        "read.gmt(file)",
+        "the file name"
+      ],
+      [
+        "Rank the genes",
+        "a table with a gene and a score column",
+        "sort(foldchanges, decreasing = TRUE)",
+        "a Series, gene to score"
+      ],
+      [
+        "Test every set",
+        "gsea_multilevel(ranked, sets, {min_size: 20, seed})",
+        "GSEA(foldchanges, TERM2GENE, minGSSize = 20)",
+        "prerank(rnk, gene_sets, min_size=20)"
+      ],
+      [
+        "The leading genes",
+        "leading_edge",
+        "core_enrichment",
+        "Lead_genes"
+      ],
+      [
+        "Draw one set",
+        "gsea_plot(ranked, genes)",
+        "gseaplot(result, geneSetID)",
+        "gseaplot(rank_metric, term)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "pathways.csv",
+      "what": "Every pathway that was tested",
+      "columns": [
+        "size",
+        "es",
+        "nes",
+        "p_value",
+        "padj",
+        "leading"
+      ]
+    },
+    {
+      "file": "signatures.csv",
+      "what": "Every cancer signature that was tested",
+      "columns": [
+        "size",
+        "es",
+        "nes",
+        "p_value",
+        "padj",
+        "leading"
+      ]
+    },
+    {
+      "file": "splicing_genes.csv",
+      "what": "The leading genes of splicing",
+      "columns": [
+        "pathway"
+      ]
+    }
+  ],
+  "columns": {
+    "size": "Ranked genes in it",
+    "es": "Enrichment score",
+    "nes": "Normalized score",
+    "p_value": "p-value",
+    "padj": "Adjusted p-value",
+    "leading": "Leading genes",
+    "pathway": "Pathway"
+  },
+  "checks": [
+    {
+      "what": "Ranked genes",
+      "pattern": "ranked genes: (\\d+)"
+    },
+    {
+      "what": "Pathways tested",
+      "pattern": "pathways tested: (\\d+)"
+    },
+    {
+      "what": "Pathways that shift",
+      "pattern": "shifted, about: (\\d+)"
+    },
+    {
+      "what": "Leading genes of splicing",
+      "pattern": "leading genes: (\\d+)"
+    },
+    {
+      "what": "Cancer signatures tested",
+      "pattern": "signatures tested: (\\d+)"
+    },
+    {
+      "what": "Signatures that shift",
+      "pattern": "shifted signatures, about: (\\d+)"
+    }
+  ],
+  "explained": [
+    "**clusterProfiler:** it ranks the same 13,752 genes and tests the same 844 pathways and 184 signatures, with the same 102 leading genes for splicing. The enrichment scores differ by at most 0.012, because the search for each shrunk fold change stops at a slightly different place. Given the same ranking, fgsea, which clusterProfiler calls, gives BioLang's scores to 15 digits.",
+    "**p-values:** both programs estimate them from random gene sets, with different random numbers. So the normalized scores and the p-values differ a little, and the lists at their edges: 182 pathways in BioLang, 207 in R, 179 in both. Over six seeds of each, BioLang finds 158 to 186 and fgsea 171 to 197.",
+    "**Python:** PyDESeq2 leaves fewer genes out, so it ranks 14,043 genes and tests 852 pathways. GSEApy counts 1,000 random sets, so its smallest p-value is 0 where fewer than 1 in 1,000 did as well, and it adjusts them in another way. Given BioLang's ranking it gives BioLang's enrichment scores for all 1,028 sets."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "175 pathways, 166 of them among the 182",
+      "327 pathways"
+    ]
+  },
+  "figures": [
+    {
+      "file": "splicing.svg",
+      "what": "The genes of splicing in the ranking",
+      "step": "Draw one pathway.",
+      "references": {
+        "bioconductor-gsea": "splicing.svg",
+        "pydeseq2-gsea": "splicing.svg"
+      },
+      "numbers": "pathways.csv"
+    },
+    {
+      "file": "matrix.svg",
+      "what": "The genes of the material between cells in the ranking",
+      "step": "Draw one pathway.",
+      "references": {
+        "bioconductor-gsea": "matrix.svg",
+        "pydeseq2-gsea": "matrix.svg"
+      },
+      "numbers": "pathways.csv"
+    }
+  ]
+}

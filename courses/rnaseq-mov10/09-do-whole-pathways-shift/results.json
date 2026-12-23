@@ -1,0 +1,493 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8f061b39",
+      "system": "win32 x64",
+      "inputs": "9372f17232e5ac12",
+      "seconds": 20.3,
+      "output": "ranked genes: 13752\nfirst: HSPA6, MOV10, ASCL1, HRH3, BEAN1\nlast: ACTL8, ABCA9, ABCA6, ADH1C, F13B\npathways tested: 844\nshifted, about: 182, down 116 and up 66\nTable: 10 rows x 5 cols\n term                                     | size  | es                   | nes                 | p_value  \n <str>                                    | <int> | <dbl>                | <dbl>               | <dbl>    \n -----------------------------------------+-------+----------------------+---------------------+----------\n REACTOME_PROCESSING_OF_CAPPED_INTRON_CO~ | 272   | -0.4997061783555423  | -2.307242355716071  | 8.151e-16\n REACTOME_MRNA_SPLICING                   | 206   | -0.5199633684113383  | -2.4016796899398742 | 9.107e-14\n REACTOME_EXTRACELLULAR_MATRIX_ORGANIZAT~ | 243   | 0.5598718697453903   | 2.1719434676615443  | 3.993e-13\n REACTOME_MITOTIC_METAPHASE_AND_ANAPHASE  | 206   | -0.4420360410429771  | -2.04173802711906   | 1.931e-8 \n REACTOME_HIV_INFECTION                   | 197   | -0.45360248190441593 | -2.0895729945445254 | 3.094e-8 \n REACTOME_ECM_PROTEOGLYCANS               | 61    | 0.6893007505216898   | 2.266172254705455   | 1.44e-7  \n REACTOME_INTEGRIN_CELL_SURFACE_INTERACT~ | 69    | 0.6641313744696176   | 2.1784633515953575  | 2.256e-7 \n REACTOME_REGULATION_OF_INSULIN_LIKE_GRO~ | 79    | 0.6278637144679626   | 2.109296734396998   | 3.15e-7  \n REACTOME_CELL_CYCLE_MITOTIC              | 490   | -0.3230822810598065  | -1.6296922668989176 | 3.363e-7 \n REACTOME_NCAM1_INTERACTIONS              | 37    | 0.7467974858249422   | 2.2401134254612414  | 7.016e-7 \n\nsplicing, leading genes: 102 of 212\nthe first of them: HNRNPM, POLR2F, CCDC94, SF3A1, PPIL1, POLR2L, POLR2E, YBX1\ncancer signatures tested: 184\nshifted signatures, about: 99\nsaved pathways.csv, signatures.csv and splicing_genes.csv",
+      "tables": "42cd4e8c2bcab1ea"
+    },
+    "bioconductor-gsea": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "4.18.4",
+      "system": "win32 x64",
+      "inputs": "5a4255035de5e16d",
+      "seconds": 92.1,
+      "output": "ranked genes: 13752 \nfirst: HSPA6, MOV10, ASCL1, HRH3, BEAN1 \nlast: ACTL8, ABCA9, ABCA6, ADH1C, F13B \npathways tested: 844 \nshifted, about: 207 , down 134 and up 73 \n                                                                                                                               ID\n                                                                         REACTOME_PROCESSING_OF_CAPPED_INTRON_CONTAINING_PRE_MRNA\n                                                                                                           REACTOME_MRNA_SPLICING\n                                                                                       REACTOME_EXTRACELLULAR_MATRIX_ORGANIZATION\n                                                                                                           REACTOME_HIV_INFECTION\n                                                                                          REACTOME_MITOTIC_METAPHASE_AND_ANAPHASE\n                                                                                                       REACTOME_ECM_PROTEOGLYCANS\n                                                                                                      REACTOME_CELL_CYCLE_MITOTIC\n                                                                                      REACTOME_INTEGRIN_CELL_SURFACE_INTERACTIONS\n REACTOME_REGULATION_OF_INSULIN_LIKE_GROWTH_FACTOR_IGF_TRANSPORT_AND_UPTAKE_BY_INSULIN_LIKE_GROWTH_FACTOR_BINDING_PROTEINS_IGFBPS\n                                                                                                      REACTOME_NCAM1_INTERACTIONS\n setSize enrichmentScore       NES       pvalue\n     272      -0.4999887 -2.306571 1.851150e-16\n     206      -0.5201770 -2.346239 2.212238e-13\n     243       0.5599346  2.174849 3.262264e-12\n     197      -0.4525463 -2.040431 2.137486e-08\n     206      -0.4422784 -1.994880 2.645060e-08\n      61       0.6892979  2.271258 6.409488e-08\n     490      -0.3232396 -1.588199 7.213882e-08\n      69       0.6641355  2.235838 2.262573e-07\n      79       0.6292961  2.142798 8.662342e-07\n      37       0.7467928  2.244192 1.007720e-06\nsplicing, leading genes: 102 \nthe first of them: HNRNPM, POLR2F, CCDC94, SF3A1, PPIL1, POLR2L, POLR2E, YBX1 \ncancer signatures tested: 184 \nshifted signatures, about: 94 \nsaved pathways.csv, signatures.csv and splicing_genes.csv",
+      "tables": "1a0fd093edddc40c"
+    },
+    "pydeseq2-gsea": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "7fdea2d79dbc99a7",
+      "seconds": 84.3,
+      "output": "ranked genes: 14043\nfirst: HSPA6, MOV10, ASCL1, SIGLEC14, HRH3\nlast: ACTL8, ABCA9, ABCA6, ADH1C, F13B\npathways tested: 852\nshifted, about: 132, down 74 and up 58\n                                                                                                                            term  size        es       nes  p_value\n                                                                                                          REACTOME_MRNA_SPLICING   206 -0.523566 -2.412085      0.0\n                                                                        REACTOME_PROCESSING_OF_CAPPED_INTRON_CONTAINING_PRE_MRNA   272 -0.503276 -2.370541      0.0\n                                                                                                     REACTOME_NCAM1_INTERACTIONS    39  0.741830  2.247012      0.0\n                                                                           REACTOME_RRNA_MODIFICATION_IN_THE_NUCLEUS_AND_CYTOSOL    58 -0.589286 -2.225891      0.0\n                                                                                                      REACTOME_ECM_PROTEOGLYCANS    61  0.686123  2.220565      0.0\n                                                                                     REACTOME_INTEGRIN_CELL_SURFACE_INTERACTIONS    70  0.659857  2.196698      0.0\n                                                                                     REACTOME_ATP_DEPENDENT_CHROMATIN_REMODELERS    29 -0.682581 -2.164765      0.0\n                                                                                      REACTOME_EXTRACELLULAR_MATRIX_ORGANIZATION   248  0.557027  2.141920      0.0\nREACTOME_REGULATION_OF_INSULIN_LIKE_GROWTH_FACTOR_IGF_TRANSPORT_AND_UPTAKE_BY_INSULIN_LIKE_GROWTH_FACTOR_BINDING_PROTEINS_IGFBPS    83  0.622240  2.124717      0.0\n                                                                              REACTOME_REGULATION_OF_ORNITHINE_DECARBOXYLASE_ODC    36 -0.629060 -2.122635      0.0\nsplicing, leading genes: 102\nthe first of them: HNRNPM, POLR2F, CCDC94, SF3A1, PPIL1, POLR2L, POLR2E, YBX1\ncancer signatures tested: 184\nshifted signatures, about: 102\nsaved pathways.csv, signatures.csv and splicing_genes.csv",
+      "tables": "d18efb90849daf8e"
+    }
+  },
+  "comparisons": {
+    "bioconductor-gsea": [
+      {
+        "table": "pathways.csv",
+        "column": "size",
+        "rows": 844,
+        "same": 844,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "es",
+        "rows": 844,
+        "same": 567,
+        "share": 0.6718009478672986,
+        "typical": 0.0006564473679896981,
+        "worst": {
+          "row": "REACTOME_RHOBTB1_GTPASE_CYCLE",
+          "ours": -0.33092162236041944,
+          "theirs": -0.342190764014366
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "nes",
+        "rows": 844,
+        "same": 51,
+        "share": 0.06042654028436019,
+        "typical": 0.009853420663118267,
+        "worst": {
+          "row": "REACTOME_RUNX2_REGULATES_OSTEOBLAST_DIFFERENTIATION",
+          "ours": -0.6844667216892408,
+          "theirs": -0.709706653087345
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "p_value",
+        "rows": 844,
+        "same": 21,
+        "share": 0.024881516587677725,
+        "typical": 0.09023841655420597,
+        "worst": {
+          "row": "REACTOME_FORMATION_OF_NEURONAL_PROGENITOR_AND_NEURONAL_BAF_NPBAF_AND_NBAF",
+          "ours": 0.0010729579224389267,
+          "theirs": 0.0000682902272752425
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "padj",
+        "rows": 844,
+        "same": 234,
+        "share": 0.2772511848341232,
+        "typical": 0.06683197082867703,
+        "worst": {
+          "row": "REACTOME_EXTRACELLULAR_MATRIX_ORGANIZATION",
+          "ours": 1.12336415075131e-10,
+          "theirs": 9.17783624720619e-10
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "leading",
+        "rows": 844,
+        "same": 734,
+        "share": 0.8696682464454977,
+        "typical": 0,
+        "worst": {
+          "row": "REACTOME_SIGNALING_BY_ERBB4",
+          "ours": 4,
+          "theirs": 21
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "list",
+        "ours": 182,
+        "theirs": 207,
+        "shared": 179,
+        "rows": 210,
+        "same": 179,
+        "share": 0.8523809523809524,
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "size",
+        "rows": 184,
+        "same": 184,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "es",
+        "rows": 184,
+        "same": 156,
+        "share": 0.8478260869565217,
+        "typical": 0.0003755433050598968,
+        "worst": {
+          "row": "TBK1.DN.48HRS_UP",
+          "ours": -0.19521680925810508,
+          "theirs": -0.193860413900648
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "nes",
+        "rows": 184,
+        "same": 11,
+        "share": 0.059782608695652176,
+        "typical": 0.0077828994105341885,
+        "worst": {
+          "row": "KRAS.300_UP.V1_DN",
+          "ours": 1.775329851288089,
+          "theirs": 1.71009685745346
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "p_value",
+        "rows": 184,
+        "same": 6,
+        "share": 0.03260869565217391,
+        "typical": 0.16275571600481298,
+        "worst": {
+          "row": "LTE2_UP.V1_DN",
+          "ours": 0.00001354381938178308,
+          "theirs": 9.46420295009105e-7
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "padj",
+        "rows": 184,
+        "same": 28,
+        "share": 0.15217391304347827,
+        "typical": 0.11915794719703796,
+        "worst": {
+          "row": "ATF2_UP.V1_DN",
+          "ours": 6.687318671161948e-7,
+          "theirs": 0.00000547690056465754
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "leading",
+        "rows": 184,
+        "same": 174,
+        "share": 0.9456521739130435,
+        "typical": 0,
+        "worst": {
+          "row": "RELA_DN.V1_DN",
+          "ours": 1,
+          "theirs": 2
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "list",
+        "ours": 99,
+        "theirs": 94,
+        "shared": 94,
+        "rows": 99,
+        "same": 94,
+        "share": 0.9494949494949495,
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "splicing_genes.csv",
+        "column": "pathway",
+        "rows": 102,
+        "same": 102,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2-gsea": [
+      {
+        "table": "pathways.csv",
+        "column": "size",
+        "rows": 852,
+        "same": 495,
+        "share": 0.5809859154929577,
+        "typical": 0,
+        "worst": {
+          "row": "REACTOME_PIWI_INTERACTING_RNA_PIRNA_BIOGENESIS",
+          "ours": null,
+          "theirs": 20
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "es",
+        "rows": 852,
+        "same": 67,
+        "share": 0.07863849765258216,
+        "typical": 0.006804092328635438,
+        "worst": {
+          "row": "REACTOME_PIWI_INTERACTING_RNA_PIRNA_BIOGENESIS",
+          "ours": null,
+          "theirs": -0.550144904381392
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "nes",
+        "rows": 852,
+        "same": 33,
+        "share": 0.03873239436619718,
+        "typical": 0.01287246678770552,
+        "worst": {
+          "row": "REACTOME_PIWI_INTERACTING_RNA_PIRNA_BIOGENESIS",
+          "ours": null,
+          "theirs": -1.6119422397406478
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "p_value",
+        "rows": 852,
+        "same": 15,
+        "share": 0.017605633802816902,
+        "typical": 0.11954504701736834,
+        "worst": {
+          "row": "REACTOME_PIWI_INTERACTING_RNA_PIRNA_BIOGENESIS",
+          "ours": null,
+          "theirs": 0.03626943005181347
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "padj",
+        "rows": 852,
+        "same": 82,
+        "share": 0.09624413145539906,
+        "typical": 0.15050412568099836,
+        "worst": {
+          "row": "REACTOME_PIWI_INTERACTING_RNA_PIRNA_BIOGENESIS",
+          "ours": null,
+          "theirs": 0.06633606926600202
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "leading",
+        "rows": 852,
+        "same": 702,
+        "share": 0.823943661971831,
+        "typical": 0,
+        "worst": {
+          "row": "REACTOME_PIWI_INTERACTING_RNA_PIRNA_BIOGENESIS",
+          "ours": null,
+          "theirs": 7
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pathways.csv",
+        "column": "list",
+        "ours": 182,
+        "theirs": 132,
+        "shared": 130,
+        "rows": 184,
+        "same": 130,
+        "share": 0.7065217391304348,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "size",
+        "rows": 184,
+        "same": 29,
+        "share": 0.15760869565217392,
+        "typical": 0.0196078431372549,
+        "worst": {
+          "row": "RELA_DN.V1_DN",
+          "ours": 66,
+          "theirs": 75
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "es",
+        "rows": 184,
+        "same": 12,
+        "share": 0.06521739130434782,
+        "typical": 0.006993742247102318,
+        "worst": {
+          "row": "GCNP_SHH_UP_LATE.V1_UP",
+          "ours": -0.19965238037956867,
+          "theirs": 0.20087345571088214
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "nes",
+        "rows": 184,
+        "same": 10,
+        "share": 0.05434782608695652,
+        "typical": 0.01156125142703398,
+        "worst": {
+          "row": "GCNP_SHH_UP_LATE.V1_UP",
+          "ours": -0.9086682746207213,
+          "theirs": 0.7492119399715691
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "p_value",
+        "rows": 184,
+        "same": 5,
+        "share": 0.02717391304347826,
+        "typical": 0.25823582358235814,
+        "worst": {
+          "row": "P53_DN.V1_DN",
+          "ours": 0.0000021775659539992534,
+          "theirs": 0
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "padj",
+        "rows": 184,
+        "same": 20,
+        "share": 0.10869565217391304,
+        "typical": 0.2527703603370983,
+        "worst": {
+          "row": "BMI1_DN_MEL18_DN.V1_UP",
+          "ours": 4.1385992712839185e-7,
+          "theirs": 0
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "leading",
+        "rows": 184,
+        "same": 105,
+        "share": 0.5706521739130435,
+        "typical": 0,
+        "worst": {
+          "row": "BCAT_BILD_ET_AL_UP",
+          "ours": 4,
+          "theirs": 9
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "signatures.csv",
+        "column": "list",
+        "ours": 99,
+        "theirs": 102,
+        "shared": 95,
+        "rows": 106,
+        "same": 95,
+        "share": 0.8962264150943396,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "splicing_genes.csv",
+        "column": "pathway",
+        "rows": 102,
+        "same": 102,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "splicing.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/splicing.svg"
+      },
+      "bioconductor-gsea": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-gsea-splicing.svg"
+      },
+      "pydeseq2-gsea": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-gsea-splicing.svg"
+      }
+    },
+    "matrix.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/matrix.svg"
+      },
+      "bioconductor-gsea": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-gsea-matrix.svg"
+      },
+      "pydeseq2-gsea": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-gsea-matrix.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "173cfa0517735eb6"
+  },
+  "problems": []
+}

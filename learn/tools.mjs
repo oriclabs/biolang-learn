@@ -158,6 +158,8 @@ const how = {
   "bioc-annotation": r(tool("RSCRIPT", "Rscript"), "hgu95av2.db"),
   "pydeseq2-design": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   "bioconductor-design": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "ExploreModelMatrix"),
+  "pydeseq2-gsea": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  "bioconductor-gsea": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "clusterProfiler"),
   "pydeseq2-over": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   "bioconductor-over": r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "clusterProfiler"),
   "pydeseq2-genesets": python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),

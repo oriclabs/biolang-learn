@@ -1,0 +1,63 @@
+# Do whole pathways shift? Gene set enrichment analysis (GSEA) ranks every gene by its change
+# and asks whether the genes of a pathway gather at one end. No cutoff picks "changed" genes.
+# Counts of study GSE50499, pathways of Reactome and cancer signatures from MSigDB 2025.1.
+
+# Rank every gene.
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+let changes = nb_test(fit, "groupoverexpression", {alpha: 0.05}).results |> select("gene", "padj")
+    |> bind_cols(nb_shrink(fit, "groupoverexpression").results |> select("log2fc"))
+let chromosomes = [...(range(1, 23) |> map(|n| str(n))), "X", "Y", "MT"]
+let ensembl = gtf("data/Homo_sapiens.GRCh37.75.gtf.gz")
+    |> filter(|r| r.type == "gene" && contains(chromosomes, r.seqid))
+    |> map(|r| {gene: r.attributes.gene_name, ensembl: r.attributes.gene_id})
+    |> collect() |> table() |> distinct("gene")
+let entrez = read_tsv("data/Homo_sapiens.GRCh38.115.entrez.tsv.gz") |> filter(|x| x.db_name == "EntrezGene")
+    |> select("gene_stable_id", "xref") |> rename("gene_stable_id", "ensembl") |> rename("xref", "entrez")
+    |> distinct("ensembl")
+let ranked = changes |> filter(|g| g.padj != nil) |> inner_join(ensembl, "gene") |> inner_join(entrez, "ensembl")
+    |> distinct("entrez") |> mutate("entrez", |g| str(g.entrez)) |> sort_by(|g| -g.log2fc)
+println(f"ranked genes: {len(ranked)}")
+println(f"first: {join((ranked |> head(5)).gene, ", ")}")
+println(f"last: {join((ranked |> tail(5)).gene, ", ")}")
+
+# Test every pathway.
+let pathways = read_gmt("data/c2.cp.reactome.v2025.1.Hs.entrez.gmt")
+let options = {gene_col: "entrez", score_col: "log2fc", min_size: 20, seed: 123456}
+let tested = gsea_multilevel(ranked, pathways, options).results
+let sure = tested |> filter(|p| p.fdr < 0.05)
+println(f"pathways tested: {len(tested)}")
+println(f"shifted, about: {len(sure)}, down {sure |> filter(|p| p.nes < 0) |> len()} and up {sure |> filter(|p| p.nes > 0) |> len()}")
+println(sure |> head(10) |> select("term", "size", "es", "nes", "p_value"))
+
+# Draw one pathway.
+let splicing = "REACTOME_MRNA_SPLICING"
+save_svg(gsea_plot(ranked, pathways[splicing], {gene_col: "entrez", score_col: "log2fc", title: splicing,
+    width: 800, height: 600}), "splicing.svg")
+let matrix = "REACTOME_EXTRACELLULAR_MATRIX_ORGANIZATION"
+save_svg(gsea_plot(ranked, pathways[matrix], {gene_col: "entrez", score_col: "log2fc", title: matrix,
+    width: 800, height: 600}), "matrix.svg")
+
+# Name the leading genes.
+# For a pathway that goes down they are listed from the middle to the end: the strongest come last.
+let symbols = ranked |> group_by("entrez")
+let leading = |name| (tested |> filter(|p| p.term == name))[0].leading_edge |> split(",") |> map(|g| symbols[g][0].gene) |> reverse()
+println(f"splicing, leading genes: {len(leading(splicing))} of {len(pathways[splicing])}")
+println(f"the first of them: {join(leading(splicing) |> head(8), ", ")}")
+
+# Try other gene sets.
+let signatures = gsea_multilevel(ranked, read_gmt("data/c6.all.v2025.1.Hs.entrez.gmt"), options).results
+println(f"cancer signatures tested: {len(signatures)}")
+println(f"shifted signatures, about: {signatures |> filter(|p| p.fdr < 0.05) |> len()}")
+
+# Save the results.
+let keep = |t| t |> mutate("leading", |p| len(split(p.leading_edge, ","))) |> rename("fdr", "padj") |> select("term", "size", "es", "nes", "p_value", "padj", "leading")
+write_csv(keep(tested), "pathways.csv")
+write_csv(keep(signatures), "signatures.csv")
+write_csv(table({gene: leading(splicing)}) |> mutate("pathway", |g| splicing), "splicing_genes.csv")
+println("saved pathways.csv, signatures.csv and splicing_genes.csv")
