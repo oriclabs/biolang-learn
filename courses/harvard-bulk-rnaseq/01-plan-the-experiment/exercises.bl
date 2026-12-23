@@ -1,0 +1,22 @@
+let plan = read_excel("data/exp_design_table.xlsx") |> select("sample", "treatment", "sex", "replicate")
+fn is_clear(plan, formula) {
+    let design = model_matrix(plan, formula)
+    (svd(design).d |> filter(|d| d > 0.000001) |> len()) == len(row(design, 0))
+}
+
+# 1. Do the treatments survive the loss of two samples?
+let batch_of = {sample1: "group1", sample5: "group1", sample2: "group2", sample9: "group2", sample6: "group3", sample10: "group3", sample3: "group4", sample7: "group4", sample4: "group5", sample11: "group5", sample8: "group6", sample12: "group6"}
+let left = plan |> mutate("batch", |r| batch_of[r.sample]) |> filter(|r| r.sample != "sample5" && r.sample != "sample7")
+println(f"1. {if is_clear(left, "~ treatment + batch") { "yes" } else { "no" }}, with {nrow(left)} samples")
+
+# 2. A female, B male, C both.
+let sexes = plan |> mutate("sex", |r| if r.treatment == "A" { "F" } else if r.treatment == "B" { "M" } else { r.sex })
+println(f"2. {if is_clear(sexes, "~ treatment + sex") { "no, C links them" } else { "yes" }}")
+
+# 3. Add replicates until the chance is 80%.
+fn chance(replicates, million) {
+    let shift = log(1.5) / sqrt(2 / replicates * (1 / million + 0.1))
+    pnorm(shift - 1.96) + pnorm(-shift - 1.96)
+}
+let enough = range(2, 60) |> filter(|n| chance(n, 20) >= 0.8)
+println(f"3. {enough[0]} replicates")

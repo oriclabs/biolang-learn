@@ -3,6 +3,8 @@
 // Each runs in a new folder with the data the lesson names (fetched and checked as learn/run.mjs does). Every line the
 // program prints must come out of the notebook, in the same order: a notebook may print more, as a cell shows its last
 // value. Every file the program writes (tables, figures) must be written by the notebook too, byte for byte.
+// The folders in a lesson's "tool_files" are filled by an outside tool, whose files hold times and change from run
+// to run: there a file only has to exist. What the lesson takes from them is in its output and tables.
 // --write <folder> keeps each notebook there, as <course>/<lesson>.bln. bl is BIOLANG_CLI, or bl from the PATH.
 // A tutorial that needs something this computer lacks (its "requires", such as Docker) is checked as far as its own
 // program goes when that stops too: the same printed lines, then the same error. It is listed as checked in part. Exit code 1 when a notebook cannot be made, fails, or gives
@@ -150,6 +152,7 @@ for (const x of chosen) {
   for (const [path, bytes] of Object.entries(program.written)) {
     const theirs = notebook.written[path];
     if (!theirs) wrong.push(`the notebook does not write ${path}`);
+    else if ((x.facts.tool_files ?? []).some((f) => path.startsWith(f))) continue;
     else if (!bytes.equals(theirs) && undated(bytes) !== undated(theirs)) wrong.push(`the notebook writes another ${path}`);
   }
   const shown = Object.keys(program.written).length;

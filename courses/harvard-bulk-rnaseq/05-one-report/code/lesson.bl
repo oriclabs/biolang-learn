@@ -1,0 +1,81 @@
+# One quality report for all samples: FastQC, STAR, Qualimap and Salmon gathered with MultiQC, and
+# the same numbers for all the reads of the experiment.
+
+# Unpack the reads and the genome.
+let folder = "data/unix_lesson"
+unzip("data/unix_lesson.zip", folder)
+let samples = ["Irrel_kd_1", "Irrel_kd_2", "Irrel_kd_3", "Mov10_oe_1", "Mov10_oe_2", "Mov10_oe_3"]
+let genes = f"{folder}/chr1-hg19_genes.gtf"
+let tool = |image, command| {
+    let run = container_run(f"quay.io/biocontainers/{image}", command)
+    if run.exit_code != 0 { error(run.stderr) }
+}
+
+# Run the four tools on every sample.
+["results/fastqc", "results/STAR", "results/salmon"] |> each(|f| mkdir(f))
+tool("fastqc:0.12.1--hdfd78af_0", f"fastqc -t 3 -o results/fastqc {samples |> map(|s| f"{folder}/{s}.subset.fq") |> join(" ")}")
+let star = "star:2.7.11b--h5ca1c30_8"
+tool(star, f"STAR --runMode genomeGenerate --runThreadN 4 --genomeDir index/star --outTmpDir /tmp/star --genomeFastaFiles {folder}/chr1.fa --sjdbGTFfile {genes} --sjdbOverhang 99 --genomeSAindexNbases 12 --genomeSAsparseD 4 --limitGenomeGenerateRAM 3000000000 --outFileNamePrefix index/star_")
+let salmon = "salmon:1.10.3--h45fbf2d_5"
+tool("gffread:0.12.7--h077b44d_6", f"gffread -w index/transcripts.fa -g {folder}/chr1.fa {genes}")
+tool(salmon, "salmon index -t index/transcripts.fa -i index/salmon -k 31")
+samples |> each(|s| {
+    tool(star, f"STAR --runThreadN 4 --genomeDir index/star --outTmpDir /tmp/star --readFilesIn {folder}/{s}.subset.fq --outFileNamePrefix results/STAR/{s}_ --outSAMtype BAM SortedByCoordinate --outSAMunmapped Within --outSAMattributes Standard --limitBAMsortRAM 1000000000")
+    tool("qualimap:2.2.2c--hdfd78af_2", f"qualimap rnaseq -outdir results/qualimap/{s} -a proportional -bam results/STAR/{s}_Aligned.sortedByCoord.out.bam -p strand-specific-reverse -gtf {genes} --java-mem-size=2500M")
+    tool(salmon, f"salmon quant -i index/salmon -l A -r {folder}/{s}.subset.fq -o results/salmon/{s} --useVBOpt --validateMappings -p 1")
+})
+
+# Gather everything with MultiQC.
+write_text("multiqc_config.yaml", "extra_fn_clean_exts: [\".subset\"]\nno_version_check: true\n")
+tool("multiqc:1.33--pyhdfd78af_0", "multiqc -n report -o multiqc results")
+let gathered = read_tsv("multiqc/report_data/multiqc_general_stats.txt") |> to_records()
+println(f"{len(gathered)} samples, {len(keys(gathered[0])) - 1} numbers for each")
+
+# Put the samples side by side.
+let small = gathered |> map(|r| {
+    sample: r.Sample, million_reads: round(r["fastqc-total_sequences"], 3), duplicates: round(r["fastqc-percent_duplicates"], 1), gc: round(r["fastqc-percent_gc"], 0),
+    star: round(r["star-uniquely_mapped_percent"], 2), salmon: round(r["salmon-percent_mapped"], 2), bias: round(r["qualimap_rnaseq-5_3_bias"], 2)
+})
+small |> each(|r| println(f"{r.sample}: STAR {r.star:.1f}%, Salmon {r.salmon:.1f}%, duplicates {r.duplicates:.1f}%, GC {r.gc:.0f}%, bias {r.bias:.2f}"))
+let points = |rows| rows |> flat_map(|r| [{sample: r.sample, tool: "STAR", percent: r.star}, {sample: r.sample, tool: "Salmon", percent: r.salmon}]) |> table()
+layered_plot(points(small), {x: "sample", y: "percent", color_by: "tool", geom: "point", width: 800, height: 500, title: "Reads that found a place, small files", xlabel: "Sample", ylabel: "Percent of reads"}) |> save_svg("small.svg")
+
+# Read the course's report of all the reads.
+unzip("data/full_report.zip", "data/full_report")
+let page = read_text("data/full_report/multiqc_report_rnaseq.html")
+let stats = split(split(page, "id=\"general_stats_table\"")[1], "</table>")[0]
+# Each cell of the table shows its number in <span class="val">.
+let number = |cell| if contains(cell, "class=\"val\">") { float(regex_replace(split(split(cell, "class=\"val\">")[1], "<")[0], "[^0-9.]", "")) } else { nil }
+let full = split(stats, "data-original-sn=\"") |> drop(1) |> map(|row| {
+    let v = split(row, "<td") |> drop(1) |> map(number)
+    {sample: split(row, "\"")[0], million_reads: v[10], duplicates: v[6], gc: v[7], star: v[4], salmon: v[2], bias: v[0]}
+})
+full |> each(|r| println(f"{r.sample}: {r.million_reads:.1f} million reads, STAR {r.star:.1f}%, Salmon {r.salmon:.1f}%, duplicates {r.duplicates:.1f}%"))
+layered_plot(points(full), {x: "sample", y: "percent", color_by: "tool", geom: "point", width: 800, height: 500, title: "Reads that found a place, all reads", xlabel: "Sample", ylabel: "Percent of reads"}) |> save_svg("full.svg")
+
+# Judge every sample.
+let origin = read_tsv("multiqc/report_data/qualimap_genomic_origin.txt") |> to_records() |> map(|r| {
+    let total = r.Exonic + r.Intronic + r.Intergenic
+    {sample: r.Sample, exonic: round(r.Exonic / total * 100, 1), intronic: round(r.Intronic / total * 100, 1), intergenic: round(r.Intergenic / total * 100, 1)}
+})
+let yes = |ok| if ok { "yes" } else { "no" }
+let judged = small |> enumerate() |> map(|s| {
+    let o = origin[s[0]]
+    {sample: s[1].sample, mapped: yes(s[1].star >= 75), exons: yes(o.exonic > 60), no_dna: yes(o.intergenic < 30), no_bias: yes(s[1].bias > 0.5 && s[1].bias < 2)}
+})
+judged |> each(|r| println(f"{r.sample}: enough mapped {r.mapped}, mostly exons {r.exons}, no DNA {r.no_dna}, no bias {r.no_bias}"))
+
+# Look for contamination and bias.
+let places = origin |> flat_map(|r| [["exonic", r.exonic], ["intronic", r.intronic], ["intergenic", r.intergenic]] |> map(|p| {id: f"{r.sample}, {p[0]}", sample: r.sample, place: p[0], percent: p[1]}))
+layered_plot(table(places), {x: "sample", y: "percent", color_by: "place", geom: "point", width: 800, height: 500, title: "Where the reads fall", xlabel: "Sample", ylabel: "Percent of alignments"}) |> save_svg("origin.svg")
+let coverage = samples |> flat_map(|s| {
+    let rows = read_text(f"results/qualimap/{s}/raw_data_qualimapReport/coverage_profile_along_genes_(total).txt") |> trim() |> split("\n") |> drop(1) |> map(|l| split(l, "\t") |> map(|v| float(trim(v))))
+    let mean_depth = rows |> map(|v| v[1]) |> mean()
+    rows |> map(|v| {id: f"{s}, {int(v[0])}", sample: s, position: int(v[0]), coverage: round(v[1] / mean_depth, 4)})
+})
+layered_plot(table(coverage), {x: "position", y: "coverage", color_by: "sample", geom: "point", width: 800, height: 500, title: "Coverage along the genes", xlabel: "Position in the gene, % from the 5' end", ylabel: "Coverage (1 = average)"}) |> save_svg("coverage.svg")
+
+write_csv(table(small), "small.csv")
+write_csv(table(full), "full.csv")
+write_csv(table(places), "origin.csv")
+write_csv(table(judged), "judged.csv")

@@ -1,0 +1,49 @@
+let folder = "data/unix_lesson"
+unzip("data/unix_lesson.zip", folder)
+let samples = ["Irrel_kd_1", "Irrel_kd_2", "Irrel_kd_3", "Mov10_oe_1", "Mov10_oe_2", "Mov10_oe_3"]
+let chr1 = (read_fasta(f"{folder}/chr1.fa") |> first()).seq
+
+# A transcript is its exons, joined in order; on the minus strand, turned around.
+# Taking 37,000 exons out of the whole chromosome is slow, so it is first cut into pieces of a
+# million bases. Each runs on into the next, so that no exon is cut in two.
+let size = 1000000
+let pieces = range(0, int(len(chr1) / size) + 1) |> map(|i| slice(chr1, i * size, min(len(chr1), (i + 1) * size + 100000)))
+let cut = |first, last| {
+    let piece = int(first / size)
+    str(slice(pieces[piece], first - piece * size, last - piece * size))
+}
+let exons = read_text(f"{folder}/chr1-hg19_genes.gtf") |> split("\n") |> map(|l| split(l, "\t")) |> filter(|l| len(l) == 9 && l[2] == "exon") |> map(|l| {
+    let named = |key| split(split(l[8], f"{key} \"")[1], "\"")[0]
+    {from_base: int(l[3]), to_base: int(l[4]), strand: l[6], gene: named("gene_id"), transcript: named("transcript_id")}
+})
+let transcripts = exons |> group_by(|e| e.transcript) |> values() |> map(|parts| {
+    let ordered = parts |> map(|e| [e.from_base, e.to_base]) |> unique() |> sort_by(|e| e[0])
+    let joined = ordered |> map(|e| cut(e[0] - 1, e[1])) |> join("") |> upper()
+    {transcript: parts[0].transcript, gene: parts[0].gene, exons: len(ordered), length: len(joined), seq: if parts[0].strand == "-" { str(reverse_complement(dna(joined))) } else { joined }}
+}) |> sort_by(|t| t.transcript)
+mkdir("results")
+let fasta = transcripts |> map(|t| f">{t.transcript}\n{t.seq}\n") |> join("")
+write_text("results/human.fa", fasta)
+let mouse = str((read_fasta("data/mouse_mov10.fa") |> first()).seq)
+write_text("results/both.fa", fasta + f">mouse_Mov10\n{mouse}\n")
+let image = "quay.io/biocontainers/salmon:1.10.3--h45fbf2d_5"
+container_run(image, "salmon index -t results/both.fa -i results/both_index -k 31")
+
+# 1. The gene with the most transcripts.
+let most = table(transcripts) |> count_by("gene") |> sort_by(|r| -r.count) |> first()
+println(f"1. {most.key}, {most.count} transcripts")
+
+# 2. Mov10 of both kinds, for each million reads that were mapped.
+let mov10 = transcripts |> filter(|t| t.gene == "MOV10") |> map(|t| t.transcript)
+let share = ["Irrel_kd_1", "Mov10_oe_1"] |> map(|s| {
+    container_run(image, f"salmon quant -i results/both_index -l A -r {folder}/{s}.subset.fq -o results/{s} --useVBOpt --validateMappings -p 1")
+    let rows = read_tsv(f"results/{s}/quant.sf") |> to_records()
+    let of_gene = rows |> filter(|r| r.Name == "mouse_Mov10" || contains(mov10, r.Name)) |> map(|r| r.NumReads) |> sum()
+    of_gene / (rows |> map(|r| r.NumReads) |> sum()) * 1000000
+})
+println(f"2. {share[1] / share[0]:.0f} times: {share[1]:.0f} against {share[0]:.0f} of every million mapped reads")
+
+# 3. Lined up, the two genes are nearly the same.
+let human = transcripts |> filter(|t| t.transcript == "NM_001130079") |> first()
+let lined = align(dna(human.seq), dna(mouse), "local")
+println(f"3. {lined.identity * 100:.0f}% of the bases that line up")

@@ -1,0 +1,35 @@
+let folder = "data/unix_lesson"
+unzip("data/unix_lesson.zip", folder)
+let samples = ["Irrel_kd_1", "Mov10_oe_1"]
+let tool = |image, command| {
+    let run = container_run(f"quay.io/biocontainers/{image}", command)
+    if run.exit_code != 0 { error(run.stderr) }
+}
+
+mkdir("results/STAR")
+tool("star:2.7.11b--h5ca1c30_8", f"STAR --runMode genomeGenerate --runThreadN 4 --genomeDir results/index --outTmpDir /tmp/star --genomeFastaFiles {folder}/chr1.fa --sjdbGTFfile {folder}/chr1-hg19_genes.gtf --sjdbOverhang 99 --genomeSAindexNbases 12 --genomeSAsparseD 4 --limitGenomeGenerateRAM 3000000000 --outFileNamePrefix results/index_")
+samples |> each(|s| tool("star:2.7.11b--h5ca1c30_8", f"STAR --runThreadN 4 --genomeDir results/index --outTmpDir /tmp/star --readFilesIn {folder}/{s}.subset.fq --outFileNamePrefix results/STAR/{s}_ --outSAMtype BAM SortedByCoordinate --outSAMunmapped Within --outSAMattributes Standard --limitBAMsortRAM 1000000000"))
+let bam = |s| f"results/STAR/{s}_Aligned.sortedByCoord.out.bam"
+let log = |s, name| {
+    let line = read_text(f"results/STAR/{s}_Log.final.out") |> split("\n") |> filter(|l| contains(l, name)) |> first()
+    int(trim(split(line, "|")[1]))
+}
+
+# 1. Splices at a junction that is in the gene file.
+let share = log("Mov10_oe_1", "Number of splices: Annotated") / log("Mov10_oe_1", "Number of splices: Total") * 100
+println(f"1. {share:.1f}% are at a known junction")
+
+# 2. In a CIGAR, the number before an N is the length of an intron.
+let alignments = read_bam(bam("Mov10_oe_1")) |> to_records()
+let introns = alignments |> filter(|a| contains(a.cigar, "N")) |> flat_map(|a| split(a.cigar, "N") |> filter(|p| !ends_with(p, "M") && !ends_with(p, "S")) |> map(|p| int(regex_replace(p, ".*[A-Z]", ""))))
+println(f"2. Half are shorter than {introns |> median():.0f} bases, and the longest is {introns |> max()}")
+
+# 3. A read from the mouse gene shares 31 bases in a row with it, on one strand or the other.
+let mouse = str((read_fasta("data/mouse_mov10.fa") |> first()).seq)
+let both = mouse + " " + str(reverse_complement(dna(mouse)))
+let found = samples |> map(|s| {
+    let lost = read_bam(bam(s)) |> to_records() |> filter(|a| a.is_unmapped)
+    let ours = lost |> filter(|a| range(0, len(a.seq) - 30, 10) |> any(|i| contains(both, slice(a.seq, i, i + 31))))
+    f"{len(ours)} of {len(lost)} in {s}"
+})
+println(f"3. {join(found, ", ")}")

@@ -1,0 +1,62 @@
+# Plan an RNA-seq experiment: how many replicates, how many reads, and which samples to prepare
+# together. The plan is the course's: three treatments, four replicates each.
+
+# Read the plan.
+let plan = read_excel("data/exp_design_table.xlsx") |> select("sample", "treatment", "sex", "replicate")
+println(f"{nrow(plan)} samples, {len(unique(plan |> col("treatment")))} treatments")
+let groups = plan |> count_by("treatment") |> sort_by(|r| r.key)
+groups |> each(|r| println(f"treatment {r.key}: {r.count} replicates"))
+
+# See what reads and replicates buy.
+# The chance to notice a gene that rises 1.5 times, with one read of it in every million.
+let differs = 0.1
+fn chance(replicates, million) {
+    let shift = log(1.5) / sqrt(2 / replicates * (1 / million + differs))
+    pnorm(shift - 1.96) + pnorm(-shift - 1.96)
+}
+let chances = [2, 3, 4, 6, 12] |> flat_map(|n| range(5, 65, 5) |> map(|m| {setting: f"{n} x {m}", replicates: n, million: m, chance: round(chance(n, m), 4)}))
+[[3, 20], [3, 40], [6, 20], [12, 10]] |> each(|p| println(f"{p[0]} replicates, {p[1]} million reads each: {chance(p[0], p[1]) * 100:.0f}%"))
+let coloured = chances |> map(|r| {...r, Replicates: pad_left(str(r.replicates), 2, " "), percent: r.chance * 100}) |> table()
+layered_plot(coloured, {x: "million", y: "percent", color_by: "Replicates", geom: "point", title: "Replicates help more than reads", xlabel: "Million reads per sample", ylabel: "Chance to notice the gene, %"}) |> save_svg("chances.svg")
+
+# Fill the batches in the order of the list.
+# RNA can be taken from two samples at a time, so there are six batches.
+let in_order = plan |> to_records() |> enumerate() |> map(|p| {...p[1], batch: f"group{int(p[0] / 2) + 1}"}) |> table()
+fn members(plan) { plan |> to_records() |> group_by(|r| r.batch) |> values() |> map(|rows| {batch: rows[0].batch, treatments: rows |> map(|r| r.treatment) |> join(" "), sexes: rows |> map(|r| r.sex) |> join(" ")}) |> sort_by(|r| r.batch) }
+members(in_order) |> each(|b| println(f"{b.batch}: {b.treatments}"))
+
+# Ask whether the treatments can still be told apart.
+# A plan is confounded when its design has fewer independent columns than columns.
+fn judge(name, plan) {
+    let design = model_matrix(plan, "~ treatment + batch")
+    let columns = len(row(design, 0))
+    let independent = svd(design).d |> filter(|d| d > 0.000001) |> len()
+    let clear = independent == columns
+    let error = if clear { round(sqrt(row(inverse(mat_mul(transpose(design), design)), 1)[1]), 4) } else { nil }
+    {plan: name, batches: len(unique(plan |> col("batch"))), columns: columns, independent: independent, confounded: if clear { "no" } else { "yes" }, error: error}
+}
+let first = judge("in order", in_order)
+println(f"in order: {first.columns} columns, {first.independent} independent, confounded: {first.confounded}")
+
+# Mix the treatments in every batch.
+let batch_of = {sample1: "group1", sample5: "group1", sample2: "group2", sample9: "group2", sample6: "group3", sample10: "group3", sample3: "group4", sample7: "group4", sample4: "group5", sample11: "group5", sample8: "group6", sample12: "group6"}
+let mixed = plan |> mutate("batch", |r| batch_of[r.sample])
+members(mixed) |> each(|b| println(f"{b.batch}: {b.treatments}, {b.sexes}"))
+let second = judge("mixed", mixed)
+println(f"mixed: {second.columns} columns, {second.independent} independent, confounded: {second.confounded}")
+
+# Compare with batches of three.
+let of_three = plan |> mutate("batch", |r| f"group{r.replicate}")
+let plans = [first, second, judge("batches of three", of_three)]
+plans |> each(|p| println(f"{p.plan}: {if p.error == nil { "no answer" } else { f"error of B against A {p.error:.2f}" }}"))
+
+# Share the work between two people.
+let person_of = {group1: "AB", group2: "CD", group3: "AB", group4: "CD", group5: "AB", group6: "CD"}
+let final = mixed |> mutate("researcher", |r| person_of[r.batch])
+let shares = ["AB", "CD"] |> flat_map(|who| ["A", "B", "C"] |> map(|t| {share: f"{who} {t}", researcher: who, treatment: t, samples: final |> filter(|r| r.researcher == who && r.treatment == t) |> nrow()}))
+shares |> each(|r| println(f"{r.researcher}, treatment {r.treatment}: {r.samples} samples"))
+
+write_csv(table(chances), "chances.csv")
+write_csv(table(plans), "plans.csv")
+write_csv(final |> select("sample", "treatment", "sex", "replicate", "batch", "researcher"), "final_plan.csv")
+write_csv(table(shares), "shares.csv")

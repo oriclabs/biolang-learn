@@ -1,0 +1,22 @@
+# The course's report of all the reads, as in the lesson.
+unzip("data/full_report.zip", "data/full_report")
+let page = read_text("data/full_report/multiqc_report_rnaseq.html")
+let stats = split(split(page, "id=\"general_stats_table\"")[1], "</table>")[0]
+# Each cell of the table shows its number in <span class="val">.
+let number = |cell| if contains(cell, "class=\"val\">") { float(regex_replace(split(split(cell, "class=\"val\">")[1], "<")[0], "[^0-9.]", "")) } else { nil }
+let full = split(stats, "data-original-sn=\"") |> drop(1) |> map(|row| {
+    let v = split(row, "<td") |> drop(1) |> map(number)
+    {sample: split(row, "\"")[0], million_reads: v[10], duplicates: v[6], gc: v[7], star: v[4], salmon: v[2], bias: v[0]}
+})
+
+# 1. All the reads of the experiment.
+println(f"1. {full |> map(|r| r.million_reads) |> sum():.0f} million reads")
+
+# 2. Samples with more reads have more duplicates.
+println(f"2. The correlation is {cor(full |> map(|r| r.million_reads), full |> map(|r| r.duplicates)):.2f}")
+
+# 3. The samples with the added gene against all the others.
+let average = |rows, name| rows |> map(|r| r[name]) |> mean()
+let added = full |> filter(|r| contains(r.sample, "_oe_"))
+let others = full |> filter(|r| !contains(r.sample, "_oe_"))
+println(f"3. Salmon {average(others, "salmon") - average(added, "salmon"):.1f} points lower, STAR {average(others, "star") - average(added, "star"):.1f} points lower")

@@ -1,0 +1,352 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "1.9.2",
+      "system": "win32 x64",
+      "inputs": "8066db644a443f0f",
+      "seconds": 0.2,
+      "output": "12 samples, 3 treatments\ntreatment A: 4 replicates\ntreatment B: 4 replicates\ntreatment C: 4 replicates\n3 replicates, 20 million reads each: 25%\n3 replicates, 40 million reads each: 29%\n6 replicates, 20 million reads each: 44%\n12 replicates, 10 million reads each: 60%\ngroup1: A A\ngroup2: A A\ngroup3: B B\ngroup4: B B\ngroup5: C C\ngroup6: C C\nin order: 8 columns, 6 independent, confounded: yes\ngroup1: A B, F F\ngroup2: A C, F F\ngroup3: B C, F F\ngroup4: A B, M M\ngroup5: A C, M M\ngroup6: B C, M M\nmixed: 8 columns, 8 independent, confounded: no\nin order: no answer\nmixed: error of B against A 0.82\nbatches of three: error of B against A 0.71\nAB, treatment A: 2 samples\nAB, treatment B: 2 samples\nAB, treatment C: 2 samples\nCD, treatment A: 2 samples\nCD, treatment B: 2 samples\nCD, treatment C: 2 samples",
+      "tables": "1c962035111cd307"
+    },
+    "readxl": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "1.6.0",
+      "system": "win32 x64",
+      "inputs": "00dd25ca5fd4eee6",
+      "seconds": 1.8,
+      "output": "12 samples, 3 treatments\ntreatment A: 4 replicates\ntreatment B: 4 replicates\ntreatment C: 4 replicates\n3 replicates, 20 million reads each: 25%\n3 replicates, 40 million reads each: 29%\n6 replicates, 20 million reads each: 44%\n12 replicates, 10 million reads each: 60%\ngroup1: A A\ngroup2: A A\ngroup3: B B\ngroup4: B B\ngroup5: C C\ngroup6: C C\nin order: 8 columns, 6 independent, confounded: yes\ngroup1: A B, F F\ngroup2: A C, F F\ngroup3: B C, F F\ngroup4: A B, M M\ngroup5: A C, M M\ngroup6: B C, M M\nmixed: 8 columns, 8 independent, confounded: no\nin order: no answer\nmixed: error of B against A 0.82\nbatches of three: error of B against A 0.71\nAB, treatment A: 2 samples\nAB, treatment B: 2 samples\nAB, treatment C: 2 samples\nCD, treatment A: 2 samples\nCD, treatment B: 2 samples\nCD, treatment C: 2 samples",
+      "tables": "c6039db6fef2e62c"
+    },
+    "pandas-excel": {
+      "state": "RAN",
+      "date": "2026-12-22",
+      "version": "3.1.5",
+      "system": "win32 x64",
+      "inputs": "8ea2d93aae8cb0c3",
+      "seconds": 3.6,
+      "output": "12 samples, 3 treatments\ntreatment A: 4 replicates\ntreatment B: 4 replicates\ntreatment C: 4 replicates\n3 replicates, 20 million reads each: 25%\n3 replicates, 40 million reads each: 29%\n6 replicates, 20 million reads each: 44%\n12 replicates, 10 million reads each: 60%\ngroup1: A A\ngroup2: A A\ngroup3: B B\ngroup4: B B\ngroup5: C C\ngroup6: C C\nin order: 8 columns, 6 independent, confounded: yes\ngroup1: A B, F F\ngroup2: A C, F F\ngroup3: B C, F F\ngroup4: A B, M M\ngroup5: A C, M M\ngroup6: B C, M M\nmixed: 8 columns, 8 independent, confounded: no\nin order: no answer\nmixed: error of B against A 0.82\nbatches of three: error of B against A 0.71\nAB, treatment A: 2 samples\nAB, treatment B: 2 samples\nAB, treatment C: 2 samples\nCD, treatment A: 2 samples\nCD, treatment B: 2 samples\nCD, treatment C: 2 samples",
+      "tables": "1c962035111cd307"
+    }
+  },
+  "comparisons": {
+    "readxl": [
+      {
+        "table": "chances.csv",
+        "column": "replicates",
+        "rows": 60,
+        "same": 60,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "chances.csv",
+        "column": "million",
+        "rows": 60,
+        "same": 60,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "chances.csv",
+        "column": "chance",
+        "rows": 60,
+        "same": 60,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "batches",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "columns",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "independent",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "confounded",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "error",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "treatment",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "sex",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "replicate",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "batch",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "researcher",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "researcher",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "treatment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "samples",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-excel": [
+      {
+        "table": "chances.csv",
+        "column": "replicates",
+        "rows": 60,
+        "same": 60,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "chances.csv",
+        "column": "million",
+        "rows": 60,
+        "same": 60,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "chances.csv",
+        "column": "chance",
+        "rows": 60,
+        "same": 60,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "batches",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "columns",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "independent",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "confounded",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "error",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "treatment",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "sex",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "replicate",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "batch",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "final_plan.csv",
+        "column": "researcher",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "researcher",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "treatment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "samples",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "chances.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/chances.svg"
+      },
+      "readxl": {
+        "state": "SAVED",
+        "file": "figures/readxl-chances.svg"
+      },
+      "pandas-excel": {
+        "state": "SAVED",
+        "file": "figures/pandas-excel-chances.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-22",
+    "inputs": "29add5534c7ca171"
+  },
+  "problems": []
+}

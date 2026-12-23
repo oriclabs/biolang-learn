@@ -150,6 +150,23 @@
     "install": "pip install pandas rdata",
     "check": "python -c \"import rdata; print(rdata.__version__)\""
   },
+  "containers-r": {
+    "needs": "R 4.5 or later, and Docker or Podman",
+    "text": "The tools run in their BioContainers images, which the program pulls. Install <a href=\"https://docs.docker.com/get-docker/\">Docker</a> or <a href=\"https://podman.io/\">Podman</a> and start it before running. With Podman, set the variable <code>CONTAINER</code> to <code>podman</code>.",
+    "install": "install.packages(c(\"dplyr\", \"ggplot2\"))",
+    "check": "docker version"
+  },
+  "containers-pandas": {
+    "needs": "Python 3.11 or later, and Docker or Podman",
+    "text": "The tools run in their BioContainers images, which the program pulls. Install <a href=\"https://docs.docker.com/get-docker/\">Docker</a> or <a href=\"https://podman.io/\">Podman</a> and start it before running. With Podman, set the variable <code>CONTAINER</code> to <code>podman</code>.",
+    "install": "pip install pandas matplotlib",
+    "check": "docker version"
+  },
+  "pandas-excel": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas scipy matplotlib openpyxl",
+    "check": "python -c \"import openpyxl, scipy; print(openpyxl.__version__)\""
+  },
   "pandas-scipy": {
     "needs": "Python 3.11 or later",
     "install": "pip install pandas scipy matplotlib",
