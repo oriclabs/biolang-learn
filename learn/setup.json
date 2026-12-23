@@ -150,6 +150,16 @@
     "install": "pip install pydeseq2==0.7.0 matplotlib networkx",
     "check": "python -c \"import networkx; print(networkx.__version__)\""
   },
+  "bioconductor-gsea": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"DESeq2\", \"apeglm\", \"rtracklayer\", \"clusterProfiler\", \"enrichplot\")); install.packages(c(\"dplyr\", \"tibble\"))",
+    "check": "Rscript -e \"packageVersion('clusterProfiler')\""
+  },
+  "pydeseq2-gsea": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 gseapy==1.3.2 matplotlib",
+    "check": "python -c \"import gseapy; print(gseapy.__version__)\""
+  },
   "tximeta": {
     "needs": "R 4.5 or later and Bioconductor 3.22",
     "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"tximeta\", \"SummarizedExperiment\"))",
