@@ -3,12 +3,12 @@
   "runs": {
     "biolang": {
       "state": "RAN",
-      "date": "2026-12-21",
+      "date": "2026-12-23",
       "version": "1.9.2",
-      "build": "notebook-courses b2b2c8c6",
+      "build": "notebook-courses b1e2c481",
       "system": "win32 x64",
-      "inputs": "c6a9218ff06e54b1",
-      "seconds": 0.9,
+      "inputs": "aeb3c3cd3d943cc6",
+      "seconds": 1.1,
       "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6512 genes, 3104 up and 3408 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
       "tables": "b8489676ac4fae8e"
     },
@@ -40,29 +40,29 @@
       "state": "NOT_RUN",
       "why": "The program or BioLang's results changed since"
     },
-    "bioconductor": {
+    "bioconductor-results": {
       "state": "RAN",
-      "date": "2026-12-21",
-      "version": "1.50.2",
+      "date": "2026-12-23",
+      "version": "1.32.0",
       "system": "win32 x64",
-      "inputs": "5dc621c267a0cc81",
-      "seconds": 23.1,
+      "inputs": "78f8fc5a9e6af9ca",
+      "seconds": 13.5,
       "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6511 genes, 3103 up and 3408 down\nmore than doubled or halved: 509 genes, 215 after shrinking\nsaved overexpression.csv and the plots",
       "tables": "ff70bdd397bea609"
     },
     "pydeseq2": {
       "state": "RAN",
-      "date": "2026-12-21",
+      "date": "2026-12-23",
       "version": "0.7.0",
       "system": "win32 x64",
-      "inputs": "1bc152fabcc36e00",
-      "seconds": 125,
+      "inputs": "d6856a174dfe7aaf",
+      "seconds": 55.6,
       "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 3792 genes\nchange: 6567 genes, 3150 up and 3417 down\nmore than doubled or halved: 621 genes, 226 after shrinking\nsaved overexpression.csv and the plots",
       "tables": "fd85442107a7136c"
     }
   },
   "comparisons": {
-    "bioconductor": [
+    "bioconductor-results": [
       {
         "table": "overexpression.csv",
         "column": "base_mean",
@@ -289,9 +289,9 @@
         "state": "SAVED",
         "file": "figures/ma.png"
       },
-      "bioconductor": {
+      "bioconductor-results": {
         "state": "SAVED",
-        "file": "figures/bioconductor-ma.png"
+        "file": "figures/bioconductor-results-ma.png"
       },
       "pydeseq2": {
         "state": "SAVED",
@@ -303,9 +303,9 @@
         "state": "SAVED",
         "file": "figures/ma_shrunk.png"
       },
-      "bioconductor": {
+      "bioconductor-results": {
         "state": "SAVED",
-        "file": "figures/bioconductor-ma_shrunk.png"
+        "file": "figures/bioconductor-results-ma_shrunk.png"
       },
       "pydeseq2": {
         "state": "SAVED",
@@ -315,8 +315,8 @@
   },
   "proof": {
     "state": "PROVED",
-    "date": "2026-12-21",
-    "inputs": "de2b82f8c6ab16ea",
+    "date": "2026-12-23",
+    "inputs": "5414d1694be2a578",
     "rows": [
       {
         "table": "overexpression.csv",
@@ -414,7 +414,7 @@
   },
   "exercises": {
     "state": "MATCH",
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "inputs": "c48f118c0297e3db"
   },
   "problems": []

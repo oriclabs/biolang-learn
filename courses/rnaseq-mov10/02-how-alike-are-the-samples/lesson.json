@@ -95,7 +95,7 @@
   ],
   "references": [
     {
-      "id": "bioconductor",
+      "id": "bioconductor-results",
       "name": "Bioconductor",
       "tool": "DESeq2 1.50.2",
       "file": "reference/bioconductor.R",
@@ -286,12 +286,12 @@
       "what": "The samples on the first two principal components",
       "step": "The principal components of the 500 genes that vary the most.",
       "references": {
-        "bioconductor": "pca.svg",
+        "bioconductor-results": "pca.svg",
         "pydeseq2": "pca.svg"
       },
       "numbers": "pca.csv",
       "notes": {
-        "bioconductor": "Each component is turned so that OE.1 is positive, as in every program here: a component's sign means nothing, and plotPCA alone may draw one the other way",
+        "bioconductor-results": "Each component is turned so that OE.1 is positive, as in every program here: a component's sign means nothing, and plotPCA alone may draw one the other way",
         "pydeseq2": "Each component is turned so that OE.1 is positive, as in every program here: a component's sign means nothing, and scikit-learn alone may draw one the other way"
       }
     },
@@ -300,12 +300,12 @@
       "what": "The samples on the third and fourth components",
       "step": "The third and fourth components, over all genes.",
       "references": {
-        "bioconductor": "pca34.svg",
+        "bioconductor-results": "pca34.svg",
         "pydeseq2": "pca34.svg"
       },
       "numbers": "pca34.csv",
       "notes": {
-        "bioconductor": "prcomp and ggplot, as in the course's note, with each component turned so that OE.1 is positive",
+        "bioconductor-results": "prcomp and ggplot, as in the course's note, with each component turned so that OE.1 is positive",
         "pydeseq2": "scikit-learn on all genes, drawn with matplotlib as ggplot draws, each component turned so that OE.1 is positive"
       }
     },
@@ -314,7 +314,7 @@
       "what": "How alike every pair of samples is",
       "step": "How alike is every pair of samples, over all genes?",
       "references": {
-        "bioconductor": "heatmap.svg",
+        "bioconductor-results": "heatmap.svg",
         "pydeseq2": "heatmap.svg"
       },
       "numbers": "correlation.csv",
@@ -327,12 +327,12 @@
       "what": "How alike every pair of samples is, in six blues",
       "step": "How alike is every pair of samples, over all genes?",
       "references": {
-        "bioconductor": "heatmap_blues.svg",
+        "bioconductor-results": "heatmap_blues.svg",
         "pydeseq2": "heatmap_blues.svg"
       },
       "numbers": "correlation.csv",
       "notes": {
-        "bioconductor": "pheatmap with brewer.pal(6, \"Blues\") and no borders, as in the course's note",
+        "bioconductor-results": "pheatmap with brewer.pal(6, \"Blues\") and no borders, as in the course's note",
         "pydeseq2": "Drawn with matplotlib as pheatmap draws, with the same six blues"
       }
     }
@@ -375,7 +375,7 @@
   ],
   "proof": {
     "file": "proof.bl",
-    "with": "bioconductor",
+    "with": "bioconductor-results",
     "what": "Given DESeq2's curve of how much a gene varies with its level, BioLang gives DESeq2's values.",
     "differences": []
   },
