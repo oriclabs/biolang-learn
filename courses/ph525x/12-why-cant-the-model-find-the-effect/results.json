@@ -1,0 +1,212 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses bc764e05",
+      "system": "win32 x64",
+      "inputs": "68f96139e692aa62",
+      "seconds": 0.2,
+      "output": "a, b, c = 1 1 0 gives 1 1 2\na, b, c = 0 2 1 gives 1 1 2\ncolumns 3, rank 2\nmixed up: columns 5, rank 4\nsex equals C + D: true\nbalanced: columns 5, rank 5\nmixed up: lm(): singular matrix — collinear predictors\nbalanced: Sex 2.30 A 9.75 B 11.05 C 11.75 D 13.15\nsex effect 0: C 13.90, D 15.30, residual sum of squares 1.0000\nsex effect 2: C 11.90, D 13.30, residual sum of squares 1.0000\nsex effect 100: C -86.10, D -84.70, residual sum of squares 1.0000\nsaved ranks.csv balanced.csv answers.csv",
+      "tables": "5ef721c82dfb719c"
+    },
+    "base-r": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "4.5.2",
+      "system": "win32 x64",
+      "inputs": "84477b28aae72363",
+      "seconds": 0.5,
+      "output": "a, b, c = 1 1 0 gives 1 1 2 \na, b, c = 0 2 1 gives 1 1 2 \ncolumns 3, rank 2 \nmixed up: columns 5 rank 4 \nsex equals C + D: TRUE \nbalanced: columns 5 rank 5 \nmixed up: R leaves out D and the others are 15.30 9.90 11.20 -1.40 \nbalanced: Sex 2.30 A 9.75 B 11.05 C 11.75 D 13.15 \nsex effect 0: C 13.90, D 15.30, residual sum of squares 1.0000\nsex effect 2: C 11.90, D 13.30, residual sum of squares 1.0000\nsex effect 100: C -86.10, D -84.70, residual sum of squares 1.0000\nsaved ranks.csv balanced.csv answers.csv",
+      "tables": "4d3bbf8a0b9fcb9c"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.18.1",
+      "system": "win32 x64",
+      "inputs": "7d82359d1a4aa953",
+      "seconds": 3.2,
+      "output": "a, b, c = 1 1 0 gives 1 1 2\na, b, c = 0 2 1 gives 1 1 2\ncolumns 3, rank 2\nmixed up: columns 5, rank 4\nsex equals C + D: True\nbalanced: columns 5, rank 5\nmixed up: NumPy picks one answer of many, Sex 9.73 A 9.90 B 11.20 C 4.17 D 5.57\nbalanced: Sex 2.30 A 9.75 B 11.05 C 11.75 D 13.15\nsex effect 0: C 13.90, D 15.30, residual sum of squares 1.0000\nsex effect 2: C 11.90, D 13.30, residual sum of squares 1.0000\nsex effect 100: C -86.10, D -84.70, residual sum of squares 1.0000\nsaved ranks.csv balanced.csv answers.csv",
+      "tables": "ff7027b822dee1b5"
+    }
+  },
+  "comparisons": {
+    "base-r": [
+      {
+        "table": "ranks.csv",
+        "column": "columns",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "rank",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "balanced.csv",
+        "column": "truth",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "balanced.csv",
+        "column": "estimate",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.0235861096174475e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "A",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.7942998377780307e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "B",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "C",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.2779545607196046e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "D",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "residual_ss",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.332267629550186e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "ranks.csv",
+        "column": "columns",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "rank",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "balanced.csv",
+        "column": "truth",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "balanced.csv",
+        "column": "estimate",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.6075627505884624e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "A",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "B",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "C",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "D",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "residual_ss",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.2204460492503096e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "6b1673ae85b03efd"
+  },
+  "problems": []
+}

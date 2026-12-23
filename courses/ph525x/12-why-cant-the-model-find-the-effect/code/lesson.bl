@@ -1,0 +1,53 @@
+# Why can't the model find the effect? A design where two causes always come together has no answer.
+
+# Find two answers to one question.
+# a + c = 1, b - c = 1 and a + b = 2
+let equations = [[1, 0, 1], [0, 1, -1], [1, 1, 0]]
+let times = |rows, x| rows |> map(|row| sum(range(0, len(x)) |> map(|j| row[j] * x[j])))
+let shown = |numbers| numbers |> map(|v| str(int(v))) |> join(" ")
+[[1, 1, 0], [0, 2, 1]] |> each(|x| println(f"a, b, c = {shown(x)} gives {shown(times(equations, x))}"))
+println(f"columns {len(equations[0])}, rank {rank(matrix(equations))}")
+
+# See a design where sex and treatment are mixed up.
+let mice = |sexes| ["A", "A", "B", "B", "C", "C", "D", "D"] |> enumerate() |> map(|t| {
+    let is = |treatment| if t[1] == treatment { 1 } else { 0 }
+    {Sex: sexes[t[0]], A: is("A"), B: is("B"), C: is("C"), D: is("D")}
+})
+let terms = ["Sex", "A", "B", "C", "D"]
+let design = |sexes| mice(sexes) |> map(|m| [m.Sex, m.A, m.B, m.C, m.D])
+let mixed = design([0, 0, 0, 0, 1, 1, 1, 1])
+println(f"mixed up: columns {len(mixed[0])}, rank {rank(matrix(mixed))}")
+println(f"sex equals C + D: {mixed |> all(|m| m[0] == m[3] + m[4])}")
+
+# Mix the sexes within each treatment.
+let balanced = design([0, 1, 0, 1, 0, 1, 0, 1])
+println(f"balanced: columns {len(balanced[0])}, rank {rank(matrix(balanced))}")
+
+# Watch the model fail, and work.
+# Made-up weights: sex adds 2, the treatments give 10 to 13, and each mouse differs a little.
+let truth = [2, 10, 11, 12, 13]
+let noise = [-0.3, 0.1, -0.4, 0.8, 0.2, -0.4, 0.2, 0.4]
+let measured = |m| zip(times(m, truth), noise) |> map(|p| p[0] + p[1]) |> collect()
+let fit = |m| {
+    let y = measured(m)
+    lm("y ~ 0 + Sex + A + B + C + D", table(m |> enumerate() |> map(|r| {Sex: r[1][0], A: r[1][1], B: r[1][2], C: r[1][3], D: r[1][4], y: y[r[0]]})))
+}
+println(f"mixed up: {try { fit(mixed) } catch e { e }}")
+let good = fit(balanced)
+println(f"balanced: {zip(terms, good.coefficients) |> map(|t| f"{t[0]} {t[1]:.2f}") |> join(" ")}")
+
+# Two answers that fit equally well.
+let y = measured(mixed)
+let means = [0, 2, 4, 6] |> map(|i| (y[i] + y[i + 1]) / 2)
+let answers = table([0, 2, 100] |> map(|sex| {
+    let effects = [sex, means[0], means[1], means[2] - sex, means[3] - sex]
+    let left = zip(y, times(mixed, effects)) |> map(|p| (p[0] - p[1]) ** 2) |> sum()
+    {sex: sex, A: means[0], B: means[1], C: means[2] - sex, D: means[3] - sex, residual_ss: left}
+}))
+answers |> each(|a| println(f"sex effect {a.sex}: C {a.C:.2f}, D {a.D:.2f}, residual sum of squares {a.residual_ss:.4f}"))
+
+# Save the results.
+write_csv(table([["three equations", equations], ["mixed up", mixed], ["balanced", balanced]] |> map(|d| {design: d[0], columns: len(d[1][0]), rank: rank(matrix(d[1]))})), "ranks.csv")
+write_csv(table(range(0, 5) |> map(|i| {term: terms[i], truth: truth[i], estimate: good.coefficients[i]})), "balanced.csv")
+write_csv(answers, "answers.csv")
+println("saved ranks.csv balanced.csv answers.csv")

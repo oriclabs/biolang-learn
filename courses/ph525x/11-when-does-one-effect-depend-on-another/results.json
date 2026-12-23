@@ -1,0 +1,465 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses bc764e05",
+      "system": "win32 x64",
+      "inputs": "b03d8f62d03f2a24",
+      "seconds": 0.3,
+      "output": "L1pull: 34 values, mean 0.9215, SD 0.268\nL1push: 34 values, mean 0.4074, SD 0.167\nL2pull: 15 values, mean 1.1453, SD 0.178\nL2push: 15 values, mean 0.5273, SD 0.047\nL3pull: 52 values, mean 1.2738, SD 0.253\nL3push: 52 values, mean 0.3760, SD 0.050\nL4pull: 40 values, mean 1.4007, SD 0.148\nL4push: 40 values, mean 0.4908, SD 0.223\nleg pair L1: pull 0.9215, push - pull -0.5141, p-value 5.7e-14\n(Intercept): 1.0539, standard error 0.0282\ntypepush: -0.7790, standard error 0.0248\nlegL2: 0.1719, standard error 0.0457\nlegL3: 0.1605, standard error 0.0325\nlegL4: 0.2813, standard error 0.0344\npush - pull, each leg pair weighted by its size: -0.7790\nL1push: model 0.2749, mean of the data 0.4074\nweights of the coefficients: 0 0 -1 1 0\nL3 - L2: -0.0114, standard error 0.0432, t -0.26\nby matrices: -0.0114, standard error 0.0432\n(Intercept): 0.9215, standard error 0.0327, p-value 4.9e-83\ntypepush: -0.5141, standard error 0.0462, p-value 5.4e-24\nlegL2: 0.2239, standard error 0.0590, p-value 1.8e-04\nlegL3: 0.3524, standard error 0.0420, p-value 2.6e-15\nlegL4: 0.4793, standard error 0.0444, p-value 7.5e-23\ntypepush:legL2: -0.1039, standard error 0.0835, p-value 0.21\ntypepush:legL3: -0.3838, standard error 0.0594, p-value 4.7e-10\ntypepush:legL4: -0.3959, standard error 0.0628, p-value 1.2e-09\npush - pull in L2: -0.6180, standard error 0.0695\npush - pull in L3 against L2: -0.2799, standard error 0.0789, p-value 4.6e-04\ntype: df 1, sum of squares 42.783, F 1179.7, p-value 2.8e-101\nleg: df 3, sum of squares 2.921, F 26.8, p-value 3.0e-15\ntype:leg: df 3, sum of squares 2.098, F 19.3, p-value 2.3e-11\nsum of squares: 57.739 with the mean only, 14.956 with the type, 42.783 less\npush - pull in L2: -0.6180; in L3 against L2: -0.2799, p-value 4.6e-04\nsaved groups.csv coefficients.csv contrasts.csv anova.csv",
+      "tables": "794dc68b6d6d8133"
+    },
+    "r-contrast": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.25.0",
+      "system": "win32 x64",
+      "inputs": "ed79ee71f32db2b0",
+      "seconds": 4.2,
+      "output": "L1pull: 34 values, mean 0.9215, SD 0.268\nL1push: 34 values, mean 0.4074, SD 0.167\nL2pull: 15 values, mean 1.1453, SD 0.178\nL2push: 15 values, mean 0.5273, SD 0.047\nL3pull: 52 values, mean 1.2738, SD 0.253\nL3push: 52 values, mean 0.3760, SD 0.050\nL4pull: 40 values, mean 1.4007, SD 0.148\nL4push: 40 values, mean 0.4908, SD 0.223\nleg pair L1: pull 0.9215, push - pull -0.5141, p-value 5.7e-14\n(Intercept): 1.0539, standard error 0.0282\ntypepush: -0.7790, standard error 0.0248\nlegL2: 0.1719, standard error 0.0457\nlegL3: 0.1605, standard error 0.0325\nlegL4: 0.2813, standard error 0.0344\npush - pull, each leg pair weighted by its size: -0.7790\nL1push: model 0.2749, mean of the data 0.4074\nweights of the coefficients: 0 0 -1 1 0 \nL3 - L2: -0.0114, standard error 0.0432, t -0.26\nby matrices: -0.0114, standard error 0.0432\n(Intercept): 0.9215, standard error 0.0327, p-value 4.9e-83\ntypepush: -0.5141, standard error 0.0462, p-value 5.4e-24\nlegL2: 0.2239, standard error 0.0590, p-value 0.00018\nlegL3: 0.3524, standard error 0.0420, p-value 2.6e-15\nlegL4: 0.4793, standard error 0.0444, p-value 7.5e-23\ntypepush:legL2: -0.1039, standard error 0.0835, p-value 0.21\ntypepush:legL3: -0.3838, standard error 0.0594, p-value 4.7e-10\ntypepush:legL4: -0.3959, standard error 0.0628, p-value 1.2e-09\npush - pull in L2: -0.6180, standard error 0.0695\npush - pull in L3 against L2: -0.2799, standard error 0.0789, p-value 0.00046\ntype: df 1, sum of squares 42.783, F 1179.7, p-value 2.8e-101\nleg: df 3, sum of squares 2.921, F 26.8, p-value 3e-15\ntype:leg: df 3, sum of squares 2.098, F 19.3, p-value 2.3e-11\nsum of squares: 57.739 with the mean only, 14.956 with the type, 42.783 less\npush - pull in L2: -0.6180; in L3 against L2: -0.2799, p-value 0.00046\nsaved groups.csv coefficients.csv contrasts.csv anova.csv",
+      "tables": "fd65e775f6e1d7bd"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.15.0",
+      "system": "win32 x64",
+      "inputs": "1e55db3526f2a873",
+      "seconds": 5.8,
+      "output": "L1pull: 34 values, mean 0.9215, SD 0.268\nL1push: 34 values, mean 0.4074, SD 0.167\nL2pull: 15 values, mean 1.1453, SD 0.178\nL2push: 15 values, mean 0.5273, SD 0.047\nL3pull: 52 values, mean 1.2738, SD 0.253\nL3push: 52 values, mean 0.3760, SD 0.050\nL4pull: 40 values, mean 1.4007, SD 0.148\nL4push: 40 values, mean 0.4908, SD 0.223\nleg pair L1: pull 0.9215, push - pull -0.5141, p-value 5.7e-14\n(Intercept): 1.0539, standard error 0.0282\ntypepush: -0.7790, standard error 0.0248\nlegL2: 0.1719, standard error 0.0457\nlegL3: 0.1605, standard error 0.0325\nlegL4: 0.2813, standard error 0.0344\npush - pull, each leg pair weighted by its size: -0.7790\nL1push: model 0.2749, mean of the data 0.4074\nweights of the coefficients: 0 0 -1 1 0\nL3 - L2: -0.0114, standard error 0.0432, t -0.26\nby matrices: -0.0114, standard error 0.0432\n(Intercept): 0.9215, standard error 0.0327, p-value 4.9e-83\ntypepush: -0.5141, standard error 0.0462, p-value 5.4e-24\nlegL2: 0.2239, standard error 0.0590, p-value 0.00018\nlegL3: 0.3524, standard error 0.0420, p-value 2.6e-15\nlegL4: 0.4793, standard error 0.0444, p-value 7.5e-23\ntypepush:legL2: -0.1039, standard error 0.0835, p-value 0.21\ntypepush:legL3: -0.3838, standard error 0.0594, p-value 4.7e-10\ntypepush:legL4: -0.3959, standard error 0.0628, p-value 1.2e-09\npush - pull in L2: -0.6180, standard error 0.0695\npush - pull in L3 against L2: -0.2799, standard error 0.0789, p-value 0.00046\ntype: df 1, sum of squares 42.783, F 1179.7, p-value 2.8e-101\nleg: df 3, sum of squares 2.921, F 26.8, p-value 3e-15\ntype:leg: df 3, sum of squares 2.098, F 19.3, p-value 2.3e-11\nsum of squares: 57.739 with the mean only, 14.956 with the type, 42.783 less\npush - pull in L2: -0.6180; in L3 against L2: -0.2799, p-value 0.00046\nsaved groups.csv coefficients.csv contrasts.csv anova.csv",
+      "tables": "01f271011dc402a0"
+    }
+  },
+  "comparisons": {
+    "r-contrast": [
+      {
+        "table": "groups.csv",
+        "column": "n",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "mean",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 9.539100355985091e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "sd",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.330385788733765e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 3.1602815138257126e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "std_error",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 2.4992862102543476e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 2.1994978024041912e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 7.127171892785984e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "contrasts.csv",
+        "column": "estimate",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.616829647512364e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "contrasts.csv",
+        "column": "std_error",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 7.982943117232992e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "contrasts.csv",
+        "column": "t",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.0019224551635353e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "contrasts.csv",
+        "column": "p",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.857271423576265e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 7.40901905869811e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 7.297957691323986e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 8.475345341756513e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.1324785022542948e-13,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "groups.csv",
+        "column": "n",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "mean",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.3627286222835855e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "sd",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 1.4464806982588612e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "std_error",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 2.5641145090967e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 9.575078034437524e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 5.3079496190587964e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "contrasts.csv",
+        "column": "estimate",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 2.3354206019623036e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "contrasts.csv",
+        "column": "std_error",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.995735779308248e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "contrasts.csv",
+        "column": "t",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 2.5983777525712427e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "contrasts.csv",
+        "column": "p",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.6270672186722065e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.350587764598379e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.350587764598379e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.527399135928161e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.200450534471357e-14,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "friction.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/friction.svg"
+      },
+      "r-contrast": {
+        "state": "SAVED",
+        "file": "figures/r-contrast-friction.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-friction.svg"
+      }
+    },
+    "matrix_one.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/matrix_one.svg"
+      },
+      "r-contrast": {
+        "state": "SAVED",
+        "file": "figures/r-contrast-matrix_one.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-matrix_one.svg"
+      }
+    },
+    "arrows_one.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/arrows_one.svg"
+      },
+      "r-contrast": {
+        "state": "SAVED",
+        "file": "figures/r-contrast-arrows_one.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-arrows_one.svg"
+      }
+    },
+    "matrix_two.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/matrix_two.svg"
+      },
+      "r-contrast": {
+        "state": "SAVED",
+        "file": "figures/r-contrast-matrix_two.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-matrix_two.svg"
+      }
+    },
+    "arrows_two.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/arrows_two.svg"
+      },
+      "r-contrast": {
+        "state": "SAVED",
+        "file": "figures/r-contrast-arrows_two.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-arrows_two.svg"
+      }
+    },
+    "matrix_interactions.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/matrix_interactions.svg"
+      },
+      "r-contrast": {
+        "state": "SAVED",
+        "file": "figures/r-contrast-matrix_interactions.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-matrix_interactions.svg"
+      }
+    },
+    "arrows_interactions.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/arrows_interactions.svg"
+      },
+      "r-contrast": {
+        "state": "SAVED",
+        "file": "figures/r-contrast-arrows_interactions.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-arrows_interactions.svg"
+      }
+    },
+    "matrix_groups.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/matrix_groups.svg"
+      },
+      "r-contrast": {
+        "state": "SAVED",
+        "file": "figures/r-contrast-matrix_groups.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-matrix_groups.svg"
+      }
+    },
+    "arrows_groups.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/arrows_groups.svg"
+      },
+      "r-contrast": {
+        "state": "SAVED",
+        "file": "figures/r-contrast-arrows_groups.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-arrows_groups.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "a07c7824b96ab933"
+  },
+  "problems": []
+}

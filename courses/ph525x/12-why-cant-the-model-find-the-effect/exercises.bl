@@ -1,0 +1,14 @@
+# The answers to the exercises.
+let design = |groups| {
+    let samples = table(range(0, 12) |> map(|i| {batch: f"b{int(i / 4) + 1}", group: groups[i]}))
+    model_matrix(samples, "~ batch + group")
+}
+let said = |m| f"rank {rank(m)}, {ncol(m)} columns"
+let c = "control"
+let p = "patient"
+
+# 1. The patients are the samples of batches 2 and 3 together.
+println(f"1. {said(design([c, c, c, c, p, p, p, p, p, p, p, p]))}")
+
+# 2. Two batches with both groups are enough.
+println(f"2. {said(design([p, c, c, c, c, p, p, p, p, p, p, p]))}")

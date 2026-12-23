@@ -1,0 +1,10 @@
+# The answers to the exercises.
+let mice = read_csv("data/femaleMiceWeights.csv")
+
+# 1. The mean of the high-fat mice, and how much less the others weigh.
+let turned = lm("Bodyweight ~ Diet", mice, {reference: {Diet: "hf"}}).coefficients
+println(f"1. {turned[0]:.2f} and {turned[1]:.2f}")
+
+# 2. The mean of each group.
+let means = lm("Bodyweight ~ 0 + Diet", mice).coefficients
+println(f"2. {means[0]:.2f} and {means[1]:.2f}")
