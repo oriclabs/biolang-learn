@@ -1,0 +1,22 @@
+# The answers to the exercises.
+let data = read_rdata("data/GSE5859Subset.rda")
+let values = data.geneExpression
+let samples = data.sampleInfo |> to_records()
+let sex = samples |> map(|s| f"{int(s.group)}")
+let chr = data.geneAnnotation |> col("CHR")
+let report = |p| {
+    let q = q_values(p).q_values
+    let called = range(0, len(q)) |> filter(|g| q[g] < 0.1)
+    f"{len(called)} genes, {called |> count_if(|g| chr[g] == "chrY")} on chromosome Y"
+}
+
+# 1. Take the month out of the values with ComBat, but forget to say that the sex must stay.
+let month = samples |> map(|s| substr(s.date, 5, 2))
+println(f"1. {report(row_ttest(combat(values, month), sex) |> col("p_value"))}")
+
+# 2. Take only the first component out.
+let middle = row_means(values)
+let centred = matrix(range(0, nrow(values)) |> map(|g| range(0, 24) |> map(|j| matrix_at(values, g, j) - middle[g])))
+let s = svd(centred)
+let left = matrix(range(0, nrow(values)) |> map(|g| range(0, 24) |> map(|j| matrix_at(centred, g, j) - matrix_at(s.u, g, 0) * s.d[0] * matrix_at(s.vt, 0, j))))
+println(f"2. {report(row_ttest(left, sex) |> col("p_value"))}")

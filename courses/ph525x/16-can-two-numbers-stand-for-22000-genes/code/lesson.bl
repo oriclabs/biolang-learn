@@ -1,0 +1,115 @@
+# Can two numbers stand for 22,000 genes? The singular value decomposition finds the directions in which samples differ most.
+# The first two make a map.
+
+let base = {theme: "base", base_size: 16, width: 700, height: 500, legend: false}
+let square = {width: 525, height: 525}
+let open = {geom: "point", shape: "circle open", size: 3}
+let dots = |values, ylabel, file| save_svg(layered_plot(table({index: range(1, len(values) + 1), value: values}), {...base, x: "index", y: "value", xlabel: "Index", ylabel: ylabel, layers: [open]}), file)
+let shares = |d| d |> map(|v| v * v / sum(d |> map(|w| w * w)))
+# Component i of every sample: its place along direction i. The sign means nothing: here the first sample is positive.
+let component = |s, i| {
+    let sign = if matrix_at(s.vt, i, 0) < 0 { -1 } else { 1 }
+    range(0, ncol(s.vt)) |> map(|j| sign * s.d[i] * matrix_at(s.vt, i, j))
+}
+
+# Let the SVD find the rotation.
+# The twins of the last lesson, as R's mvrnorm() gives them after set.seed(1).
+set_seed(1, {generator: "R"})
+let along = rnorm(100) |> map(|v| v * sqrt(1.95 / 2))
+let across = rnorm(100) |> map(|v| v * sqrt(0.05 / 2))
+let y = matrix([range(0, 100) |> map(|i| along[i] - across[i]), range(0, 100) |> map(|i| along[i] + across[i])])
+let s = svd(y)
+let u = [[0, 0], [0, 1], [1, 0], [1, 1]] |> map(|p| f"{abs(matrix_at(s.u, p[0], p[1])) * sqrt(2):.3f}")
+println(f"the rotation times the square root of 2, without signs: {join(u, " ")}")
+save_svg(layered_plot(table({a: component(s, 0), b: component(s, 1)}), {...base, x: "a", y: "b", xlabel: "PC1", ylabel: "PC2", x_limits: [-3.24, 3.24], y_limits: [-3.24, 3.24], layers: [open]}), "twins.svg")
+println(f"the first component holds {shares(s.d)[0] * 100:.1f}% of the sum of squares")
+
+# Rebuild 500 genes from their components.
+let data = read_rdata("data/tissuesGeneExpression.rda")
+let e = data.e
+let n = ncol(e)
+let standard = |v| {
+    let m = mean(v)
+    let sd = stdev(v)
+    v |> map(|x| (x - m) / sd)
+}
+let genes = sample(range(0, nrow(e)), 500, {r_seed: 1})
+let Y = matrix(genes |> map(|g| standard(range(0, n) |> map(|j| matrix_at(e, g, j)))))
+let whole = svd(Y)
+# The genes again, from their first k components: U times D times V.
+let rebuilt = |k| {
+    let first = matrix(range(0, 500) |> map(|g| range(0, k) |> map(|i| matrix_at(whole.u, g, i) * whole.d[i])))
+    mat_mul(first, matrix(range(0, k) |> map(|i| range(0, n) |> map(|j| matrix_at(whole.vt, i, j)))))
+}
+let error = |k| {
+    let again = rebuilt(k)
+    range(0, n) |> map(|j| range(0, 500) |> map(|g| matrix_at(Y, g, j) - matrix_at(again, g, j)))
+}
+let largest = |k| {
+    let most = error(k) |> flatten() |> map(|v| abs(v)) |> max()
+    if most < 1e-10 { "none" } else { f"{most}" }
+}
+println(f"largest error with 189 components: {largest(189)}; with 185: {largest(185)}")
+let share = shares(whole.d) |> map(|v| v * 100)
+dots(whole.d, "s$d", "singular_values.svg")
+dots(share, "Percent variability explained", "explained.svg")
+save_svg(layered_plot(table({index: range(1, n + 1), total: cumsum(share)}), {...base, x: "index", y: "total", xlabel: "Index", ylabel: "Percent variability explained", y_limits: [-4, 104], layers: [{geom: "line", color: "black"}]}), "explained_total.svg")
+let residuals = error(95)
+let all_values = range(0, n) |> flat_map(|j| range(0, 500) |> map(|g| matrix_at(Y, g, j)))
+let ends = [quantile(all_values, 0.01), quantile(all_values, 0.99)]
+let pad = 0.04 * (ends[1] - ends[0])
+let boxes = range(0, n) |> flat_map(|j| residuals[j] |> map(|r| {sample: f"{j + 1}", r: r}))
+save_svg(layered_plot(table(boxes), {...base, x: "sample", y: "r", x_levels: range(1, n + 1) |> map(|j| f"{j}"), y_limits: [ends[0] - pad, ends[1] + pad], xlabel: "", ylabel: "", layers: [{geom: "boxplot", whiskers: "range", fill: "lightgrey"}]}), "residuals.svg")
+let lost = variance(flatten(residuals)) / variance(all_values)
+println(f"first component {share[0]:.1f}%, first ten {sum(take(share, 10)):.1f}%; with 95 components {lost * 100:.1f}% is lost, from D {sum(drop(share, 95)):.1f}%")
+
+# See what repeated columns do.
+set_seed(1, {generator: "R"})
+let first_share = |columns| {
+    let x = rnorm(100)
+    let noise = rnorm(100 * columns, 0, 0.01)
+    shares(svd(matrix(range(0, 100) |> map(|i| range(0, columns) |> map(|j| x[i] + noise[i + 100 * j])))).d)[0]
+}
+let two = first_share(2)
+let many = first_share(25)
+println(f"first component of 2 equal columns: {two * 100:.4f}%, of 25: {many * 100:.4f}%")
+
+# Draw a map of the samples.
+let chosen = range(0, n) |> filter(|j| ["kidney", "colon", "liver"] |> contains(data.tissue[j]))
+let group = chosen |> map(|j| data.tissue[j])
+let mat = select_cols(e, chosen)
+let middle = row_means(mat)
+let map_of = svd(matrix(range(0, nrow(mat)) |> map(|g| range(0, len(chosen)) |> map(|j| matrix_at(mat, g, j) - middle[g]))))
+let pc = range(0, 4) |> map(|i| component(map_of, i))
+let draw_map = |a, b, xlabel, ylabel, file| save_svg(layered_plot(table({a: a, b: b, tissue: group}), {...base, ...square, legend: true, x: "a", y: "b", color_by: "tissue", palette: ["#1B9E77", "#D95F02", "#7570B3"], xlabel: xlabel, ylabel: ylabel, legend_title: "",
+    layers: [{geom: "point", size: 3}]}), file)
+draw_map(pc[0], pc[1], "PC1", "PC2", "map.svg")
+let explained = shares(map_of.d)
+dots(explained, "s$d^2/sum(s$d^2)", "explained_tissues.svg")
+draw_map(pc[2], pc[3], "PC3", "PC4", "map_3_4.svg")
+println(f"{len(group)} samples; components 1 and 2 hold {explained[0] * 100:.1f}% and {explained[1] * 100:.1f}%, 3 and 4 {explained[2] * 100:.1f}% and {explained[3] * 100:.1f}%")
+
+# Draw it from the distances alone.
+let d = dist_matrix(transpose(mat), "euclidean")
+let scaled = cmdscale(d, 2).points
+let mds = range(0, 2) |> map(|i| {
+    let v = range(0, len(group)) |> map(|j| matrix_at(scaled, j, i))
+    if v[0] < 0 { v |> map(|x| 0 - x) } else { v }
+})
+draw_map(mds[0], mds[1], "First dimension", "Second dimension", "map_distances.svg")
+let same = |i| layered_plot(table({a: mds[i], b: pc[i]}), {...base, ...square, x: "a", y: "b", title: f"PC {i + 1}", xlabel: "mds[, i]", ylabel: "s$d[i] * s$v[, i]", layers: [open, {geom: "abline", color: "black"}]})
+save_svg(plot_grid([same(0), same(1)], {columns: 2, width: 1050, height: 525, tight: true, panel_labels: ["", ""]}), "same_map.svg")
+let difference = range(0, 2) |> flat_map(|i| range(0, len(group)) |> map(|j| abs(mds[i][j] - pc[i][j]))) |> max()
+println(f"largest difference between the two maps: {if difference < 1e-6 { "none" } else { "some" }}")
+let flat = dist_matrix(transpose(matrix([pc[0], pc[1]])), "euclidean")
+let pairs = |m| range(0, len(group)) |> flat_map(|i| range(i + 1, len(group)) |> map(|j| matrix_at(m, i, j)))
+let correlation = cor(pairs(d), pairs(flat))
+println(f"correlation of the distances on the map with the true ones: {correlation:.3f}")
+
+# Save the results.
+let totals = cumsum(share)
+write_csv(table(range(0, 20) |> map(|i| {component: i + 1, d: whole.d[i], percent: share[i], total: totals[i]})), "components.csv")
+write_csv(table(range(0, len(group)) |> map(|j| {sample: replace(colnames(e)[chosen[j]], ".CEL.gz", ""), tissue: group[j], PC1: pc[0][j], PC2: pc[1][j], PC3: pc[2][j], PC4: pc[3][j]})), "map.csv")
+write_csv(table([["lost with 95 components", lost], ["2 equal columns", two], ["25 equal columns", many], ["component 1 of the tissues", explained[0]], ["component 2 of the tissues", explained[1]], ["correlation of the distances", correlation]]
+    |> map(|a| {what: a[0], value: a[1]})), "answers.csv")
+println("saved components.csv map.csv answers.csv")

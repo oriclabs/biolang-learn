@@ -1,0 +1,370 @@
+{
+  "schema": 3,
+  "id": "ph525x-confounding",
+  "type": "lesson",
+  "title": "What else differs between your groups?",
+  "summary": "See an unfair difference vanish when the data are split, then find out that two populations were measured in different years, and use principal components to track down the batches.",
+  "category": "Statistics",
+  "tags": [
+    "confounding",
+    "batch effect",
+    "Simpson's paradox",
+    "principal components",
+    "exploratory analysis"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson on many tests at once",
+    "The lesson on the singular value decomposition"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 17
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapters \"Confounding\" and \"Discovering batch effects with EDA\". The counts with Bonferroni's correction are added. The chromosomes come from the table of GSE5859Subset instead of two annotation packages. The text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/admissions.csv",
+      "title": "Admissions to six majors in Berkeley, 1973",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/admissions.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 170,
+      "sha256": "c3d896d79d48d99adb7361d3784f4fd87e3dc8c6e162b0ef93e5a0b2c459b0ac"
+    },
+    {
+      "path": "data/GSE5859.rda",
+      "title": "Expression of 8,793 genes in 208 blood samples",
+      "url": "https://raw.githubusercontent.com/genomicsclass/GSE5859/3d8cdd754c0b8cdd7053803803f30fc84d076e51/data/GSE5859.rda",
+      "page": "https://github.com/genomicsclass/GSE5859",
+      "bytes": 13654286,
+      "sha256": "a43fd2252a120cdee34f6b39d2747a0aae6258e7ffe8995e10b1d1109ddf64dd"
+    },
+    {
+      "path": "data/GSE5859Subset.rda",
+      "title": "Expression of 8,793 genes in 24 people, with the genes' chromosomes",
+      "url": "https://raw.githubusercontent.com/genomicsclass/GSE5859Subset/8ada5f4f64c4a267da87744607890879d6ed5f08/data/GSE5859Subset.rda",
+      "page": "https://github.com/genomicsclass/GSE5859Subset",
+      "bytes": 1735719,
+      "sha256": "7f698dc16415a35b96041978fcb957c274b976f9b672bc4dc9772543128036f5"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Confounding",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/batch/confounding.Rmd"
+    },
+    {
+      "title": "Discovering batch effects with EDA",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/batch/eda_with_pca.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib-bioconductor",
+      "name": "R",
+      "tool": "rafalib, genefilter, qvalue, limma and sva",
+      "file": "reference/confounding.R",
+      "run": "Rscript confounding.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy-rdata",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "majors.csv",
+      "rows": "majors",
+      "what": "Percent admitted, and share of the students, by major",
+      "columns": [
+        "men",
+        "women",
+        "men_applied",
+        "women_applied"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "The first 20 components and the month",
+      "columns": [
+        "explained",
+        "independent",
+        "r2",
+        "f"
+      ]
+    },
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "The samples",
+      "columns": [
+        "year",
+        "population",
+        "sex",
+        "chrY",
+        "PC1",
+        "PC2"
+      ]
+    },
+    {
+      "file": "answers.csv",
+      "rows": "answers",
+      "what": "The numbers in the text",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "easy_majors.svg",
+      "what": "Which majors men and women went to",
+      "step": "Compare them major by major.",
+      "references": {
+        "rafalib-bioconductor": "easy_majors.svg",
+        "pandas-scipy-rdata": "easy_majors.svg"
+      },
+      "numbers": "majors.csv"
+    },
+    {
+      "file": "people.png",
+      "what": "Every person: admitted in green",
+      "step": "Compare them major by major.",
+      "references": {
+        "rafalib-bioconductor": "people.png",
+        "pandas-scipy-rdata": "people.png"
+      }
+    },
+    {
+      "file": "people_by_major.png",
+      "what": "Every person, by major",
+      "step": "Compare them major by major.",
+      "references": {
+        "rafalib-bioconductor": "people_by_major.png",
+        "pandas-scipy-rdata": "people_by_major.png"
+      }
+    },
+    {
+      "file": "by_major.svg",
+      "what": "Percent admitted by major",
+      "step": "Compare them major by major.",
+      "references": {
+        "rafalib-bioconductor": "by_major.svg",
+        "pandas-scipy-rdata": "by_major.svg"
+      },
+      "numbers": "majors.csv"
+    },
+    {
+      "file": "volcanoes.png",
+      "what": "Differences between populations, and between years",
+      "step": "Compare two groups of people, and two years.",
+      "references": {
+        "rafalib-bioconductor": "volcanoes.png",
+        "pandas-scipy-rdata": "volcanoes.png"
+      }
+    },
+    {
+      "file": "sex.svg",
+      "what": "Average of the genes on chromosome Y",
+      "step": "Clean the samples and find their sex.",
+      "references": {
+        "rafalib-bioconductor": "sex.svg",
+        "pandas-scipy-rdata": "sex.svg"
+      }
+    },
+    {
+      "file": "correlations.svg",
+      "what": "Correlation of every pair of samples",
+      "step": "Look at all samples at once.",
+      "references": {
+        "rafalib-bioconductor": "correlations.svg",
+        "pandas-scipy-rdata": "correlations.svg"
+      }
+    },
+    {
+      "file": "explained_null.svg",
+      "what": "Share of each component in random numbers",
+      "step": "Look at all samples at once.",
+      "references": {
+        "rafalib-bioconductor": "explained_null.svg",
+        "pandas-scipy-rdata": "explained_null.svg"
+      }
+    },
+    {
+      "file": "explained.svg",
+      "what": "Share of each component in the data",
+      "step": "Look at all samples at once.",
+      "references": {
+        "rafalib-bioconductor": "explained.svg",
+        "pandas-scipy-rdata": "explained.svg"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "map_populations.svg",
+      "what": "The first two components, by population",
+      "step": "Look at all samples at once.",
+      "references": {
+        "rafalib-bioconductor": "map_populations.svg",
+        "pandas-scipy-rdata": "map_populations.svg"
+      },
+      "numbers": "samples.csv"
+    },
+    {
+      "file": "map_years.svg",
+      "what": "The first two components, by year",
+      "step": "Look at all samples at once.",
+      "references": {
+        "rafalib-bioconductor": "map_years.svg",
+        "pandas-scipy-rdata": "map_years.svg"
+      },
+      "numbers": "samples.csv"
+    },
+    {
+      "file": "months.png",
+      "what": "The first four components by month",
+      "step": "Ask which components follow the month.",
+      "references": {
+        "rafalib-bioconductor": "months.png",
+        "pandas-scipy-rdata": "months.png"
+      }
+    },
+    {
+      "file": "month_r2.svg",
+      "what": "How much of each component the month explains",
+      "step": "Ask which components follow the month.",
+      "references": {
+        "rafalib-bioconductor": "month_r2.svg",
+        "pandas-scipy-rdata": "month_r2.svg"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "month_f.svg",
+      "what": "The F-test of each component",
+      "step": "Ask which components follow the month.",
+      "references": {
+        "rafalib-bioconductor": "month_f.svg",
+        "pandas-scipy-rdata": "month_f.svg"
+      }
+    }
+  ],
+  "columns": {
+    "men": "Men, %",
+    "women": "Women, %",
+    "men_applied": "Share of the men, %",
+    "women_applied": "Share of the women, %",
+    "explained": "Share",
+    "independent": "Share in random numbers",
+    "r2": "Adjusted R²",
+    "f": "F",
+    "year": "Year",
+    "population": "Population",
+    "sex": "Sex",
+    "chrY": "Chromosome Y",
+    "PC1": "PC1",
+    "PC2": "PC2",
+    "value": "Value"
+  },
+  "checks": [
+    {
+      "what": "Men admitted",
+      "pattern": "admitted: ([\\d.]+)% of the men"
+    },
+    {
+      "what": "Genes between the populations",
+      "pattern": "correction (\\d+) differ"
+    },
+    {
+      "what": "Genes between the years",
+      "pattern": "populations, (\\d+) between"
+    },
+    {
+      "what": "Components that follow the month",
+      "pattern": "; (\\d+) of 206 components"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Chi-square test of a table",
+        "chi_square_contingency(rows)",
+        "chisq.test(m)",
+        "chi2_contingency(rows)"
+      ],
+      [
+        "Correlation of the columns",
+        "cor_matrix(m)",
+        "cor(m)",
+        "np.corrcoef(m.T)"
+      ],
+      [
+        "Analysis of variance",
+        "anova(groups)",
+        "summary(aov(y ~ group))",
+        "f_oneway(*groups)"
+      ],
+      [
+        "Picture of a matrix",
+        "a tile layer with raster: true",
+        "image(m)",
+        "ax.imshow(m)"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree. The random data are R's after `set.seed(1)`.",
+    "**The chromosomes.** The course reads them from the packages hgfocus.db and Homo.sapiens. All our programs use the table of GSE5859Subset, which has the same genes.",
+    "**Colours and keys.** Python has its own colours and dots instead of the numbers 1 and 2. In the pictures of the people, BioLang and Python write Male and Female below instead of above.",
+    "**The last component.** It is empty, and its F depends on rounding. So the last point of two figures can differ, and we leave it out of the count.",
+    "**Slips in the course.** \"Percent that applies to major\" is computed from the admitted students. A caption says that red is negative in the picture of the correlations; blue is. The line in the last figure takes 206 instead of 186 degrees of freedom. And the text speaks of median expression on chromosome Y, while the code takes the mean."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "Jeter 0.310, Justice 0.270",
+      "80 genes"
+    ]
+  }
+}

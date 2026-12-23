@@ -1,0 +1,9 @@
+# The answers to the exercises.
+# The common variance, 0.0141, has the weight of 7.59 degrees of freedom.
+let better = |own, df| (7.59 * 0.0141 + df * own) / (7.59 + df)
+
+# 1. The gene has 4 degrees of freedom of its own, from 3 + 3 samples.
+println(f"1. {sqrt(better(pow(0.03, 2), 4)):.3f}")
+
+# 2. With 11 + 11 samples it has 20.
+println(f"2. {sqrt(better(pow(0.03, 2), 20)):.3f}")

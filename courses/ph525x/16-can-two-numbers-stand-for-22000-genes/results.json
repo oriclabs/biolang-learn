@@ -1,0 +1,353 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 2e78f4d4",
+      "system": "win32 x64",
+      "inputs": "d93d90b3dac2dc99",
+      "seconds": 5.2,
+      "output": "the rotation times the square root of 2, without signs: 1.001 0.999 0.999 1.001\nthe first component holds 97.2% of the sum of squares\nlargest error with 189 components: none; with 185: none\nfirst component 20.4%, first ten 67.0%; with 95 components 4.0% is lost, from D 4.0%\nfirst component of 2 equal columns: 99.9936%, of 25: 99.9895%\n99 samples; components 1 and 2 hold 33.9% and 18.7%, 3 and 4 9.3% and 5.2%\nlargest difference between the two maps: none\ncorrelation of the distances on the map with the true ones: 0.912\nsaved components.csv map.csv answers.csv",
+      "tables": "322c80adb177f192"
+    },
+    "rafalib": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.0.4",
+      "system": "win32 x64",
+      "inputs": "653a82600ea1eca3",
+      "seconds": 1.6,
+      "output": "the rotation times the square root of 2, without signs: 1.001 0.999 0.999 1.001\nthe first component holds 97.2% of the sum of squares\nlargest error with 189 components: none; with 185: none\nfirst component 20.4%, first ten 67.0%; with 95 components 4.0% is lost, from D 4.0%\nfirst component of 2 equal columns: 99.9936%, of 25: 99.9895%\n99 samples; components 1 and 2 hold 33.9% and 18.7%, 3 and 4 9.3% and 5.2%\nlargest difference between the two maps: none\ncorrelation of the distances on the map with the true ones: 0.912\nsaved components.csv map.csv answers.csv",
+      "tables": "9af2bacc0102e76b"
+    },
+    "pandas-scipy-rdata": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.1.0",
+      "system": "win32 x64",
+      "inputs": "141b69bb4662edaa",
+      "seconds": 3.6,
+      "output": "the rotation times the square root of 2, without signs: 1.001 0.999 0.999 1.001\nthe first component holds 97.2% of the sum of squares\nlargest error with 189 components: none; with 185: none\nfirst component 20.4%, first ten 67.0%; with 95 components 4.0% is lost, from D 4.0%\nfirst component of 2 equal columns: 99.9936%, of 25: 99.9895%\n99 samples; components 1 and 2 hold 33.9% and 18.7%, 3 and 4 9.3% and 5.2%\nlargest difference between the two maps: none\ncorrelation of the distances on the map with the true ones: 0.912\nsaved components.csv map.csv answers.csv",
+      "tables": "7f9a146f1fd43fa6"
+    }
+  },
+  "comparisons": {
+    "rafalib": [
+      {
+        "table": "components.csv",
+        "column": "d",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 2.0177435558147392e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "percent",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 3.1807510504265293e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "total",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 3.258487436608279e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "tissue",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "PC1",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": 1.8534678777710768e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "PC2",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": 2.602871617066707e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "PC3",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": 2.15134969611942e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "PC4",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": 2.1307560731827837e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.685795543520857e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy-rdata": [
+      {
+        "table": "components.csv",
+        "column": "d",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 2.0722706137141674e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "percent",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.358246858553158e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "total",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 3.3237662501207642e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "tissue",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "PC1",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": 1.8105341796567225e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "PC2",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": 2.6191742235219663e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "PC3",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": 2.40168701582237e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "map.csv",
+        "column": "PC4",
+        "rows": 99,
+        "same": 99,
+        "share": 1,
+        "typical": 2.134977788680608e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.331017866943282e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "twins.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/twins.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-twins.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-twins.svg"
+      }
+    },
+    "singular_values.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/singular_values.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-singular_values.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-singular_values.svg"
+      }
+    },
+    "explained.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/explained.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-explained.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-explained.svg"
+      }
+    },
+    "explained_total.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/explained_total.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-explained_total.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-explained_total.svg"
+      }
+    },
+    "residuals.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/residuals.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-residuals.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-residuals.svg"
+      }
+    },
+    "map.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-map.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-map.svg"
+      }
+    },
+    "explained_tissues.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/explained_tissues.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-explained_tissues.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-explained_tissues.svg"
+      }
+    },
+    "map_3_4.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map_3_4.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-map_3_4.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-map_3_4.svg"
+      }
+    },
+    "map_distances.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map_distances.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-map_distances.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-map_distances.svg"
+      }
+    },
+    "same_map.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/same_map.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-same_map.svg"
+      },
+      "pandas-scipy-rdata": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rdata-same_map.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "d5c9aeded0507a8e"
+  },
+  "problems": []
+}

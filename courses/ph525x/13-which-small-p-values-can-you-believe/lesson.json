@@ -1,0 +1,279 @@
+{
+  "schema": 3,
+  "id": "ph525x-multiple-testing",
+  "type": "lesson",
+  "title": "Which of 10,000 small p-values can you believe?",
+  "summary": "Simulate thousands of tests where the truth is known, count the mistakes, and compare Bonferroni's correction, the false discovery rate and q-values.",
+  "category": "Statistics",
+  "tags": [
+    "multiple testing",
+    "false discovery rate",
+    "Bonferroni",
+    "q-value",
+    "simulation"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson on the t-test"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 13
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Multiple testing\". The two large simulations repeat the experiment 200 times instead of 1,000. The text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/femaleControlsPopulation.csv",
+      "title": "Weights of 225 female mice on chow",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/femaleControlsPopulation.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 1329,
+      "sha256": "368ec7be8fb67cbe63ad4f3f81eaab2bf46a2efd45c84e33f7ee33b0bcb75d25"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Multiple testing",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/advinference/multiple_testing.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib-bioconductor",
+      "name": "R",
+      "tool": "rafalib, genefilter, qvalue, limma and sva",
+      "file": "reference/multiple.R",
+      "run": "Rscript multiple.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "runs.csv",
+      "rows": "runs",
+      "what": "Ten more runs",
+      "columns": [
+        "false_positives",
+        "true_positives"
+      ]
+    },
+    {
+      "file": "bars.csv",
+      "rows": "bars",
+      "what": "The histogram of the p-values",
+      "columns": [
+        "tests"
+      ]
+    },
+    {
+      "file": "best.csv",
+      "rows": "tests",
+      "what": "The 15 smallest p-values",
+      "columns": [
+        "test",
+        "p",
+        "fdr",
+        "q"
+      ]
+    },
+    {
+      "file": "answers.csv",
+      "rows": "answers",
+      "what": "The numbers in the text",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "shares.svg",
+      "what": "Share of false positives among tests with a p-value below 0.05",
+      "step": "Accept a share of mistakes.",
+      "references": {
+        "rafalib-bioconductor": "shares.svg",
+        "pandas-scipy": "shares.svg"
+      }
+    },
+    {
+      "file": "pvalues.svg",
+      "what": "Histogram of the p-values in 20 bars",
+      "step": "Accept a share of mistakes.",
+      "references": {
+        "rafalib-bioconductor": "pvalues.svg",
+        "pandas-scipy": "pvalues.svg"
+      },
+      "numbers": "bars.csv"
+    },
+    {
+      "file": "pvalues_fine.svg",
+      "what": "Histogram of the p-values in 100 bars",
+      "step": "Accept a share of mistakes.",
+      "references": {
+        "rafalib-bioconductor": "pvalues_fine.svg",
+        "pandas-scipy": "pvalues_fine.svg"
+      }
+    },
+    {
+      "file": "ranks.png",
+      "what": "Sorted p-values and the limit of Benjamini and Hochberg",
+      "step": "Choose the limit from the p-values.",
+      "references": {
+        "rafalib-bioconductor": "ranks.png",
+        "pandas-scipy": "ranks.png"
+      }
+    },
+    {
+      "file": "fdr.png",
+      "what": "P-values and adjusted p-values",
+      "step": "Choose the limit from the p-values.",
+      "references": {
+        "rafalib-bioconductor": "fdr.png",
+        "pandas-scipy": "fdr.png"
+      }
+    },
+    {
+      "file": "shares_bh.svg",
+      "what": "Share of false positives with Benjamini and Hochberg",
+      "step": "Check that it keeps its promise.",
+      "references": {
+        "rafalib-bioconductor": "shares_bh.svg",
+        "pandas-scipy": "shares_bh.svg"
+      }
+    },
+    {
+      "file": "pi0.svg",
+      "what": "The share of tests without an effect",
+      "step": "Estimate how many tests are null.",
+      "references": {
+        "rafalib-bioconductor": "pi0.svg",
+        "pandas-scipy": "pi0.svg"
+      }
+    },
+    {
+      "file": "qvalues.png",
+      "what": "P-values and q-values",
+      "step": "Estimate how many tests are null.",
+      "references": {
+        "rafalib-bioconductor": "qvalues.png",
+        "pandas-scipy": "qvalues.png"
+      }
+    }
+  ],
+  "columns": {
+    "false_positives": "False positives",
+    "true_positives": "True positives",
+    "tests": "Tests",
+    "test": "Test",
+    "p": "p-value",
+    "fdr": "Adjusted p-value",
+    "q": "q-value",
+    "value": "Value"
+  },
+  "checks": [
+    {
+      "what": "Significant with no effect at all",
+      "pattern": "no diet works: (\\d+)"
+    },
+    {
+      "what": "False positives",
+      "pattern": "false positives (\\d+) of 9000"
+    },
+    {
+      "what": "FDR of p below 0.05",
+      "pattern": "p-value below 0.05: FDR ([\\d.]+)"
+    },
+    {
+      "what": "Tests of Benjamini and Hochberg",
+      "pattern": "Benjamini-Hochberg: (\\d+) tests"
+    },
+    {
+      "what": "Tests with a q-value below 5%",
+      "pattern": "q-value below 5%: (\\d+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Adjusted p-values",
+        "p_adjust(p, \"BH\")",
+        "p.adjust(p, \"BH\")",
+        "false_discovery_control(p)"
+      ],
+      [
+        "Bonferroni",
+        "p_adjust(p, \"bonferroni\")",
+        "p.adjust(p, \"bonferroni\")",
+        "np.minimum(p * len(p), 1)"
+      ],
+      [
+        "q-values",
+        "q_values(p).q_values",
+        "qvalue(p)$qvalues",
+        "written out in the program"
+      ],
+      [
+        "A t-test for every row",
+        "row_ttest(m, groups)",
+        "genefilter::rowttests(m, groups)",
+        "ttest_ind(a, b, axis=1)"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree, because every program draws the mice that R draws after `set.seed(1)`.",
+    "**Fewer repeats.** The course repeats the large simulation 1,000 times. We do it 200 times in all programs, so the averages are a little less exact.",
+    "**The t-test.** For single tests the course uses R's `t.test`, which allows unequal variances. For whole tables it uses `rowttests`, which takes them as equal. We do the same in each place.",
+    "**Slips in the course.** The derivation of Šidák's limit solves for a chance of 0.01, while everything around it uses 0.05. That gives 0.000001 instead of 0.000005. The formula above it counts 1,000 tests instead of 10,000. The effect of the diets is called 3 ounces, but the weights are in grams. And a p-value is not the probability of a false positive, as one sentence says."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "200 p-values, limit 2.5e-06",
+      "Bonferroni 1, Benjamini-Hochberg 2"
+    ]
+  }
+}

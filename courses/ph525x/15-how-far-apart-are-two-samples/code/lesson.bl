@@ -1,0 +1,92 @@
+# How far apart are two samples? With thousands of genes the distance has the same formula as on a sheet of paper.
+# A few directions often keep nearly all of it.
+
+let base = {theme: "base", base_size: 16, width: 525, height: 525, legend: false}
+let open = {geom: "point", shape: "circle open", size: 3}
+
+# Measure the distance between two points.
+let corners = table({x: [0, 1, 1], y: [0, 0, 1]})
+let labels = table({x: [0, 1, -0.1, 1.1], y: [0.2, 1.2, 0, 1], text: ["(Ax,Ay)", "(Bx,By)", "A", "B"]})
+save_svg(layered_plot(corners, {...base, theme: "void", x: "x", y: "y", x_limits: [-0.31, 1.31], y_limits: [-0.31, 1.31], layers: [{geom: "point", size: 5},
+    {geom: "segment", data: table({x: [0, 1, 1], y: [0, 0, 1], xend: [1, 1, 0], yend: [0, 1, 0]}), xend: "xend", yend: "yend", color: "black"},
+    {geom: "text", data: labels, label: "text", text_size: 24}]}), "triangle.svg")
+println(f"from (0, 0) to (1, 1): {sqrt(pow(0 - 1, 2) + pow(0 - 1, 2)):.4f}")
+
+# Measure the distance between two samples.
+let data = read_rdata("data/tissuesGeneExpression.rda")
+let e = data.e
+let tissue = data.tissue
+println(f"{nrow(e)} genes, {ncol(e)} samples of {len(unique(tissue))} tissues")
+# A row for each sample: a point with 22,215 coordinates.
+let samples = transpose(e)
+let gaps = |i, j| range(0, nrow(e)) |> map(|g| matrix_at(e, g, i) - matrix_at(e, g, j))
+let distance = |i, j| sqrt(sum(gaps(i, j) |> map(|v| v * v)))
+let to_2 = distance(0, 1)
+let to_87 = distance(0, 86)
+println(f"{tissue[0]} to {tissue[1]}: {to_2:.2f}; {tissue[0]} to {tissue[86]}: {to_87:.2f}")
+let by_matrices = |i, j| {
+    let gap = matrix([gaps(i, j)])
+    sqrt(matrix_at(mat_mul(gap, transpose(gap)), 0, 0))
+}
+println(f"by matrices: {by_matrices(0, 1):.2f} and {by_matrices(0, 86):.2f}")
+
+# Measure all distances at once.
+let d = dist_matrix(samples, "euclidean")
+let n = len(tissue)
+println(f"{n * (n - 1) / 2:.0f} distances; samples 1 and 2: {matrix_at(d, 0, 1):.2f}, 1 and 87: {matrix_at(d, 0, 86):.2f}")
+let names = sort(unique(tissue))
+let of = |name| range(0, n) |> filter(|i| tissue[i] == name)
+let between = |a, b| mean(of(a) |> flat_map(|i| of(b) |> filter(|j| i != j) |> map(|j| matrix_at(d, i, j))))
+let nearest = range(0, n) |> map(|i| range(0, n) |> filter(|j| j != i) |> sort_by(|j| matrix_at(d, i, j)) |> first())
+let same = range(0, n) |> count_if(|i| tissue[nearest[i]] == tissue[i])
+println(f"the nearest sample is of the same tissue for {same} of {n}")
+
+# Turn two measurements into one.
+# Heights of 100 pairs of twins with a correlation of 0.95: normal numbers stretched along the two diagonals,
+# whose variances are 1.95 and 0.05. These are the numbers R's mvrnorm() gives after set.seed(1).
+set_seed(1, {generator: "R"})
+let along = rnorm(100) |> map(|v| v * sqrt(1.95 / 2))
+let across = rnorm(100) |> map(|v| v * sqrt(0.05 / 2))
+let y = range(0, 100) |> map(|i| [along[i] - across[i], along[i] + across[i]])
+let scatter = |z, xlabel, ylabel| layered_plot(table(range(0, 100) |> map(|i| {x: z[i][0], y: z[i][1]})), {...base, x: "x", y: "y", x_limits: [-3.24, 3.24], y_limits: [-3.24, 3.24], xlabel: xlabel, ylabel: ylabel,
+    layers: [open, {geom: "point", data: table(range(0, 2) |> map(|i| {x: z[i][0], y: z[i][1]})), color: "#D95F02", size: 3}]})
+let twins = scatter(y, "Twin 1 (standardized height)", "Twin 2 (standardized height)")
+save_svg(twins, "twins.svg")
+let side_by_side = |z, file| save_svg(plot_grid([twins, scatter(z, "Average height", "Difference in height")], {columns: 2, width: 1050, height: 525, tight: true, panel_labels: ["", ""]}), file)
+# All 4,950 distances between two points of a list.
+let distances = |z| {
+    let all = dist_matrix(matrix(z), "euclidean")
+    range(0, 99) |> flat_map(|i| range(i + 1, 100) |> map(|j| matrix_at(all, i, j)))
+}
+let true_distances = distances(y)
+println(f"first two pairs of twins: distance {true_distances[0]:.4f}")
+let averages = y |> map(|p| [(p[0] + p[1]) / 2, p[0] - p[1]])
+side_by_side(averages, "average_difference.svg")
+println(f"average and difference: distance {distances(averages)[0]:.4f}")
+
+# Keep the distances with a rotation.
+let turn = mat_scale(matrix([[1, 1], [1, -1]]), 1 / sqrt(2))
+let product = mat_mul(matrix(y), transpose(turn))
+let z = range(0, 100) |> map(|i| [matrix_at(product, i, 0), matrix_at(product, i, 1)])
+let rotated = distances(z)
+let against = |other, name, color, file| save_png(layered_plot(table({d: true_distances, other: other}), {...base, x: "d", y: "other", xlabel: "as.numeric(d)", ylabel: name, layers: [open, {geom: "abline", color: color}]}), file)
+against(rotated, "as.numeric(d2)", "#D95F02", "same_distances.png")
+side_by_side(z, "rotation.svg")
+let change = max(range(0, len(rotated)) |> map(|i| abs(true_distances[i] - rotated[i])))
+println(f"rotated: distance {rotated[0]:.4f}, largest change of any distance {round(change, 10):.0e}")
+
+# Drop one dimension.
+let one = distances(z |> map(|p| [p[0]]))
+against(one, "as.numeric(d3)", "black", "one_dimension.png")
+let correlation = cor(true_distances, one)
+println(f"one dimension: distance {one[0]:.4f}; correlation with the true distances {correlation:.4f}")
+let first = variance(z |> map(|p| p[0]))
+let kept = first / (first + variance(z |> map(|p| p[1])))
+println(f"the first dimension holds {kept * 100:.1f}% of the variance")
+
+# Save the results.
+write_csv(names |> reduce(|t, b| t |> mutate(b, names |> map(|a| between(a, b))), table({tissue: names})), "tissues.csv")
+write_csv(table(range(0, 10) |> map(|i| {pair: i + 1, twin1: y[i][0], twin2: y[i][1], first: z[i][0], second: z[i][1]})), "twins.csv")
+write_csv(table([["samples 1 and 2", to_2], ["samples 1 and 87", to_87], ["nearest is the same tissue", same], ["twins 1 and 2", true_distances[0]], ["twins 1 and 2 in one dimension", one[0]],
+    ["correlation", correlation], ["variance kept", kept]] |> map(|a| {what: a[0], value: a[1]})), "answers.csv")
+println("saved tissues.csv twins.csv answers.csv")

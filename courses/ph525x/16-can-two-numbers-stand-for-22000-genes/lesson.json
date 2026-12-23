@@ -1,0 +1,286 @@
+{
+  "schema": 3,
+  "id": "ph525x-svd-mds",
+  "type": "lesson",
+  "title": "Can two numbers stand for 22,000 genes?",
+  "summary": "Take gene expression apart with the singular value decomposition, rebuild it from fewer pieces, and draw a map of tissues in two ways.",
+  "category": "Statistics",
+  "tags": [
+    "singular value decomposition",
+    "principal components",
+    "multidimensional scaling",
+    "dimension reduction",
+    "gene expression"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson on distance"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 16
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapters \"Singular value decomposition\" and \"Multidimensional scaling plots\". The correlation between the map's distances and the true ones is added. The text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/tissuesGeneExpression.rda",
+      "title": "Expression of 22,215 genes in 189 samples of 7 tissues",
+      "url": "https://raw.githubusercontent.com/genomicsclass/tissuesGeneExpression/a43cf4b5c3755290cf4c59898c16cb044aa25179/data/tissuesGeneExpression.rda",
+      "page": "https://github.com/genomicsclass/tissuesGeneExpression",
+      "bytes": 31508043,
+      "sha256": "a9109d44462828d9b3b010090e421fd0b441023337cd8107e97ca51be3b50439"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Singular value decomposition",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/highdim/svd.Rmd"
+    },
+    {
+      "title": "Multidimensional scaling plots",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/highdim/mds.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib",
+      "name": "R",
+      "tool": "rafalib and MASS",
+      "file": "reference/svd.R",
+      "run": "Rscript svd.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy-rdata",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "The first 20 components of 500 genes",
+      "columns": [
+        "d",
+        "percent",
+        "total"
+      ]
+    },
+    {
+      "file": "map.csv",
+      "rows": "samples",
+      "what": "Where the samples lie",
+      "columns": [
+        "tissue",
+        "PC1",
+        "PC2",
+        "PC3",
+        "PC4"
+      ]
+    },
+    {
+      "file": "answers.csv",
+      "rows": "answers",
+      "what": "The numbers in the text",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "twins.svg",
+      "what": "The twins, turned by the SVD",
+      "step": "Let the SVD find the rotation.",
+      "references": {
+        "rafalib": "twins.svg",
+        "pandas-scipy-rdata": "twins.svg"
+      }
+    },
+    {
+      "file": "singular_values.svg",
+      "what": "The singular values",
+      "step": "Rebuild 500 genes from their components.",
+      "references": {
+        "rafalib": "singular_values.svg",
+        "pandas-scipy-rdata": "singular_values.svg"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "explained.svg",
+      "what": "Percent of the variability in each component",
+      "step": "Rebuild 500 genes from their components.",
+      "references": {
+        "rafalib": "explained.svg",
+        "pandas-scipy-rdata": "explained.svg"
+      }
+    },
+    {
+      "file": "explained_total.svg",
+      "what": "Percent of the variability in the first components together",
+      "step": "Rebuild 500 genes from their components.",
+      "references": {
+        "rafalib": "explained_total.svg",
+        "pandas-scipy-rdata": "explained_total.svg"
+      }
+    },
+    {
+      "file": "residuals.svg",
+      "what": "What 95 components leave over in each sample",
+      "step": "Rebuild 500 genes from their components.",
+      "references": {
+        "rafalib": "residuals.svg",
+        "pandas-scipy-rdata": "residuals.svg"
+      }
+    },
+    {
+      "file": "map.svg",
+      "what": "Map of the samples from the first two components",
+      "step": "Draw a map of the samples.",
+      "references": {
+        "rafalib": "map.svg",
+        "pandas-scipy-rdata": "map.svg"
+      },
+      "numbers": "map.csv"
+    },
+    {
+      "file": "explained_tissues.svg",
+      "what": "Share of the variability in each component of three tissues",
+      "step": "Draw a map of the samples.",
+      "references": {
+        "rafalib": "explained_tissues.svg",
+        "pandas-scipy-rdata": "explained_tissues.svg"
+      }
+    },
+    {
+      "file": "map_3_4.svg",
+      "what": "Components 3 and 4",
+      "step": "Draw a map of the samples.",
+      "references": {
+        "rafalib": "map_3_4.svg",
+        "pandas-scipy-rdata": "map_3_4.svg"
+      }
+    },
+    {
+      "file": "map_distances.svg",
+      "what": "Map of the samples from their distances",
+      "step": "Draw it from the distances alone.",
+      "references": {
+        "rafalib": "map_distances.svg",
+        "pandas-scipy-rdata": "map_distances.svg"
+      }
+    },
+    {
+      "file": "same_map.svg",
+      "what": "The two maps against each other",
+      "step": "Draw it from the distances alone.",
+      "references": {
+        "rafalib": "same_map.svg",
+        "pandas-scipy-rdata": "same_map.svg"
+      }
+    }
+  ],
+  "columns": {
+    "d": "Singular value",
+    "percent": "Percent",
+    "total": "Total percent",
+    "tissue": "Tissue",
+    "PC1": "PC1",
+    "PC2": "PC2",
+    "PC3": "PC3",
+    "PC4": "PC4",
+    "value": "Value"
+  },
+  "checks": [
+    {
+      "what": "Largest share of two columns",
+      "pattern": "2 equal columns: ([\\d.]+)%"
+    },
+    {
+      "what": "Lost with 95 components",
+      "pattern": "95 components ([\\d.]+)% is lost"
+    },
+    {
+      "what": "Share of the first component",
+      "pattern": "components 1 and 2 hold ([\\d.]+)%"
+    },
+    {
+      "what": "Correlation of the distances",
+      "pattern": "true ones: ([\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "SVD",
+        "svd(m)",
+        "svd(m)",
+        "np.linalg.svd(m, full_matrices=False)"
+      ],
+      [
+        "Directions of the samples",
+        "s.vt, one in each row",
+        "s$v, one in each column",
+        "vt, one in each row"
+      ],
+      [
+        "Map from distances",
+        "cmdscale(d, 2)",
+        "cmdscale(d)",
+        "written out in the program"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree, once the first sample is positive on every component.",
+    "**The signs.** A direction and its opposite are equally right, and programs choose freely. All programs here turn them so that the first sample is positive. So the course's own maps can look mirrored.",
+    "**The key of the figures.** BioLang puts it beside the plot, where it covers no sample."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "73.5%",
+      "1"
+    ]
+  }
+}

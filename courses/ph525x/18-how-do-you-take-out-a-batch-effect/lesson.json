@@ -1,0 +1,366 @@
+{
+  "schema": 3,
+  "id": "ph525x-batch-adjustment",
+  "type": "lesson",
+  "title": "How do you take out a batch effect?",
+  "summary": "Compare men and women measured in different months, and judge four corrections, a linear model, ComBat, removing components and surrogate variables, by genes whose answer is known.",
+  "category": "Statistics",
+  "tags": [
+    "batch effect",
+    "ComBat",
+    "surrogate variable analysis",
+    "linear model",
+    "gene expression"
+  ],
+  "level": "Advanced",
+  "minutes": 50,
+  "needs": [
+    "The lesson on confounding",
+    "The lesson on many tests at once"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 18
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapters \"Adjusting for batch effects with linear models\" and \"Modeling batch effects with factor analysis\". The exact test after SVA and the share of small autosomal p-values are added. The text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE5859Subset.rda",
+      "title": "Expression of 8,793 genes in 24 people, with the genes' chromosomes",
+      "url": "https://raw.githubusercontent.com/genomicsclass/GSE5859Subset/8ada5f4f64c4a267da87744607890879d6ed5f08/data/GSE5859Subset.rda",
+      "page": "https://github.com/genomicsclass/GSE5859Subset",
+      "bytes": 1735719,
+      "sha256": "7f698dc16415a35b96041978fcb957c274b976f9b672bc4dc9772543128036f5"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Adjusting for batch effects with linear models",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/batch/adjusting_with_linear_models.Rmd"
+    },
+    {
+      "title": "Modeling batch effects with factor analysis",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/batch/adjusting_with_factor_analysis.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib-bioconductor",
+      "name": "R",
+      "tool": "rafalib, genefilter, qvalue, limma and sva",
+      "file": "reference/adjusting.R",
+      "run": "Rscript adjusting.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy-rdata",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": [
+        {
+          "tables": [
+            "samples.csv"
+          ],
+          "columns": [
+            "SV4"
+          ],
+          "reason": "METHOD",
+          "least": 0.9
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "file": "ways.csv",
+      "rows": "ways",
+      "what": "Genes called by each method",
+      "columns": [
+        "genes",
+        "chrY",
+        "chrX",
+        "low"
+      ]
+    },
+    {
+      "file": "chrY.csv",
+      "rows": "genes",
+      "what": "P-values of the genes on chromosome Y",
+      "columns": [
+        "ttest",
+        "month",
+        "combat",
+        "sva"
+      ]
+    },
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "The samples and the hidden variables",
+      "columns": [
+        "date",
+        "sex",
+        "PC1",
+        "SV1",
+        "SV2",
+        "SV3",
+        "SV4",
+        "SV5"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "genes.svg",
+      "what": "116 genes in 24 samples",
+      "step": "Look at the genes, the sexes and the months.",
+      "references": {
+        "rafalib-bioconductor": "genes.svg",
+        "pandas-scipy-rdata": "genes.svg"
+      }
+    },
+    {
+      "file": "ttest.png",
+      "what": "P-values and volcano plot of the t-test",
+      "step": "Test every gene as if nothing were wrong.",
+      "references": {
+        "rafalib-bioconductor": "ttest.png",
+        "pandas-scipy-rdata": "ttest.png"
+      },
+      "numbers": "ways.csv"
+    },
+    {
+      "file": "month.png",
+      "what": "The same with the month in the model",
+      "step": "Put the month into the model.",
+      "references": {
+        "rafalib-bioconductor": "month.png",
+        "pandas-scipy-rdata": "month.png"
+      },
+      "numbers": "ways.csv"
+    },
+    {
+      "file": "combat.png",
+      "what": "The same after ComBat",
+      "step": "Take the month out with ComBat.",
+      "references": {
+        "rafalib-bioconductor": "combat.png",
+        "pandas-scipy-rdata": "combat.png"
+      },
+      "numbers": "ways.csv"
+    },
+    {
+      "file": "genes_and_samples.svg",
+      "what": "The 116 genes, and the correlation of the samples",
+      "step": "Look for what else differs.",
+      "references": {
+        "rafalib-bioconductor": "genes_and_samples.svg",
+        "pandas-scipy-rdata": "genes_and_samples.svg"
+      }
+    },
+    {
+      "file": "dates.svg",
+      "what": "The dates of the samples",
+      "step": "Look for what else differs.",
+      "references": {
+        "rafalib-bioconductor": "dates.svg",
+        "pandas-scipy-rdata": "dates.svg"
+      }
+    },
+    {
+      "file": "first_component.svg",
+      "what": "The first component by date",
+      "step": "Look for what else differs.",
+      "references": {
+        "rafalib-bioconductor": "first_component.svg",
+        "pandas-scipy-rdata": "first_component.svg"
+      },
+      "numbers": "samples.csv"
+    },
+    {
+      "file": "explained.svg",
+      "what": "Share of the variability in each component",
+      "step": "Look for what else differs.",
+      "references": {
+        "rafalib-bioconductor": "explained.svg",
+        "pandas-scipy-rdata": "explained.svg"
+      }
+    },
+    {
+      "file": "days.svg",
+      "what": "The first 12 components by day",
+      "step": "Look for what else differs.",
+      "references": {
+        "rafalib-bioconductor": "days.svg",
+        "pandas-scipy-rdata": "days.svg"
+      }
+    },
+    {
+      "file": "components_out.png",
+      "what": "P-values and volcano plot without four components",
+      "step": "Take the first components out.",
+      "references": {
+        "rafalib-bioconductor": "components_out.png",
+        "pandas-scipy-rdata": "components_out.png"
+      },
+      "numbers": "ways.csv"
+    },
+    {
+      "file": "iterations.svg",
+      "what": "Two rounds of SVA",
+      "step": "Estimate the hidden variables beside the sex.",
+      "references": {
+        "rafalib-bioconductor": "iterations.png",
+        "pandas-scipy-rdata": "iterations.svg"
+      }
+    },
+    {
+      "file": "sva_course.png",
+      "what": "P-values and volcano plot after SVA, as in the course",
+      "step": "Estimate the hidden variables beside the sex.",
+      "references": {
+        "rafalib-bioconductor": "sva_course.png",
+        "pandas-scipy-rdata": "sva_course.png"
+      },
+      "numbers": "ways.csv"
+    },
+    {
+      "file": "sva.png",
+      "what": "The same with the exact test",
+      "step": "Estimate the hidden variables beside the sex.",
+      "references": {
+        "rafalib-bioconductor": "sva.png",
+        "pandas-scipy-rdata": "sva.png"
+      },
+      "numbers": "ways.csv"
+    },
+    {
+      "file": "sources.svg",
+      "what": "The data split into sex, hidden variables and the rest",
+      "step": "Estimate the hidden variables beside the sex.",
+      "references": {
+        "rafalib-bioconductor": "sources.png",
+        "pandas-scipy-rdata": "sources.svg"
+      }
+    }
+  ],
+  "columns": {
+    "genes": "Genes called",
+    "chrY": "On Y",
+    "chrX": "On X",
+    "low": "Autosomal p-values below 0.05",
+    "ttest": "t-test",
+    "month": "Month in the model",
+    "combat": "ComBat",
+    "sva": "SVA",
+    "date": "Date",
+    "sex": "Sex",
+    "PC1": "PC1",
+    "SV1": "SV1",
+    "SV2": "SV2",
+    "SV3": "SV3",
+    "SV4": "SV4",
+    "SV5": "SV5"
+  },
+  "checks": [
+    {
+      "what": "Genes of the t-test",
+      "pattern": "^t-test: (\\d+) genes"
+    },
+    {
+      "what": "Genes with the month in the model",
+      "pattern": "month in the model: (\\d+) genes"
+    },
+    {
+      "what": "Genes after ComBat",
+      "pattern": "ComBat: (\\d+) genes"
+    },
+    {
+      "what": "Surrogate variables",
+      "pattern": "(\\d+) surrogate variables"
+    },
+    {
+      "what": "Genes after SVA",
+      "pattern": "^SVA: (\\d+) genes"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Batch in the model",
+        "model_matrix(t, \"~ group + batch\")",
+        "model.matrix(~ group + batch)",
+        "np.column_stack([one, group, batch])"
+      ],
+      [
+        "Correct the values",
+        "combat(m, batches, {design: d})",
+        "ComBat(m, batches, d)",
+        "written out in the program"
+      ],
+      [
+        "Hidden variables",
+        "sva(m, d)",
+        "sva(m, d)",
+        "written out in the program"
+      ],
+      [
+        "q-values",
+        "q_values(p)",
+        "qvalue(p)",
+        "written out in the program"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree with R.",
+    "**The hidden variables, with Python.** They differ in the fifth digit. SVA's rounds use a smoothed density of the p-values. BioLang follows R's smoothing; SciPy's spline is a little different. The genes called are the same.",
+    "**The number of hidden variables.** It comes from shuffling, 20 times. BioLang shuffles as R does after `set.seed(1)`, Python with its own random numbers. All find 5.",
+    "**The figures.** R writes the sex above the first picture and the month below. BioLang and Python write both below. Python marks chromosome X in green and Y in orange with its own shades.",
+    "**A missing point, with R.** In the course's figure after SVA, one gene of chromosome Y is not drawn. R computes its p-value as 1 minus a number so close to 1 that the result is 0. BioLang and Python compute the small tail directly.",
+    "**Slips in the course.** The text says that six components are removed and a comment says two; the code removes four. The p-values after SVA leave out that the hidden variables are related to the sex. The lesson shows both results."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "10 genes, 5 on chromosome Y",
+      "5 genes, 4 on chromosome Y"
+    ]
+  }
+}
