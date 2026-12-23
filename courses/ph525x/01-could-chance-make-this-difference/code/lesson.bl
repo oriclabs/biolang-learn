@@ -51,7 +51,7 @@ println(f"taller than 72 inches: {count_if(heights, |h| h > 72)} men")
 let hundred = range(0, 100) |> map(|i| chance()) |> collect()
 let columns = hundred |> map(|d| max([-5, min([5, round(d, {half: "even"})])]))
 let stacked = table(range(0, 100) |> map(|i| {number: i + 1, difference: hundred[i], x: columns[i], y: range(0, i + 1) |> count_if(|k| columns[k] == columns[i])}))
-draw(stacked |> mutate("words", |s| if abs(s.difference) < 0.05 { "0" } else { f"{s.difference:.1f}" |> replace(".0", "") }), {x: "x", y: "y", xlabel: "Observed differences (grams)", ylabel: "Frequency", x_limits: [-5, 5], y_limits: [1, 31.5],
+draw(stacked |> mutate("words", |s| if abs(s.difference) < 0.05 { "0" } else { f"{s.difference:.1f}" |> replace(".0", "") }), {x: "x", y: "y", xlabel: "Observed differences (grams)", ylabel: "Frequency", x_limits: [-5, 5], y_limits: [1, 40],
     layers: [{geom: "text", label: "words"}]}, "null_grows.svg")
 
 # Mark the difference of the diets.

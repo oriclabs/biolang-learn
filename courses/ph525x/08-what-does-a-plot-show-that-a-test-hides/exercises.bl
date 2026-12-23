@@ -1,0 +1,10 @@
+# The answers to the exercises.
+
+# 1. As many SDs from the mean as the father, times the correlation.
+let family = read_rdata("data/father.son.rda")["father.son"]
+let z = (64 - mean(family.fheight)) / stdev(family.fheight)
+println(f"1. {mean(family.sheight) + cor(family.fheight, family.sheight) * z * stdev(family.sheight):.1f} inches")
+
+# 2. Much closer to the 68% of normal data.
+let pay = read_rdata("data/exec.pay.rda")["exec.pay"] |> filter(|p| p > 0) |> map(|p| log10(p))
+println(f"2. {100 * count_if(pay, |p| abs(p - mean(pay)) < stdev(pay)) / len(pay):.0f}%")
