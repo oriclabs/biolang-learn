@@ -95,6 +95,16 @@
     "install": "pip install \"scanpy[scrublet]\" rdata",
     "check": "python -c \"import scanpy; print(scanpy.__version__)\""
   },
+  "singlecell-names": {
+    "needs": "R 4.6 or later",
+    "install": "install.packages(c(\"BiocManager\", \"pheatmap\"))\nBiocManager::install(c(\"scrapper\", \"bluster\", \"scater\", \"SingleR\", \"AUCell\", \"GSEABase\"))",
+    "check": "Rscript -e \"packageVersion('SingleR')\""
+  },
+  "scanpy-names": {
+    "needs": "Python 3.12 or later",
+    "install": "pip install scanpy igraph rdata",
+    "check": "python -c \"import scanpy; print(scanpy.__version__)\""
+  },
   "scanpy-object": {
     "needs": "Python 3.12 or later",
     "install": "pip install anndata rdata matplotlib",
