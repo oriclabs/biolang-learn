@@ -1,0 +1,79 @@
+# One object for all of it: the counts of 2,411 cells, what is known of the cells and of the genes, kept together.
+
+# Put the parts into one object.
+# R stores the counts as three lists: gene i of cell j has x reads. In BioLang the cells are the rows.
+let sample = |n| {
+    let counts = read_rds(f"data/counts-{n}.rds")
+    let genes = read_rds("data/genes.rds").listData |> table()
+    let cells = read_rds(f"data/cells-{n}.rds").listData |> table()
+    {
+        matrix: sparse_matrix({rows: counts.j, cols: counts.i, vals: counts.x, nrow: counts.Dim[1], ncol: counts.Dim[0]}),
+        genes: genes.ENSEMBL, barcodes: cells.cell, n_cells: counts.Dim[1], n_genes: counts.Dim[0],
+        var: genes, obs: cells |> mutate("size_factor", read_rds(f"data/size-factors-{n}.rds")),
+        obsm: read_rds(f"data/reduced-{n}.rds").listData
+    }
+}
+let sce = sample(5)
+println(sce.matrix)
+println(f"about the cells: {join(colnames(sce.obs), \", \")}")
+println(f"about the genes: {join(colnames(sce.var), \", \")}")
+println(f"positions of the cells: {join(keys(sce.obsm), \", \")}")
+
+# Look at the counts.
+# Row by row, the values that are not 0; the genes most read in the first cell.
+let first_cell = enumerate(to_dense(sc_subset_cells(sce, [0]).matrix)[0])
+    |> filter(|g| g[1] > 0) |> sort_by(|g| [-g[1], g[0]])
+println(f"cell {sce.barcodes[0]}: {len(first_cell)} of {sce.n_genes} genes have a read")
+let most = first_cell |> take(10) |> map(|g| {gene: sce.genes[g[0]], symbol: sce.var.SYMBOL[g[0]], reads: g[1]}) |> to_table()
+println(most)
+most |> write_csv("most.csv")
+let filled = nnz(sce.matrix) * 1.0 / (sce.n_cells * sce.n_genes)
+println(f"{round(100 * filled, 1)}% of the table is not 0")
+
+# Look at what is known of the cells and genes.
+println(sce.obs |> select("cell", "barcode", "sample", "stage") |> head(3))
+println(sce.var |> head(3))
+
+# Add a column.
+let totals = sparse_row_sums(sce.matrix)
+let sce = {...sce, obs: sce.obs |> mutate("my_sum", totals)}
+sce.obs |> select("cell", "tomato", "celltype.mapped", "size_factor", "my_sum") |> write_csv("cells.csv")
+println(sce.obs |> select("cell", "size_factor", "my_sum") |> head(3))
+let stages = sce.obs |> count_by("stage.mapped") |> sort_by(|r| r.key) |> to_table() |> rename("key", "stage.mapped") |> select("stage.mapped", "count")
+println(stages)
+stages |> write_csv("stages.csv")
+
+# Draw the cells.
+# The authors left some cells out of their map: those have no position.
+let place = sce.obsm["pca.corrected.E8.5"]
+let placed = range(0, sce.n_cells) |> filter(|i| !is_nan(place[i][0]) && place[i][0] != nil)
+let ages = sce.obs["stage.mapped"]
+let map_of_cells = placed |> map(|i| {cell: sce.barcodes[i], "stage": ages[i], pc1: place[i][0], pc2: place[i][1]}) |> to_table()
+println(f"{len(map_of_cells)} of {sce.n_cells} cells have a position")
+map_of_cells |> write_csv("positions.csv")
+let colours = ["#729ECE", "#FF9E4A", "#67BF5C", "#ED665D", "#AD8BC9"]
+layered_plot(map_of_cells, {
+    x: "pc1", y: "pc2", color_by: "stage", palette: colours, legend_title: "stage.mapped", theme: "bw", minor_grid: true, base_size: 10,
+    layers: [{geom: "point", alpha: 0.6, size: 1.7}],
+    xlabel: "pca.corrected.E8.5 1", ylabel: "pca.corrected.E8.5 2", width: 700, height: 700
+}) |> save_svg("positions.svg")
+
+# Make an object of your own.
+let mine = {
+    matrix: matrix([[0.1, 0.9, 0.4], [0.7, 0.2, 0.5]]), genes: ["Sox17", "T", "Tal1"], barcodes: ["a", "b"],
+    n_cells: 2, n_genes: 3, obs: table({cell: ["a", "b"], day: [1, 2]}), var: table({SYMBOL: ["Sox17", "T", "Tal1"]})
+}
+println(f"the parts fit: {sc_validate_object(mine).ok}")
+
+# Put two samples together.
+let both = [5, 6] |> map(|n| sample(n))
+let joined = sc_merge_objects(both[0], both[1], "5", "6")
+let sums = sparse_row_sums(joined.matrix)
+let sample_of = joined.obs.sample
+let combined = [5, 6] |> map(|n| {
+    let mine = range(0, joined.n_cells) |> filter(|i| sample_of[i] == n)
+    {sample: n, cells: len(mine), reads: sum(mine |> map(|i| sums[i]))}
+}) |> to_table()
+println(f"{joined.n_cells} cells x {joined.n_genes} genes")
+println(combined)
+combined |> write_csv("combined.csv")

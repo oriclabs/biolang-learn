@@ -1,0 +1,301 @@
+{
+  "schema": 3,
+  "id": "singlecell-one-object",
+  "type": "lesson",
+  "title": "One object for all of it",
+  "summary": "Keep the counts of 2,411 cells, the facts about cells and genes, and their positions on a map in one object, look into each part, and join two samples.",
+  "category": "Single cell",
+  "tags": [
+    "single cell",
+    "SingleCellExperiment",
+    "AnnData",
+    "sparse matrix",
+    "mouse embryo"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "How to run a program",
+    "What a gene and a read are"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "bioc-singlecell",
+    "title": "Single-cell RNA-seq with Bioconductor",
+    "order": 1
+  },
+  "source": {
+    "title": "Introduction to single-cell analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-scrnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps, the R code and the figure follow the course's first episode; its part on installing R packages is left out. The text, the exercises and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/counts-5.rds",
+      "title": "Counts of sample 5 (injected cells, with the red protein)",
+      "url": "https://experimenthub.bioconductor.org/fetch/2985",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 29233326,
+      "sha256": "c247ef8514c493e3c7b061f391a32629615df74f6703372724f50bd16b62a8a0"
+    },
+    {
+      "path": "data/counts-6.rds",
+      "title": "Counts of sample 6 (cells of the host embryos)",
+      "url": "https://experimenthub.bioconductor.org/fetch/2986",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 13361069,
+      "sha256": "40e92e86fc44b3789b2bbeda10a8b9cb2bd21159a2f5b8bb7613d9e81035527c"
+    },
+    {
+      "path": "data/cells-5.rds",
+      "title": "Facts about the cells of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/3005",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 54769,
+      "sha256": "a4e068338b4262d998444db8e05135aed6d1258c2d6a8b8e192889cfe30c7ff6"
+    },
+    {
+      "path": "data/cells-6.rds",
+      "title": "Facts about the cells of sample 6",
+      "url": "https://experimenthub.bioconductor.org/fetch/3006",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 24960,
+      "sha256": "7e8743eddd128fae9a7adf3c6c172582589c733aed85deb7d7003f52db50cf25"
+    },
+    {
+      "path": "data/genes.rds",
+      "title": "Identifier and symbol of each gene",
+      "url": "https://experimenthub.bioconductor.org/fetch/3083",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 234878,
+      "sha256": "6aa51706d34ea4ec7eb6a65b05418a8cc105a4a5e05a5b9010a0eca78adc8ccd"
+    },
+    {
+      "path": "data/size-factors-5.rds",
+      "title": "Size factors of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/3015",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 18312,
+      "sha256": "3d29e4e5f39a0c3ff3761db426385af59b30d7e9b8b2cf6f101b4ffc29c2c663"
+    },
+    {
+      "path": "data/size-factors-6.rds",
+      "title": "Size factors of sample 6",
+      "url": "https://experimenthub.bioconductor.org/fetch/3016",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 8044,
+      "sha256": "35e1784c4360f933b589e8be5c2dd73ef74ac036cea9484c4cebabcff350e73f"
+    },
+    {
+      "path": "data/reduced-5.rds",
+      "title": "Corrected principal components of sample 5",
+      "url": "https://experimenthub.bioconductor.org/fetch/3025",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 912084,
+      "sha256": "9c63455c2191c9ff9e3e5ab1079736f36279510dda763c9c12e7d1e7feabd643"
+    },
+    {
+      "path": "data/reduced-6.rds",
+      "title": "Corrected principal components of sample 6",
+      "url": "https://experimenthub.bioconductor.org/fetch/3026",
+      "page": "https://bioconductor.org/packages/release/data/experiment/html/MouseGastrulationData.html",
+      "bytes": 403500,
+      "sha256": "043c1952f29efbe2bf6557d2c66effb95ab83ffb925dc32ac91eda2b150dd172"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "singlecell-object",
+      "name": "Bioconductor",
+      "tool": "SingleCellExperiment 1.34.0 and scater 1.40.2",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "note": "WTChimeraData() of the course downloads the same files and puts them together in the same way.",
+      "differences": []
+    },
+    {
+      "id": "scanpy-object",
+      "name": "Python reference",
+      "tool": "anndata 0.13.5, rdata and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "AnnData is the object that Scanpy works on.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Introduction to Bioconductor and the SingleCellExperiment class",
+      "url": "https://github.com/carpentries-incubator/bioc-scrnaseq/blob/main/episodes/intro-sce.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "anndata"
+    ],
+    "rows": [
+      [
+        "The counts",
+        "sce.matrix",
+        "counts(sce)",
+        "sce.X"
+      ],
+      [
+        "Facts about cells",
+        "sce.obs",
+        "colData(sce)",
+        "sce.obs"
+      ],
+      [
+        "Facts about genes",
+        "sce.var",
+        "rowData(sce)",
+        "sce.var"
+      ],
+      [
+        "Positions of the cells",
+        "sce.obsm[\"pca.corrected.E8.5\"]",
+        "reducedDim(sce, \"pca.corrected.E8.5\")",
+        "sce.obsm[\"pca.corrected.E8.5\"]"
+      ],
+      [
+        "Total of each cell",
+        "sparse_row_sums(sce.matrix)",
+        "colSums(counts(sce))",
+        "sce.X.sum(axis=1)"
+      ],
+      [
+        "Add a column",
+        "{...sce, obs: sce.obs |> mutate(\"my_sum\", totals)}",
+        "sce$my_sum <- totals",
+        "sce.obs[\"my_sum\"] = totals"
+      ],
+      [
+        "Join two samples",
+        "sc_merge_objects(a, b, \"5\", \"6\")",
+        "cbind(a, b)",
+        "ad.concat([a, b])"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "stages.csv",
+      "rows": "stages",
+      "what": "Cells for each stage of the atlas",
+      "columns": [
+        "count"
+      ]
+    },
+    {
+      "file": "most.csv",
+      "rows": "genes",
+      "what": "The ten genes with most counts in the first cell",
+      "columns": [
+        "symbol",
+        "reads"
+      ]
+    },
+    {
+      "file": "combined.csv",
+      "rows": "samples",
+      "what": "The two samples in the joined object",
+      "columns": [
+        "cells",
+        "reads"
+      ]
+    },
+    {
+      "file": "cells.csv",
+      "rows": "cells",
+      "what": "Facts about each cell",
+      "columns": [
+        "tomato",
+        "celltype.mapped",
+        "size_factor",
+        "my_sum"
+      ]
+    },
+    {
+      "file": "positions.csv",
+      "rows": "cells",
+      "what": "Position of each cell in the figure",
+      "columns": [
+        "stage",
+        "pc1",
+        "pc2"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "positions.svg",
+      "what": "The cells by their first two components, coloured by stage",
+      "step": "Draw the cells.",
+      "references": {
+        "singlecell-object": "positions.svg",
+        "scanpy-object": "positions.svg"
+      },
+      "numbers": "positions.csv"
+    }
+  ],
+  "columns": {
+    "count": "Cells",
+    "symbol": "Symbol",
+    "reads": "Counts",
+    "cells": "Cells",
+    "tomato": "Injected cell",
+    "celltype.mapped": "Cell type",
+    "size_factor": "Size factor",
+    "my_sum": "Total counts",
+    "stage": "Stage",
+    "pc1": "Component 1",
+    "pc2": "Component 2"
+  },
+  "checks": [
+    {
+      "what": "Cells with a position",
+      "pattern": "(\\d+) of 2411 cells have a position"
+    },
+    {
+      "what": "Cells of both samples",
+      "pattern": "(\\d+) cells x 29453 genes"
+    }
+  ],
+  "explained": [
+    "**All numbers are the same.** The counts, sums, stages and positions are equal in BioLang, R and Python.",
+    "**The parts have other names, and R is turned round.** R keeps each cell as a column, BioLang and Python as a row."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1047 48575",
+      "Erythroid3 157"
+    ]
+  }
+}

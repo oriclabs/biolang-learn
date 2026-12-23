@@ -1,0 +1,155 @@
+# Which droplets are cells? From half a million droplets to the cells worth keeping, and a map of them.
+
+# Read every droplet.
+let genes = read_rds("data/genes.rds").listData |> table()
+let load = |file| {
+    let m = read_rds(file)
+    {counts: sparse_matrix({rows: m.j, cols: m.i, vals: m.x, nrow: m.Dim[1], ncol: m.Dim[0]}), names: m.Dimnames[1]}
+}
+let raw = load("data/raw-5.rds")
+println(raw.counts)
+
+# Rank the droplets.
+let totals = sparse_row_sums(raw.counts)
+let curve = barcode_ranks(totals)
+let summary = table({what: ["droplets", "knee", "inflection", "median"], value: [len(totals), curve.knee, curve.inflection, median(totals)]})
+println(summary)
+summary |> write_csv("curve.csv")
+let shown = curve.ranks |> distinct() |> filter(|r| r.total > 0)
+let gg = {theme: "grey", minor_grid: true, width: 700, height: 700}
+layered_plot(shown, {
+    ...gg, x: "rank", y: "total", x_scale: "log10", y_scale: "log10", ylabel: "Total UMI count",
+    layers: [
+        {geom: "point"},
+        {geom: "hline", yintercept: curve.knee, color: "#00BFC4", linetype: "dashed"},
+        {geom: "hline", yintercept: curve.inflection, color: "#F8766D", linetype: "dashed"}
+    ]
+}) |> save_png("knee.png")
+
+# Ask which droplets differ from the soup.
+let tested = empty_droplets(raw.counts, {seed: 100})
+let is_cell = tested.droplets |> filter(|d| d.fdr != nil && d.fdr <= 0.001) |> map(|d| d.droplet)
+let sub = |m, i| sc_subset_cells({matrix: m, n_cells: 0, n_genes: 0}, i).matrix
+let counts = sub(raw.counts, is_cell)
+let names = is_cell |> map(|i| raw.names[i])
+println(f"{len(is_cell)} droplets hold a cell")
+
+# Measure each cell.
+let mito = cell_qc(counts, genes.SYMBOL, "mt-")
+let qc = table({cell: names, sum: mito.total_counts, detected: mito.n_genes, mito: mito.pct_mito |> map(|p| p / 100)})
+qc |> write_csv("cells.csv")
+println(f"{count_if(qc.sum, |s| s < 10000)} cells have fewer than 10,000 counts, {count_if(qc.mito, |m| m > 0.1)} more than 10% from mitochondria")
+
+# Set the limits.
+# Totals and genes are judged on a log scale, where the good cells spread evenly.
+let logs = |v| v |> map(|x| log(x))
+let limits = |mads| {
+    let low = |v| exp(median(logs(v)) - mads * mad(logs(v)))
+    let l = {mads: mads, sum: low(qc.sum), detected: low(qc.detected), mito: median(qc.mito) + mads * mad(qc.mito)}
+    {...l, kept: count_if(qc |> to_records(), |c| c.sum >= l.sum && c.detected >= l.detected && c.mito <= l.mito)}
+}
+let limit = [3.0, 2.5] |> map(limits)
+println(table(limit))
+table(limit) |> write_csv("limits.csv")
+let judged = qc |> mutate("keep", |c| c.sum >= limit[0].sum && c.detected >= limit[0].detected && c.mito <= limit[0].mito) |> mutate("x", |c| "")
+let two = ["#729ECE", "#FF9E4A"]
+let scater = {theme: "bw", minor_grid: true, base_size: 10, width: 700, height: 700}
+let dots = {geom: "point", alpha: 0.6, size: 1.7}
+[["sum", "Total count"], ["detected", "Detected features"], ["mito", "Mito percent"]] |> each(|q| {
+    layered_plot(judged, {
+        ...scater, x: "x", y: q[0], palette: two, title: q[1], xlabel: "",
+        layers: [
+            {geom: "violin", fill: "none", color: "#999999", width: 0.8},
+            {geom: "quasirandom", color_by: "keep", alpha: 0.6, size: 1.7}
+        ]
+    }) |> save_png(f"qc_{q[0]}.png")
+})
+layered_plot(judged, {...scater, x: "sum", y: "mito", color_by: "keep", palette: two, layers: [dots]}) |> save_png("qc_both.png")
+let keep = range(0, len(judged)) |> filter(|i| judged.keep[i])
+let good = sub(counts, keep)
+let cells = keep |> map(|i| names[i])
+let sums = keep |> map(|i| qc.sum[i])
+let detected = keep |> map(|i| qc.detected[i])
+
+# Make the cells comparable.
+let size_factors = sums |> map(|s| s / mean(sums))
+println(f"size factors from {min(size_factors):.2f} to {max(size_factors):.2f}")
+layered_plot(table({size_factor: size_factors}), {...gg, x: "size_factor", x_scale: "log10", layers: [{geom: "histogram", bins: 30}]}) |> save_png("size_factors.png")
+let logcounts = normalize_total(good, mean(sums)) |> log1p_transform(2)
+
+# Find the genes that vary.
+let stats = gene_variances(logcounts, {genes: genes.ENSEMBL})
+layered_plot(stats, {
+    ...gg, x: "mean", y: "variance", xlabel: "Mean of log-expression", ylabel: "Variance of log-expression",
+    layers: [{geom: "point", shape: "square", size: 0.4}, {geom: "point", data: table({mean: stats["mean"], variance: stats.fitted}), color: "#1E90FF", size: 0.3}]
+}) |> save_png("variances.png")
+let symbols = genes.SYMBOL
+let ranked = range(0, len(stats)) |> sort_by(|i| -stats.residual[i])
+let varying = ranked |> take(20) |> map(|i| {gene: stats.gene[i], symbol: symbols[i], mean: stats["mean"][i], variance: stats["variance"][i], fitted: stats.fitted[i], residual: stats.residual[i]}) |> to_table()
+println(varying |> head(6))
+varying |> write_csv("varying.csv")
+let hvg = ranked |> take(1000) |> sort()
+
+# Reduce to 25 dimensions.
+let gene_sub = |m, i| sc_subset_genes({matrix: m, n_cells: 0, n_genes: 0}, i).matrix
+let map_out = |m, hvg| sc_pca(gene_sub(m, hvg), 25)
+let pca = map_out(logcounts, hvg)
+let scores = matrix(pca.scores)
+let explained = range(0, 25) |> map(|i| {PC: i + 1, pct_var: 100 * pca.explained_variance_ratio[i]}) |> to_table()
+explained |> write_csv("explained.csv")
+println(f"the first 8 hold {sum(explained.pct_var |> take(8)):.1f}% of the variance")
+layered_plot(explained |> mutate("zero", |r| 0), {
+    ...gg, x: "PC", y: "pct_var", ylabel: "Variance explained (%)", layers: [{geom: "point"}, {geom: "segment", xend: "PC", yend: "zero"}]
+}) |> save_png("explained.png")
+let column = |m, j| transpose(m)[j]
+let of_gene = |id| {
+    let at = find_index(genes.ENSEMBL, |g| g == id)
+    column(to_dense(gene_sub(logcounts, [at])), 0)
+}
+let map_plot = |m, name, colour, label, extra| {
+    let grey = {x: "x", y: "y", layers: [{...dots, color: "#B3B3B3"}]}
+    let mapped = {x: "x", y: "y", layers: [dots], color_by: "colour", palette: "viridis", legend_title: label}
+    let points = table({x: column(m, 0), y: column(m, 1), colour: if colour == nil { column(m, 0) } else { colour }})
+    layered_plot(points, {...scater, ...(if colour == nil { grey } else { mapped }), xlabel: f"{name} 1", ylabel: f"{name} 2", ...extra})
+}
+map_plot(scores, "PCA", sums, "sum", {}) |> save_png("pca_sum.png")
+map_plot(scores, "PCA", of_gene("ENSMUSG00000055609"), "Hba-x", {}) |> save_png("pca_hbax.png")
+let three = [0, 1, 2] |> flat_map(|down| [0, 1, 2] |> map(|across| {
+    let t = table({a: column(scores, across), b: column(scores, down)})
+    let plain = {...scater, width: 230, height: 230, xlabel: f"PCA {across + 1}", ylabel: f"PCA {down + 1}"}
+    if across == down { layered_plot(t, {...plain, x: "a", ylabel: "density", layers: [{geom: "density", color: "#7F7F7F"}]}) }
+    else { layered_plot(t, {...plain, x: "a", y: "b", layers: [{...dots, color: "#B3B3B3"}]}) }
+}))
+plot_grid(three, {columns: 3, tight: true}) |> save_png("pca_three.png")
+
+# Draw a map.
+let near = tsne(scores, 2, {n_iter: 500, theta: 1.0, seed: 100})
+map_plot(near, "TSNE", nil, "", {}) |> save_png("tsne.png")
+map_plot(near, "TSNE", of_gene("ENSMUSG00000025902"), "Sox17", {title: "Sox17"}) |> save_png("tsne_sox17.png")
+map_plot(umap(scores, 2, {seed: 111}), "UMAP", nil, "", {}) |> save_png("umap.png")
+
+# Map the authors' cells the same way.
+let author = load("data/counts-5.rds").counts
+let author_log = normalize_total(author, mean(sparse_row_sums(author))) |> log1p_transform(2)
+let author_stats = gene_variances(author_log)
+let author_hvg = range(0, len(author_stats)) |> sort_by(|i| -author_stats.residual[i]) |> take(4000) |> sort()
+let author_map = umap(map_out(author_log, author_hvg).scores, 2, {seed: 111})
+map_plot(author_map, "UMAP", nil, "", {}) |> save_png("umap_author.png")
+
+# Look for doublets.
+let found = doublet_score(good, {components: 30, details: true, seed: 100})
+let score = found.scores
+let doublet = found.doublets
+println(f"the threshold lies at {found.threshold:.3f}")
+let marked = table({cell: cells, sum: sums, detected: detected, score: score, class: doublet |> map(|d| if d {"doublet"} else {"singlet"}), tsne1: column(near, 0), tsne2: column(near, 1)})
+marked |> select("cell", "score", "class") |> write_csv("doublet_cells.csv")
+let groups = ["singlet", "doublet"] |> map(|c| {
+    let mine = marked |> filter(|r| r["class"] == c)
+    {class: c, cells: len(mine), sum: median(mine["sum"]), detected: median(mine.detected)}
+}) |> to_table()
+println(groups)
+groups |> write_csv("doublets.csv")
+let by_class = {color_by: "class", color_levels: ["singlet", "doublet"], palette: two}
+layered_plot(marked, {...scater, x: "tsne1", y: "tsne2", ...by_class, layers: [dots], xlabel: "TSNE 1", ylabel: "TSNE 2"}) |> save_png("tsne_doublets.png")
+layered_plot(marked, {...scater, x: "sum", y: "detected", color_by: "score", palette: "viridis", layers: [dots]}) |> save_png("doublet_score.png")
+layered_plot(marked, {...scater, x: "sum", y: "detected", ...by_class, layers: [dots]}) |> save_png("doublet_class.png")

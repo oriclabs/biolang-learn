@@ -1,0 +1,281 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 24941b87",
+      "system": "win32 x64",
+      "inputs": "a0d811b2c7a6f0f8",
+      "seconds": 7.1,
+      "output": "SparseMatrix: 2411x29453 (12869878 non-zero, 81.9% sparse)\nabout the cells: cell, barcode, sample, stage, tomato, pool, stage.mapped, celltype.mapped, closest.cell, doub.density, size_factor\nabout the genes: ENSEMBL, SYMBOL\npositions of the cells: pca.corrected.E7.5, pca.corrected.E8.5\ncell cell_9769: 5418 of 29453 genes have a read\nTable: 10 rows x 3 cols\n gene               | symbol | reads\n <str>              | <str>  | <dbl>\n -------------------+--------+------\n ENSMUSG00000071866 | Ppia   | 188.0\n ENSMUSG00000029580 | Actb   | 179.0\n ENSMUSG00000062825 | Actg1  | 179.0\n ENSMUSG00000000740 | Rpl13  | 162.0\n ENSMUSG00000020460 | Rps27a | 161.0\n ENSMUSG00000037742 | Eef1a1 | 143.0\n ENSMUSG00000044533 | Rps2   | 143.0\n ENSMUSG00000019505 | Ubb    | 141.0\n ENSMUSG00000045128 | Rpl18a | 130.0\n ENSMUSG00000067274 | Rplp0  | 125.0\n\n18.1% of the table is not 0\nTable: 3 rows x 4 cols\n cell      | barcode          | sample | stage\n <str>     | <str>            | <int>  | <str>\n ----------+------------------+--------+------\n cell_9769 | AAACCTGAGACTGTAA | 5      | E8.5 \n cell_9770 | AAACCTGAGATGCCTT | 5      | E8.5 \n cell_9771 | AAACCTGAGCAGCCTC | 5      | E8.5 \n\nTable: 3 rows x 2 cols\n ENSEMBL            | SYMBOL \n <str>              | <str>  \n -------------------+--------\n ENSMUSG00000051951 | Xkr4   \n ENSMUSG00000089699 | Gm1992 \n ENSMUSG00000102343 | Gm37381\n\nTable: 3 rows x 3 cols\n cell      | size_factor      | my_sum \n <str>     | <dbl>            | <dbl>  \n ----------+------------------+--------\n cell_9769 | 1.4124334872221  | 27577.0\n cell_9770 | 1.22757196414929 | 29309.0\n cell_9771 | 1.15439412285704 | 28795.0\n\nTable: 5 rows x 2 cols\n stage.mapped | count\n <str>        | <int>\n -------------+------\n E7.5         | 10   \n E7.75        | 109  \n E8.0         | 195  \n E8.25        | 822  \n E8.5         | 1275 \n\n2280 of 2411 cells have a position\nthe parts fit: true\n3458 cells x 29453 genes\nTable: 2 rows x 3 cols\n sample | cells | reads     \n <int>  | <int> | <dbl>     \n -------+-------+-----------\n 5      | 2411  | 77931502.0\n 6      | 1047  | 42310350.0",
+      "tables": "ab313bad62b69f35"
+    },
+    "singlecell-object": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.34.0",
+      "system": "win32 x64",
+      "inputs": "f021e4650cc64e14",
+      "seconds": 22,
+      "output": "class: SingleCellExperiment \ndim: 29453 2411 \nmetadata(0):\nassays(1): counts\nrownames(29453): ENSMUSG00000051951 ENSMUSG00000089699 ...\n  ENSMUSG00000095742 tomato-td\nrowData names(2): ENSEMBL SYMBOL\ncolnames(2411): cell_9769 cell_9770 ... cell_12178 cell_12179\ncolData names(11): cell barcode ... doub.density sizeFactor\nreducedDimNames(2): pca.corrected.E7.5 pca.corrected.E8.5\nmainExpName: NULL\naltExpNames(0):\n[1] \"counts\"\n3 x 3 sparse Matrix of class \"dgCMatrix\"\n                   cell_9769 cell_9770 cell_9771\nENSMUSG00000051951         .         .         .\nENSMUSG00000089699         .         .         .\nENSMUSG00000102343         .         .         .\n               gene symbol reads\n ENSMUSG00000071866   Ppia   188\n ENSMUSG00000029580   Actb   179\n ENSMUSG00000062825  Actg1   179\n ENSMUSG00000000740  Rpl13   162\n ENSMUSG00000020460 Rps27a   161\n ENSMUSG00000037742 Eef1a1   143\n ENSMUSG00000044533   Rps2   143\n ENSMUSG00000019505    Ubb   141\n ENSMUSG00000045128 Rpl18a   130\n ENSMUSG00000067274  Rplp0   125\n[1] 18.1\nDataFrame with 3 rows and 4 columns\n                 cell          barcode    sample       stage\n          <character>      <character> <integer> <character>\ncell_9769   cell_9769 AAACCTGAGACTGTAA         5        E8.5\ncell_9770   cell_9770 AAACCTGAGATGCCTT         5        E8.5\ncell_9771   cell_9771 AAACCTGAGCAGCCTC         5        E8.5\nDataFrame with 3 rows and 2 columns\n                              ENSEMBL      SYMBOL\n                          <character> <character>\nENSMUSG00000051951 ENSMUSG00000051951        Xkr4\nENSMUSG00000089699 ENSMUSG00000089699      Gm1992\nENSMUSG00000102343 ENSMUSG00000102343     Gm37381\nDataFrame with 3 rows and 12 columns\n                 cell          barcode    sample       stage    tomato\n          <character>      <character> <integer> <character> <logical>\ncell_9769   cell_9769 AAACCTGAGACTGTAA         5        E8.5      TRUE\ncell_9770   cell_9770 AAACCTGAGATGCCTT         5        E8.5      TRUE\ncell_9771   cell_9771 AAACCTGAGCAGCCTC         5        E8.5      TRUE\n               pool stage.mapped celltype.mapped closest.cell doub.density\n          <integer>  <character>     <character>  <character>    <numeric>\ncell_9769         3        E8.25      Mesenchyme   cell_24159   0.02985045\ncell_9770         3         E8.5     Endothelium   cell_96660   0.00172753\ncell_9771         3         E8.5       Allantois  cell_134982   0.01338013\n          sizeFactor    my_sum\n           <numeric> <numeric>\ncell_9769    1.41243     27577\ncell_9770    1.22757     29309\ncell_9771    1.15439     28795\nList of length 2\nnames(2): pca.corrected.E7.5 pca.corrected.E8.5\nclass: SingleCellExperiment \ndim: 6 5 \nmetadata(0):\nassays(1): logcounts\nrownames: NULL\nrowData names(0):\ncolnames: NULL\ncolData names(1): my_col_info\nreducedDimNames(0):\nmainExpName: NULL\naltExpNames(0):\nclass: SingleCellExperiment \ndim: 29453 3458 \nmetadata(0):\nassays(1): counts\nrownames(29453): ENSMUSG00000051951 ENSMUSG00000089699 ...\n  ENSMUSG00000095742 tomato-td\nrowData names(2): ENSEMBL SYMBOL\ncolnames(3458): cell_9769 cell_9770 ... cell_13225 cell_13226\ncolData names(11): cell barcode ... doub.density sizeFactor\nreducedDimNames(2): pca.corrected.E7.5 pca.corrected.E8.5\nmainExpName: NULL\naltExpNames(0):",
+      "tables": "dd5217f8e2492464"
+    },
+    "scanpy-object": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.13.5",
+      "system": "win32 x64",
+      "inputs": "64efa1bd471519f3",
+      "seconds": 13.3,
+      "output": "AnnData object with n_obs × n_vars = 2411 × 29453\n    obs: np.str_('cell'), np.str_('barcode'), np.str_('sample'), np.str_('stage'), np.str_('tomato'), np.str_('pool'), np.str_('stage.mapped'), np.str_('celltype.mapped'), np.str_('closest.cell'), np.str_('doub.density'), 'size_factor'\n    var: np.str_('ENSEMBL'), np.str_('SYMBOL')\n    obsm: np.str_('pca.corrected.E7.5'), np.str_('pca.corrected.E8.5')\n    layers: None (.X)\n[[0. 0. 0.]\n [0. 0. 0.]\n [0. 0. 0.]]\n              gene symbol  reads\nENSMUSG00000071866   Ppia    188\nENSMUSG00000029580   Actb    179\nENSMUSG00000062825  Actg1    179\nENSMUSG00000000740  Rpl13    162\nENSMUSG00000020460 Rps27a    161\nENSMUSG00000037742 Eef1a1    143\nENSMUSG00000044533   Rps2    143\nENSMUSG00000019505    Ubb    141\nENSMUSG00000045128 Rpl18a    130\nENSMUSG00000067274  Rplp0    125\n18.1% of the table is not 0\n     cell          barcode  sample stage\ncell_9769 AAACCTGAGACTGTAA       5  E8.5\ncell_9770 AAACCTGAGATGCCTT       5  E8.5\ncell_9771 AAACCTGAGCAGCCTC       5  E8.5\n           ENSEMBL  SYMBOL\nENSMUSG00000051951    Xkr4\nENSMUSG00000089699  Gm1992\nENSMUSG00000102343 Gm37381\nstage.mapped  count\n        E7.5     10\n       E7.75    109\n        E8.0    195\n       E8.25    822\n        E8.5   1275\nAnnData object with n_obs × n_vars = 2 × 3\n    obs: 'day'\n    layers: None (.X)\n(3458, 29453)",
+      "tables": "88dace6e4e7b826a"
+    }
+  },
+  "comparisons": {
+    "singlecell-object": [
+      {
+        "table": "stages.csv",
+        "column": "count",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "most.csv",
+        "column": "symbol",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "most.csv",
+        "column": "reads",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "combined.csv",
+        "column": "cells",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "combined.csv",
+        "column": "reads",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "tomato",
+        "rows": 2411,
+        "same": 2411,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "celltype.mapped",
+        "rows": 2411,
+        "same": 2411,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "size_factor",
+        "rows": 2411,
+        "same": 2411,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "my_sum",
+        "rows": 2411,
+        "same": 2411,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "positions.csv",
+        "column": "stage",
+        "rows": 2280,
+        "same": 2280,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "positions.csv",
+        "column": "pc1",
+        "rows": 2280,
+        "same": 2280,
+        "share": 1,
+        "typical": 5.100579553860962e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "positions.csv",
+        "column": "pc2",
+        "rows": 2280,
+        "same": 2280,
+        "share": 1,
+        "typical": 7.517682092632674e-16,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-object": [
+      {
+        "table": "stages.csv",
+        "column": "count",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "most.csv",
+        "column": "symbol",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "most.csv",
+        "column": "reads",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "combined.csv",
+        "column": "cells",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "combined.csv",
+        "column": "reads",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "tomato",
+        "rows": 2411,
+        "same": 2411,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "celltype.mapped",
+        "rows": 2411,
+        "same": 2411,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "size_factor",
+        "rows": 2411,
+        "same": 2411,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "my_sum",
+        "rows": 2411,
+        "same": 2411,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "positions.csv",
+        "column": "stage",
+        "rows": 2280,
+        "same": 2280,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "positions.csv",
+        "column": "pc1",
+        "rows": 2280,
+        "same": 2280,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "positions.csv",
+        "column": "pc2",
+        "rows": 2280,
+        "same": 2280,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "positions.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/positions.svg"
+      },
+      "singlecell-object": {
+        "state": "SAVED",
+        "file": "figures/singlecell-object-positions.svg"
+      },
+      "scanpy-object": {
+        "state": "SAVED",
+        "file": "figures/scanpy-object-positions.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "6cec02db16179523"
+  },
+  "problems": []
+}

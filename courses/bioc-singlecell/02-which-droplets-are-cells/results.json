@@ -1,0 +1,780 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 787f6a78",
+      "system": "win32 x64",
+      "inputs": "8752f11498c790b3",
+      "seconds": 35.8,
+      "output": "SparseMatrix: 522554x29453 (19502056 non-zero, 99.9% sparse)\nTable: 4 rows x 2 cols\n what       | value             \n <str>      | <dbl>             \n -----------+-------------------\n droplets   | 522554            \n knee       | 24451.838434942114\n inflection | 5027.984156611196 \n median     | 2.0               \n\n3395 droplets hold a cell\n917 cells have fewer than 10,000 counts, 652 more than 10% from mitochondria\nTable: 2 rows x 5 cols\n mads  | sum               | detected           | mito                 | kept \n <dbl> | <dbl>             | <dbl>              | <dbl>                | <int>\n ------+-------------------+--------------------+----------------------+------\n 3.0   | 5389.194685017166 | 2726.1323591700307 | 0.043251964995710816 | 2474 \n 2.5   | 7045.798939485284 | 3023.6286792654814 | 0.038844721350610734 | 2441 \n\nsize factors from 0.23 to 2.58\nTable: 6 rows x 6 cols\n gene               | symbol  | mean               | variance           | fitted              | residual          \n <str>              | <str>   | <dbl>              | <dbl>              | <dbl>               | <dbl>             \n -------------------+---------+--------------------+--------------------+---------------------+-------------------\n ENSMUSG00000055609 | Hba-x   | 3.934517384552147  | 6.72321666726283   | 0.2889805802139378  | 6.434236087048892 \n ENSMUSG00000052217 | Hbb-bh1 | 4.830662469872264  | 6.359372481215069  | 0.19025801710062656 | 6.169114464114442 \n ENSMUSG00000069919 | Hba-a1  | 2.32660335476229   | 5.732137734190837  | 0.5527964295451657  | 5.179341304645671 \n ENSMUSG00000048583 | Igf2    | 3.15585177834185   | 5.393364769483544  | 0.40296091981890675 | 4.990403849664637 \n ENSMUSG00000051855 | Mest    | 4.269606380889058  | 5.059838691805298  | 0.24789520138326857 | 4.8119434904220295\n ENSMUSG00000052187 | Hbb-y   | 3.2280473889543737 | 4.8893556923717325 | 0.3912404842505603  | 4.498115208121172 \n\nthe first 8 hold 48.2% of the variance\nthe threshold lies at 0.498\nTable: 2 rows x 4 cols\n class   | cells | sum     | detected\n <str>   | <int> | <dbl>   | <dbl>   \n --------+-------+---------+---------\n singlet | 2466  | 30978.0 | 5368.5  \n doublet | 8     | 59540.0 | 6828.5",
+      "tables": "6222e61c25eaa733"
+    },
+    "singlecell-qc": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.6.3",
+      "system": "win32 x64",
+      "inputs": "6ba825628aa9c0b8",
+      "seconds": 332.3,
+      "output": "class: SingleCellExperiment \ndim: 29453 522554 \nmetadata(0):\nassays(1): counts\nrownames(29453): ENSMUSG00000051951 ENSMUSG00000089699 ...\n  ENSMUSG00000095742 tomato-td\nrowData names(2): ENSEMBL SYMBOL\ncolnames(522554): AAACCTGAGAAACCAT AAACCTGAGAAACCGC ...\n  TTTGTCATCTTTACGT TTTGTCATCTTTCCTC\ncolData names(0):\nreducedDimNames(0):\nmainExpName: NULL\naltExpNames(0):\n   Mode   FALSE    TRUE     NAs \nlogical    5919    3396  513239 \nclass: SingleCellExperiment \ndim: 29453 3396 \nmetadata(0):\nassays(1): counts\nrownames(29453): ENSMUSG00000051951 ENSMUSG00000089699 ...\n  ENSMUSG00000095742 tomato-td\nrowData names(2): ENSEMBL SYMBOL\ncolnames(3396): AAACCTGAGACTGTAA AAACCTGAGATGCCTT ... TTTGTCACATTCTCAT\n  TTTGTCATCTGAGTGT\ncolData names(0):\nreducedDimNames(0):\nmainExpName: NULL\naltExpNames(0):\n3396 droplets hold a cell\n\nFALSE  TRUE \n 2478   918 \n\nFALSE  TRUE \n 2747   649 \n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n     45    2340    5074    4120    5628    7908 \n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n0.00000 0.01206 0.01680 0.10062 0.02890 0.93368 \n  mads      sum detected       mito kept\n1  3.0 5377.587 2725.544 0.04318437 2474\n2  2.5 7032.649 3023.036 0.03878696 2441\nclass: SingleCellExperiment \ndim: 29453 2474 \nmetadata(0):\nassays(1): counts\nrownames(29453): ENSMUSG00000051951 ENSMUSG00000089699 ...\n  ENSMUSG00000095742 tomato-td\nrowData names(2): ENSEMBL SYMBOL\ncolnames(2474): AAACCTGAGACTGTAA AAACCTGAGATGCCTT ... TTTGGTTTCAGTCAGT\n  TTTGGTTTCGCCATAA\ncolData names(5): sum detected subsets keep mito\nreducedDimNames(0):\nmainExpName: NULL\naltExpNames(0):\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n 0.2323  0.7878  0.9631  1.0000  1.1806  2.5846 \n               gene  symbol     mean variance    fitted residual\n ENSMUSG00000055609   Hba-x 3.934517 6.723217 0.2889806 6.434236\n ENSMUSG00000052217 Hbb-bh1 4.830662 6.359372 0.1902580 6.169114\n ENSMUSG00000069919  Hba-a1 2.326603 5.732138 0.5527964 5.179341\n ENSMUSG00000048583    Igf2 3.155852 5.393365 0.4029609 4.990404\n ENSMUSG00000051855    Mest 4.269606 5.059839 0.2478952 4.811943\n ENSMUSG00000052187   Hbb-y 3.228047 4.889356 0.3912405 4.498115\nthe first 8 hold 48.2% of the variance\n\nsinglet doublet \n   2400      74",
+      "tables": "c095cbd58bc2362b"
+    },
+    "scanpy-qc": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.12.6",
+      "system": "win32 x64",
+      "inputs": "94ec4d8ed332ef7a",
+      "seconds": 127.1,
+      "output": "(522554, 29453)\n3380 droplets hold a cell\nmads         sum    detected     mito  kept\n   3 5463.744539 2736.820337 0.043165  2473\n 2.5 7129.044417 3033.952199 0.038772  2440\n              gene  symbol     mean  variance   fitted  residual\nENSMUSG00000055609   Hba-x 3.935178  6.725917 0.289290  6.436627\nENSMUSG00000052217 Hbb-bh1 4.831341  6.361853 0.190675  6.171177\nENSMUSG00000069919  Hba-a1 2.327819  5.732754 0.552043  5.180711\nENSMUSG00000048583    Igf2 3.155898  5.396073 0.402982  4.993091\nENSMUSG00000051855    Mest 4.271704  5.054972 0.248138  4.806835\nENSMUSG00000052187   Hbb-y 3.228745  4.891255 0.391201  4.500054\nthe first 8 hold 48.2% of the variance\nthreshold 0.33953161787386965\n  class  cells     sum  detected\nsinglet   2467 30992.0    5369.0\ndoublet      6 59540.0    6828.0",
+      "tables": "9c5024b812d1b1be"
+    }
+  },
+  "comparisons": {
+    "singlecell-qc": [
+      {
+        "table": "curve.csv",
+        "column": "value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 4.61222346613751e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "limits.csv",
+        "column": "sum",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.0021538449263405687,
+        "worst": {
+          "row": "3",
+          "ours": 5389.194685017166,
+          "theirs": 5377.58719538778
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "limits.csv",
+        "column": "detected",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0.00021568347430121355,
+        "state": "MATCH"
+      },
+      {
+        "table": "limits.csv",
+        "column": "mito",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.0015628154941889467,
+        "worst": {
+          "row": "3",
+          "ours": 0.043251964995710816,
+          "theirs": 0.0431843701546614
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "limits.csv",
+        "column": "kept",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "varying.csv",
+        "column": "symbol",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "varying.csv",
+        "column": "mean",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 2.4135835388927874e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "varying.csv",
+        "column": "variance",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.5105890674987983e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "varying.csv",
+        "column": "fitted",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 3.032639364670452e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "varying.csv",
+        "column": "residual",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.2983526364910256e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "explained.csv",
+        "column": "pct_var",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 8.998089243008813e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "doublets.csv",
+        "column": "cells",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.8918918918918919,
+        "worst": {
+          "row": "doublet",
+          "ours": 8,
+          "theirs": 74
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "doublets.csv",
+        "column": "sum",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.14399563318777292,
+        "worst": {
+          "row": "doublet",
+          "ours": 59540,
+          "theirs": 50966.5
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "doublets.csv",
+        "column": "detected",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.019916526323497108,
+        "worst": {
+          "row": "doublet",
+          "ours": 6828.5,
+          "theirs": 6692.5
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "cells.csv",
+        "column": "sum",
+        "rows": 3413,
+        "same": 3378,
+        "share": 0.9897450922941694,
+        "typical": 0,
+        "worst": {
+          "row": "AAAGATGGTCCATCCT",
+          "ours": 690,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "cells.csv",
+        "column": "detected",
+        "rows": 3413,
+        "same": 3378,
+        "share": 0.9897450922941694,
+        "typical": 0,
+        "worst": {
+          "row": "AAAGATGGTCCATCCT",
+          "ours": 374,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "cells.csv",
+        "column": "mito",
+        "rows": 3413,
+        "same": 3378,
+        "share": 0.9897450922941694,
+        "typical": 8.684153430443642e-16,
+        "worst": {
+          "row": "AAAGATGGTCCATCCT",
+          "ours": 0.2710144927536232,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "doublet_cells.csv",
+        "column": "score",
+        "rows": 2474,
+        "same": 1,
+        "share": 0.0004042037186742118,
+        "typical": 0.889949672303996,
+        "worst": {
+          "row": "CGATGGCCATCAGTCA",
+          "ours": 0.0595065312046444,
+          "theirs": 0.000110384207800962
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "doublet_cells.csv",
+        "column": "class",
+        "rows": 2474,
+        "same": 2406,
+        "share": 0.9725141471301536,
+        "typical": null,
+        "worst": {
+          "row": "AAAGCAAAGAGTCTGG",
+          "ours": "singlet",
+          "theirs": "doublet"
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ],
+    "scanpy-qc": [
+      {
+        "table": "limits.csv",
+        "column": "sum",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.013644461848129263,
+        "worst": {
+          "row": "3",
+          "ours": 5389.194685017166,
+          "theirs": 5463.744538926473
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "limits.csv",
+        "column": "detected",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.0039052537931532007,
+        "worst": {
+          "row": "3",
+          "ours": 2726.1323591700307,
+          "theirs": 2736.820337172954
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "limits.csv",
+        "column": "mito",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.0020031749340992775,
+        "worst": {
+          "row": "3",
+          "ours": 0.043251964995710816,
+          "theirs": 0.04316532374358087
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "limits.csv",
+        "column": "kept",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0.00040966816878328555,
+        "state": "MATCH"
+      },
+      {
+        "table": "varying.csv",
+        "column": "symbol",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "varying.csv",
+        "column": "mean",
+        "rows": 20,
+        "same": 19,
+        "share": 0.95,
+        "typical": 0.00045879106056932804,
+        "worst": {
+          "row": "ENSMUSG00000085696",
+          "ours": 1.0943513566319556,
+          "theirs": 1.0924025969897533
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "varying.csv",
+        "column": "variance",
+        "rows": 20,
+        "same": 19,
+        "share": 0.95,
+        "typical": 0.0004015309739017669,
+        "worst": {
+          "row": "ENSMUSG00000085696",
+          "ours": 3.356912310307211,
+          "theirs": 3.3482806535101797
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "varying.csv",
+        "column": "fitted",
+        "rows": 20,
+        "same": 7,
+        "share": 0.35,
+        "typical": 0.001069150043966991,
+        "worst": {
+          "row": "ENSMUSG00000052217",
+          "ours": 0.19025801710062656,
+          "theirs": 0.1906754908164421
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "varying.csv",
+        "column": "residual",
+        "rows": 20,
+        "same": 18,
+        "share": 0.9,
+        "typical": 0.000547828607188897,
+        "worst": {
+          "row": "ENSMUSG00000085696",
+          "ours": 2.714984805375461,
+          "theirs": 2.707301034288702
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "explained.csv",
+        "column": "pct_var",
+        "rows": 25,
+        "same": 20,
+        "share": 0.8,
+        "typical": 0.0005037408371331662,
+        "worst": {
+          "row": "20",
+          "ours": 0.43723850080941773,
+          "theirs": 0.43580023992454453
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "doublets.csv",
+        "column": "cells",
+        "rows": 2,
+        "same": 1,
+        "share": 0.5,
+        "typical": 0.25,
+        "worst": {
+          "row": "doublet",
+          "ours": 8,
+          "theirs": 6
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "doublets.csv",
+        "column": "sum",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0.00045172947857511617,
+        "state": "MATCH"
+      },
+      {
+        "table": "doublets.csv",
+        "column": "detected",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0.00009312721177127957,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "sum",
+        "rows": 3405,
+        "same": 3370,
+        "share": 0.9897209985315712,
+        "typical": 0,
+        "worst": {
+          "row": "AAAGATGGTCCATCCT",
+          "ours": 690,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "cells.csv",
+        "column": "detected",
+        "rows": 3405,
+        "same": 3370,
+        "share": 0.9897209985315712,
+        "typical": 0,
+        "worst": {
+          "row": "AAAGATGGTCCATCCT",
+          "ours": 374,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "cells.csv",
+        "column": "mito",
+        "rows": 3405,
+        "same": 3370,
+        "share": 0.9897209985315712,
+        "typical": 0,
+        "worst": {
+          "row": "AAAGATGGTCCATCCT",
+          "ours": 0.2710144927536232,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "doublet_cells.csv",
+        "column": "score",
+        "rows": 2474,
+        "same": 1,
+        "share": 0.0004042037186742118,
+        "typical": 0.577255346268234,
+        "worst": {
+          "row": "CTGATCCGTATTCTCT",
+          "ours": 0.012195121951219514,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "doublet_cells.csv",
+        "column": "class",
+        "rows": 2474,
+        "same": 2467,
+        "share": 0.9971705739692805,
+        "typical": null,
+        "worst": {
+          "row": "AAATGCCGTCCTCCAT",
+          "ours": "singlet",
+          "theirs": "doublet"
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      }
+    ]
+  },
+  "figures": {
+    "knee.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/knee.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-knee.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-knee.png"
+      }
+    },
+    "qc_sum.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/qc_sum.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-qc_sum.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-qc_sum.png"
+      }
+    },
+    "qc_detected.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/qc_detected.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-qc_detected.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-qc_detected.png"
+      }
+    },
+    "qc_mito.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/qc_mito.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-qc_mito.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-qc_mito.png"
+      }
+    },
+    "qc_both.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/qc_both.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-qc_both.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-qc_both.png"
+      }
+    },
+    "size_factors.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/size_factors.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-size_factors.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-size_factors.png"
+      }
+    },
+    "variances.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/variances.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-variances.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-variances.png"
+      }
+    },
+    "explained.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/explained.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-explained.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-explained.png"
+      }
+    },
+    "pca_sum.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_sum.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-pca_sum.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-pca_sum.png"
+      }
+    },
+    "pca_hbax.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_hbax.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-pca_hbax.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-pca_hbax.png"
+      }
+    },
+    "pca_three.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_three.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-pca_three.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-pca_three.png"
+      }
+    },
+    "tsne.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tsne.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-tsne.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-tsne.png"
+      }
+    },
+    "tsne_sox17.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tsne_sox17.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-tsne_sox17.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-tsne_sox17.png"
+      }
+    },
+    "umap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/umap.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-umap.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-umap.png"
+      }
+    },
+    "umap_author.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/umap_author.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-umap_author.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-umap_author.png"
+      }
+    },
+    "tsne_doublets.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tsne_doublets.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-tsne_doublets.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-tsne_doublets.png"
+      }
+    },
+    "doublet_score.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/doublet_score.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-doublet_score.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-doublet_score.png"
+      }
+    },
+    "doublet_class.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/doublet_class.png"
+      },
+      "singlecell-qc": {
+        "state": "SAVED",
+        "file": "figures/singlecell-qc-doublet_class.png"
+      },
+      "scanpy-qc": {
+        "state": "SAVED",
+        "file": "figures/scanpy-qc-doublet_class.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "ec1a0365e1addb40"
+  },
+  "problems": []
+}
