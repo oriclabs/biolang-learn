@@ -1,0 +1,196 @@
+{
+ "schema": 3,
+ "id": "harvard-automate-the-workflow",
+ "type": "lesson",
+ "title": "One program for the whole workflow",
+ "summary": "Take any number of samples from reads to counts in one program that logs, runs samples side by side, resumes, and survives a bad file.",
+ "category": "RNA-seq",
+ "tags": [
+  "automation",
+  "workflow",
+  "reproducibility",
+  "RNA-seq"
+ ],
+ "level": "Beginner",
+ "minutes": 60,
+ "needs": [
+  "How to run a BioLang program",
+  "Docker or Podman, with 6 GB of memory"
+ ],
+ "tool_files": [
+  "results/",
+  "index/",
+  "logs/"
+ ],
+ "biolang": "1.9.2",
+ "pairs": true,
+ "series": {
+  "id": "harvard-bulk-rnaseq",
+  "title": "From reads to counts: Harvard's bulk RNA-seq, in every language",
+  "order": 6
+ },
+ "source": {
+  "title": "Introduction to bulk RNA-seq",
+  "authors": "Harvard Chan Bioinformatics Core",
+  "url": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the lesson: settings, one sample, all samples, several at a time. The course writes shell scripts for its cluster; here it is one program for any computer. The marks for finished steps, the damaged file and the table of counts are ours. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/unix_lesson.zip",
+   "title": "The course's files: reads of six samples, chromosome 1 and its genes",
+   "url": "https://www.dropbox.com/scl/fi/sfuftv7qx2fdi37wytep3/unix_lesson.zip?rlkey=hdx8yq1ppp80mqurrxcxj67tz&dl=1",
+   "page": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+   "bytes": 169125647,
+   "sha256": "3e98da7381504cf6cdc99e824c199bbf491b26a1880b8d7c58a342991adb3527"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Not written yet: this course is done in BioLang and the references first.",
+  "r": "Not written yet: this course is done in BioLang and the references first.",
+  "javascript": "Not written yet: this course is done in BioLang and the references first.",
+  "dart": "Not written yet: this course is done in BioLang and the references first.",
+  "dotnet": "Not written yet: this course is done in BioLang and the references first.",
+  "go": "Not written yet: this course is done in BioLang and the references first.",
+  "c": "Not written yet: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Automating the RNA-seq workflow",
+   "url": "https://github.com/hbctraining/Intro-to-bulk-RNAseq/blob/b88420b94ffed30877f1e43a788884c5dbc2c256/lessons/12_automating_workflow.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "containers-r",
+   "name": "R",
+   "tool": "The course's tools and base R",
+   "file": "reference/workflow.R",
+   "run": "Rscript workflow.R",
+   "made": "The course's tools, in their containers; the R code is ours",
+   "differences": []
+  },
+  {
+   "id": "containers-pandas",
+   "name": "Python reference",
+   "tool": "The course's tools and pandas",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "The course's tools, in their containers; the Python code is ours",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "states.csv",
+   "rows": "samples",
+   "what": "What happened to each sample",
+   "columns": [
+    "fastqc",
+    "star",
+    "qualimap",
+    "salmon"
+   ]
+  },
+  {
+   "file": "counts.csv",
+   "rows": "transcripts",
+   "what": "Reads of each transcript",
+   "columns": [
+    "Irrel_kd_1",
+    "Irrel_kd_2",
+    "Irrel_kd_3",
+    "Mov10_oe_1",
+    "Mov10_oe_2",
+    "Mov10_oe_3"
+   ]
+  }
+ ],
+ "figures": [],
+ "columns": {
+  "sample": "Sample",
+  "fastqc": "FastQC",
+  "star": "STAR",
+  "qualimap": "Qualimap",
+  "salmon": "Salmon",
+  "transcript": "Transcript",
+  "Irrel_kd_1": "Irrel_kd_1",
+  "Irrel_kd_2": "Irrel_kd_2",
+  "Irrel_kd_3": "Irrel_kd_3",
+  "Mov10_oe_1": "Mov10_oe_1",
+  "Mov10_oe_2": "Mov10_oe_2",
+  "Mov10_oe_3": "Mov10_oe_3"
+ },
+ "checks": [
+  {
+   "what": "Transcripts in the table",
+   "pattern": "^(\\d+) transcripts in"
+  },
+  {
+   "what": "Samples that worked",
+   "pattern": "transcripts in (\\d+) samples"
+  },
+  {
+   "what": "Reads counted in Mov10_oe_1",
+   "pattern": "^Mov10_oe_1: (\\d+) reads counted"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Take the name out of a path",
+    "basename(path)",
+    "basename(path)",
+    "os.path.basename(path)"
+   ],
+   [
+    "Is the file there?",
+    "file_exists(path)",
+    "file.exists(path)",
+    "os.path.exists(path)"
+   ],
+   [
+    "Add to a log",
+    "append_text(path, text)",
+    "cat(text, file = path, append = TRUE)",
+    "open(path, \"a\").write(text)"
+   ],
+   [
+    "Run several at a time",
+    "samples |> par_map(process)",
+    "parLapplyLB(workers, samples, process)",
+    "pool.map(process, samples)"
+   ],
+   [
+    "Did the tool work?",
+    "run.exit_code",
+    "attr(output, \"status\")",
+    "run.returncode"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "First 3 made, then 3 kept",
+   "1 mark, and the steps are made, failed, not run, not run",
+   "30 minutes with two, 20 with four"
+  ]
+ }
+}

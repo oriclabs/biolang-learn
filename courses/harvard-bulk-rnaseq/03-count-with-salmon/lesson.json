@@ -1,0 +1,246 @@
+{
+ "schema": 3,
+ "id": "harvard-count-with-salmon",
+ "type": "lesson",
+ "title": "Count reads with Salmon, and find the ones that go missing",
+ "summary": "Build a Salmon index, count six RNA-seq samples, work out TPM by hand, and get lost reads back by adding one gene.",
+ "category": "RNA-seq",
+ "tags": [
+  "Salmon",
+  "quantification",
+  "TPM",
+  "RNA-seq"
+ ],
+ "level": "Beginner",
+ "minutes": 60,
+ "needs": [
+  "How to run a BioLang program",
+  "Docker or Podman, installed and running"
+ ],
+ "tool_files": ["results/human_index/", "results/both_index/", "results/human/", "results/both/"],
+ "biolang": "1.9.2",
+ "pairs": true,
+ "series": {
+  "id": "harvard-bulk-rnaseq",
+  "title": "From reads to counts: Harvard's bulk RNA-seq, in every language",
+  "order": 3
+ },
+ "source": {
+  "title": "Introduction to bulk RNA-seq",
+  "authors": "Harvard Chan Bioinformatics Core",
+  "url": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the lesson in its order, on chromosome 1, with transcripts cut from the course's own files. Adding mouse Mov10 to the reference is our addition. The option --seqBias is left out so that results repeat. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/unix_lesson.zip",
+   "title": "The course's files: reads of six samples, chromosome 1 and its genes",
+   "url": "https://www.dropbox.com/scl/fi/sfuftv7qx2fdi37wytep3/unix_lesson.zip?rlkey=hdx8yq1ppp80mqurrxcxj67tz&dl=1",
+   "page": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+   "bytes": 169125647,
+   "sha256": "3e98da7381504cf6cdc99e824c199bbf491b26a1880b8d7c58a342991adb3527"
+  },
+  {
+   "path": "data/mouse_mov10.fa",
+   "title": "The mouse messenger RNA of Mov10, NM_008619.3",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NM_008619.3&rettype=fasta&retmode=text",
+   "page": "https://www.ncbi.nlm.nih.gov/nuccore/NM_008619.3",
+   "bytes": 3687,
+   "sha256": "7a004e027a8ee0a2dc7ad2690e0a585d655b938c0e3600bb0898023e026dfd94"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Not written yet: this course is done in BioLang and the references first.",
+  "r": "Not written yet: this course is done in BioLang and the references first.",
+  "javascript": "Not written yet: this course is done in BioLang and the references first.",
+  "dart": "Not written yet: this course is done in BioLang and the references first.",
+  "dotnet": "Not written yet: this course is done in BioLang and the references first.",
+  "go": "Not written yet: this course is done in BioLang and the references first.",
+  "c": "Not written yet: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "Quantification of transcript abundance using Salmon",
+   "url": "https://github.com/hbctraining/Intro-to-bulk-RNAseq/blob/b88420b94ffed30877f1e43a788884c5dbc2c256/lessons/08_quasi_alignment_salmon.md"
+  },
+  {
+   "title": "Running Salmon on multiple samples",
+   "url": "https://github.com/hbctraining/Intro-to-bulk-RNAseq/blob/b88420b94ffed30877f1e43a788884c5dbc2c256/lessons/09_quasi_alignment_salmon_sbatch.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "containers-r",
+   "name": "R",
+   "tool": "Salmon, dplyr and ggplot2",
+   "file": "reference/counting.R",
+   "run": "Rscript counting.R",
+   "made": "The course's tool, Salmon, in its container; the R code is ours",
+   "differences": []
+  },
+  {
+   "id": "containers-pandas",
+   "name": "Python reference",
+   "tool": "Salmon and pandas",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "The course's tool, Salmon, in its container; the Python code is ours",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "transcripts.csv",
+   "rows": "transcripts",
+   "what": "The transcripts of chromosome 1",
+   "columns": [
+    "gene",
+    "exons",
+    "length"
+   ]
+  },
+  {
+   "file": "mapping.csv",
+   "rows": "samples",
+   "what": "Reads that found their transcript",
+   "columns": [
+    "reads",
+    "human_only",
+    "with_mouse"
+   ]
+  },
+  {
+   "file": "mov10.csv",
+   "rows": "samples",
+   "what": "Reads of Mov10, before and after",
+   "columns": [
+    "before",
+    "human",
+    "mouse"
+   ]
+  },
+  {
+   "file": "gene_counts.csv",
+   "rows": "genes",
+   "what": "Reads of each gene",
+   "columns": [
+    "Irrel_kd_1",
+    "Irrel_kd_2",
+    "Irrel_kd_3",
+    "Mov10_oe_1",
+    "Mov10_oe_2",
+    "Mov10_oe_3"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "mapped.svg",
+   "step": "Add the gene that was put into the cells.",
+   "what": "Percent of reads that found a transcript in six samples, with the human transcripts only and with mouse Mov10 added",
+   "references": {
+    "containers-r": "mapped.svg",
+    "containers-pandas": "mapped.svg"
+   }
+  }
+ ],
+ "columns": {
+  "transcript": "Transcript",
+  "gene": "Gene",
+  "exons": "Exons",
+  "length": "Bases",
+  "sample": "Sample",
+  "reads": "Reads",
+  "human_only": "Human only, %",
+  "with_mouse": "With mouse Mov10, %",
+  "before": "MOV10, human only",
+  "human": "Human MOV10, with mouse",
+  "mouse": "Mouse Mov10",
+  "Irrel_kd_1": "Irrel_kd_1",
+  "Irrel_kd_2": "Irrel_kd_2",
+  "Irrel_kd_3": "Irrel_kd_3",
+  "Mov10_oe_1": "Mov10_oe_1",
+  "Mov10_oe_2": "Mov10_oe_2",
+  "Mov10_oe_3": "Mov10_oe_3"
+ },
+ "checks": [
+  {
+   "what": "Transcripts",
+   "pattern": "^(\\d+) transcripts of"
+  },
+  {
+   "what": "Mov10_oe_1 mapped before, %",
+   "pattern": "^Mov10_oe_1: ([\\d.]+)% before"
+  },
+  {
+   "what": "Mov10_oe_1 mapped after, %",
+   "pattern": "^Mov10_oe_1: .* ([\\d.]+)% after"
+  },
+  {
+   "what": "Mouse reads of Mov10_oe_1",
+   "pattern": "^Mov10_oe_1: .* (\\d+) mouse$"
+  },
+  {
+   "what": "TPM by hand",
+   "pattern": "by hand (\\d+),"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Cut a piece out of a sequence",
+    "slice(seq, first, last)",
+    "substr(seq, first + 1, last)",
+    "seq[first:last]"
+   ],
+   [
+    "Turn a sequence around",
+    "reverse_complement(seq)",
+    "chartr(\"ACGT\", \"TGCA\", seq), then rev()",
+    "seq.translate(...)[::-1]"
+   ],
+   [
+    "Run a tool in its container",
+    "container_run(image, command)",
+    "system2(\"docker\", c(\"run\", ...))",
+    "subprocess.run([\"docker\", \"run\", ...])"
+   ],
+   [
+    "Read Salmon's table",
+    "read_tsv(\"quant.sf\")",
+    "read.delim(\"quant.sf\")",
+    "pd.read_table(\"quant.sf\")"
+   ],
+   [
+    "Add up by gene",
+    "group_by(rows, key), then sum",
+    "tapply(reads, gene, sum)",
+    "reads.groupby(gene).sum()"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "DISC1, 23 transcripts",
+   "32 times: 331730 against 10324 of every million mapped reads",
+   "86% of the bases that line up"
+  ]
+ }
+}

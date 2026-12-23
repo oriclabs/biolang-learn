@@ -1,0 +1,25 @@
+# A stand-in for the tools: a step works unless its name is in `broken`.
+["done"] |> each(|f| mkdir(f))
+fn run_step(sample, name, broken) {
+    let mark = f"done/{sample}.{name}"
+    if file_exists(mark) { return "kept" }
+    if contains(broken, name) { return "failed" }
+    write_text(mark, "")
+    "made"
+}
+
+# 1. The second time, every step has its mark.
+let steps = ["fastqc", "star", "salmon"]
+let first_time = steps |> map(|s| run_step("one", s, []))
+let second_time = steps |> map(|s| run_step("one", s, []))
+let number = |states, what| states |> filter(|s| s == what) |> len()
+println(f"1. First {number(first_time, "made")} made, then {number(second_time, "kept")} kept")
+
+# 2. STAR fails, so Qualimap and Salmon are not tried.
+let states = ["fastqc", "star", "qualimap", "salmon"] |> reduce(|so_far, s| so_far + [if contains(so_far, "failed") { "not run" } else { run_step("two", s, ["star"]) }], [])
+let marks = list_dir("done") |> filter(|f| starts_with(f.name, "two.")) |> len()
+println(f"2. {marks} mark, and the steps are {join(states, ", ")}")
+
+# 3. Samples run in rounds, and a round that isn't full takes as long as a full one.
+let minutes = |at_once| ceil(6 / at_once) * 10
+println(f"3. {minutes(2):.0f} minutes with two, {minutes(4):.0f} with four")

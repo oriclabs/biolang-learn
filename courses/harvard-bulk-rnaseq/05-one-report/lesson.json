@@ -1,0 +1,261 @@
+{
+ "schema": 3,
+ "id": "harvard-one-report",
+ "type": "lesson",
+ "title": "One report for all samples: MultiQC",
+ "summary": "Gather FastQC, STAR, Qualimap and Salmon in one MultiQC report, judge six samples side by side, and compare them with all 273 million reads.",
+ "category": "RNA-seq",
+ "tags": [
+  "MultiQC",
+  "quality control",
+  "RNA-seq"
+ ],
+ "level": "Beginner",
+ "minutes": 45,
+ "needs": [
+  "How to run a BioLang program",
+  "Docker or Podman, with 3.5 GB of memory"
+ ],
+ "tool_files": [
+  "results/",
+  "index/",
+  "multiqc/"
+ ],
+ "biolang": "1.9.2",
+ "pairs": true,
+ "series": {
+  "id": "harvard-bulk-rnaseq",
+  "title": "From reads to counts: Harvard's bulk RNA-seq, in every language",
+  "order": 5
+ },
+ "source": {
+  "title": "Introduction to bulk RNA-seq",
+  "authors": "Harvard Chan Bioinformatics Core",
+  "url": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changed": "The steps follow the lesson in its order. MultiQC runs on the small files of the earlier lessons, on chromosome 1; the course's report of all the reads is read next to it. The rules in a program and the exercises are ours. The text and all the code are ours."
+ },
+ "datasets": [
+  {
+   "path": "data/unix_lesson.zip",
+   "title": "The course's files: reads of six samples, chromosome 1 and its genes",
+   "url": "https://www.dropbox.com/scl/fi/sfuftv7qx2fdi37wytep3/unix_lesson.zip?rlkey=hdx8yq1ppp80mqurrxcxj67tz&dl=1",
+   "page": "https://hbctraining.github.io/Intro-to-bulk-RNAseq/",
+   "bytes": 169125647,
+   "sha256": "3e98da7381504cf6cdc99e824c199bbf491b26a1880b8d7c58a342991adb3527"
+  },
+  {
+   "path": "data/full_report.zip",
+   "title": "The course's MultiQC report of all the reads",
+   "url": "https://github.com/hbctraining/DGE_workshop_salmon_online/raw/af31733f4cfebc9ac586506a672feb8ca6cff17f/data/multiqc_report_rnaseq.html.zip",
+   "page": "https://github.com/hbctraining/DGE_workshop_salmon_online",
+   "bytes": 441997,
+   "sha256": "23d3c88e11c810611e3c806379f2c95368bc2d312ecbabc63089249767104f7a"
+  }
+ ],
+ "implementations": [
+  {
+   "id": "biolang",
+   "name": "BioLang",
+   "file": "code/lesson.bl",
+   "run": "bl run lesson.bl"
+  }
+ ],
+ "missing": {
+  "python": "Not written yet: this course is done in BioLang and the references first.",
+  "r": "Not written yet: this course is done in BioLang and the references first.",
+  "javascript": "Not written yet: this course is done in BioLang and the references first.",
+  "dart": "Not written yet: this course is done in BioLang and the references first.",
+  "dotnet": "Not written yet: this course is done in BioLang and the references first.",
+  "go": "Not written yet: this course is done in BioLang and the references first.",
+  "c": "Not written yet: this course is done in BioLang and the references first."
+ },
+ "upstream": [
+  {
+   "title": "MultiQC",
+   "url": "https://github.com/hbctraining/Intro-to-bulk-RNAseq/blob/b88420b94ffed30877f1e43a788884c5dbc2c256/lessons/11_multiQC.md"
+  }
+ ],
+ "references": [
+  {
+   "id": "containers-r",
+   "name": "R",
+   "tool": "The course's tools, dplyr and ggplot2",
+   "file": "reference/report.R",
+   "run": "Rscript report.R",
+   "made": "The course's tools, in their containers; the R code is ours",
+   "differences": []
+  },
+  {
+   "id": "containers-pandas",
+   "name": "Python reference",
+   "tool": "The course's tools and pandas",
+   "file": "reference/python.py",
+   "run": "python python.py",
+   "made": "The course's tools, in their containers; the Python code is ours",
+   "differences": []
+  }
+ ],
+ "tables": [
+  {
+   "file": "small.csv",
+   "rows": "samples",
+   "what": "The small files",
+   "columns": [
+    "million_reads",
+    "duplicates",
+    "gc",
+    "star",
+    "salmon",
+    "bias"
+   ]
+  },
+  {
+   "file": "full.csv",
+   "rows": "samples",
+   "what": "All the reads",
+   "columns": [
+    "million_reads",
+    "duplicates",
+    "gc",
+    "star",
+    "salmon",
+    "bias"
+   ]
+  },
+  {
+   "file": "origin.csv",
+   "rows": "samples and places",
+   "what": "Where the reads fall",
+   "columns": [
+    "percent"
+   ]
+  },
+  {
+   "file": "judged.csv",
+   "rows": "samples",
+   "what": "Which rules a sample passes",
+   "columns": [
+    "mapped",
+    "exons",
+    "no_dna",
+    "no_bias"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "file": "small.svg",
+   "step": "Put the samples side by side.",
+   "what": "Percent of reads placed by STAR and by Salmon in six small samples; the three Mov10 samples are lower",
+   "references": {
+    "containers-r": "small.svg",
+    "containers-pandas": "small.svg"
+   }
+  },
+  {
+   "file": "full.svg",
+   "step": "Read the course's report of all the reads.",
+   "what": "Percent of reads placed by STAR and by Salmon in eight samples with all their reads",
+   "references": {
+    "containers-r": "full.svg",
+    "containers-pandas": "full.svg"
+   }
+  },
+  {
+   "file": "origin.svg",
+   "step": "Look for contamination and bias.",
+   "what": "Percent of alignments in exons, introns and between genes for six samples",
+   "references": {
+    "containers-r": "origin.svg",
+    "containers-pandas": "origin.svg"
+   }
+  },
+  {
+   "file": "coverage.svg",
+   "step": "Look for contamination and bias.",
+   "what": "Coverage at 100 positions from the 5' to the 3' end of the genes for six samples",
+   "references": {
+    "containers-r": "coverage.svg",
+    "containers-pandas": "coverage.svg"
+   }
+  }
+ ],
+ "columns": {
+  "id": "Sample and place",
+  "sample": "Sample",
+  "million_reads": "Million reads",
+  "duplicates": "Duplicates, %",
+  "gc": "GC, %",
+  "star": "STAR, one place, %",
+  "salmon": "Salmon, mapped, %",
+  "bias": "5'-3' bias",
+  "place": "Place",
+  "percent": "Percent",
+  "mapped": "Enough mapped",
+  "exons": "Mostly exons",
+  "no_dna": "No DNA",
+  "no_bias": "No bias"
+ },
+ "checks": [
+  {
+   "what": "Mov10_oe_1 with Salmon, small file, %",
+   "pattern": "^Mov10_oe_1: STAR .* Salmon ([\\d.]+)%, duplicates .*GC"
+  },
+  {
+   "what": "Irrel_kd_1 with STAR, small file, %",
+   "pattern": "^Irrel_kd_1: STAR ([\\d.]+)%"
+  },
+  {
+   "what": "Mov10_oe_1 with Salmon, all reads, %",
+   "pattern": "^Mov10_oe_1: .* million reads, .*Salmon ([\\d.]+)%"
+  },
+  {
+   "what": "Numbers for each sample",
+   "pattern": "^6 samples, (\\d+) numbers"
+  }
+ ],
+ "names": {
+  "columns": [
+   "BioLang",
+   "R",
+   "Python"
+  ],
+  "rows": [
+   [
+    "Run a tool in its container",
+    "container_run(image, command)",
+    "system2(\"docker\", c(\"run\", ...))",
+    "subprocess.run([\"docker\", \"run\", ...])"
+   ],
+   [
+    "Read MultiQC's table",
+    "read_tsv(path)",
+    "read.delim(path, check.names = FALSE)",
+    "pd.read_table(path)"
+   ],
+   [
+    "Cut a text at a mark",
+    "split(page, mark)",
+    "strsplit(page, mark, fixed = TRUE)",
+    "page.split(mark)"
+   ],
+   [
+    "A missing number",
+    "nil",
+    "NA",
+    "None"
+   ]
+  ]
+ },
+ "explained": [],
+ "exercises": {
+  "file": "exercises.bl",
+  "answers": [
+   "273 million reads",
+   "The correlation is 0.98",
+   "Salmon 5.1 points lower, STAR 2.7 points lower"
+  ]
+ }
+}
