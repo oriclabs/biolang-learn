@@ -496,7 +496,7 @@
     "**Downstream of genes on the - strand.** ChIPseeker 1.46.1 looks for peaks past the end of a gene on the + strand only: on the - strand it measures from the wrong end. BioLang and Python look past the 3' end of both, so 73 peaks of WT1 are Downstream here and Distal Intergenic there, and the combinations with `downstream` differ too. All other features agree, peak by peak.",
     "**The profile around the starts.** ChIPseeker's `getTagMatrix` turns the windows of - strand genes round, so that every gene reads from left to right, but by then its rows are in another order than its list of strands, and it turns the wrong ones. Its curve therefore mixes upstream with downstream and looks nearly symmetric. With the rows turned correctly the peaks lie mostly just after the start, with a dip before it.",
     "**Windows at the ends of chromosomes.** `getTagMatrix` also leaves out windows that reach past the last peak of a chromosome: 11 of WT1's 14,731. When R is given the full chromosome lengths and an ordered list of chromosomes, all 4,001 counts equal BioLang's.",
-    "**Ties.** For about 430 peaks another gene starts at the same distance, or under the same peak. ChIPseeker names one and BioLang another; the distances are the same for all peaks."
+    "**Several genes under one peak.** 1,665 peaks of WT1 cover the starts of two or more genes. BioLang and Python take the first by gene ID. ChIPseeker takes the first its search returns: on half of the chromosomes that is the same gene, on the others (1, 3 to 6, 12 to 15 and 18) it may be any of them. So 413 of 100,559 peaks get another gene name; the distances are the same for all peaks."
   ],
   "exercises": {
     "file": "exercises.bl",

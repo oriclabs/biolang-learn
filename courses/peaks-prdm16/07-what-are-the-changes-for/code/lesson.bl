@@ -1,0 +1,174 @@
+# What are the changed places for? The genes near the sites that changed, and what those genes do.
+import "genesets" as gs
+
+# Read the sites and what became of them.
+let place = read_rds("data/dbObj.rds").peaks[0]
+# The course wrote its two lists with the starts as they are in its table, so a start names a site in both.
+let listed = |file| read_bed(file) |> collect() |> to_table() |> mutate("site", |s| f"{s.chrom} {s.start}") |> select(["site"])
+let changes = table([
+    ...(listed("data/cKO_enriched.bed") |> mutate("change", |s| "up") |> to_records()),
+    ...(listed("data/WT_enriched.bed") |> mutate("change", |s| "down") |> to_records())
+])
+let sites = table({chrom: place.Chr, start: place.Start |> map(|v| int(v)), end: place.End |> map(|v| int(v))})
+    |> mutate("site", |s| f"{s.chrom} {s.start}") |> left_join(changes, "site") |> mutate("change", |s| s.change ?? "same")
+let of_kind = |t, kind| t |> filter(|s| s.change == kind)
+println(f"{len(sites)} sites: {len(of_kind(sites, \"up\"))} stronger in cKO, {len(of_kind(sites, \"down\"))} weaker")
+
+# Name the nearest gene of every site.
+# As in the lesson on where the peaks are: the gene with the nearest start, and the kind of place.
+let unpack = |archive, folder, file| {
+    if !file_exists(file) { untar(archive, "data", folder) }
+    sqlite(file, {read_only: true})
+}
+let txdb = unpack("data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz", "TxDb.Mmusculus.UCSC.mm10.knownGene/inst/extdata/", "data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite")
+let model = sql(txdb, """
+WITH tx AS (SELECT t.*, g.gene_id FROM transcript t LEFT JOIN gene g USING (_tx_id))
+SELECT tx_chrom AS chrom, 'transcript' AS feature, tx_start AS start, tx_end AS end, tx_strand AS strand, tx_name AS transcript_id, gene_id FROM tx
+UNION ALL SELECT tx_chrom, 'exon', exon_start, exon_end, tx_strand, tx_name, gene_id FROM splicing JOIN tx USING (_tx_id) JOIN exon USING (_exon_id)
+UNION ALL SELECT tx_chrom, 'CDS', cds_start, cds_end, tx_strand, tx_name, gene_id FROM splicing JOIN tx USING (_tx_id) JOIN cds USING (_cds_id)""")
+let parts = transcript_parts(model, {downstream: 300})
+let transcripts = parts |> filter(|p| p.part == "transcript")
+# Where a site covers the starts of several genes, the first in this list is taken. ChIPseeker lists them by gene ID, as text.
+let of_genes = transcripts |> filter(|t| t.gene_id != "") |> rename("gene_id", "gene") |> select(["chrom", "start", "end", "strand", "gene"]) |> sort_by(|t| t.gene)
+let regions = parts |> filter(|p| p.part != "transcript" && (p.part != "downstream" || p.gene_id != ""))
+let kinds = ["five_prime_utr", "three_prime_utr", "exon", "intron", "downstream"]
+let feature = |p| {
+    let d = abs(p.distance_to_tss)
+    if d <= 1000 { "Promoter (<=1kb)" } else if d <= 2000 { "Promoter (1-2kb)" } else if d <= 3000 { "Promoter (2-3kb)" }
+    else if p.part == "five_prime_utr" { "5' UTR" } else if p.part == "three_prime_utr" { "3' UTR" }
+    else if p.part == "exon" { if p.part_number == 1 { "1st Exon" } else { "Other Exon" } }
+    else if p.part == "intron" { if p.part_number == 1 { "1st Intron" } else { "Other Intron" } }
+    else if p.part == "downstream" { "Downstream (<=300)" } else { "Distal Intergenic" }
+}
+let annotated = nearest_tss(sites, of_genes) |> filter(|p| p.distance_to_tss != nil)
+    |> overlap_labels(regions, {priority: kinds, prefer: ["order", "number"]})
+    |> mutate("feature", feature)
+let universe = unique(annotated.nearest_gene)
+println(f"{len(annotated)} sites annotated, {len(universe)} genes")
+
+# Draw where the sites lie.
+let groups = {
+    all: annotated, changed: annotated |> filter(|s| s.change != "same"),
+    up: of_kind(annotated, "up"), down: of_kind(annotated, "down")
+}
+let titles = {all: "", changed: " in significant peaks", up: " in upregulated peaks", down: " in downregulated peaks"}
+let features = ["Promoter (<=1kb)", "Promoter (1-2kb)", "Promoter (2-3kb)", "5' UTR", "3' UTR", "1st Exon", "Other Exon",
+    "1st Intron", "Other Intron", "Downstream (<=300)", "Distal Intergenic"]
+let shares = |name| {
+    let t = groups[name]
+    let counts = count_by(t, "feature") |> table()
+    let count = |f| sum((counts |> filter(|c| c.key == f)).count)
+    features |> map(|f| {sample: name, feature: f, percent: 100.0 * count(f) / len(t)})
+}
+let by_feature = table(keys(groups) |> flat_map(shares))
+write_csv(by_feature |> filter(|r| r.percent > 0) |> mutate("key", |r| f"{r.sample} {r.feature}") |> select(["key", "percent"]), "features.csv")
+let look = {theme: "bw", flip: true, minor_grid: true, legend_title: "Feature", legend_reverse: true, width: 700, height: 500, x: "sample", y: "percent", xlabel: ""}
+let colours = ["#a6cee3", "#1f78b4", "#b2df8a", "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f", "#ff7f00", "#cab2d6", "#6a3d9a", "#ffff99"]
+# One colour for each feature in all four figures, also where a feature is missing.
+let bar_of = |t, name| t |> filter(|r| r.sample == name) |> mutate("sample", |r| " ")
+keys(groups) |> each(|name| layered_plot(bar_of(by_feature, name), {
+    ...look, fill_by: "feature", color_levels: reverse(features), palette: reverse(colours),
+    title: if name == "all" { "Feature Distribution" } else { f"Feature distribution{titles[name]}" }, ylabel: "Percentage(%)", layers: [{geom: "col"}]
+}) |> save_svg(f"features_{name}.svg"))
+
+# Draw how far the sites are from the start of a gene.
+# A site over the start itself counts half on each side.
+let bins = ["0-1 kb", "1-3 kb", "3-5 kb", "5-10 kb", "10-100 kb", ">100 kb"]
+let bin = |d| if d <= 1000 { 0 } else if d <= 3000 { 1 } else if d <= 5000 { 2 } else if d <= 10000 { 3 } else if d <= 100000 { 4 } else { 5 }
+let sides = |name| {
+    let t = groups[name]
+    let counts = t |> mutate("place", |p| f"{if p.distance_to_tss < 0 { -1 } else if p.distance_to_tss > 0 { 1 } else { 0 }} {bin(abs(p.distance_to_tss))}") |> count_by("place") |> table()
+    let count = |place| sum((counts |> filter(|c| c.key == place)).count)
+    [-1, 1] |> flat_map(|side| range(0, 6) |> map(|b| {sample: name, side: if side < 0 { "upstream" } else { "downstream" },
+        distance: bins[b], percent: 100.0 * (count(f"{side} {b}") + count(f"0 {b}") / 2.0) / len(t)}))
+}
+let by_distance = table(keys(groups) |> flat_map(sides))
+write_csv(by_distance |> mutate("key", |r| f"{r.sample} {r.side} {r.distance}") |> select(["key", "percent"]), "distances.csv")
+let distance_colours = ["#9ecae1", "#3182bd", "#c7a76c", "#86b875", "#39beb1", "#cd99d8"]
+let ticks = range(-7, 8) |> map(|t| t * 10)
+keys(groups) |> each(|name| layered_plot(bar_of(by_distance, name) |> mutate("percent", |r| if r.side == "upstream" { -r.percent } else { r.percent }), {
+    ...look, fill_by: "distance", color_levels: reverse(bins), palette: reverse(distance_colours),
+    title: f"Distribution of transcription factor-binding loci relative to TSS{titles[name]}", ylabel: "Binding sites (%) (5'->3')",
+    y_breaks: ticks, y_labels: ticks |> map(|t| if t == 0 { "TSS" } else { str(abs(t)) }),
+    layers: [{geom: "col"}, {geom: "hline", yintercept: 0, linewidth: 1.5}]
+}) |> save_svg(f"distance_{name}.svg"))
+
+# Test which processes the genes near the stronger sites belong to.
+let org = unpack("data/org.Mm.eg.db_3.22.0.tar.gz", "org.Mm.eg.db/inst/extdata/", "data/org.Mm.eg.sqlite")
+let ontology = unpack("data/GO.db_3.22.0.tar.gz", "GO.db/inst/extdata/", "data/GO.sqlite")
+let names = sql(ontology, "SELECT go_id AS id, term AS name FROM go_term")
+let kinds_of_term = ["BP", "CC", "MF"]
+let sets = kinds_of_term |> map(|k| gs.sets_from_table(
+    sql(org, f"SELECT DISTINCT go_id, gene_id FROM go_{lower(k)}_all JOIN genes USING (_id)"), "go_id", "gene_id"))
+# The three parts of the Gene Ontology are tested one by one, each with its own correction.
+let over = |genes, limits| table(enumerate(kinds_of_term) |> flat_map(|k|
+    gs.significant(gs.enricher(genes, sets[k[0]], {universe: universe, names: names}), limits) |> mutate("ONTOLOGY", |r| k[1]) |> to_records()))
+let columns = ["ID", "ONTOLOGY", "Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "qvalue", "Count"]
+let genes_up = unique(groups.up.nearest_gene)
+let up = over(genes_up, {qvalue: 0.05})
+println(f"stronger: {len(genes_up)} genes, {len(up)} terms")
+println(up |> head(10) |> select(["ONTOLOGY", "Description", "GeneRatio", "BgRatio", "p.adjust"]))
+write_csv(up |> select(columns), "stronger.csv")
+
+# Draw the terms.
+let ratio = |text| float(split(text, "/")[0]) / float(split(text, "/")[1])
+let shades = {color_low: "#e06663", color_high: "#327eba", legend_reverse: true, size_range: [3, 8]}
+# As enrichplot does: the first ten of the table, in the order of their ratios.
+let draw_dots = |terms, file| {
+    let top = terms |> head(10) |> mutate("ratio", |r| ratio(r.GeneRatio)) |> sort_by(|r| -r.ratio)
+    layered_plot(top, {...shades, x: "Description", y: "ratio", x_levels: reverse(top.Description), flip: true,
+        color_by: "p.adjust", color_transform: "log10", size_by: "Count", legend_order: ["p.adjust", "Count"], theme: "bw", tick_size: 16.7, axis_size: 16.7,
+        tick_color: "black", label_wrap: 30, xlabel: "", ylabel: "GeneRatio", width: 700, height: 600, layers: [{geom: "point", shape: "circle filled"}]
+    }) |> save_svg(file)
+}
+draw_dots(up, "dotplot_up.svg")
+# Two terms are joined when a fifth or more of the genes found for them are the same ones.
+let between = |lines, at| lines |> inner_join(at |> rename("node", "from"), "from")
+    |> inner_join(at |> rename("node", "to") |> rename("x", "xend") |> rename("y", "yend"), "to")
+let draw_network = |terms, file| {
+    let shown = terms |> sort_by(|r| r["p.adjust"]) |> head(30)
+    let links = gs.term_links(shown)
+    let at = graph_layout(links, {nodes: shown.Description})
+    layered_plot(at |> inner_join(shown |> rename("Description", "node"), "node"), {...shades, x: "x", y: "y", theme: "void", width: 900, height: 800, layers: [
+        {geom: "segment", data: between(links, at), xend: "xend", yend: "yend", color: "#BEBEBE"},
+        {geom: "point", color_by: "p.adjust", size_by: "Count"},
+        {geom: "text", label: "node", repel: true}]}) |> save_svg(file)
+    links
+}
+let links_up = draw_network(up, "network_up.svg")
+
+# Ask the same of the weaker sites.
+let genes_down = unique(groups.down.nearest_gene)
+println(f"weaker: {len(genes_down)} genes, {len(over(genes_down, {qvalue: 0.05}))} terms at 0.05")
+let down = over(genes_down, {pvalue: 0.1})
+println(f"weaker: {len(down)} terms at 0.1")
+println(down |> head(10) |> select(["ONTOLOGY", "Description", "GeneRatio", "BgRatio", "p.adjust"]))
+write_csv(down |> select(columns), "weaker.csv")
+draw_dots(down, "dotplot_down.svg")
+let links_down = draw_network(down, "network_down.svg")
+let pairs = |links, side| links |> mutate("pair", |l| f"{side} {join(sort([l.from, l.to]), \" - \")}") |> select(["pair", "weight"]) |> to_records()
+write_csv(table([...pairs(links_up, "up"), ...pairs(links_down, "down")]), "links.csv")
+
+# Ask what sites drawn by chance would find.
+# A gene with many sites is hit more easily. With n of all N sites drawn, a gene that has m of them is missed with
+# the chance dhyper(0, m, N - m, n); the genes of a term that are hit are the sum of the chances not to be missed.
+let sites_of = count_by(annotated, "nearest_gene") |> table() |> rename("key", "gene") |> rename("count", "sites")
+let near_term = |sites, genes| len(sites |> filter(|s| contains(genes, s.nearest_gene)))
+let by_chance = |terms, changed, side| {
+    let all = len(annotated)
+    let drawn = len(changed)
+    terms |> to_records() |> map(|r| {
+        let genes = set(first(sets[index_of(kinds_of_term, r.ONTOLOGY)] |> filter(|s| s.id == r.ID)).genes)
+        let hit = sites_of |> filter(|g| contains(genes, g.gene))
+        let place = sum(hit.sites)
+        let found = near_term(changed, genes)
+        let counts = split(r.GeneRatio, "/")
+        {term: f"{side} {r.Description}", found: r.Count, by_genes: float(counts[1]) * ratio(r.BgRatio),
+            by_sites: sum(hit.sites |> map(|m| 1.0 - dhyper(0, m, all - m, drawn))),
+            sites_per_gene: place / len(hit), p_sites: 1.0 - phyper(found - 1, place, all - place, drawn)}
+    })
+}
+let chance = table([...by_chance(up, groups.up, "up"), ...by_chance(down, groups.down, "down")])
+println(f"sites for each gene: {round(len(annotated) / len(universe), 1)}")
+println(chance)
+write_csv(chance, "chance.csv")

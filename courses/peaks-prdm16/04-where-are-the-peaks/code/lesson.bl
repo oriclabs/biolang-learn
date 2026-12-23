@@ -26,7 +26,8 @@ UNION ALL SELECT tx_chrom, 'CDS', cds_start, cds_end, tx_strand, tx_name, gene_i
 let symbols = sql(org, "SELECT gene_id AS gene, symbol FROM genes JOIN gene_info USING (_id)")
 let parts = transcript_parts(model, {downstream: 300})
 let transcripts = parts |> filter(|p| p.part == "transcript")
-let of_genes = transcripts |> filter(|t| t.gene_id != "") |> rename("gene_id", "gene") |> select(["chrom", "start", "end", "strand", "gene"])
+# Where a peak covers the starts of several genes, the first in this list is taken. ChIPseeker lists them by gene ID, as text.
+let of_genes = transcripts |> filter(|t| t.gene_id != "") |> rename("gene_id", "gene") |> select(["chrom", "start", "end", "strand", "gene"]) |> sort_by(|t| t.gene)
 println(f"transcripts {len(transcripts)}, of a known gene {len(of_genes)}")
 
 # Name the nearest gene and the feature of each peak.

@@ -1,0 +1,516 @@
+{
+  "schema": 3,
+  "id": "peaks-what-are-the-changes-for",
+  "type": "lesson",
+  "title": "What are the changes for?",
+  "summary": "Name the genes near the sites that change without PRDM16, test which processes they belong to, and check whether sites drawn by chance would give the same terms.",
+  "category": "Epigenomics",
+  "tags": [
+    "ChIP-seq",
+    "peak annotation",
+    "Gene Ontology",
+    "over-representation",
+    "clusterProfiler"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lessons on where the peaks are and which change",
+    "What a p-value is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "peaks-prdm16",
+    "title": "ChIP-seq peaks: where a histone mark changes",
+    "order": 7
+  },
+  "source": {
+    "title": "Introduction to Peak Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-peak-analysis/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps, the R code and every figure follow the course's lesson on annotation and enrichment and its answer key. The last step, the exercises, the text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/dbObj.rds",
+      "title": "The course's DiffBind object: sites, samples and the reads counted at each site",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/05_diffbind_analysis.html",
+      "bytes": 9677009,
+      "sha256": "a5a05063888fc3832002d536642581558ee6318f01a57e7c75083f23f289d3a6",
+      "archive": {
+        "member": "Peak_analysis/data/DiffBind/dbObj.rds",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_enriched.bed",
+      "title": "Sites found stronger in cKO",
+      "url": "https://www.dropbox.com/scl/fi/lwwm49gfgh433pzhxzdnu/DiffBind.zip?rlkey=b8xwzcftsn0dyjha1uzpdnn3q&st=jfyqpmco&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/07_DE_annotation_and_enrichment_analysis.html",
+      "bytes": 14220,
+      "sha256": "4bace19ebb8589451ddc6e36b244534ca7a3407c805d1a4ccd558fb030023e9d",
+      "archive": {
+        "member": "DiffBind/cKO_enriched.bed",
+        "sha256": "e35d86e00758a19786be7963ccde2619b651136330113d51b9e0e0e5b90a2c4b",
+        "bytes": 11143
+      }
+    },
+    {
+      "path": "data/WT_enriched.bed",
+      "title": "Sites found stronger in WT",
+      "url": "https://www.dropbox.com/scl/fi/lwwm49gfgh433pzhxzdnu/DiffBind.zip?rlkey=b8xwzcftsn0dyjha1uzpdnn3q&st=jfyqpmco&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/07_DE_annotation_and_enrichment_analysis.html",
+      "bytes": 7957,
+      "sha256": "3a1b19ffa59f1387a842ef3c46312e9efd7efc2a2ecfeaf0ad740a0b5ccd495f",
+      "archive": {
+        "member": "DiffBind/WT_enriched.bed",
+        "sha256": "e35d86e00758a19786be7963ccde2619b651136330113d51b9e0e0e5b90a2c4b",
+        "bytes": 11143
+      }
+    },
+    {
+      "path": "data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz",
+      "title": "UCSC's known genes of mouse genome mm10: a SQLite file inside the Bioconductor package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/TxDb.Mmusculus.UCSC.mm10.knownGene.html",
+      "bytes": 24858207,
+      "sha256": "696281749d01737c94894564d62093433045bc007a4528cc3d94f205edb54977"
+    },
+    {
+      "path": "data/org.Mm.eg.db_3.22.0.tar.gz",
+      "title": "Bioconductor's annotation of mouse genes: a SQLite file inside the package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Mm.eg.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Mm.eg.db.html",
+      "bytes": 92817018,
+      "sha256": "63eb3ea5b0da0a1650007eaf6c27aa7de4738e7b3ff03c94851fbbb9da52919a"
+    },
+    {
+      "path": "data/GO.db_3.22.0.tar.gz",
+      "title": "The terms of the Gene Ontology: a SQLite file inside the Bioconductor package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/GO.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/GO.db.html",
+      "bytes": 25248437,
+      "sha256": "aec6fae909caaa323fde5cba15aedfc8a63ddfa3b47b0381550834c162a03ed2"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "clusterprofiler",
+      "name": "Bioconductor",
+      "tool": "ChIPseeker 1.46.1, clusterProfiler 4.18.4 and enrichplot 1.30.5",
+      "file": "reference/clusterprofiler.R",
+      "run": "Rscript clusterprofiler.R",
+      "made": "The course's own code, with the tables the other programs write and the step on chance",
+      "note": "The course's pictures come from an older Gene Ontology, so its terms and counts are a little different.",
+      "differences": [
+        {
+          "tables": [
+            "features.csv"
+          ],
+          "columns": [
+            "percent"
+          ],
+          "reason": "REFERENCE",
+          "least": 0.8
+        },
+        {
+          "tables": [
+            "stronger.csv",
+            "weaker.csv"
+          ],
+          "columns": [
+            "BgRatio"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "stronger.csv"
+          ],
+          "columns": [
+            "p.adjust"
+          ],
+          "reason": "METHOD",
+          "least": 0.9
+        },
+        {
+          "tables": [
+            "weaker.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "qvalue"
+          ],
+          "reason": "METHOD",
+          "least": 0.95
+        },
+        {
+          "tables": [
+            "weaker.csv"
+          ],
+          "columns": [
+            "p.adjust"
+          ],
+          "reason": "METHOD",
+          "least": 0.4
+        },
+        {
+          "tables": [
+            "chance.csv"
+          ],
+          "columns": [
+            "by_genes",
+            "by_sites",
+            "sites_per_gene",
+            "p_sites"
+          ],
+          "reason": "METHOD",
+          "least": 0.7
+        }
+      ]
+    },
+    {
+      "id": "pydeseq2-functions",
+      "name": "Python reference",
+      "tool": "pandas, SciPy, networkx and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no annotation of peaks and no test of gene sets.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Annotation and differential enrichment analysis",
+      "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/lessons/07_DE_annotation_and_enrichment_analysis.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "ChIPseeker, clusterProfiler and enrichplot",
+      "SciPy and networkx"
+    ],
+    "rows": [
+      [
+        "The nearest gene and the kind of place",
+        "nearest_tss(sites, transcripts), overlap_labels(sites, regions)",
+        "annotatePeak(sites, TxDb = txdb)",
+        "np.searchsorted on the sorted starts"
+      ],
+      [
+        "Bar of the kinds of place",
+        "layered_plot(shares, {fill_by: \"feature\", flip: true})",
+        "plotAnnoBar(annotation)",
+        "ax.barh() for each kind"
+      ],
+      [
+        "Bar of the distances",
+        "layered_plot(shares, {fill_by: \"distance\", flip: true})",
+        "plotDistToTSS(annotation)",
+        "ax.barh() on both sides of 0"
+      ],
+      [
+        "Test every term",
+        "gs.enricher(genes, sets, {universe, names})",
+        "enrichGO(gene, universe, OrgDb, ont = \"ALL\")",
+        "hypergeom.sf(k - 1, N, M, n) and false_discovery_control()"
+      ],
+      [
+        "Keep the sure ones",
+        "gs.significant(terms, {qvalue: 0.05})",
+        "qvalueCutoff = 0.05",
+        "a filter on p.adjust and qvalue"
+      ],
+      [
+        "Terms as dots",
+        "layered_plot(terms, {color_by, size_by})",
+        "dotplot(ego)",
+        "ax.scatter()"
+      ],
+      [
+        "Terms that share genes",
+        "gs.term_links(terms), graph_layout(links)",
+        "pairwise_termsim(ego), emapplot(ego)",
+        "len(a & b) / len(a | b), nx.spring_layout()"
+      ],
+      [
+        "Genes hit by sites drawn by chance",
+        "1 - dhyper(0, m, N - m, n), summed",
+        "1 - dhyper(0, m, N - m, n), summed",
+        "1 - hypergeom.pmf(0, N, m, n), summed"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "features.csv",
+      "rows": "shares",
+      "what": "Percent of the sites in each kind of place",
+      "columns": [
+        "percent"
+      ]
+    },
+    {
+      "file": "distances.csv",
+      "rows": "shares",
+      "what": "Percent of the sites at each distance from the nearest start of a gene",
+      "columns": [
+        "percent"
+      ]
+    },
+    {
+      "file": "stronger.csv",
+      "rows": "terms",
+      "what": "Terms of the genes near the stronger sites",
+      "columns": [
+        "ONTOLOGY",
+        "Description",
+        "GeneRatio",
+        "BgRatio",
+        "pvalue",
+        "p.adjust",
+        "qvalue",
+        "Count"
+      ]
+    },
+    {
+      "file": "weaker.csv",
+      "rows": "terms",
+      "what": "Terms of the genes near the weaker sites, with the limit at 0.1",
+      "columns": [
+        "ONTOLOGY",
+        "Description",
+        "GeneRatio",
+        "BgRatio",
+        "pvalue",
+        "p.adjust",
+        "qvalue",
+        "Count"
+      ]
+    },
+    {
+      "file": "links.csv",
+      "rows": "pairs",
+      "what": "Terms that share a fifth or more of their genes",
+      "columns": [
+        "weight"
+      ]
+    },
+    {
+      "file": "chance.csv",
+      "rows": "terms",
+      "what": "Genes found for each term, and how many are expected",
+      "columns": [
+        "found",
+        "by_genes",
+        "by_sites",
+        "sites_per_gene",
+        "p_sites"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "features_all.svg",
+      "what": "Where all sites lie",
+      "step": "Draw where the sites lie.",
+      "references": {
+        "clusterprofiler": "features_all.svg",
+        "pydeseq2-functions": "features_all.svg"
+      },
+      "numbers": "features.csv"
+    },
+    {
+      "file": "features_changed.svg",
+      "what": "Where the changed sites lie",
+      "step": "Draw where the sites lie.",
+      "references": {
+        "clusterprofiler": "features_changed.svg",
+        "pydeseq2-functions": "features_changed.svg"
+      },
+      "numbers": "features.csv"
+    },
+    {
+      "file": "features_up.svg",
+      "what": "Where the stronger sites lie",
+      "step": "Draw where the sites lie.",
+      "references": {
+        "clusterprofiler": "features_up.svg",
+        "pydeseq2-functions": "features_up.svg"
+      },
+      "numbers": "features.csv"
+    },
+    {
+      "file": "features_down.svg",
+      "what": "Where the weaker sites lie",
+      "step": "Draw where the sites lie.",
+      "references": {
+        "clusterprofiler": "features_down.svg",
+        "pydeseq2-functions": "features_down.svg"
+      },
+      "numbers": "features.csv"
+    },
+    {
+      "file": "distance_all.svg",
+      "what": "How far all sites are from a gene's start",
+      "step": "Draw how far the sites are from the start of a gene.",
+      "references": {
+        "clusterprofiler": "distance_all.svg",
+        "pydeseq2-functions": "distance_all.svg"
+      },
+      "numbers": "distances.csv"
+    },
+    {
+      "file": "distance_changed.svg",
+      "what": "How far the changed sites are from a gene's start",
+      "step": "Draw how far the sites are from the start of a gene.",
+      "references": {
+        "clusterprofiler": "distance_changed.svg",
+        "pydeseq2-functions": "distance_changed.svg"
+      },
+      "numbers": "distances.csv"
+    },
+    {
+      "file": "distance_up.svg",
+      "what": "How far the stronger sites are from a gene's start",
+      "step": "Draw how far the sites are from the start of a gene.",
+      "references": {
+        "clusterprofiler": "distance_up.svg",
+        "pydeseq2-functions": "distance_up.svg"
+      },
+      "numbers": "distances.csv"
+    },
+    {
+      "file": "distance_down.svg",
+      "what": "How far the weaker sites are from a gene's start",
+      "step": "Draw how far the sites are from the start of a gene.",
+      "references": {
+        "clusterprofiler": "distance_down.svg",
+        "pydeseq2-functions": "distance_down.svg"
+      },
+      "numbers": "distances.csv"
+    },
+    {
+      "file": "dotplot_up.svg",
+      "what": "The first ten terms of the stronger sites",
+      "step": "Draw the terms.",
+      "references": {
+        "clusterprofiler": "dotplot_up.svg",
+        "pydeseq2-functions": "dotplot_up.svg"
+      },
+      "numbers": "stronger.csv"
+    },
+    {
+      "file": "network_up.svg",
+      "what": "Terms of the stronger sites that share genes",
+      "step": "Draw the terms.",
+      "references": {
+        "clusterprofiler": "network_up.svg",
+        "pydeseq2-functions": "network_up.svg"
+      },
+      "numbers": "links.csv"
+    },
+    {
+      "file": "dotplot_down.svg",
+      "what": "The first ten terms of the weaker sites, with the limit at 0.1",
+      "step": "Ask the same of the weaker sites.",
+      "references": {
+        "clusterprofiler": "dotplot_down.svg",
+        "pydeseq2-functions": "dotplot_down.svg"
+      },
+      "numbers": "weaker.csv"
+    },
+    {
+      "file": "network_down.svg",
+      "what": "Terms of the weaker sites that share genes",
+      "step": "Ask the same of the weaker sites.",
+      "references": {
+        "clusterprofiler": "network_down.svg",
+        "pydeseq2-functions": "network_down.svg"
+      },
+      "numbers": "links.csv"
+    }
+  ],
+  "columns": {
+    "percent": "Percent",
+    "ONTOLOGY": "Part of GO",
+    "Description": "Term",
+    "GeneRatio": "Of the genes near these sites",
+    "BgRatio": "Of the genes near all sites",
+    "pvalue": "p-value",
+    "p.adjust": "Adjusted p-value",
+    "qvalue": "q-value",
+    "Count": "Genes",
+    "weight": "Share in common",
+    "found": "Genes found",
+    "by_genes": "Expected, by genes",
+    "by_sites": "Expected, by sites",
+    "sites_per_gene": "Sites for each gene",
+    "p_sites": "p-value, by sites"
+  },
+  "checks": [
+    {
+      "what": "Sites stronger in cKO",
+      "pattern": "(\\d+) stronger in cKO"
+    },
+    {
+      "what": "Sites weaker in cKO",
+      "pattern": "cKO, (\\d+) weaker"
+    },
+    {
+      "what": "Genes near the stronger sites",
+      "pattern": "stronger: (\\d+) genes"
+    },
+    {
+      "what": "Terms of the stronger sites",
+      "pattern": "stronger: \\d+ genes, (\\d+) terms"
+    },
+    {
+      "what": "Terms of the weaker sites at 0.05",
+      "pattern": "(\\d+) terms at 0\\.05"
+    },
+    {
+      "what": "Terms of the weaker sites at 0.1",
+      "pattern": "(\\d+) terms at 0\\.1"
+    }
+  ],
+  "explained": [
+    "**What is the same.** The distance of every site, the distances in the figures, the 17 and 21 terms with the number of genes found for each, and all links between terms are the same in BioLang, R and Python. Python gives BioLang's numbers everywhere.",
+    "**A few nearest genes.** Where a site covers the starts of several genes, ChIPseeker takes the first one its search returns. That is the first by gene ID, except on chromosomes 1, 12, 13 and 18, where the search returns them in another order. BioLang and Python always take the first by gene ID. The gene differs for 63 of 85,859 sites, none of the distances does. So 15,266 genes near any site have a process here and 15,264 in R, and every p-value moves a little: by less than 0.3% for the stronger sites, and by less than 0.2% for the weaker ones, but for *ventricular septum development*, which has 77 genes here and 78 in R: its p-value differs by 8%. No term is won or lost.",
+    "**Downstream of genes on the - strand.** ChIPseeker looks for sites past the end of a gene on the + strand only. BioLang and Python look past the end of both, which gives 0.18% of all sites and not 0.09%. The others are \"Distal Intergenic\" in R. All other kinds of place agree.",
+    "**The course's pictures** show other terms, such as *neuron to neuron synapse*, and other counts. They were made with an older Gene Ontology. The R code here, run with Bioconductor 3.22, gives the numbers of this page.",
+    "**The networks** have the same circles and lines, but not the same places. A layout starts from random places."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "164 terms, not 17",
+      "37 terms"
+    ]
+  }
+}
