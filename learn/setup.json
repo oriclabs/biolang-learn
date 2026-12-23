@@ -121,6 +121,16 @@
     "install": "pip install anndata rdata matplotlib",
     "check": "python -c \"import anndata; print(anndata.__version__)\""
   },
+  "peak-homework-r": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"tidyr\", \"stringr\", \"ggplot2\", \"pheatmap\", \"ggrepel\", \"UpSetR\"))\nBiocManager::install(c(\"DESeq2\", \"ChIPpeakAnno\"))",
+    "check": "Rscript -e \"packageVersion('DESeq2')\""
+  },
+  "pydeseq2-homework": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2 matplotlib matplotlib-venn",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
   "gviz": {
     "needs": "R 4.5 or later",
     "install": "install.packages(c(\"BiocManager\", \"ggplot2\"))\nBiocManager::install(c(\"rtracklayer\", \"Gviz\"))",
