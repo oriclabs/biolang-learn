@@ -1,0 +1,431 @@
+{
+  "schema": 3,
+  "id": "peaks-which-motifs",
+  "type": "lesson",
+  "title": "Which motifs do the enhancers share?",
+  "summary": "Find the patterns of letters that active enhancers of the mouse cortex have more often than shuffled sequences, and see which proteins bind such patterns.",
+  "category": "Epigenomics",
+  "tags": [
+    "ChIP-seq",
+    "motif discovery",
+    "STREME",
+    "Tomtom",
+    "transcription factors"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lessons on shared peaks and on where the peaks are",
+    "What a p-value is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "peaks-prdm16",
+    "title": "ChIP-seq peaks: where a histone mark changes",
+    "order": 8
+  },
+  "source": {
+    "title": "Introduction to Peak Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-peak-analysis/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The preparation of the regions follows the course's lesson on motifs. STREME and Tomtom run in a container and not on their web pages. The count of words, the look at other proteins, the figures, the exercises, the text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 1, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/03_peak_overlaps.html",
+      "bytes": 9239995,
+      "sha256": "022aee7a1a1f7d1a4c56d26ba5de998b639463da6b77be1b13bc36e4a73378f3",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 2, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/03_peak_overlaps.html",
+      "bytes": 10294924,
+      "sha256": "8aa18cf00867a27b862989444b504b8fe771dac74e045031acb64b92b1c5e310",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 3, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/03_peak_overlaps.html",
+      "bytes": 7438135,
+      "sha256": "228b7f24d276ef1c7508b0303a8817411ff53e77cad3773eb4161e01b9f5991d",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz",
+      "title": "UCSC's known genes of mouse genome mm10: a SQLite file inside the Bioconductor package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/TxDb.Mmusculus.UCSC.mm10.knownGene.html",
+      "bytes": 24858207,
+      "sha256": "696281749d01737c94894564d62093433045bc007a4528cc3d94f205edb54977"
+    },
+    {
+      "path": "data/chr1.fa.gz",
+      "title": "Chromosome 1 of the mouse genome mm10",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/chromosomes/chr1.fa.gz",
+      "page": "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/chromosomes/",
+      "bytes": 63023387,
+      "sha256": "903000a51b44fd8eb5bbfb548852a375f0e2cf845c2e3cc324a6c784f28457be"
+    },
+    {
+      "path": "data/chr2.fa.gz",
+      "title": "Chromosome 2 of the mouse genome mm10",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/chromosomes/chr2.fa.gz",
+      "page": "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/chromosomes/",
+      "bytes": 58545536,
+      "sha256": "98f696fb75e8056ae0138d251ecf5ef1eed5cd4e28120dbdbd2c613621bf66fb"
+    },
+    {
+      "path": "data/chr3.fa.gz",
+      "title": "Chromosome 3 of the mouse genome mm10",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/chromosomes/chr3.fa.gz",
+      "page": "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/chromosomes/",
+      "bytes": 51333383,
+      "sha256": "e87a9d780208dda301621721e2c3b059d0c44c5f70090a25128e07ac0cab037b"
+    },
+    {
+      "path": "data/HOCOMOCOv11_core_MOUSE_mono_meme_format.meme",
+      "title": "Motifs of 356 mouse proteins, HOCOMOCO v11 core",
+      "url": "https://hocomoco11.autosome.org/final_bundle/hocomoco11/core/MOUSE/mono/HOCOMOCOv11_core_MOUSE_mono_meme_format.meme",
+      "page": "https://hocomoco11.autosome.org/",
+      "bytes": 310739,
+      "sha256": "a5abe152cb5454e06b9cd73473d33fdead042425f2b541e802df588b455cbf48"
+    },
+    {
+      "path": "data/STREME_Results.html",
+      "title": "The course's report of STREME",
+      "url": "https://www.dropbox.com/scl/fi/t7kgt58p8pz6ywqjze8yb/STREME_Results.html?rlkey=ouch84nt5yjxzbm7k54vyggct&st=2vvfud3e&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/08_motif_analysis.html",
+      "bytes": 2997975,
+      "sha256": "ba254c043830d58daf2d35dddaedc2f2aef937336d66dcfedec1f3d1b45ccbac"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "streme",
+      "name": "Bioconductor and MEME Suite",
+      "tool": "ChIPpeakAnno, ChIPseeker, Biostrings and ggseqlogo, with STREME and Tomtom 5.5.7",
+      "file": "reference/streme.R",
+      "run": "Rscript streme.R",
+      "made": "The course's code for the regions; the rest is ours",
+      "note": "STREME takes about half an hour.",
+      "differences": [
+        {
+          "tables": [
+            "words.csv"
+          ],
+          "columns": [
+            "shuffled",
+            "ratio"
+          ],
+          "reason": "RANDOM",
+          "least": 0
+        },
+        {
+          "tables": [
+            "factors.csv"
+          ],
+          "columns": [
+            "motif",
+            "regions",
+            "enriched",
+            "fit"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "course.csv"
+          ],
+          "columns": [
+            "p_value",
+            "e_value"
+          ],
+          "reason": "METHOD",
+          "least": 0.4
+        },
+        {
+          "tables": [
+            "course.csv"
+          ],
+          "columns": [
+            "offset",
+            "overlap",
+            "strand"
+          ],
+          "reason": "METHOD",
+          "least": 0.99
+        }
+      ]
+    },
+    {
+      "id": "memelite",
+      "name": "Python reference",
+      "tool": "pandas, NumPy, memelite and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "It does not search for motifs, so it has no table of proteins and draws only the course's motif.",
+      "without": [
+        "factors.csv"
+      ],
+      "differences": [
+        {
+          "tables": [
+            "words.csv"
+          ],
+          "columns": [
+            "shuffled",
+            "ratio"
+          ],
+          "reason": "RANDOM",
+          "least": 0
+        },
+        {
+          "tables": [
+            "course.csv"
+          ],
+          "columns": [
+            "offset",
+            "overlap",
+            "strand"
+          ],
+          "reason": "METHOD",
+          "least": 0.99
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Motif analysis",
+      "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/lessons/08_motif_analysis.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor and MEME Suite",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Regions of two replicates",
+        "interval_membership({WT1, WT2, WT3})",
+        "findOverlapsOfPeaks(REP1, REP2, REP3, connectedPeaks = \"merge\")",
+        "a loop over the sorted peaks"
+      ],
+      [
+        "Drop the promoters",
+        "nearest_tss(regions, transcripts)",
+        "annotatePeak(regions, tssRegion = c(-3000, 3000))",
+        "np.searchsorted on the sorted starts"
+      ],
+      [
+        "Letters under regions",
+        "region_sequences(regions, read_fasta(path))",
+        "subseq(genome[chrom], start + 1, end)",
+        "chromosome[start:end]"
+      ],
+      [
+        "Shuffle, keeping words of three",
+        "shuffle_sequence(sequences, {keep: 3})",
+        "shuffle_sequences(sequences, k = 3)",
+        "a random walk through pairs of letters"
+      ],
+      [
+        "Find enriched motifs",
+        "discover_motifs(sequences, {against: \"shuffled\"})",
+        "streme --dna --p regions.fa",
+        "none"
+      ],
+      [
+        "Read known motifs",
+        "read_motifs(path)",
+        "Tomtom reads the file",
+        "read_meme(path)"
+      ],
+      [
+        "Compare with known motifs",
+        "compare_motifs(motif, known)",
+        "tomtom -dist ed motif.meme known.meme",
+        "tomtom([pwm], known)"
+      ],
+      [
+        "Sequence logo",
+        "sequence_logo(motif)",
+        "ggseqlogo(profile)",
+        "TextPath letters, stretched"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "regions.csv",
+      "rows": "regions",
+      "what": "Regions outside promoters",
+      "columns": [
+        "chrom",
+        "start",
+        "end"
+      ]
+    },
+    {
+      "file": "words.csv",
+      "rows": "words",
+      "what": "Regions with each kind of E-box",
+      "columns": [
+        "regions",
+        "shuffled",
+        "ratio"
+      ]
+    },
+    {
+      "file": "factors.csv",
+      "rows": "proteins",
+      "what": "The found motif that fits each protein best",
+      "columns": [
+        "motif",
+        "regions",
+        "enriched",
+        "fit"
+      ]
+    },
+    {
+      "file": "course.csv",
+      "rows": "known motifs",
+      "what": "The course's motif against every known one",
+      "columns": [
+        "p_value",
+        "e_value",
+        "offset",
+        "overlap",
+        "strand"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "ebox.svg",
+      "what": "The E-box found here above the proteins it fits",
+      "step": "Draw the motif above the proteins it fits.",
+      "references": {
+        "streme": "ebox.svg"
+      },
+      "numbers": "factors.csv"
+    },
+    {
+      "file": "others.svg",
+      "what": "Motifs like those of other proteins",
+      "step": "Find what fits other proteins of the cortex.",
+      "references": {
+        "streme": "others.svg"
+      },
+      "numbers": "factors.csv"
+    },
+    {
+      "file": "course.svg",
+      "what": "The course's motif above the proteins it fits",
+      "step": "Ask the same of the course's motif.",
+      "references": {
+        "streme": "course.svg",
+        "memelite": "course.svg"
+      },
+      "numbers": "course.csv"
+    }
+  ],
+  "columns": {
+    "chrom": "Chromosome",
+    "start": "Start",
+    "end": "End",
+    "regions": "Regions",
+    "shuffled": "Shuffled regions",
+    "ratio": "Ratio",
+    "motif": "Motif",
+    "enriched": "E-value of the motif",
+    "fit": "E-value of the fit",
+    "p_value": "p-value",
+    "e_value": "E-value",
+    "offset": "Offset",
+    "overlap": "Letters compared",
+    "strand": "Strand"
+  },
+  "checks": [
+    {
+      "what": "Regions in two replicates or more",
+      "pattern": "shared (\\d+)"
+    },
+    {
+      "what": "Short regions on chromosomes",
+      "pattern": "short ones on chromosomes (\\d+)"
+    },
+    {
+      "what": "Regions outside promoters",
+      "pattern": "outside promoters (\\d+)"
+    },
+    {
+      "what": "Letters in the sequences",
+      "pattern": "sequences \\d+, (\\d+) bases"
+    },
+    {
+      "what": "Motifs in the course's report",
+      "pattern": "the course: (\\d+) motifs"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All 39,370 regions, the 8,251 sequences and the count of every word in them are the same in BioLang, R and Python. The p-values of the course's motif against the 356 known ones are the same in BioLang and memelite to eleven digits.",
+    "**The search for motifs is not a match, and cannot be one.** The table is marked as a difference of method: BioLang's search was written from the paper of STREME and not from its program. Shuffling and holding out are random besides. BioLang finds 44 motifs, 19 of them with an E-value below 0.05; STREME finds 43 and 17. Compare the kinds of motif: runs of A and C, repeats of CA, mobile elements, the SOX motif, the E-box and half of the NFI motif are in both lists, as are motifs like those of RFX, POU and homeobox proteins.",
+    "**The E-box holds in both.** BioLang finds `ACAGATGGC` in 1,384 regions, with an E-value of 1.6e-6. STREME finds `RCAGATGGC` (R is A or G) in 1,198, with 0.032. That is a large difference in strength. A part is chance: with three other seeds BioLang's E-value ranged from 1.4e-7 to 0.004. BioLang's best fit is NDF1 and then NGN2, STREME's the other way round. Where STREME differs more is NFI: its `ACTTGGCA` has an E-value of 0.04, BioLang's 1.0.",
+    "**The number of regions with a motif** depends on how strict each program sets the limit for a site. The RFX motif has 2,045 regions here and 169 with STREME, which chose a much stricter limit. Do not compare such counts between programs.",
+    "**Tomtom's p-values** differ from BioLang's by 0.1% for half of the known motifs, and by up to 25% for one, MYF6. Tomtom first adds a small constant to every column of a motif. The first eight names come in the same order.",
+    "**Three known motifs lie in another place:** PBX2, FOS and NFIA, with Tomtom or memelite. Their p-values are above 0.2, and two places fit about equally badly.",
+    "**The shuffled counts** change with every shuffle. In 60 shuffles by BioLang `CAGATG` was in 2,842 regions on average, in 24 by the Python program in 2,839."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "21 of 61 motifs",
+      "PO2F2, E-value of the fit 0.0025, of the motif 0.019"
+    ]
+  }
+}

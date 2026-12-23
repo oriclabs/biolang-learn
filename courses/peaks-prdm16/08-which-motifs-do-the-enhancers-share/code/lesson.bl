@@ -1,0 +1,109 @@
+# Which motifs do the enhancers share? A protein that binds DNA prefers a short pattern of letters, a motif.
+# Motifs that are common in the enhancers of a tissue hint at the proteins at work there.
+# ChIP-seq of H3K27ac in mouse cortex: the three normal (WT) replicates.
+
+# Find the regions that at least two replicates share.
+let peaks = |name| read_tsv(f"data/{name}_peaks.narrowPeak", {header: false})
+    |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end") |> select(["chrom", "start", "end"])
+let shared = interval_membership({WT1: peaks("WT_H3K27ac_ChIPseq_REP1"), WT2: peaks("WT_H3K27ac_ChIPseq_REP2"), WT3: peaks("WT_H3K27ac_ChIPseq_REP3")})
+    |> filter(|r| r.n_sets > 1) |> select(["chrom", "start", "end"])
+# Long regions hide a short motif, and pieces of the genome without a chromosome are of no use here. The
+# course's package counts both ends of a region, so its limit of 1,000 is 999 here.
+let short = shared |> filter(|r| r.end - r.start < 1000 && !contains(r.chrom, "_"))
+println(f"shared {len(shared)}, short ones on chromosomes {len(short)}")
+
+# Leave out the promoters.
+# What is within 3 kb of the start of a gene is a promoter, as in the lesson "Where are the peaks?"
+if !file_exists("data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite") {
+    untar("data/TxDb.Mmusculus.UCSC.mm10.knownGene_3.10.0.tar.gz", "data", "TxDb.Mmusculus.UCSC.mm10.knownGene/inst/extdata/")
+}
+let genes = sql(sqlite("data/TxDb.Mmusculus.UCSC.mm10.knownGene.sqlite", {read_only: true}), """
+SELECT tx_chrom AS chrom, tx_start AS start, tx_end AS end, tx_strand AS strand, gene_id AS gene FROM transcript JOIN gene USING (_tx_id)""")
+let enhancers = nearest_tss(short, genes) |> filter(|r| r.distance_to_tss != nil && abs(r.distance_to_tss) > 3000)
+    |> select(["chrom", "start", "end"])
+println(f"outside promoters {len(enhancers)}, {sum(enhancers |> map(|r| r.end - r.start))} bases")
+
+# Read their sequences.
+# Chromosomes 1 to 3 have a fifth of the regions, enough to find common motifs.
+let sequences = table(["chr1", "chr2", "chr3"] |> flat_map(|c|
+    region_sequences(enhancers |> filter(|r| r.chrom == c), read_fasta(f"data/{c}.fa.gz")) |> to_records()))
+println(f"sequences {len(sequences)}, {sum(sequences.seq |> map(len))} bases")
+
+# Look for motifs that shuffled sequences do not have.
+# Each sequence is shuffled so that every word of three letters stays as common as it was.
+let found = discover_motifs(sequences, {against: "shuffled", min_width: 8, max_width: 15, seed: 0})
+let sure = found |> filter(|m| m.e_value < 0.05)
+println(f"motifs {len(found)}, with an E-value below 0.05 {len(sure)}")
+let shown = |x| if x >= 0.001 { f"{round(x, 3)}" } else { let k = int(floor(log10(x)))
+    f"{round(x / pow(10.0, k), 1)}e{k}" }
+sure |> each(|m| println(f"{m.consensus}: {m.count} regions, held out {m.held_out.with_site} against {m.held_out.controls_with_site}, E-value {shown(m.e_value)}"))
+
+# Compare the motifs with those of known proteins.
+let known = read_motifs("data/HOCOMOCOv11_core_MOUSE_mono_meme_format.meme")
+let protein = |name| split(name, "_")[0]
+let matches = found |> map(|m| compare_motifs(m, known))
+let ebox = argmin(matches |> map(|t| min((t |> filter(|r| protein(r.name) == "NDF1")).p_value)))
+println(f"known motifs {len(known)}")
+println(f"{found[ebox].consensus} is like " + (matches[ebox] |> head(5) |> map(|r| f"{protein(r.name)} ({shown(r.e_value)})") |> join(", ")))
+
+# Draw the motif above the proteins it fits.
+# Each letter is as high as the information it carries. A known motif is turned round and moved to where it fits.
+let turned = |t| reverse(to_records(t)) |> map(|r| {A: r.T, C: r.G, G: r.C, T: r.A})
+let blank = {A: 0.25, C: 0.25, G: 0.25, T: 0.25}
+let columns = |t| to_records(t) |> map(|r| {A: r.A, C: r.C, G: r.G, T: r.T})
+let stack = |motif, title, hits| {
+    let first = min([0, ...hits.offset])
+    let place = |rows, offset| [...range(0, offset - first) |> map(|i| blank), ...rows]
+    let rows = [place(columns(motif.profile), 0), ...to_records(hits) |> map(|h| {
+        let t = (known |> filter(|k| k.name == h.name))[0].profile
+        place(if h.strand == "-" { turned(t) } else { columns(t) }, h.offset)
+    })]
+    let width = max(rows |> map(len))
+    let names = [title, ...to_records(hits) |> map(|h| f"{protein(h.name)}, E-value {shown(h.e_value)}")]
+    plot_grid(range(0, len(rows)) |> map(|i| sequence_logo(table([...rows[i], ...range(0, width - len(rows[i])) |> map(|j| blank)]), {title: names[i], width: 700, height: 190})),
+        {columns: 1, width: 700, height: 190 * len(rows)})
+}
+let of_course = ["NDF1", "ATOH1", "OLIG2"]
+let hits = |t| t |> filter(|r| contains(of_course, protein(r.name)))
+save_svg(stack(found[ebox], f"Found here: {found[ebox].consensus}", hits(matches[ebox])), "ebox.svg")
+
+# Count the words of the E-box.
+# An E-box is CANNTG, any two letters in the middle. Read on both strands there are ten of them.
+let mixed = shuffle_sequence(sequences.seq, {keep: 3, seed: 0})
+let words = table(["CAGATG", "CAGCTG", "CAAATG", "CAACTG", "CAAGTG", "CACATG", "CAGGTG", "CACGTG", "CATATG", "CAATTG"] |> map(|w| {
+    let other = str(reverse_complement(dna(w)))
+    let having = |seqs| len(seqs |> filter(|s| contains(s, w) || contains(s, other)))
+    {word: w, regions: having(sequences.seq), shuffled: having(mixed)}
+})) |> mutate("ratio", |r| 1.0 * r.regions / r.shuffled)
+words |> each(|r| println(f"{r.word}: {r.regions} regions, {r.shuffled} shuffled, {round(r.ratio, 2)}"))
+
+# Find what fits other proteins of the cortex.
+# For each protein, the found motif that fits it best.
+let factors = table(["NDF1", "ATOH1", "OLIG2", "SOX4", "RFX2", "PO2F2", "NFIC", "LHX2"] |> map(|p| {
+    let fits = matches |> map(|t| (t |> filter(|r| protein(r.name) == p))[0])
+    let best = argmin(fits |> map(|r| r.p_value))
+    let m = found[best]
+    {protein: p, motif: m.consensus, regions: m.count, enriched: m.e_value, fit: fits[best].e_value, place: best}
+}))
+factors |> each(|f| println(f"{f.protein}: {f.motif}, E-value of the fit {shown(f.fit)}, of the motif {shown(f.enriched)}"))
+let others = to_records(factors) |> filter(|f| contains(["SOX4", "RFX2", "PO2F2", "NFIC"], f.protein))
+save_svg(plot_grid(others |> map(|f| sequence_logo(found[f.place], {title: f"Like {f.protein}, in {f.regions} regions", width: 450, height: 220})),
+    {columns: 2, width: 900, height: 440}), "others.svg")
+
+# Ask the same of the course's motif.
+# The course ran the web version of STREME and gives its report, a page with the results inside.
+let page = split(read_text("data/STREME_Results.html"), "var data = ")[1]
+let report = parse_json(split(page, "};\n    </script>")[0] + "}")
+let theirs = (report.motifs |> filter(|m| m.id == "37-AGACAGATGG"))[0]
+println(f"the course: {len(report.motifs)} motifs, {theirs.id} E-value {theirs.test_evalue}, longest region {report.train_positives.maxlen}")
+let of_report = table(theirs.pwm |> map(|r| {A: r[0], C: r[1], G: r[2], T: r[3]}))
+let fit = compare_motifs(of_report, known)
+println("it is like " + (fit |> head(8) |> map(|r| f"{protein(r.name)} ({shown(r.e_value)})") |> join(", ")))
+save_svg(stack({profile: of_report}, "The course: 37-AGACAGATGG", hits(fit)), "course.svg")
+
+# Save the results.
+write_csv(enhancers |> mutate("region", |r| f"{r.chrom}:{r.start}-{r.end}") |> select(["region", "chrom", "start", "end"]), "regions.csv")
+write_csv(fit |> mutate("offset", |r| -r.offset) |> select(["name", "p_value", "e_value", "offset", "overlap", "strand"]), "course.csv")
+write_csv(words, "words.csv")
+write_csv(factors |> select(["protein", "motif", "regions", "enriched", "fit"]), "factors.csv")
+println(f"saved regions.csv ({len(enhancers)} regions), course.csv ({len(fit)} known motifs), words.csv and factors.csv")

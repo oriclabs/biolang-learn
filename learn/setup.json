@@ -80,6 +80,17 @@
     "install": "pip install pandas scipy networkx rdata matplotlib",
     "check": "python -c \"import scipy; print(scipy.__version__)\""
   },
+  "streme": {
+    "needs": "R 4.5 or later, and Docker or Podman",
+    "text": "STREME and Tomtom run in the image of the <a href=\"https://meme-suite.org/meme/doc/copyright.html\">MEME Suite</a>, which the program pulls (4 GB). It is free for non-profit use; others need a licence. Install <a href=\"https://docs.docker.com/get-docker/\">Docker</a> or <a href=\"https://podman.io/\">Podman</a> and start it before running. With Podman, set the variable <code>CONTAINER</code> to <code>podman</code>.",
+    "install": "install.packages(c(\"BiocManager\", \"ggplot2\", \"ggseqlogo\", \"jsonlite\"))\nBiocManager::install(c(\"ChIPseeker\", \"ChIPpeakAnno\", \"Biostrings\", \"universalmotif\", \"TxDb.Mmusculus.UCSC.mm10.knownGene\"))",
+    "check": "docker version"
+  },
+  "memelite": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas memelite matplotlib",
+    "check": "python -c \"import memelite; print(memelite.__version__)\""
+  },
   "singlecell-object": {
     "needs": "R 4.6 or later",
     "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"SingleCellExperiment\", \"scater\"))",
