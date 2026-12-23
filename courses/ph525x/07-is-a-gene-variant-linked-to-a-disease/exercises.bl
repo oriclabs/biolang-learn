@@ -1,0 +1,7 @@
+# The answers to the exercises.
+
+# 1. The healthy are 48 and 310.
+println(f"1. odds ratio {(12 / 48) / (30 / 310):.2f}, p-value {fisher_exact(12, 48, 30, 310).p_value:.4f}")
+
+# 2. Five right or six right.
+println(f"2. {dhyper(5, 6, 6, 6) + dhyper(6, 6, 6, 6):.3f}")

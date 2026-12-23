@@ -1,0 +1,200 @@
+{
+  "schema": 3,
+  "id": "ph525x-association",
+  "type": "lesson",
+  "title": "Is a gene variant linked to a disease?",
+  "summary": "Test counts instead of measurements: Fisher's exact test on eight cups of tea, the chi-square test on genotypes, and an odds ratio with its interval.",
+  "category": "Statistics",
+  "tags": [
+    "Fisher's exact test",
+    "chi-square test",
+    "odds ratio",
+    "logistic regression"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "What a p-value and a confidence interval are"
+  ],
+  "biolang": "1.9.2",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 7
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Association tests\". The text, the exercises and the BioLang and Python programs are ours."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Not written yet: this course is done in BioLang and the references first.",
+    "r": "Not written yet: this course is done in BioLang and the references first.",
+    "javascript": "Not written yet: this course is done in BioLang and the references first.",
+    "dart": "Not written yet: this course is done in BioLang and the references first.",
+    "dotnet": "Not written yet: this course is done in BioLang and the references first.",
+    "go": "Not written yet: this course is done in BioLang and the references first.",
+    "c": "Not written yet: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Association tests",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/inference/association_tests.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "base-r",
+      "name": "R",
+      "tool": "base R",
+      "file": "reference/base.R",
+      "run": "Rscript base.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and statsmodels",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "tea.csv",
+      "rows": "cups picked right",
+      "what": "The chances of a guesser",
+      "columns": [
+        "chance"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "quantities",
+      "what": "The tests of the tables",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "growing.csv",
+      "rows": "people",
+      "what": "More people, the same shares",
+      "columns": [
+        "odds_ratio",
+        "pvalue"
+      ]
+    },
+    {
+      "file": "logit.csv",
+      "rows": "terms",
+      "what": "The logistic regression",
+      "columns": [
+        "estimate",
+        "error",
+        "z",
+        "pvalue"
+      ]
+    }
+  ],
+  "figures": [],
+  "columns": {
+    "chance": "Chance",
+    "value": "Value",
+    "odds_ratio": "Odds ratio",
+    "pvalue": "p-value",
+    "estimate": "Log odds",
+    "error": "Standard error",
+    "z": "z"
+  },
+  "checks": [
+    {
+      "what": "p-value of the tea",
+      "pattern": "guessing: p-value ([\\d.]+)"
+    },
+    {
+      "what": "Odds ratio",
+      "pattern": "; odds ratio ([\\d.]+)"
+    },
+    {
+      "what": "Chi-square",
+      "pattern": "chi-square ([\\d.]+),"
+    },
+    {
+      "what": "Upper end of the interval",
+      "pattern": "interval [\\d.]+ to ([\\d.]+)"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Fisher's exact test",
+        "fisher_exact(a, b, c, d)",
+        "fisher.test(tab)",
+        "fisher_exact([[a, b], [c, d]])"
+      ],
+      [
+        "Chance of k right",
+        "dhyper(k, 4, 4, 4)",
+        "dhyper(k, 4, 4, 4)",
+        "hypergeom.pmf(k, 8, 4, 4)"
+      ],
+      [
+        "Chi-square test of a table",
+        "chi_square_contingency(rows)",
+        "chisq.test(tab)",
+        "chi2_contingency(rows)"
+      ],
+      [
+        "Without the correction",
+        "{correct: false}",
+        "correct = FALSE",
+        "correction=False"
+      ],
+      [
+        "Logistic regression",
+        "glm(\"sick ~ genotype\", t, \"binomial\")",
+        "glm(sick ~ genotype, family = \"binomial\")",
+        "smf.glm(\"sick ~ genotype\", t, family=Binomial())"
+      ],
+      [
+        "Count pairs of words",
+        "count_if",
+        "table(genotype, disease)",
+        "pd.crosstab(genotype, disease)"
+      ]
+    ]
+  },
+  "explained": [
+    "**What is the same.** All tables agree.",
+    "**The order of the people.** The course shuffles the 250 rows. A count does not depend on the order, so BioLang and Python leave that out.",
+    "**Logistic regression.** The estimate comes from repeated steps, and each program stops a little earlier or later. In R one z-value differs from ours in the fourth digit: -9.323 and -9.322."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "odds ratio 2.58, p-value 0.0194",
+      "0.040"
+    ]
+  }
+}

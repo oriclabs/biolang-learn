@@ -1,0 +1,193 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "system": "win32 x64",
+      "inputs": "26b31880f36d711a",
+      "seconds": 0.2,
+      "output": "0 of 4 right: 0.0143\n1 of 4 right: 0.2286\n2 of 4 right: 0.5143\n3 of 4 right: 0.2286\n4 of 4 right: 0.0143\n3 or more right by guessing: p-value 0.2429\nAA/Aa: 180 controls, 20 cases\naa: 40 controls, 10 cases\nodds of the disease: 0.250 for aa, 0.111 for AA/Aa; odds ratio 2.25\nexpected cases: 24 and 6; chi-square 2.900, p-value 0.0886\nwithout the correction p-value 0.0516; Fisher's exact test 0.0847\n250 people: odds ratio 2.25, p-value 8.86e-02\n500 people: odds ratio 2.25, p-value 9.87e-03\n1250 people: odds ratio 2.25, p-value 2.20e-05\n2500 people: odds ratio 2.25, p-value 1.22e-09\nintercept: -2.1972, standard error 0.2357, z -9.322, p-value 0.0000\naa: 0.8109, standard error 0.4249, z 1.908, p-value 0.0563\nodds ratio 2.25, interval 0.96 to 5.26\nsaved tea.csv growing.csv logit.csv tests.csv",
+      "tables": "24290fb713228612"
+    },
+    "base-r": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "4.5.2",
+      "system": "win32 x64",
+      "inputs": "99c6df871054c59f",
+      "seconds": 0.5,
+      "output": "0 of 4 right: 0.0143\n1 of 4 right: 0.2286\n2 of 4 right: 0.5143\n3 of 4 right: 0.2286\n4 of 4 right: 0.0143\n3 or more right by guessing: p-value 0.2429\nAA/Aa: 180 controls, 20 cases\naa: 40 controls, 10 cases\nodds of the disease: 0.250 for aa, 0.111 for AA/Aa; odds ratio 2.25\nexpected cases: 24 and 6; chi-square 2.900, p-value 0.0886\nwithout the correction p-value 0.0516; Fisher's exact test 0.0847\n250 people: odds ratio 2.25, p-value 8.86e-02\n500 people: odds ratio 2.25, p-value 9.87e-03\n1250 people: odds ratio 2.25, p-value 2.20e-05\n2500 people: odds ratio 2.25, p-value 1.22e-09\nintercept: -2.1972, standard error 0.2357, z -9.323, p-value 0.0000\naa: 0.8109, standard error 0.4249, z 1.908, p-value 0.0563\nodds ratio 2.25, interval 0.96 to 5.26\nsaved tea.csv growing.csv logit.csv tests.csv",
+      "tables": "811c7d6b2cef78c4"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "0.15.0",
+      "system": "win32 x64",
+      "inputs": "ec62d98f77bcb608",
+      "seconds": 3.2,
+      "output": "0 of 4 right: 0.0143\n1 of 4 right: 0.2286\n2 of 4 right: 0.5143\n3 of 4 right: 0.2286\n4 of 4 right: 0.0143\n3 or more right by guessing: p-value 0.2429\nAA/Aa: 180 controls, 20 cases\naa: 40 controls, 10 cases\nodds of the disease: 0.250 for aa, 0.111 for AA/Aa; odds ratio 2.25\nexpected cases: 24 and 6; chi-square 2.900, p-value 0.0886\nwithout the correction p-value 0.0516; Fisher's exact test 0.0847\n250 people: odds ratio 2.25, p-value 8.86e-02\n500 people: odds ratio 2.25, p-value 9.87e-03\n1250 people: odds ratio 2.25, p-value 2.20e-05\n2500 people: odds ratio 2.25, p-value 1.22e-09\nintercept: -2.1972, standard error 0.2357, z -9.322, p-value 0.0000\naa: 0.8109, standard error 0.4249, z 1.908, p-value 0.0563\nodds ratio 2.25, interval 0.96 to 5.26\nsaved tea.csv growing.csv logit.csv tests.csv",
+      "tables": "1d4ec3db3da27301"
+    }
+  },
+  "comparisons": {
+    "base-r": [
+      {
+        "table": "tea.csv",
+        "column": "chance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 7.285838599102607e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "value",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.005731445836906e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "growing.csv",
+        "column": "odds_ratio",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "growing.csv",
+        "column": "pvalue",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.4061920717168553e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "logit.csv",
+        "column": "estimate",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.0937146410125062e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "logit.csv",
+        "column": "error",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0.00008240206602695951,
+        "state": "MATCH"
+      },
+      {
+        "table": "logit.csv",
+        "column": "z",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0.00008239433929425045,
+        "state": "MATCH"
+      },
+      {
+        "table": "logit.csv",
+        "column": "pvalue",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0.0072154251436915215,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "tea.csv",
+        "column": "chance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 9.593020822151745e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "value",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 9.281134134560973e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "growing.csv",
+        "column": "odds_ratio",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "growing.csv",
+        "column": "pvalue",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.23041806275225e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "logit.csv",
+        "column": "estimate",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.5333622582001173e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "logit.csv",
+        "column": "error",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.2599992066510142e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "logit.csv",
+        "column": "z",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.9055463141583912e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "logit.csv",
+        "column": "pvalue",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.689325663933147e-12,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "bef18448061be128"
+  },
+  "problems": []
+}
