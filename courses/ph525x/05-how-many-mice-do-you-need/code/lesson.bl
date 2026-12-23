@@ -1,0 +1,68 @@
+# How many mice do you need? The diet makes a real difference, and many small experiments miss it.
+# Power is the share of experiments that find it.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {theme: "base", base_size: 16, width: 700, height: 500, legend: false, ...options}), file)
+
+# Miss a real difference.
+let mice = read_csv("data/mice_pheno.csv")
+let females = |diet| mice |> filter(|m| m.Sex == "F" && m.Diet == diet) |> col("Bodyweight")
+let chow = females("chow")
+let hf = females("hf")
+println(f"true difference: {mean(hf) - mean(chow):.3f} g, {(mean(hf) - mean(chow)) / mean(chow) * 100:.1f}%")
+# The random numbers are those of R's set.seed(1), so every program here picks the same mice.
+set_seed(1, {generator: "R"})
+let experiment = |n| ttest(sample(hf, n), sample(chow, n)).p_value
+let missed = experiment(5)
+println(f"5 mice of each diet: p-value {missed:.4f}")
+
+# Measure the power of 12 mice.
+println(f"one experiment with 12 mice: {if experiment(12) < 0.05 { "significant" } else { "not significant" }}")
+let power = |n, alpha| (range(0, 2000) |> count_if(|i| experiment(n) < alpha)) / 2000
+let twelve = power(12, 0.05)
+println(f"12 mice of each diet: {100 * twelve:.1f}% of 2000 experiments are significant")
+
+# Add more mice.
+let by_size = table(range(1, 11) |> map(|k| {mice: 5 * k, power: power(5 * k, 0.05)}))
+draw(by_size, {x: "mice", y: "power", xlabel: "Ns", ylabel: "power", layers: [{geom: "line", color: "black"}, {geom: "point", shape: "circle open", size: 3}]}, "power_by_size.svg")
+by_size |> each(|p| println(f"{p.mice} mice: power {p.power:.3f}"))
+
+# Be stricter.
+let by_alpha = table([0.1, 0.05, 0.01, 0.001, 0.0001] |> map(|alpha| {alpha: alpha, power: power(30, alpha)}))
+draw(by_alpha, {x: "alpha", y: "power", x_scale: "log10", layers: [{geom: "line", color: "black"}, {geom: "point", shape: "circle open", size: 3}]}, "power_by_alpha.svg")
+by_alpha |> each(|p| println(f"alpha {p.alpha}: power {p.power:.3f}"))
+
+# Watch p-values shrink.
+let many = table(range(1, 21) |> flat_map(|k| range(0, 10) |> map(|i| {mice: 10 * k, pvalue: experiment(10 * k)}) |> collect()))
+draw(many, {x: "mice", y: "pvalue", y_scale: "log10", xlabel: "sample size", ylabel: "p-values", layers: [{geom: "point", shape: "circle open", size: 3}, {geom: "hline", yintercept: [0.01, 0.05], color: "red", linewidth: 2}]}, "pvalues.svg")
+let shrinking = table(range(1, 21) |> map(|k| {
+    let p = many |> filter(|m| m.mice == 10 * k) |> col("pvalue")
+    {mice: 10 * k, median: median(p), largest: max(p)}
+}))
+shrinking |> filter(|s| [10, 50, 100, 200] |> contains(s.mice)) |> each(|s| println(f"{s.mice} mice: median p-value {s.median:.1e}, largest {s.largest:.1e}"))
+
+# Report the size of the effect.
+let fed = sample(hf, 12)
+let control = sample(chow, 12)
+let percent = |g| g / mean(control) * 100
+let test = ttest(fed, control)
+let low = percent(test.confidence_interval.lower)
+let high = percent(test.confidence_interval.upper)
+# Cohen's d: the difference in SDs, the two groups' variances averaged.
+let cohens_d = |a, b| (mean(a) - mean(b)) / sqrt((variance(a) + variance(b)) / 2)
+let effect = percent(mean(fed) - mean(control))
+println(f"12 mice: {effect:.1f}% heavier, 95% interval {low:.1f}% to {high:.1f}%; Cohen's d {cohens_d(fed, control):.2f}")
+let d = cohens_d(hf, chow)
+println(f"all mice: Cohen's d {d:.2f}")
+
+# Compare with the formula.
+let formula = |n| power_t_test(d, 0.05, 0.8, {n: n}).power
+let needed = power_t_test(d).n_raw
+println(f"formula: power {formula(12):.3f} with 12 mice, {formula(50):.3f} with 50; for a power of 80% {needed:.1f} mice of each diet")
+
+# Save the results.
+write_csv(by_size |> mutate("formula", |s| formula(s.mice)), "power_by_size.csv")
+write_csv(by_alpha, "power_by_alpha.csv")
+write_csv(shrinking, "pvalues.csv")
+write_csv(table([["p-value with 5 mice", missed], ["power with 12 mice", twelve], ["effect in percent", effect], ["lower end", low], ["upper end", high],
+    ["Cohen's d of 12 mice", cohens_d(fed, control)], ["Cohen's d of all mice", d], ["mice for a power of 80%", needed]] |> map(|a| {what: a[0], value: a[1]})), "answers.csv")
+println("saved power_by_size.csv power_by_alpha.csv pvalues.csv answers.csv")

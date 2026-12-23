@@ -1,0 +1,17 @@
+# The answers to the exercises.
+let population = read_csv("data/femaleControlsPopulation.csv").Bodyweight
+
+# 1. The lesson draws three samples and one difference first, so do the same to get its 10,000 differences.
+set_seed(1, {generator: "R"})
+let chance = || {
+    let control = sample(population, 12)
+    mean(sample(population, 12)) - mean(control)
+}
+range(0, 3) |> each(|i| sample(population, 12))
+chance()
+let nothing = range(0, 10000) |> map(|i| chance()) |> collect()
+println(f"1. {count_if(nothing, |d| abs(d) >= 2) / 100:.1f}%")
+
+# 2. The share up to 70 inches less the share up to 66.
+let heights = read_rdata("data/father.son.rda")["father.son"].fheight
+println(f"2. {100 * count_if(heights, |h| h > 66 && h <= 70) / len(heights):.0f}%")

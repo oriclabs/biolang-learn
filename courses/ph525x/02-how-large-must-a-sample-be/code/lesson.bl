@@ -1,0 +1,72 @@
+# How large must a sample be? The central limit theorem says that means of large samples follow the normal curve.
+# With all mice at hand, this can be seen for samples of 3, 12, 25 and 50.
+
+# Take all mice as the population.
+let mice = read_csv("data/mice_pheno.csv")
+let females = |diet| mice |> filter(|m| m.Sex == "F" && m.Diet == diet) |> col("Bodyweight")
+let chow = females("chow")
+let hf = females("hf")
+# The SD of a whole population divides by n; stdev, for a sample, by n - 1.
+let popsd = |v| stdev(v) * sqrt((len(v) - 1) / len(v))
+let populations = table([["chow", chow], ["hf", hf]] |> map(|p| {diet: p[0], mice: len(p[1]), mean: mean(p[1]), sd: popsd(p[1]), sample_sd: stdev(p[1])}))
+populations |> each(|p| println(f"{p.diet}: {p.mice} female mice, mean {p.mean:.3f} g, SD {p.sd:.4f}, with n - 1 {p.sample_sd:.4f}"))
+println(f"difference: {mean(hf) - mean(chow):.3f} g")
+
+# Repeat an experiment ten thousand times.
+set_seed(1, {generator: "R"})
+println(f"one experiment with 12 mice each: a difference of {mean(sample(hf, 12)) - mean(sample(chow, 12)):.2f} g")
+let sizes = [3, 12, 25, 50]
+let times = 10000
+let repeated = |experiment| sizes |> map(|n| range(0, times) |> map(|i| experiment(n)) |> collect()) |> collect()
+let differences = repeated(|n| mean(sample(hf, n)) - mean(sample(chow, n)))
+# A normal quantile plot of each size, with the line through the quartiles.
+let line_through = |v| {
+    let slope = (quantile(v, 0.75) - quantile(v, 0.25)) / (2 * qnorm(0.75))
+    {slope: slope, intercept: quantile(v, 0.25) + slope * qnorm(0.75)}
+}
+let expected = range(0, times) |> map(|i| qnorm((i + 0.5) / times)) |> collect()
+let four_panels = |results, titles, file| {
+    let points = range(0, 4) |> flat_map(|k| {
+        let ordered = sort(results[k])
+        range(0, times) |> map(|i| {title: titles[k], x: expected[i], y: ordered[i]}) |> collect()
+    })
+    let lines = range(0, 4) |> flat_map(|k| {
+        let l = line_through(results[k])
+        let ends = [min(results[k]), max(results[k])] |> map(|y| (y - l.intercept) / l.slope)
+        [max([-4.1, ends[0]]), min([4.1, ends[1]])] |> map(|x| {title: titles[k], x: x, y: l.intercept + l.slope * x})
+    })
+    save_png(layered_plot(table(points), {theme: "base", base_size: 16, x: "x", y: "y", facet_by: "title", facet_levels: titles, facet_columns: 2, facet_scales: "free",
+        width: 750, height: 750, xlabel: "Theoretical Quantiles", ylabel: "Sample Quantiles", legend: false,
+        layers: [{geom: "point", shape: "circle open", size: 2}, {geom: "line", data: table(lines), color: "#D95F02"}]}), file)
+}
+four_panels(differences, range(0, 4) |> map(|k| f"N={sizes[k]} Avg={signif(mean(differences[k]), 3)} SD={signif(popsd(differences[k]), 3)}"), "differences.png")
+
+# Compare the spread with what theory says.
+let error = |sd, n| sd ** 2 / n
+# No mouse is weighed twice in one sample. This makes the spread smaller, the more so the larger the share that is taken.
+let not_put_back = |v, n| error(popsd(v), n) * (1 - (n - 1) / (len(v) - 1))
+let spread = table(range(0, 4) |> map(|k| {n: sizes[k], mean: mean(differences[k]), sd: popsd(differences[k]), theory: sqrt(error(popsd(hf), sizes[k]) + error(popsd(chow), sizes[k])),
+    slope: line_through(differences[k]).slope, exact: sqrt(not_put_back(hf, sizes[k]) + not_put_back(chow, sizes[k]))}))
+spread |> each(|s| println(f"n = {s.n}: mean {s.mean:.3f}, SD {s.sd:.4f}; theory {s.theory:.4f}, for mice that are not put back {s.exact:.4f}"))
+
+# Divide by the estimated standard error.
+let ratio = |a, b, n| {
+    let y = sample(a, n)
+    let x = sample(b, n)
+    (mean(y) - mean(x)) / sqrt(variance(y) / n + variance(x) / n)
+}
+let ratios = repeated(|n| ratio(hf, chow, n))
+four_panels(ratios, sizes |> map(|n| str(n)), "ratios.png")
+
+# Count how often the normal curve would be wrong.
+# The same without a difference: both groups from the chow mice.
+let no_diet = repeated(|n| ratio(chow, chow, n))
+let tails = table(range(0, 4) |> map(|k| {n: sizes[k], mean: mean(ratios[k]), sd: stdev(ratios[k]), slope: line_through(ratios[k]).slope, smallest: min(ratios[k]), largest: max(ratios[k]),
+    false_alarms: count_if(no_diet[k], |r| abs(r) > 1.96) / times}))
+tails |> each(|t| println(f"n = {t.n}: ratios from {t.smallest:.1f} to {t.largest:.1f}; without a diet {100 * t.false_alarms:.1f}% are beyond 1.96"))
+
+# Save the results.
+write_csv(populations, "populations.csv")
+write_csv(spread, "spread.csv")
+write_csv(tails, "tails.csv")
+println("saved populations.csv spread.csv tails.csv")

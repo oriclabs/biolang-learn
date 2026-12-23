@@ -1,0 +1,207 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8ceb1278",
+      "system": "win32 x64",
+      "inputs": "c5ad7c209becd6e2",
+      "seconds": 3.3,
+      "output": "true difference: 2.376 g, 9.9%\n5 mice of each diet: p-value 0.5807\none experiment with 12 mice: significant\n12 mice of each diet: 21.6% of 2000 experiments are significant\n5 mice: power 0.084\n10 mice: power 0.165\n15 mice: power 0.278\n20 mice: power 0.408\n25 mice: power 0.450\n30 mice: power 0.542\n35 mice: power 0.621\n40 mice: power 0.692\n45 mice: power 0.776\n50 mice: power 0.810\nalpha 0.1: power 0.695\nalpha 0.05: power 0.574\nalpha 0.01: power 0.255\nalpha 0.001: power 0.059\nalpha 0.0001: power 0.012\n10 mice: median p-value 2.1e-01, largest 9.4e-01\n50 mice: median p-value 3.1e-03, largest 1.1e-01\n100 mice: median p-value 1.0e-04, largest 2.9e-03\n200 mice: median p-value 8.4e-08, largest 2.9e-07\n12 mice: 5.2% heavier, 95% interval -7.8% to 18.2%; Cohen's d 0.34\nall mice: Cohen's d 0.55\nformula: power 0.250 with 12 mice, 0.775 with 50; for a power of 80% 53.2 mice of each diet\nsaved power_by_size.csv power_by_alpha.csv pvalues.csv answers.csv",
+      "tables": "1198173596d348c8"
+    },
+    "dplyr": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.2.1",
+      "system": "win32 x64",
+      "inputs": "ba9b413858f98e20",
+      "seconds": 5.8,
+      "output": "true difference: 2.376 g, 9.9%\n5 mice of each diet: p-value 0.5807\none experiment with 12 mice: significant\n12 mice of each diet: 21.6% of 2000 experiments are significant\n5 mice: power 0.084\n10 mice: power 0.165\n15 mice: power 0.278\n20 mice: power 0.408\n25 mice: power 0.450\n30 mice: power 0.542\n35 mice: power 0.621\n40 mice: power 0.692\n45 mice: power 0.776\n50 mice: power 0.810\nalpha 0.1: power 0.695\nalpha 0.05: power 0.574\nalpha 0.01: power 0.255\nalpha 0.001: power 0.059\nalpha 0.0001: power 0.012\n10 mice: median p-value 2.1e-01, largest 9.4e-01\n50 mice: median p-value 3.1e-03, largest 1.1e-01\n100 mice: median p-value 1.0e-04, largest 2.9e-03\n200 mice: median p-value 8.4e-08, largest 2.9e-07\n12 mice: 5.2% heavier, 95% interval -7.8% to 18.2%; Cohen's d 0.34\nall mice: Cohen's d 0.55\nformula: power 0.250 with 12 mice, 0.775 with 50; for a power of 80% 53.2 mice of each diet\nsaved power_by_size.csv power_by_alpha.csv pvalues.csv answers.csv",
+      "tables": "5209bf8b1126a4e8"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.18.1",
+      "system": "win32 x64",
+      "inputs": "896f58c3b7b97b7b",
+      "seconds": 44.6,
+      "output": "true difference: 2.376 g, 9.9%\n5 mice of each diet: p-value 0.5807\none experiment with 12 mice: significant\n12 mice of each diet: 21.6% of 2000 experiments are significant\n5 mice: power 0.084\n10 mice: power 0.165\n15 mice: power 0.278\n20 mice: power 0.408\n25 mice: power 0.450\n30 mice: power 0.542\n35 mice: power 0.621\n40 mice: power 0.692\n45 mice: power 0.776\n50 mice: power 0.810\nalpha 0.1: power 0.695\nalpha 0.05: power 0.574\nalpha 0.01: power 0.255\nalpha 0.001: power 0.059\nalpha 0.0001: power 0.012\n10 mice: median p-value 2.1e-01, largest 9.4e-01\n50 mice: median p-value 3.1e-03, largest 1.1e-01\n100 mice: median p-value 1.0e-04, largest 2.9e-03\n200 mice: median p-value 8.4e-08, largest 2.9e-07\n12 mice: 5.2% heavier, 95% interval -7.8% to 18.2%; Cohen's d 0.34\nall mice: Cohen's d 0.55\nformula: power 0.250 with 12 mice, 0.775 with 50; for a power of 80% 53.2 mice of each diet\nsaved power_by_size.csv power_by_alpha.csv pvalues.csv answers.csv",
+      "tables": "63eded5dc4dd4a06"
+    }
+  },
+  "comparisons": {
+    "dplyr": [
+      {
+        "table": "power_by_size.csv",
+        "column": "power",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "power_by_size.csv",
+        "column": "formula",
+        "rows": 10,
+        "same": 7,
+        "share": 0.7,
+        "typical": 0.00011900432058042003,
+        "worst": {
+          "row": "5",
+          "ours": 0.11960795948613623,
+          "theirs": 0.116475173387466
+        },
+        "state": "DIFFERENT",
+        "reason": "DEFAULTS"
+      },
+      {
+        "table": "power_by_alpha.csv",
+        "column": "power",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pvalues.csv",
+        "column": "median",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 3.572879084483926e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pvalues.csv",
+        "column": "largest",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.390892701738676e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.101061268714795e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "power_by_size.csv",
+        "column": "power",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "power_by_size.csv",
+        "column": "formula",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.007607198197318e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "power_by_alpha.csv",
+        "column": "power",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pvalues.csv",
+        "column": "median",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.426969051063526e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pvalues.csv",
+        "column": "largest",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.2506900521591932e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 3.1984584879602824e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "power_by_size.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/power_by_size.svg"
+      },
+      "dplyr": {
+        "state": "SAVED",
+        "file": "figures/dplyr-power_by_size.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-power_by_size.svg"
+      }
+    },
+    "power_by_alpha.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/power_by_alpha.svg"
+      },
+      "dplyr": {
+        "state": "SAVED",
+        "file": "figures/dplyr-power_by_alpha.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-power_by_alpha.svg"
+      }
+    },
+    "pvalues.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pvalues.svg"
+      },
+      "dplyr": {
+        "state": "SAVED",
+        "file": "figures/dplyr-pvalues.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-pvalues.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "cdb5f769292ac21a"
+  },
+  "problems": []
+}

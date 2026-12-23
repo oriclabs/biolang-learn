@@ -218,6 +218,7 @@ const how = {
   "scanpy-qc": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "scanpy"),
   "singlecell-names": r(tool("SINGLECELL_RSCRIPT", tool("RSCRIPT", "Rscript")), "SingleR"),
   "scanpy-names": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "scanpy"),
+  rafalib: r(tool("RSCRIPT", "Rscript"), "rafalib"),
   chipseeker: r(tool("RSCRIPT", "Rscript"), "ChIPseeker"),
   "annotation-python": python(tool("PYTHON", "python"), "pandas"),
 };

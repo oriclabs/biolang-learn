@@ -1,0 +1,227 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "notebook-courses 8ceb1278",
+      "system": "win32 x64",
+      "inputs": "aff90d12b7edb92a",
+      "seconds": 0.3,
+      "output": "12 mice on high-fat food and 12 on chow: a difference of 3.021 g\nstandard error of the mean of the chow mice: 0.873 g\nstandard error of the difference: 1.470 g; t = 2.055\np-value by the normal curve: 0.0399\n24 females: t = 2.0552, df = 20.236, p-value 5.300e-02, 95% interval -0.043 to 6.085 g\nall mice: t = 7.1932, df = 735.024, p-value 1.563e-12, 95% interval 2.232 to 3.907 g\nall females: t = 5.5795, df = 342.437, p-value 4.908e-08, 95% interval 1.538 to 3.213 g\nall males: t = 7.7701, df = 364.405, p-value 8.065e-14, 95% interval 2.901 to 4.867 g\nsaved tests.csv steps.csv",
+      "tables": "902b0fe06a726518"
+    },
+    "rafalib": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.0.4",
+      "system": "win32 x64",
+      "inputs": "ab1a525c9e823ff5",
+      "seconds": 1.1,
+      "output": "12 mice on high-fat food and 12 on chow: a difference of 3.021 g\nstandard error of the mean of the chow mice: 0.873 g\nstandard error of the difference: 1.470 g; t = 2.055\np-value by the normal curve: 0.0399\n24 females: t = 2.0552, df = 20.236, p-value 5.300e-02, 95% interval -0.043 to 6.085 g\nall mice: t = 7.1932, df = 735.024, p-value 1.563e-12, 95% interval 2.232 to 3.907 g\nall females: t = 5.5795, df = 342.437, p-value 4.908e-08, 95% interval 1.538 to 3.213 g\nall males: t = 7.7701, df = 364.405, p-value 8.065e-14, 95% interval 2.901 to 4.867 g\nsaved tests.csv steps.csv",
+      "tables": "e58b12a7cf9cb12b"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.18.1",
+      "system": "win32 x64",
+      "inputs": "a5c4157ec5692f9e",
+      "seconds": 4.1,
+      "output": "12 mice on high-fat food and 12 on chow: a difference of 3.021 g\nstandard error of the mean of the chow mice: 0.873 g\nstandard error of the difference: 1.470 g; t = 2.055\np-value by the normal curve: 0.0399\n24 females: t = 2.0552, df = 20.236, p-value 5.300e-02, 95% interval -0.043 to 6.085 g\nall mice: t = 7.1932, df = 735.024, p-value 1.563e-12, 95% interval 2.232 to 3.907 g\nall females: t = 5.5795, df = 342.437, p-value 4.908e-08, 95% interval 1.538 to 3.213 g\nall males: t = 7.7701, df = 364.405, p-value 8.065e-14, 95% interval 2.901 to 4.867 g\nsaved tests.csv steps.csv",
+      "tables": "afdcaa206e3035e6"
+    }
+  },
+  "comparisons": {
+    "rafalib": [
+      {
+        "table": "steps.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.7407201584835435e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "n_hf",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "n_chow",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "difference",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.0128467997785976e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "t",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.173772892413763e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.186833614281086e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "pvalue",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.8477102572166774e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "low",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.836907743886423e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "high",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.528740787187057e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "steps.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.1760707350511993e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "n_hf",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "n_chow",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "difference",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "t",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.2347545784827525e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.755639714431744e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "pvalue",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 8.117368371311235e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "low",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.388075760510039e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "high",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 8.758245792720052e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "weights_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/weights_qq.svg"
+      },
+      "rafalib": {
+        "state": "SAVED",
+        "file": "figures/rafalib-weights_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-weights_qq.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "c1c04f488e4f12de"
+  },
+  "problems": []
+}

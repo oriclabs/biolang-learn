@@ -1,0 +1,230 @@
+{
+  "schema": 3,
+  "id": "ph525x-confidence-intervals",
+  "type": "lesson",
+  "title": "How sure is an average?",
+  "summary": "Build a 95% confidence interval, repeat it on real mice and count how often it holds the true mean, with the normal curve and with the t-distribution.",
+  "category": "Statistics",
+  "tags": [
+    "confidence interval",
+    "t-distribution",
+    "simulation",
+    "standard error"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "The lesson on the t-test"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "ph525x",
+    "title": "Statistics for the life sciences, by simulation",
+    "order": 4
+  },
+  "source": {
+    "title": "Data Analysis for the Life Sciences (PH525x labs)",
+    "authors": "Rafael Irizarry and Michael Love",
+    "url": "https://genomicsclass.github.io/book/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/genomicsclass/labs/blob/master/LICENSE",
+    "changed": "The steps follow the book's chapter \"Confidence intervals\". The count over 10,000 intervals is ours, as are the text, the exercises and the BioLang and Python programs."
+  },
+  "datasets": [
+    {
+      "path": "data/mice_pheno.csv",
+      "title": "Weights of 846 mice of both sexes on two diets",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/mice_pheno.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 10108,
+      "sha256": "c4e29df7df01922a9ae0fcd06eaad82a3f8ed7fe1a844614bf200d6700417505"
+    },
+    {
+      "path": "data/femaleMiceWeights.csv",
+      "title": "Weights of 24 female mice on two diets",
+      "url": "https://raw.githubusercontent.com/genomicsclass/dagdata/b4861304317c976c4cc4b1a1641de89a24e4556f/inst/extdata/femaleMiceWeights.csv",
+      "page": "https://github.com/genomicsclass/dagdata",
+      "bytes": 252,
+      "sha256": "189ac1ce9a5b92c6e5e2c3d73841b1ff8dadecc2f39eef3299bf12f0850f8929"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "upstream": [
+    {
+      "title": "Confidence intervals",
+      "url": "https://github.com/genomicsclass/labs/blob/970015761a00d84868a6fb3960fb0a7dd5975cb4/inference/confidence_intervals.Rmd"
+    }
+  ],
+  "references": [
+    {
+      "id": "rafalib",
+      "name": "R",
+      "tool": "rafalib",
+      "file": "reference/rafalib.R",
+      "run": "Rscript rafalib.R",
+      "made": "The course's own code, with the figures saved and the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "NumPy, pandas, SciPy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "tables": [
+    {
+      "file": "intervals.csv",
+      "rows": "intervals",
+      "what": "One interval, and three times 250",
+      "columns": [
+        "low",
+        "high",
+        "covered"
+      ]
+    },
+    {
+      "file": "coverage.csv",
+      "rows": "kinds of interval",
+      "what": "How many of 10,000 intervals hold the true mean",
+      "columns": [
+        "limit",
+        "covered"
+      ]
+    },
+    {
+      "file": "diets.csv",
+      "rows": "levels",
+      "what": "The difference between the diets",
+      "columns": [
+        "low",
+        "high"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "intervals_n30.svg",
+      "what": "250 intervals from 30 mice, by the normal curve",
+      "step": "Repeat it 250 times.",
+      "references": {
+        "rafalib": "intervals_n30.svg",
+        "pandas-scipy": "intervals_n30.svg"
+      }
+    },
+    {
+      "file": "intervals_n5.svg",
+      "what": "250 intervals from 5 mice, by the normal curve",
+      "step": "Try it with 5 mice.",
+      "references": {
+        "rafalib": "intervals_n5.svg",
+        "pandas-scipy": "intervals_n5.svg"
+      }
+    },
+    {
+      "file": "intervals_n5_t.svg",
+      "what": "250 intervals from 5 mice, by the t-distribution",
+      "step": "Use the t-distribution.",
+      "references": {
+        "rafalib": "intervals_n5_t.svg",
+        "pandas-scipy": "intervals_n5_t.svg"
+      },
+      "numbers": "coverage.csv"
+    }
+  ],
+  "columns": {
+    "low": "Lower end",
+    "high": "Upper end",
+    "covered": "Holds the true mean",
+    "limit": "Standard errors to each side"
+  },
+  "checks": [
+    {
+      "what": "Mean of 30 mice",
+      "pattern": "sample of 30: ([\\d.]+) g"
+    },
+    {
+      "what": "Right with 30 mice",
+      "pattern": "n30: (\\d+) of 250"
+    },
+    {
+      "what": "Right with 5 mice",
+      "pattern": "n5: (\\d+) of 250"
+    },
+    {
+      "what": "Right with 5 mice and t",
+      "pattern": "n5_t: (\\d+) of 250"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Limit of the normal curve",
+        "qnorm(0.975)",
+        "qnorm(0.975)",
+        "norm.ppf(0.975)"
+      ],
+      [
+        "Limit of the t-distribution",
+        "qt(0.975, 4)",
+        "qt(0.975, 4)",
+        "t.ppf(0.975, 4)"
+      ],
+      [
+        "Interval of a difference",
+        "ttest(a, b).confidence_interval",
+        "t.test(a, b)$conf.int",
+        "ttest_ind(a, b, equal_var=False).confidence_interval(0.95)"
+      ],
+      [
+        "Another level",
+        "ttest(a, b, {confidence: 0.9})",
+        "t.test(a, b, conf.level = 0.9)",
+        ".confidence_interval(0.9)"
+      ],
+      [
+        "Put back what was picked",
+        "sample(x, 30, {replace: true})",
+        "sample(x, 30, replace = TRUE)",
+        "rng.choice(x, 30)"
+      ]
+    ]
+  },
+  "explained": [
+    "**The same random numbers.** R, BioLang and Python draw from the same generator, started in the same way: `set.seed(1)` in R, `set_seed(1, {generator: \"R\"})` here, and a small class in the Python program. So all three pick the same mice, and every table agrees.",
+    "**The book's numbers.** R 3.6 changed how `sample` picks. The book was printed before, so its numbers differ a little from ours. Ours are those of R 4.5.",
+    "**The figures.** R's own graphics, BioLang's `base` theme and matplotlib differ only in fonts, axis marks and spacing."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "22.14 to 25.93 g",
+      "12%"
+    ]
+  }
+}

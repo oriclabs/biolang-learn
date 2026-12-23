@@ -1,0 +1,70 @@
+# Could chance alone make this difference? Mice on a high-fat diet are heavier. How large a difference would you see
+# between two groups that ate the same?
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {theme: "base", base_size: 16, width: 700, height: 500, legend: false, ...options}), file)
+
+# Compare the two diets.
+let mice = read_csv("data/femaleMiceWeights.csv")
+let weights = |diet| mice |> filter(|m| m.Diet == diet) |> col("Bodyweight")
+let chow = weights("chow")
+let hf = weights("hf")
+let observed = mean(hf) - mean(chow)
+let diets = table([["chow", chow], ["hf", hf]] |> map(|d| {diet: d[0], mice: len(d[1]), mean: mean(d[1]), sd: stdev(d[1]), lightest: min(d[1]), heaviest: max(d[1])}))
+diets |> each(|d| println(f"{d.diet}: {d.mice} mice, mean {d.mean:.3f} g, from {d.lightest} to {d.heaviest} g"))
+println(f"difference: {observed:.3f} g, {100 * observed / mean(chow):.0f}%")
+
+# Weigh other mice.
+# The random numbers are those of R's set.seed(1), so every program here picks the same mice.
+set_seed(1, {generator: "R"})
+let population = read_csv("data/femaleControlsPopulation.csv").Bodyweight
+let three = range(0, 3) |> map(|i| mean(sample(population, 12)))
+println(f"{len(population)} control mice; the means of three samples of 12: {three |> map(|m| f"{m:.2f}") |> join(", ")} g")
+
+# Let chance make the differences.
+# Both groups come from the control mice: no diet, only chance.
+let chance = || {
+    let control = sample(population, 12)
+    let treatment = sample(population, 12)
+    mean(treatment) - mean(control)
+}
+println(f"one difference without a diet: {chance():.3f} g")
+let nothing = range(0, 10000) |> map(|i| chance()) |> collect()
+let as_large = count_if(nothing, |d| d >= observed)
+println(f"{as_large} of 10000 differences are {observed:.2f} g or more: p-value {as_large / 10000}")
+
+# Describe many numbers by their distribution.
+let heights = read_rdata("data/father.son.rda")["father.son"].fheight
+let ten = sample(heights, 10)
+println(f"ten of the {len(heights)} fathers: {ten |> map(|h| f"{h:.1f}") |> join(", ")} inches")
+let share_below = |a| count_if(heights, |h| h <= a) / len(heights)
+let low = floor(min(heights))
+let high = ceil(max(heights))
+let steps = range(0, 300) |> map(|i| low + (high - low) * i / 299)
+draw(table(steps |> map(|a| {a: a, share: share_below(a)})), {x: "a", y: "share", xlabel: "a (Height in inches)", ylabel: "Pr(x <= a)", layers: [{geom: "line", color: "black"}]}, "heights_ecdf.svg")
+draw(table({height: heights}), {x: "height", xlabel: "Height (in inches)", ylabel: "Frequency", title: "Adult men heights",
+    layers: [{geom: "histogram", breaks: range(int(low), int(high) + 1)}]}, "heights.svg")
+let below = table(range(int(low), int(high) + 1) |> map(|a| {inches: a, share: share_below(a)}))
+println(f"taller than 72 inches: {count_if(heights, |h| h > 72)} men")
+
+# Watch the null distribution grow.
+# Each new difference is written on top of the earlier ones that round to the same whole gram.
+let hundred = range(0, 100) |> map(|i| chance()) |> collect()
+let columns = hundred |> map(|d| max([-5, min([5, round(d, {half: "even"})])]))
+let stacked = table(range(0, 100) |> map(|i| {number: i + 1, difference: hundred[i], x: columns[i], y: range(0, i + 1) |> count_if(|k| columns[k] == columns[i])}))
+draw(stacked |> mutate("words", |s| if abs(s.difference) < 0.05 { "0" } else { f"{s.difference:.1f}" |> replace(".0", "") }), {x: "x", y: "y", xlabel: "Observed differences (grams)", ylabel: "Frequency", x_limits: [-5, 5], y_limits: [1, 31.5],
+    layers: [{geom: "text", label: "words"}]}, "null_grows.svg")
+
+# Mark the difference of the diets.
+draw(table({difference: nothing}), {x: "difference", xlabel: "null", ylabel: "Frequency", title: "Histogram of null",
+    layers: [{geom: "histogram", breaks: "Sturges"}, {geom: "vline", xintercept: observed, color: "red", linewidth: 2}]}, "null.svg")
+let bins = table(range(-7, 7) |> map(|b| {from: b, count: count_if(nothing, |d| d > b && d <= b + 1)}))
+
+# Replace the simulation by a formula.
+let normal = 1 - pnorm(observed, mean(nothing), stdev(nothing))
+println(f"the differences have mean {mean(nothing):.4f} and SD {stdev(nothing):.3f}; the normal curve gives a p-value of {normal:.4f}")
+
+# Save the results.
+let answers = table([["observed difference", observed], ["p-value, by counting", as_large / 10000], ["mean of the differences", mean(nothing)], ["SD of the differences", stdev(nothing)], ["p-value, by the normal curve", normal]] |> map(|a| {what: a[0], value: a[1]}))
+let picked = table([...three |> enumerate() |> map(|m| {what: f"mean of sample {m[0] + 1}", value: m[1]}), ...ten |> enumerate() |> map(|h| {what: f"height {h[0] + 1}", value: h[1]})])
+[[diets, "diets.csv"], [picked, "picked.csv"], [bins, "null.csv"], [below, "heights.csv"], [stacked |> select(["number", "difference", "y"]), "hundred.csv"], [answers, "answers.csv"]] |> each(|t| write_csv(t[0], t[1]))
+println("saved diets.csv picked.csv null.csv heights.csv hundred.csv answers.csv")
