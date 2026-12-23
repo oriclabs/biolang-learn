@@ -140,6 +140,16 @@
     "install": "BiocManager::install(c(\"DESeq2\", \"clusterProfiler\", \"enrichplot\", \"org.Mm.eg.db\", \"org.Hs.eg.db\", \"GO.db\", \"SummarizedExperiment\")); install.packages(c(\"gplots\", \"ggplot2\"))",
     "check": "Rscript -e \"packageVersion('clusterProfiler')\""
   },
+  "bioconductor-over": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "BiocManager::install(c(\"DESeq2\", \"rtracklayer\", \"clusterProfiler\", \"enrichplot\", \"org.Hs.eg.db\")); install.packages(c(\"dplyr\", \"tibble\", \"ggplot2\", \"ggnewscale\"))",
+    "check": "Rscript -e \"packageVersion('clusterProfiler')\""
+  },
+  "pydeseq2-over": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0 matplotlib networkx",
+    "check": "python -c \"import networkx; print(networkx.__version__)\""
+  },
   "tximeta": {
     "needs": "R 4.5 or later and Bioconductor 3.22",
     "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"tximeta\", \"SummarizedExperiment\"))",

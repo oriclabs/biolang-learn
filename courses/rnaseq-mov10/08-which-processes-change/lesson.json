@@ -1,0 +1,356 @@
+{
+  "schema": 3,
+  "id": "rnaseq-which-processes-change",
+  "type": "lesson",
+  "title": "Which processes change?",
+  "summary": "Test whether the changed genes gather in known processes, and draw how those processes hang together.",
+  "category": "RNA-seq",
+  "tags": [
+    "over-representation",
+    "Gene Ontology",
+    "gene sets",
+    "network",
+    "clusterProfiler"
+  ],
+  "level": "Beginner",
+  "minutes": 45,
+  "needs": [
+    "What RNA-seq measures",
+    "Running a script in one of the languages below"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "rnaseq-mov10",
+    "title": "RNA-seq: which genes change",
+    "order": 8
+  },
+  "source": {
+    "title": "Introduction to Differential Gene Expression Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-DGE/",
+    "doi": "10.5281/zenodo.24484892",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course. It mentions testing the genes that go up and those that go down; here that is done, because it changes the answer. The published counts have symbols, so they are looked up in Ensembl release 75. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE50499_GEO_Ceman_counts.txt.gz",
+      "title": "Read counts of study GSE50499",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50499/suppl/GSE50499_GEO_Ceman_counts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50499",
+      "bytes": 327885,
+      "sha256": "ee183b666d7f8543f76d4bb297c2b8fa77f8044a88cbfdb7a9261df5986edb20"
+    },
+    {
+      "path": "data/Homo_sapiens.GRCh37.75.gtf.gz",
+      "title": "Genes and transcripts of Ensembl release 75",
+      "url": "https://ftp.ensembl.org/pub/release-75/gtf/homo_sapiens/Homo_sapiens.GRCh37.75.gtf.gz",
+      "page": "https://feb2014.archive.ensembl.org/Homo_sapiens/Info/Index",
+      "bytes": 39344043,
+      "sha256": "770f48d9aecd9bdecdf147fd141c23670b215bccbdbfa459048f45b02581c2ed"
+    },
+    {
+      "path": "data/org.Hs.eg.db_3.22.0.tar.gz",
+      "title": "Bioconductor's annotation of human genes: a SQLite file inside the package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Hs.eg.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Hs.eg.db.html",
+      "bytes": 104968958,
+      "sha256": "d1bddc418d000325874b86937f195399e58c68c029cc3c2ee1577adbef0d2a2e"
+    },
+    {
+      "path": "data/GO.db_3.22.0.tar.gz",
+      "title": "The Gene Ontology's terms and their names: a SQLite file inside the package",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/GO.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/GO.db.html",
+      "bytes": 25248437,
+      "sha256": "aec6fae909caaa323fde5cba15aedfc8a63ddfa3b47b0381550834c162a03ed2"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "bioconductor-over",
+      "name": "Bioconductor",
+      "tool": "clusterProfiler 4.18.4, enrichplot, DESeq2",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "Adapted from the course",
+      "differences": []
+    },
+    {
+      "id": "pydeseq2-over",
+      "name": "Python reference",
+      "tool": "PyDESeq2, SciPy, networkx, matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no RNA-seq tools and no test of gene sets.",
+      "differences": [
+        {
+          "tables": [
+            "processes.csv",
+            "all_processes.csv",
+            "up_and_down.csv"
+          ],
+          "columns": [
+            "Description"
+          ],
+          "reason": "METHOD",
+          "least": 0.6
+        },
+        {
+          "tables": [
+            "processes.csv",
+            "all_processes.csv",
+            "up_and_down.csv"
+          ],
+          "columns": [
+            "GeneRatio",
+            "BgRatio",
+            "p.adjust"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "processes.csv",
+            "all_processes.csv",
+            "up_and_down.csv"
+          ],
+          "columns": [
+            "Count"
+          ],
+          "reason": "METHOD",
+          "least": 0.3
+        },
+        {
+          "tables": [
+            "links.csv"
+          ],
+          "columns": [
+            "weight"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Functional analysis for RNA-seq",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/10_FA_over-representation_analysis.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "clusterProfiler and enrichplot",
+      "SciPy and networkx"
+    ],
+    "rows": [
+      [
+        "Test every set",
+        "gs.enricher(genes, sets, {universe, names})",
+        "enrichGO(gene, universe, keyType, OrgDb, ont)",
+        "hypergeom.sf(k - 1, N, M, n) and false_discovery_control()"
+      ],
+      [
+        "Keep the sure ones",
+        "gs.significant(all, {qvalue: 0.05})",
+        "qvalueCutoff = 0.05",
+        "a filter on p.adjust and qvalue"
+      ],
+      [
+        "How alike two sets are",
+        "gs.term_links(found)",
+        "pairwise_termsim(ego)",
+        "len(a & b) / len(a | b)"
+      ],
+      [
+        "Place a network on the page",
+        "graph_layout(links)",
+        "done inside emapplot() and cnetplot()",
+        "nx.spring_layout(graph)"
+      ],
+      [
+        "Draw it",
+        "layered_plot() with segment and point layers",
+        "emapplot(ego), cnetplot(ego)",
+        "nx.draw_networkx_edges() and _nodes()"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "processes.csv",
+      "what": "The over-represented processes",
+      "columns": [
+        "Description",
+        "GeneRatio",
+        "BgRatio",
+        "p.adjust",
+        "Count"
+      ]
+    },
+    {
+      "file": "all_processes.csv",
+      "what": "Every process that was tested",
+      "columns": [
+        "Description",
+        "GeneRatio",
+        "BgRatio",
+        "p.adjust",
+        "Count"
+      ]
+    },
+    {
+      "file": "up_and_down.csv",
+      "what": "Processes of the genes that go up, and of those that go down",
+      "columns": [
+        "Description",
+        "GeneRatio",
+        "BgRatio",
+        "p.adjust",
+        "Count"
+      ]
+    },
+    {
+      "file": "links.csv",
+      "what": "Pairs of processes that share genes",
+      "columns": [
+        "weight"
+      ]
+    }
+  ],
+  "columns": {
+    "Description": "Process",
+    "GeneRatio": "Changed genes in it",
+    "BgRatio": "Tested genes in it",
+    "p.adjust": "Adjusted p-value",
+    "Count": "Genes",
+    "weight": "Share of genes in common"
+  },
+  "checks": [
+    {
+      "what": "Tested genes with an identifier",
+      "pattern": "with an identifier: (\\d+)"
+    },
+    {
+      "what": "Changed genes",
+      "pattern": "changed: (\\d+)"
+    },
+    {
+      "what": "Processes tested",
+      "pattern": "processes tested: (\\d+)"
+    },
+    {
+      "what": "Over-represented",
+      "pattern": "over-represented: (\\d+)"
+    },
+    {
+      "what": "Processes that go up",
+      "pattern": "go up: (\\d+)"
+    },
+    {
+      "what": "Processes that go down",
+      "pattern": "go down: (\\d+)"
+    },
+    {
+      "what": "Pairs that share genes",
+      "pattern": "share genes: (\\d+)"
+    },
+    {
+      "what": "Genes in the top five",
+      "pattern": "top five: (\\d+)"
+    }
+  ],
+  "explained": [
+    "**clusterProfiler:** the same in every cell: the same 5,627 processes with the same counts, p-values and adjusted p-values, the same 38 over-represented ones, the same 127 and 344 for the two directions, and the same 73 pairs. BioLang counts 6,100 changed genes and DESeq2 6,099; the one between them is in no process.",
+    "**Python:** PyDESeq2 leaves fewer genes out before it adjusts the p-values, so it tests 15,956 genes and not 15,577. A longer list gives other counts for every process and 56 over-represented ones, among them all 38. Given the genes that BioLang tested, the Python test gives the same 5,627 rows as BioLang.",
+    "The networks have the same circles and lines everywhere, but not the same places. A layout starts from random places, so it may come out turned or mirrored."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1062 processes, not 38",
+      "135 go down, 26 go up"
+    ]
+  },
+  "figures": [
+    {
+      "file": "dotplot.svg",
+      "what": "The over-represented processes",
+      "step": "Draw the processes as dots.",
+      "references": {
+        "bioconductor-over": "dotplot.svg",
+        "pydeseq2-over": "dotplot.svg"
+      },
+      "notes": {
+        "pydeseq2-over": "Drawn with matplotlib"
+      },
+      "numbers": "processes.csv"
+    },
+    {
+      "file": "process_map.png",
+      "what": "Processes joined where they share genes",
+      "step": "Draw which processes share genes.",
+      "references": {
+        "bioconductor-over": "process_map.png",
+        "pydeseq2-over": "process_map.png"
+      },
+      "notes": {
+        "bioconductor-over": "The places come from random starts; the lines are the same",
+        "pydeseq2-over": "Placed with networkx, drawn with matplotlib"
+      },
+      "numbers": "links.csv"
+    },
+    {
+      "file": "top_five_genes.png",
+      "what": "The genes of the five surest processes",
+      "step": "Draw the genes behind the top five.",
+      "references": {
+        "bioconductor-over": "top_five_genes.png",
+        "pydeseq2-over": "top_five_genes.png"
+      },
+      "notes": {
+        "bioconductor-over": "The places come from random starts; the lines are the same",
+        "pydeseq2-over": "Placed with networkx, drawn with matplotlib"
+      },
+      "numbers": "processes.csv"
+    },
+    {
+      "file": "chosen_genes.png",
+      "what": "The genes of five chosen processes",
+      "step": "Draw the genes behind the top five.",
+      "references": {
+        "bioconductor-over": "chosen_genes.png",
+        "pydeseq2-over": "chosen_genes.png"
+      },
+      "notes": {
+        "bioconductor-over": "The places come from random starts; the lines are the same",
+        "pydeseq2-over": "Placed with networkx, drawn with matplotlib"
+      },
+      "numbers": "processes.csv"
+    }
+  ]
+}

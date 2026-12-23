@@ -1,0 +1,107 @@
+# Which processes do the changed genes belong to? The Gene Ontology groups genes by what they
+# do. A group is over-represented when more of its genes changed than chance would give.
+# Counts of study GSE50499, identifiers from Ensembl release 75, groups from Bioconductor 3.22.
+import "genesets" as gs
+
+# Get the tested genes and their identifiers.
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+let results = nb_test(fit, "groupoverexpression", {alpha: 0.05}).results |> filter(|g| g.padj != nil)
+let chromosomes = [...(range(1, 23) |> map(|n| str(n))), "X", "Y", "MT"]
+let ids = gtf("data/Homo_sapiens.GRCh37.75.gtf.gz")
+    |> filter(|r| r.type == "gene" && contains(chromosomes, r.seqid))
+    |> map(|r| {gene: r.attributes.gene_name, ensembl: r.attributes.gene_id})
+    |> collect() |> table() |> distinct("gene")
+let tested = results |> inner_join(ids, "gene")
+let changed = tested |> filter(|g| g.padj < 0.05)
+println(f"tested genes: {len(results)}, with an identifier: {len(tested)}, changed: {len(changed)}")
+
+# Get the gene sets.
+# Both files are Bioconductor packages that hold a SQLite database.
+let unpack = |archive, folder, file| {
+    if !file_exists(file) { untar(archive, "data", folder) }
+    sqlite(file, {read_only: true})
+}
+let human = unpack("data/org.Hs.eg.db_3.22.0.tar.gz", "org.Hs.eg.db/inst/extdata/", "data/org.Hs.eg.sqlite")
+let ontology = unpack("data/GO.db_3.22.0.tar.gz", "GO.db/inst/extdata/", "data/GO.sqlite")
+let members = sql(human, "SELECT DISTINCT go_id, ensembl_id FROM go_bp_all JOIN ensembl USING (_id)")
+let sets = gs.sets_from_table(members, "go_id", "ensembl_id")
+let names = sql(ontology, "SELECT go_id AS id, term AS name FROM go_term WHERE ontology = 'BP'")
+println(f"processes: {len(sets)}, genes in them: {len(unique(members.ensembl_id))}")
+
+# Test every process.
+let over = |genes| gs.enricher(genes, sets, {universe: tested.ensembl, names: names})
+let all = over(changed.ensembl)
+let found = gs.significant(all, {qvalue: 0.05})
+println(f"processes tested: {len(all)}, over-represented: {len(found)}")
+println(found |> head(8) |> select("Description", "GeneRatio", "BgRatio", "p.adjust"))
+
+# Test the genes that go up and those that go down.
+let rises = changed |> filter(|g| g.log2fc > 0)
+let falls = changed |> filter(|g| g.log2fc < 0)
+let up = gs.significant(over(rises.ensembl), {qvalue: 0.05})
+let down = gs.significant(over(falls.ensembl), {qvalue: 0.05})
+println(f"over-represented among the {len(rises)} that go up: {len(up)}")
+println(f"over-represented among the {len(falls)} that go down: {len(down)}")
+println(f"top of up: {join((up |> head(5)).Description, ", ")}")
+println(f"top of down: {join((down |> head(5)).Description, ", ")}")
+
+# Draw the processes as dots.
+let ratio = |text| float(split(text, "/")[0]) / float(split(text, "/")[1])
+let dots = found |> mutate("ratio", |r| ratio(r.GeneRatio)) |> sort_by(|r| -r.ratio)
+let shades = {color_low: "#e06663", color_high: "#327eba", legend_reverse: true, size_range: [3, 8]}
+save_svg(layered_plot(dots, {...shades, x: "Description", y: "ratio", x_levels: reverse(dots.Description), flip: true,
+    color_by: "p.adjust", color_transform: "log10", size_by: "Count", size_breaks: [50, 100, 150, 200, 250], legend_order: ["p.adjust", "Count"],
+    theme: "bw", tick_size: 16.7, axis_size: 16.7, tick_color: "black", label_wrap: 30, xlabel: "", ylabel: "GeneRatio",
+    width: 800, height: 1400, layers: [{geom: "point", shape: "circle filled"}]}), "dotplot.svg")
+
+# Draw which processes share genes.
+# Two processes are joined when a fifth or more of their changed genes are the same ones.
+let links = gs.term_links(found)
+println(f"pairs that share genes: {len(links)}")
+let places = graph_layout(links, {nodes: found.Description})
+let between = |lines, at| lines |> inner_join(at |> rename("node", "from"), "from")
+    |> inner_join(at |> rename("node", "to") |> rename("x", "xend") |> rename("y", "yend"), "to")
+let page = {x: "x", y: "y", theme: "void", width: 1200, height: 1400}
+save_png(layered_plot(places |> inner_join(found |> rename("Description", "node"), "node"), {...page, ...shades, layers: [
+    {geom: "segment", data: between(links, places), xend: "xend", yend: "yend", color: "#BEBEBE"},
+    {geom: "point", color_by: "p.adjust", size_by: "Count"},
+    {geom: "text", label: "node", repel: true}]}), "process_map.png", {scale: 1.25})
+
+# Draw the genes behind the top five.
+# A gene is joined to each process it is in. Changes past 2 are drawn as 2, or the few large
+# ones would leave all others white.
+let named = changed |> mutate("fold change", |g| max(-2.0, min(2.0, g.log2fc)))
+    |> select("ensembl", "gene", "fold change") |> rename("gene", "node")
+let draw_genes = |rows, file| {
+    let lines = gs.term_genes(rows) |> rename("gene", "ensembl") |> inner_join(named, "ensembl")
+        |> rename("set", "from") |> rename("node", "to") |> select("from", "to")
+    let at = graph_layout(lines)
+    let processes = at |> inner_join(rows |> rename("Description", "node"), "node")
+    save_png(layered_plot(at |> inner_join(named, "node"), {...page, size_range: [3, 8],
+        color_low: "#e06663", color_mid: "white", color_high: "#327eba", layers: [
+            {geom: "segment", data: between(lines, at), xend: "xend", yend: "yend", color: "#BEBEBE"},
+            {geom: "point", data: processes, size_by: "Count", color: "#E5C494"},
+            {geom: "point", color_by: "fold change", size: 3},
+            {geom: "text", label: "node", repel: true, max_overlaps: 10, text_size: 12},
+            {geom: "text", data: processes, label: "node"}]}), file, {scale: 1.25})
+    lines
+}
+let genes = draw_genes(found |> head(5), "top_five_genes.png") |> count_by("to")
+println(f"genes in the top five: {len(genes)}, in three or more of them: {genes |> filter(|g| g.count >= 3) |> len()}")
+draw_genes(table([1, 3, 4, 8, 9] |> map(|n| to_records(found)[n - 1])), "chosen_genes.png")
+
+# Save the results.
+let keep = |t| t |> select("ID", "Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "qvalue", "Count")
+write_csv(keep(found), "processes.csv")
+write_csv(keep(all), "all_processes.csv")
+let one_way = |t, way| keep(t) |> mutate("key", |r| f"{way} {r.ID}")
+write_csv(table([...to_records(one_way(up, "up")), ...to_records(one_way(down, "down"))])
+    |> select("key", "Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "qvalue", "Count"), "up_and_down.csv")
+write_csv(links |> mutate("pair", |l| join(sort([l.from, l.to]), " - ")) |> select("pair", "weight"), "links.csv")
+println("saved processes.csv, all_processes.csv, up_and_down.csv and links.csv")
