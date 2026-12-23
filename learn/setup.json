@@ -222,6 +222,11 @@
     "install": "install.packages(\"BiocManager\")\nBiocManager::install(c(\"DESeq2\", \"DEGreport\"))\ninstall.packages(c(\"ggplot2\"))",
     "check": "Rscript -e \"packageVersion('DEGreport')\""
   },
+  "bioconductor-identifiers": {
+    "needs": "R 4.5 or later and Bioconductor 3.22",
+    "install": "install.packages(c(\"BiocManager\", \"dplyr\"))\nBiocManager::install(\"rtracklayer\")",
+    "check": "Rscript -e \"packageVersion('rtracklayer')\""
+  },
   "pydeseq2-plotting": {
     "needs": "Python 3.11 or later",
     "install": "pip install pydeseq2==0.7.0 rdata scipy matplotlib",

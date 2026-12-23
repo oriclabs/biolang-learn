@@ -1,0 +1,230 @@
+{
+  "schema": 3,
+  "id": "rnaseq-what-are-these-genes",
+  "type": "lesson",
+  "title": "What are these genes?",
+  "summary": "Look up each gene in an annotation, give it one Ensembl and one Entrez identifier, and count what is lost.",
+  "category": "RNA-seq",
+  "tags": [
+    "annotation",
+    "gene identifiers",
+    "GTF",
+    "Ensembl",
+    "Entrez"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "What RNA-seq measures",
+    "Running a script in one of the languages below"
+  ],
+  "biolang": "1.10.0",
+  "draft": "BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "rnaseq-mov10",
+    "title": "RNA-seq: which genes change",
+    "order": 7
+  },
+  "source": {
+    "title": "Introduction to Differential Gene Expression Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-DGE/",
+    "doi": "10.5281/zenodo.24484892",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course. It starts from Ensembl identifiers and asks AnnotationHub; the published counts have symbols, so the lookup goes the other way, from files of two named releases. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE50499_GEO_Ceman_counts.txt.gz",
+      "title": "Read counts of study GSE50499",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50499/suppl/GSE50499_GEO_Ceman_counts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50499",
+      "bytes": 327885,
+      "sha256": "ee183b666d7f8543f76d4bb297c2b8fa77f8044a88cbfdb7a9261df5986edb20"
+    },
+    {
+      "path": "data/Homo_sapiens.GRCh37.75.gtf.gz",
+      "title": "Genes and transcripts of Ensembl release 75",
+      "url": "https://ftp.ensembl.org/pub/release-75/gtf/homo_sapiens/Homo_sapiens.GRCh37.75.gtf.gz",
+      "page": "https://feb2014.archive.ensembl.org/Homo_sapiens/Info/Index",
+      "bytes": 39344043,
+      "sha256": "770f48d9aecd9bdecdf147fd141c23670b215bccbdbfa459048f45b02581c2ed"
+    },
+    {
+      "path": "data/Homo_sapiens.GRCh38.115.entrez.tsv.gz",
+      "title": "Entrez identifiers of Ensembl release 115",
+      "url": "https://ftp.ensembl.org/pub/release-115/tsv/homo_sapiens/Homo_sapiens.GRCh38.115.entrez.tsv.gz",
+      "page": "https://ftp.ensembl.org/pub/release-115/tsv/homo_sapiens/",
+      "bytes": 5013146,
+      "sha256": "17d4ab7fd16a648edd0aa80d84faaf1b14c7b3698ff210d635c0f4f468c262d8"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "bioconductor-identifiers",
+      "name": "Bioconductor",
+      "tool": "rtracklayer, dplyr",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "Adapted from the course",
+      "differences": []
+    },
+    {
+      "id": "pandas",
+      "name": "Python reference",
+      "tool": "pandas",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no reader for GTF files, so pandas reads them as tables.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Genomic annotations",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/genomic_annotation.md"
+    },
+    {
+      "title": "AnnotationDbi",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/AnnotationDbi_lesson.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor and dplyr",
+      "pandas"
+    ],
+    "rows": [
+      [
+        "Read a GTF file",
+        "gtf(path)",
+        "import(path, format = \"gtf\") (rtracklayer)",
+        "read_csv(path, sep=\"\\t\") and str.extract()"
+      ],
+      [
+        "Rows whose value is in a list",
+        "filter(|g| contains(wanted, g.gene))",
+        "filter(gene %in% ours)",
+        "genes[genes[\"gene\"].isin(ours)]"
+      ],
+      [
+        "Keep the first of each",
+        "distinct(\"gene\")",
+        "x[!duplicated(x$gene), ]",
+        "drop_duplicates(\"gene\")"
+      ],
+      [
+        "How often each value occurs",
+        "count_by(\"biotype\")",
+        "count(biotype, sort = TRUE)",
+        "value_counts()"
+      ],
+      [
+        "Add columns by an identifier",
+        "left_join(entrez, \"ensembl\")",
+        "left_join(entrez, by = \"ensembl\")",
+        "merge(entrez, on=\"ensembl\", how=\"left\")"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "annotated.csv",
+      "what": "One row for each gene that was found",
+      "columns": [
+        "ensembl",
+        "chrom",
+        "biotype",
+        "entrez"
+      ]
+    },
+    {
+      "file": "biotypes.csv",
+      "what": "Genes of each kind",
+      "columns": [
+        "count"
+      ]
+    },
+    {
+      "file": "tx2gene.csv",
+      "what": "The transcripts of these genes",
+      "columns": [
+        "ensembl",
+        "gene"
+      ]
+    },
+    {
+      "file": "not_found.csv",
+      "what": "Names that the annotation does not have",
+      "columns": [
+        "reads"
+      ]
+    }
+  ],
+  "columns": {
+    "ensembl": "Ensembl identifier",
+    "chrom": "Chromosome",
+    "biotype": "Kind of gene",
+    "entrez": "Entrez identifier",
+    "count": "Genes",
+    "gene": "Gene",
+    "reads": "Reads in all samples"
+  },
+  "checks": [
+    {
+      "what": "Genes found by name",
+      "pattern": "found by name: (\\d+)"
+    },
+    {
+      "what": "Names not found",
+      "pattern": "not found: (\\d+)"
+    },
+    {
+      "what": "Genes with one identifier each",
+      "pattern": "one identifier each: (\\d+)"
+    },
+    {
+      "what": "Without an Entrez identifier",
+      "pattern": "without one: (\\d+)"
+    },
+    {
+      "what": "Transcripts",
+      "pattern": "transcripts of these genes: (\\d+)"
+    },
+    {
+      "what": "Reads of the names not found",
+      "pattern": "share of all reads: ([\\d.]+)"
+    }
+  ],
+  "explained": [
+    "**Bioconductor and pandas:** the same as BioLang in every cell: the same identifiers, chromosome, kind and Entrez identifier for all 20,850 genes, the same 144,291 transcripts and the same 2,499 names not found.",
+    "The first of several identifiers is the first in Ensembl's file. All three read the file in its own order, so they keep the same one."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1281 of 2499",
+      "ENSG00000117289: 0 Entrez identifiers, ENSG00000265972: 10628"
+    ]
+  }
+}

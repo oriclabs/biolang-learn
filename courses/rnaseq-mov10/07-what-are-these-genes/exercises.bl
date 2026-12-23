@@ -1,0 +1,14 @@
+let ours = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz").ID
+let genes = table(gtf("data/Homo_sapiens.GRCh37.75.gtf.gz") |> filter(|r| r.type == "gene")
+    |> map(|r| {gene: r.attributes.gene_name, ensembl: r.attributes.gene_id, chrom: r.seqid}))
+
+# 1. The names that were not found: how many begin with LOC?
+let names = set(genes.gene)
+let lost = ours |> filter(|g| !contains(names, g))
+println(f"1. {lost |> filter(|g| starts_with(g, "LOC")) |> len()} of {len(lost)}")
+
+# 2. TXNIP by its name instead of its old identifier.
+let old = (genes |> filter(|g| g.gene == "TXNIP"))[0].ensembl
+let entrez = read_tsv("data/Homo_sapiens.GRCh38.115.entrez.tsv.gz") |> filter(|x| x.db_name == "EntrezGene")
+let of = |id| unique((entrez |> filter(|x| x.gene_stable_id == id)).xref)
+println(f"2. {old}: {len(of(old))} Entrez identifiers, ENSG00000265972: {join(of("ENSG00000265972"), ", ")}")
