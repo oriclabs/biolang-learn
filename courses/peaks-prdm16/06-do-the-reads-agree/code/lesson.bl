@@ -1,0 +1,109 @@
+# Do the reads agree with the call? Three sites, looked at in four signal tracks.
+
+# Open the tracks.
+let files = ["WT_H3K27ac_ChIPseq_REP3", "WT_H3K27ac_input_REP3", "cKO_H3K27ac_ChIPseq_REP3", "cKO_H3K27ac_input_REP3"]
+let names = ["WT ChIP Rep_3", "WT Input Rep_3", "cKO ChIP Rep_3", "cKO Input Rep_3"]
+let path = |file| f"data/{file}.bigWig"
+let wt_sites = read_bed("data/WT_enriched.bed") |> collect() |> to_table()
+let cko_sites = read_bed("data/cKO_enriched.bed") |> collect() |> to_table()
+println(f"{len(wt_sites)} sites stronger in WT, {len(cko_sites)} stronger in cKO")
+# A row for each place, a column for each track.
+let side_by_side = |name, places, t| table({place: places, wt_chip: t[0], wt_input: t[1], cko_chip: t[2], cko_input: t[3]}) |> rename("place", name)
+
+# See what one read is worth.
+let whole = files |> map(|file| {
+    let all = bigwig_summary(path(file))
+    {one_read: min(all.min), area: sum(all.sum)}
+})
+let depth = table({
+    track: names, one_read: whole |> map(|w| w.one_read),
+    reads: whole |> map(|w| int(round(1000000 / w.one_read))), area: whole |> map(|w| w.area)
+})
+println(depth)
+depth |> write_csv("depth.csv")
+
+# Draw the whole genome.
+let main = [...(range(1, 20) |> map(|c| f"chr{c}")), "chrX", "chrY"]
+let width = 5000000
+let binned = files |> map(|file| {
+    let by_chrom = bigwig_summary(path(file), {width: width}) |> group_by("chrom")
+    main |> flat_map(|chrom| by_chrom[chrom] |> to_records())
+})
+let genome = side_by_side("bin", binned[0] |> map(|b| f"{b.chrom}:{b.start}"), binned |> map(|bins| bins |> map(|b| b.mean0)))
+genome |> write_csv("genome.csv")
+# The chromosomes follow one another: each bin lies after all the bins before it.
+let sizes = binned[0] |> map(|b| b.end - b.start)
+let ends = cumsum(sizes)
+let drawn = enumerate(names) |> flat_map(|n| enumerate(binned[n[0]]) |> map(|b| {
+    position: (ends[b[0]] - sizes[b[0]] / 2.0) / 1000000, mean: b[1].mean0, zero: 0, track: n[1]
+})) |> to_table()
+layered_plot(drawn, {
+    x: "position", y: "mean", facet_by: "track", facet_levels: names, facet_layout: "rows", theme: "bw", width: 800, height: 600,
+    layers: [{geom: "segment", xend: "position", yend: "zero", color: "#0000B2", linewidth: 1.2}],
+    xlabel: "Position in the genome, chr1 to chr19, X and Y (Mb)", ylabel: "Mean of 5 Mb", tick_color: "#4D4D4D"
+}) |> save_svg("genome.svg")
+
+# Go to one site.
+# A region is written from 1 with both ends included; the file counts from 0 and leaves the end out.
+let split_place = |place| {
+    let parts = split(place, ":")
+    let ends = split(parts[1], "-")
+    {chrom: parts[0], start: int(ends[0]), end: int(ends[1])}
+}
+# The file holds whole intervals: those that go past the region are cut at its ends.
+let view = |place| {
+    let p = split_place(place)
+    files |> map(|file| read_bigwig(path(file), place)
+        |> mutate("start", |r| max([r.start, p.start - 1]))
+        |> mutate("end", |r| min([r.end, p.end])))
+}
+let place = "chr13:64399764-64402164"
+let signal = view(place)
+enumerate(names) |> flat_map(|n| signal[n[0]] |> to_records() |> map(|r| {interval: f"{n[1]} {r.start}", end: r.end, value: r.value}))
+    |> to_table() |> write_csv("intervals.csv")
+
+let blue = "#0000B2"
+let orange = "#FF8C00"
+# track_plot counts from 1, as R does.
+let from_one = |t| t |> mutate("start", |r| r.start + 1)
+let draw = |file, place, signal, range_of, titles, colours| {
+    let p = split_place(place)
+    let sites = |bed, name, colour| {
+        let here = bed |> filter(|s| s.chrom == p.chrom && s.start < p.end && s.end >= p.start)
+        {type: "annotation", data: from_one(here), name: name, fill: colour, border: colour}
+    }
+    let data = enumerate(signal) |> map(|s| {
+        type: "data", data: from_one(s[1]), name: titles[s[0]], plot: "histogram", color: colours[s[0]], ...range_of(s[0])
+    })
+    track_plot([{type: "axis"}, ...data, sites(wt_sites, "WT sites", blue), sites(cko_sites, "cKO sites", colours[2])], {
+        from: p.start, to: p.end, sizes: [1, 3, 3, 3, 3, 1.5, 1.5], width: 576, height: 576
+    }) |> save_svg(file)
+}
+let own = |i| {}
+draw("own_ranges.svg", place, signal, own, files, repeat([blue], 4))
+
+# Give the tracks one range.
+draw("range_0_2.svg", place, signal, |i| if i == 0 { {limits: [0, 2]} } else { {} }, files, repeat([blue], 4))
+let shared = |i| {group: "all"}
+let coloured = [blue, blue, orange, orange]
+draw("one_range.svg", place, signal, shared, names, coloured)
+
+# Judge three sites.
+let sites = ["chr13:64400764-64401164", "chr1:131492210-131492610", "chr7:130677389-130677789"]
+let views = ["chr13:64398361-64403563", "chr1:131490297-131494519", "chr7:130674445-130680728"]
+let signals = views |> map(view)
+enumerate(views) |> each(|v| draw(f"site_{split_place(v[1]).chrom}.svg", v[1], signals[v[0]], shared, names, coloured))
+let highest = signals |> map(|signal| signal |> map(|t| max(t.value)))
+let ranges = side_by_side("view", views, [0, 1, 2, 3] |> map(|i| highest |> map(|h| h[i])))
+    |> mutate("shared", |r| max([r.wt_chip, r.wt_input, r.cko_chip, r.cko_input]))
+ranges |> write_csv("ranges.csv")
+println(ranges)
+
+let windows = sites |> map(split_place) |> to_table() |> mutate("start", |r| r.start - 1)
+let listed = |bed| windows |> to_records() |> map(|w| len(bed |> filter(|s| s.chrom == w.chrom && s.start < w.end && s.end > w.start)))
+let in_wt = listed(wt_sites)
+let in_cko = listed(cko_sites)
+let judged = side_by_side("site", sites, files |> map(|file| bigwig_summary(path(file), {windows: windows}).mean0))
+    |> mutate("wt_list", |r| in_wt[index_of(sites, r.site)]) |> mutate("cko_list", |r| in_cko[index_of(sites, r.site)])
+judged |> write_csv("sites.csv")
+println(judged)
