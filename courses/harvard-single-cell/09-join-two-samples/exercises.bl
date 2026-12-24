@@ -1,0 +1,39 @@
+import "singlecell" as sc
+
+let names = ["ctrl", "stim"]
+let load_sample = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load_sample("ctrl"), load_sample("stim"))
+let q = cell_qc(both.matrix, both.genes)
+let good = range(0, both.n_cells) |> filter(|i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && log10(q.n_genes[i]) / log10(q.total_counts[i]) > 0.8 && q.pct_mito[i] < 20)
+let clean = sc_subset_cells(both, good)
+let seen_in = gene_qc(clean.matrix, clean.genes).n_cells
+let ratio = good |> map(|i| q.pct_mito[i] / 100)
+let filtered = sc_subset_genes(clean, range(0, clean.n_genes) |> filter(|j| seen_in[j] >= 10))
+let sample = filtered.batch_ids |> map(|b| names[b])
+let split = names |> map(|s| {
+    let cells = range(0, filtered.n_cells) |> filter(|i| sample[i] == s)
+    sc.sctransform(sc_subset_cells(filtered, cells), 3000, cells |> map(|i| ratio[i]))
+})
+
+let anchors = sc.find_integration_anchors(split[0], split[1], "cca", 3000)
+
+# 1. Untreated cells with a best buddy.
+let left = set(anchors.anchors |> map(|p| p.left))
+println(f"1. {len(left)} of {split[0].n_cells} cells")
+
+# 2. Do best buddies agree on LYZ?
+let normal = sc.normalize(filtered)
+let lyz = sc.gene_values(normal, "LYZ")
+let of_sample = names |> map(|s| range(0, filtered.n_cells) |> filter(|i| sample[i] == s) |> map(|i| lyz[i] > 0))
+let agree = anchors.anchors |> count_if(|p| of_sample[0][p.left] == of_sample[1][p.right])
+println(f"2. {round(100 * agree / len(anchors.anchors))}%")
+
+# 3. The centres of the NK cells after joining.
+let after = sc.integrate_data(anchors).pca_scores
+let nk = sc.gene_values(normal, "GNLY")
+let centre = |s, k| mean(range(0, len(nk)) |> filter(|i| sample[i] == s && nk[i] > 3) |> map(|i| after[i][k]))
+println(f"3. {round(sqrt((centre("ctrl", 0) - centre("stim", 0)) ** 2 + (centre("ctrl", 1) - centre("stim", 1)) ** 2), 1)} units")

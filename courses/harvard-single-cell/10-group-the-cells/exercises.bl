@@ -1,0 +1,49 @@
+import "singlecell" as sc
+
+let names = ["ctrl", "stim"]
+let load_sample = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load_sample("ctrl"), load_sample("stim"))
+let q = cell_qc(both.matrix, both.genes)
+let good = range(0, both.n_cells) |> filter(|i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && log10(q.n_genes[i]) / log10(q.total_counts[i]) > 0.8 && q.pct_mito[i] < 20)
+let clean = sc_subset_cells(both, good)
+let seen_in = gene_qc(clean.matrix, clean.genes).n_cells
+let ratio = good |> map(|i| q.pct_mito[i] / 100)
+let filtered = sc_subset_genes(clean, range(0, clean.n_genes) |> filter(|j| seen_in[j] >= 10))
+let sample = filtered.batch_ids |> map(|b| names[b])
+
+let split = names |> map(|s| {
+    let cells = range(0, filtered.n_cells) |> filter(|i| sample[i] == s)
+    sc.sctransform(sc_subset_cells(filtered, cells), 3000, cells |> map(|i| ratio[i]))
+})
+
+let anchors = sc.find_integration_anchors(split[0], split[1], "cca", 3000)
+
+# Join the samples.
+let joined = sc.integrate_data(anchors)
+
+let linked = sc.neighbors(joined, 20, true, 40)
+let coarse = sc.cluster_leiden(linked, 20, 0.4, true, 1234).clusters
+let fine = sc.cluster_leiden(linked, 20, 0.8, true, 1234).clusters
+let first = min(fine)
+
+# 1. Components for 90% of the variance.
+let v = joined.pca.explained_variance
+let needed = range(1, 51) |> filter(|n| sum(v |> take(n)) >= 0.9 * sum(v))
+println(f"1. {needed[0]} components")
+
+# 2. The group with the largest share of treated cells.
+let shares = range(first, max(fine) + 1) |> map(|g| {
+    let cells = range(0, len(fine)) |> filter(|i| fine[i] == g)
+    {group: g - first + 1, share: (cells |> count_if(|i| sample[i] == "stim")) / len(cells)}
+}) |> sort_by(|r| 0 - r.share)
+println(f"2. group {shares[0].group}, with {round(100 * shares[0].share)}% treated cells")
+
+# 3. Fine groups inside the largest coarse group.
+let inside = range(0, len(fine)) |> filter(|i| coarse[i] == min(coarse)) |> map(|i| fine[i])
+let sizes = range(first, max(fine) + 1) |> map(|g| inside |> count_if(|x| x == g)) |> sort_by(|n| 0 - n)
+let enough = range(1, len(sizes) + 1) |> filter(|n| sum(sizes |> take(n)) >= 0.9 * len(inside))
+println(f"3. {enough[0]} groups")

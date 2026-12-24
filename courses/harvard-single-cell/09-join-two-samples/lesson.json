@@ -1,0 +1,315 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-join-samples",
+  "type": "lesson",
+  "title": "Join two samples",
+  "summary": "Join 29,629 cells of two samples with 19,232 anchors, as Seurat does, and see the same types of cells come together on the principal components.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "integration",
+    "CCA",
+    "anchors",
+    "SCTransform"
+  ],
+  "level": "Intermediate",
+  "minutes": 75,
+  "needs": [
+    "How SCTransform works (lesson 7)",
+    "What anchors are (lesson 8)"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 9
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps, the R figures and the Python figures are the course's. The text, the tables and the BioLang code are ours. The course shows Harmony as code that is not run; we name it only."
+  },
+  "datasets": [
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/barcodes.tsv.gz",
+      "title": "Barcodes, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2304182,
+      "sha256": "8b5be3eb26bbdba7434ee14b0b1b3f9cc3eec51fe584004d5fccb4fc1dbd3145",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/barcodes.tsv.gz",
+        "piece": {
+          "start": 2471146325,
+          "bytes": 1902896
+        }
+      }
+    },
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/features.tsv.gz",
+      "title": "Genes, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 304728,
+      "sha256": "a8d2fd656ba28de0bd3139f21df9297b5916dcfb490c644429e8de7e0a5bf55f",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/features.tsv.gz",
+        "piece": {
+          "start": 2470841059,
+          "bytes": 304823
+        }
+      }
+    },
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/matrix.mtx.gz",
+      "title": "Counts, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 42329214,
+      "sha256": "2de56ade96b6ea60eb3709dd2262c2ef36960c8ec6b3a1628a8912f8235f7fe8",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/matrix.mtx.gz",
+        "piece": {
+          "start": 2473049662,
+          "bytes": 42342119
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/barcodes.tsv.gz",
+      "title": "Barcodes, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2304182,
+      "sha256": "c45585efbf7ec557c91f3a893755dd1a3ce9518a9e513f4f50c8e1a2a1ac682c",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/barcodes.tsv.gz",
+        "piece": {
+          "start": 2421903659,
+          "bytes": 1902896
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/features.tsv.gz",
+      "title": "Genes, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 304728,
+      "sha256": "b03759c46dd1e710047d5400268ceda45227564c4eb803d339754b7ed0855270",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/features.tsv.gz",
+        "piece": {
+          "start": 2421598393,
+          "bytes": 304823
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/matrix.mtx.gz",
+      "title": "Counts, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 47019287,
+      "sha256": "3f4d83edf8dfc30b92b6b75a9756eba7b4fbb9be3ba1cccdfbafc4721f4c0f9a",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/matrix.mtx.gz",
+        "piece": {
+          "start": 2423806996,
+          "bytes": 47033622
+        }
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "scvi",
+      "name": "Python reference",
+      "tool": "scVI and Scanpy",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "The course's own code, with the tables written by us",
+      "differences": [
+        {
+          "tables": [
+            "compared.csv"
+          ],
+          "columns": [
+            "apart",
+            "sd_1",
+            "share"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ],
+      "without": [
+        "features.csv",
+        "anchors.csv"
+      ],
+      "note": "The course joins the samples with scVI in Python, a neural network without anchors. Its numbers can't be compared with Seurat's."
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Integration",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/09_integration_code_harmony.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat",
+      "scVI"
+    ],
+    "rows": [
+      [
+        "Transform a sample",
+        "sc.sctransform(object, 3000, ratio)",
+        "SCTransform(object, vars.to.regress = \"mitoRatio\")",
+        "starts from the counts"
+      ],
+      [
+        "Choose the genes",
+        "part of the next step",
+        "SelectIntegrationFeatures(list, nfeatures = 3000)",
+        "sc.pp.highly_variable_genes(ad)"
+      ],
+      [
+        "Find the anchors",
+        "sc.find_integration_anchors(a, b, \"cca\", 3000)",
+        "PrepSCTIntegration(list); FindIntegrationAnchors(list)",
+        "model.train(max_epochs=100)"
+      ],
+      [
+        "Join",
+        "sc.integrate_data(anchors)",
+        "IntegrateData(anchors, normalization.method = \"SCT\")",
+        "model.get_latent_representation()"
+      ],
+      [
+        "Components",
+        "joined.pca_scores",
+        "RunPCA(object)",
+        "the latent space itself"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "features.csv",
+      "rows": "ranks",
+      "what": "The first ten of the 3,000 genes",
+      "columns": [
+        "gene"
+      ]
+    },
+    {
+      "file": "anchors.csv",
+      "rows": "values",
+      "what": "The pairs of best buddies",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "compared.csv",
+      "rows": "rows",
+      "what": "How far apart the cells with LYZ are",
+      "columns": [
+        "apart",
+        "sd_1",
+        "share"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pca_before.png",
+      "what": "Cells before joining",
+      "step": "Compare before and after.",
+      "references": {
+        "seurat": "pca_before.png",
+        "scvi": "pca_before.png"
+      },
+      "numbers": "compared.csv"
+    },
+    {
+      "file": "pca_after.png",
+      "what": "Cells after joining",
+      "step": "Compare before and after.",
+      "references": {
+        "seurat": "pca_after.png",
+        "scvi": "pca_after.png"
+      },
+      "numbers": "compared.csv"
+    }
+  ],
+  "columns": {
+    "gene": "Gene",
+    "value": "Value",
+    "apart": "Distance of the centres",
+    "sd_1": "Spread of component 1",
+    "share": "Distance divided by spread"
+  },
+  "checks": [
+    {
+      "what": "Pairs of best buddies",
+      "pattern": "(\\d+) pairs of best buddies"
+    }
+  ],
+  "explained": [
+    "**What is the same.** BioLang and Seurat choose the same genes and find the same number of pairs, and the joined cells have the same components.",
+    "**scVI.** The course uses another method in Python. It brings the samples together too, but its axes have no fixed meaning, and they change with every run."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "9227 of 14847 cells",
+      "88%",
+      "0.4 units"
+    ]
+  }
+}

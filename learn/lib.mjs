@@ -73,11 +73,12 @@ export function proofInputs(folder, facts) {
 /**
  * The command a reader is told to type, as this computer runs it: the first word is the program, which the
  * environment may name (BIOLANG_CLI for bl, PYTHON for python, RSCRIPT for Rscript, DART for dart, and for the
- * DESeq2 references DESEQ2_RSCRIPT and PYDESEQ2_PYTHON, for single cells SINGLECELL_RSCRIPT and SCANPY_PYTHON); "./name" is a program in the lesson's folder.
+ * DESeq2 references DESEQ2_RSCRIPT and PYDESEQ2_PYTHON, for single cells SINGLECELL_RSCRIPT, SCANPY_PYTHON and SCVI_PYTHON); "./name" is a program in the lesson's folder.
  */
 const TOOLS = { bl: ["BIOLANG_CLI"], python: ["PYTHON"], Rscript: ["RSCRIPT"], dart: ["DART"] };
 const OWN_TOOLS = { bioconductor: { Rscript: ["DESEQ2_RSCRIPT", "RSCRIPT"] }, pydeseq2: { python: ["PYDESEQ2_PYTHON"] },
-  singlecell: { Rscript: ["SINGLECELL_RSCRIPT", "RSCRIPT"] }, scanpy: { python: ["SCANPY_PYTHON", "PYTHON"] } };
+  singlecell: { Rscript: ["SINGLECELL_RSCRIPT", "RSCRIPT"] }, scanpy: { python: ["SCANPY_PYTHON", "PYTHON"] },
+  scvi: { python: ["SCVI_PYTHON", "PYTHON"] } };
 export function shownCommand(line, id, env, work, win = process.platform === "win32") {
   const [first, ...rest] = line.trim().split(/\s+/);
   if (first.startsWith("./")) return [join(work, first.slice(2) + (win ? ".exe" : "")), ...rest];
