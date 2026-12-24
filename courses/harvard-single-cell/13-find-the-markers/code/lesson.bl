@@ -1,0 +1,79 @@
+# Find the genes that mark each group of cells, compare close groups, and name the groups.
+import "singlecell" as sc
+
+let object = sc.load_seurat("data/seurat_integrated.rds")
+let cells = object.obs |> to_records()
+let group = cells |> map(|c| c["integrated_snn_res.0.8"])
+let sample = cells |> map(|c| c.sample)
+let order = range(1, len(set(group)) + 1) |> map(|k| str(k))
+sc.seurat_dim_plot(object.umap, group, "integrated_snn_res.0.8", {order: order, axis: "umap", label: true, label_size: 6}) |> save_png("groups.png")
+let normal = {...sc.normalize(object), clusters: group}
+let ribosomal = |gene| starts_with(gene, "RPL") || starts_with(gene, "RPS")
+
+# Compare each group with all other cells.
+let markers = sc.find_all_markers(normal, 0.01, 0.25, true)
+println(f"{len(markers)} markers of {len(set(markers |> map(|m| m.cluster)))} groups")
+let filtered = markers |> filter(|m| !ribosomal(m.gene))
+println(f"{len(filtered)} without the ribosomal genes")
+let by_group = filtered |> group_by(|m| m.cluster)
+let best = order |> map(|g| {group: g, markers: len(by_group[g]), first: by_group[g][0].gene, second: by_group[g][1].gene, third: by_group[g][2].gene}) |> to_table()
+println(best)
+best |> write_csv("markers.csv")
+
+# Add what each gene is.
+let described = read_csv("data/annotation.csv") |> select("gene_name", "description") |> distinct("gene_name")
+let first = filtered |> take(6) |> map(|m| {gene_name: m.gene, avg_log2fc: m.avg_log2fc, pct_1: m.pct_1, pct_2: m.pct_2}) |> to_table() |> left_join(described, "gene_name") |> rename("gene_name", "gene")
+println(first)
+first |> write_csv("described.csv")
+
+# Find markers that hold in both samples.
+let conserved = |g, change| sc.find_conserved_markers(normal, g, sample, 0.01, change, true)
+let top = [1, 3, 6, 8] |> flat_map(|g| conserved(g, 0.1) |> filter(|m| !ribosomal(m.gene)) |> take(10) |> map(|m| {
+    let of_sample = |s| (m.groups |> filter(|r| r.group == s))[0]
+    {marker: f"{g} {m.gene}", group: g, gene: m.gene, ctrl_log2fc: of_sample("ctrl").avg_log2fc, stim_log2fc: of_sample("stim").avg_log2fc, ctrl_pct: of_sample("ctrl").pct_1, stim_pct: of_sample("stim").pct_1}
+})) |> to_table()
+println(top)
+top |> write_csv("conserved.csv")
+
+# Look at the states of the T cells.
+let states = [{name: "CD4+ T cells", genes: ["CD3D", "IL7R"]}, {name: "Naive T cells", genes: ["CCR7", "SELL"]}, {name: "Activated T cells", genes: ["CREM", "CD69"]},
+    {name: "Heat shock proteins", genes: ["HSPH1", "HSPE1"]}, {name: "DNA damage repair", genes: ["DNAJB1"]}]
+let t_cells = range(0, len(group)) |> filter(|i| contains(["1", "3", "6", "8"], group[i]))
+let genes = states |> flat_map(|s| s.genes)
+let levels = genes |> map(|g| { let v = sc.gene_values(normal, g)
+    t_cells |> map(|i| v[i]) })
+sc.seurat_dot_plot(sc.dot_values(levels, t_cells |> map(|i| group[i]), genes, ["1", "3", "6", "8"]), {order: ["1", "3", "6", "8"], sets: states, width: 900, gene_angle: 90}) |> save_png("t_cells.png")
+
+# Compare one group with its neighbours.
+let near = sc.markers_between(normal, 3, [1, 6, 8])
+println(f"{len(near)} genes tested between group 3 and groups 1, 6 and 8")
+let top_six = near |> take(6)
+let between = (top_six + (near |> filter(|m| contains(["SELL", "CCR7", "CREM"], m.gene) && !contains(top_six |> map(|t| t.gene), m.gene))))
+    |> map(|m| {gene: m.gene, avg_log2fc: m.avg_log2fc, pct_1: m.pct_1, pct_2: m.pct_2, p_adj: m.p_adj}) |> to_table()
+println(between)
+between |> write_csv("between.csv")
+
+# Name the groups.
+let names = {"1": "Naive CD4+ T cells", "2": "CD14+ monocytes", "3": "Activated T cells", "4": "CD14+ monocytes", "5": "CD8+ T cells", "6": "Stressed cells / Unknown",
+    "7": "B cells", "8": "CD4+ T cells", "9": "NK cells", "10": "FCGR3A+ monocytes", "11": "B cells", "12": "NK cells", "13": "Conventional dendritic cells",
+    "14": "B cells", "15": "Megakaryocytes", "16": "Plasmacytoid dendritic cells"}
+let celltype = group |> map(|g| names[g])
+let types = order |> map(|g| names[g]) |> unique()
+sc.seurat_dim_plot(object.umap, celltype, "", {order: types, axis: "umap", label: true, label_size: 3, repel: true, width: 900}) |> save_png("named.png")
+let kept = range(0, len(group)) |> filter(|i| celltype[i] != "Stressed cells / Unknown")
+let sure = types |> filter(|t| t != "Stressed cells / Unknown")
+sc.seurat_dim_plot(kept |> map(|i| object.umap[i]), kept |> map(|i| celltype[i]), "", {order: sure, axis: "umap", label: true, label_size: 3, repel: true, width: 900}) |> save_png("without_stressed.png")
+
+# Compare the samples.
+let counted = sure |> flat_map(|t| ["ctrl", "stim"] |> map(|s| {celltype: t, sample: s, n: kept |> count_if(|i| celltype[i] == t && sample[i] == s)}))
+let types_table = range(0, len(sure)) |> map(|k| {celltype: sure[k], ctrl: counted[2 * k].n, stim: counted[2 * k + 1].n}) |> to_table()
+println(types_table)
+types_table |> write_csv("types.csv")
+layered_plot(counted |> to_table(), {format: "svg", theme: "classic", tick_color: "black", axis_color: "black", axis_width: 1.48, x: "celltype", y: "n", x_levels: sure, fill_by: "sample", width: 1800, height: 500,
+    layers: [{geom: "col", position: "dodge"}, {geom: "text", label: "n", position: "dodge", width: 1, vjust: -0.2}]}) |> save_png("cells_per_type.png")
+let b_cells = sc.markers_between({...normal, clusters: range(0, len(group)) |> map(|i| if celltype[i] == "B cells" { sample[i] } else { "other" })}, "ctrl", "stim", 0.01, 0.25)
+println(f"{len(b_cells)} genes tested in the B cells, {b_cells |> count_if(|m| m.p_adj < 0.05)} with an adjusted p-value below 0.05")
+let shown = b_cells |> take(10) |> map(|m| {gene: m.gene, avg_log2fc: m.avg_log2fc, pct_ctrl: m.pct_1, pct_stim: m.pct_2, p_adj: m.p_adj}) |> to_table()
+println(shown)
+shown |> write_csv("b_cells.csv")
+sc.labelled_volcano(b_cells, {title: "B Cells", subtitle: "Stim vs. Ctrl"}) |> save_png("volcano.png")
