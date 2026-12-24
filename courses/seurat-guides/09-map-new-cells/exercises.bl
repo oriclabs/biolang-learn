@@ -1,0 +1,26 @@
+import "singlecell" as sc
+
+untar("data/panc8.SeuratData_3.0.2.tar.gz", "data/panc8")
+let cells = sc.load_seurat("data/panc8/panc8.rda")
+let study = col(cells.obs, "tech")
+let type = col(cells.obs, "celltype")
+let of_studies = |names| range(0, cells.n_cells) |> filter(|i| contains(names, study[i]))
+let two = of_studies(["celseq2", "smartseq2"])
+let others = of_studies(["celseq", "fluidigmc1"])
+let reference = sc_subset_cells(cells, two) |> sc.normalize() |> sc.variable_genes_by_sample(two |> map(|i| study[i])) |> sc.scale() |> sc.run_pca(50, true)
+let query = sc.normalize(sc_subset_cells(cells, others))
+let found = sc.transfer_labels(sc.transfer_anchors(reference, query), two |> map(|i| type[i]))
+let truth = others |> map(|i| type[i])
+let new_cells = range(0, len(others))
+
+# 1. Names with a low score.
+let unsure = new_cells |> filter(|i| found.best[i] < 0.75)
+println(f"1. {len(unsure)} cells, {100 * (unsure |> count_if(|i| found.labels[i] == truth[i])) / len(unsure):.0f} percent right")
+
+# 2. The most frequent mistake.
+let wrong = new_cells |> filter(|i| found.labels[i] != truth[i]) |> map(|i| f"{found.labels[i]}, given to {truth[i]} cells")
+println(f"2. {unique(wrong) |> sort_by(|w| 0 - (wrong |> count_if(|x| x == w))) |> first()}")
+
+# 3. The epsilon cells.
+let epsilon = new_cells |> filter(|i| truth[i] == "epsilon") |> map(|i| found.labels[i])
+println(f"3. {epsilon |> join(\" and \")}")

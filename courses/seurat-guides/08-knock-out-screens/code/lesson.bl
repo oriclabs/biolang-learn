@@ -1,0 +1,83 @@
+# Which cells did a knock-out change?
+import "singlecell" as sc
+
+# Load the cells and their guides.
+untar("data/thp1.eccite.SeuratData_3.1.5.tar.gz", "data/thp1")
+let cells = sc.load_seurat("data/thp1/thp1.eccite.rda")
+let target = col(cells.obs, "gene")
+let guide = col(cells.obs, "NT")
+let replicate = col(cells.obs, "replicate")
+let proteins = sc.load_seurat("data/thp1/thp1.eccite.rda", "ADT") |> sc.normalize(10000, "CLR", "cell")
+println(f"{cells.n_genes} genes in {cells.n_cells} cells, {len(unique(guide |> filter(|g| g != \"NT\")))} guides")
+let targets = sort(unique(target)) |> map(|t| {target: t, cells: target |> count_if(|x| x == t)}) |> to_table()
+println(targets)
+targets |> write_csv("targets.csv")
+
+# Look at the cells by their genes.
+let reduced = sc.normalize(cells) |> sc.variable_genes(2000) |> sc.scale() |> sc.run_pca(50, true) |> sc.run_umap(40, 30, 0.3, 42, true)
+range(1, 21) |> map(|k| {component: k, stdev: sqrt(reduced.pca.explained_variance[k - 1])}) |> to_table() |> write_csv("components.csv")
+let map_of = |coords, labels, title, options| |w, h| sc.seurat_dim_plot(coords, labels, title, {width: w, height: h, point_size: 0.2, ...options,
+    style: {xlabel: "UMAP 1", ylabel: "UMAP 2", outer_margin: 0, legend_text_size: 19.44, legend_key_height: 27.56, facet_layout: "wrap", facet_columns: 1}})
+let status = col(cells.obs, "crispr")
+let maps = |coords| sc.plots_in_columns([
+    [map_of(coords, replicate, "Biological Replicate", {colors: ["#1B9E77", "#D95F02", "#7570B3"], split_by: replicate |> map(|r| " ")}), map_of(coords, col(cells.obs, "Phase"), "Cell Cycle Phase", {})],
+    [map_of(coords, status, "Perturbation Status", {colors: ["#636363", "#CD9B1D"], split_by: status})]], 1000, 700)
+maps(reduced.umap) |> save_png("before.png")
+
+# Compare each cell with its nearest untouched cells.
+let signed = sc.perturbation_signature(reduced, target |> map(|t| t == "NT"), {k: 20, dims: 40, groups: replicate})
+let centred = {...signed, scaled_matrix: sc_scale(signed.perturbation["values"], 10, {scale: false})}
+let after = sc.run_pca(centred, 50, true) |> sc.run_umap(40, 30, 0.3, 42, true)
+range(1, 21) |> map(|k| {component: k, stdev: sqrt(after.pca.explained_variance[k - 1])}) |> to_table() |> write_csv("signature_components.csv")
+maps(after.umap) |> save_png("after.png")
+
+# Find the cells that a knock-out changed.
+let found = sc.find_perturbed(signed, target)
+let places = |labels, wanted| range(0, len(labels)) |> filter(|i| labels[i] == wanted)
+let kinds = sort(unique(target)) |> map(|t| {
+    let of_kind = |k| places(target, t) |> count_if(|i| found.kinds[i] == k)
+    {target: t, KO: of_kind("KO"), NP: of_kind("NP"), NT: of_kind("NT")} }) |> to_table()
+println(kinds)
+kinds |> write_csv("kinds.csv")
+let guides = sort(unique(guide)) |> map(|g| { let own = places(guide, g)
+    {guide: g, share: (own |> count_if(|i| found.kinds[i] == "KO")) / len(own)} })
+guides |> to_table() |> write_csv("guides.csv")
+let shares = guides |> filter(|r| r.guide != "NT") |> flat_map(|r| { let parts = split(r.guide, "g")
+    [{gene: parts[0], number: parts[1], kind: "KO", share: 100 * r.share}, {gene: parts[0], number: parts[1], kind: "NP", share: 100 - 100 * r.share}] }) |> to_table()
+layered_plot(shares, {x: "number", y: "share", xlabel: "sgRNA", ylabel: "% of cells", color_levels: ["NT", "NP", "KO"], palette: ["#7D7D7D", "#C9C9C9", "#FF7256"],
+    facet_by: "gene", facet_columns: 5, facet_scales: "free", facet_space: "free_x", theme: "classic", tick_size: 25, axis_size: 22.22, x_tick_hjust: 1, ink: "black", strip_bold: true, strip_text_size: 22.22, strip_height: 31, legend_title_size: 19.44, legend_text_size: 16.67,
+    legend_title: "mixscape class", width: 1200, height: 1100,
+    layers: [{geom: "col", fill_by: "kind"}]}) |> save_png("guides.png")
+
+# Look at one target closely.
+sc.perturbation_plot(found, "IFNGR2", {color: "#EE6A50", width: 800, height: 600}) |> save_png("scores.png")
+let some = range(0, cells.n_cells) |> filter(|i| contains(["NT", "IFNGR2 KO", "IFNGR2 NP"], found.classes[i]))
+let of_some = |list| some |> map(|i| list[i])
+sc.seurat_violin_plots([of_some(found.chance)], of_some(found.classes), ["mixscape posterior probabilities"], {order: ["NT", "IFNGR2 NP", "IFNGR2 KO"], ylabel: false, width: 700, height: 600,
+    style: {x_tick_angle: 0, x_tick_hjust: 0.5, tick_size: 22.22, title_size: 27.78}}) |> save_png("chance.png")
+places(target, "IFNGR2") |> map(|i| {cell: cells.barcodes[i], chance: found.chance[i]}) |> to_table() |> write_csv("chance.csv")
+sc.perturbation_heatmap(reduced, found, "NT", "IFNGR2", {targets: target, order: ["NT", "IFNGR2 NP", "IFNGR2 KO"], balanced: false, max_genes: 20, max_cells: 300, seed: 1,
+    legend: false, size: 6.5, angle: 0, gene_size: 16, width: 1000, height: 800}) |> save_png("heatmap.png")
+let pd_l1 = sc.gene_values(proteins, "PDL1")
+let six = ["NT", "IRF1", "STAT1", "IFNGR1", "IFNGR2", "JAK2"]
+let shown = range(0, cells.n_cells) |> filter(|i| contains(six, target[i]))
+let of_shown = |list| shown |> map(|i| list[i])
+sc.seurat_violin_plots([of_shown(pd_l1)], of_shown(target), ["PD-L1 protein"], {order: six, split: of_shown(found.kinds), colors: ["#CD5B45", "#C9C9C9", "#636363"], point_size: 0.2, width: 1000, height: 600,
+    style: {x_tick_angle: 0, x_tick_hjust: 0.5, tick_size: 22.22, title_size: 27.78}}) |> save_png("pd-l1.png")
+let protein = sort(unique(found.classes)) |> map(|c| {class: c, PDL1: mean(places(found.classes, c) |> map(|i| pd_l1[i]))}) |> to_table()
+println(protein |> arrange("PDL1") |> head(8))
+protein |> write_csv("protein.csv")
+
+# Set the knock-outs apart on one map.
+let used = range(0, cells.n_cells) |> filter(|i| found.kinds[i] != "NP")
+let apart = sc.perturbation_lda(signed, target, {cells: used})
+let points = apart.reductions.lda.embeddings
+let classes = used |> map(|i| found.classes[i])
+let levels = sort(unique(classes))
+levels |> map(|c| { let own = places(classes, c)
+    let row = {class: c}
+    for k in range(0, len(points[0])) { row[f"LDA_{k + 1}"] = mean(own |> map(|i| abs(points[i][k]))) }
+    row }) |> to_table() |> write_csv("lda.csv")
+let spread = sc.run_umap({n_cells: len(used), pca_scores: points, reductions: {}}, 11, 30, 0.3, 42, true)
+let colors = ["#F8766D", "#DE8C00", "#B79F00", "#7CAE00", "#00BA38", "#00C08B", "#00BFC4", "#636363", "#619CFF", "#C77CFF", "#F564E3", "#FF64B0"]
+sc.seurat_dim_plot(spread.umap, classes, "", {order: levels, colors: colors, label: true, label_size: 5, repel: true, legend: false, width: 1000, height: 700, style: {xlabel: "UMAP 1", ylabel: "UMAP 2"}}) |> save_png("lda.png")

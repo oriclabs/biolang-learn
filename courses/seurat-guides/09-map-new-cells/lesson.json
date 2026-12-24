@@ -1,0 +1,260 @@
+{
+  "schema": 3,
+  "id": "seurat-map-new-cells",
+  "type": "lesson",
+  "title": "Can old cells name the new ones?",
+  "summary": "Seurat's guide to mapping: two studies of the pancreas joined into a reference, 1,642 cells of two others named with it, checked and drawn on its map, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "reference mapping",
+    "cell types",
+    "integration",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson about joining two samples"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 9
+  },
+  "source": {
+    "title": "Mapping and annotating query datasets",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/integration_mapping",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the plots are the guide's. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/panc8.SeuratData_3.0.2.tar.gz",
+      "title": "14,890 cells of the human pancreas",
+      "url": "https://seurat.nygenome.org/src/contrib/panc8.SeuratData_3.0.2.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 123194611,
+      "sha256": "c9e372c6421e74ee3ca1c6ce198ce2b060ecdb7a1b6878b09b3d3591def27e65"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Mapping and annotating query datasets",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/integration_mapping.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Join the studies",
+        "sc.integrate_layers(object, studies)",
+        "IntegrateLayers(object, method = CCAIntegration)"
+      ],
+      [
+        "Find the anchors",
+        "sc.transfer_anchors(reference, query)",
+        "FindTransferAnchors(reference, query)"
+      ],
+      [
+        "Carry the names over",
+        "sc.transfer_labels(anchors, labels)",
+        "TransferData(anchorset, refdata)"
+      ],
+      [
+        "Into the reference's components",
+        "sc.place_cells(anchors)",
+        "IntegrateEmbeddings(anchorset, reference, query)"
+      ],
+      [
+        "Onto the reference's map",
+        "sc.place_on_umap(anchors, map)",
+        "ProjectUMAP(query, reference)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "studies.csv",
+      "rows": "studies",
+      "what": "Cells of each method",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "Components of the reference",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "groups_apart.csv",
+      "rows": "apart",
+      "what": "Groups before joining",
+      "columns": [
+        "celseq2",
+        "smartseq2"
+      ]
+    },
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "Groups after joining",
+      "columns": [
+        "celseq2",
+        "smartseq2"
+      ]
+    },
+    {
+      "file": "names.csv",
+      "rows": "names",
+      "what": "Name and score of each new cell",
+      "columns": [
+        "name",
+        "score"
+      ]
+    },
+    {
+      "file": "types.csv",
+      "rows": "types",
+      "what": "Right names of each type",
+      "columns": [
+        "cells",
+        "right"
+      ]
+    },
+    {
+      "file": "places.csv",
+      "rows": "places",
+      "what": "Mean place of each type among the components",
+      "columns": [
+        "PC1",
+        "PC2",
+        "PC3",
+        "PC4",
+        "PC5"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "apart.png",
+      "what": "Two studies, not joined",
+      "step": "Group the cells of two of them.",
+      "references": {
+        "seurat": "apart.png"
+      },
+      "numbers": "groups_apart.csv"
+    },
+    {
+      "file": "together.png",
+      "what": "Two studies, joined",
+      "step": "Bring the two together as a reference.",
+      "references": {
+        "seurat": "together.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "violins.png",
+      "what": "Known marker genes by the name given",
+      "step": "Check the names.",
+      "references": {
+        "seurat": "violins.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "mapped.png",
+      "what": "The reference and the new cells on one map",
+      "step": "Put the new cells on the reference's map.",
+      "references": {
+        "seurat": "mapped.png"
+      },
+      "numbers": "places.csv"
+    }
+  ],
+  "columns": {
+    "tech": "Method",
+    "cells": "Cells",
+    "component": "Component",
+    "stdev": "Standard deviation",
+    "group": "Group",
+    "celseq2": "CEL-Seq2",
+    "smartseq2": "Smart-seq2",
+    "cell": "Cell",
+    "name": "Name",
+    "score": "Score",
+    "right": "Right",
+    "PC1": "Component 1",
+    "PC2": "Component 2",
+    "PC3": "Component 3",
+    "PC4": "Component 4",
+    "PC5": "Component 5"
+  },
+  "checks": [
+    {
+      "what": "Cells in the file",
+      "pattern": "(\\d+ genes in \\d+ cells)"
+    },
+    {
+      "what": "Anchors",
+      "pattern": "(\\d+ anchors)"
+    },
+    {
+      "what": "Right names",
+      "pattern": "(\\d+ of \\d+ names are right)"
+    }
+  ],
+  "explained": [
+    "**What is the same.** The groups, the anchors and all 1,642 names are Seurat's. Scores and places agree to 12 digits, and the map has the same coordinates.",
+    "**The figures.** They show the same cells at the same places. Only some of the names on the map stand a little differently, because R moves them apart by chance."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "50 cells, 32 percent right",
+      "macrophage, given to alpha cells",
+      "gamma and gamma"
+    ]
+  }
+}
