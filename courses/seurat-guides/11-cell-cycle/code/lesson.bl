@@ -1,0 +1,49 @@
+# The cell cycle scored and taken out.
+import "singlecell" as sc
+
+# Load the cells.
+unzip("data/cell_cycle_vignette_files.zip", "data/cycle")
+let marrow = sc.normalize(sc.load_table("data/cycle/nestorawa_forcellcycle_expressionMatrix.txt"))
+let variable = sc.variable_genes(marrow, 2000)
+println(f"{marrow.n_genes} genes in {marrow.n_cells} cells")
+let listed = read_lines("data/cycle/regev_lab_cell_cycle_genes.txt") |> map(|g| trim(g)) |> filter(|g| len(g) > 0)
+let s_genes = listed |> take(43)
+let g2m_genes = listed |> drop(43)
+let places = |names| names |> filter(|g| contains(marrow.genes, g)) |> map(|g| index_of(marrow.genes, g))
+let strongest = |obj| range(6, 11) |> flat_map(|d| { let top = sc.top_genes(obj, d, 20, true)
+    range(0, 10) |> map(|i| {place: f"{d} {i + 1}", positive: top.positive[i], negative: top.negative[i]}) }) |> to_table()
+
+# See where the cell cycle hides.
+let plain = sc.run_pca(sc.scale(variable), 50, true)
+strongest(plain) |> write_csv("components.csv")
+sc.seurat_dim_heatmap(plain.scaled_matrix, plain.hvg_genes, plain.pca_scores, plain.pca_loadings, {dims: [8, 10]}) |> save_png("cycle-components.png")
+
+# Score each cell for its phase.
+let scores = sc.cell_cycle(marrow, places(s_genes), places(g2m_genes), {r_seed: 1, controls: 43}).cell_cycle_info
+let s_score = scores |> map(|r| r.s_score)
+let g2m_score = scores |> map(|r| r.g2m_score)
+let phase = scores |> map(|r| r.phase)
+println(frequencies(phase))
+range(0, marrow.n_cells) |> map(|i| {cell: marrow.barcodes[i], "S.Score": s_score[i], "G2M.Score": g2m_score[i], "Phase": phase[i]}) |> to_table() |> write_csv("scores.csv")
+let shown = ["PCNA", "TOP2A", "MCM6", "MKI67"]
+sc.seurat_ridge_plots(shown |> map(|g| sc.gene_values(marrow, g)), phase, shown, {columns: 2, width: 900, height: 800}) |> save_png("ridges.png")
+# The components of the cell cycle's genes alone, with the mean of each phase.
+let cycle = sc_subset_genes(marrow, places(s_genes + g2m_genes))
+let look_at = |regress, file, picture| {
+    let found = if regress == nil { sc.scale(cycle) } else { sc.scale(cycle, 10, regress) }
+    let points = sc.run_pca(found, 50, true).pca_scores
+    ["G1", "G2M", "S"] |> map(|p| { let own = range(0, len(phase)) |> filter(|i| phase[i] == p)
+        {phase: p, "PC1": mean(own |> map(|i| points[i][0])), "PC2": mean(own |> map(|i| points[i][1]))} }) |> to_table() |> write_csv(file)
+    sc.seurat_dim_plot(points, phase, "", {axis: "PC"}) |> save_png(picture)
+}
+look_at(nil, "phases_before.csv", "before.png")
+
+# Take the cycle out.
+let both = [s_score, g2m_score]
+strongest(sc.run_pca(sc.scale(variable, 10, both), 50, true)) |> write_csv("components_without.csv")
+look_at(both, "phases_without.csv", "without.png")
+
+# Take out only the difference between the phases.
+let difference = range(0, len(phase)) |> map(|i| s_score[i] - g2m_score[i])
+strongest(sc.run_pca(sc.scale(variable, 10, difference), 50, true)) |> write_csv("components_difference.csv")
+look_at(difference, "phases_difference.csv", "difference.png")

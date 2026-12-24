@@ -1,0 +1,27 @@
+import "singlecell" as sc
+
+untar("data/bmcite.SeuratData_0.3.0.tar.gz", "data/bmcite")
+let rna = sc.load_seurat("data/bmcite/bmcite.rda", "RNA")
+let adt = sc.load_seurat("data/bmcite/bmcite.rda", "ADT")
+let type = col(rna.obs, "celltype.l2")
+let genes = rna |> sc.normalize() |> sc.variable_genes(2000) |> sc.scale() |> sc.run_pca(50, true)
+let proteins = adt |> sc.normalize(10000, "CLR", "cell") |> sc.variable_genes(adt.n_genes) |> sc.scale() |> sc.run_pca(24, true)
+let near = sc.weighted_neighbors([select_cols(genes.pca_scores, range(0, 30)), select_cols(proteins.pca_scores, range(0, 18))])
+let cells = range(0, rna.n_cells)
+
+# 1. Cells for which the proteins weigh more.
+let by_protein = near.weights[1] |> count_if(|w| w > 0.5)
+println(f"1. {100 * by_protein / len(cells):.0f} percent")
+
+# The group with the most regulatory T cells, and how many of its cells they are.
+let home = |groups| {
+    let inside = cells |> filter(|i| type[i] == "Treg") |> map(|i| groups[i])
+    let best = unique(inside) |> sort_by(|g| 0 - (inside |> count_if(|x| x == g))) |> first()
+    let own = inside |> count_if(|x| x == best)
+    f"{own} of the group's {groups |> count_if(|g| g == best)} cells"
+}
+# 2. With both kinds of data.
+println(f"2. {home(louvain_graph(near.edges, rna.n_cells, 2, {method: \"slm\", group_singletons: true}))}")
+
+# 3. With the genes alone.
+println(f"3. {home(sc.cluster_louvain(sc.neighbors(genes, 20, true, 30, true), 20, 2, {method: \"slm\", group_singletons: true}).clusters)}")

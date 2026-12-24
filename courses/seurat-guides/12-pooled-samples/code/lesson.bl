@@ -1,0 +1,89 @@
+# Pooled samples told apart by their hashtags.
+import "singlecell" as sc
+
+# A line for each cell: its strongest tag, the lead of that tag over the next, and the call.
+let call_table = |found, barcodes| range(0, len(barcodes)) |> map(|i| { let c = found.cells[i]
+    {cell: barcodes[i], first: c.first, margin: c.margin, kind: c.kind, call: c.class} }) |> to_table()
+# The tags as an object of their own. `rows` has a list of counts for each tag.
+let tag_object = |rows, names, barcodes| sc.normalize(sc.from_matrix(transpose(matrix(rows)), names, barcodes), 10000, "CLR", "gene")
+let values_of_tags = |tags| tags.genes |> map(|t| sc.gene_values(tags, t))
+# Tags in the order they are first met, doublets before them.
+let met = |found| ["Doublet"] + (found.cells |> filter(|c| c.kind != "Doublet") |> map(|c| c.sample) |> unique())
+let picked = |values, places| places |> map(|i| values[i])
+# The tags of up to 5,000 cells drawn by chance.
+let heatmap = |tags, found| {
+    set_seed(1, {generator: "R"})
+    let n = tags.n_cells
+    let cells = sort(sample(range(0, n), min([5000, n])))
+    let values = values_of_tags(tags)
+    sc.tag_heatmap(cells |> map(|i| values |> map(|v| v[i])), tags.genes, cells |> map(|i| found.cells[i].class), cells |> map(|i| found.cells[i].kind), {width: 1200, height: 500})
+}
+
+# Load the cells of eight donors and their tags.
+unzip("data/hashing.zip", "data/hashing")
+let counts = read_rds("data/hashing/pbmc_umi_mtx.rds", {sparse: true})
+let tag_counts = read_rds("data/hashing/pbmc_hto_mtx.rds")
+let barcodes = colnames(counts) |> filter(|b| contains(colnames(tag_counts), b))
+let cells = sc.normalize(sc.from_matrix(transpose(counts), rownames(counts), colnames(counts)))
+let names = col(tag_counts, "rowname") |> map(|t| replace(t, "_", "-"))
+println(f"{cells.n_genes} genes and {len(names)} tags in {len(barcodes)} cells")
+let rows = tag_counts |> to_records() |> map(|r| barcodes |> map(|b| r[b]))
+let tags = tag_object(rows, names, barcodes)
+
+# Give each cell back to its donor.
+let found = sc.demux_hashtags(rows, values_of_tags(tags), names)
+println(frequencies(found.cells |> map(|c| c.kind)))
+println(found.cutoffs)
+call_table(found, barcodes) |> write_csv("calls.csv")
+met(found) |> map(|s| {sample: s, cells: found.cells |> count_if(|c| c.sample == s)}) |> to_table() |> write_csv("samples.csv")
+
+# Check the calls.
+let first = found.cells |> map(|c| c.first)
+let kind = found.cells |> map(|c| c.kind)
+let values = values_of_tags(tags)
+sc.seurat_ridge_plots(values |> take(2), first, names |> take(2), {columns: 2, order: unique(first), width: 900, height: 500}) |> save_png("ridges.png")
+sc.seurat_scatter(values[0], values[1], "hto_HTO-A", "hto_HTO-B", {groups: first, order: unique(first), width: 900, height: 800}) |> save_png("two-tags.png")
+let depth = col(cell_qc(cells.matrix, cells.genes), "total_counts")
+sc.seurat_violin_plots([depth], kind, ["nCount_RNA"], {log: true, order: unique(kind), ylabel: false, legend: true, width: 1000}) |> save_png("counts.png")
+["Doublet", "Negative", "Singlet"] |> map(|k| {kind: k, median_count: median(range(0, len(kind)) |> filter(|i| kind[i] == k) |> map(|i| depth[i]))}) |> to_table() |> write_csv("depth.csv")
+
+# Draw a map of the tags.
+let known = range(0, len(kind)) |> filter(|i| kind[i] != "Negative")
+let tag_map = sc.run_pca(sc.scale(sc_subset_cells(tags, known)), 8) |> sc.run_tsne(range(1, 9), 100)
+range(1, 9) |> map(|k| {component: k, stdev: sqrt(tag_map.pca.explained_variance[k - 1])}) |> to_table() |> write_csv("tag_components.csv")
+sc.seurat_dim_plot(tag_map.tsne, picked(kind, known), "", {axis: "tSNE", width: 900}) |> save_png("tag-map.png")
+heatmap(tags, found) |> save_png("tag-heatmap.png")
+
+# Group the single cells by their genes.
+let single = range(0, len(kind)) |> filter(|i| kind[i] == "Singlet")
+let singles = sc_subset_cells(cells, single) |> sc.variable_genes(cells.n_genes, "mean.var.plot") |> sc.scale() |> sc.run_pca(50, true)
+println(f"{len(singles.hvg_genes)} variable genes")
+let grouped = sc.cluster_louvain(sc.neighbors(singles, 20, true, 10, true), 20, 0.6) |> sc.run_tsne(range(1, 11))
+let donor = picked(found.cells |> map(|c| c.class), single)
+let both = range(0, len(donor)) |> map(|i| f"{grouped.clusters[i]} {donor[i]}") |> frequencies()
+range(0, len(unique(grouped.clusters))) |> flat_map(|g| sort(names) |> map(|d| {group_and_donor: f"{g} {d}", cells: get(both, f"{g} {d}", 0)})) |> to_table() |> write_csv("groups.csv")
+sc.seurat_dim_plot(grouped.tsne, donor, "HTO_classification", {axis: "tSNE", width: 900}) |> save_png("donors.png")
+
+# Do it with twelve samples of four cell lines.
+let line_counts = read_rds("data/hashing/hto12_umi_mtx.rds", {sparse: true})
+let all_lines = sc.from_matrix(transpose(line_counts), rownames(line_counts), colnames(line_counts))
+let place = {}
+for i in range(0, all_lines.n_cells) { place[all_lines.barcodes[i]] = i }
+let genes_seen = col(cell_qc(all_lines.matrix, all_lines.genes), "n_genes")
+let line_tags = read_rds("data/hashing/hto12_hto_mtx.rds") |> filter(|r| contains(place, r.rowname) && genes_seen[place[r.rowname]] >= 300)
+let line_names = colnames(line_tags) |> drop(1) |> take(12)
+let lines = sc.normalize(sc_subset_cells(all_lines, col(line_tags, "rowname") |> map(|b| place[b])))
+let line_rows = line_names |> map(|t| col(line_tags, t))
+let line_object = tag_object(line_rows, line_names |> map(|t| replace(t, "_", "-")), lines.barcodes)
+let line_values = values_of_tags(line_object)
+let line_found = sc.demux_hashtags(line_rows, line_values, line_object.genes)
+println(frequencies(line_found.cells |> map(|c| c.kind)))
+call_table(line_found, lines.barcodes) |> write_csv("calls_lines.csv")
+let shown = ["HEK-A", "K562-B", "KG1-A", "THP1-C"]
+let sample_of = line_found.cells |> map(|c| c.sample)
+sc.seurat_ridge_plots(shown |> map(|t| line_values[index_of(line_object.genes, t)]), sample_of, shown, {columns: 2, order: met(line_found), width: 900, height: 1000}) |> save_png("lines-ridges.png")
+heatmap(line_object, line_found) |> save_png("lines-heatmap.png")
+let kept = range(0, lines.n_cells) |> filter(|i| sample_of[i] != "Negative")
+let line_map = sc_subset_cells(lines, kept) |> sc.variable_genes(lines.n_genes, "mean.var.plot") |> sc.scale() |> sc.run_pca(50, true) |> sc.run_tsne(range(1, 6), 100)
+range(1, 6) |> map(|k| {component: k, stdev: sqrt(line_map.pca.explained_variance[k - 1])}) |> to_table() |> write_csv("line_components.csv")
+sc.seurat_dim_plot(line_map.tsne, picked(sample_of, kept), "", {axis: "tSNE", order: met(line_found) |> filter(|s| s != "Negative"), legend: false, width: 900}) |> save_png("lines-map.png")

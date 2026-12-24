@@ -1,0 +1,218 @@
+{
+  "schema": 3,
+  "id": "seurat-two-kinds-of-data",
+  "type": "lesson",
+  "title": "Which kind of data should a cell trust?",
+  "summary": "Seurat's guide to weighted nearest neighbours: genes and 25 proteins of 30,672 bone marrow cells, weighed for each cell and joined into one map, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "CITE-seq",
+    "multimodal",
+    "weighted nearest neighbours",
+    "Seurat"
+  ],
+  "level": "Advanced",
+  "minutes": 45,
+  "needs": [
+    "The lesson Proteins and genes in one cell"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 10
+  },
+  "source": {
+    "title": "Weighted Nearest Neighbor Analysis",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/weighted_nearest_neighbor_analysis",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the plots are the guide's. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/bmcite.SeuratData_0.3.0.tar.gz",
+      "title": "30,672 bone marrow cells with genes and proteins",
+      "url": "https://seurat.nygenome.org/src/contrib/bmcite.SeuratData_0.3.0.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 104592412,
+      "sha256": "84ed0f3cd6c94c79e1ba4fc65c408238e83bd89e53b9b2132799dd41a8f767f8"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Weighted Nearest Neighbor Analysis",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/weighted_nearest_neighbor_analysis.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Weigh both kinds and join them",
+        "sc.weighted_neighbors([genes, proteins])",
+        "FindMultiModalNeighbors(object, reduction.list, dims.list)"
+      ],
+      [
+        "Map from the joint neighbours",
+        "sc.umap_from_neighbors(object, near)",
+        "RunUMAP(object, nn.name = \"weighted.nn\")"
+      ],
+      [
+        "Groups from the joint graph",
+        "louvain_graph(near.edges, n, 2, {method: \"slm\"})",
+        "FindClusters(object, graph.name = \"wsnn\", algorithm = 3, resolution = 2)"
+      ],
+      [
+        "Normalize the proteins",
+        "sc.normalize(object, 10000, \"CLR\", \"cell\")",
+        "NormalizeData(object, normalization.method = \"CLR\", margin = 2)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "Components of the genes and the proteins",
+      "columns": [
+        "genes",
+        "proteins"
+      ]
+    },
+    {
+      "file": "weights.csv",
+      "rows": "weights",
+      "what": "Weight of the genes for each cell",
+      "columns": [
+        "weight"
+      ]
+    },
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "Cells in each group",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "types.csv",
+      "rows": "types",
+      "what": "Known types in each group",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "type_weights.csv",
+      "rows": "means",
+      "what": "Mean weight of the genes in each type",
+      "columns": [
+        "weight"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "map.png",
+      "what": "Groups and known types on the joint map",
+      "step": "Group the cells and draw their map.",
+      "references": {
+        "seurat": "map.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "alone.png",
+      "what": "Known types by genes alone and by proteins alone",
+      "step": "Compare with the maps of one kind alone.",
+      "references": {
+        "seurat": "alone.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "markers.png",
+      "what": "Three proteins and three genes on the joint map",
+      "step": "Look at known markers.",
+      "references": {
+        "seurat": "markers.png"
+      },
+      "numbers": "weights.csv"
+    },
+    {
+      "file": "weights.png",
+      "what": "Weight of the genes in each type",
+      "step": "See which kind counts where.",
+      "references": {
+        "seurat": "weights.png"
+      },
+      "numbers": "type_weights.csv"
+    }
+  ],
+  "columns": {
+    "component": "Component",
+    "genes": "Genes",
+    "proteins": "Proteins",
+    "cell": "Cell",
+    "weight": "Weight of the genes",
+    "group": "Group",
+    "cells": "Cells",
+    "group_and_type": "Group and type",
+    "type": "Type"
+  },
+  "checks": [
+    {
+      "what": "Groups",
+      "pattern": "(\\d+) groups"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All 40 groups hold the same cells, and the weights of the 30,672 cells agree to 12 digits.",
+    "**The joint map.** Some of its islands lie elsewhere. The method is that sensitive here: Seurat's own map changes as much when its input changes in the 15th digit. The neighbours it is drawn from are the same.",
+    "**The other figures.** The two maps of one kind alone show the same cells at the same places. Only some of the names stand a little differently, because R moves them apart by chance."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "75 percent",
+      "280 of the group's 301 cells",
+      "87 of the group's 2243 cells"
+    ]
+  }
+}

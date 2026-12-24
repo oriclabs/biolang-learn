@@ -1,0 +1,50 @@
+# Genes and proteins weighed for each cell.
+import "singlecell" as sc
+
+# Load the genes and the proteins.
+untar("data/bmcite.SeuratData_0.3.0.tar.gz", "data/bmcite")
+let rna = sc.load_seurat("data/bmcite/bmcite.rda", "RNA")
+let adt = sc.load_seurat("data/bmcite/bmcite.rda", "ADT")
+let type = col(rna.obs, "celltype.l2")
+println(f"{rna.n_cells} cells: {rna.n_genes} genes and {adt.n_genes} proteins")
+
+# Find the main directions of each.
+let genes = rna |> sc.normalize() |> sc.variable_genes(2000) |> sc.scale() |> sc.run_pca(50, true)
+let proteins = adt |> sc.normalize(10000, "CLR", "cell") |> sc.variable_genes(adt.n_genes) |> sc.scale() |> sc.run_pca(24, true)
+let stdev = |obj, k| sqrt(obj.pca.explained_variance[k - 1])
+range(1, 19) |> map(|k| {component: k, genes: stdev(genes, k), proteins: stdev(proteins, k)}) |> to_table() |> write_csv("components.csv")
+
+# Weigh the two for each cell.
+let first_columns = |obj, n| select_cols(obj.pca_scores, range(0, n))
+let near = sc.weighted_neighbors([first_columns(genes, 30), first_columns(proteins, 18)])
+let weight = near.weights[0]
+range(0, rna.n_cells) |> map(|i| {cell: rna.barcodes[i], weight: weight[i]}) |> to_table() |> write_csv("weights.csv")
+
+# Group the cells and draw their map.
+let map_of = sc.umap_from_neighbors(genes, near).umap
+let groups = louvain_graph(near.edges, rna.n_cells, 2, {method: "slm", group_singletons: true})
+let n_groups = len(unique(groups))
+println(f"{n_groups} groups")
+range(0, n_groups) |> map(|g| {group: g, cells: groups |> count_if(|x| x == g)}) |> to_table() |> write_csv("groups.csv")
+range(0, rna.n_cells) |> map(|i| {group_and_type: f"{groups[i]} {type[i]}"}) |> to_table() |> count_by("group_and_type")
+    |> map(|r| {group_and_type: r.key, cells: r.count}) |> to_table() |> write_csv("types.csv")
+let labelled = |coords, labels, title, axis, order| |w, h| sc.seurat_dim_plot(coords, labels, title, {axis: axis, order: order, label: true, label_size: 2.5, repel: true, legend: false, width: w, height: h, style: {outer_margin: 0}})
+sc.plots_in_columns([[labelled(map_of, groups |> map(|g| str(g)), "", "wnnUMAP", range(0, n_groups) |> map(|g| str(g)))], [labelled(map_of, type, "celltype.l2", "wnnUMAP", nil)]], 1000, 500) |> save_png("map.png")
+
+# Compare with the maps of one kind alone.
+let by_genes = sc.run_umap(genes, 30, 30, 0.3, 42, true).umap
+let by_proteins = sc.run_umap(proteins, 18, 30, 0.3, 42, true).umap
+sc.plots_in_columns([[labelled(by_genes, type, "celltype.l2", "rnaUMAP", nil)], [labelled(by_proteins, type, "celltype.l2", "adtUMAP", nil)]], 1000, 500) |> save_png("alone.png")
+
+# Look at known markers.
+let shown = ["CD45RA", "CD16", "CD161"] |> map(|p| {name: "adt_" + p, value: sc.gene_values(proteins, p)})
+let genes_shown = ["TRDC", "MPO", "AVP"] |> map(|g| {name: "rna_" + g, value: sc.gene_values(genes, g)})
+let on_map = |one, highest, color| |w, h| sc.seurat_feature_plot(map_of, one.value, one.name, {axis: "wnnUMAP", limits: [min(one.value), min([max(one.value), highest])], colors: ["lightgrey", color], width: w, height: h, outer_margin: 0})
+sc.plots_in_columns(range(0, 3) |> map(|k| [on_map(shown[k], 2, "darkgreen"), on_map(genes_shown[k], 3, "blue")]), 1000, 700) |> save_png("markers.png")
+
+# See which kind counts where.
+let kinds = sort(unique(type)) |> map(|t| {type: t, weight: mean(range(0, len(type)) |> filter(|i| type[i] == t) |> map(|i| weight[i]))})
+let ordered = kinds |> sort_by(|r| 0 - r.weight)
+println(ordered |> to_table())
+kinds |> to_table() |> write_csv("type_weights.csv")
+sc.seurat_violin_plots([weight], type, ["RNA.weight"], {order: ordered |> map(|r| r.type), ylabel: false, width: 1000, height: 500}) |> save_png("weights.png")

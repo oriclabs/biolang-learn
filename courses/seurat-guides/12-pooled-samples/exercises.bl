@@ -1,0 +1,35 @@
+import "singlecell" as sc
+
+unzip("data/hashing.zip", "data/hashing")
+let demux = |rows, names, quantile| {
+    let tags = sc.normalize(sc.from_matrix(transpose(matrix(rows)), names, range(0, len(rows[0])) |> map(|i| str(i))), 10000, "CLR", "gene")
+    sc.demux_hashtags(rows, names |> map(|t| sc.gene_values(tags, t)), names, {quantile: quantile}).cells
+}
+let counts = read_rds("data/hashing/pbmc_hto_mtx.rds")
+let names = col(counts, "rowname") |> map(|t| replace(t, "_", "-"))
+let barcodes = colnames(counts) |> drop(1)
+let rows = counts |> to_records() |> map(|r| barcodes |> map(|b| r[b]))
+let doublets = |cells| cells |> filter(|c| c.kind == "Doublet")
+let usual = doublets(demux(rows, names, 0.99))
+
+# 1. A lower cut-off.
+println(f"1. {len(doublets(demux(rows, names, 0.95)))} doublets")
+
+# 2. The pair met most often.
+let pairs = frequencies(usual |> map(|c| c.class))
+let most = max(keys(pairs) |> map(|p| pairs[p]))
+println(f"2. {keys(pairs) |> filter(|p| pairs[p] == most) |> join(\", \")}")
+
+# 3. Doublets of the line experiment with both tags from one line.
+let genes = read_rds("data/hashing/hto12_umi_mtx.rds", {sparse: true})
+let seen = col(cell_qc(transpose(genes), rownames(genes)), "n_genes")
+let place = {}
+let cells = colnames(genes)
+for i in range(0, len(cells)) { place[cells[i]] = i }
+let kept = read_rds("data/hashing/hto12_hto_mtx.rds") |> filter(|r| contains(place, r.rowname) && seen[place[r.rowname]] >= 300)
+let tags = colnames(kept) |> drop(1) |> take(12)
+let lines = doublets(demux(tags |> map(|t| col(kept, t)), tags |> map(|t| replace(t, "_", "-")), 0.99))
+let line_of = |tag| split(tag, "-")[0]
+let one_line = |name| { let two = split(name, "_")
+    line_of(two[0]) == line_of(two[1]) }
+println(f"3. {lines |> count_if(|c| one_line(c.class))} doublets")

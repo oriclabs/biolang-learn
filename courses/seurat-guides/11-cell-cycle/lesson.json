@@ -1,0 +1,251 @@
+{
+  "schema": 3,
+  "id": "seurat-cell-cycle",
+  "type": "lesson",
+  "title": "Are these cells different, or just dividing?",
+  "summary": "Seurat's guide to the cell cycle: 774 blood progenitors scored for their phase, the cycle taken out whole or in part, and the components compared, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "cell cycle",
+    "regression",
+    "PCA",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 35,
+  "needs": [
+    "The lesson about grouping blood cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 11
+  },
+  "source": {
+    "title": "Cell-Cycle Scoring and Regression",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/cell_cycle_vignette",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the plots are the guide's. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/cell_cycle_vignette_files.zip",
+      "title": "774 mouse blood progenitors and the genes of the cell cycle",
+      "url": "https://www.dropbox.com/s/3dby3bjsaf5arrw/cell_cycle_vignette_files.zip?dl=1",
+      "page": "https://satijalab.org/seurat/articles/cell_cycle_vignette",
+      "bytes": 11257951,
+      "sha256": "6557fe2a2761d1550d41edf61b26c6d5ec9b42b4933d56c3161164a595f145ab"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Cell-Cycle Scoring and Regression",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/cell_cycle_vignette.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Read a table of counts",
+        "sc.load_table(path)",
+        "CreateSeuratObject(read.table(path))"
+      ],
+      [
+        "Score the phases",
+        "sc.cell_cycle(object, s_genes, g2m_genes, {r_seed: 1, controls: 43})",
+        "CellCycleScoring(object, s.features, g2m.features)"
+      ],
+      [
+        "Take scores out",
+        "sc.scale(object, 10, [s, g2m])",
+        "ScaleData(object, vars.to.regress = c(\"S.Score\", \"G2M.Score\"))"
+      ],
+      [
+        "Ends of a component",
+        "sc.seurat_dim_heatmap(scaled, genes, scores, loadings, {dims: [8, 10]})",
+        "DimHeatmap(object, dims = c(8, 10))"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "Strongest genes of components 6 to 10",
+      "columns": [
+        "positive",
+        "negative"
+      ]
+    },
+    {
+      "file": "scores.csv",
+      "rows": "scores",
+      "what": "Scores and phase of each cell",
+      "columns": [
+        "S.Score",
+        "G2M.Score",
+        "Phase"
+      ]
+    },
+    {
+      "file": "phases_before.csv",
+      "rows": "before",
+      "what": "Mean place of each phase",
+      "columns": [
+        "PC1",
+        "PC2"
+      ]
+    },
+    {
+      "file": "components_without.csv",
+      "rows": "components_without",
+      "what": "Strongest genes without the cycle",
+      "columns": [
+        "positive",
+        "negative"
+      ]
+    },
+    {
+      "file": "phases_without.csv",
+      "rows": "without",
+      "what": "Mean place without the cycle",
+      "columns": [
+        "PC1",
+        "PC2"
+      ]
+    },
+    {
+      "file": "components_difference.csv",
+      "rows": "components_difference",
+      "what": "Strongest genes without the difference",
+      "columns": [
+        "positive",
+        "negative"
+      ]
+    },
+    {
+      "file": "phases_difference.csv",
+      "rows": "difference",
+      "what": "Mean place without the difference",
+      "columns": [
+        "PC1",
+        "PC2"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "cycle-components.png",
+      "what": "Genes and cells at both ends of components 8 and 10",
+      "step": "See where the cell cycle hides.",
+      "references": {
+        "seurat": "cycle-components.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "ridges.png",
+      "what": "Four marker genes in each phase",
+      "step": "Score each cell for its phase.",
+      "references": {
+        "seurat": "ridges.png"
+      },
+      "numbers": "scores.csv"
+    },
+    {
+      "file": "before.png",
+      "what": "The phases by the genes of the cell cycle",
+      "step": "Score each cell for its phase.",
+      "references": {
+        "seurat": "before.png"
+      },
+      "numbers": "phases_before.csv"
+    },
+    {
+      "file": "without.png",
+      "what": "The phases after both scores are taken out",
+      "step": "Take the cycle out.",
+      "references": {
+        "seurat": "without.png"
+      },
+      "numbers": "phases_without.csv"
+    },
+    {
+      "file": "difference.png",
+      "what": "The phases after the difference is taken out",
+      "step": "Take out only the difference between the phases.",
+      "references": {
+        "seurat": "difference.png"
+      },
+      "numbers": "phases_difference.csv"
+    }
+  ],
+  "columns": {
+    "place": "Component and place",
+    "positive": "Positive end",
+    "negative": "Negative end",
+    "cell": "Cell",
+    "S.Score": "S score",
+    "G2M.Score": "G2/M score",
+    "Phase": "Phase",
+    "phase": "Phase",
+    "PC1": "Component 1",
+    "PC2": "Component 2"
+  },
+  "checks": [
+    {
+      "what": "Cells in the file",
+      "pattern": "(\\d+ genes in \\d+ cells)"
+    }
+  ],
+  "explained": [
+    "**What is the same.** Every cell gets the same phase, and every component names the same genes in the same order. Scores and places agree to 13 digits.",
+    "**The control genes.** Seurat draws them by chance with the seed 1. BioLang makes the same draws with `r_seed: 1`.",
+    "**The figures.** They show the same cells at the same places."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "487 cells",
+      "Component 8",
+      "23 cells"
+    ]
+  }
+}
