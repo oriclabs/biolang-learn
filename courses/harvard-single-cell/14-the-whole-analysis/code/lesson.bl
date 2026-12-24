@@ -1,0 +1,67 @@
+# From raw counts to named types of cell: the whole analysis in one program.
+import "singlecell" as sc
+
+# Keep the good cells.
+let names = ["ctrl", "stim"]
+let load_sample = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load_sample("ctrl"), load_sample("stim"))
+let q = cell_qc(both.matrix, both.genes)
+let good = range(0, both.n_cells) |> filter(|i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && log10(q.n_genes[i]) / log10(q.total_counts[i]) > 0.8 && q.pct_mito[i] < 20)
+let clean = sc_subset_cells(both, good)
+let seen_in = gene_qc(clean.matrix, clean.genes).n_cells
+let filtered = sc_subset_genes(clean, range(0, clean.n_genes) |> filter(|j| seen_in[j] >= 10))
+let sample = filtered.batch_ids |> map(|b| names[b])
+let kept = names |> map(|s| {sample: s, before: range(0, both.n_cells) |> count_if(|i| names[both.batch_ids[i]] == s), after: sample |> count_if(|x| x == s)}) |> to_table()
+println(kept)
+kept |> write_csv("kept.csv")
+
+# Normalize each sample and join the two.
+let ratio = good |> map(|i| q.pct_mito[i] / 100)
+let split = names |> map(|s| {
+    let cells = range(0, filtered.n_cells) |> filter(|i| sample[i] == s)
+    sc.sctransform(sc_subset_cells(filtered, cells), 3000, cells |> map(|i| ratio[i]))
+})
+let joined = sc.integrate_data(sc.find_integration_anchors(split[0], split[1], "cca", 3000))
+println(f"{joined.n_cells} cells joined")
+
+# Group the cells and draw the map.
+let linked = sc.neighbors(joined, 20, true, 40)
+let place = sc.run_umap(linked, 40, 30, 0.3, 1234, true).umap
+let found = sc.cluster_leiden(linked, 20, 0.8, true, 1234).clusters
+let first = min(found)
+let group = found |> map(|g| str(g - first + 1))
+let order = range(1, len(set(group)) + 1) |> map(|k| str(k))
+println(f"{len(order)} groups")
+sc.seurat_dim_plot(place, group, "groups", {order: order, axis: "umap", label: true, label_size: 6}) |> save_png("groups.png")
+
+# Name each group from genes that are known.
+let known = [
+    {name: "CD4+ T cells", genes: ["CD3D", "IL7R", "CCR7"]}, {name: "CD8+ T cells", genes: ["CD3D", "CD8A"]}, {name: "NK cells", genes: ["GNLY", "NKG7"]},
+    {name: "B cells", genes: ["CD79A", "MS4A1"]}, {name: "CD14+ monocytes", genes: ["CD14", "LYZ"]}, {name: "FCGR3A+ monocytes", genes: ["FCGR3A", "MS4A7"]},
+    {name: "Conventional dendritic cells", genes: ["FCER1A", "CST3"]}, {name: "Plasmacytoid dendritic cells", genes: ["IL3RA", "GZMB", "SERPINF1", "ITM2C"]},
+    {name: "Megakaryocytes", genes: ["PPBP"]}, {name: "Stressed cells", genes: ["HSPH1", "HSPE1", "DNAJB1"]}]
+let normal = sc.normalize(filtered)
+let genes = known |> flat_map(|k| k.genes) |> unique()
+let dots = sc.dot_values(genes |> map(|g| sc.gene_values(normal, g)), group, genes, order)
+let level = dots |> to_records() |> group_by(|d| f"{d.group} {d.gene}")
+let type_of = order |> map(|g| {
+    let scores = known |> map(|k| mean(k.genes |> map(|gene| level[f"{g} {gene}"][0].scaled)))
+    known[(range(0, len(known)) |> filter(|i| scores[i] == max(scores)))[0]].name
+})
+let celltype = group |> map(|g| type_of[int(g) - 1])
+let types = known |> map(|k| k.name)
+let cells = types |> map(|t| {celltype: t, ctrl: range(0, len(group)) |> count_if(|i| celltype[i] == t && sample[i] == "ctrl"), stim: range(0, len(group)) |> count_if(|i| celltype[i] == t && sample[i] == "stim")}) |> to_table()
+println(cells)
+cells |> write_csv("types.csv")
+sc.seurat_dim_plot(place, celltype, "", {order: types |> filter(|t| contains(type_of, t)), axis: "umap", label: true, label_size: 3, repel: true, width: 900}) |> save_png("named.png")
+
+# Check the names with the strongest markers.
+let named = {...normal, clusters: celltype}
+let markers = sc.find_all_markers(named, 0.01, 0.25, true) |> filter(|m| !starts_with(m.gene, "RPL") && !starts_with(m.gene, "RPS")) |> group_by(|m| m.cluster)
+let best = types |> filter(|t| contains(type_of, t)) |> map(|t| {celltype: t, markers: markers[t] |> take(5) |> map(|m| m.gene) |> join(" ")}) |> to_table()
+println(best)
+best |> write_csv("best.csv")

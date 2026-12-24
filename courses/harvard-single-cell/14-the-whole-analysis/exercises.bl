@@ -1,0 +1,23 @@
+import "singlecell" as sc
+
+let names = ["ctrl", "stim"]
+let load_sample = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load_sample("ctrl"), load_sample("stim"))
+let q = cell_qc(both.matrix, both.genes)
+let of = |s, test| range(0, both.n_cells) |> count_if(|i| names[both.batch_ids[i]] == s && test(i))
+let enough = |i, molecules| q.total_counts[i] >= molecules && q.n_genes[i] >= 250 && log10(q.n_genes[i]) / log10(q.total_counts[i]) > 0.8
+
+# 1. At least 1000 molecules.
+println(f"1. ctrl {of("ctrl", |i| enough(i, 1000) && q.pct_mito[i] < 20)}, stim {of("stim", |i| enough(i, 1000) && q.pct_mito[i] < 20)}")
+
+# 2. Left out by the genes per molecule alone.
+let few = |i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && q.pct_mito[i] < 20 && log10(q.n_genes[i]) / log10(q.total_counts[i]) <= 0.8
+println(f"2. ctrl {of("ctrl", few)}, stim {of("stim", few)}")
+
+# 3. Kept cells that show CD3D.
+let cd3d = sc.gene_values(sc.normalize(both), "CD3D")
+println(f"3. ctrl {of("ctrl", |i| enough(i, 500) && q.pct_mito[i] < 20 && cd3d[i] > 0)}, stim {of("stim", |i| enough(i, 500) && q.pct_mito[i] < 20 && cd3d[i] > 0)}")
