@@ -1,0 +1,277 @@
+{
+  "schema": 3,
+  "id": "seurat-proteins-and-genes",
+  "type": "lesson",
+  "title": "Proteins and genes in one cell",
+  "summary": "Seurat's guide to multimodal data: cord blood cells grouped by their genes, with 13 surface proteins counted in the same cells, normalized, mapped and tested, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "CITE-seq",
+    "proteins",
+    "markers",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 50,
+  "needs": [
+    "The lesson From counts to named groups of cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 7
+  },
+  "source": {
+    "title": "Using Seurat with multimodal data",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/multimodal_vignette",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the plots are the guide's; we put the pairs of proteins into one figure. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE100866_CBMC_8K_13AB_10X-RNA_umi.csv.gz",
+      "title": "Genes of 8,617 cord blood cells",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE100nnn/GSE100866/suppl/GSE100866_CBMC_8K_13AB_10X-RNA_umi.csv.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE100866",
+      "bytes": 14871517,
+      "sha256": "21ef983d92d57ba7f5bccb524a1c588025f50dc62f2da21dffe968514d85a202"
+    },
+    {
+      "path": "data/GSE100866_CBMC_8K_13AB_10X-ADT_umi.csv.gz",
+      "title": "Proteins of the same cells",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE100nnn/GSE100866/suppl/GSE100866_CBMC_8K_13AB_10X-ADT_umi.csv.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE100866",
+      "bytes": 194394,
+      "sha256": "ae986df44e403244963582973bfb2d70a8dde14797338f56fc606eab5cae2740"
+    },
+    {
+      "path": "data/pbmc_10k_protein_v3_filtered_feature_bc_matrix.tar.gz",
+      "title": "Genes and proteins of 7,865 blood cells",
+      "url": "https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_10k_protein_v3/pbmc_10k_protein_v3_filtered_feature_bc_matrix.tar.gz",
+      "page": "https://www.10xgenomics.com/datasets/10-k-pbm-cs-from-a-healthy-donor-gene-expression-and-cell-surface-protein-3-standard-3-0-0",
+      "bytes": 48700600,
+      "sha256": "a962ec958ae361ee1c8f801d15424fa9dbaae7232f74ceea5f242e3de350092c"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Using Seurat with multimodal data",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/multimodal_vignette.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Read a table of counts",
+        "sc.load_table(file)",
+        "as.sparse(read.csv(file, row.names = 1))"
+      ],
+      [
+        "Drop most genes of the other species",
+        "sc.collapse_species(matrix, genes)",
+        "CollapseSpeciesExpressionMatrix(object)"
+      ],
+      [
+        "Normalize proteins",
+        "sc.normalize(object, 10000, \"CLR\", \"cell\")",
+        "NormalizeData(object, normalization.method = \"CLR\", margin = 2)"
+      ],
+      [
+        "Markers among proteins",
+        "sc.markers_between(proteins, group)",
+        "FindMarkers(object, ident.1, assay = \"ADT\")"
+      ],
+      [
+        "One value against another",
+        "sc.seurat_scatter(x, y, xlabel, ylabel)",
+        "FeatureScatter(object, feature1, feature2)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "The groups by genes",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "proteins_by_group.csv",
+      "rows": "groups",
+      "what": "Mean level of seven proteins",
+      "columns": [
+        "CD19",
+        "CD3",
+        "CD4",
+        "CD8",
+        "CD14",
+        "CD16",
+        "CD56"
+      ]
+    },
+    {
+      "file": "cd19.csv",
+      "rows": "counts",
+      "what": "CD19 RNA in B cells",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "protein_markers.csv",
+      "rows": "proteins",
+      "what": "Proteins that mark group 6",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val",
+        "p_val_adj"
+      ]
+    },
+    {
+      "file": "gene_markers.csv",
+      "rows": "genes",
+      "what": "Genes that mark group 6",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val",
+        "p_val_adj"
+      ]
+    },
+    {
+      "file": "correlations.csv",
+      "rows": "pairs",
+      "what": "Correlations in the 10x data",
+      "columns": [
+        "correlation"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "groups.png",
+      "what": "The groups on the map",
+      "step": "Group the cells by their genes.",
+      "references": {
+        "seurat": "groups.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "cd19.png",
+      "what": "CD19 as protein and as RNA",
+      "step": "Compare a protein with its gene.",
+      "references": {
+        "seurat": "cd19.png"
+      },
+      "numbers": "cd19.csv"
+    },
+    {
+      "file": "cd19-by-group.png",
+      "what": "CD19 protein by group",
+      "step": "Compare a protein with its gene.",
+      "references": {
+        "seurat": "cd19-by-group.png"
+      },
+      "numbers": "proteins_by_group.csv"
+    },
+    {
+      "file": "pairs.png",
+      "what": "Proteins and a gene against each other",
+      "step": "Plot proteins against each other.",
+      "references": {
+        "seurat": "pairs.png"
+      },
+      "numbers": "proteins_by_group.csv"
+    },
+    {
+      "file": "pbmc.png",
+      "what": "The same in the 10x data",
+      "step": "Do the same with a file from 10x.",
+      "references": {
+        "seurat": "pbmc.png"
+      },
+      "numbers": "correlations.csv"
+    }
+  ],
+  "columns": {
+    "group": "Group",
+    "cells": "Cells",
+    "what": "What",
+    "gene": "Name",
+    "avg_log2FC": "Change (log2)",
+    "pct.1": "Share in the group",
+    "pct.2": "Share outside",
+    "p_val": "p-value",
+    "p_val_adj": "Adjusted p-value",
+    "pair": "Pair",
+    "correlation": "Correlation",
+    "CD19": "CD19",
+    "CD3": "CD3",
+    "CD4": "CD4",
+    "CD8": "CD8",
+    "CD14": "CD14",
+    "CD16": "CD16",
+    "CD56": "CD56"
+  },
+  "checks": [
+    {
+      "what": "Genes, proteins and cells",
+      "pattern": "(\\d+ genes and \\d+ proteins in \\d+ cells)"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All 21 groups have as many cells as Seurat's, and every number agrees to 13 digits.",
+    "**The figures.** They show the same cells at the same places. The dots in the violins are spread as Seurat spreads them."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "group 15, 102 cells",
+      "CD8",
+      "0.55"
+    ]
+  }
+}

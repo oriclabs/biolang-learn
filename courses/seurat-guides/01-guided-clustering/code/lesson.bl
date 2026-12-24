@@ -1,0 +1,102 @@
+# From a count matrix to named groups of blood cells.
+import "singlecell" as sc
+
+# Load the counts.
+untar("data/pbmc3k_filtered_gene_bc_matrices.tar.gz", "data/hg19")
+let raw = sc.load("data/hg19", true)
+let common = sc.filter_genes(raw, 3)
+let seen = cell_qc(common.matrix, common.genes).n_genes
+let pbmc = sc_subset_cells(common, range(0, common.n_cells) |> filter(|i| seen[i] >= 200))
+println(f"{pbmc.n_genes} genes in {pbmc.n_cells} cells")
+println(["CD3D", "TCL1A", "MS4A1"] |> map(|g| f"{g}: {sc.gene_values(raw, g) |> take(10)}") |> join("\n"))
+
+# Keep the good cells.
+let q = cell_qc(pbmc.matrix, pbmc.genes)
+let counts = col(q, "total_counts")
+let genes = col(q, "n_genes")
+let mt = col(q, "pct_mito")
+let sample = range(0, pbmc.n_cells) |> map(|i| "pbmc3k")
+let qc = range(0, 5) |> map(|i| {cell: pbmc.barcodes[i], counts: counts[i], genes: genes[i], percent_mt: mt[i]}) |> to_table()
+println(qc)
+qc |> write_csv("qc.csv")
+sc.seurat_violin_plots([genes, counts, mt], sample, ["nFeature_RNA", "nCount_RNA", "percent.mt"], {ylabel: false, width: 1300, height: 700}) |> save_png("quality.png")
+sc.seurat_scatter(counts, mt, "nCount_RNA", "percent.mt", {groups: sample}) |> save_png("counts-and-mt.png")
+sc.seurat_scatter(counts, genes, "nCount_RNA", "nFeature_RNA", {groups: sample}) |> save_png("counts-and-genes.png")
+let good = sc_subset_cells(pbmc, range(0, pbmc.n_cells) |> filter(|i| genes[i] > 200 && genes[i] < 2500 && mt[i] < 5))
+println(f"{good.n_cells} cells kept")
+
+# Normalize and find the genes that vary.
+let normal = sc.variable_genes(sc.normalize(good), 2000)
+let spread = gene_variances(good.matrix, {genes: good.genes, method: "vst"})
+let top10 = normal.hvg_genes |> take(10)
+let by_gene = spread |> to_records() |> group_by(|r| r.gene)
+let variable = top10 |> map(|g| { let r = by_gene[g][0]
+    {gene: g, mean: r.mean, variance: r.variance, standardized: r.standardized} }) |> to_table()
+println(variable)
+variable |> write_csv("variable_genes.csv")
+sc.seurat_variable_plot(spread, normal.hvg_genes) |> save_png("variable-genes.png")
+sc.seurat_variable_plot(spread, normal.hvg_genes, top10) |> save_png("variable-genes-named.png")
+
+# Scale the data and find the components.
+let reduced = sc.run_pca(sc.scale(normal), 50, true)
+for k in range(1, 6) {
+    let ends = sc.top_features(reduced.hvg_genes, reduced.pca_loadings, k, 5)
+    println(f"PC_{k}\n  Positive: {join(ends.positive, \", \")}\n  Negative: {join(ends.negative, \", \")}")
+}
+let stdev = reduced.pca.explained_variance |> map(|v| sqrt(v))
+range(1, 21) |> map(|k| {component: k, stdev: stdev[k - 1]}) |> to_table() |> write_csv("components.csv")
+sc.loading_plots(reduced.hvg_genes, reduced.pca_loadings, {dims: [1, 2], width: 1000, height: 800}) |> save_png("loadings.png")
+sc.seurat_dim_plot(reduced.pca_scores, good.barcodes |> map(|b| "pbmc3k"), "", {legend: false, width: 1000, height: 800}) |> save_png("pca.png")
+let heat = |dims, height| sc.seurat_dim_heatmap(reduced.scaled_matrix, reduced.hvg_genes, reduced.pca_scores, reduced.pca_loadings, {dims: dims, cells: 500, width: 900, height: height})
+heat([1], 600) |> save_png("component-1.png")
+heat(range(1, 16), 1500) |> save_png("components-1-to-15.png")
+sc.seurat_elbow_plot(stdev, 20, {width: 1000, height: 600}) |> save_png("elbow.png")
+
+# Group the cells and draw the map.
+let grouped = sc.cluster_louvain(sc.neighbors(reduced, 20, true, 10, true), 20, 0.5)
+let order = range(0, len(set(grouped.clusters))) |> map(|k| str(k))
+let group = grouped.clusters |> map(|c| str(c))
+let groups = order |> map(|g| {group: g, cells: group |> count_if(|x| x == g)}) |> to_table()
+println(groups)
+groups |> write_csv("groups.csv")
+let placed = sc.run_umap(grouped, 10, 30, 0.3, 42, true)
+let place = placed.umap
+range(0, 10) |> map(|i| {cell: placed.barcodes[i], group: group[i], x: place[i][0], y: place[i][1]}) |> to_table() |> write_csv("map.csv")
+sc.seurat_dim_plot(place, group, "", {axis: "umap", width: 800, height: 800}) |> save_png("map.png")
+
+# Find the genes that mark each group.
+let top = |rows, n| rows |> take(n) |> map(|r| {gene: r.gene, "avg_log2FC": r.avg_log2fc, "pct.1": r.pct_1, "pct.2": r.pct_2, p_val: r.p_value, p_val_adj: r.p_adj}) |> to_table()
+let second = top(sc.markers_between(placed, 2), 5)
+let fifth = top(sc.markers_between(placed, 5, [0, 3]), 5)
+println(second)
+println(fifth)
+second |> write_csv("markers_2.csv")
+fifth |> write_csv("markers_5.csv")
+let strong = sc.find_all_markers(placed, 0.01, 0.1, true) |> filter(|m| m.avg_log2fc > 1) |> group_by(|m| str(m.cluster))
+let best = order |> map(|g| {cluster: g, strong: len(strong[g]), first: strong[g] |> take(5) |> map(|m| m.gene) |> join(" ")}) |> to_table()
+println(best)
+best |> write_csv("markers_all.csv")
+let roc = sc.markers_between(placed, 0, nil, 0.01, 0.25, true, "roc") |> take(5) |> map(|r| {gene: r.gene, "myAUC": r.auc, power: r.power, "avg_log2FC": r.avg_log2fc}) |> to_table()
+println(roc)
+roc |> write_csv("markers_roc.csv")
+
+# Draw the markers.
+let level = |g| sc.gene_values(placed, g)
+let two = ["MS4A1", "CD79A"]
+sc.seurat_violin_plots(two |> map(level), group, two, {width: 1000}) |> save_png("violins.png")
+let raw_counts = {...placed, norm_matrix: placed.matrix}
+let other = ["NKG7", "PF4"]
+sc.seurat_violin_plots(other |> map(|g| sc.gene_values(raw_counts, g)), group, other, {width: 1000, log: true}) |> save_png("violins-of-counts.png")
+let known = ["MS4A1", "GNLY", "CD3E", "CD14", "FCER1A", "FCGR3A", "LYZ", "PPBP", "CD8A"]
+sc.seurat_feature_plots(place, known |> map(level), known, {axis: "umap", width: 1000, height: 800}) |> save_png("genes-on-the-map.png")
+let ten = order |> flat_map(|g| strong[g] |> take(10) |> map(|m| m.gene)) |> unique()
+let shown = sc.scale(sc.choose_genes(placed, ten)).scaled_matrix
+let scaled = range(0, len(ten)) |> map(|j| range(0, placed.n_cells) |> map(|i| shown[i][j]))
+sc.seurat_group_heatmap(scaled, ten, group, {legend: false, width: 1000, height: 800}) |> save_png("heatmap.png")
+
+# Name the groups.
+let names = ["Naive CD4 T", "CD14+ Mono", "Memory CD4 T", "B", "CD8 T", "FCGR3A+ Mono", "NK", "DC", "Platelet"]
+let kind = group |> map(|g| names[int(g)])
+sc.seurat_dim_plot(place, kind, "", {axis: "umap", order: names, label: true, legend: false, point_size: 0.5, width: 900}) |> save_png("named.png")
+sc.seurat_dim_plot(place, kind, "", {axis: "UMAP", order: names, label: true, label_size: 4.5, width: 1200, height: 700,
+    style: {xlabel: "UMAP 1", ylabel: "UMAP 2", axis_size: 25, legend_text_size: 25, legend_point_size: 10}}) |> save_png("for-print.png")

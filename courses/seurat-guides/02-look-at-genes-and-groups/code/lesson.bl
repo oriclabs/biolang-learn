@@ -1,0 +1,86 @@
+# Ways to look at genes and groups of cells.
+import "singlecell" as sc
+
+# Load the finished object.
+untar("data/pbmc3k.SeuratData_3.1.4.tar.gz", "data/pbmc3k")
+let saved = sc.load_seurat("data/pbmc3k/pbmc3k.final.rda")
+let pbmc = sc.variable_genes(sc.normalize(saved), 2000)
+let types = ["Naive CD4 T", "Memory CD4 T", "CD14+ Mono", "B", "CD8 T", "FCGR3A+ Mono", "NK", "DC", "Platelet"]
+let type = pbmc.idents
+let place = pbmc.umap
+let genes = ["LYZ", "CCL5", "IL32", "PTPRCAP", "FCGR3A", "PF4"]
+let level = |g| sc.gene_values(pbmc, g)
+let levels = genes |> map(level)
+# A second label, drawn by chance: R's generator gives the groups that the guide has.
+set_seed(42, {generator: "R"})
+let group = sample(["group1", "group2"], pbmc.n_cells, {replace: true})
+let in_group = |t, g| range(0, pbmc.n_cells) |> count_if(|i| type[i] == t && group[i] == g)
+let cells = types |> map(|t| {type: t, group1: in_group(t, "group1"), group2: in_group(t, "group2")}) |> to_table()
+println(cells)
+cells |> write_csv("cells.csv")
+
+# Compare one gene between the groups in five ways.
+sc.seurat_ridge_plots(levels, type, genes, {order: types, columns: 2, height: 1100}) |> save_png("ridges.png")
+sc.seurat_violin_plots(levels, type, genes, {order: types, height: 1100}) |> save_png("violins.png")
+sc.seurat_feature_plots(place, levels, genes, {axis: "UMAP", width: 700, height: 1100}) |> save_png("maps.png")
+let dots = sc.dot_values(levels, type, genes, types)
+sc.seurat_dot_plot(dots, {gene_angle: 45}) |> save_png("dots.png")
+let by_type = dots |> to_records() |> group_by(|r| r.group)
+types |> flat_map(|t| by_type[t]) |> map(|r| {row: f"{r.group} {r.gene}", mean: r.mean, percent: r.percent, scaled: r.scaled}) |> to_table() |> write_csv("levels.csv")
+# At most 100 cells of each type, so that rare types can be seen.
+set_seed(1, {generator: "R"})
+let few = types |> flat_map(|t| { let ones = range(0, pbmc.n_cells) |> filter(|i| type[i] == t)
+    if len(ones) > 100 { sample(ones, 100) } else { ones } }) |> sort()
+few |> take(10) |> map(|i| {cell: pbmc.barcodes[i]}) |> to_table() |> write_csv("chosen.csv")
+let scaled_of = |names| { let m = sc.scale(sc.choose_genes(pbmc, names)).scaled_matrix
+    range(0, len(names)) |> map(|j| range(0, pbmc.n_cells) |> map(|i| m[i][j])) }
+# Seurat scales only the genes that vary, so PTPRCAP is left out.
+let varying = genes |> filter(|g| contains(pbmc.hvg_genes, g))
+let pick = |rows, chosen| rows |> map(|r| chosen |> map(|i| r[i]))
+sc.seurat_group_heatmap(pick(scaled_of(varying), few), varying, few |> map(|i| type[i]), {order: types, size: 3, groups_first: true, width: 700}) |> save_png("heatmap.png")
+
+# Change what the colours of a map show.
+let b_cells = level("MS4A1")
+sc.seurat_feature_plot(place, b_cells, "MS4A1", {axis: "UMAP"}) |> save_png("one-gene.png")
+sc.seurat_feature_plot(place, b_cells, "MS4A1", {axis: "UMAP", limits: [1, 3]}) |> save_png("more-contrast.png")
+sc.seurat_feature_plots(place, [b_cells, level("PTPRCAP")], ["MS4A1", "PTPRCAP"], {axis: "UMAP", min_quantile: 0.1, max_quantile: 0.9, width: 700, height: 400}) |> save_png("quantiles.png")
+sc.seurat_blend_plot(place, b_cells, level("CD79A"), ["MS4A1", "CD79A"], {axis: "UMAP"}) |> save_png("two-genes.png")
+sc.seurat_split_feature_plots(place, [b_cells, level("CD79A")], ["MS4A1", "CD79A"], group, {axis: "UMAP", width: 700}) |> save_png("split-maps.png")
+
+# Split a plot by a second label.
+sc.seurat_violin_plots([col(pbmc.obs, "percent.mt")], type, ["percent.mt"], {order: types, split: group, ylabel: false}) |> save_png("split-violins.png")
+let both = range(0, pbmc.n_cells) |> map(|i| f"{type[i]}_{group[i]}")
+let labels = group |> unique()
+let split_dots = sc.dot_values(levels, both, genes, types |> flat_map(|t| labels |> map(|l| f"{t}_{l}")))
+sc.seurat_dot_plot(split_dots, {split: {groups: types, labels: labels}, gene_angle: 45}) |> save_png("split-dots.png")
+let map_with = |options| sc.seurat_dim_plot(place, type, "", {axis: "UMAP", order: types, ...options})
+map_with({}) |> save_png("umap.png")
+sc.seurat_dim_plot(pbmc.pca_scores, type, "", {order: types, style: {x_tick_angle: 45, x_tick_hjust: 1}}) |> save_png("pca.png")
+let hundred = pbmc.hvg_genes |> take(100)
+sc.seurat_group_heatmap(pick(scaled_of(hundred), range(0, 500)), hundred, type |> take(500), {order: types, size: 4, angle: 90, legend: false, width: 1100, height: 1500}) |> save_png("large-heatmap.png")
+
+# Change the look.
+sc.seurat_dim_plot(place, type, "Clustering of 2,700 PBMCs", {axis: "UMAP", order: types, title_align: "left", height: 600}) |> save_png("titled.png")
+let dark = {background: "black", ink: "white", axis_width: 2.96, tick_mark_color: "black", legend_key_height: 15.75}
+map_with({height: 600, style: dark}) |> save_png("dark.png")
+map_with({height: 600, legend: false, style: {axis_size: 27.78}}) |> save_png("large-titles.png")
+map_with({height: 600, style: {...dark, axis_size: 25, legend_text_size: 25, legend_point_size: 10}}) |> save_png("dark-large.png")
+
+# Name groups and single cells.
+sc.seurat_dim_plot(pbmc.pca_scores, type, "", {order: types, legend: false, label: true}) |> save_png("named-groups.png")
+let top = sc.top_features(pbmc.barcodes, pbmc.pca_scores, 1, 20).positive |> reverse()
+top |> map(|c| {cell: c}) |> to_table() |> write_csv("top_cells.csv")
+sc.seurat_dim_plot(pbmc.pca_scores, type, "", {order: types, legend: false, named: {cells: top |> map(|c| index_of(pbmc.barcodes, c)), names: top}}) |> save_png("named-cells.png")
+sc.seurat_scatter(level("LYZ"), level("CCL5"), "LYZ", "CCL5", {groups: type, order: types}) |> save_png("genes-together.png")
+
+# Test a group you chose by hand.
+let dendritic = range(0, pbmc.n_cells) |> filter(|i| type[i] == "DC")
+let centre = [0, 1] |> map(|k| mean(dendritic |> map(|i| place[i][k])))
+let near = |i| sqrt(pow(place[i][0] - centre[0], 2) + pow(place[i][1] - centre[1], 2)) < 2
+let kind = range(0, pbmc.n_cells) |> map(|i| if type[i] != "DC" && type[i] != "CD14+ Mono" { type[i] } else if near(i) { "NewCells" } else { "CD14+ Mono" })
+println(f"{kind |> count_if(|k| k == \"NewCells\")} cells chosen")
+let found = sc.markers_between({...pbmc, clusters: kind}, "NewCells", "CD14+ Mono", 0.01, 0.1, true)
+    |> filter(|m| abs(m.pct_1 - m.pct_2) >= 0.3) |> take(6)
+    |> map(|m| {gene: m.gene, "avg_log2FC": m.avg_log2fc, "pct.1": m.pct_1, "pct.2": m.pct_2, p_val_adj: m.p_adj}) |> to_table()
+println(found)
+found |> write_csv("new_cells.csv")

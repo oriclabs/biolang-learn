@@ -1,0 +1,74 @@
+# Proteins and genes of the same cells.
+import "singlecell" as sc
+
+# Load the counts of genes and proteins.
+let raw = sc.load_table("data/GSE100866_CBMC_8K_13AB_10X-RNA_umi.csv.gz")
+let human = sc.collapse_species(raw.matrix, raw.genes)
+let cbmc = sc.from_matrix(human.matrix, human.genes, raw.barcodes)
+let tags = sc.load_table("data/GSE100866_CBMC_8K_13AB_10X-ADT_umi.csv.gz")
+assert tags.barcodes == cbmc.barcodes, "the same cells in the same order"
+println(f"{cbmc.n_genes} genes and {tags.n_genes} proteins in {cbmc.n_cells} cells")
+
+# Group the cells by their genes.
+let reduced = sc.run_pca(sc.scale(sc.variable_genes(sc.normalize(cbmc), 2000)), 50, true)
+let placed = sc.run_umap(sc.cluster_louvain(sc.neighbors(reduced, 20, true, 30, true), 20, 0.8), 30, 30, 0.3, 42, true)
+let order = range(0, len(unique(placed.clusters))) |> map(|k| str(k))
+let group = placed.clusters |> map(|c| str(c))
+let members = |g| range(0, len(group)) |> filter(|i| group[i] == g)
+let groups = order |> map(|g| {group: g, cells: len(members(g))}) |> to_table()
+println(groups)
+groups |> write_csv("groups.csv")
+sc.seurat_dim_plot(placed.umap, group, "", {axis: "umap", order: order, label: true, width: 800, height: 600}) |> save_png("groups.png")
+
+# Compare a protein with its gene.
+let proteins = {...sc.normalize(tags, 10000, "CLR", "cell"), clusters: group}
+let protein = |name| sc.gene_values(proteins, name)
+let gene = |name| sc.gene_values(placed, name)
+sc.seurat_feature_plots(placed.umap, [protein("CD19"), gene("CD19")], ["CD19 protein", "CD19 RNA"],
+    {axis: "umap", width: 1000, color_sets: [["#D3D3D3", "#006400"], ["#D3D3D3", "#0000FF"]]}) |> save_png("cd19.png")
+let shown = ["CD19", "CD3", "CD4", "CD8", "CD14", "CD16", "CD56"]
+let means = order |> map(|g| { let cells = members(g)
+    let row = {group: g}
+    for p in shown { let v = protein(p)
+        row[p] = mean(cells |> map(|i| v[i])) }
+    row }) |> to_table()
+println(means)
+means |> write_csv("proteins_by_group.csv")
+let rna = gene("CD19")
+let seen = table({what: ["cells with CD19 RNA", "B cells", "B cells with CD19 RNA"], cells: [rna |> count_if(|v| v > 0), len(members("6")), members("6") |> count_if(|i| rna[i] > 0)]})
+println(seen)
+seen |> write_csv("cd19.csv")
+
+# Find markers of a group among proteins and genes.
+sc.seurat_violin_plots([protein("CD19")], group, ["adt_CD19"], {order: order, legend: true, width: 900}) |> save_png("cd19-by-group.png")
+let top = |obj| sc.markers_between(obj, "6") |> take(6) |> map(|m| {gene: m.gene, "avg_log2FC": m.avg_log2fc, "pct.1": m.pct_1, "pct.2": m.pct_2, p_val: m.p_value, p_val_adj: m.p_adj}) |> to_table()
+println(top(proteins))
+println(top(placed))
+top(proteins) |> write_csv("protein_markers.csv")
+top(placed) |> write_csv("gene_markers.csv")
+
+# Plot proteins against each other.
+let count = |name| sc.gene_values({...tags, norm_matrix: tags.matrix}, name)
+sc.seurat_scatters([[protein("CD19"), protein("CD3")], [protein("CD3"), gene("CD3E")], [protein("CD4"), protein("CD8")], [count("CD4"), count("CD8")]],
+    [["adt_CD19", "adt_CD3"], ["adt_CD3", "rna_CD3E"], ["adt_CD4", "adt_CD8"], ["adt_CD4", "adt_CD8"]], {groups: group, order: order, width: 1300, height: 900}) |> save_png("pairs.png")
+
+# Do the same with a file from 10x.
+untar("data/pbmc_10k_protein_v3_filtered_feature_bc_matrix.tar.gz", "data/pbmc")
+let mixed = sc.load("data/pbmc", true)
+let kinds = read_lines("data/pbmc/features.tsv.gz") |> map(|l| split(l, "\t")[2])
+let of_kind = |k| range(0, len(kinds)) |> filter(|j| kinds[j] == k)
+let all_genes = sc_subset_genes(mixed, of_kind("Gene Expression"))
+let seen_in = gene_qc(all_genes.matrix, all_genes.genes).n_cells
+let some = sc_subset_genes(all_genes, range(0, all_genes.n_genes) |> filter(|j| seen_in[j] >= 3))
+let n_genes = cell_qc(some.matrix, some.genes).n_genes
+let kept = range(0, some.n_cells) |> filter(|i| n_genes[i] >= 200)
+let pbmc = sc.normalize(sc_subset_cells(some, kept))
+let surface = sc_subset_cells(sc_subset_genes(mixed, of_kind("Antibody Capture")), kept)
+let named = sc.normalize({...surface, genes: surface.genes |> map(|g| regex_replace(g, "_[control_]*TotalSeqB", ""))}, 10000, "CLR")
+println(f"{pbmc.n_genes} genes and {named.n_genes} proteins in {pbmc.n_cells} cells")
+let p = |name| sc.gene_values(named, name)
+let drawn = [[p("CD19"), p("CD3")], [p("CD4"), p("CD8a")], [p("CD3"), sc.gene_values(pbmc, "CD3E")]]
+sc.seurat_scatters(drawn, [["adt_CD19", "adt_CD3"], ["adt_CD4", "adt_CD8a"], ["adt_CD3", "CD3E"]], {columns: 3, groups: pbmc.barcodes |> map(|b| "SeuratProject"), legend: false, width: 1200, height: 450}) |> save_png("pbmc.png")
+let pairs = table({pair: ["CD19 and CD3", "CD4 and CD8a", "CD3 and its gene CD3E"], correlation: drawn |> map(|v| cor(v[0], v[1]))})
+println(pairs)
+pairs |> write_csv("correlations.csv")

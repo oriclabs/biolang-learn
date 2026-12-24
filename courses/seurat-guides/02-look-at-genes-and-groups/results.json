@@ -1,0 +1,340 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.1",
+      "build": "rds-wrappers d5a91878",
+      "system": "win32 x64",
+      "inputs": "5d97e68ab833f117",
+      "seconds": 14.1,
+      "output": "Table: 9 rows x 3 cols\n type         | group1 | group2\n <str>        | <int>  | <int> \n -------------+--------+-------\n Naive CD4 T  | 354    | 343   \n Memory CD4 T | 249    | 234   \n CD14+ Mono   | 232    | 248   \n B            | 173    | 171   \n CD8 T        | 154    | 117   \n FCGR3A+ Mono | 81     | 81    \n NK           | 81     | 74    \n DC           | 18     | 14    \n Platelet     | 6      | 8     \n\n36 cells chosen\nTable: 6 rows x 5 cols\n gene     | avg_log2FC         | pct.1 | pct.2 | p_val_adj\n <str>    | <dbl>              | <dbl> | <dbl> | <dbl>    \n ---------+--------------------+-------+-------+----------\n FCER1A   | 7.942406030473752  | 0.833 | 0.008 | 4.159e-78\n SERPINF1 | 5.403844782877306  | 0.444 | 0.013 | 2.065e-30\n HLA-DQB2 | 4.699681772838132  | 0.417 | 0.011 | 4.037e-29\n HLA-DQA1 | 4.296974264025556  | 0.972 | 0.218 | 4.044e-28\n CD1C     | 4.876892229104028  | 0.5   | 0.025 | 5.439e-28\n ENHO     | 5.0239194520796815 | 0.389 | 0.011 | 9.682e-27",
+      "tables": "1dd473741c96c755"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "aa74823ef4eec2e6",
+      "seconds": 21.7,
+      "output": "type group1 group2\n1  Naive CD4 T    354    343\n2 Memory CD4 T    249    234\n3   CD14+ Mono    232    248\n4            B    173    171\n5        CD8 T    154    117\n6 FCGR3A+ Mono     81     81\n7           NK     81     74\n8           DC     18     14\n9     Platelet      6      8\n36 cells chosen\n      gene avg_log2FC pct.1 pct.2    p_val_adj\n1   FCER1A   7.942406 0.833 0.008 4.158607e-78\n2 SERPINF1   5.403845 0.444 0.013 2.064527e-30\n3 HLA-DQB2   4.699682 0.417 0.011 4.036537e-29\n4 HLA-DQA1   4.296974 0.972 0.218 4.043679e-28\n5     CD1C   4.876892 0.500 0.025 5.438611e-28\n6     ENHO   5.023919 0.389 0.011 9.681886e-27",
+      "tables": "691bd09eeb98fe5e"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "cells.csv",
+        "column": "group1",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "group2",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "levels.csv",
+        "column": "mean",
+        "rows": 54,
+        "same": 54,
+        "share": 1,
+        "typical": 7.333478575108383e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "levels.csv",
+        "column": "percent",
+        "rows": 54,
+        "same": 54,
+        "share": 1,
+        "typical": 3.4319214137212836e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "levels.csv",
+        "column": "scaled",
+        "rows": 54,
+        "same": 54,
+        "share": 1,
+        "typical": 4.568677211333985e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "new_cells.csv",
+        "column": "avg_log2FC",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.77973855520756e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "new_cells.csv",
+        "column": "pct.1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "new_cells.csv",
+        "column": "pct.2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "new_cells.csv",
+        "column": "p_val_adj",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.5283446274577413e-14,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "ridges.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ridges.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-ridges.png"
+      }
+    },
+    "violins.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/violins.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-violins.png"
+      }
+    },
+    "maps.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/maps.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-maps.png"
+      }
+    },
+    "dots.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dots.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-dots.png"
+      }
+    },
+    "heatmap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-heatmap.png"
+      }
+    },
+    "one-gene.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/one-gene.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-one-gene.png"
+      }
+    },
+    "more-contrast.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/more-contrast.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-more-contrast.png"
+      }
+    },
+    "quantiles.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/quantiles.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-quantiles.png"
+      }
+    },
+    "two-genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/two-genes.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-two-genes.png"
+      }
+    },
+    "split-maps.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/split-maps.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-split-maps.png"
+      }
+    },
+    "split-violins.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/split-violins.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-split-violins.png"
+      }
+    },
+    "split-dots.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/split-dots.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-split-dots.png"
+      }
+    },
+    "umap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/umap.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-umap.png"
+      }
+    },
+    "pca.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca.png"
+      }
+    },
+    "large-heatmap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/large-heatmap.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-large-heatmap.png"
+      }
+    },
+    "titled.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/titled.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-titled.png"
+      }
+    },
+    "dark.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dark.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-dark.png"
+      }
+    },
+    "large-titles.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/large-titles.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-large-titles.png"
+      }
+    },
+    "dark-large.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dark-large.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-dark-large.png"
+      }
+    },
+    "named-groups.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/named-groups.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-named-groups.png"
+      }
+    },
+    "named-cells.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/named-cells.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-named-cells.png"
+      }
+    },
+    "genes-together.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/genes-together.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-genes-together.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "a4aa7152a66b6862"
+  },
+  "problems": []
+}

@@ -1,0 +1,66 @@
+# Bringing the cells of two conditions together.
+import "singlecell" as sc
+
+# Load the cells of two conditions.
+untar("data/ifnb.SeuratData_3.1.0.tar.gz", "data/ifnb")
+let ifnb = sc.normalize(sc.load_seurat("data/ifnb/ifnb.rda"))
+let stim = col(ifnb.obs, "stim")
+let type = col(ifnb.obs, "seurat_annotations")
+let sides = ["CTRL", "STIM"]
+let places = |labels, wanted| range(0, len(labels)) |> filter(|i| labels[i] == wanted)
+println(f"{ifnb.n_genes} genes in {ifnb.n_cells} cells")
+let sizes = |found| { let of = found |> map(|c| str(c))
+    range(0, len(unique(of))) |> map(|g| { let row = {group: str(g)}
+        for s in sides { row[s] = range(0, len(of)) |> count_if(|i| of[i] == str(g) && stim[i] == s) }
+        row }) |> to_table() }
+
+# Group the cells without bringing the conditions together.
+let variable = sc.variable_genes_by_sample(ifnb, stim)
+range(0, 10) |> map(|i| {gene: variable.hvg_genes[i], rank: i + 1}) |> to_table() |> write_csv("variable_genes.csv")
+let reduced = sc.run_pca(sc.scale(variable), 50, true)
+range(1, 21) |> map(|k| {component: k, stdev: sqrt(reduced.pca.explained_variance[k - 1])}) |> to_table() |> write_csv("components.csv")
+let apart = sc.run_umap(sc.cluster_louvain(sc.neighbors(reduced, 20, true, 30, true), 20, 2.0), 30, 30, 0.3, 42, true)
+let numbers = |found| range(0, len(unique(found))) |> map(|k| str(k))
+sizes(apart.clusters) |> write_csv("groups_apart.csv")
+sc.seurat_dim_plots(apart.umap, [stim, apart.clusters], ["stim", "seurat_clusters"], {axis: "umapunintegrated", orders: [nil, numbers(apart.clusters)]}) |> save_png("apart.png")
+
+# Bring the conditions together.
+let joined = {...reduced, integrated_embedding: sc.integrate_layers(reduced, stim)}
+let together = sc.run_umap(sc.cluster_louvain(sc.neighbors(joined, 20, true, 30, true), 20, 1.0), 30, 30, 0.3, 42, true)
+println(sizes(together.clusters))
+sizes(together.clusters) |> write_csv("groups_together.csv")
+let map_of = together.umap
+let types = ["CD14 Mono", "CD4 Naive T", "CD4 Memory T", "CD16 Mono", "B", "CD8 T", "T activated", "NK", "DC", "B Activated", "Mk", "pDC", "Eryth"]
+sc.seurat_dim_plots(map_of, [stim, type], ["stim", "seurat_annotations"], {axis: "umap", orders: [nil, types]}) |> save_png("together.png")
+let numbered = together.clusters |> map(|c| str(c))
+sc.seurat_dim_plot(map_of, numbered, "", {axis: "umap", order: numbers(together.clusters), split_by: stim, width: 1000}) |> save_png("side-by-side.png")
+
+# Find markers that hold in both conditions.
+let nk = sc.find_conserved_markers({...ifnb, clusters: type}, "NK", stim) |> take(6)
+let kept = nk |> map(|m| { let by = m.groups |> group_by(|g| g.group)
+    {gene: m.gene, CTRL_change: by["CTRL"][0].avg_log2fc, STIM_change: by["STIM"][0].avg_log2fc, CTRL_share: by["CTRL"][0].pct_1, STIM_share: by["STIM"][0].pct_1, max_pval: m.max_p} }) |> to_table()
+println(kept)
+kept |> write_csv("conserved.csv")
+let order = ["pDC", "Eryth", "Mk", "DC", "CD14 Mono", "CD16 Mono", "B Activated", "B", "CD8 T", "NK", "T activated", "CD4 Naive T", "CD4 Memory T"]
+let markers = ["CD3D", "CREM", "HSPH1", "SELL", "GIMAP5", "CACYBP", "GNLY", "NKG7", "CCL5", "CD8A", "MS4A1", "CD79A", "MIR155HG", "NME1", "FCGR3A", "VMO1", "CCL2", "S100A9", "HLA-DQA1", "GPR183", "PPBP", "GNG11", "HBA2", "HBB", "TSPAN13", "IL3RA", "IGJ", "PRSS57"]
+let level = |g| sc.gene_values(ifnb, g)
+let both = range(0, ifnb.n_cells) |> map(|i| f"{type[i]}_{stim[i]}")
+let pairs = order |> flat_map(|t| sides |> map(|s| f"{t}_{s}"))
+sc.seurat_dot_plot(sc.dot_values(markers |> map(level), both, markers, pairs), {order: pairs, split: {groups: order, labels: sides, colors: ["blue", "red"]}, dot_scale: 8, gene_angle: 45, width: 1100, height: 900}) |> save_png("dots.png")
+
+# See what the treatment changes in each type.
+let sums = sc.summed_cells(ifnb, both)
+let known = ["ISG15", "LY6E", "IFI6", "ISG20", "MX1", "IFIT2", "IFIT1", "CXCL10", "CCL8"]
+let at = known |> map(|g| index_of(ifnb.genes, g))
+let sum_of = |name| row(to_dense(select_rows(sums.norm_matrix, [index_of(sums.barcodes, name)])), 0)
+let mono = sides |> map(|s| sum_of(f"CD14 Mono_{s}"))
+let naive = sides |> map(|s| sum_of(f"CD4 Naive T_{s}"))
+range(0, len(known)) |> map(|i| {gene: known[i], mono_CTRL: mono[0][at[i]], mono_STIM: mono[1][at[i]], naive_CTRL: naive[0][at[i]], naive_STIM: naive[1][at[i]]}) |> to_table() |> write_csv("sums.csv")
+sc.seurat_scatters([mono, naive], [["CD14 Mono_CTRL", "CD14 Mono_STIM"], ["CD4 Naive T_CTRL", "CD4 Naive T_STIM"]], {named: {cells: at, names: known}}) |> save_png("before-and-after.png")
+let found = sc.markers_between({...ifnb, clusters: both}, "B_STIM", "B_CTRL") |> take(15) |> map(|m| {gene: m.gene, "avg_log2FC": m.avg_log2fc, "pct.1": m.pct_1, "pct.2": m.pct_2, p_val_adj: m.p_adj}) |> to_table()
+println(found)
+found |> write_csv("b_cells.csv")
+let three = ["CD3D", "GNLY", "IFI6"]
+sc.seurat_split_feature_plots(map_of, three |> map(level), three, stim, {axis: "umap", max_value: 3, colors: ["grey", "red"], width: 1000, height: 1000}) |> save_png("maps.png")
+let last = ["LYZ", "ISG15", "CXCL10"]
+sc.seurat_violin_plots(last |> map(level), type, last, {order: types, split: stim, points: false, columns: 1, width: 1000, height: 1200}) |> save_png("violins.png")

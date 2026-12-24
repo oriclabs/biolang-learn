@@ -1,0 +1,19 @@
+import "singlecell" as sc
+
+untar("data/pbmc3k.SeuratData_3.1.4.tar.gz", "data/pbmc3k")
+let pbmc = sc.normalize(sc.load_seurat("data/pbmc3k/pbmc3k.final.rda"))
+let level = |g| sc.gene_values(pbmc, g)
+
+# 1. The type with the largest share of cells that show CD8A.
+let cd8 = sc.dot_values([level("CD8A")], pbmc.idents, ["CD8A"]) |> to_records() |> sort_by(|r| 0 - r.percent) |> first()
+println(f"1. {cd8.group}, {cd8.percent:.1f} per cent")
+
+# 2. Cells with both genes.
+let one = level("MS4A1")
+let other = level("CD79A")
+println(f"2. {range(0, pbmc.n_cells) |> count_if(|i| one[i] > 0 && other[i] > 0)} cells")
+
+# 3. The highest mean in platelets.
+let six = ["LYZ", "CCL5", "IL32", "PTPRCAP", "FCGR3A", "PF4"]
+let most = sc.dot_values(six |> map(level), pbmc.idents, six) |> to_records() |> filter(|r| r.group == "Platelet") |> sort_by(|r| 0 - r.mean) |> first()
+println(f"3. {most.gene}")

@@ -1,0 +1,26 @@
+import "singlecell" as sc
+
+untar("data/ifnb.SeuratData_3.1.0.tar.gz", "data/ifnb")
+let ifnb = sc.load_seurat("data/ifnb/ifnb.rda")
+let stim = col(ifnb.obs, "stim")
+let type = col(ifnb.obs, "seurat_annotations")
+let normal = sc.sctransform_samples(ifnb, stim)
+
+# 1. Groups mostly of one condition.
+let reduced = sc.run_pca(normal, 50, true)
+let joined = {...reduced, integrated_embedding: sc.integrate_layers(reduced, stim)}
+let groups = sc.cluster_louvain(sc.neighbors(joined, 20, true, 30, true), 20, 0.6).clusters
+let treated = unique(groups) |> map(|g| {
+    let of = range(0, len(groups)) |> filter(|i| groups[i] == g)
+    (of |> count_if(|i| stim[i] == "STIM")) / len(of)
+})
+println(f"1. {treated |> count_if(|s| s >= 2 / 3 || s <= 1 / 3)} groups")
+
+# 2. The most variable genes of both ways.
+let logged = sc.variable_genes_by_sample(sc.normalize(ifnb), stim).hvg_genes |> take(10)
+println(f"2. {normal.hvg_genes |> take(10) |> count_if(|g| contains(logged, g))} genes")
+
+# 3. Naive CD4 T cells before and after.
+let both = range(0, ifnb.n_cells) |> map(|i| f"{type[i]}_{stim[i]}")
+let found = sc.markers_between({...sc.comparable_samples(normal), clusters: both}, "CD4 Naive T_STIM", "CD4 Naive T_CTRL")
+println(f"3. {found |> count_if(|m| m.p_adj < 0.05)} genes")

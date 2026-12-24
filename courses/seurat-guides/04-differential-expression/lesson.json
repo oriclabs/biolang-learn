@@ -1,0 +1,280 @@
+{
+  "schema": 3,
+  "id": "seurat-differential-expression",
+  "type": "lesson",
+  "title": "Genes that differ: cells or donors?",
+  "summary": "Seurat's guide to differential expression: monocytes with and without interferon, tested by cells and by donors, with Seurat's and DESeq2's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "differential expression",
+    "pseudobulk",
+    "DESeq2",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 50,
+  "needs": [
+    "The lesson From counts to named groups of cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 4
+  },
+  "source": {
+    "title": "Differential expression testing",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/de_vignette",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps and the plots are the guide's; its closing list of further tests is left out. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/ifnb.SeuratData_3.1.0.tar.gz",
+      "title": "Blood cells with and without interferon",
+      "url": "https://seurat.nygenome.org/src/contrib/ifnb.SeuratData_3.1.0.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 413266233,
+      "sha256": "9023cc2ae6477bd0ec0f9997ccd864a490be76da6f16a340f7a50818ba81ff25"
+    },
+    {
+      "path": "data/ye1.ctrl.8.10.sm.best",
+      "title": "The donor of each untreated cell",
+      "url": "https://raw.githubusercontent.com/yelabucsf/demuxlet_paper_code/ec493d3a4fdb78a1141588c196358dfab1030935/fig3/ye1.ctrl.8.10.sm.best",
+      "page": "https://github.com/yelabucsf/demuxlet_paper_code",
+      "bytes": 2357149,
+      "sha256": "2eb8556fa52ed03b598463ac844af68e09492d963960e4c260503fad6b00c393"
+    },
+    {
+      "path": "data/ye2.stim.8.10.sm.best",
+      "title": "The donor of each treated cell",
+      "url": "https://raw.githubusercontent.com/yelabucsf/demuxlet_paper_code/ec493d3a4fdb78a1141588c196358dfab1030935/fig3/ye2.stim.8.10.sm.best",
+      "page": "https://github.com/yelabucsf/demuxlet_paper_code",
+      "bytes": 2338588,
+      "sha256": "dbed385727f880920a35acf82e3354161ca51a00bddeea4e7fac6fcdde73dfb5"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Differential expression testing",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/de_vignette.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Open a saved object",
+        "sc.load_seurat(file)",
+        "load(file)"
+      ],
+      [
+        "Compare two groups",
+        "sc.markers_between(object, one, other)",
+        "FindMarkers(object, ident.1, ident.2)"
+      ],
+      [
+        "Add up the cells",
+        "sc.summed_cells(object, labels)",
+        "AggregateExpression(object, group.by, return.seurat = TRUE)"
+      ],
+      [
+        "Test the sums",
+        "sc.markers_between(..., test = \"deseq2\")",
+        "FindMarkers(..., test.use = \"DESeq2\")"
+      ],
+      [
+        "Violins",
+        "sc.seurat_violin_plots(values, groups, names)",
+        "VlnPlot(object, features, group.by)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "two_types.csv",
+      "rows": "genes",
+      "what": "CD16 against CD14 monocytes",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val",
+        "p_val_adj"
+      ]
+    },
+    {
+      "file": "one_type.csv",
+      "rows": "genes",
+      "what": "CD16 monocytes against all other cells",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val",
+        "p_val_adj"
+      ]
+    },
+    {
+      "file": "donors.csv",
+      "rows": "donors",
+      "what": "Cells of each donor",
+      "columns": [
+        "CTRL",
+        "STIM"
+      ]
+    },
+    {
+      "file": "donors_tested.csv",
+      "rows": "genes",
+      "what": "Interferon in CD14 monocytes, tested by donors",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val",
+        "p_val_adj"
+      ]
+    },
+    {
+      "file": "cells_tested.csv",
+      "rows": "genes",
+      "what": "The same, tested by cells",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val",
+        "p_val_adj"
+      ]
+    },
+    {
+      "file": "agreement.csv",
+      "rows": "results",
+      "what": "Genes with p below 0.05",
+      "columns": [
+        "genes"
+      ]
+    },
+    {
+      "file": "four_genes.csv",
+      "rows": "genes",
+      "what": "Both p-values of four genes",
+      "columns": [
+        "p_val.sc",
+        "p_val.bulk"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "agree.png",
+      "what": "Two genes on which both agree",
+      "step": "Look at genes on which both agree, and at two on which they don't.",
+      "references": {
+        "seurat": "agree.png"
+      },
+      "numbers": "four_genes.csv"
+    },
+    {
+      "file": "agree-by-donor.png",
+      "what": "The same two by donor",
+      "step": "Look at genes on which both agree, and at two on which they don't.",
+      "references": {
+        "seurat": "agree-by-donor.png"
+      },
+      "numbers": "four_genes.csv"
+    },
+    {
+      "file": "disagree.png",
+      "what": "Two genes on which they don't",
+      "step": "Look at genes on which both agree, and at two on which they don't.",
+      "references": {
+        "seurat": "disagree.png"
+      },
+      "numbers": "four_genes.csv"
+    },
+    {
+      "file": "disagree-by-donor.png",
+      "what": "These two by donor",
+      "step": "Look at genes on which both agree, and at two on which they don't.",
+      "references": {
+        "seurat": "disagree-by-donor.png"
+      },
+      "numbers": "four_genes.csv"
+    }
+  ],
+  "columns": {
+    "gene": "Gene",
+    "avg_log2FC": "Change (log2)",
+    "pct.1": "Share in the first group",
+    "pct.2": "Share in the second",
+    "p_val": "p-value",
+    "p_val_adj": "Adjusted p-value",
+    "donor": "Donor",
+    "CTRL": "Untreated cells",
+    "STIM": "Treated cells",
+    "found": "Found by testing",
+    "genes": "Genes",
+    "p_val.sc": "p, by cells",
+    "p_val.bulk": "p, by donors"
+  },
+  "checks": [
+    {
+      "what": "Cells with a known donor",
+      "pattern": "(\\d+) cells with a known donor"
+    },
+    {
+      "what": "Sums",
+      "pattern": "(\\d+) sums"
+    }
+  ],
+  "explained": [
+    "**What is the same.** The tests of cells agree with Seurat's to 13 digits. The tests of donors agree with DESeq2's in every gene found, with p-values within 0.01 per cent.",
+    "**Where the small difference comes from.** DESeq2 stops its search for each gene's change a little early. BioLang goes on to the exact answer.",
+    "**The figures.** Panels, violins and dots stand where Seurat puts them."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1583 genes",
+      "SNG-1015, 3116 cells",
+      "205 genes"
+    ]
+  }
+}

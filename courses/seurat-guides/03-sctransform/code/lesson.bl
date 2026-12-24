@@ -1,0 +1,55 @@
+# Normalization with a model of each gene.
+import "singlecell" as sc
+
+# Load the counts.
+untar("data/pbmc3k_filtered_gene_bc_matrices.tar.gz", "data/hg19")
+let pbmc = sc.load("data/hg19", true)
+println(f"{pbmc.n_genes} genes in {pbmc.n_cells} cells")
+
+# Normalize with a model of each gene.
+let q = cell_qc(pbmc.matrix, pbmc.genes)
+let normal = sc.sctransform(pbmc, 3000, col(q, "pct_mito"))
+let raw = |g| sparse_row_sums(sc_subset_genes(pbmc, [index_of(pbmc.genes, g)]).matrix)
+let left = |g| normal.sct_residual_variance[index_of(normal.hvg_genes, g)]
+let model = normal.hvg_ranked_genes |> take(10) |> map(|g| { let counts = raw(g)
+    {gene: g, mean: exp(mean(counts |> map(|x| log(x + 1)))) - 1, variance: variance(counts), residual_variance: left(g)} }) |> to_table()
+println(model)
+model |> write_csv("variable_genes.csv")
+let before = col(q, "total_counts")
+let whole = sc.sctransform(pbmc)
+let counts = corrected_counts(to_dense(select_cols(pbmc.matrix, whole.hvg)), whole.sct_theta, whole.sct_intercept,
+    {totals: before, min_variance: whole.sct_min_variance})
+let after = row_sums(counts)
+let lyz = index_of(whole.hvg_genes, "LYZ")
+let residual = select_cols(normal.hvg_matrix, [index_of(normal.hvg_genes, "LYZ")]) |> row_sums()
+let corrected = range(0, 5) |> map(|i| {cell: pbmc.barcodes[i], before: before[i], after: after[i], "LYZ": counts[i][lyz], "LYZ_residual": residual[i]}) |> to_table()
+println(corrected)
+corrected |> write_csv("corrected.csv")
+
+# Group the cells and draw the map.
+let reduced = sc.run_pca(normal, 50, true)
+range(1, 21) |> map(|k| {component: k, stdev: sqrt(reduced.pca.explained_variance[k - 1])}) |> to_table() |> write_csv("components.csv")
+let placed = sc.run_umap(sc.cluster_louvain(sc.neighbors(reduced, 20, true, 30, true)), 30, 30, 0.3, 42, true)
+let order = range(0, len(set(placed.clusters))) |> map(|k| str(k))
+let group = placed.clusters |> map(|c| str(c))
+let groups = order |> map(|g| {group: g, cells: group |> count_if(|x| x == g)}) |> to_table()
+println(groups)
+groups |> write_csv("groups.csv")
+let place = placed.umap
+range(0, 10) |> map(|i| {cell: placed.barcodes[i], group: group[i]}) |> to_table() |> write_csv("cells.csv")
+sc.seurat_dim_plot(place, group, "", {axis: "umap", order: order, label: true}) |> save_png("map.png")
+
+# Look at the known genes.
+let level = |g| sc.gene_values({...whole, matrix: pbmc.matrix}, g)
+let known = ["CD8A", "GZMK", "CCL5", "S100A4", "ANXA1", "CCR7", "ISG15", "CD3D"]
+sc.seurat_violin_plots(known |> map(level), group, known, {order: order, columns: 4, point_size: 0.2, width: 1200, height: 700}) |> save_png("violins.png")
+let draw = |genes| sc.seurat_feature_plots(place, genes |> map(level), genes, {axis: "umap", columns: 3, point_size: 0.2, width: 1000, height: 600})
+draw(known |> take(6)) |> save_png("t-cells.png")
+draw(["CD3D", "ISG15", "TCL1A", "FCER2", "XCL1", "FCGR3A"]) |> save_png("other-cells.png")
+let shown = ["CD8A", "GZMK", "CCR7", "S100A4", "TCL1A", "FCER2", "XCL1", "FCGR3A"]
+let means = shown |> map(|g| { let v = level(g)
+    let row = {gene: g}
+    for k in order { row["g" + k] = mean(range(0, len(v)) |> filter(|i| group[i] == k) |> map(|i| exp(v[i]) - 1)) }
+    row }) |> to_table()
+println(means)
+means |> write_csv("means.csv")
