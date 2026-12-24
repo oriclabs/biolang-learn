@@ -1,0 +1,36 @@
+import "singlecell" as sc
+let names = ["ctrl", "stim"]
+let load = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load("ctrl"), load("stim"))
+let q = cell_qc(both.matrix, both.genes)
+let good = range(0, both.n_cells) |> filter(|i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && log10(q.n_genes[i]) / log10(q.total_counts[i]) > 0.8 && q.pct_mito[i] < 20)
+let clean = sc_subset_cells(both, good)
+let seen_in = gene_qc(clean.matrix, clean.genes).n_cells
+let cells = sc_subset_genes(clean, range(0, clean.n_genes) |> filter(|j| seen_in[j] >= 10))
+let ratio = good |> map(|i| q.pct_mito[i] / 100)
+
+# 1. Cells on the right lobe, by their mitochondrial share.
+let variable = sc.variable_genes(sc.normalize(cells), 2000)
+let scores = sc.run_pca(sc.scale(variable), 50, true).pca_scores
+let right = |keep| {
+    let group = range(0, len(ratio)) |> filter(|i| keep(ratio[i]))
+    round(100 * (group |> count_if(|i| scores[i][0] > 0)) / len(group))
+}
+println(f"1. {right(|r| r <= 0.0144)}% of Low, {right(|r| r > 0.0267)}% of High")
+
+# 2. The ten most variable genes of both samples.
+let top = names |> map(|s| {
+    let mine = range(0, cells.n_cells) |> filter(|i| names[cells.batch_ids[i]] == s)
+    sc.sctransform(sc_subset_cells(cells, mine), 3000, mine |> map(|i| ratio[i])).hvg_ranked_genes |> take(10)
+})
+let first = set(top[0])
+println(f"2. {top[1] |> count_if(|g| contains(first, g))} genes")
+
+# 3. Cell cycle genes among the variable genes.
+let cycle = read_rdata("data/cycle.rda")
+let chosen = set(variable.hvg_genes)
+println(f"3. {(cycle.s_genes + cycle.g2m_genes) |> count_if(|g| contains(chosen, g))} of {len(cycle.s_genes) + len(cycle.g2m_genes)} genes")

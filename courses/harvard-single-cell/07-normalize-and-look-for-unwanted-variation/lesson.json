@@ -1,0 +1,463 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-normalize",
+  "type": "lesson",
+  "title": "Normalize, and look for unwanted variation",
+  "summary": "Normalize 29,629 cells, find the genes that vary, check the cell cycle and the mitochondria on the principal components, and run SCTransform on each sample.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "normalization",
+    "principal component analysis",
+    "cell cycle",
+    "SCTransform"
+  ],
+  "level": "Beginner",
+  "minutes": 90,
+  "needs": [
+    "How to keep the good cells (lesson 5)",
+    "What principal components are (lesson 6)"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 7
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps, the limits, the R figures and the Python figures are the course's, and so are the figures of its first exercise. The text, the tables and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/barcodes.tsv.gz",
+      "title": "Barcodes, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2304182,
+      "sha256": "8b5be3eb26bbdba7434ee14b0b1b3f9cc3eec51fe584004d5fccb4fc1dbd3145",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/barcodes.tsv.gz",
+        "piece": {
+          "start": 2471146325,
+          "bytes": 1902896
+        }
+      }
+    },
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/features.tsv.gz",
+      "title": "Genes, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 304728,
+      "sha256": "a8d2fd656ba28de0bd3139f21df9297b5916dcfb490c644429e8de7e0a5bf55f",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/features.tsv.gz",
+        "piece": {
+          "start": 2470841059,
+          "bytes": 304823
+        }
+      }
+    },
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/matrix.mtx.gz",
+      "title": "Counts, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 42329214,
+      "sha256": "2de56ade96b6ea60eb3709dd2262c2ef36960c8ec6b3a1628a8912f8235f7fe8",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/matrix.mtx.gz",
+        "piece": {
+          "start": 2473049662,
+          "bytes": 42342119
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/barcodes.tsv.gz",
+      "title": "Barcodes, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2304182,
+      "sha256": "c45585efbf7ec557c91f3a893755dd1a3ce9518a9e513f4f50c8e1a2a1ac682c",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/barcodes.tsv.gz",
+        "piece": {
+          "start": 2421903659,
+          "bytes": 1902896
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/features.tsv.gz",
+      "title": "Genes, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 304728,
+      "sha256": "b03759c46dd1e710047d5400268ceda45227564c4eb803d339754b7ed0855270",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/features.tsv.gz",
+        "piece": {
+          "start": 2421598393,
+          "bytes": 304823
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/matrix.mtx.gz",
+      "title": "Counts, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 47019287,
+      "sha256": "3f4d83edf8dfc30b92b6b75a9756eba7b4fbb9be3ba1cccdfbafc4721f4c0f9a",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/matrix.mtx.gz",
+        "piece": {
+          "start": 2423806996,
+          "bytes": 47033622
+        }
+      }
+    },
+    {
+      "path": "data/cycle.rda",
+      "title": "Genes of the cell cycle",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 521,
+      "sha256": "a53f9082eae39824de96d738f44aab94a5ab225f448e0f1c3a960f2a266ff372",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/additional_data/cycle.rda",
+        "piece": {
+          "start": 2245294728,
+          "bytes": 526
+        }
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "scanpy-variable",
+      "name": "Python reference",
+      "tool": "Scanpy",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "The course's own code, with the tables written by us",
+      "differences": [
+        {
+          "tables": [
+            "variable_genes.csv"
+          ],
+          "columns": [
+            "mean",
+            "variance"
+          ],
+          "reason": "METHOD",
+          "least": 0.5
+        },
+        {
+          "tables": [
+            "variable_genes.csv"
+          ],
+          "columns": [
+            "standardized"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "components.csv"
+          ],
+          "columns": [
+            "sd"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "scores.csv"
+          ],
+          "columns": [
+            "s_score",
+            "g2m_score"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "groups.csv"
+          ],
+          "columns": [
+            "cells"
+          ],
+          "reason": "METHOD",
+          "least": 0.5
+        }
+      ],
+      "without": [
+        "sct_genes.csv"
+      ],
+      "note": "The course's Python code scales each cell to the median depth, picks the variable genes in each sample, and leaves the genes unscaled before the components. Scanpy has no SCTransform."
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Normalization, variance, and PCA",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/07_normalization.qmd"
+    },
+    {
+      "title": "Normalization: answer key",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/07_normalization-Answer_key.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat",
+      "Scanpy"
+    ],
+    "rows": [
+      [
+        "Normalize",
+        "sc.normalize(object)",
+        "NormalizeData(object)",
+        "sc.pp.normalize_total(ad); sc.pp.log1p(ad)"
+      ],
+      [
+        "Variable genes",
+        "sc.variable_genes(object, 2000)",
+        "FindVariableFeatures(object)",
+        "sc.pp.highly_variable_genes(ad, flavor=\"seurat_v3\")"
+      ],
+      [
+        "Scale the genes",
+        "sc.scale(object)",
+        "ScaleData(object)",
+        "sc.pp.scale(ad)"
+      ],
+      [
+        "Principal components",
+        "sc.run_pca(object, 50, true)",
+        "RunPCA(object)",
+        "sc.pp.pca(ad)"
+      ],
+      [
+        "Draw the cells",
+        "sc.seurat_dim_plot(scores, groups, title)",
+        "DimPlot(object)",
+        "sc.pl.pca(ad, color=...)"
+      ],
+      [
+        "Cell cycle",
+        "cell_cycle_score(matrix, s, g2m)",
+        "CellCycleScoring(object, ...)",
+        "sc.tl.score_genes_cell_cycle(ad, ...)"
+      ],
+      [
+        "SCTransform",
+        "sc.sctransform(object, 3000, ratio)",
+        "SCTransform(object, vars.to.regress = ...)",
+        "not in Scanpy"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "variable_genes.csv",
+      "rows": "genes",
+      "what": "The fifteen most variable genes",
+      "columns": [
+        "mean",
+        "variance",
+        "standardized"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "The spread of the first ten components",
+      "columns": [
+        "sd"
+      ]
+    },
+    {
+      "file": "scores.csv",
+      "rows": "cells",
+      "what": "The cell cycle scores of the first six cells",
+      "columns": [
+        "s_score",
+        "g2m_score",
+        "phase"
+      ]
+    },
+    {
+      "file": "mito.csv",
+      "rows": "values",
+      "what": "The mitochondrial share of the cells",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "Cells in each phase and in each mitochondrial group",
+      "columns": [
+        "kind",
+        "cells"
+      ]
+    },
+    {
+      "file": "sct_genes.csv",
+      "rows": "ranks",
+      "what": "The ten most variable genes of SCTransform",
+      "columns": [
+        "ctrl",
+        "stim"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "variable_genes.png",
+      "what": "The most variable genes",
+      "step": "Find the most variable genes.",
+      "references": {
+        "seurat": "variable_genes.png",
+        "scanpy-variable": "variable_genes.png"
+      },
+      "numbers": "variable_genes.csv"
+    },
+    {
+      "file": "pca_sample.png",
+      "what": "Cells by sample",
+      "step": "Run the principal component analysis.",
+      "references": {
+        "seurat": "pca_sample.png",
+        "scanpy-variable": "pca_sample.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "pca_phase.png",
+      "what": "Cells by phase of the cell cycle",
+      "step": "Score the cell cycle.",
+      "references": {
+        "seurat": "pca_phase.png",
+        "scanpy-variable": "pca_phase.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "pca_phase_split.png",
+      "what": "Cells by phase, side by side",
+      "step": "Score the cell cycle.",
+      "references": {
+        "seurat": "pca_phase_split.png",
+        "scanpy-variable": "pca_phase_split.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "pca_mito.png",
+      "what": "Cells by mitochondrial share",
+      "step": "Group the cells by their mitochondrial share.",
+      "references": {
+        "seurat": "pca_mito.png",
+        "scanpy-variable": "pca_mito.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "pca_mito_split.png",
+      "what": "Cells by mitochondrial share, side by side",
+      "step": "Group the cells by their mitochondrial share.",
+      "references": {
+        "seurat": "pca_mito_split.png",
+        "scanpy-variable": "pca_mito_split.png"
+      },
+      "numbers": "groups.csv"
+    }
+  ],
+  "columns": {
+    "mean": "Mean count",
+    "variance": "Variance",
+    "standardized": "Standardized variance",
+    "sd": "Standard deviation",
+    "s_score": "S score",
+    "g2m_score": "G2M score",
+    "phase": "Phase",
+    "value": "Share",
+    "cells": "Cells",
+    "kind": "Split by",
+    "ctrl": "Untreated",
+    "stim": "Treated"
+  },
+  "checks": [
+    {
+      "what": "Cells",
+      "pattern": "genes in (\\d+) cells"
+    }
+  ],
+  "explained": [
+    "**What is the same.** BioLang and Seurat agree in all tables, from the variable genes to the ten first genes of SCTransform.",
+    "**The figures.** `sc.seurat_dim_plot` draws as Seurat does. In the figure of the variable genes, the dots are the same, but each program finds its own places for the names.",
+    "**Scanpy.** The course gives Python its own recipe: it scales to the median depth, picks variable genes in each sample and does not scale the genes. So its components, scores and phases differ. The mitochondrial shares are the same."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "39% of Low, 94% of High",
+      "7 genes",
+      "27 of 97 genes"
+    ]
+  }
+}

@@ -216,6 +216,7 @@ const how = {
   "seurat": r(tool("SINGLECELL_RSCRIPT", tool("RSCRIPT", "Rscript")), "Seurat"),
   "scikit-learn": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "sklearn"),
   "scanpy-counts": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "scanpy"),
+  "scanpy-variable": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "skmisc"),
   "scanpy-object": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "anndata"),
   "singlecell-qc": r(tool("SINGLECELL_RSCRIPT", tool("RSCRIPT", "Rscript")), "scrapper"),
   "scanpy-qc": python(tool("SCANPY_PYTHON", tool("PYTHON", "python")), "scanpy"),

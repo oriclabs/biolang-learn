@@ -1,0 +1,75 @@
+# Normalize the good cells, look at what sets them apart, and run SCTransform on each sample.
+import "singlecell" as sc
+
+let names = ["ctrl", "stim"]
+let load_sample = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load_sample("ctrl"), load_sample("stim"))
+let q = cell_qc(both.matrix, both.genes)
+let good = range(0, both.n_cells) |> filter(|i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && log10(q.n_genes[i]) / log10(q.total_counts[i]) > 0.8 && q.pct_mito[i] < 20)
+let clean = sc_subset_cells(both, good)
+let seen_in = gene_qc(clean.matrix, clean.genes).n_cells
+let filtered = sc_subset_genes(clean, range(0, clean.n_genes) |> filter(|j| seen_in[j] >= 10))
+let sample = filtered.batch_ids |> map(|b| names[b])
+let ratio = good |> map(|i| q.pct_mito[i] / 100)
+println(f"{filtered.n_genes} genes in {filtered.n_cells} cells")
+
+# Normalize the counts.
+let normal = sc.normalize(filtered)
+
+# Find the most variable genes.
+let variable = sc.variable_genes(normal, 2000)
+let spread = gene_variances(filtered.matrix, {method: "vst", genes: filtered.genes})
+let top = spread |> arrange("standardized", "desc") |> head(15) |> select("gene", "mean", "variance", "standardized")
+println(top)
+top |> write_csv("variable_genes.csv")
+sc.seurat_variable_plot(spread, variable.hvg_genes, col(top, "gene")) |> save_png("variable_genes.png")
+
+# Run the principal component analysis.
+let reduced = sc.run_pca(sc.scale(variable), 50, true)
+let scores = reduced.pca_scores
+let components = table({component: range(1, 11), sd: reduced.pca.explained_variance |> take(10) |> map(|v| sqrt(v))})
+println(components)
+components |> write_csv("components.csv")
+sc.seurat_dim_plot(scores, sample, "sample", {order: names}) |> save_png("pca_sample.png")
+
+# Score the cell cycle.
+let cycle = read_rdata("data/cycle.rda")
+let columns = |genes| genes |> map(|g| index_of(filtered.genes, g)) |> filter(|i| i >= 0)
+let cycle_scores = cell_cycle_score(normal.norm_matrix, columns(cycle.s_genes), columns(cycle.g2m_genes), {r_seed: 1, controls: min([len(cycle.s_genes), len(cycle.g2m_genes)])})
+let phase = cycle_scores |> map(|r| r.phase)
+let first = table({cell: range(0, 6) |> map(|i| f"{sample[i]}_{filtered.barcodes[i]}"), s_score: cycle_scores |> take(6) |> map(|r| r.s_score), g2m_score: cycle_scores |> take(6) |> map(|r| r.g2m_score), phase: phase |> take(6)})
+println(first)
+first |> write_csv("scores.csv")
+let phases = ["G1", "G2M", "S"]
+sc.seurat_dim_plot(scores, phase, "Phase", {order: phases}) |> save_png("pca_phase.png")
+sc.seurat_dim_plot(scores, phase, "Phase", {order: phases, split_by: phase}) |> save_png("pca_phase_split.png")
+
+# Group the cells by their mitochondrial share.
+let cut = quantile(ratio, [0, 0.25, 0.5, 0.75, 1])
+let quartiles = table({share: ["least", "first quartile", "median", "mean", "third quartile", "most"], value: [cut[0], cut[1], cut[2], mean(ratio), cut[3], cut[4]]})
+println(quartiles)
+quartiles |> write_csv("mito.csv")
+let levels = ["Low", "Medium", "Medium high", "High"]
+let share = ratio |> map(|r| if r <= 0.0144 { "Low" } else if r <= 0.0199 { "Medium" } else if r <= 0.0267 { "Medium high" } else { "High" })
+let count_of = |values, groups, kind| groups |> map(|g| {group: g, kind: kind, cells: values |> count_if(|v| v == g)})
+let groups = count_of(phase, phases, "phase") + count_of(share, levels, "mitochondria") |> to_table()
+println(groups)
+groups |> write_csv("groups.csv")
+sc.seurat_dim_plot(scores, share, "mitoFr", {order: levels}) |> save_png("pca_mito.png")
+sc.seurat_dim_plot(scores, share, "mitoFr", {order: levels, split_by: share}) |> save_png("pca_mito_split.png")
+
+# Transform each sample.
+let transformed = names |> map(|s| {
+    let cells = range(0, filtered.n_cells) |> filter(|i| sample[i] == s)
+    let out = sc.sctransform(sc_subset_cells(filtered, cells), 3000, cells |> map(|i| ratio[i]))
+    println(f"{s}: {len(cells)} cells, first {out.hvg_ranked_genes |> take(10) |> join(", ")}")
+    out.hvg_ranked_genes |> take(3000)
+})
+let sct = table({rank: range(1, 11), ctrl: transformed[0] |> take(10), stim: transformed[1] |> take(10)})
+sct |> write_csv("sct_genes.csv")
+let shared = set(transformed[1])
+println(f"{transformed[0] |> count_if(|g| contains(shared, g))} of the 3000 most variable genes are the same in both samples")
