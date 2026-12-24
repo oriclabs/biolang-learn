@@ -1,0 +1,68 @@
+# Which genes differ between groups of cells, and between donors?
+import "singlecell" as sc
+
+# Load the cells of two conditions.
+untar("data/ifnb.SeuratData_3.1.0.tar.gz", "data/ifnb")
+let ifnb = sc.normalize(sc.load_seurat("data/ifnb/ifnb.rda"))
+let stim = col(ifnb.obs, "stim")
+let type = col(ifnb.obs, "seurat_annotations")
+println(frequencies(stim))
+let top = |found, n| found |> take(n) |> map(|m| {gene: m.gene, "avg_log2FC": m.avg_log2fc, "pct.1": m.pct_1, "pct.2": m.pct_2, p_val: m.p_value, p_val_adj: m.p_adj}) |> to_table()
+
+# Compare two types of cells.
+let typed = {...ifnb, clusters: type}
+let two = top(sc.markers_between(typed, "CD16 Mono", "CD14 Mono"), 6)
+println(two)
+two |> write_csv("two_types.csv")
+top(sc.markers_between(typed, "CD16 Mono", nil, 0.01, 0.1, true), 6) |> write_csv("one_type.csv")
+
+# Say which donor each cell comes from.
+let calls = ["ye1.ctrl.8.10.sm.best", "ye2.stim.8.10.sm.best"] |> flat_map(|f| read_tsv("data/" + f) |> to_records())
+    |> filter(|r| contains(r["BEST"], "SNG")) |> map(|r| {cell: replace(r["BARCODE"], "-", "."), donor: r["BEST"]})
+let by_cell = calls |> group_by(|r| r.cell)
+let donor_of = |cell| if contains(by_cell, cell) && len(by_cell[cell]) == 1 { by_cell[cell][0].donor } else { nil }
+let all_donors = ifnb.barcodes |> map(donor_of)
+let known = range(0, ifnb.n_cells) |> filter(|i| all_donors[i] != nil)
+let cells = sc_subset_cells(ifnb, known)
+let donor = known |> map(|i| all_donors[i])
+let side = known |> map(|i| stim[i])
+let kind = known |> map(|i| type[i])
+println(f"{cells.n_cells} cells with a known donor")
+let names = donor |> unique() |> sort()
+let count = |d, s| range(0, len(donor)) |> count_if(|i| donor[i] == d && side[i] == s)
+names |> map(|d| {donor: d, "CTRL": count(d, "CTRL"), "STIM": count(d, "STIM")}) |> to_table() |> write_csv("donors.csv")
+
+# Add up the cells of each donor and test the donors.
+let sums = sc.summed_cells(cells, range(0, len(donor)) |> map(|i| f"{kind[i]}_{side[i]}|{donor[i]}"))
+println(f"{sums.n_cells} sums")
+let pseudo = {...sums, clusters: sums.barcodes |> map(|b| split(b, "|")[0])}
+let bulk = sc.markers_between(pseudo, "CD14 Mono_STIM", "CD14 Mono_CTRL", 0.01, 0.1, false, "deseq2")
+println(top(bulk, 15))
+top(bulk, 15) |> write_csv("donors_tested.csv")
+
+# Test the cells instead and compare.
+let state = range(0, len(donor)) |> map(|i| f"{kind[i]}_{side[i]}")
+let single = sc.markers_between({...cells, clusters: state}, "CD14 Mono_STIM", "CD14 Mono_CTRL")
+println(top(single, 10))
+top(single, 10) |> write_csv("cells_tested.csv")
+let p_of = bulk |> group_by(|m| m.gene)
+let both = single |> filter(|m| contains(p_of, m.gene)) |> map(|m| {gene: m.gene, sc: m.p_value, bulk: p_of[m.gene][0].p_value}) |> filter(|r| r.bulk != nil)
+let common = both |> filter(|r| r.bulk < 0.05 && r.sc < 0.05) |> sort_by(|r| r.bulk) |> map(|r| r.gene)
+let agreement = [{found: "both", genes: len(common)}, {found: "only cells", genes: both |> count_if(|r| r.bulk > 0.05 && r.sc < 0.05)},
+    {found: "only donors", genes: both |> count_if(|r| r.bulk < 0.05 && r.sc > 0.05)}] |> to_table()
+println(agreement)
+agreement |> write_csv("agreement.csv")
+
+# Look at genes on which both agree, and at two on which they don't.
+let apart = ["SRGN", "HLA-DRA"]
+let shown = both |> filter(|r| contains((common |> take(2)) + apart, r.gene)) |> sort_by(|r| r.bulk) |> map(|r| {gene: r.gene, "p_val.sc": r.sc, "p_val.bulk": r.bulk}) |> to_table()
+println(shown)
+shown |> write_csv("four_genes.csv")
+let mono = range(0, len(kind)) |> filter(|i| kind[i] == "CD14 Mono")
+let draw = |genes, labels, options| sc.seurat_violin_plots(genes |> map(|g| { let v = sc.gene_values(cells, g)
+    mono |> map(|i| v[i]) }), mono |> map(|i| labels[i]), genes, options)
+let person = range(0, len(donor)) |> map(|i| f"{side[i]}-{donor[i]}")
+draw(common |> take(2), side, {}) |> save_png("agree.png")
+draw(common |> take(2), person, {columns: 1, width: 900, height: 900}) |> save_png("agree-by-donor.png")
+draw(apart, side, {}) |> save_png("disagree.png")
+draw(apart, person, {columns: 1, width: 900, height: 900}) |> save_png("disagree-by-donor.png")

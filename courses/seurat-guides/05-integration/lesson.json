@@ -1,0 +1,287 @@
+{
+  "schema": 3,
+  "id": "seurat-integration",
+  "type": "lesson",
+  "title": "Two samples, one map",
+  "summary": "Seurat's introduction to integration: treated and untreated blood cells brought onto one map by their anchors, then compared type by type, with Seurat's groups and numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "integration",
+    "CCA",
+    "markers",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 60,
+  "needs": [
+    "The lesson From counts to named groups of cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 5
+  },
+  "source": {
+    "title": "Introduction to scRNA-seq integration",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/integration_introduction",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the plots are the guide's; its part on SCTransform is a lesson of its own. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/ifnb.SeuratData_3.1.0.tar.gz",
+      "title": "Blood cells with and without interferon",
+      "url": "https://seurat.nygenome.org/src/contrib/ifnb.SeuratData_3.1.0.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 413266233,
+      "sha256": "9023cc2ae6477bd0ec0f9997ccd864a490be76da6f16a340f7a50818ba81ff25"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Introduction to scRNA-seq integration",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/integration_introduction.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Pick genes within each sample",
+        "sc.variable_genes_by_sample(object, samples)",
+        "split(object[['RNA']], f = samples), then FindVariableFeatures(object)"
+      ],
+      [
+        "Bring samples together",
+        "sc.integrate_layers(object, samples)",
+        "IntegrateLayers(object, method = CCAIntegration)"
+      ],
+      [
+        "Markers in every condition",
+        "sc.find_conserved_markers(object, type, conditions)",
+        "FindConservedMarkers(object, ident.1, grouping.var)"
+      ],
+      [
+        "Add up the cells",
+        "sc.summed_cells(object, labels)",
+        "AggregateExpression(object, group.by, return.seurat = TRUE)"
+      ],
+      [
+        "One value against another",
+        "sc.seurat_scatter(x, y, xlabel, ylabel)",
+        "CellScatter(object, cell1, cell2)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "variable_genes.csv",
+      "rows": "genes",
+      "what": "The ten most variable genes",
+      "columns": [
+        "rank"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "The first 20 components",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "groups_apart.csv",
+      "rows": "groups",
+      "what": "Groups without integration",
+      "columns": [
+        "CTRL",
+        "STIM"
+      ]
+    },
+    {
+      "file": "groups_together.csv",
+      "rows": "groups",
+      "what": "Groups after integration",
+      "columns": [
+        "CTRL",
+        "STIM"
+      ]
+    },
+    {
+      "file": "conserved.csv",
+      "rows": "genes",
+      "what": "Markers of NK cells in both conditions",
+      "columns": [
+        "CTRL_change",
+        "STIM_change",
+        "CTRL_share",
+        "STIM_share",
+        "max_pval"
+      ]
+    },
+    {
+      "file": "sums.csv",
+      "rows": "genes",
+      "what": "Genes that answer to interferon, in two types",
+      "columns": [
+        "mono_CTRL",
+        "mono_STIM",
+        "naive_CTRL",
+        "naive_STIM"
+      ]
+    },
+    {
+      "file": "b_cells.csv",
+      "rows": "genes",
+      "what": "What changes in B cells",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val_adj"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "apart.png",
+      "what": "The map without integration",
+      "step": "Group the cells without bringing the conditions together.",
+      "references": {
+        "seurat": "apart.png"
+      },
+      "numbers": "groups_apart.csv"
+    },
+    {
+      "file": "together.png",
+      "what": "The map after integration",
+      "step": "Bring the conditions together.",
+      "references": {
+        "seurat": "together.png"
+      },
+      "numbers": "groups_together.csv"
+    },
+    {
+      "file": "side-by-side.png",
+      "what": "One map for each condition",
+      "step": "Bring the conditions together.",
+      "references": {
+        "seurat": "side-by-side.png"
+      },
+      "numbers": "groups_together.csv"
+    },
+    {
+      "file": "dots.png",
+      "what": "Known markers in both conditions",
+      "step": "Find markers that hold in both conditions.",
+      "references": {
+        "seurat": "dots.png"
+      },
+      "numbers": "conserved.csv"
+    },
+    {
+      "file": "before-and-after.png",
+      "what": "Treated against untreated, in two types",
+      "step": "See what the treatment changes in each type.",
+      "references": {
+        "seurat": "before-and-after.png"
+      },
+      "numbers": "sums.csv"
+    },
+    {
+      "file": "maps.png",
+      "what": "Three genes, untreated and treated",
+      "step": "See what the treatment changes in each type.",
+      "references": {
+        "seurat": "maps.png"
+      },
+      "numbers": "b_cells.csv"
+    },
+    {
+      "file": "violins.png",
+      "what": "Three genes by type",
+      "step": "See what the treatment changes in each type.",
+      "references": {
+        "seurat": "violins.png"
+      },
+      "numbers": "b_cells.csv"
+    }
+  ],
+  "columns": {
+    "rank": "Rank",
+    "gene": "Gene",
+    "component": "Component",
+    "stdev": "Standard deviation",
+    "group": "Group",
+    "CTRL": "Untreated cells",
+    "STIM": "Treated cells",
+    "CTRL_change": "Change, untreated (log2)",
+    "STIM_change": "Change, treated (log2)",
+    "CTRL_share": "Share, untreated",
+    "STIM_share": "Share, treated",
+    "max_pval": "Larger p-value",
+    "mono_CTRL": "Monocytes, untreated",
+    "mono_STIM": "Monocytes, treated",
+    "naive_CTRL": "T cells, untreated",
+    "naive_STIM": "T cells, treated",
+    "avg_log2FC": "Change (log2)",
+    "pct.1": "Share, treated",
+    "pct.2": "Share, untreated",
+    "p_val_adj": "Adjusted p-value"
+  },
+  "checks": [
+    {
+      "what": "Genes and cells",
+      "pattern": "(\\d+) genes in (\\d+) cells"
+    }
+  ],
+  "explained": [
+    "**What is the same.** The groups hold as many untreated and treated cells as Seurat's, before and after integration. All other numbers agree to 13 digits.",
+    "**The maps.** After integration, the islands have the same cells, but some stand a little differently. A UMAP reacts to differences in the last digits: Seurat's own map moves as much when its input changes by a billionth."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "20 groups",
+      "FCGR3A",
+      "187 genes"
+    ]
+  }
+}

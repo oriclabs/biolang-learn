@@ -1,0 +1,422 @@
+{
+  "schema": 3,
+  "id": "seurat-guided-clustering",
+  "type": "lesson",
+  "title": "From counts to named groups of cells",
+  "summary": "Seurat's first tutorial: quality control, components, clusters, a map and marker genes of 2,700 blood cells, with the same numbers in BioLang.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "clustering",
+    "UMAP",
+    "marker genes",
+    "Seurat"
+  ],
+  "level": "Beginner",
+  "minutes": 60,
+  "needs": [
+    "How to run a BioLang program"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 1
+  },
+  "source": {
+    "title": "Seurat - Guided Clustering Tutorial",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/pbmc3k_tutorial",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the figures are the guide's. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/pbmc3k_filtered_gene_bc_matrices.tar.gz",
+      "title": "Counts of 2,700 blood cells",
+      "url": "https://cf.10xgenomics.com/samples/cell/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz",
+      "page": "https://www.10xgenomics.com/datasets/3-k-pbm-cs-from-a-healthy-donor-1-standard-1-1-0",
+      "bytes": 7621991,
+      "sha256": "847d6ebd9a1ec9a768f2be7e40ca42cbfe75ebeb6d76a4c24167041699dc28b5"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Seurat - Guided Clustering Tutorial",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/pbmc3k_tutorial.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Load",
+        "sc.load(folder, true)",
+        "CreateSeuratObject(Read10X(folder))"
+      ],
+      [
+        "Normalize",
+        "sc.normalize(object)",
+        "NormalizeData(object)"
+      ],
+      [
+        "Genes that vary",
+        "sc.variable_genes(object, 2000)",
+        "FindVariableFeatures(object, nfeatures = 2000)"
+      ],
+      [
+        "Scale, components",
+        "sc.run_pca(sc.scale(object), 50, true)",
+        "RunPCA(ScaleData(object))"
+      ],
+      [
+        "Group",
+        "sc.cluster_louvain(sc.neighbors(object, 20, true, 10, true), 20, 0.5)",
+        "FindClusters(FindNeighbors(object, dims = 1:10), resolution = 0.5)"
+      ],
+      [
+        "Map",
+        "sc.run_umap(object, 10, 30, 0.3, 42, true)",
+        "RunUMAP(object, dims = 1:10)"
+      ],
+      [
+        "Markers of one group",
+        "sc.markers_between(object, 5, [0, 3])",
+        "FindMarkers(object, ident.1 = 5, ident.2 = c(0, 3))"
+      ],
+      [
+        "Markers of every group",
+        "sc.find_all_markers(object, 0.01, 0.1, true)",
+        "FindAllMarkers(object, only.pos = TRUE)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "qc.csv",
+      "rows": "cells",
+      "what": "The quality of the first five cells",
+      "columns": [
+        "counts",
+        "genes",
+        "percent_mt"
+      ]
+    },
+    {
+      "file": "variable_genes.csv",
+      "rows": "genes",
+      "what": "The ten genes that vary most",
+      "columns": [
+        "mean",
+        "variance",
+        "standardized"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "How much each component explains",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "Cells in each group",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "map.csv",
+      "rows": "cells",
+      "what": "The places of ten cells on the map",
+      "columns": [
+        "group",
+        "x",
+        "y"
+      ]
+    },
+    {
+      "file": "markers_2.csv",
+      "rows": "genes",
+      "what": "Group 2 against all others",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val",
+        "p_val_adj"
+      ]
+    },
+    {
+      "file": "markers_5.csv",
+      "rows": "genes",
+      "what": "Group 5 against groups 0 and 3",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val",
+        "p_val_adj"
+      ]
+    },
+    {
+      "file": "markers_all.csv",
+      "rows": "groups",
+      "what": "Strong markers of each group",
+      "columns": [
+        "strong",
+        "first"
+      ]
+    },
+    {
+      "file": "markers_roc.csv",
+      "rows": "genes",
+      "what": "The genes that tell group 0 best",
+      "columns": [
+        "myAUC",
+        "power",
+        "avg_log2FC"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "quality.png",
+      "what": "Three measures of each cell",
+      "step": "Keep the good cells.",
+      "references": {
+        "seurat": "quality.png"
+      },
+      "numbers": "qc.csv"
+    },
+    {
+      "file": "counts-and-mt.png",
+      "what": "Molecules and mitochondrial share",
+      "step": "Keep the good cells.",
+      "references": {
+        "seurat": "counts-and-mt.png"
+      },
+      "numbers": "qc.csv"
+    },
+    {
+      "file": "counts-and-genes.png",
+      "what": "Molecules and genes",
+      "step": "Keep the good cells.",
+      "references": {
+        "seurat": "counts-and-genes.png"
+      },
+      "numbers": "qc.csv"
+    },
+    {
+      "file": "variable-genes.png",
+      "what": "Genes that vary more than expected",
+      "step": "Normalize and find the genes that vary.",
+      "references": {
+        "seurat": "variable-genes.png"
+      },
+      "numbers": "variable_genes.csv"
+    },
+    {
+      "file": "variable-genes-named.png",
+      "what": "The ten that vary most, named",
+      "step": "Normalize and find the genes that vary.",
+      "references": {
+        "seurat": "variable-genes-named.png"
+      },
+      "numbers": "variable_genes.csv"
+    },
+    {
+      "file": "loadings.png",
+      "what": "The genes that weigh most",
+      "step": "Scale the data and find the components.",
+      "references": {
+        "seurat": "loadings.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "pca.png",
+      "what": "The cells on the first two components",
+      "step": "Scale the data and find the components.",
+      "references": {
+        "seurat": "pca.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "component-1.png",
+      "what": "The first component",
+      "step": "Scale the data and find the components.",
+      "references": {
+        "seurat": "component-1.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "components-1-to-15.png",
+      "what": "Fifteen components",
+      "step": "Scale the data and find the components.",
+      "references": {
+        "seurat": "components-1-to-15.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "elbow.png",
+      "what": "The elbow plot",
+      "step": "Scale the data and find the components.",
+      "references": {
+        "seurat": "elbow.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "map.png",
+      "what": "The nine groups",
+      "step": "Group the cells and draw the map.",
+      "references": {
+        "seurat": "map.png"
+      },
+      "numbers": "map.csv"
+    },
+    {
+      "file": "violins.png",
+      "what": "Two genes of B cells",
+      "step": "Draw the markers.",
+      "references": {
+        "seurat": "violins.png"
+      },
+      "numbers": "markers_all.csv"
+    },
+    {
+      "file": "violins-of-counts.png",
+      "what": "Counts of two genes on a log scale",
+      "step": "Draw the markers.",
+      "references": {
+        "seurat": "violins-of-counts.png"
+      },
+      "numbers": "markers_all.csv"
+    },
+    {
+      "file": "genes-on-the-map.png",
+      "what": "Nine known genes on the map",
+      "step": "Draw the markers.",
+      "references": {
+        "seurat": "genes-on-the-map.png"
+      },
+      "numbers": "markers_all.csv"
+    },
+    {
+      "file": "heatmap.png",
+      "what": "The ten strongest markers of each group",
+      "step": "Draw the markers.",
+      "references": {
+        "seurat": "heatmap.png"
+      },
+      "numbers": "markers_all.csv"
+    },
+    {
+      "file": "named.png",
+      "what": "The cells with their names",
+      "step": "Name the groups.",
+      "references": {
+        "seurat": "named.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "for-print.png",
+      "what": "The same map with larger text",
+      "step": "Name the groups.",
+      "references": {
+        "seurat": "for-print.png"
+      },
+      "numbers": "groups.csv"
+    }
+  ],
+  "columns": {
+    "cell": "Cell",
+    "counts": "Molecules",
+    "genes": "Genes",
+    "percent_mt": "Mitochondrial (%)",
+    "gene": "Gene",
+    "mean": "Mean",
+    "variance": "Variance",
+    "standardized": "Against expected",
+    "component": "Component",
+    "stdev": "Standard deviation",
+    "group": "Group",
+    "cells": "Cells",
+    "x": "UMAP 1",
+    "y": "UMAP 2",
+    "avg_log2FC": "Change (log2)",
+    "pct.1": "Share in the group",
+    "pct.2": "Share in the others",
+    "p_val": "p-value",
+    "p_val_adj": "Adjusted p-value",
+    "cluster": "Group",
+    "strong": "Strong markers",
+    "first": "First five",
+    "myAUC": "AUC",
+    "power": "Power"
+  },
+  "checks": [
+    {
+      "what": "Genes and cells",
+      "pattern": "(\\d+ genes in \\d+ cells)"
+    },
+    {
+      "what": "Cells kept",
+      "pattern": "(\\d+) cells kept"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All nine tables agree with Seurat's to at least 12 digits, from the quality of the first cell to the p-values of the markers. The groups hold the same cells, and the map has every cell in the same place.",
+    "**The figures.** They have the same panels, colours and dots, even those moved aside by chance in the violins. Only the names in the plot of variable genes stand elsewhere: Seurat's own places for them change with each run.",
+    "**Time.** On the computer that made this page, the whole program took BioLang 13 seconds and R 3 minutes and 19 seconds. Seurat is faster with the optional package presto, which was not installed."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "12 groups",
+      "FCER1G, TYROBP, GZMB",
+      "2689 cells"
+    ]
+  }
+}

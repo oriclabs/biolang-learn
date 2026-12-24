@@ -1,0 +1,260 @@
+{
+  "schema": 3,
+  "id": "seurat-sctransform",
+  "type": "lesson",
+  "title": "Normalization with a model of each gene",
+  "summary": "Seurat's guide to SCTransform: a count model for every gene in place of a plain division, and finer groups of blood cells, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "normalization",
+    "SCTransform",
+    "clustering",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson From counts to named groups of cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 3
+  },
+  "source": {
+    "title": "Using sctransform in Seurat",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/sctransform_vignette",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the figures are the guide's. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/pbmc3k_filtered_gene_bc_matrices.tar.gz",
+      "title": "Counts of 2,700 blood cells",
+      "url": "https://cf.10xgenomics.com/samples/cell/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz",
+      "page": "https://www.10xgenomics.com/datasets/3-k-pbm-cs-from-a-healthy-donor-1-standard-1-1-0",
+      "bytes": 7621991,
+      "sha256": "847d6ebd9a1ec9a768f2be7e40ca42cbfe75ebeb6d76a4c24167041699dc28b5"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Using sctransform in Seurat",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/sctransform_vignette.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Normalize",
+        "sc.sctransform(object, 3000, covariates)",
+        "SCTransform(object, vars.to.regress)"
+      ],
+      [
+        "Components",
+        "sc.run_pca(object, 50, true)",
+        "RunPCA(object)"
+      ],
+      [
+        "Group",
+        "sc.cluster_louvain(sc.neighbors(object, 20, true, 30, true))",
+        "FindClusters(FindNeighbors(object, dims = 1:30))"
+      ],
+      [
+        "Map",
+        "sc.run_umap(object, 30, 30, 0.3, 42, true)",
+        "RunUMAP(object, dims = 1:30)"
+      ],
+      [
+        "Corrected values",
+        "sc.gene_values(object, gene)",
+        "FetchData(object, gene)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "variable_genes.csv",
+      "rows": "genes",
+      "what": "The ten genes that vary most beyond the expected",
+      "columns": [
+        "mean",
+        "variance",
+        "residual_variance"
+      ]
+    },
+    {
+      "file": "corrected.csv",
+      "rows": "cells",
+      "what": "Totals before and after, and LYZ, in five cells",
+      "columns": [
+        "before",
+        "after",
+        "LYZ",
+        "LYZ_residual"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "Spread along the first 20 components",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "Cells in each group",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "cells.csv",
+      "rows": "cells",
+      "what": "The group of the first ten cells",
+      "columns": []
+    },
+    {
+      "file": "means.csv",
+      "rows": "genes",
+      "what": "Mean corrected count of eight genes in each group",
+      "columns": [
+        "g0",
+        "g1",
+        "g2",
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7",
+        "g8",
+        "g9",
+        "g10",
+        "g11"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "map.png",
+      "what": "Twelve groups on the map",
+      "step": "Group the cells and draw the map.",
+      "references": {
+        "seurat": "map.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "violins.png",
+      "what": "Eight known genes in the twelve groups",
+      "step": "Look at the known genes.",
+      "references": {
+        "seurat": "violins.png"
+      },
+      "numbers": "means.csv"
+    },
+    {
+      "file": "t-cells.png",
+      "what": "Genes of T cells on the map",
+      "step": "Look at the known genes.",
+      "references": {
+        "seurat": "t-cells.png"
+      },
+      "numbers": "means.csv"
+    },
+    {
+      "file": "other-cells.png",
+      "what": "Genes of other cells on the map",
+      "step": "Look at the known genes.",
+      "references": {
+        "seurat": "other-cells.png"
+      },
+      "numbers": "means.csv"
+    }
+  ],
+  "columns": {
+    "gene": "Gene",
+    "mean": "Mean count",
+    "variance": "Variance",
+    "residual_variance": "Variance of the residuals",
+    "cell": "Cell",
+    "before": "Molecules before",
+    "after": "Molecules after",
+    "LYZ": "LYZ, corrected",
+    "LYZ_residual": "LYZ, residual",
+    "component": "Component",
+    "stdev": "Standard deviation",
+    "group": "Group",
+    "cells": "Cells",
+    "g0": "Group 0",
+    "g1": "Group 1",
+    "g2": "Group 2",
+    "g3": "Group 3",
+    "g4": "Group 4",
+    "g5": "Group 5",
+    "g6": "Group 6",
+    "g7": "Group 7",
+    "g8": "Group 8",
+    "g9": "Group 9",
+    "g10": "Group 10",
+    "g11": "Group 11"
+  },
+  "checks": [
+    {
+      "what": "Genes and cells",
+      "pattern": "(\\d+) genes in (\\d+) cells"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All six tables agree with Seurat's to at least 7 digits, and every cell is in the same group.",
+    "**The map.** The shapes are the same, but cells sit about 2 units apart from Seurat's. UMAP makes large what is small: when we changed Seurat's own components by a billionth, half of its cells moved by more than 1 unit.",
+    "**Where the last digits come from.** sctransform looks for the spread of each gene by steps and stops when they get small. BioLang goes on to the exact answer."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "3 groups",
+      "group 3, 356 cells",
+      "6 genes"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+import "singlecell" as sc
+
+untar("data/pbmc3k_filtered_gene_bc_matrices.tar.gz", "data/hg19")
+let raw = sc.filter_genes(sc.load("data/hg19", true), 3)
+let q = cell_qc(raw.matrix, raw.genes)
+let genes = col(q, "n_genes")
+let mt = col(q, "pct_mito")
+let keep = |limit| range(0, raw.n_cells) |> filter(|i| genes[i] > 200 && genes[i] < 2500 && mt[i] < limit)
+let cells = sc.neighbors(sc.run_pca(sc.scale(sc.variable_genes(sc.normalize(sc_subset_cells(raw, keep(5))), 2000)), 50, true), 20, true, 10, true)
+
+# 1. More groups with a higher resolution.
+println(f"1. {len(set(sc.cluster_louvain(cells, 20, 1.2).clusters))} groups")
+
+# 2. The first genes of group 4 against group 6.
+let found = sc.markers_between(sc.cluster_louvain(cells, 20, 0.5), 4, 6) |> take(3) |> map(|m| m.gene)
+println(f"2. {join(found, ", ")}")
+
+# 3. A higher limit for mitochondrial counts.
+println(f"3. {len(keep(10))} cells")

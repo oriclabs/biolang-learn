@@ -1,0 +1,190 @@
+{
+  "schema": 3,
+  "id": "seurat-integration-sctransform",
+  "type": "lesson",
+  "title": "Two samples, each with its own model",
+  "summary": "The second part of Seurat's introduction to integration: treated and untreated blood cells normalized by SCTransform sample by sample, joined, and tested at one common depth, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "integration",
+    "SCTransform",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson Two samples, one map"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 6
+  },
+  "source": {
+    "title": "Introduction to scRNA-seq integration",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/integration_introduction",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps and their settings are the guide's, from its part on SCTransform. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/ifnb.SeuratData_3.1.0.tar.gz",
+      "title": "Blood cells with and without interferon",
+      "url": "https://seurat.nygenome.org/src/contrib/ifnb.SeuratData_3.1.0.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 413266233,
+      "sha256": "9023cc2ae6477bd0ec0f9997ccd864a490be76da6f16a340f7a50818ba81ff25"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Introduction to scRNA-seq integration",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/integration_introduction.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Normalize sample by sample",
+        "sc.sctransform_samples(object, samples)",
+        "split(object[['RNA']], f = samples), then SCTransform(object)"
+      ],
+      [
+        "Bring samples together",
+        "sc.integrate_layers(object, samples)",
+        "IntegrateLayers(object, method = CCAIntegration, normalization.method = 'SCT')"
+      ],
+      [
+        "Bring counts to one depth",
+        "sc.comparable_samples(object)",
+        "PrepSCTFindMarkers(object)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "variable_genes.csv",
+      "rows": "genes",
+      "what": "The ten most variable genes",
+      "columns": [
+        "rank"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "The first 20 components",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "Groups after integration",
+      "columns": [
+        "CTRL",
+        "STIM"
+      ]
+    },
+    {
+      "file": "b_cells.csv",
+      "rows": "genes",
+      "what": "What changes in B cells",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val_adj"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "apart.png",
+      "what": "The map without integration",
+      "step": "Normalize each sample with a model of its own.",
+      "references": {
+        "seurat": "apart.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "together.png",
+      "what": "The map after integration",
+      "step": "Bring the samples together.",
+      "references": {
+        "seurat": "together.png"
+      },
+      "numbers": "groups.csv"
+    }
+  ],
+  "columns": {
+    "rank": "Rank",
+    "gene": "Gene",
+    "component": "Component",
+    "stdev": "Standard deviation",
+    "group": "Group",
+    "CTRL": "Untreated cells",
+    "STIM": "Treated cells",
+    "avg_log2FC": "Change (log2)",
+    "pct.1": "Share, treated",
+    "pct.2": "Share, untreated",
+    "p_val_adj": "Adjusted p-value"
+  },
+  "checks": [
+    {
+      "what": "Genes and cells",
+      "pattern": "(\\d+) genes in (\\d+) cells"
+    }
+  ],
+  "explained": [
+    "**What is the same.** The groups hold as many untreated and treated cells as Seurat's. The components agree to 8 digits and the tests to 12.",
+    "**The maps.** They show the same islands, but some stand a little differently. A UMAP reacts to differences in the last digits: Seurat's own map moves as much when its input changes by a billionth."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "4 groups",
+      "5 genes",
+      "437 genes"
+    ]
+  }
+}

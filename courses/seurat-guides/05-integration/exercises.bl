@@ -1,0 +1,24 @@
+import "singlecell" as sc
+
+untar("data/ifnb.SeuratData_3.1.0.tar.gz", "data/ifnb")
+let ifnb = sc.normalize(sc.load_seurat("data/ifnb/ifnb.rda"))
+let stim = col(ifnb.obs, "stim")
+let type = col(ifnb.obs, "seurat_annotations")
+
+# 1. Groups that hold one condition.
+let reduced = sc.run_pca(sc.scale(sc.variable_genes_by_sample(ifnb, stim)), 50, true)
+let groups = sc.cluster_louvain(sc.neighbors(reduced, 20, true, 30, true), 20, 2.0).clusters
+let treated = unique(groups) |> map(|g| {
+    let of = range(0, len(groups)) |> filter(|i| groups[i] == g)
+    (of |> count_if(|i| stim[i] == "STIM")) / len(of)
+})
+println(f"1. {treated |> count_if(|s| s >= 0.9 || s <= 0.1)} groups")
+
+# 2. A marker of CD16 monocytes in both conditions.
+let markers = sc.find_conserved_markers({...ifnb, clusters: type}, "CD16 Mono", stim)
+println(f"2. {markers[0].gene}")
+
+# 3. NK cells before and after.
+let both = range(0, ifnb.n_cells) |> map(|i| f"{type[i]}_{stim[i]}")
+let found = sc.markers_between({...ifnb, clusters: both}, "NK_STIM", "NK_CTRL")
+println(f"3. {found |> count_if(|m| m.p_adj < 0.05)} genes")

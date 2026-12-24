@@ -33,8 +33,8 @@ const inline = (s) => {
     .replace(/\u0001(\d+)\u0002/g, (_, i) => `<code>${code[i]}</code>`);
 };
 
-/** The small part of Markdown the lessons use. */
-function markdown(text) {
+/** The small part of Markdown the lessons use. A picture stands on a line of its own; `picture(file, words)` draws it. */
+function markdown(text, picture = (file, words) => `<figure><img src="figures/${html(file)}" alt="${html(words)}" loading="lazy"><figcaption>${html(words)}</figcaption></figure>`) {
   return text.trim().split(/\n{2,}/).map((block) => {
     const lines = block.split("\n");
     if (lines[0].startsWith("|")) {
@@ -42,6 +42,8 @@ function markdown(text) {
       return `<div class="scroll"><table><tr>${cells(lines[0]).map((c) => `<th>${inline(c)}</th>`).join("")}</tr>`
         + lines.slice(2).map((l) => `<tr>${cells(l).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("") + "</table></div>";
     }
+    const image = block.trim().match(/^!\[([^\]]*)\]\(figures\/([^)]+)\)$/);
+    if (image) return picture(image[2], image[1]);
     const list = /^(- |\d+\. )/;
     if (list.test(lines[0])) {
       const items = [];
@@ -165,14 +167,22 @@ function lesson(course, name, where, checked) {
     const same = rows.reduce((n, c) => n + c.same, 0), all = rows.reduce((n, c) => n + c.rows, 0);
     return ` Its numbers, in ${html(f.numbers)}: ${same === all ? `all ${all.toLocaleString("en-US")}` : `${same.toLocaleString("en-US")} of ${all.toLocaleString("en-US")}`} the same as BioLang's${same === all ? "" : `; the rest are explained under <a href="#comparison">Comparison</a>`}.`;
   };
-  const figures = (title) => (facts.figures ?? []).filter((f) => f.step === title).map((f) => `<div class="code figures">${all.map((i) => {
+  const drawing = (f) => `<div class="code figures">${all.map((i) => {
     const got = made[f.file]?.[i.id], shown = got?.file ?? (got?.state === "SAME" ? made[f.file].biolang.file : null);
     const said = i === own ? `Drawn by BioLang, as ${html(f.file)}.`
       : got?.state === "SAME" ? `Drawn by the ${html(i.name)} package: byte for byte the same as BioLang's${got.as !== f.file ? `, saved as ${html(got.as)} and the same once drawn` : ""}.`
       : got?.state === "DIFFERENT" ? "Not the same as BioLang's: a bug."
       : got?.state === "SAVED" ? `Drawn by ${html(i.tool)}${f.notes?.[i.id] ? `. ${html(f.notes[i.id])}` : ""}.${agreement(f, i)}` : i.tool ? `${html(i.tool)} draws no such figure here.` : "Not run yet.";
     return `<section data-code="${i.id}"><h4>${html(i.tool ?? i.name)}</h4>${shown ? `<figure><img src="${shown}" alt="${html(f.what)}" loading="lazy"><figcaption>${html(f.what)}. ${said}</figcaption></figure>` : `<p>${said}</p>`}</section>`;
-  }).join("")}</div>`).join("");
+  }).join("")}</div>`;
+  // A figure the text names is shown there; the others of a step follow its code.
+  const named = new Set([...sections.join("\n").matchAll(/^!\[[^\]]*\]\(figures\/([^)]+)\)$/gm)].map((m) => m[1]));
+  const figures = (title) => (facts.figures ?? []).filter((f) => f.step === title && !named.has(f.file)).map(drawing).join("");
+  const words = (text) => markdown(text, (file) => {
+    const f = (facts.figures ?? []).find((one) => one.file === file);
+    if (!f) throw new Error(`${course}/${name}: lesson.md shows figures/${file}, which lesson.json does not list`);
+    return drawing(f);
+  });
   const source = `Based on "${facts.source.title}" by ${facts.source.authors}, ${facts.source.licence}.\n${facts.source.url}`;
   const packs = packDownloads(name, all.map((p) => ({ p, files: languageFiles({ p, code: p.code, project: projectFiles(p.id, facts.biolang), how: setup[p.id],
     out: writesOut([p]), facts, version: facts.biolang, source, attribution: read(folder, "ATTRIBUTION.md") }) })));
@@ -183,18 +193,18 @@ function lesson(course, name, where, checked) {
       body.push(`<h2 id="setup">Setup</h2><p>Download this lesson for the language you work in, from <a href="#files">Files</a>, unpack it and open a terminal in its folder. Its program <code>get_data</code> fetches the data into the folder <code>data</code>; the links under <a href="#data">Data</a> are for getting it by hand.</p><p>Install only what the language you work in needs. The <code>bl</code> program is for BioLang code; the packages for the other languages carry BioLang themselves.</p>` + `<div class="code">${all.map((i) => {
         return setupBox(i, html(i.name), setup[i.id], facts.biolang, i.note, facts.datasets ?? [], name, "Run the lesson");
       }).join("")}</div>`);
-      body.push(`<h2 id="data">Data</h2>${markdown(text)}${facts.datasets.map((d) => d.archive
+      body.push(`<h2 id="data">Data</h2>${words(text)}${facts.datasets.map((d) => d.archive
         ? `<p>${html(d.title)}, ${size(d.bytes)}: the file <code>${html(d.archive.member)}</code> of <a href="${d.url}">this archive</a> (${size(d.archive.bytes)}), from <a href="${d.page}">its own page</a>. Unpack the archive once and copy the file to <code>${html(d.path)}</code>.</p>`
         : `<p><a href="${d.url}">${html(d.title)}</a>, ${size(d.bytes)}, from <a href="${d.page}">its own page</a>. Save it as <code>${html(d.path)}</code>.</p>`).join("")}`);
       body.push(`<h3>Read the data</h3>${code("")}`);
     } else if (title.startsWith("Step: ")) {
       const t = title.slice(6);
-      body.push(`<h2>${html(t.replace(/\.$/, ""))}</h2>${markdown(text)}${code(t)}${figures(t)}`);
+      body.push(`<h2>${html(t.replace(/\.$/, ""))}</h2>${words(text)}${code(t)}${figures(t)}`);
       if (t === titles.at(-1)) body.push(`<h2 id="result">What you should see</h2><pre><code>${html(results.runs.biolang?.output ?? "")}</code></pre>`);
     } else if (title === "Exercises") {
       const e = facts.exercises;
       body.push(`<h2>Exercises</h2>${markdown(text)}<details><summary>Answers</summary><ol>${e.answers.map((a) => `<li>${html(a)}</li>`).join("")}</ol><pre><code>${html(read(folder, e.file).trimEnd())}</code></pre></details>`);
-    } else body.push(`<h2>${html(title)}</h2>${markdown(text)}`);
+    } else body.push(`<h2>${html(title)}</h2>${words(text)}`);
   }
   const n = facts.names;
   body.push(`<h2>The same thing in other tools</h2><div class="scroll"><table><tr><th>What</th>${n.columns.map((c) => `<th>${html(c)}</th>`).join("")}</tr>${

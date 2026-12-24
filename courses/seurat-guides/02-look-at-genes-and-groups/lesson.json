@@ -1,0 +1,410 @@
+{
+  "schema": 3,
+  "id": "seurat-look-at-genes-and-groups",
+  "type": "lesson",
+  "title": "Ways to look at genes and groups of cells",
+  "summary": "Seurat's visualization guide: ridges, violins, maps, dots and heatmaps, split by a label, on black, with names, drawn in BioLang as Seurat draws them.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "plots",
+    "marker genes",
+    "UMAP",
+    "Seurat"
+  ],
+  "level": "Beginner",
+  "minutes": 50,
+  "needs": [
+    "The lesson From counts to named groups of cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 2
+  },
+  "source": {
+    "title": "Data visualization methods in Seurat",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/visualization_vignette",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The guide picks cells with the mouse; here a rule picks them. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/pbmc3k.SeuratData_3.1.4.tar.gz",
+      "title": "The same blood cells with groups and map",
+      "url": "https://seurat.nygenome.org/src/contrib/pbmc3k.SeuratData_3.1.4.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 93780025,
+      "sha256": "8124459c846eedd4800a7059f9aac08c43fcc2a2b7318844add3476143284774"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Data visualization methods in Seurat",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/visualization_vignette.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Open a saved object",
+        "sc.load_seurat(file)",
+        "load(file)"
+      ],
+      [
+        "Ridges",
+        "sc.seurat_ridge_plots(values, groups, names)",
+        "RidgePlot(object, features)"
+      ],
+      [
+        "Violins",
+        "sc.seurat_violin_plots(values, groups, names)",
+        "VlnPlot(object, features)"
+      ],
+      [
+        "Genes on the map",
+        "sc.seurat_feature_plots(map, values, names)",
+        "FeaturePlot(object, features)"
+      ],
+      [
+        "Dots",
+        "sc.seurat_dot_plot(sc.dot_values(values, groups, genes))",
+        "DotPlot(object, features)"
+      ],
+      [
+        "Cells as lines",
+        "sc.seurat_group_heatmap(scaled, genes, groups)",
+        "DoHeatmap(object, features)"
+      ],
+      [
+        "Two genes at once",
+        "sc.seurat_blend_plot(map, one, other, names)",
+        "FeaturePlot(object, features, blend = TRUE)"
+      ],
+      [
+        "Split the map",
+        "sc.seurat_split_feature_plots(map, values, names, split)",
+        "FeaturePlot(object, features, split.by)"
+      ],
+      [
+        "Two genes in every cell",
+        "sc.seurat_scatter(one, other, x, y)",
+        "FeatureScatter(object, one, other)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "cells.csv",
+      "rows": "types",
+      "what": "Cells of each type in the two groups",
+      "columns": [
+        "group1",
+        "group2"
+      ]
+    },
+    {
+      "file": "levels.csv",
+      "rows": "dots",
+      "what": "The numbers behind the dot plot",
+      "columns": [
+        "mean",
+        "percent",
+        "scaled"
+      ]
+    },
+    {
+      "file": "chosen.csv",
+      "rows": "cells",
+      "what": "The first ten cells drawn by chance for the heatmap",
+      "columns": []
+    },
+    {
+      "file": "top_cells.csv",
+      "rows": "cells",
+      "what": "The 20 cells at one end of the first component",
+      "columns": []
+    },
+    {
+      "file": "new_cells.csv",
+      "rows": "genes",
+      "what": "The chosen cells against the other monocytes",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val_adj"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "ridges.png",
+      "what": "Six genes as ridges",
+      "step": "Compare one gene between the groups in five ways.",
+      "references": {
+        "seurat": "ridges.png"
+      },
+      "numbers": "levels.csv"
+    },
+    {
+      "file": "violins.png",
+      "what": "Six genes as violins",
+      "step": "Compare one gene between the groups in five ways.",
+      "references": {
+        "seurat": "violins.png"
+      },
+      "numbers": "levels.csv"
+    },
+    {
+      "file": "maps.png",
+      "what": "Six genes on the map",
+      "step": "Compare one gene between the groups in five ways.",
+      "references": {
+        "seurat": "maps.png"
+      },
+      "numbers": "levels.csv"
+    },
+    {
+      "file": "dots.png",
+      "what": "Six genes as dots",
+      "step": "Compare one gene between the groups in five ways.",
+      "references": {
+        "seurat": "dots.png"
+      },
+      "numbers": "levels.csv"
+    },
+    {
+      "file": "heatmap.png",
+      "what": "Five genes in single cells",
+      "step": "Compare one gene between the groups in five ways.",
+      "references": {
+        "seurat": "heatmap.png"
+      },
+      "numbers": "chosen.csv"
+    },
+    {
+      "file": "one-gene.png",
+      "what": "One gene with all its values",
+      "step": "Change what the colours of a map show.",
+      "references": {
+        "seurat": "one-gene.png"
+      },
+      "numbers": "levels.csv"
+    },
+    {
+      "file": "more-contrast.png",
+      "what": "The same gene from 1 to 3",
+      "step": "Change what the colours of a map show.",
+      "references": {
+        "seurat": "more-contrast.png"
+      },
+      "numbers": "levels.csv"
+    },
+    {
+      "file": "quantiles.png",
+      "what": "Two genes between their quantiles",
+      "step": "Change what the colours of a map show.",
+      "references": {
+        "seurat": "quantiles.png"
+      },
+      "numbers": "levels.csv"
+    },
+    {
+      "file": "two-genes.png",
+      "what": "Two genes at once",
+      "step": "Change what the colours of a map show.",
+      "references": {
+        "seurat": "two-genes.png"
+      },
+      "numbers": "levels.csv"
+    },
+    {
+      "file": "split-maps.png",
+      "what": "Two genes split by the second label",
+      "step": "Change what the colours of a map show.",
+      "references": {
+        "seurat": "split-maps.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "split-violins.png",
+      "what": "Mitochondrial share in both groups",
+      "step": "Split a plot by a second label.",
+      "references": {
+        "seurat": "split-violins.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "split-dots.png",
+      "what": "Six genes, each type split in two",
+      "step": "Split a plot by a second label.",
+      "references": {
+        "seurat": "split-dots.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "umap.png",
+      "what": "Cell types on the map",
+      "step": "Split a plot by a second label.",
+      "references": {
+        "seurat": "umap.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "pca.png",
+      "what": "Cell types on the first two components",
+      "step": "Split a plot by a second label.",
+      "references": {
+        "seurat": "pca.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "large-heatmap.png",
+      "what": "A hundred genes in 500 cells",
+      "step": "Split a plot by a second label.",
+      "references": {
+        "seurat": "large-heatmap.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "titled.png",
+      "what": "With a title",
+      "step": "Change the look.",
+      "references": {
+        "seurat": "titled.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "dark.png",
+      "what": "On black, for a dark slide",
+      "step": "Change the look.",
+      "references": {
+        "seurat": "dark.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "large-titles.png",
+      "what": "Larger titles, no legend",
+      "step": "Change the look.",
+      "references": {
+        "seurat": "large-titles.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "dark-large.png",
+      "what": "On black with large text",
+      "step": "Change the look.",
+      "references": {
+        "seurat": "dark-large.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "named-groups.png",
+      "what": "Names on the groups",
+      "step": "Name groups and single cells.",
+      "references": {
+        "seurat": "named-groups.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "named-cells.png",
+      "what": "Names on the 20 cells at one end",
+      "step": "Name groups and single cells.",
+      "references": {
+        "seurat": "named-cells.png"
+      },
+      "numbers": "top_cells.csv"
+    },
+    {
+      "file": "genes-together.png",
+      "what": "Two genes in every cell",
+      "step": "Name groups and single cells.",
+      "references": {
+        "seurat": "genes-together.png"
+      },
+      "numbers": "levels.csv"
+    }
+  ],
+  "columns": {
+    "type": "Type",
+    "group1": "Group 1",
+    "group2": "Group 2",
+    "row": "Type and gene",
+    "mean": "Mean level",
+    "percent": "Cells with the gene (%)",
+    "scaled": "Scaled mean",
+    "cell": "Cell",
+    "gene": "Gene",
+    "avg_log2FC": "Change (log2)",
+    "pct.1": "Share in the group",
+    "pct.2": "Share in the others",
+    "p_val_adj": "Adjusted p-value"
+  },
+  "checks": [
+    {
+      "what": "Cells chosen",
+      "pattern": "(\\d+) cells chosen"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All five tables agree with Seurat's to at least 12 digits. Even the random parts are the same, because BioLang can draw R's random numbers: the two groups, the cells of the heatmap and the places of the dots in the violins.",
+    "**The figures.** Panels, colours, marks and dots are Seurat's. Only the names on the 20 cells stand elsewhere, as Seurat itself moves them with each run.",
+    "**One change.** The guide lets you draw a line round cells with the mouse. Here a rule chooses them, so that every run gives the same cells."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "CD8 T, 50.6 per cent",
+      "283 cells",
+      "PF4"
+    ]
+  }
+}

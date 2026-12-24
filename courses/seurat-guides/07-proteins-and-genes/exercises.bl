@@ -1,0 +1,21 @@
+import "singlecell" as sc
+
+let raw = sc.load_table("data/GSE100866_CBMC_8K_13AB_10X-RNA_umi.csv.gz")
+let human = sc.collapse_species(raw.matrix, raw.genes)
+let cbmc = sc.normalize(sc.from_matrix(human.matrix, human.genes, raw.barcodes))
+let tags = sc.load_table("data/GSE100866_CBMC_8K_13AB_10X-ADT_umi.csv.gz")
+let reduced = sc.run_pca(sc.scale(sc.variable_genes(cbmc, 2000)), 50, true)
+let group = sc.cluster_louvain(sc.neighbors(reduced, 20, true, 30, true), 20, 0.8).clusters
+let proteins = {...sc.normalize(tags, 10000, "CLR", "cell"), clusters: group}
+
+# 1. The group with the most CD56.
+let cd56 = sc.gene_values(proteins, "CD56")
+let members = |g| range(0, len(group)) |> filter(|i| group[i] == g)
+let best = unique(group) |> sort_by(|g| 0 - mean(members(g) |> map(|i| cd56[i]))) |> first()
+println(f"1. group {best}, {len(members(best))} cells")
+
+# 2. The first protein of group 7.
+println(f"2. {sc.markers_between(proteins, 7)[0].gene}")
+
+# 3. A protein and its gene.
+println(f"3. {cor(sc.gene_values(proteins, "CD8"), sc.gene_values(cbmc, "CD8A")):.2f}")

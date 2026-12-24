@@ -1,0 +1,23 @@
+import "singlecell" as sc
+
+untar("data/pbmc3k_filtered_gene_bc_matrices.tar.gz", "data/hg19")
+let pbmc = sc.load("data/hg19", true)
+let q = cell_qc(pbmc.matrix, pbmc.genes)
+let normal = sc.sctransform(pbmc, 3000, col(q, "pct_mito"))
+let grouped = sc.cluster_louvain(sc.neighbors(sc.run_pca(normal, 50, true), 20, true, 30, true))
+let group = grouped.clusters |> map(|c| str(c))
+let whole = sc.sctransform(pbmc)
+let means = |g| { let v = sc.gene_values({...whole, matrix: pbmc.matrix}, g)
+    unique(group) |> map(|k| { let here = range(0, len(v)) |> filter(|i| group[i] == k)
+        {group: k, cells: len(here), mean: mean(here |> map(|i| exp(v[i]) - 1))} }) }
+
+# 1. Groups with CD8A.
+println(f"1. {means("CD8A") |> count_if(|r| r.mean > 0.5)} groups")
+
+# 2. The group with the most TCL1A.
+let top = means("TCL1A") |> sort_by(|r| 0 - r.mean) |> first()
+println(f"2. group {top.group}, {top.cells} cells")
+
+# 3. Genes that both methods put into their top ten.
+let plain = sc.variable_genes(sc.normalize(pbmc), 10).hvg_genes
+println(f"3. {normal.hvg_ranked_genes |> take(10) |> count_if(|g| contains(plain, g))} genes")

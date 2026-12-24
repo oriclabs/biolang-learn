@@ -1,0 +1,280 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.1",
+      "build": "rds-wrappers d5a91878",
+      "system": "win32 x64",
+      "inputs": "e1f66db77861cdfe",
+      "seconds": 59.6,
+      "output": "14053 genes in 13999 cells\nTable: 18 rows x 3 cols\n group | CTRL  | STIM \n <str> | <int> | <int>\n ------+-------+------\n 0     | 1030  | 1383 \n 1     | 687   | 1140 \n 2     | 843   | 951  \n 3     | 746   | 408  \n 4     | 512   | 560  \n 5     | 412   | 568  \n 6     | 366   | 487  \n 7     | 393   | 290  \n 8     | 286   | 335  \n 9     | 295   | 316  \n 10    | 301   | 307  \n 11    | 297   | 260  \n 12    | 188   | 215  \n 13    | 84    | 105  \n 14    | 39    | 70   \n 15    | 23    | 31   \n 16    | 35    | 12   \n 17    | 11    | 13   \n\nTable: 6 rows x 6 cols\n gene  | CTRL_change        | STIM_change       | CTRL_share | STIM_share | max_pval\n <str> | <dbl>              | <dbl>             | <dbl>      | <dbl>      | <dbl>   \n ------+--------------------+-------------------+------------+------------+---------\n GNLY  | 6.8545857147433855 | 6.435909543556656 | 0.943      | 0.956      | 0.0     \n NKG7  | 5.358880519259008  | 4.971396581876491 | 0.953      | 0.95       | 0.0     \n GZMB  | 5.078134886473894  | 5.15192368101113  | 0.839      | 0.897      | 0.0     \n CLIC3 | 5.7653136575549375 | 5.505208049624624 | 0.601      | 0.623      | 0.0     \n CTSW  | 5.307246284074909  | 5.240728906666666 | 0.537      | 0.592      | 0.0     \n KLRD1 | 5.261553134115056  | 4.852456623450831 | 0.507      | 0.555      | 0.0     \n\nTable: 15 rows x 5 cols\n gene    | avg_log2FC         | pct.1 | pct.2 | p_val_adj \n <str>   | <dbl>              | <dbl> | <dbl> | <dbl>     \n --------+--------------------+-------+-------+-----------\n ISG15   | 5.058848057498228  | 0.998 | 0.233 | 7.571e-155\n IFIT3   | 6.112493981272316  | 0.965 | 0.052 | 2.733e-150\n IFI6    | 5.493313220515191  | 0.965 | 0.076 | 3.518e-148\n ISG20   | 3.0549592865397606 | 1.0   | 0.668 | 9.124e-146\n IFIT1   | 6.2320387615761375 | 0.907 | 0.029 | 2.742e-135\n MX1     | 3.979848225013929  | 0.905 | 0.115 | 9.693e-119\n LY6E    | 3.7907799551825616 | 0.898 | 0.15  | 3.971e-116\n TNFSF10 | 6.580217466950833  | 0.786 | 0.02  | 5.631e-108\n IFIT2   | 5.552555823428781  | 0.786 | 0.037 | 3.756e-104\n B2M     | 0.6104043649874473 | 1.0   | 1.0   | 7.443e-94 \n PLSCR1  | 3.8010721319560044 | 0.793 | 0.113 | 6.513e-92 \n IRF7    | 3.199294882574219  | 0.835 | 0.187 | 3.388e-90 \n CXCL10  | 8.09061079943098   | 0.651 | 0.01  | 5.212e-82 \n UBE2L6  | 2.516798075125467  | 0.851 | 0.297 | 7.796e-79 \n PSMB9   | 1.771535093907259  | 0.937 | 0.568 | 2.412e-73",
+      "tables": "650f337346c4b12a"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "796e24aa760546e0",
+      "seconds": 214.7,
+      "output": "An object of class Seurat \n14053 features across 13999 samples within 1 assay \nActive assay: RNA (14053 features, 0 variable features)\n 4 layers present: counts.CTRL, counts.STIM, data.CTRL, data.STIM\n   group CTRL STIM\n1      0 1030 1383\n2      1  687 1140\n3      2  843  951\n4      3  746  408\n5      4  512  560\n6      5  412  568\n7      6  366  487\n8      7  393  290\n9      8  286  335\n10     9  295  316\n11    10  301  307\n12    11  297  260\n13    12  188  215\n14    13   84  105\n15    14   39   70\n16    15   23   31\n17    16   35   12\n18    17   11   13\n      CTRL_p_val CTRL_avg_log2FC CTRL_pct.1 CTRL_pct.2 CTRL_p_val_adj\nGNLY           0        6.854586      0.943      0.046              0\nNKG7           0        5.358881      0.953      0.085              0\nGZMB           0        5.078135      0.839      0.044              0\nCLIC3          0        5.765314      0.601      0.024              0\nCTSW           0        5.307246      0.537      0.030              0\nKLRD1          0        5.261553      0.507      0.019              0\n      STIM_p_val STIM_avg_log2FC STIM_pct.1 STIM_pct.2 STIM_p_val_adj max_pval\nGNLY           0        6.435910      0.956      0.059              0        0\nNKG7           0        4.971397      0.950      0.081              0        0\nGZMB           0        5.151924      0.897      0.060              0        0\nCLIC3          0        5.505208      0.623      0.031              0        0\nCTSW           0        5.240729      0.592      0.035              0        0\nKLRD1          0        4.852457      0.555      0.027              0        0\n      minimump_p_val\nGNLY               0\nNKG7               0\nGZMB               0\nCLIC3              0\nCTSW               0\nKLRD1              0\n                p_val avg_log2FC pct.1 pct.2     p_val_adj\nISG15   5.387780e-159  5.0588481 0.998 0.233 7.571447e-155\nIFIT3   1.945114e-154  6.1124940 0.965 0.052 2.733468e-150\nIFI6    2.503577e-152  5.4933132 0.965 0.076 3.518277e-148\nISG20   6.492599e-150  3.0549593 1.000 0.668 9.124049e-146\nIFIT1   1.951022e-139  6.2320388 0.907 0.029 2.741772e-135\nMX1     6.897639e-123  3.9798482 0.905 0.115 9.693253e-119\nLY6E    2.825649e-120  3.7907800 0.898 0.150 3.970885e-116\nTNFSF10 4.007285e-112  6.5802175 0.786 0.020 5.631437e-108\nIFIT2   2.672552e-108  5.5525558 0.786 0.037 3.755738e-104\nB2M      5.296483e-98  0.6104044 1.000 1.000  7.443148e-94\nPLSCR1   4.634658e-96  3.8010721 0.793 0.113  6.513085e-92\nIRF7     2.411149e-94  3.1992949 0.835 0.187  3.388388e-90\nCXCL10   3.708508e-86  8.0906108 0.651 0.010  5.211566e-82\nUBE2L6   5.547472e-83  2.5167981 0.851 0.297  7.795863e-79\nPSMB9    1.716262e-77  1.7715351 0.937 0.568  2.411863e-73",
+      "tables": "e4084ba3a00cb3e1"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "variable_genes.csv",
+        "column": "rank",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "stdev",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.233305023204647e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_apart.csv",
+        "column": "CTRL",
+        "rows": 26,
+        "same": 26,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_apart.csv",
+        "column": "STIM",
+        "rows": 26,
+        "same": 26,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_together.csv",
+        "column": "CTRL",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_together.csv",
+        "column": "STIM",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "conserved.csv",
+        "column": "CTRL_change",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.752214770511924e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "conserved.csv",
+        "column": "STIM_change",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.520142343139855e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "conserved.csv",
+        "column": "CTRL_share",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "conserved.csv",
+        "column": "STIM_share",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "conserved.csv",
+        "column": "max_pval",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sums.csv",
+        "column": "mono_CTRL",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 5.177353794314216e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "sums.csv",
+        "column": "mono_STIM",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 6.376121017974178e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "sums.csv",
+        "column": "naive_CTRL",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 6.767711095994517e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "sums.csv",
+        "column": "naive_STIM",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 8.878088222805389e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "b_cells.csv",
+        "column": "avg_log2FC",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 2.4579702205863453e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "b_cells.csv",
+        "column": "pct.1",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "b_cells.csv",
+        "column": "pct.2",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "b_cells.csv",
+        "column": "p_val_adj",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 1.441236300541534e-14,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "apart.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/apart.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-apart.png"
+      }
+    },
+    "together.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/together.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-together.png"
+      }
+    },
+    "side-by-side.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/side-by-side.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-side-by-side.png"
+      }
+    },
+    "dots.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dots.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-dots.png"
+      }
+    },
+    "before-and-after.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/before-and-after.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-before-and-after.png"
+      }
+    },
+    "maps.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/maps.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-maps.png"
+      }
+    },
+    "violins.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/violins.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-violins.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "807ca710e179d555"
+  },
+  "problems": []
+}
