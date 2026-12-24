@@ -1,0 +1,375 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.2",
+      "build": "sc-notebooks af761b8d",
+      "system": "win32 x64",
+      "inputs": "95a26cd687208f01",
+      "seconds": 26.7,
+      "output": "14065 genes in 29629 cells\nTable: 15 rows x 4 cols\n gene   | mean                | variance           | standardized      \n <str>  | <dbl>               | <dbl>              | <dbl>             \n -------+---------------------+--------------------+-------------------\n HBB    | 0.8179148806912147  | 582.8742625483799  | 28.34180149342216 \n HBA2   | 0.17506497013061528 | 38.89155319291822  | 21.807800063424345\n CCL4L2 | 0.35431502919437036 | 12.645889051687563 | 18.549697311739326\n HBA1   | 0.07448783286644842 | 8.211442059970658  | 15.180673498832304\n IGKC   | 2.0697627324580647  | 1368.341325787589  | 15.08102987640358 \n CCL7   | 1.167943568800837   | 51.59451575541317  | 14.965332193772072\n PPBP   | 0.20800567012049007 | 4.736703829317399  | 14.724252399641177\n CCL4   | 1.2177258766748793  | 52.01702613639764  | 14.183554404977334\n CCL3   | 1.2773296432549193  | 54.342452488220445 | 13.803298202949332\n CCL8   | 4.832697694826015   | 394.5620251947823  | 13.001997862763671\n TXN    | 1.85898950352695    | 78.26140333959069  | 11.326955836298497\n CXCL10 | 9.63275844611698    | 1042.9298313978009 | 11.272684228691478\n CXCL1  | 0.08552431739174457 | 1.6249926211613326 | 11.24962948935528 \n CCL2   | 6.248506530763779   | 494.9180250577997  | 10.818266157893666\n CXCL3  | 0.3335245873974822  | 5.9059710418272475 | 10.127437402379924\n\nTable: 10 rows x 2 cols\n component | sd                \n <int>     | <dbl>             \n ----------+-------------------\n 1         | 9.082597136605    \n 2         | 5.129453267144092 \n 3         | 3.590013709862894 \n 4         | 3.1591087331436944\n 5         | 2.85008863334118  \n 6         | 2.74486322924368  \n 7         | 2.545738492982254 \n 8         | 2.388905939774362 \n 9         | 2.348779849759355 \n 10        | 2.049444229229487 \n\nTable: 6 rows x 4 cols\n cell                  | s_score              | g2m_score             | phase\n <str>                 | <dbl>                | <dbl>                 | <str>\n ----------------------+----------------------+-----------------------+------\n ctrl_AAACATACAATGCC-1 | 0.043305019469072135 | 0.054226311050381906  | G2M  \n ctrl_AAACATACATTTCC-1 | 0.02661900246498968  | 0.05159679438078318   | G2M  \n ctrl_AAACATACCAGAAA-1 | -0.04670649907943241 | -0.04841661384915044  | G1   \n ctrl_AAACATACCAGCTA-1 | -0.05832833160554943 | 0.05045959940924839   | G2M  \n ctrl_AAACATACCATGCA-1 | 0.03929605062892113  | -0.029955122177705563 | S    \n ctrl_AAACATACCTCGCT-1 | 0.032012790420353175 | 0.01685778278665287   | S    \n\nTable: 6 rows x 2 cols\n share          | value               \n <str>          | <dbl>               \n ---------------+---------------------\n least          | 0.0                 \n first quartile | 0.01437863745292708 \n median         | 0.01992966002344666 \n mean           | 0.021388916531771877\n third quartile | 0.026692087702573877\n most           | 0.14464285714285716 \n\nTable: 7 rows x 3 cols\n group       | kind         | cells\n <str>       | <str>        | <int>\n ------------+--------------+------\n G1          | phase        | 9891 \n G2M         | phase        | 9882 \n S           | phase        | 9856 \n Low         | mitochondria | 7443 \n Medium      | mitochondria | 7325 \n Medium high | mitochondria | 7459 \n High        | mitochondria | 7402 \n\nctrl: 14847 cells, first FTL, CCL2, IGKC, GNLY, IGLC2, CCL3, TIMP1, IGHM, CCL4, PPBP\nstim: 14782 cells, first IGKC, FTL, CCL8, CCL2, GNLY, CXCL10, CCL7, IGLC2, CCL4, CCL3\n2457 of the 3000 most variable genes are the same in both samples",
+      "tables": "3fb51f585fef165e"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "1903124975bb58d7",
+      "seconds": 118,
+      "output": "An object of class Seurat \n14065 features across 29629 samples within 1 assay \nActive assay: RNA (14065 features, 0 variable features)\n 1 layer present: counts\n     gene       mean    variance standardized\n1     HBB 0.81791488  582.874263     28.34180\n2    HBA2 0.17506497   38.891553     21.80780\n3  CCL4L2 0.35431503   12.645889     18.54970\n4    HBA1 0.07448783    8.211442     15.18067\n5    IGKC 2.06976273 1368.341326     15.08103\n6    CCL7 1.16794357   51.594516     14.96533\n7    PPBP 0.20800567    4.736704     14.72425\n8    CCL4 1.21772588   52.017026     14.18355\n9    CCL3 1.27732964   54.342452     13.80330\n10   CCL8 4.83269769  394.562025     13.00200\n11    TXN 1.85898950   78.261403     11.32696\n12 CXCL10 9.63275845 1042.929831     11.27268\n13  CXCL1 0.08552432    1.624993     11.24963\n14   CCL2 6.24850653  494.918025     10.81827\n15  CXCL3 0.33352459    5.905971     10.12744\n   component       sd\n1          1 9.082597\n2          2 5.129453\n3          3 3.590014\n4          4 3.159109\n5          5 2.850089\n6          6 2.744863\n7          7 2.545738\n8          8 2.388906\n9          9 2.348780\n10        10 2.049444\n                   cell     s_score   g2m_score phase\n1 ctrl_AAACATACAATGCC-1  0.04330502  0.05422631   G2M\n2 ctrl_AAACATACATTTCC-1  0.02661900  0.05159679   G2M\n3 ctrl_AAACATACCAGAAA-1 -0.04670650 -0.04841661    G1\n4 ctrl_AAACATACCAGCTA-1 -0.05832833  0.05045960   G2M\n5 ctrl_AAACATACCATGCA-1  0.03929605 -0.02995512     S\n6 ctrl_AAACATACCTCGCT-1  0.03201279  0.01685778     S\n           share      value\n1          least 0.00000000\n2 first quartile 0.01437864\n3         median 0.01992966\n4           mean 0.02138892\n5 third quartile 0.02669209\n6           most 0.14464286\n        group         kind cells\n1          G1        phase  9891\n2         G2M        phase  9882\n3           S        phase  9856\n4         Low mitochondria  7443\n5      Medium mitochondria  7325\n6 Medium high mitochondria  7459\n7        High mitochondria  7402\n$RNA\nAssay (v5) data with 14065 features for 14847 cells\nTop 10 variable features:\n HBB, HBA2, CCL4L2, HBA1, IGKC, CCL7, PPBP, CCL4, CCL3, CCL8 \nLayers:\n counts, data, scale.data \n\n$SCT\nSCTAssay data with 13799 features for 14847 cells, and 1 SCTModel(s) \nTop 10 variable features:\n FTL, CCL2, IGKC, GNLY, IGLC2, CCL3, TIMP1, IGHM, CCL4, PPBP \n\n$RNA\nAssay (v5) data with 14065 features for 14782 cells\nTop 10 variable features:\n HBB, HBA2, CCL4L2, HBA1, IGKC, CCL7, PPBP, CCL4, CCL3, CCL8 \nLayers:\n counts, data, scale.data \n\n$SCT\nSCTAssay data with 13695 features for 14782 cells, and 1 SCTModel(s) \nTop 10 variable features:\n IGKC, FTL, CCL8, CCL2, GNLY, CXCL10, CCL7, IGLC2, CCL4, CCL3 \n\n   rank  ctrl   stim\n1     1   FTL   IGKC\n2     2  CCL2    FTL\n3     3  IGKC   CCL8\n4     4  GNLY   CCL2\n5     5 IGLC2   GNLY\n6     6  CCL3 CXCL10\n7     7 TIMP1   CCL7\n8     8  IGHM  IGLC2\n9     9  CCL4   CCL4\n10   10  PPBP   CCL3\n2457 of the 3000 most variable genes are the same in both samples",
+      "tables": "27e3d1a8418dd832"
+    },
+    "scanpy-variable": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "0.5.3",
+      "system": "win32 x64",
+      "inputs": "0e1ef101ea5081c4",
+      "seconds": 23.1,
+      "output": "14065 genes in 29629 cells\n      gene      mean     variance  standardized\n0      HBB  0.817915   582.874263     16.448070\n1     CCL3  1.277330    54.342452     14.384251\n2     CCL4  1.217726    52.017026     14.179053\n3   CCL4L2  0.354315    12.645889     15.188427\n4     CCL7  1.167944    51.594516     13.326899\n5      TXN  1.858990    78.261403     12.220406\n6     HBA2  0.175065    38.891553     12.587378\n7     PPBP  0.208006     4.736704     12.280594\n8     CCL2  6.248507   494.918025     11.822295\n9     IGKC  2.069763  1368.341292     11.501020\n10    VMO1  0.389821     6.319886      9.281720\n11  CXCL10  9.632758  1042.929831     11.056018\n12    HBA1  0.074488     8.211442      9.165794\n13   IGLC2  0.352864   321.951661      9.724873\n14    CCL8  4.832698   394.562025      8.112203\n   component        sd\n0          1  4.424130\n1          2  2.733067\n2          3  1.746071\n3          4  1.489951\n4          5  1.157599\n5          6  1.056725\n6          7  0.992443\n7          8  0.946125\n8          9  0.902420\n9         10  0.757147\n                    cell   s_score  g2m_score phase\n0  ctrl_AAACATACAATGCC-1  0.008521   0.016462   G2M\n1  ctrl_AAACATACATTTCC-1  0.002593   0.007841   G2M\n2  ctrl_AAACATACCAGAAA-1 -0.007256  -0.018291    G1\n3  ctrl_AAACATACCAGCTA-1 -0.013661   0.001562   G2M\n4  ctrl_AAACATACCATGCA-1  0.013474  -0.027313     S\n5  ctrl_AAACATACCTCGCT-1  0.013409  -0.011188     S\n            share     value\n0           least  0.000000\n1  first quartile  0.014379\n2          median  0.019930\n3            mean  0.021389\n4  third quartile  0.026692\n5            most  0.144643\n         group          kind  cells\n0           G1         phase  12768\n1          G2M         phase   6887\n2            S         phase   9974\n3          Low  mitochondria   7443\n4       Medium  mitochondria   7325\n5  Medium high  mitochondria   7459\n6         High  mitochondria   7402\nScanpy has no SCTransform. The course goes on in Python with scVI, which starts from the counts.",
+      "tables": "d5ec3c9070d20fce"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "variable_genes.csv",
+        "column": "mean",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 5.215050150074313e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "variable_genes.csv",
+        "column": "variance",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 1.767703693931705e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "variable_genes.csv",
+        "column": "standardized",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 1.1671823817221826e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "sd",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.079795306848865e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "s_score",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 7.063197235195271e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "g2m_score",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.59898289317767e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "phase",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "mito.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1513423959075697e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "kind",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "cells",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sct_genes.csv",
+        "column": "ctrl",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "sct_genes.csv",
+        "column": "stim",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-variable": [
+      {
+        "table": "variable_genes.csv",
+        "column": "mean",
+        "rows": 17,
+        "same": 13,
+        "share": 0.7647058823529411,
+        "typical": 0,
+        "worst": {
+          "row": "CXCL1",
+          "ours": 0.08552431739174457,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "variable_genes.csv",
+        "column": "variance",
+        "rows": 17,
+        "same": 13,
+        "share": 0.7647058823529411,
+        "typical": 1.918974181187445e-13,
+        "worst": {
+          "row": "CXCL1",
+          "ours": 1.6249926211613326,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "variable_genes.csv",
+        "column": "standardized",
+        "rows": 17,
+        "same": 1,
+        "share": 0.058823529411764705,
+        "typical": 0.16596146420077948,
+        "worst": {
+          "row": "CXCL1",
+          "ours": 11.24962948935528,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "components.csv",
+        "column": "sd",
+        "rows": 10,
+        "same": 0,
+        "share": 0,
+        "typical": 0.6039503128828237,
+        "worst": {
+          "row": "10",
+          "ours": 2.049444229229487,
+          "theirs": 0.75714666
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "scores.csv",
+        "column": "s_score",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.803241686242687,
+        "worst": {
+          "row": "ctrl_AAACATACATTTCC-1",
+          "ours": 0.02661900246498968,
+          "theirs": 0.0025926166771229157
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "scores.csv",
+        "column": "g2m_score",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.8480338657775893,
+        "worst": {
+          "row": "ctrl_AAACATACCTCGCT-1",
+          "ours": 0.01685778278665287,
+          "theirs": -0.011187730883161528
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "scores.csv",
+        "column": "phase",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "mito.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.0894652582137065e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "kind",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "cells",
+        "rows": 7,
+        "same": 4,
+        "share": 0.5714285714285714,
+        "typical": 0,
+        "worst": {
+          "row": "G2M",
+          "ours": 9882,
+          "theirs": 6887
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "variable_genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/variable_genes.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-variable_genes.png"
+      },
+      "scanpy-variable": {
+        "state": "SAVED",
+        "file": "figures/scanpy-variable-variable_genes.png"
+      }
+    },
+    "pca_sample.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_sample.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca_sample.png"
+      },
+      "scanpy-variable": {
+        "state": "SAVED",
+        "file": "figures/scanpy-variable-pca_sample.png"
+      }
+    },
+    "pca_phase.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_phase.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca_phase.png"
+      },
+      "scanpy-variable": {
+        "state": "SAVED",
+        "file": "figures/scanpy-variable-pca_phase.png"
+      }
+    },
+    "pca_phase_split.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_phase_split.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca_phase_split.png"
+      },
+      "scanpy-variable": {
+        "state": "SAVED",
+        "file": "figures/scanpy-variable-pca_phase_split.png"
+      }
+    },
+    "pca_mito.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_mito.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca_mito.png"
+      },
+      "scanpy-variable": {
+        "state": "SAVED",
+        "file": "figures/scanpy-variable-pca_mito.png"
+      }
+    },
+    "pca_mito_split.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_mito_split.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca_mito_split.png"
+      },
+      "scanpy-variable": {
+        "state": "SAVED",
+        "file": "figures/scanpy-variable-pca_mito_split.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "43f10ef2e053d56f"
+  },
+  "problems": []
+}
