@@ -1,0 +1,85 @@
+# Look inside a Seurat object: its cells, genes, groups, assays, layers and components, and the plots it can draw.
+import "singlecell" as sc
+
+let file = "data/seurat_integrated.rds"
+let object = sc.load_seurat(file)
+let cells = object.obs |> to_records()
+let group = cells |> map(|c| c["integrated_snn_res.0.8"])
+let sample = cells |> map(|c| c.sample)
+let order = range(1, len(set(group)) + 1) |> map(|k| str(k))
+
+# List the cells and the genes.
+println(object.barcodes |> take(6))
+println(f"the cells of the table are the cells of the counts: {(cells |> map(|c| c.rowname)) == object.barcodes}")
+println(object.genes |> take(6))
+println(f"{object.n_genes} genes, {object.n_cells} cells")
+
+# Rename the groups.
+println(group |> take(6))
+let names = {"2": "CD14+ monocytes", "4": "CD14+ monocytes", "10": "FCGR3A+ monocytes"}
+let celltype = group |> map(|g| if contains(keys(names), g) { names[g] } else { g })
+let many = frequencies(celltype)
+let named = keys(many) |> map(|k| {celltype: k, cells: many[k]}) |> sort_by(|r| 0 - r.cells) |> to_table()
+println(named)
+named |> write_csv("named.csv")
+
+# Change the variable genes.
+let joined = sc.seurat_layer(file, "integrated", "data")
+println(joined.genes |> take(6))
+let kept = joined.genes |> filter(|g| !starts_with(g, "MT-"))
+println(f"{len(joined.genes)} variable genes, {len(kept)} without the mitochondrial ones")
+
+# Go through the assays and layers.
+let sct = sc.seurat_layer(file, "SCT", "data")
+let assays = [{assay: "RNA", genes: object.n_genes, cells: object.n_cells}, {assay: "SCT", genes: len(sct.genes), cells: len(sct.cells)}, {assay: "integrated", genes: len(joined.genes), cells: len(joined.cells)}] |> to_table()
+println(assays)
+assays |> write_csv("assays.csv")
+range(0, 5) |> each(|g| println(f"{object.genes[g]}: {range(0, 5) |> map(|c| sparse_get(object.matrix, c, g))}"))
+let normal = sc.normalize(object)
+let rna = sc.gene_values(normal, "PTPRC")
+let both = sc.layer_values(joined, "PTPRC")
+let fetched = range(0, 6) |> map(|i| {cell: object.barcodes[i], rna: rna[i], integrated: both[i], sample: sample[i]}) |> to_table()
+println(fetched)
+fetched |> write_csv("ptprc.csv")
+
+# Read the components and the map.
+object.pca_scores |> take(5) |> each(|s| println(s |> take(5)))
+let weights = range(0, 5) |> map(|i| {gene: object.pca_genes[i], PC_1: object.pca_loadings[i][0], PC_2: object.pca_loadings[i][1], PC_3: object.pca_loadings[i][2], PC_4: object.pca_loadings[i][3], PC_5: object.pca_loadings[i][4]}) |> to_table()
+println(weights)
+weights |> write_csv("weights.csv")
+println(object.umap |> take(6))
+
+# Draw the cells on the map.
+let renamed = ["CD14+ monocytes", "FCGR3A+ monocytes"] + (order |> filter(|g| !contains(keys(names), g)))
+sc.seurat_dim_plot(object.umap, celltype, "Seurat clusters", {order: renamed, axis: "umap", title_align: "left"}) |> save_png("map.png")
+sc.seurat_dim_plot(object.umap, sample, "sample", {axis: "umap"}) |> save_png("map_by_sample.png")
+sc.seurat_dim_plot(object.umap, cells |> map(|c| c.Phase), "Phase", {axis: "umap", split_by: sample, width: 800}) |> save_png("map_phase_split.png")
+
+# Draw genes on the map.
+let two = ["FCGR3A", "MS4A7"]
+let levels = two |> map(|g| sc.gene_values(normal, g))
+sc.seurat_feature_plots(object.umap, levels, two, {axis: "umap"}) |> save_png("genes.png")
+sc.seurat_feature_plots(object.umap, levels, two, {axis: "umap", order: true, min_quantile: 0.1}) |> save_png("genes_ordered.png")
+sc.seurat_feature_plot(object.umap, levels[0], "FCGR3A", {axis: "umap", order: true, min_quantile: 0.1, groups: group, label_size: 3, label_halo: "white"}) |> save_png("gene_labelled.png")
+
+# Compare two values, and two cells.
+sc.seurat_scatter(sc.gene_values(normal, "MT-ND5"), cells |> map(|c| c.mitoRatio), "MT-ND5", "mitoRatio", {groups: group, order: order, title: "MitoRatio vs MT-ND5 expression"}) |> save_png("scatter.png")
+range(0, 2) |> each(|i| println(f"{object.barcodes[i]}: {sample[i]}, {celltype[i]}"))
+let one = sc.cell_values(normal, object.barcodes[0])
+let other = sc.cell_values(normal, object.barcodes[1])
+sc.seurat_scatter(one, other, object.barcodes[0], object.barcodes[1]) |> save_png("two_cells.png")
+let pair = [{what: "genes seen in the first", value: one |> count_if(|v| v > 0)}, {what: "genes seen in the second", value: other |> count_if(|v| v > 0)},
+    {what: "genes seen in both", value: range(0, len(one)) |> count_if(|i| one[i] > 0 && other[i] > 0)}, {what: "correlation", value: cor(one, other)}] |> to_table()
+println(pair)
+pair |> write_csv("pair.csv")
+
+# Compare the groups.
+let level = |genes| genes |> map(|g| sc.gene_values(normal, g))
+sc.seurat_violin_plots(level(["CD14", "CD79A"]), group, ["CD14", "CD79A"], {order: order, width: 900}) |> save_png("violins.png")
+let four = ["IFIT1", "CD53", "CD52", "CXCL8"]
+sc.seurat_violin_plots(level(four), sample, four, {columns: 2, points: false}) |> save_png("violins_sample.png")
+sc.seurat_ridge_plot(level(["CD3D"])[0], group, "CD3D", {order: order}) |> save_png("ridges.png")
+let scaled = sc.seurat_layer(file, "integrated", "scale.data")
+sc.seurat_dim_heatmap(transpose(scaled.values), scaled.genes, object.pca_scores, object.pca_loadings, {features: 10}) |> save_png("component_heatmap.png")
+let markers = ["CD14", "FCGR3A", "FCER1A", "IL3RA", "CD79A", "CD3D"]
+sc.seurat_group_heatmap(markers |> map(|g| sc.layer_values(scaled, g)), markers, group, {order: order}) |> save_png("heatmap.png")

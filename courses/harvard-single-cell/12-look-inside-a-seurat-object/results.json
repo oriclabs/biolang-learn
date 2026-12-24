@@ -1,0 +1,277 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.2",
+      "build": "sc-notebooks e3d3927e",
+      "system": "win32 x64",
+      "inputs": "1aa113f951719cc7",
+      "seconds": 151.6,
+      "output": "[ctrl_AAACATACAATGCC-1, ctrl_AAACATACATTTCC-1, ctrl_AAACATACCAGAAA-1, ctrl_AAACATACCAGCTA-1, ctrl_AAACATACCATGCA-1, ctrl_AAACATACCTCGCT-1]\nthe cells of the table are the cells of the counts: true\n[AL627309.1, AL669831.5, LINC00115, FAM41C, NOC2L, KLHL17]\n14065 genes, 29629 cells\n[3, 2, 4, 4, 6, 2]\nTable: 15 rows x 2 cols\n celltype          | cells\n <str>             | <int>\n ------------------+------\n CD14+ monocytes   | 6699 \n 1                 | 5378 \n 3                 | 3294 \n 5                 | 2653 \n 6                 | 2144 \n 7                 | 1818 \n 8                 | 1712 \n 9                 | 1490 \n FCGR3A+ monocytes | 1229 \n 11                | 1174 \n 12                | 913  \n 13                | 463  \n 14                | 296  \n 15                | 242  \n 16                | 124  \n\n[IGKC, CCL2, FTL, GNLY, IGLC2, TIMP1]\n3000 variable genes, 2993 without the mitochondrial ones\nTable: 3 rows x 3 cols\n assay      | genes | cells\n <str>      | <int> | <int>\n -----------+-------+------\n RNA        | 14065 | 29629\n SCT        | 14065 | 29629\n integrated | 3000  | 29629\n\nAL627309.1: [0.0, 0.0, 0.0, 0.0, 0.0]\nAL669831.5: [0.0, 0.0, 0.0, 0.0, 0.0]\nLINC00115: [0.0, 0.0, 0.0, 0.0, 0.0]\nFAM41C: [0.0, 0.0, 0.0, 0.0, 0.0]\nNOC2L: [0.0, 0.0, 0.0, 0.0, 0.0]\nTable: 6 rows x 4 cols\n cell                  | rna                | integrated           | sample\n <str>                 | <dbl>              | <dbl>                | <str> \n ----------------------+--------------------+----------------------+-------\n ctrl_AAACATACAATGCC-1 | 2.2546989569281095 | 0.5054888817544151   | ctrl  \n ctrl_AAACATACATTTCC-1 | 1.4353283831214156 | -0.3728977547297889  | ctrl  \n ctrl_AAACATACCAGAAA-1 | 1.584935351604316  | -0.20651451353840689 | ctrl  \n ctrl_AAACATACCAGCTA-1 | 1.4030247893791001 | -0.3364206643109227  | ctrl  \n ctrl_AAACATACCATGCA-1 | 2.667563271085006  | 0.8191526799125898   | ctrl  \n ctrl_AAACATACCTCGCT-1 | 0.0                | -0.9083391274059116  | ctrl  \n\n[15.692876153436101, 2.6566245833264275, 5.004650661790706, 1.9641882763680982, 0.8611551527549786]\n[-23.273485766338123, 6.131797566709936, -5.422277906375868, -3.5449274375933717, 0.2811354805306889]\n[-30.27534601343454, -1.2005862941152985, 6.601649071943471, 1.1241205473589657, -7.699480221881125]\n[-20.90689629890719, -2.9572688063198123, 5.6598662266790365, 3.8507348361117004, -11.592827231272425]\n[0.5971309475583797, -2.504692218055284, -5.705362316565399, 24.397053389617085, -2.390498708680539]\nTable: 5 rows x 6 cols\n gene  | PC_1                 | PC_2                  | PC_3                 | PC_4                 | PC_5                \n <str> | <dbl>                | <dbl>                 | <dbl>                | <dbl>                | <dbl>               \n ------+----------------------+-----------------------+----------------------+----------------------+---------------------\n IGKC  | 0.02115401962872416  | 0.11183166547482391   | -0.23803436034364273 | -0.09610020661092472 | -0.080849809176471  \n CCL2  | -0.13657563248867566 | 0.0009853377467163489 | 0.0769783901843072   | 0.02457262881381827  | -0.2552955190691364 \n FTL   | -0.408986178822056   | 0.03968290175086673   | 0.08317972693580537  | 0.006851558511455281 | -0.16436848511230398\n GNLY  | 0.015505706925457222 | -0.3495299681384139   | -0.06853940061252033 | -0.11885039716810918 | -0.05920142024929279\n IGLC2 | 0.007101128412053965 | 0.03742148008200916   | -0.07382057694289065 | -0.03365478655081259 | -0.01937533669294237\n\n[[7.180772622645323, 1.0550556239091655], [-8.677254835545595, 0.7604160961114664], [-10.293032804905947, 4.084750777145555], [-8.619979063450868, 4.453826790710618], [6.976209481776182, -4.58656036291487], [-9.583502928196962, 1.6212997492753765]]\nctrl_AAACATACAATGCC-1: ctrl, 3\nctrl_AAACATACATTTCC-1: ctrl, CD14+ monocytes\nTable: 4 rows x 2 cols\n what                     | value              \n <str>                    | <dbl>              \n -------------------------+--------------------\n genes seen in the first  | 874                \n genes seen in the second | 895                \n genes seen in both       | 282                \n correlation              | 0.43970926109500447",
+      "tables": "957e0d39ed32af20"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "7e9b536c52811bc5",
+      "seconds": 42.9,
+      "output": "An object of class Seurat \n31130 features across 29629 samples within 3 assays \nActive assay: integrated (3000 features, 3000 variable features)\n 2 layers present: data, scale.data\n 2 other assays present: RNA, SCT\n 2 dimensional reductions calculated: pca, umap\n[1] \"ctrl_AAACATACAATGCC-1\" \"ctrl_AAACATACATTTCC-1\" \"ctrl_AAACATACCAGAAA-1\"\n[4] \"ctrl_AAACATACCAGCTA-1\" \"ctrl_AAACATACCATGCA-1\" \"ctrl_AAACATACCTCGCT-1\"\n[1] \"ctrl_AAACATACAATGCC-1\" \"ctrl_AAACATACATTTCC-1\" \"ctrl_AAACATACCAGAAA-1\"\n[4] \"ctrl_AAACATACCAGCTA-1\" \"ctrl_AAACATACCATGCA-1\" \"ctrl_AAACATACCTCGCT-1\"\n[1] TRUE\n[1] \"IGKC\"  \"CCL2\"  \"FTL\"   \"GNLY\"  \"IGLC2\" \"TIMP1\"\n[1] \"IGKC\"  \"CCL2\"  \"FTL\"   \"GNLY\"  \"IGLC2\" \"TIMP1\"\n[1]  3000 29629\nctrl_AAACATACAATGCC-1 ctrl_AAACATACATTTCC-1 ctrl_AAACATACCAGAAA-1 \n                    3                     2                     4 \nctrl_AAACATACCAGCTA-1 ctrl_AAACATACCATGCA-1 ctrl_AAACATACCTCGCT-1 \n                    4                     6                     2 \nLevels: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16\n            celltype cells\n1    CD14+ monocytes  6699\n2                  1  5378\n3                  3  3294\n4                  5  2653\n5                  6  2144\n6                  7  1818\n7                  8  1712\n8                  9  1490\n9  FCGR3A+ monocytes  1229\n10                11  1174\n11                12   913\n12                13   463\n13                14   296\n14                15   242\n15                16   124\n[1] \"IGKC\"  \"CCL2\"  \"FTL\"   \"GNLY\"  \"IGLC2\" \"TIMP1\"\n3000 variable genes, 2993 without the mitochondrial ones\n[1] \"integrated\"\n       assay genes cells                 layers\n1        RNA 14065 29629 scale.data data counts\n2        SCT 14065 29629 counts data scale.data\n3 integrated  3000 29629        data scale.data\n5 x 5 sparse Matrix of class \"dgCMatrix\"\n           ctrl_AAACATACAATGCC-1 ctrl_AAACATACATTTCC-1 ctrl_AAACATACCAGAAA-1\nAL627309.1                     .                     .                     .\nAL669831.5                     .                     .                     .\nLINC00115                      .                     .                     .\nFAM41C                         .                     .                     .\nNOC2L                          .                     .                     .\n           ctrl_AAACATACCAGCTA-1 ctrl_AAACATACCATGCA-1\nAL627309.1                     .                     .\nAL669831.5                     .                     .\nLINC00115                      .                     .\nFAM41C                         .                     .\nNOC2L                          .                     .\n                   cell      rna integrated sample\n1 ctrl_AAACATACAATGCC-1 2.254699  0.5054889   ctrl\n2 ctrl_AAACATACATTTCC-1 1.435328 -0.3728978   ctrl\n3 ctrl_AAACATACCAGAAA-1 1.584935 -0.2065145   ctrl\n4 ctrl_AAACATACCAGCTA-1 1.403025 -0.3364207   ctrl\n5 ctrl_AAACATACCATGCA-1 2.667563  0.8191527   ctrl\n6 ctrl_AAACATACCTCGCT-1 0.000000 -0.9083391   ctrl\n                             PC_1      PC_2      PC_3      PC_4        PC_5\nctrl_AAACATACAATGCC-1  15.6928762  2.656625  5.004651  1.964188   0.8611552\nctrl_AAACATACATTTCC-1 -23.2734858  6.131798 -5.422278 -3.544927   0.2811355\nctrl_AAACATACCAGAAA-1 -30.2753460 -1.200586  6.601649  1.124121  -7.6994802\nctrl_AAACATACCAGCTA-1 -20.9068963 -2.957269  5.659866  3.850735 -11.5928272\nctrl_AAACATACCATGCA-1   0.5971309 -2.504692 -5.705362 24.397053  -2.3904987\n              PC_1          PC_2        PC_3         PC_4        PC_5\nIGKC   0.021154020  0.1118316655 -0.23803436 -0.096100207 -0.08084981\nCCL2  -0.136575632  0.0009853377  0.07697839  0.024572629 -0.25529552\nFTL   -0.408986179  0.0396829018  0.08317973  0.006851559 -0.16436849\nGNLY   0.015505707 -0.3495299681 -0.06853940 -0.118850397 -0.05920142\nIGLC2  0.007101128  0.0374214801 -0.07382058 -0.033654787 -0.01937534\n                          umap_1     umap_2\nctrl_AAACATACAATGCC-1   7.180773  1.0550556\nctrl_AAACATACATTTCC-1  -8.677255  0.7604161\nctrl_AAACATACCAGAAA-1 -10.293033  4.0847508\nctrl_AAACATACCAGCTA-1  -8.619979  4.4538268\nctrl_AAACATACCATGCA-1   6.976209 -4.5865604\nctrl_AAACATACCTCGCT-1  -9.583503  1.6212997\n                      sample        celltype\nctrl_AAACATACAATGCC-1   ctrl               3\nctrl_AAACATACATTTCC-1   ctrl CD14+ monocytes\n                      what       value\n1  genes seen in the first 874.0000000\n2 genes seen in the second 895.0000000\n3       genes seen in both 282.0000000\n4              correlation   0.4397093",
+      "tables": "cee2e35f5b5f18e5"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "named.csv",
+        "column": "cells",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "assays.csv",
+        "column": "genes",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "assays.csv",
+        "column": "cells",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ptprc.csv",
+        "column": "rna",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.4982973157464776e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "ptprc.csv",
+        "column": "integrated",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.889024335198667e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "ptprc.csv",
+        "column": "sample",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "weights.csv",
+        "column": "PC_1",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.4543938755010044e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "weights.csv",
+        "column": "PC_2",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 6.99434123791683e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "weights.csv",
+        "column": "PC_3",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 4.0495795655614045e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "weights.csv",
+        "column": "PC_4",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 4.123570294187284e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "weights.csv",
+        "column": "PC_5",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.688619055937946e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pair.csv",
+        "column": "value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "map.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map.png"
+      }
+    },
+    "map_by_sample.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map_by_sample.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map_by_sample.png"
+      }
+    },
+    "map_phase_split.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map_phase_split.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map_phase_split.png"
+      }
+    },
+    "genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/genes.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-genes.png"
+      }
+    },
+    "genes_ordered.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/genes_ordered.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-genes_ordered.png"
+      }
+    },
+    "gene_labelled.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/gene_labelled.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-gene_labelled.png"
+      }
+    },
+    "scatter.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/scatter.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-scatter.png"
+      }
+    },
+    "two_cells.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/two_cells.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-two_cells.png"
+      }
+    },
+    "violins.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/violins.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-violins.png"
+      }
+    },
+    "violins_sample.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/violins_sample.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-violins_sample.png"
+      }
+    },
+    "ridges.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ridges.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-ridges.png"
+      }
+    },
+    "component_heatmap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/component_heatmap.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-component_heatmap.png"
+      }
+    },
+    "heatmap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-heatmap.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "efa7f5ca72ceb99c"
+  },
+  "problems": []
+}
