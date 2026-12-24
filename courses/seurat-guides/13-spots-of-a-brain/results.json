@@ -1,0 +1,298 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.1",
+      "build": "rds-wrappers 31a60991",
+      "system": "win32 x64",
+      "inputs": "830e545348a61ecb",
+      "seconds": 65.6,
+      "output": "31053 genes in 2696 spots\nTable: 15 rows x 5 cols\n gene    | avg_log2FC          | pct.1 | pct.2 | p_val_adj\n <str>   | <dbl>               | <dbl> | <dbl> | <dbl>    \n --------+---------------------+-------+-------+----------\n Calb2   | 3.0207568825283255  | 1.0   | 0.575 | 5.251e-55\n Camk2n1 | -1.8162384293790232 | 1.0   | 1.0   | 3.238e-51\n Slc6a11 | 2.251784733610073   | 0.995 | 0.845 | 3.382e-50\n Ckb     | 0.7295440373153088  | 1.0   | 1.0   | 1.253e-49\n Doc2g   | 3.007914296259189   | 0.981 | 0.472 | 4.873e-48\n Camk2a  | -2.0059873132499417 | 0.985 | 1.0   | 7.783e-48\n Nrgn    | -1.8161740429184023 | 0.981 | 1.0   | 1.974e-46\n Th      | 3.5911294715726436  | 0.927 | 0.254 | 4.078e-46\n Cdhr1   | 2.860765039891444   | 0.981 | 0.435 | 2.754e-45\n Fabp7   | 2.7151817225238504  | 1.0   | 0.943 | 4.638e-43\n Bc1     | -1.8743334450022306 | 1.0   | 1.0   | 5.339e-43\n Cplx2   | -1.7082597956114085 | 0.898 | 1.0   | 3.243e-42\n Slc1a2  | -1.1293693167228316 | 1.0   | 1.0   | 1.266e-41\n Gad1    | 1.3502317465917772  | 1.0   | 0.995 | 1.521e-40\n Fth1    | -0.7195206641155689 | 1.0   | 1.0   | 1.478e-39",
+      "tables": "abff5a6fa3869d51"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "26b90c675051533c",
+      "seconds": 146.9,
+      "output": "31053 genes in 2696 spots",
+      "tables": "130c8f09e7ba7e69"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "spots.csv",
+        "column": "x",
+        "rows": 2696,
+        "same": 2696,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spots.csv",
+        "column": "y",
+        "rows": 2696,
+        "same": 2696,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spots.csv",
+        "column": "counts",
+        "rows": 2696,
+        "same": 2696,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "variable_genes.csv",
+        "column": "gene",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "spots",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "avg_log2FC",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 9.893025876465213e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "pct.1",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "pct.2",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "p_val_adj",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 1.059808198985523e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "spatial_genes.csv",
+        "column": "morans_i",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 5.19342411734762e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "cortex.csv",
+        "column": "spots",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "both.csv",
+        "column": "anterior",
+        "rows": 22,
+        "same": 12,
+        "share": 0.5454545454545454,
+        "typical": 0,
+        "worst": {
+          "row": "8",
+          "ours": 21,
+          "theirs": 0
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "both.csv",
+        "column": "posterior",
+        "rows": 22,
+        "same": 10,
+        "share": 0.45454545454545453,
+        "typical": 0.004608294930875576,
+        "worst": {
+          "row": "4",
+          "ours": 0,
+          "theirs": 246
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      }
+    ]
+  },
+  "figures": {
+    "depth.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-depth.png"
+      }
+    },
+    "depth-map.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth-map.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-depth-map.png"
+      }
+    },
+    "two-genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/two-genes.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-two-genes.png"
+      }
+    },
+    "sizes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sizes.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-sizes.png"
+      }
+    },
+    "map.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map.png"
+      }
+    },
+    "tissue.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tissue.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-tissue.png"
+      }
+    },
+    "each-group.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/each-group.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-each-group.png"
+      }
+    },
+    "markers.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/markers.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-markers.png"
+      }
+    },
+    "spatial-genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/spatial-genes.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-spatial-genes.png"
+      }
+    },
+    "cortex.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cortex.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-cortex.png"
+      }
+    },
+    "both-map.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/both-map.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-both-map.png"
+      }
+    },
+    "both-tissue.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/both-tissue.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-both-tissue.png"
+      }
+    },
+    "both-genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/both-genes.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-both-genes.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "91b562730a5a64d9"
+  },
+  "problems": []
+}
