@@ -1,0 +1,204 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.2",
+      "build": "sc-notebooks a4b084b3",
+      "system": "win32 x64",
+      "inputs": "2ddea194b803e684",
+      "seconds": 200.1,
+      "output": "14065 genes in 29629 cells\n29629 cells joined with 19232 pairs of best buddies\nTable: 10 rows x 3 cols\n component | positive                        | negative                              \n <str>     | <str>                           | <str>                                 \n ----------+---------------------------------+---------------------------------------\n PC_1      | RPL3 RPL13 RPS6 RPS18 RPL10     | FTL TIMP1 FTH1 C15orf48 CXCL8         \n PC_2      | GNLY CCL5 NKG7 GZMB FGFBP2      | CD74 IGHM IGKC HLA-DRA CD79A          \n PC_3      | TRAC FTL CCL2 PABPC1 S100A8     | CD74 IGKC HLA-DRA IGHM HLA-DRB1       \n PC_4      | CD74 IGHM CCL5 GNLY IGKC        | HSPB1 CACYBP HSPH1 HSP90AB1 HSPA8     \n PC_5      | VMO1 FCGR3A MS4A7 TIMP1 TNFSF10 | CCL2 FTL CXCL8 S100A8 S100A9          \n PC_6      | IGHM IGKC CD79A CCL2 MS4A1      | HLA-DQA1 TXN HLA-DRA HLA-DPA1 HLA-DRB1\n PC_7      | TIMP1 LYZ S100A8 IGHM MARCKSL1  | CCL2 CCL3 CCL4 CCL4L2 MIR155HG        \n PC_8      | CCL2 LGALS3 FTL ISG15 CTSL      | CCL3 CCL4 CXCL8 IL1B CCL4L2           \n PC_9      | CCL2 HSPA1A HSPB1 CD74 HLA-DPB1 | NME1 MIR155HG S100A8 TIMP1 HERPUD1    \n PC_10     | CCL2 CREM ANXA1 FTH1 CXCR4      | GNLY S100A8 TIMP1 GZMB S100A9         \n\nTable: 10 rows x 2 cols\n component | sd                \n <int>     | <dbl>             \n ----------+-------------------\n 1         | 13.33638143775751 \n 2         | 7.156686257356013 \n 3         | 6.434640340555971 \n 4         | 5.915066722510691 \n 5         | 4.939878506768609 \n 6         | 4.077444802162018 \n 7         | 3.569763058316731 \n 8         | 3.271176347439388 \n 9         | 3.2005982894803284\n 10        | 3.124603285532117 \n\n1112033 links between cells\nTable: 5 rows x 2 cols\n resolution | groups\n <dbl>      | <int> \n -----------+-------\n 0.4        | 13    \n 0.6        | 14    \n 0.8        | 16    \n 1.0        | 19    \n 1.4        | 25    \n\nTable: 16 rows x 2 cols\n group | cells\n <int> | <int>\n ------+------\n 1     | 4143 \n 2     | 3913 \n 3     | 2848 \n 4     | 2799 \n 5     | 2622 \n 6     | 2384 \n 7     | 2173 \n 8     | 1860 \n 9     | 1644 \n 10    | 1536 \n 11    | 1215 \n 12    | 1172 \n 13    | 465  \n 14    | 464  \n 15    | 267  \n 16    | 124",
+      "tables": "0ef1f0d4eaa2fe8d"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "3227393df55efcb2",
+      "seconds": 793.6,
+      "output": "An object of class Seurat \n14065 features across 29629 samples within 1 assay \nActive assay: RNA (14065 features, 0 variable features)\n 1 layer present: counts\n[1] 1\n[1] 2\nAn object of class Seurat \n31130 features across 29629 samples within 3 assays \nActive assay: integrated (3000 features, 3000 variable features)\n 2 layers present: data, scale.data\n 2 other assays present: RNA, SCT\n 1 dimensional reduction calculated: pca\nPC_ 1 \nPositive:  RPL3, RPL13, RPS6, RPS18, RPL10 \nNegative:  FTL, TIMP1, FTH1, C15orf48, CXCL8 \nPC_ 2 \nPositive:  GNLY, CCL5, NKG7, GZMB, FGFBP2 \nNegative:  CD74, IGHM, IGKC, HLA-DRA, CD79A \nPC_ 3 \nPositive:  TRAC, FTL, CCL2, PABPC1, S100A8 \nNegative:  CD74, IGKC, HLA-DRA, IGHM, HLA-DRB1 \nPC_ 4 \nPositive:  CD74, IGHM, CCL5, GNLY, IGKC \nNegative:  HSPB1, CACYBP, HSPH1, HSP90AB1, HSPA8 \nPC_ 5 \nPositive:  VMO1, FCGR3A, MS4A7, TIMP1, TNFSF10 \nNegative:  CCL2, FTL, CXCL8, S100A8, S100A9 \nPC_ 6 \nPositive:  IGHM, IGKC, CD79A, CCL2, MS4A1 \nNegative:  HLA-DQA1, TXN, HLA-DRA, HLA-DPA1, HLA-DRB1 \nPC_ 7 \nPositive:  TIMP1, LYZ, S100A8, IGHM, MARCKSL1 \nNegative:  CCL2, CCL3, CCL4, CCL4L2, MIR155HG \nPC_ 8 \nPositive:  CCL2, LGALS3, FTL, ISG15, CTSL \nNegative:  CCL3, CCL4, CXCL8, IL1B, CCL4L2 \nPC_ 9 \nPositive:  CCL2, HSPA1A, HSPB1, CD74, HLA-DPB1 \nNegative:  NME1, MIR155HG, S100A8, TIMP1, HERPUD1 \nPC_ 10 \nPositive:  CCL2, CREM, ANXA1, FTH1, CXCR4 \nNegative:  GNLY, S100A8, TIMP1, GZMB, S100A9 \n   component        sd\n1          1 13.336371\n2          2  7.156686\n3          3  6.434642\n4          4  5.915066\n5          5  4.939878\n6          6  4.077444\n7          7  3.569762\n8          8  3.271177\n9          9  3.200594\n10        10  3.124597\n$integrated_nn\nA Graph object containing 29629 cells\n$integrated_snn\nA Graph object containing 29629 cells\n  resolution groups\n1        0.4     12\n2        0.6     14\n3        0.8     17\n4        1.0     19\n5        1.4     25\n   group cells\n1      1  3923\n2      2  3651\n3      3  3244\n4      4  2785\n5      5  2752\n6      6  2330\n7      7  2158\n8      8  1841\n9      9  1479\n10    10  1214\n11    11  1191\n12    12  1044\n13    13   901\n14    14   453\n15    15   281\n16    16   258\n17    17   124",
+      "tables": "b6eb4c5639f05b8e"
+    },
+    "scvi": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.5.3",
+      "system": "win32 x64",
+      "inputs": "4c63e5203a469b7e",
+      "seconds": 526,
+      "output": "14065 genes in 29629 cells\nPairwiseArrays with keys: 'scvi_distances', 'scvi_connectivities'\n   resolution  groups\n0         0.4      11\n1         0.6      12\n2         0.8      13\n3         1.0      19\n4         1.4      24\n    group  cells\n0       1   6950\n1       9   5548\n2       2   4092\n3       8   2890\n4       5   2356\n5       4   2063\n6       3   1854\n7      10   1655\n8      12   1131\n9       7    428\n10     13    317\n11     11    189\n12      6    156",
+      "tables": "c8d35d93ad75f5d9"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "genes.csv",
+        "column": "positive",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "negative",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 40,
+        "same": 40,
+        "share": 1,
+        "typical": 2.2728532530388633e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "groups",
+        "rows": 5,
+        "same": 3,
+        "share": 0.6,
+        "typical": 0,
+        "worst": {
+          "row": "0.4",
+          "ours": 13,
+          "theirs": 12
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "sizes.csv",
+        "column": "cells",
+        "rows": 17,
+        "same": 0,
+        "share": 0,
+        "typical": 0.05310161718561429,
+        "worst": {
+          "row": "17",
+          "ours": null,
+          "theirs": 124
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      }
+    ],
+    "scvi": [
+      {
+        "table": "groups.csv",
+        "column": "groups",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.15384615384615385,
+        "worst": {
+          "row": "1",
+          "ours": 19,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "sizes.csv",
+        "column": "cells",
+        "rows": 16,
+        "same": 0,
+        "share": 0,
+        "typical": 0.34901685393258425,
+        "worst": {
+          "row": "14",
+          "ours": 464,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "heatmap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-heatmap.png"
+      }
+    },
+    "elbow.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/elbow.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-elbow.png"
+      },
+      "scvi": {
+        "state": "SAVED",
+        "file": "figures/scvi-elbow.png"
+      }
+    },
+    "map_sample.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map_sample.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map_sample.png"
+      },
+      "scvi": {
+        "state": "SAVED",
+        "file": "figures/scvi-map_sample.png"
+      }
+    },
+    "map_0.8.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map_0.8.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map_0.8.png"
+      },
+      "scvi": {
+        "state": "SAVED",
+        "file": "figures/scvi-map_0.8.png"
+      }
+    },
+    "map_0.4.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map_0.4.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map_0.4.png"
+      },
+      "scvi": {
+        "state": "SAVED",
+        "file": "figures/scvi-map_0.4.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "fae4d1227ffed073"
+  },
+  "problems": []
+}

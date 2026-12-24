@@ -1,0 +1,52 @@
+# Join two samples of blood cells with anchors, as Seurat does, and compare the components before and after.
+import "singlecell" as sc
+
+let names = ["ctrl", "stim"]
+let load_sample = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load_sample("ctrl"), load_sample("stim"))
+let q = cell_qc(both.matrix, both.genes)
+let good = range(0, both.n_cells) |> filter(|i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && log10(q.n_genes[i]) / log10(q.total_counts[i]) > 0.8 && q.pct_mito[i] < 20)
+let clean = sc_subset_cells(both, good)
+let seen_in = gene_qc(clean.matrix, clean.genes).n_cells
+let ratio = good |> map(|i| q.pct_mito[i] / 100)
+let filtered = sc_subset_genes(clean, range(0, clean.n_genes) |> filter(|j| seen_in[j] >= 10))
+let sample = filtered.batch_ids |> map(|b| names[b])
+println(f"{filtered.n_genes} genes in {filtered.n_cells} cells")
+
+# Transform each sample.
+let split = names |> map(|s| {
+    let cells = range(0, filtered.n_cells) |> filter(|i| sample[i] == s)
+    sc.sctransform(sc_subset_cells(filtered, cells), 3000, cells |> map(|i| ratio[i]))
+})
+
+# Find the anchors.
+let anchors = sc.find_integration_anchors(split[0], split[1], "cca", 3000)
+let pairs = anchors.anchors |> map(|p| p.score)
+println(f"{len(anchors.feature_names)} genes, {len(pairs)} pairs of best buddies")
+let genes = table({rank: range(1, 11), gene: anchors.feature_names |> take(10)})
+println(genes)
+genes |> write_csv("features.csv")
+let found = table({what: ["pairs", "mean score", "pairs with the highest score"], value: [len(pairs), mean(pairs), pairs |> count_if(|s| s == 1)]})
+println(found)
+found |> write_csv("anchors.csv")
+
+# Join the samples.
+let joined = sc.integrate_data(anchors)
+let after = joined.pca_scores
+
+# Compare before and after.
+let normal = sc.normalize(filtered)
+let before = sc.run_pca(sc.scale(sc.variable_genes(normal, 2000)), 50, true).pca_scores
+sc.seurat_dim_plot(before, sample, "sample", {order: names}) |> save_png("pca_before.png")
+sc.seurat_dim_plot(after, sample, "sample", {order: names}) |> save_png("pca_after.png")
+let lyz = sc.gene_values(normal, "LYZ")
+let centre = |scores, s, k| mean(range(0, len(lyz)) |> filter(|i| sample[i] == s && lyz[i] > 0) |> map(|i| scores[i][k]))
+let apart = [before, after] |> map(|scores| sqrt([0, 1] |> map(|k| (centre(scores, "ctrl", k) - centre(scores, "stim", k)) ** 2) |> sum()))
+let spread = [before, after] |> map(|scores| stdev(scores |> map(|r| r[0])))
+let compared = table({when_seen: ["before", "after"], apart: apart, sd_1: spread, share: [apart[0] / spread[0], apart[1] / spread[1]]})
+println(compared)
+compared |> write_csv("compared.csv")

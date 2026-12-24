@@ -1,0 +1,169 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.2",
+      "build": "sc-notebooks 03fa4336",
+      "system": "win32 x64",
+      "inputs": "c3b6c6ce928cecf8",
+      "seconds": 205.3,
+      "output": "14065 genes in 29629 cells\n3000 genes, 19232 pairs of best buddies\nTable: 10 rows x 2 cols\n rank  | gene  \n <int> | <str> \n ------+-------\n 1     | FTL   \n 2     | IGKC  \n 3     | CCL2  \n 4     | GNLY  \n 5     | IGLC2 \n 6     | CCL3  \n 7     | CXCL10\n 8     | CCL4  \n 9     | TIMP1 \n 10    | CCL7  \n\nTable: 3 rows x 2 cols\n what                         | value             \n <str>                        | <dbl>             \n -----------------------------+-------------------\n pairs                        | 19232             \n mean score                   | 0.6077544370493622\n pairs with the highest score | 2110              \n\nTable: 2 rows x 4 cols\n when_seen | apart             | sd_1               | share               \n <str>     | <dbl>             | <dbl>              | <dbl>               \n ----------+-------------------+--------------------+---------------------\n before    | 17.02687543429113 | 9.082576559144384  | 1.8746745841793524  \n after     | 0.641078130418647 | 13.326192497089089 | 0.048106623895661206",
+      "tables": "37127ecdbd70db4f"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "9e3544ed26d32372",
+      "seconds": 657.6,
+      "output": "An object of class Seurat \n14065 features across 29629 samples within 1 assay \nActive assay: RNA (14065 features, 0 variable features)\n 1 layer present: counts\n3000 genes, 19232 pairs of best buddies\n   rank   gene\n1     1    FTL\n2     2   IGKC\n3     3   CCL2\n4     4   GNLY\n5     5  IGLC2\n6     6   CCL3\n7     7 CXCL10\n8     8   CCL4\n9     9  TIMP1\n10   10   CCL7\n                          what        value\n1                        pairs 1.923200e+04\n2                   mean score 6.077576e-01\n3 pairs with the highest score 2.110000e+03\n[1] 1\n[1] 2\n  when_seen     apart      sd_1      share\n1    before 17.026875  9.082577 1.87467458\n2     after  0.641078 13.326182 0.04810665",
+      "tables": "63217408b7e4e9b2"
+    },
+    "scvi": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.5.3",
+      "system": "win32 x64",
+      "inputs": "d60494dea57e8f77",
+      "seconds": 564.4,
+      "output": "14065 genes in 29629 cells\nscVI starts from the counts. The course gives it the phase and the mitochondrial group of each cell as well.\nscVI has no anchors. It learns which part of the counts comes from the sample.\n  when_seen     apart      sd_1     share\n0    before  8.695557  4.424130  1.965484\n1     after  0.565732  0.914194  0.618831",
+      "tables": "6d49dd353acf0358"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "features.csv",
+        "column": "gene",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "anchors.csv",
+        "column": "value",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "compared.csv",
+        "column": "apart",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.537444101015307e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "compared.csv",
+        "column": "sd_1",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 7.818881417361204e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "compared.csv",
+        "column": "share",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.28143866988199e-7,
+        "state": "MATCH"
+      }
+    ],
+    "scvi": [
+      {
+        "table": "compared.csv",
+        "column": "apart",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.48930401038304083,
+        "worst": {
+          "row": "before",
+          "ours": 17.02687543429113,
+          "theirs": 8.695557
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "compared.csv",
+        "column": "sd_1",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.9313987284665374,
+        "worst": {
+          "row": "after",
+          "ours": 13.326192497089089,
+          "theirs": 0.91419375
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "compared.csv",
+        "column": "share",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 0.9222621101368996,
+        "worst": {
+          "row": "after",
+          "ours": 0.048106623895661206,
+          "theirs": 0.6188311
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "pca_before.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_before.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca_before.png"
+      },
+      "scvi": {
+        "state": "SAVED",
+        "file": "figures/scvi-pca_before.png"
+      }
+    },
+    "pca_after.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_after.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca_after.png"
+      },
+      "scvi": {
+        "state": "SAVED",
+        "file": "figures/scvi-pca_after.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "a98912cdc19b55b5"
+  },
+  "problems": []
+}

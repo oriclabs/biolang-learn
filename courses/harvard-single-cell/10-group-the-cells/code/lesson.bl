@@ -1,0 +1,70 @@
+# Group the joined cells by their neighbours with the Leiden method, and draw them on a map.
+import "singlecell" as sc
+
+let names = ["ctrl", "stim"]
+let load_sample = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load_sample("ctrl"), load_sample("stim"))
+let q = cell_qc(both.matrix, both.genes)
+let good = range(0, both.n_cells) |> filter(|i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && log10(q.n_genes[i]) / log10(q.total_counts[i]) > 0.8 && q.pct_mito[i] < 20)
+let clean = sc_subset_cells(both, good)
+let seen_in = gene_qc(clean.matrix, clean.genes).n_cells
+let ratio = good |> map(|i| q.pct_mito[i] / 100)
+let filtered = sc_subset_genes(clean, range(0, clean.n_genes) |> filter(|j| seen_in[j] >= 10))
+let sample = filtered.batch_ids |> map(|b| names[b])
+println(f"{filtered.n_genes} genes in {filtered.n_cells} cells")
+
+let split = names |> map(|s| {
+    let cells = range(0, filtered.n_cells) |> filter(|i| sample[i] == s)
+    sc.sctransform(sc_subset_cells(filtered, cells), 3000, cells |> map(|i| ratio[i]))
+})
+
+let anchors = sc.find_integration_anchors(split[0], split[1], "cca", 3000)
+
+# Join the samples.
+let joined = sc.integrate_data(anchors)
+println(f"{joined.n_cells} cells joined with {len(anchors.anchors)} pairs of best buddies")
+
+# Look at the components.
+let genes = joined.integrated_features
+let top = range(1, 11) |> map(|k| {
+    let ends = sc.top_features(genes, joined.pca_loadings, k, 5)
+    {component: f"PC_{k}", positive: join(ends.positive, " "), negative: join(ends.negative, " ")}
+}) |> to_table()
+println(top)
+top |> write_csv("genes.csv")
+let scaled = joined.assays.integrated.layers.scale_data
+sc.seurat_dim_heatmap(scaled, genes, joined.pca_scores, joined.pca_loadings, {dims: range(1, 10), cells: 500}) |> save_png("heatmap.png")
+
+# Choose how many components.
+let sd = joined.pca.explained_variance |> map(|v| sqrt(v))
+sc.seurat_elbow_plot(sd, 40) |> save_png("elbow.png")
+let spread = table({component: range(1, 41), sd: sd |> take(40)})
+println(spread |> head(10))
+spread |> write_csv("spread.csv")
+
+# Connect each cell to its neighbours.
+let linked = sc.neighbors(joined, 20, true, 40)
+println(f"{len(linked.knn)} links between cells")
+
+# Draw a map of the cells.
+let map2 = sc.run_umap(linked, 40, 30, 0.3, 1234, true).umap
+sc.seurat_dim_plot(map2, sample, "sample", {order: names, axis: "umap"}) |> save_png("map_sample.png")
+
+# Group the cells.
+let fine = [0.4, 0.6, 0.8, 1.0, 1.4]
+let groups = fine |> map(|r| sc.cluster_leiden(linked, 20, r, true, 1234).clusters)
+let found = table({resolution: fine, groups: groups |> map(|g| len(set(g)))})
+println(found)
+found |> write_csv("groups.csv")
+let first = min(groups[2])
+let numbered = groups |> map(|g| g |> map(|x| x - first + 1))
+let sizes = range(1, len(set(numbered[2])) + 1) |> map(|k| {group: k, cells: numbered[2] |> count_if(|x| x == k)}) |> to_table()
+println(sizes)
+sizes |> write_csv("sizes.csv")
+let draw = |k, title, file| sc.seurat_dim_plot(map2, numbered[k] |> map(|x| str(x)), title, {order: range(1, max(numbered[k]) + 1) |> map(|x| str(x)), axis: "umap", label: true, label_size: 6}) |> save_png(file)
+draw(2, "integrated_snn_res.0.8", "map_0.8.png")
+draw(0, "integrated_snn_res.0.4", "map_0.4.png")
