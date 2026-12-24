@@ -1,0 +1,224 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.1",
+      "build": "rds-wrappers ce2b28e3",
+      "system": "win32 x64",
+      "inputs": "38ddf16e2059daf4",
+      "seconds": 5.5,
+      "output": "24193 genes in 774 cells\n{G1: 287, G2M: 168, S: 319}",
+      "tables": "d1c5bff16b175e07"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "34b84347364b2b07",
+      "seconds": 1116.2,
+      "output": "24193 genes in 774 cells\nNULL\n\n G1 G2M   S \n287 168 319",
+      "tables": "1569d36e6a71683c"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "components.csv",
+        "column": "positive",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "negative",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "S.Score",
+        "rows": 774,
+        "same": 774,
+        "share": 1,
+        "typical": 8.159918362972207e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "G2M.Score",
+        "rows": 774,
+        "same": 774,
+        "share": 1,
+        "typical": 7.05968357070734e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "Phase",
+        "rows": 774,
+        "same": 774,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "phases_before.csv",
+        "column": "PC1",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 4.95912104230526e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "phases_before.csv",
+        "column": "PC2",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.3234986342540679e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components_without.csv",
+        "column": "positive",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "components_without.csv",
+        "column": "negative",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "phases_without.csv",
+        "column": "PC1",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.0809160602047638e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "phases_without.csv",
+        "column": "PC2",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.3358552779249394e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components_difference.csv",
+        "column": "positive",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "components_difference.csv",
+        "column": "negative",
+        "rows": 50,
+        "same": 50,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "phases_difference.csv",
+        "column": "PC1",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 6.774013060017432e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "phases_difference.csv",
+        "column": "PC2",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 8.299504322245476e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "cycle-components.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cycle-components.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-cycle-components.png"
+      }
+    },
+    "ridges.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ridges.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-ridges.png"
+      }
+    },
+    "before.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/before.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-before.png"
+      }
+    },
+    "without.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/without.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-without.png"
+      }
+    },
+    "difference.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/difference.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-difference.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "5611900f44bfe952"
+  },
+  "problems": []
+}

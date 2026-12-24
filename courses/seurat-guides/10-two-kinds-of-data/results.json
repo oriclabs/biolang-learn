@@ -1,0 +1,133 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.1",
+      "build": "rds-wrappers 3ecead5c",
+      "system": "win32 x64",
+      "inputs": "7879b01adbd31dd4",
+      "seconds": 180.9,
+      "output": "30672 cells: 17009 genes and 25 proteins\n40 groups\nTable: 27 rows x 2 cols\n type           | weight             \n <str>          | <dbl>              \n ---------------+--------------------\n Prog_RBC       | 0.7420458869815473 \n Prog_DC        | 0.662888929863123  \n Prog_Mk        | 0.6609056603301762 \n GMP            | 0.6417935703333963 \n Prog_B 1       | 0.6238159753732304 \n LMPP           | 0.6020939613006536 \n Plasmablast    | 0.5851586418466859 \n cDC2           | 0.5809960458268788 \n Prog_B 2       | 0.5739906350734463 \n HSC            | 0.5612868709338735 \n pDC            | 0.5109960556781913 \n CD16 Mono      | 0.4644602924355762 \n CD14 Mono      | 0.4543881382672702 \n Memory B       | 0.41767723851699157\n gdT            | 0.4068212454059015 \n Naive B        | 0.38276551356027433\n MAIT           | 0.3790268962048312 \n NK             | 0.34621943466423594\n CD56 bright NK | 0.34141886543265965\n CD8 Naive      | 0.3268440435406078 \n # 7 more rows",
+      "tables": "1b08056150e24387"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "50ed540538129ac2",
+      "seconds": 210.2,
+      "output": "An object of class Seurat \n17034 features across 30672 samples within 2 assays \nActive assay: RNA (17009 features, 0 variable features)\n 1 layer present: counts\n 1 other assay present: ADT\n 1 dimensional reduction calculated: spca\n40 groups\n             type    weight\n26       Prog_RBC 0.7420459\n24        Prog_DC 0.6628889\n25        Prog_Mk 0.6609057\n13            GMP 0.6417936\n22       Prog_B 1 0.6238160\n15           LMPP 0.6020940\n21    Plasmablast 0.5851586\n11           cDC2 0.5809960\n23       Prog_B 2 0.5739906\n14            HSC 0.5612869\n20            pDC 0.5109961\n2       CD16 Mono 0.4644603\n1       CD14 Mono 0.4543881\n17       Memory B 0.4176772\n12            gdT 0.4068212\n18        Naive B 0.3827655\n16           MAIT 0.3790269\n19             NK 0.3462194\n5  CD56 bright NK 0.3414189\n10      CD8 Naive 0.3268440\n4       CD4 Naive 0.3178285\n7  CD8 Effector_2 0.3057580\n3      CD4 Memory 0.2882867\n6  CD8 Effector_1 0.2873575\n8    CD8 Memory_1 0.2604911\n9    CD8 Memory_2 0.2438817\n27           Treg 0.1436302",
+      "tables": "e13e52a686a01017"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "components.csv",
+        "column": "genes",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 2.226430764674572e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "proteins",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 1.113024121402339e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "weights.csv",
+        "column": "weight",
+        "rows": 30672,
+        "same": 30672,
+        "share": 1,
+        "typical": 1.899133052169487e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "cells",
+        "rows": 40,
+        "same": 40,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "cells",
+        "rows": 93,
+        "same": 93,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "type_weights.csv",
+        "column": "weight",
+        "rows": 27,
+        "same": 27,
+        "share": 1,
+        "typical": 5.531809464889001e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "map.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map.png"
+      }
+    },
+    "alone.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/alone.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-alone.png"
+      }
+    },
+    "markers.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/markers.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-markers.png"
+      }
+    },
+    "weights.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/weights.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-weights.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "a932a0abc9dcce77"
+  },
+  "problems": []
+}

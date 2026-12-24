@@ -1,0 +1,246 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.1",
+      "build": "rds-wrappers 1f411df8",
+      "system": "win32 x64",
+      "inputs": "233bd93c663582e4",
+      "seconds": 73.5,
+      "output": "27017 genes and 8 tags in 15583 cells\n{Doublet: 2545, Negative: 311, Singlet: 12727}\n[55, 82, 89, 82, 89, 145, 428, 110]\n193 variable genes\n{Doublet: 1465, Negative: 239, Singlet: 6489}",
+      "tables": "ee39a35bf13139df"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "113c54e252fbd817",
+      "seconds": 102.6,
+      "output": "27017 genes and 8 tags in 15583 cells\n\n Doublet Negative  Singlet \n    2545      311    12727 \n193 variable genes\n\n Doublet Negative  Singlet \n    1465      239     6489",
+      "tables": "ed098cdef3c2246a"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "calls.csv",
+        "column": "first",
+        "rows": 15583,
+        "same": 15583,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "calls.csv",
+        "column": "margin",
+        "rows": 15583,
+        "same": 15583,
+        "share": 1,
+        "typical": 1.648018987276242e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "calls.csv",
+        "column": "kind",
+        "rows": 15583,
+        "same": 15583,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "calls.csv",
+        "column": "call",
+        "rows": 15583,
+        "same": 15583,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "cells",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "depth.csv",
+        "column": "median_count",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tag_components.csv",
+        "column": "stdev",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.780204104278536e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "cells",
+        "rows": 88,
+        "same": 88,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "calls_lines.csv",
+        "column": "first",
+        "rows": 8193,
+        "same": 8193,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "calls_lines.csv",
+        "column": "margin",
+        "rows": 8193,
+        "same": 8193,
+        "share": 1,
+        "typical": 6.473747826966632e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "calls_lines.csv",
+        "column": "kind",
+        "rows": 8193,
+        "same": 8193,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "calls_lines.csv",
+        "column": "call",
+        "rows": 8193,
+        "same": 8193,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "line_components.csv",
+        "column": "stdev",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 4.369408653697666e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "ridges.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ridges.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-ridges.png"
+      }
+    },
+    "two-tags.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/two-tags.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-two-tags.png"
+      }
+    },
+    "counts.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/counts.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-counts.png"
+      }
+    },
+    "tag-map.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tag-map.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-tag-map.png"
+      }
+    },
+    "tag-heatmap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tag-heatmap.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-tag-heatmap.png"
+      }
+    },
+    "donors.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/donors.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-donors.png"
+      }
+    },
+    "lines-ridges.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lines-ridges.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-lines-ridges.png"
+      }
+    },
+    "lines-heatmap.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lines-heatmap.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-lines-heatmap.png"
+      }
+    },
+    "lines-map.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lines-map.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-lines-map.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "c5130eb9341f95b1"
+  },
+  "problems": []
+}

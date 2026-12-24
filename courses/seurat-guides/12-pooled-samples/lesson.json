@@ -1,0 +1,296 @@
+{
+  "schema": 3,
+  "id": "seurat-hashing",
+  "type": "lesson",
+  "title": "Whose cell is this?",
+  "summary": "Seurat's guide to cell hashing: the cells of eight donors in one tube given back to their donors by hashtags, doublets taken out, and the same with twelve samples of four cell lines, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "cell hashing",
+    "doublets",
+    "demultiplexing",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson about grouping blood cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 12
+  },
+  "source": {
+    "title": "Demultiplexing with hashtag oligos (HTOs)",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/hashing_vignette",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the plots are the guide's. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/hashing.zip",
+      "title": "Genes and hashtags of eight donors and of twelve samples of four cell lines",
+      "url": "https://www.dropbox.com/sh/c5gcjm35nglmvcv/AABGz9VO6gX9bVr5R2qahTZha?dl=1",
+      "page": "https://satijalab.org/seurat/articles/hashing_vignette",
+      "bytes": 57129883,
+      "sha256": "d30c380b0737700099501f68d4b83819245e0912e467175f72e8338ab7607248"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Demultiplexing with hashtag oligos (HTOs)",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/hashing_vignette.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Normalize the tags",
+        "sc.normalize(tags, 10000, \"CLR\", \"gene\")",
+        "NormalizeData(object, assay = \"HTO\", normalization.method = \"CLR\")"
+      ],
+      [
+        "Give cells back to their samples",
+        "sc.demux_hashtags(counts, values, names)",
+        "HTODemux(object, assay = \"HTO\", positive.quantile = 0.99)"
+      ],
+      [
+        "Heatmap of the tags",
+        "sc.tag_heatmap(values, tags, labels, kinds)",
+        "HTOHeatmap(object, assay = \"HTO\")"
+      ],
+      [
+        "Genes that vary",
+        "sc.variable_genes(object, n, \"mean.var.plot\")",
+        "FindVariableFeatures(object, selection.method = \"mean.var.plot\")"
+      ],
+      [
+        "t-SNE map",
+        "sc.run_tsne(object, range(1, 9), 100)",
+        "RunTSNE(object, dims = 1:8, perplexity = 100)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "calls.csv",
+      "rows": "calls",
+      "what": "Tag and call of each cell",
+      "columns": [
+        "first",
+        "margin",
+        "kind",
+        "call"
+      ]
+    },
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "Cells of each donor",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "depth.csv",
+      "rows": "depth",
+      "what": "RNA counts by kind of cell",
+      "columns": [
+        "median_count"
+      ]
+    },
+    {
+      "file": "tag_components.csv",
+      "rows": "tag_components",
+      "what": "Strength of the tags' components",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "Donors in each group",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "calls_lines.csv",
+      "rows": "calls_lines",
+      "what": "Tag and call of each cell of the lines",
+      "columns": [
+        "first",
+        "margin",
+        "kind",
+        "call"
+      ]
+    },
+    {
+      "file": "line_components.csv",
+      "rows": "line_components",
+      "what": "Strength of the first components of the lines",
+      "columns": [
+        "stdev"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "ridges.png",
+      "what": "Two tags in the cells of each donor",
+      "step": "Check the calls.",
+      "references": {
+        "seurat": "ridges.png"
+      },
+      "numbers": "calls.csv"
+    },
+    {
+      "file": "two-tags.png",
+      "what": "Two tags against each other",
+      "step": "Check the calls.",
+      "references": {
+        "seurat": "two-tags.png"
+      },
+      "numbers": "calls.csv"
+    },
+    {
+      "file": "counts.png",
+      "what": "RNA counts by kind of cell",
+      "step": "Check the calls.",
+      "references": {
+        "seurat": "counts.png"
+      },
+      "numbers": "depth.csv"
+    },
+    {
+      "file": "tag-map.png",
+      "what": "A map of the tags",
+      "step": "Draw a map of the tags.",
+      "references": {
+        "seurat": "tag-map.png"
+      },
+      "numbers": "tag_components.csv"
+    },
+    {
+      "file": "tag-heatmap.png",
+      "what": "Tags of 5,000 cells",
+      "step": "Draw a map of the tags.",
+      "references": {
+        "seurat": "tag-heatmap.png"
+      },
+      "numbers": "calls.csv"
+    },
+    {
+      "file": "donors.png",
+      "what": "Single cells by their genes, coloured by donor",
+      "step": "Group the single cells by their genes.",
+      "references": {
+        "seurat": "donors.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "lines-ridges.png",
+      "what": "Four tags in each sample",
+      "step": "Do it with twelve samples of four cell lines.",
+      "references": {
+        "seurat": "lines-ridges.png"
+      },
+      "numbers": "calls_lines.csv"
+    },
+    {
+      "file": "lines-heatmap.png",
+      "what": "Tags of the twelve samples",
+      "step": "Do it with twelve samples of four cell lines.",
+      "references": {
+        "seurat": "lines-heatmap.png"
+      },
+      "numbers": "calls_lines.csv"
+    },
+    {
+      "file": "lines-map.png",
+      "what": "The twelve samples by their genes",
+      "step": "Do it with twelve samples of four cell lines.",
+      "references": {
+        "seurat": "lines-map.png"
+      },
+      "numbers": "line_components.csv"
+    }
+  ],
+  "columns": {
+    "cell": "Cell",
+    "first": "Strongest tag",
+    "margin": "Lead over the next tag",
+    "kind": "Kind",
+    "call": "Call",
+    "sample": "Sample",
+    "cells": "Cells",
+    "median_count": "Median RNA count",
+    "component": "Component",
+    "stdev": "Standard deviation",
+    "group_and_donor": "Group and donor"
+  },
+  "checks": [
+    {
+      "what": "Cells and tags in the file",
+      "pattern": "(\\d+ genes and \\d+ tags in \\d+ cells)"
+    },
+    {
+      "what": "Genes that vary",
+      "pattern": "(\\d+) variable genes"
+    }
+  ],
+  "explained": [
+    "**What is the same.** Every cell of both experiments gets the same call, and every group holds the same cells of each donor.",
+    "**The first grouping.** Seurat uses `clara` from R's cluster package. BioLang's `medoids` draws the same samples and finds the same groups.",
+    "**The map of donors.** Half of its points lie within 0.5 of Seurat's, single points up to 21 away, on a map 100 wide. That is rounding: Seurat's own map moves as much when its input changes in the 15th digit. From the same input both programs give the same map to 13 digits. The other two maps show the same islands.",
+    "**The heatmaps.** Both show 5,000 cells drawn with the seed 1, the same ones."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "3292 doublets",
+      "HTO-A_HTO-C",
+      "299 doublets"
+    ]
+  }
+}

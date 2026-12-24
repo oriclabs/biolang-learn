@@ -1,0 +1,21 @@
+import "singlecell" as sc
+
+unzip("data/cell_cycle_vignette_files.zip", "data/cycle")
+let marrow = sc.normalize(sc.load_table("data/cycle/nestorawa_forcellcycle_expressionMatrix.txt"))
+let listed = read_lines("data/cycle/regev_lab_cell_cycle_genes.txt") |> map(|g| trim(g)) |> filter(|g| len(g) > 0)
+let places = |names| names |> filter(|g| contains(marrow.genes, g)) |> map(|g| index_of(marrow.genes, g))
+let score = |controls| sc.cell_cycle(marrow, places(listed |> take(43)), places(listed |> drop(43)), {r_seed: 1, controls: controls}).cell_cycle_info
+let usual = score(43)
+
+# 1. Cells that divide.
+println(f"1. {usual |> count_if(|c| c.phase != \"G1\")} cells")
+
+# 2. TOP2A after the cycle is taken out.
+let without = sc.run_pca(sc.scale(sc.variable_genes(marrow, 2000), 10, [usual |> map(|c| c.s_score), usual |> map(|c| c.g2m_score)]), 50, true)
+let has_it = |d| { let top = sc.top_genes(without, d, 20, true)
+    contains(top.positive + top.negative, "TOP2A") }
+println(f"2. Component {range(6, 11) |> filter(has_it) |> join(\", \")}")
+
+# 3. Fewer control genes.
+let few = score(5)
+println(f"3. {range(0, marrow.n_cells) |> count_if(|i| few[i].phase != usual[i].phase)} cells")
