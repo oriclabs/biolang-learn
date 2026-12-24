@@ -1,0 +1,12 @@
+# 1. Add molecules until the gene is missed less than 10% of the time.
+let enough = range(1, 100) |> filter(|m| pow(1 - 0.3, m) < 0.1)
+println(f"1. {enough[0]} molecules")
+
+# 2. The lowest value of gene A in each type.
+let lowest = ["first", "second", "third"] |> enumerate() |> filter(|t| 10.0 + 12 * t[0] > 20)
+println("2. the " + (lowest |> map(|t| t[1]) |> join(" and the ")))
+
+# 3. Before in March, after in June: does any month hold both?
+let runs = concat(range(0, 4) |> map(|i| {when: "before", month: "March"}), range(0, 4) |> map(|i| {when: "after", month: "June"}))
+let mixed = ["March", "June"] |> filter(|m| len(runs |> filter(|r| r.month == m) |> map(|r| r["when"]) |> unique()) == 2)
+println(f"3. {if len(mixed) > 0 { "yes" } else { "no" }}")

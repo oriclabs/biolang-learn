@@ -1,0 +1,39 @@
+# Load the counts of two samples of blood cells and put them into one object.
+import "singlecell" as sc
+
+# Look at the three files.
+let folder = |sample| f"data/{sample}_raw_feature_bc_matrix"
+let barcodes = read_lines(folder("ctrl") + "/barcodes.tsv.gz")
+let features = read_tsv(folder("ctrl") + "/features.tsv.gz", {header: false})
+println(f"{len(barcodes)} barcodes, the first is {barcodes[0]}")
+println(f"{nrow(features)} genes")
+println(head(features, 6))
+
+# Read one sample.
+let ctrl_all = sc.load(folder("ctrl"), true)
+println(f"counts: {ctrl_all.n_cells} barcodes x {ctrl_all.n_genes} genes")
+# At least 100 genes seen: below that, it is a droplet without a cell.
+fn with_cells(object) {
+    let seen = cell_qc(object.matrix, object.genes).n_genes
+    sc_subset_cells(object, range(0, object.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let ctrl = with_cells(ctrl_all)
+println(f"with at least 100 genes: {ctrl.n_cells} barcodes")
+
+# Read both samples in a loop.
+let samples = ["ctrl", "stim"]
+let objects = samples |> map(|s| with_cells(sc.load(folder(s), true)))
+let sizes = range(0, 2) |> map(|i| {sample: samples[i], genes: objects[i].n_genes, cells: objects[i].n_cells}) |> to_table()
+println(sizes)
+sizes |> write_csv("sizes.csv")
+
+# Put them together.
+let both = sc.merge(objects[0], objects[1])
+let quality = cell_qc(both.matrix, both.genes)
+let cells = table({
+    cell: range(0, both.n_cells) |> map(|i| f"{samples[both.batch_ids[i]]}_{both.barcodes[i]}"),
+    sample: both.batch_ids |> map(|b| samples[b]), nCount_RNA: quality.total_counts, nFeature_RNA: quality.n_genes})
+println(head(cells, 6))
+println(tail(cells, 6))
+println(f"{both.n_cells} cells x {both.n_genes} genes")
+concat(head(cells, 6), tail(cells, 6)) |> write_csv("cells.csv")

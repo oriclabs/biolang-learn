@@ -101,6 +101,20 @@ async function download(url) {
   return Buffer.from(await answer.arrayBuffer());
 }
 
+/**
+ * One member of a big zip archive without the rest: `piece` says which bytes of the archive hold it. The caller
+ * checks the member's own checksum. A server that ignores the range is refused before it sends everything.
+ */
+export async function downloadPiece(url, { start, bytes, stored = false }) {
+  const answer = await fetch(url, { redirect: "follow", headers: { Range: `bytes=${start}-${start + bytes - 1}` } });
+  if (answer.status !== 206) {
+    await answer.body?.cancel();
+    throw new Error(`${url}: the server does not send parts of a file (${answer.status})`);
+  }
+  const packed = Buffer.from(await answer.arrayBuffer());
+  return stored ? packed : inflateRawSync(packed);
+}
+
 /** Keeps bytes in the cache under their checksum, written whole or not at all. */
 function cache(sum, bytes) {
   mkdirSync(dataCache(), { recursive: true });
@@ -159,7 +173,8 @@ export async function fetchDataset(d) {
   const file = join(dataCache(), d.sha256);
   if (existsSync(file) && sha(readFileSync(file)) === d.sha256) return readFileSync(file);
   let bytes;
-  if (d.archive) {
+  if (d.archive?.piece) bytes = await downloadPiece(d.url, d.archive.piece);
+  else if (d.archive) {
     const kept = join(dataCache(), d.archive.sha256);
     let whole = existsSync(kept) ? readFileSync(kept) : null;
     if (!whole || sha(whole) !== d.archive.sha256) {

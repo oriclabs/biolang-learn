@@ -1,0 +1,453 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "sc-notebooks ecb6e8d2",
+      "system": "win32 x64",
+      "inputs": "811dc08fc89bf7c8",
+      "seconds": 8.3,
+      "output": "Table: 6 rows x 6 cols\n cell                  | sample | nCount_RNA | nFeature_RNA | log10GenesPerUMI   | mitoRatio           \n <str>                 | <str>  | <dbl>      | <int>        | <dbl>              | <dbl>               \n ----------------------+--------+------------+--------------+--------------------+---------------------\n ctrl_AAACATACAATGCC-1 | ctrl   | 2344.0     | 874          | 0.8728630372745061 | 0.01962457337883959 \n ctrl_AAACATACATTTCC-1 | ctrl   | 3125.0     | 896          | 0.8447595723271838 | 0.01792             \n ctrl_AAACATACCAGAAA-1 | ctrl   | 2578.0     | 725          | 0.8384933409234407 | 0.015515903801396431\n ctrl_AAACATACCAGCTA-1 | ctrl   | 3261.0     | 979          | 0.8512621890246717 | 0.013799448022079117\n ctrl_AAACATACCATGCA-1 | ctrl   | 746.0      | 362          | 0.8906861097373843 | 0.021447721179624665\n ctrl_AAACATACCTCGCT-1 | ctrl   | 3519.0     | 866          | 0.828305304871292  | 0.013924410343847685\n\n29629 of 31444 cells are kept\n14065 of 33538 genes are kept\nTable: 2 rows x 7 cols\n sample | before | after | umis_before | umis_after | genes_before | genes_after\n <str>  | <int>  | <int> | <dbl>       | <dbl>      | <dbl>        | <dbl>      \n -------+--------+-------+-------------+------------+--------------+------------\n ctrl   | 15688  | 14847 | 1275.5      | 1315.0     | 523.0        | 533.0      \n stim   | 15756  | 14782 | 1353.0      | 1393.0     | 544.0        | 557.0",
+      "tables": "4c7e5211fa3e35d3"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "4d00b3e013819089",
+      "seconds": 30.7,
+      "output": "orig.ident nCount_RNA nFeature_RNA                 cells\nctrl_AAACATACAATGCC-1       ctrl       2344          874 ctrl_AAACATACAATGCC-1\nctrl_AAACATACATTTCC-1       ctrl       3125          896 ctrl_AAACATACATTTCC-1\nctrl_AAACATACCAGAAA-1       ctrl       2578          725 ctrl_AAACATACCAGAAA-1\nctrl_AAACATACCAGCTA-1       ctrl       3261          979 ctrl_AAACATACCAGCTA-1\nctrl_AAACATACCATGCA-1       ctrl        746          362 ctrl_AAACATACCATGCA-1\nctrl_AAACATACCTCGCT-1       ctrl       3519          866 ctrl_AAACATACCTCGCT-1\n                      sample log10GenesPerUMI  mitoRatio\nctrl_AAACATACAATGCC-1   ctrl        0.8728630 0.01962457\nctrl_AAACATACATTTCC-1   ctrl        0.8447596 0.01792000\nctrl_AAACATACCAGAAA-1   ctrl        0.8384933 0.01551590\nctrl_AAACATACCAGCTA-1   ctrl        0.8512622 0.01379945\nctrl_AAACATACCATGCA-1   ctrl        0.8906861 0.02144772\nctrl_AAACATACCTCGCT-1   ctrl        0.8283053 0.01392441\n29629 of 31444 cells are kept\n14065 of 33538 genes are kept\n# A tibble: 2 × 7\n  sample before after umis_before umis_after genes_before genes_after\n  <chr>   <int> <int>       <dbl>      <dbl>        <dbl>       <dbl>\n1 ctrl    15688 14847       1276.       1315          523         533\n2 stim    15756 14782       1353        1393          544         557",
+      "tables": "3d2ea5ebe06ad2e7"
+    },
+    "scanpy-counts": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.12.6",
+      "system": "win32 x64",
+      "inputs": "5dc039966e75d2f1",
+      "seconds": 11.8,
+      "output": "cell sample  ...  log10GenesPerUMI  mitoRatio\n0  ctrl_AAACATACAATGCC-1   ctrl  ...          0.872863   0.019625\n1  ctrl_AAACATACATTTCC-1   ctrl  ...          0.844760   0.017920\n2  ctrl_AAACATACCAGAAA-1   ctrl  ...          0.838493   0.015516\n3  ctrl_AAACATACCAGCTA-1   ctrl  ...          0.851262   0.013799\n4  ctrl_AAACATACCATGCA-1   ctrl  ...          0.890686   0.021448\n5  ctrl_AAACATACCTCGCT-1   ctrl  ...          0.828305   0.013924\n\n[6 rows x 6 columns]\n29629 of 31444 cells are kept\n14065 of 33538 genes are kept\n  sample  before  after  umis_before  umis_after  genes_before  genes_after\n0   ctrl   15688  14847       1275.5      1315.0         523.0        533.0\n1   stim   15756  14782       1353.0      1393.0         544.0        557.0",
+      "tables": "f0374b86dfc6cb82"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "measures.csv",
+        "column": "sample",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "measures.csv",
+        "column": "nCount_RNA",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "measures.csv",
+        "column": "nFeature_RNA",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "measures.csv",
+        "column": "log10GenesPerUMI",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.6284946888891975e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "measures.csv",
+        "column": "mitoRatio",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.2570962789245261e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "umis_before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "umis_after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "genes_before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "genes_after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "size.csv",
+        "column": "before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "size.csv",
+        "column": "after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-counts": [
+      {
+        "table": "measures.csv",
+        "column": "sample",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "measures.csv",
+        "column": "nCount_RNA",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "measures.csv",
+        "column": "nFeature_RNA",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "measures.csv",
+        "column": "log10GenesPerUMI",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.901619989575714e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "measures.csv",
+        "column": "mitoRatio",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.712244667107008e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "umis_before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "umis_after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "genes_before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "genes_after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "size.csv",
+        "column": "before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "size.csv",
+        "column": "after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "all_cells.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/all_cells.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-all_cells.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-all_cells.svg"
+      }
+    },
+    "all_umis.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/all_umis.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-all_umis.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-all_umis.svg"
+      }
+    },
+    "all_genes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/all_genes.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-all_genes.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-all_genes.svg"
+      }
+    },
+    "all_complexity.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/all_complexity.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-all_complexity.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-all_complexity.svg"
+      }
+    },
+    "all_mito.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/all_mito.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-all_mito.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-all_mito.svg"
+      }
+    },
+    "all_joint.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/all_joint.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-all_joint.png"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-all_joint.png"
+      }
+    },
+    "clean_cells.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clean_cells.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-clean_cells.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-clean_cells.svg"
+      }
+    },
+    "clean_umis.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clean_umis.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-clean_umis.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-clean_umis.svg"
+      }
+    },
+    "clean_genes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clean_genes.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-clean_genes.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-clean_genes.svg"
+      }
+    },
+    "clean_complexity.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clean_complexity.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-clean_complexity.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-clean_complexity.svg"
+      }
+    },
+    "clean_mito.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clean_mito.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-clean_mito.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-clean_mito.svg"
+      }
+    },
+    "clean_joint.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clean_joint.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-clean_joint.png"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-clean_joint.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "db5eeeaf9463571f"
+  },
+  "problems": []
+}

@@ -1,0 +1,418 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-keep-the-good-cells",
+  "type": "lesson",
+  "title": "Keep the good cells",
+  "summary": "Measure the molecules, genes, complexity and mitochondrial share of 31,444 cells, draw them, and keep the 29,629 good cells and 14,065 genes.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "quality control",
+    "mitochondria",
+    "filtering"
+  ],
+  "level": "Beginner",
+  "minutes": 60,
+  "needs": [
+    "How to load two samples (lesson 3)"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 5
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps, the limits, the R figures and the Python figures are the course's, and so is the exercise with the same figures after filtering. In Python the course keeps genes with ten molecules; we keep genes seen in ten cells, as its R code does. The text, the tables and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/barcodes.tsv.gz",
+      "title": "Barcodes, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2304182,
+      "sha256": "8b5be3eb26bbdba7434ee14b0b1b3f9cc3eec51fe584004d5fccb4fc1dbd3145",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/barcodes.tsv.gz",
+        "piece": {
+          "start": 2471146325,
+          "bytes": 1902896
+        }
+      }
+    },
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/features.tsv.gz",
+      "title": "Genes, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 304728,
+      "sha256": "a8d2fd656ba28de0bd3139f21df9297b5916dcfb490c644429e8de7e0a5bf55f",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/features.tsv.gz",
+        "piece": {
+          "start": 2470841059,
+          "bytes": 304823
+        }
+      }
+    },
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/matrix.mtx.gz",
+      "title": "Counts, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 42329214,
+      "sha256": "2de56ade96b6ea60eb3709dd2262c2ef36960c8ec6b3a1628a8912f8235f7fe8",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/matrix.mtx.gz",
+        "piece": {
+          "start": 2473049662,
+          "bytes": 42342119
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/barcodes.tsv.gz",
+      "title": "Barcodes, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2304182,
+      "sha256": "c45585efbf7ec557c91f3a893755dd1a3ce9518a9e513f4f50c8e1a2a1ac682c",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/barcodes.tsv.gz",
+        "piece": {
+          "start": 2421903659,
+          "bytes": 1902896
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/features.tsv.gz",
+      "title": "Genes, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 304728,
+      "sha256": "b03759c46dd1e710047d5400268ceda45227564c4eb803d339754b7ed0855270",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/features.tsv.gz",
+        "piece": {
+          "start": 2421598393,
+          "bytes": 304823
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/matrix.mtx.gz",
+      "title": "Counts, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 47019287,
+      "sha256": "3f4d83edf8dfc30b92b6b75a9756eba7b4fbb9be3ba1cccdfbafc4721f4c0f9a",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/matrix.mtx.gz",
+        "piece": {
+          "start": 2423806996,
+          "bytes": 47033622
+        }
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1 and ggplot2",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "scanpy-counts",
+      "name": "Python reference",
+      "tool": "Scanpy",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Quality control analysis",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/05_quality_control.qmd"
+    },
+    {
+      "title": "Quality control analysis: answer key",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/05_quality_control-Answer_key.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat",
+      "Scanpy"
+    ],
+    "rows": [
+      [
+        "Measure the cells",
+        "cell_qc(matrix, genes)",
+        "object@meta.data",
+        "sc.pp.calculate_qc_metrics(ad, qc_vars=[\"mito\"])"
+      ],
+      [
+        "Mitochondrial share",
+        "pct_mito",
+        "PercentageFeatureSet(object, pattern = \"^MT-\")",
+        "pct_counts_mito"
+      ],
+      [
+        "Keep cells",
+        "sc_subset_cells(object, good)",
+        "subset(object, subset = ...)",
+        "ad[good]"
+      ],
+      [
+        "Keep genes",
+        "sc_subset_genes(object, genes)",
+        "CreateSeuratObject(counts[keep_genes, ])",
+        "sc.pp.filter_genes(ad, min_cells=10)"
+      ],
+      [
+        "Density curve",
+        "{geom: \"density\"}",
+        "geom_density()",
+        "sns.histplot()"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "measures.csv",
+      "rows": "cells",
+      "what": "The measures of the first six cells",
+      "columns": [
+        "sample",
+        "nCount_RNA",
+        "nFeature_RNA",
+        "log10GenesPerUMI",
+        "mitoRatio"
+      ]
+    },
+    {
+      "file": "summary.csv",
+      "rows": "samples",
+      "what": "Each sample before and after",
+      "columns": [
+        "before",
+        "after",
+        "umis_before",
+        "umis_after",
+        "genes_before",
+        "genes_after"
+      ]
+    },
+    {
+      "file": "size.csv",
+      "rows": "rows",
+      "what": "Cells and genes before and after",
+      "columns": [
+        "before",
+        "after"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "all_cells.svg",
+      "what": "Cells in each sample",
+      "step": "Draw the measures.",
+      "references": {
+        "seurat": "all_cells.svg",
+        "scanpy-counts": "all_cells.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "all_umis.svg",
+      "what": "Molecules in each cell",
+      "step": "Draw the measures.",
+      "references": {
+        "seurat": "all_umis.svg",
+        "scanpy-counts": "all_umis.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "all_genes.svg",
+      "what": "Genes seen in each cell",
+      "step": "Draw the measures.",
+      "references": {
+        "seurat": "all_genes.svg",
+        "scanpy-counts": "all_genes.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "all_complexity.svg",
+      "what": "Complexity of each cell",
+      "step": "Draw the measures.",
+      "references": {
+        "seurat": "all_complexity.svg",
+        "scanpy-counts": "all_complexity.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "all_mito.svg",
+      "what": "Mitochondrial share of each cell",
+      "step": "Draw the measures.",
+      "references": {
+        "seurat": "all_mito.svg",
+        "scanpy-counts": "all_mito.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "all_joint.png",
+      "what": "Molecules, genes and mitochondria together",
+      "step": "Draw the measures.",
+      "references": {
+        "seurat": "all_joint.png",
+        "scanpy-counts": "all_joint.png"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "clean_cells.svg",
+      "what": "Cells in each sample, after filtering",
+      "step": "Look again.",
+      "references": {
+        "seurat": "clean_cells.svg",
+        "scanpy-counts": "clean_cells.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "clean_umis.svg",
+      "what": "Molecules in each cell, after filtering",
+      "step": "Look again.",
+      "references": {
+        "seurat": "clean_umis.svg",
+        "scanpy-counts": "clean_umis.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "clean_genes.svg",
+      "what": "Genes seen in each cell, after filtering",
+      "step": "Look again.",
+      "references": {
+        "seurat": "clean_genes.svg",
+        "scanpy-counts": "clean_genes.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "clean_complexity.svg",
+      "what": "Complexity of each cell, after filtering",
+      "step": "Look again.",
+      "references": {
+        "seurat": "clean_complexity.svg",
+        "scanpy-counts": "clean_complexity.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "clean_mito.svg",
+      "what": "Mitochondrial share of each cell, after filtering",
+      "step": "Look again.",
+      "references": {
+        "seurat": "clean_mito.svg",
+        "scanpy-counts": "clean_mito.svg"
+      },
+      "numbers": "summary.csv"
+    },
+    {
+      "file": "clean_joint.png",
+      "what": "Molecules, genes and mitochondria together, after filtering",
+      "step": "Look again.",
+      "references": {
+        "seurat": "clean_joint.png",
+        "scanpy-counts": "clean_joint.png"
+      },
+      "numbers": "summary.csv"
+    }
+  ],
+  "columns": {
+    "sample": "Sample",
+    "nCount_RNA": "Molecules",
+    "nFeature_RNA": "Genes seen",
+    "log10GenesPerUMI": "Complexity",
+    "mitoRatio": "Mitochondrial share",
+    "before": "Before",
+    "after": "After",
+    "umis_before": "Median molecules before",
+    "umis_after": "Median molecules after",
+    "genes_before": "Median genes before",
+    "genes_after": "Median genes after"
+  },
+  "checks": [
+    {
+      "what": "Cells kept",
+      "pattern": "(\\d+) of \\d+ cells are kept"
+    },
+    {
+      "what": "Genes kept",
+      "pattern": "(\\d+) of \\d+ genes are kept"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All tables agree in the three languages.",
+    "**The figures.** BioLang and R draw smooth density curves. The course's Python code draws histograms of the same numbers.",
+    "**Rounding in Scanpy.** Scanpy stores the shares with about seven digits, so its last digits differ."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1603 cells",
+      "5 cells",
+      "18435 cells"
+    ]
+  }
+}

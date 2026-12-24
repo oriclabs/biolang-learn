@@ -1,0 +1,15 @@
+let number = |text| float(replace(replace(str(text), ",", ""), "%", ""))
+let report = |s| to_records(read_csv(f"data/{s}_metrics_summary.csv"))[0]
+let ctrl = report("ctrl")
+let stim = report("stim")
+
+# 1. 20,000 for each cell.
+println(f"1. {number(ctrl["Estimated Number of Cells"]) * 20000 / 1000000:.1f} million reads")
+
+# 2. What is left of 100%.
+let known = ["Intergenic", "Intronic", "Exonic"] |> map(|r| number(stim[f"Reads Mapped Confidently to {r} Regions"])) |> sum()
+println(f"2. {100 - known:.1f}%")
+
+# 3. The highest count.
+let highest = |s| max(sparse_row_sums(read_10x_sparse(f"data/{s}_raw_feature_bc_matrix").matrix))
+println(f"3. {if highest("ctrl") > highest("stim") { "ctrl" } else { "stim" }}")

@@ -1,0 +1,181 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-from-reads-to-counts",
+  "type": "lesson",
+  "title": "From reads to a count matrix",
+  "summary": "Follow 26 made-up reads: find their sample and cell, drop the copies, and build the table that every single-cell analysis starts from.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "barcodes",
+    "UMI",
+    "counting"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "How to run a BioLang program"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 2
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The original explains the steps in words and pictures. Here they are carried out on a small set of made-up reads, which is ours, as are the text and all the code."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "dplyr and ggplot2",
+      "file": "reference/ggplot2.R",
+      "run": "Rscript ggplot2.R",
+      "made": "Written by us",
+      "differences": []
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "pandas and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Generation of the count matrix",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/02_generation_of_count_matrix.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Cut out a piece",
+        "substr(s, 0, 6)",
+        "substr(s, 1, 6)",
+        "s[:6]"
+      ],
+      [
+        "Drop the copies",
+        "unique(list)",
+        "distinct(t, cell, gene, umi)",
+        "t.drop_duplicates([...])"
+      ],
+      [
+        "Count pairs",
+        "count_if(list, |r| ...)",
+        "table(gene, cell)",
+        "pd.crosstab(gene, cell)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "steps.csv",
+      "rows": "steps",
+      "what": "Reads left after each step",
+      "columns": [
+        "reads"
+      ]
+    },
+    {
+      "file": "matrix.csv",
+      "rows": "genes",
+      "what": "The count matrix",
+      "columns": [
+        "A_AACCGG",
+        "A_CCTTAA",
+        "B_AACCGG",
+        "B_GGAATT"
+      ]
+    },
+    {
+      "file": "pairs.csv",
+      "rows": "cells and genes",
+      "what": "Reads and molecules",
+      "columns": [
+        "reads",
+        "molecules"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "counts.svg",
+      "what": "Reads and molecules of three genes in four cells",
+      "step": "Build the count matrix.",
+      "references": {
+        "ggplot2": "counts.svg",
+        "matplotlib": "counts.svg"
+      },
+      "numbers": "pairs.csv"
+    }
+  ],
+  "columns": {
+    "reads": "Reads",
+    "molecules": "Molecules",
+    "A_AACCGG": "A_AACCGG",
+    "A_CCTTAA": "A_CCTTAA",
+    "B_AACCGG": "B_AACCGG",
+    "B_GGAATT": "B_GGAATT"
+  },
+  "checks": [
+    {
+      "what": "Reads",
+      "pattern": "^(\\d+) reads$"
+    },
+    {
+      "what": "Reads with a known barcode",
+      "pattern": "(\\d+) reads with a known barcode"
+    },
+    {
+      "what": "Molecules",
+      "pattern": "(\\d+) molecules"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All tables agree in the three languages.",
+    "**The figures.** BioLang draws as ggplot2 does. Matplotlib has its own colours and puts the legend inside."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "A_CCTTAA",
+      "3 cells",
+      "256 UMIs"
+    ]
+  }
+}

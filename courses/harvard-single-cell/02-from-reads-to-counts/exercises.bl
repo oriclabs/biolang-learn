@@ -1,0 +1,12 @@
+# Reads and molecules of each cell, added up from pairs.csv.
+let cells = [{cell: "A_AACCGG", reads: 8, molecules: 4}, {cell: "A_CCTTAA", reads: 9, molecules: 3}, {cell: "B_AACCGG", reads: 2, molecules: 1}, {cell: "B_GGAATT", reads: 5, molecules: 4}]
+
+# 1. Reads per molecule in each cell.
+let ratio = cells |> sort_by(|c| -c.reads / c.molecules)
+println(f"1. {ratio[0].cell}")
+
+# 2. Without the sample, only the barcode is left.
+println(f"2. {len(cells |> map(|c| split(c.cell, "_")[1]) |> unique())} cells")
+
+# 3. Four choices at each place.
+println(f"3. {int(pow(4, 4))} UMIs")

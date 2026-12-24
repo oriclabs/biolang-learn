@@ -1,0 +1,38 @@
+# Do you need single cells? Three small calculations before you plan the experiment.
+
+# Average the cells away.
+# 60 cells of three types. In each type, gene B falls when gene A rises. The numbers are made up.
+let cells = range(0, 60) |> map(|i| {
+    let kind = int(i / 20)
+    let x = i % 20
+    {cell: i + 1, type: ["first", "second", "third"][kind], a: 10.0 + 12 * kind + 0.4 * x, b: 14.0 + 12 * kind - 0.4 * x + (i * 7 % 5) * 0.4}
+}) |> to_table()
+let all = cor(cells.a, cells.b)
+println(f"all cells together: correlation {all:.3f}")
+let within = ["first", "second", "third"] |> map(|t| {
+    let mine = cells |> filter(|r| r.type == t)
+    {cells: t, mean_a: mean(mine.a), mean_b: mean(mine.b), correlation: cor(mine.a, mine.b)}
+})
+let correlations = concat([{cells: "all", mean_a: mean(cells.a), mean_b: mean(cells.b), correlation: all}], within) |> to_table()
+println(correlations)
+correlations |> write_csv("correlations.csv")
+let look = {theme: "bw", width: 500, height: 400, format: "svg"}
+layered_plot(cells, {...look, x: "a", y: "b", color_by: "type", layers: [{geom: "point", size: 2}], xlabel: "Gene A", ylabel: "Gene B"}) |> save_svg("types.svg")
+
+# See how often a gene is missed.
+# If a share p of the molecules is caught, all of m molecules are missed with probability (1 - p)^m.
+let missed = [0.1, 0.3, 0.5] |> flat_map(|p| [1, 2, 5, 10, 20, 50] |> map(|m| {row: f"{int(p * 100 + 0.5)}% of {m}", caught: f"{int(p * 100 + 0.5)}%", molecules: m, missed: pow(1 - p, m)})) |> to_table()
+println(missed)
+missed |> write_csv("missed.csv")
+layered_plot(missed, {...look, x: "molecules", y: "missed", color_by: "caught", layers: [{geom: "line"}, {geom: "point", size: 2}], x_scale: "log10", x_breaks: [1, 2, 5, 10, 20, 50], xlabel: "Molecules of the gene in the cell", ylabel: "Chance to see none"}) |> save_svg("missed.svg")
+
+# Look for batches.
+# Two plans for eight samples prepared on two days.
+let groups = ["control", "control", "control", "control", "treated", "treated", "treated", "treated"]
+let plans = [{plan: "bad", days: [1, 1, 1, 1, 2, 2, 2, 2]}, {plan: "good", days: [1, 1, 2, 2, 1, 1, 2, 2]}]
+let design = plans |> flat_map(|p| [1, 2] |> map(|day| {
+    let mine = zip(groups, p.days) |> filter(|s| s[1] == day)
+    {row: f"{p.plan} plan, day {day}", control: count_if(mine, |s| s[0] == "control"), treated: count_if(mine, |s| s[0] == "treated")}
+})) |> to_table()
+println(design)
+design |> write_csv("design.csv")

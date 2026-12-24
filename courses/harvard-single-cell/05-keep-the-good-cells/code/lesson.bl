@@ -1,0 +1,85 @@
+# Measure the quality of every cell, look at it, and keep the good cells and genes.
+import "singlecell" as sc
+
+let names = ["ctrl", "stim"]
+let load = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load("ctrl"), load("stim"))
+
+# Measure each cell.
+let q = cell_qc(both.matrix, both.genes)
+let cells = table({
+    cell: range(0, both.n_cells) |> map(|i| f"{names[both.batch_ids[i]]}_{both.barcodes[i]}"),
+    sample: both.batch_ids |> map(|b| names[b]), nCount_RNA: q.total_counts, nFeature_RNA: q.n_genes,
+    log10GenesPerUMI: range(0, both.n_cells) |> map(|i| log10(q.n_genes[i]) / log10(q.total_counts[i])),
+    mitoRatio: q.pct_mito |> map(|p| p / 100)})
+println(head(cells, 6))
+head(cells, 6) |> write_csv("measures.csv")
+
+# Draw the measures.
+# Black axes, as ggplot2 4 draws its classic theme.
+let style = {theme: "classic", axis_color: "black", axis_width: 1.48, tick_color: "black", width: 700, height: 500, format: "svg"}
+let filled = {geom: "density", alpha: 0.2}
+let limit = |x| {geom: "vline", xintercept: x}
+# A straight line through the logarithms, with its 95% band, for one sample.
+let trend = |t, s| {
+    let rows = t |> filter(|r| r.sample == s)
+    let x = rows.nCount_RNA |> map(|v| log10(v))
+    let y = rows.nFeature_RNA |> map(|v| log10(v))
+    let n = len(x)
+    let mx = mean(x)
+    let my = mean(y)
+    let sxx = x |> map(|v| (v - mx) ** 2) |> sum()
+    let slope = sum(range(0, n) |> map(|i| (x[i] - mx) * (y[i] - my))) / sxx
+    let left = range(0, n) |> map(|i| (y[i] - my - slope * (x[i] - mx)) ** 2) |> sum()
+    let lo = min(x)
+    let step = (max(x) - lo) / 79
+    range(0, 80) |> map(|i| {
+        let at = lo + i * step
+        let fit = my + slope * (at - mx)
+        let half = 1.96 * sqrt(left / (n - 2) * (1 / n + (at - mx) ** 2 / sxx))
+        {sample: s, x: 10 ** at, y: 10 ** fit, low: 10 ** (fit - half), high: 10 ** (fit + half)}
+    })
+}
+let draw = |t, prefix, genes_limit| {
+    let density = |file, x, options| save_svg(layered_plot(t |> filter(|r| r[x] > 0), {...style, x: x, color_by: "sample", fill_by: "sample", ylabel: "density", ...options}), f"{prefix}_{file}.svg")
+    save_svg(layered_plot(t, {...style, x: "sample", fill_by: "sample", layers: [{geom: "bar"}], ylabel: "count", title: "NCells", title_align: "center", title_bold: true, x_tick_angle: 45, x_tick_hjust: 1, x_tick_vjust: 1}), f"{prefix}_cells.svg")
+    density("umis", "nCount_RNA", {x_scale: "log10", ylabel: "Cell density", layers: [filled, limit(500)]})
+    density("genes", "nFeature_RNA", {x_scale: "log10", layers: [filled, limit(genes_limit)]})
+    density("complexity", "log10GenesPerUMI", {layers: [filled, limit(0.8)]})
+    density("mito", "mitoRatio", {x_scale: "log10", layers: [filled, limit(0.2)]})
+    let fits = names |> flat_map(|s| trend(t, s)) |> to_table()
+    save_png(layered_plot(t, {...style, x: "nCount_RNA", y: "nFeature_RNA", facet_by: "sample", x_scale: "log10", y_scale: "log10", color_low: "gray90", color_high: "black", layers: [
+        {geom: "point", color_by: "mitoRatio"},
+        {geom: "area", data: fits, x: "x", y: "high", y_low: "low", fill: "gray60", alpha: 0.4, color: "none"},
+        {geom: "line", data: fits, x: "x", y: "y", color: "#3366FF", linewidth: 2.96},
+        limit(500), {geom: "hline", yintercept: 250}]}), f"{prefix}_joint.png")
+}
+draw(cells, "all", 300)
+
+# Keep the good cells.
+let good = range(0, both.n_cells) |> filter(|i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && cells.log10GenesPerUMI[i] > 0.8 && cells.mitoRatio[i] < 0.2)
+let filtered = sc_subset_cells(both, good)
+println(f"{len(good)} of {both.n_cells} cells are kept")
+
+# Keep the genes seen in ten cells or more.
+let g = gene_qc(filtered.matrix, filtered.genes)
+let kept = sc_subset_genes(filtered, range(0, filtered.n_genes) |> filter(|j| g.n_cells[j] >= 10))
+println(f"{kept.n_genes} of {both.n_genes} genes are kept")
+
+# Look again.
+let is_good = set(good)
+let clean = cells |> mutate("row", range(0, nrow(cells))) |> filter(|r| contains(is_good, r.row))
+draw(clean, "clean", 250)
+let summary = names |> map(|s| {
+    let a = cells |> filter(|r| r.sample == s)
+    let b = clean |> filter(|r| r.sample == s)
+    {sample: s, before: nrow(a), after: nrow(b), umis_before: median(a.nCount_RNA), umis_after: median(b.nCount_RNA), genes_before: median(a.nFeature_RNA), genes_after: median(b.nFeature_RNA)}
+}) |> to_table()
+println(summary)
+summary |> write_csv("summary.csv")
+let size = [{what: "cells", before: both.n_cells, after: kept.n_cells}, {what: "genes", before: both.n_genes, after: kept.n_genes}] |> to_table()
+size |> write_csv("size.csv")

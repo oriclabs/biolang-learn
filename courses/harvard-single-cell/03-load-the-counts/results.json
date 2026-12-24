@@ -1,0 +1,140 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "sc-notebooks d8721c55",
+      "system": "win32 x64",
+      "inputs": "201deacf3a5354eb",
+      "seconds": 6.9,
+      "output": "737280 barcodes, the first is AAACATACAAAACG-1\n33538 genes\nTable: 6 rows x 3 cols\n col1            | col2        | col3           \n <str>           | <str>       | <str>          \n ----------------+-------------+----------------\n ENSG00000243485 | MIR1302-2HG | Gene Expression\n ENSG00000237613 | FAM138A     | Gene Expression\n ENSG00000186092 | OR4F5       | Gene Expression\n ENSG00000238009 | AL627309.1  | Gene Expression\n ENSG00000239945 | AL627309.3  | Gene Expression\n ENSG00000239906 | AL627309.2  | Gene Expression\n\ncounts: 737280 barcodes x 33538 genes\nwith at least 100 genes: 15688 barcodes\nTable: 2 rows x 3 cols\n sample | genes | cells\n <str>  | <int> | <int>\n -------+-------+------\n ctrl   | 33538 | 15688\n stim   | 33538 | 15756\n\nTable: 6 rows x 4 cols\n cell                  | sample | nCount_RNA | nFeature_RNA\n <str>                 | <str>  | <dbl>      | <int>       \n ----------------------+--------+------------+-------------\n ctrl_AAACATACAATGCC-1 | ctrl   | 2344.0     | 874         \n ctrl_AAACATACATTTCC-1 | ctrl   | 3125.0     | 896         \n ctrl_AAACATACCAGAAA-1 | ctrl   | 2578.0     | 725         \n ctrl_AAACATACCAGCTA-1 | ctrl   | 3261.0     | 979         \n ctrl_AAACATACCATGCA-1 | ctrl   | 746.0      | 362         \n ctrl_AAACATACCTCGCT-1 | ctrl   | 3519.0     | 866         \n\nTable: 6 rows x 4 cols\n cell                  | sample | nCount_RNA | nFeature_RNA\n <str>                 | <str>  | <dbl>      | <int>       \n ----------------------+--------+------------+-------------\n stim_TTTGCATGCGACAT-1 | stim   | 620.0      | 295         \n stim_TTTGCATGCTAAGC-1 | stim   | 1641.0     | 545         \n stim_TTTGCATGGGACGA-1 | stim   | 1233.0     | 518         \n stim_TTTGCATGGTGAGG-1 | stim   | 1084.0     | 469         \n stim_TTTGCATGGTTTGG-1 | stim   | 818.0      | 432         \n stim_TTTGCATGTCTTAC-1 | stim   | 1104.0     | 438         \n\n31444 cells x 33538 genes",
+      "tables": "f56f04676fa2c39f"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "8304bd9c364907da",
+      "seconds": 39,
+      "output": "737280 barcodes, the first is AAACATACAAAACG-1 \n               V1          V2              V3\n1 ENSG00000243485 MIR1302-2HG Gene Expression\n2 ENSG00000237613     FAM138A Gene Expression\n3 ENSG00000186092       OR4F5 Gene Expression\n4 ENSG00000238009  AL627309.1 Gene Expression\n5 ENSG00000239945  AL627309.3 Gene Expression\n6 ENSG00000239906  AL627309.2 Gene Expression\n[1]  33538 737280\nAn object of class Seurat \n33538 features across 15688 samples within 1 assay \nActive assay: RNA (33538 features, 0 variable features)\n 1 layer present: counts\n     sample genes cells\nctrl   ctrl 33538 15688\nstim   stim 33538 15756\nAn object of class Seurat \n33538 features across 31444 samples within 1 assay \nActive assay: RNA (33538 features, 0 variable features)\n 1 layer present: counts\n                      orig.ident nCount_RNA nFeature_RNA\nctrl_AAACATACAATGCC-1       ctrl       2344          874\nctrl_AAACATACATTTCC-1       ctrl       3125          896\nctrl_AAACATACCAGAAA-1       ctrl       2578          725\nctrl_AAACATACCAGCTA-1       ctrl       3261          979\nctrl_AAACATACCATGCA-1       ctrl        746          362\nctrl_AAACATACCTCGCT-1       ctrl       3519          866\nstim_TTTGCATGCGACAT-1       stim        620          295\nstim_TTTGCATGCTAAGC-1       stim       1641          545\nstim_TTTGCATGGGACGA-1       stim       1233          518\nstim_TTTGCATGGTGAGG-1       stim       1084          469\nstim_TTTGCATGGTTTGG-1       stim        818          432\nstim_TTTGCATGTCTTAC-1       stim       1104          438",
+      "tables": "a0f8093a18632529"
+    },
+    "scanpy-counts": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.12.6",
+      "system": "win32 x64",
+      "inputs": "54c38bd590cb55cc",
+      "seconds": 10.9,
+      "output": "737280 barcodes, the first is AAACATACAAAACG-1\n                 0            1                2\n0  ENSG00000243485  MIR1302-2HG  Gene Expression\n1  ENSG00000237613      FAM138A  Gene Expression\n2  ENSG00000186092        OR4F5  Gene Expression\n3  ENSG00000238009   AL627309.1  Gene Expression\n4  ENSG00000239945   AL627309.3  Gene Expression\n5  ENSG00000239906   AL627309.2  Gene Expression\nAnnData object with n_obs × n_vars = 737280 × 33538\n    var: 'gene_ids', 'feature_types'\n    layers: None (.X)\nAnnData object with n_obs × n_vars = 15688 × 33538\n    obs: 'n_genes'\n    var: 'gene_ids', 'feature_types'\n    layers: None (.X)\n  sample  genes  cells\n0   ctrl  33538  15688\n1   stim  33538  15756\nAnnData object with n_obs × n_vars = 31444 × 33538\n    obs: 'n_genes', 'sample', 'nCount_RNA'\n    layers: None (.X)\n                                        cell sample  nCount_RNA  nFeature_RNA\nAAACATACAATGCC-1_ctrl  ctrl_AAACATACAATGCC-1   ctrl        2344           874\nAAACATACATTTCC-1_ctrl  ctrl_AAACATACATTTCC-1   ctrl        3125           896\nAAACATACCAGAAA-1_ctrl  ctrl_AAACATACCAGAAA-1   ctrl        2578           725\nAAACATACCAGCTA-1_ctrl  ctrl_AAACATACCAGCTA-1   ctrl        3261           979\nAAACATACCATGCA-1_ctrl  ctrl_AAACATACCATGCA-1   ctrl         746           362\nAAACATACCTCGCT-1_ctrl  ctrl_AAACATACCTCGCT-1   ctrl        3519           866\nTTTGCATGCGACAT-1_stim  stim_TTTGCATGCGACAT-1   stim         620           295\nTTTGCATGCTAAGC-1_stim  stim_TTTGCATGCTAAGC-1   stim        1641           545\nTTTGCATGGGACGA-1_stim  stim_TTTGCATGGGACGA-1   stim        1233           518\nTTTGCATGGTGAGG-1_stim  stim_TTTGCATGGTGAGG-1   stim        1084           469\nTTTGCATGGTTTGG-1_stim  stim_TTTGCATGGTTTGG-1   stim         818           432\nTTTGCATGTCTTAC-1_stim  stim_TTTGCATGTCTTAC-1   stim        1104           438",
+      "tables": "f56f04676fa2c39f"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "sizes.csv",
+        "column": "genes",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sizes.csv",
+        "column": "cells",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "sample",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "nCount_RNA",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "nFeature_RNA",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-counts": [
+      {
+        "table": "sizes.csv",
+        "column": "genes",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sizes.csv",
+        "column": "cells",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "sample",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "nCount_RNA",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "cells.csv",
+        "column": "nFeature_RNA",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "3d621277d578e984"
+  },
+  "problems": []
+}

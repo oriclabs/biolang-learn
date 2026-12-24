@@ -1,0 +1,235 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-pca-by-hand",
+  "type": "lesson",
+  "title": "Principal components by hand",
+  "summary": "Work out the principal components of four cells and two genes step by step, and see why two programs can give mirror images.",
+  "category": "Single cell",
+  "tags": [
+    "principal component analysis",
+    "covariance",
+    "eigenvalues"
+  ],
+  "level": "Beginner",
+  "minutes": 45,
+  "needs": [
+    "How to run a BioLang program",
+    "What a mean is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 6
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The four cells, the steps, the R figures and the Python figures are the course's. The tables turn each direction so that gene A has a positive weight. The text and the BioLang code are ours."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "tidyverse",
+      "name": "R",
+      "tool": "R and the tidyverse",
+      "file": "reference/ggplot2.R",
+      "run": "Rscript ggplot2.R",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "scikit-learn",
+      "name": "Python reference",
+      "tool": "NumPy, scikit-learn and seaborn",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Theory of PCA",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/06_theory_of_PCA.qmd"
+    },
+    {
+      "title": "Theory of PCA: answer key",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/06_theory_of_PCA_Answer-key.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Covariance matrix",
+        "cov_matrix(m)",
+        "cov(m)",
+        "df.cov()"
+      ],
+      [
+        "Eigenvalues and eigenvectors",
+        "eigenvalues(m)",
+        "eigen(m)",
+        "np.linalg.eigh(m)"
+      ],
+      [
+        "Matrix product",
+        "mat_mul(a, b)",
+        "a %*% b",
+        "a.dot(b)"
+      ],
+      [
+        "All in one",
+        "pca(rows, 2)",
+        "prcomp(table)",
+        "PCA().fit_transform(table)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "centred.csv",
+      "rows": "cells",
+      "what": "The cells around zero",
+      "columns": [
+        "Gene_A",
+        "Gene_B"
+      ]
+    },
+    {
+      "file": "covariance.csv",
+      "rows": "genes",
+      "what": "How the genes vary together",
+      "columns": [
+        "Gene_A",
+        "Gene_B"
+      ]
+    },
+    {
+      "file": "directions.csv",
+      "rows": "directions",
+      "what": "The two directions",
+      "columns": [
+        "eigenvalue",
+        "percent",
+        "gene_a",
+        "gene_b"
+      ]
+    },
+    {
+      "file": "scores.csv",
+      "rows": "cells",
+      "what": "The scores of the cells",
+      "columns": [
+        "pc_1",
+        "pc_2"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "raw.svg",
+      "what": "The four cells",
+      "step": "Make four cells.",
+      "references": {
+        "tidyverse": "raw.svg",
+        "scikit-learn": "raw.svg"
+      },
+      "numbers": "centred.csv"
+    },
+    {
+      "file": "centre.svg",
+      "what": "The centre of the cells",
+      "step": "Move the centre to zero.",
+      "references": {
+        "tidyverse": "centre.svg",
+        "scikit-learn": "centre.svg"
+      },
+      "numbers": "centred.csv"
+    },
+    {
+      "file": "centred.svg",
+      "what": "The cells around zero",
+      "step": "Move the centre to zero.",
+      "references": {
+        "tidyverse": "centred.svg",
+        "scikit-learn": "centred.svg"
+      },
+      "numbers": "centred.csv"
+    },
+    {
+      "file": "by_hand.svg",
+      "what": "The cells on their principal components",
+      "step": "Turn the cells.",
+      "references": {
+        "tidyverse": "by_hand.svg",
+        "scikit-learn": "by_hand.svg"
+      },
+      "numbers": "scores.csv"
+    },
+    {
+      "file": "ready_made.svg",
+      "what": "The components from the ready-made function",
+      "step": "Compare with the ready-made function.",
+      "references": {
+        "tidyverse": "ready_made.svg",
+        "scikit-learn": "ready_made.svg"
+      },
+      "numbers": "scores.csv"
+    }
+  ],
+  "columns": {
+    "Gene_A": "Gene A",
+    "Gene_B": "Gene B",
+    "eigenvalue": "Eigenvalue",
+    "percent": "Percent of the variance",
+    "gene_a": "Weight of gene A",
+    "gene_b": "Weight of gene B",
+    "pc_1": "Component 1",
+    "pc_2": "Component 2"
+  },
+  "checks": [
+    {
+      "what": "Covariance by hand",
+      "pattern": "by hand: (584\\.66)"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All tables agree in the three languages.",
+    "**Mirror images.** A direction and its opposite are the same line, and each program picks one. So in Python the ready-made figure is turned by half a turn, and in R and BioLang it is mirrored left to right. In the tables, every direction is turned the same way."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "799.33 and 799.33",
+      "yes",
+      "25.1 times"
+    ]
+  }
+}

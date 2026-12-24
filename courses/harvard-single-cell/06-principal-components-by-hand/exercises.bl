@@ -1,0 +1,17 @@
+let a = [0, 12, 65, 23]
+let b = [4, 30, 57, 18]
+let covariance = |x, y| {
+    let mx = mean(x)
+    let my = mean(y)
+    sum(range(0, len(x)) |> map(|i| (x[i] - mx) * (y[i] - my))) / (len(x) - 1)
+}
+
+# 1. The variance is the covariance with itself.
+println(f"1. {variance(a):.2f} and {covariance(a, a):.2f}")
+
+# 2. The order makes no difference.
+println(f"2. {if covariance(b, a) == covariance(a, b) { "yes" } else { "no" }}")
+
+# 3. The eigenvalues are the variances of the components.
+let values = eigenvalues(cov_matrix(matrix(range(0, 4) |> map(|i| [a[i], b[i]])))).values
+println(f"3. {values[0] / values[1]:.1f} times")

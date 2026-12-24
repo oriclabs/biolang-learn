@@ -1,0 +1,191 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "sc-notebooks 6fff8da8",
+      "system": "win32 x64",
+      "inputs": "86b457a06ed8f044",
+      "seconds": 0.1,
+      "output": "26 reads\nthe first: sample index ACGT, barcode AACCGG, UMI CCCT\n25 reads with a known barcode\n24 reads in a gene\n12 molecules\nTable: 3 rows x 5 cols\n gene  | A_AACCGG | A_CCTTAA | B_AACCGG | B_GGAATT\n <str> | <int>    | <int>    | <int>    | <int>   \n ------+----------+----------+----------+---------\n ACTB  | 2        | 1        | 1        | 1       \n ARL1  | 2        | 0        | 0        | 1       \n CD14  | 0        | 2        | 0        | 2",
+      "tables": "601d6d98e352554e"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "4.0.5",
+      "system": "win32 x64",
+      "inputs": "544967aefec71ee5",
+      "seconds": 2.5,
+      "output": "26 reads\n                 step reads\n1                 all    26\n2       known barcode    25\n3           in a gene    24\n4 different molecules    12\n      \n       A_AACCGG A_CCTTAA B_AACCGG B_GGAATT\n  ACTB        2        1        1        1\n  ARL1        2        0        0        1\n  CD14        0        2        0        2",
+      "tables": "abb5acd4860a5ab1"
+    },
+    "matplotlib": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "3.11.2",
+      "system": "win32 x64",
+      "inputs": "4ab8fa00592f59f2",
+      "seconds": 1.9,
+      "output": "26 reads\n                  step  reads\n0                  all     26\n1        known barcode     25\n2            in a gene     24\n3  different molecules     12\ncell  A_AACCGG  A_CCTTAA  B_AACCGG  B_GGAATT\ngene                                        \nACTB         2         1         1         1\nARL1         2         0         0         1\nCD14         0         2         0         2",
+      "tables": "f8568f4ff2806893"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "steps.csv",
+        "column": "reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "matrix.csv",
+        "column": "A_AACCGG",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "matrix.csv",
+        "column": "A_CCTTAA",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "matrix.csv",
+        "column": "B_AACCGG",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "matrix.csv",
+        "column": "B_GGAATT",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "molecules",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "matplotlib": [
+      {
+        "table": "steps.csv",
+        "column": "reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "matrix.csv",
+        "column": "A_AACCGG",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "matrix.csv",
+        "column": "A_CCTTAA",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "matrix.csv",
+        "column": "B_AACCGG",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "matrix.csv",
+        "column": "B_GGAATT",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "molecules",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "counts.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/counts.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-counts.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-counts.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "7e52687913a83454"
+  },
+  "problems": []
+}
