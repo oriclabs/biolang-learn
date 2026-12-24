@@ -10,11 +10,11 @@
 // program goes when that stops too: the same printed lines, then the same error. It is listed as checked in part. Exit code 1 when a notebook cannot be made, fails, or gives
 // something else.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { lessonNotebook, tutorialNotebook } from "./bln.mjs";
-import { base, courses, fetchDataset, lessons, read } from "./lib.mjs";
+import { base, courses, datasetFile, lessons, read } from "./lib.mjs";
 import { tutorials, tutorialsFolder } from "./tutorials.mjs";
 
 const args = process.argv.slice(2);
@@ -36,13 +36,13 @@ function all() {
   return found;
 }
 
-/** The files under a folder, by their path in it. */
+/** The paths of the files under a folder. */
 function files(folder, prefix = "") {
-  const out = {};
+  const out = [];
   for (const entry of readdirSync(join(folder, prefix))) {
     const path = prefix ? `${prefix}/${entry}` : entry;
-    if (statSync(join(folder, path)).isDirectory()) Object.assign(out, files(folder, path));
-    else out[path] = readFileSync(join(folder, path));
+    if (statSync(join(folder, path)).isDirectory()) out.push(...files(folder, path));
+    else out.push(path);
   }
   return out;
 }
@@ -52,12 +52,12 @@ function attempt(data, file, text, command, folders = []) {
   const work = mkdtempSync(join(tmpdir(), "bln-"));
   try {
     for (const f of folders) mkdirSync(join(work, f), { recursive: true });
-    for (const [path, bytes] of Object.entries(data)) {
+    for (const [path, kept] of Object.entries(data)) {
       mkdirSync(dirname(join(work, path)), { recursive: true });
-      writeFileSync(join(work, path), bytes);
+      copyFileSync(kept, join(work, path));
     }
     writeFileSync(join(work, file), text);
-    const before = new Set(Object.keys(files(work)));
+    const before = new Set(files(work));
     let output, failed = null, stderr = "";
     try {
       output = execFileSync(bl, [...command, file], { cwd: work, env, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
@@ -66,7 +66,7 @@ function attempt(data, file, text, command, folders = []) {
       stderr = String(error.stderr || error.message || "").replace(/\r\n/g, "\n");
       failed = stderr.trim().split("\n").slice(-6).join("\n");
     }
-    const written = Object.fromEntries(Object.entries(files(work)).filter(([p]) => !before.has(p) && !p.startsWith(".biolang/")));
+    const written = Object.fromEntries(files(work).filter((p) => !before.has(p) && !p.startsWith(".biolang/")).map((p) => [p, readFileSync(join(work, p))]));
     return { output: output.replace(/\r\n/g, "\n"), written, failed, stderr };
   } finally {
     rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
@@ -120,7 +120,7 @@ for (const x of chosen) {
     writeFileSync(join(keep, x.keep), text);
   }
   const data = {};
-  for (const d of x.facts.datasets ?? []) data[d.path] = await fetchDataset(d);
+  for (const d of x.facts.datasets ?? []) data[d.path] = await datasetFile(d);
   const began = performance.now();
   // The program's download has a folder out when it saves there; the notebook makes its own.
   const code = read(x.folder, x.program);

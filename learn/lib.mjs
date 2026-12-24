@@ -1,10 +1,12 @@
 // What the runner, the check and the page builder share: reading a lesson, its download, and comparing tables.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
-import { deflateRawSync, gunzipSync, inflateRawSync, crc32 } from "node:zlib";
+import { createInflateRaw, deflateRawSync, gunzipSync, inflateRawSync, crc32 } from "node:zlib";
 
 export const here = dirname(fileURLToPath(import.meta.url));
 export const courses = join(here, "..", "courses");
@@ -116,6 +118,23 @@ export async function downloadPiece(url, { start, bytes, stored = false }) {
   return stored ? packed : inflateRawSync(packed);
 }
 
+/** The same, written to a file as it arrives: Node holds no more than 2 GiB in one buffer. */
+export async function downloadPieceTo(file, url, { start, bytes, stored = false }) {
+  const answer = await fetch(url, { redirect: "follow", headers: { Range: `bytes=${start}-${start + bytes - 1}` } });
+  if (answer.status !== 206) {
+    await answer.body?.cancel();
+    throw new Error(`${url}: the server does not send parts of a file (${answer.status})`);
+  }
+  await pipeline([Readable.fromWeb(answer.body), ...(stored ? [] : [createInflateRaw()]), createWriteStream(file)]);
+}
+
+/** The checksum of a file of any size. */
+export async function fileSha(file) {
+  const sum = createHash("sha256");
+  await pipeline(createReadStream(file, { highWaterMark: 1 << 22 }), sum);
+  return sum.digest("hex");
+}
+
 /** Keeps bytes in the cache under their checksum, written whole or not at all. */
 function cache(sum, bytes) {
   mkdirSync(dataCache(), { recursive: true });
@@ -188,6 +207,20 @@ export async function fetchDataset(d) {
   if (sha(bytes) !== d.sha256) throw new Error(`${d.path}: the file from ${d.url} has checksum ${sha(bytes)}, not ${d.sha256}`);
   cache(d.sha256, bytes);
   return bytes;
+}
+
+/** A dataset's file in the cache, checked; for data too large to hold in memory. */
+export async function datasetFile(d) {
+  const file = join(dataCache(), d.sha256);
+  if (existsSync(file) && await fileSha(file) === d.sha256) return file;
+  if (!d.archive?.piece) { await fetchDataset(d); return file; }
+  mkdirSync(dataCache(), { recursive: true });
+  const part = `${file}.${process.pid}.part`;
+  await downloadPieceTo(part, d.url, d.archive.piece);
+  const got = await fileSha(part);
+  if (got !== d.sha256) throw new Error(`${d.path}: the file from ${d.url} has checksum ${got}, not ${d.sha256}`);
+  renameSync(part, file);
+  return file;
 }
 
 /** Where readers get a dataset, in one line of plain text. */

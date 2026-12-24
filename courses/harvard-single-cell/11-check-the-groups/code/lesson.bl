@@ -1,0 +1,89 @@
+# Check whether groups of cells come from the samples, the cell cycle or poor cells, and name some of them by known genes.
+import "singlecell" as sc
+
+let object = sc.load_seurat("data/seurat_integrated.rds")
+let cells = object.obs |> to_records()
+let group = cells |> map(|c| c["integrated_snn_res.0.8"])
+let sample = cells |> map(|c| c.sample)
+let order = range(1, len(set(group)) + 1) |> map(|k| str(k))
+println(f"{object.n_genes} genes in {object.n_cells} cells, {len(order)} groups")
+
+# Look at each sample.
+let map_of = |options| sc.seurat_dim_plot(object.umap, group, "", {order: order, axis: "umap", label: true, legend: false, ...options})
+map_of({split_by: sample, split_order: ["ctrl", "stim"], width: 1000}) |> save_png("map_by_sample.png")
+let counted = ["ctrl", "stim"] |> flat_map(|s| order |> map(|g| {group: g, sample: s, n: range(0, len(group)) |> count_if(|i| group[i] == g && sample[i] == s)}))
+let per_group = order |> map(|g| {
+    let n = counted |> filter(|r| r.group == g) |> map(|r| r.n)
+    {group: g, ctrl: n[0], stim: n[1], share_stim: n[1] / sum(n)}
+}) |> to_table()
+println(per_group)
+per_group |> write_csv("cells.csv")
+let look = {format: "svg", theme: "classic", x: "group", x_levels: order, xlabel: "integrated_snn_res.0.8", height: 500, width: 700, tick_color: "black", axis_color: "black", axis_width: 1.48}
+layered_plot(counted |> to_table(), {...look, width: 1500, y: "n", fill_by: "sample", layers: [{geom: "col", position: "dodge"}, {geom: "text", label: "n", position: "dodge", width: 1, vjust: -0.2}]}) |> save_png("cells_per_group.png")
+let known = table({group: group, sample: sample, genes: cells |> map(|c| c.nFeature_RNA)})
+layered_plot(known, {...look, ylabel: "count", fill_by: "sample", layers: [{geom: "bar", position: "fill"}]}) |> save_png("share_per_group.png")
+
+# Look at the cell cycle.
+map_of({split_by: cells |> map(|c| c.Phase), split_order: ["G1", "G2M", "S"], width: 1500}) |> save_png("map_by_phase.png")
+
+# Look at the quality of the cells.
+let metrics = ["nCount_RNA", "nFeature_RNA", "S.Score", "G2M.Score", "mitoRatio"]
+let values = metrics |> map(|m| cells |> map(|c| c[m] + 0.0))
+sc.seurat_feature_plots(object.umap, values, metrics, {axis: "umap", order: true, min_quantile: 0.1, groups: group, point_size: 0.4, width: 900, height: 900}) |> save_png("metrics.png")
+let medians = order |> map(|g| {
+    let of_group = |v| median(range(0, len(group)) |> filter(|i| group[i] == g) |> map(|i| v[i]))
+    {group: g, molecules: of_group(values[0]), genes: of_group(values[1]), mito: of_group(values[4])}
+}) |> to_table()
+println(medians)
+medians |> write_csv("quality.csv")
+layered_plot(known, {...look, y: "genes", ylabel: "nFeature_RNA", legend_position: "none", color_levels: order, layers: [{geom: "boxplot", fill_by: "group", outlier_size: 3.2, color: "#333333"}]}) |> save_png("genes_per_group.png")
+
+# Look at the components.
+let middle = order |> map(|g| {
+    let of_group = range(0, len(group)) |> filter(|i| group[i] == g) |> map(|i| object.umap[i])
+    {x: mean(of_group |> map(|p| p[0])), y: mean(of_group |> map(|p| p[1])), name: g}
+}) |> to_table()
+let component = |k, options| {
+    let d = table({umap_1: object.umap |> map(|p| p[0]), umap_2: object.umap |> map(|p| p[1]), score: object.pca_scores |> map(|s| s[k - 1])})
+    layered_plot(d, {format: "svg", theme: "bw", x: "umap_1", y: "umap_2", title: f"PC_{k}", legend_position: "none", color_low: "#E5E5E5", color_high: "#0000FF",
+        layers: [{geom: "point", color_by: "score", alpha: 0.7}, {geom: "text", data: middle, x: "x", y: "y", label: "name", color: "black"}], ...options})
+}
+plot_grid(range(1, 17) |> map(|k| component(k, {width: 250, height: 250})), {columns: 4, tight: true, panel_width: 250, panel_height: 250}) |> save_png("components.png")
+component(2, {width: 700, height: 500}) |> save_png("component_2.png")
+let top = range(1, 6) |> map(|k| {
+    let ends = sc.top_features(object.pca_genes, object.pca_loadings, k, 5)
+    {component: f"PC_{k}", positive: join(ends.positive, " "), negative: join(ends.negative, " ")}
+}) |> to_table()
+println(top)
+top |> write_csv("genes.csv")
+
+# Look at known genes.
+let normal = sc.normalize(object)
+map_of({}) |> save_png("map.png")
+let sets = [
+    {name: "CD14+ monocytes", genes: ["CD14", "LYZ"]},
+    {name: "FCGR3A+ monocyte", genes: ["FCGR3A", "MS4A7"]},
+    {name: "Macrophages", genes: ["MARCO", "ITGAM", "ADGRE1"]},
+    {name: "Conventional dendritic", genes: ["FCER1A", "CST3"]},
+    {name: "Plasmacytoid dendritic", genes: ["IL3RA", "GZMB", "SERPINF1", "ITM2C"]}
+]
+let files = ["cd14", "fcgr3a", "macrophages", "conventional", "plasmacytoid"]
+let widths = [800, 700, 800, 800, 800]
+let levels = sets |> map(|s| s.genes |> map(|g| sc.gene_values(normal, g)))
+range(0, 5) |> each(|k| sc.seurat_feature_plots(object.umap, levels[k], sets[k].genes, {axis: "umap", order: true, min_quantile: 0.1, groups: group, width: widths[k]}) |> save_png(f"{files[k]}.png"))
+sc.seurat_violin_plots(levels[2], group, sets[2].genes, {order: order, columns: 1, height: 600}) |> save_png("macrophages_violin.png")
+sc.seurat_violin_plots(levels[3], group, sets[3].genes, {order: order, columns: 1, height: 600}) |> save_png("conventional_violin.png")
+
+# Draw all of them at once.
+let dots = sc.dot_values(levels |> flat_map(|v| v), group, sets |> flat_map(|s| s.genes), order)
+sc.seurat_dot_plot(dots, {order: order, sets: sets, width: 1500, legend_order: ["scaled", "percent"]}) |> save_png("dots.png")
+let wide = order |> map(|g| {
+    let of_group = dots |> to_records() |> filter(|r| r.group == g)
+    let percent = |gene| (of_group |> filter(|r| r.gene == gene))[0].percent
+    {group: g, CD14: percent("CD14"), LYZ: percent("LYZ"), FCGR3A: percent("FCGR3A"), MS4A7: percent("MS4A7"), FCER1A: percent("FCER1A"), CST3: percent("CST3"), IL3RA: percent("IL3RA"), GZMB: percent("GZMB")}
+}) |> to_table()
+println(wide)
+wide |> write_csv("percent.csv")
+let scaled = dots |> to_records() |> filter(|r| r.scaled == 2.5) |> map(|r| {gene: r.gene, group: r.group, mean: r.mean, percent: r.percent}) |> to_table()
+println(scaled)
+scaled |> write_csv("strongest.csv")

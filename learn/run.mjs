@@ -9,10 +9,10 @@
 // BIOLANG_NPM (a .tgz), BIOLANG_NUGET (a folder), BIOLANG_DART (the sdk/dart folder), BIOLANG_GO (the
 // sdk/go folder), BIOLANG_LIBRARY (for Go and Dart) and BIOLANG_C_DIR (for C).
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { arch, platform, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { base, bundle, compareTables, exerciseInputs, fetchDataset, inputs, judge, parseCsv, programs, proofInputs, read } from "./lib.mjs";
+import { base, bundle, compareTables, datasetFile, exerciseInputs, inputs, judge, parseCsv, programs, proofInputs, read } from "./lib.mjs";
 import { Missing, tools } from "./tools.mjs";
 
 const folder = resolve(process.argv[2] ?? ""), args = process.argv.slice(3), all = args.includes("--all"), only = args.filter((a) => a !== "--all");
@@ -22,7 +22,7 @@ const env = { ...process.env, DO_NOT_TRACK: "1", BIOLANG_NO_UPDATE_CHECK: "1", P
 const version = env.BIOLANG_PACKAGE_VERSION ?? facts.biolang;
 // The data, from its sources as the lesson's Setup gives them (each is checked by its checksum).
 const data = {};
-for (const d of facts.datasets) data[d.path] = await fetchDataset(d);
+for (const d of facts.datasets) data[d.path] = await datasetFile(d);
 
 const { command, how, shown, tool, win } = tools(env, version);
 
@@ -32,9 +32,13 @@ const names = (p) => p.columnNames ?? {};
 function attempt(p, extra = {}) {
   const work = mkdtempSync(join(tmpdir(), "lesson-"));
   try {
-    for (const [name, content] of Object.entries({ ...bundle(folder, facts, version), ...data, ...extra })) {
+    for (const [name, content] of Object.entries({ ...bundle(folder, facts, version), ...extra })) {
       mkdirSync(dirname(join(work, name)), { recursive: true });
       writeFileSync(join(work, name), content);
+    }
+    for (const [name, kept] of Object.entries(data)) {
+      mkdirSync(dirname(join(work, name)), { recursive: true });
+      copyFileSync(kept, join(work, name));
     }
     how[p.id].prepare?.(work);
     // The exercises and the proof are BioLang programs with no page command of their own.

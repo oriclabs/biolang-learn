@@ -1,0 +1,439 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-check-groups",
+  "type": "lesson",
+  "title": "Check the groups",
+  "summary": "See whether 16 groups of blood cells come from the samples, the cell cycle or poor cells, and recognise monocytes and dendritic cells by known genes.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "clustering",
+    "marker genes",
+    "Seurat",
+    "dot plot"
+  ],
+  "level": "Intermediate",
+  "minutes": 60,
+  "needs": [
+    "How the cells were grouped (lesson 10)"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 11
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the figures are the course's. The text, the tables and the BioLang code are ours. The exercises ask for part of the course's own table of cell types."
+  },
+  "datasets": [
+    {
+      "path": "data/seurat_integrated.rds",
+      "title": "The joined and grouped cells, as a Seurat object",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2251859864,
+      "sha256": "42bf36c51c6f76d081aa4e1042ca9baeb4bddedbecc99b8fedd7a69ec6be2151",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/additional_data/seurat_integrated.rds",
+        "piece": {
+          "start": 3032,
+          "bytes": 2245291275
+        }
+      }
+    },
+    {
+      "path": "data/adata_integrated.h5ad",
+      "title": "The joined and grouped cells of the Python course",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 619886069,
+      "sha256": "f232848b920fe597eaba8e1c826686e465ff9906e4ae1198287bd9e1491ab739",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/additional_data/adata_integrated.h5ad",
+        "piece": {
+          "start": 2246704264,
+          "bytes": 172361351
+        }
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "scanpy-counts",
+      "name": "Python reference",
+      "tool": "Scanpy",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "The course's own code, with the tables written by us",
+      "note": "The course gives Python its own file, whose 17 groups were made by scVI, so its tables and pictures show other groups.",
+      "differences": [],
+      "without": [
+        "cells.csv",
+        "quality.csv",
+        "genes.csv",
+        "percent.csv",
+        "strongest.csv"
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Clustering quality control",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/11_clustering_quality_control.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat",
+      "Scanpy"
+    ],
+    "rows": [
+      [
+        "Open the object",
+        "sc.load_seurat(file)",
+        "readRDS(file)",
+        "sc.read_h5ad(file)"
+      ],
+      [
+        "Map by sample",
+        "sc.seurat_dim_plot(map, group, \"\", {split_by: sample})",
+        "DimPlot(object, split.by = \"sample\")",
+        "sc.pl.embedding(ad, color=\"sample\", groups=\"ctrl\")"
+      ],
+      [
+        "A gene on the map",
+        "sc.seurat_feature_plots(map, values, genes, {order: true})",
+        "FeaturePlot(object, features = genes, order = TRUE)",
+        "sc.pl.embedding(ad, color=genes)"
+      ],
+      [
+        "Values of a gene",
+        "sc.gene_values(object, \"CD14\")",
+        "FetchData(object, \"CD14\")",
+        "sc.get.obs_df(ad, [\"CD14\"])"
+      ],
+      [
+        "Violins",
+        "sc.seurat_violin_plots(values, group, genes)",
+        "VlnPlot(object, genes)",
+        "sc.pl.violin(ad, keys=genes)"
+      ],
+      [
+        "Dot plot",
+        "sc.seurat_dot_plot(sc.dot_values(...), {sets: sets})",
+        "DotPlot(object, markers)",
+        "sc.pl.dotplot(ad, markers)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "cells.csv",
+      "rows": "groups",
+      "what": "Cells of each sample in each group",
+      "columns": [
+        "ctrl",
+        "stim",
+        "share_stim"
+      ]
+    },
+    {
+      "file": "quality.csv",
+      "rows": "groups",
+      "what": "The median cell of each group",
+      "columns": [
+        "molecules",
+        "genes",
+        "mito"
+      ]
+    },
+    {
+      "file": "genes.csv",
+      "rows": "components",
+      "what": "The genes that weigh most on the first five components",
+      "columns": [
+        "positive",
+        "negative"
+      ]
+    },
+    {
+      "file": "percent.csv",
+      "rows": "groups",
+      "what": "Per cent of the cells that show a gene",
+      "columns": [
+        "CD14",
+        "LYZ",
+        "FCGR3A",
+        "MS4A7",
+        "FCER1A",
+        "CST3",
+        "IL3RA",
+        "GZMB"
+      ]
+    },
+    {
+      "file": "strongest.csv",
+      "rows": "genes",
+      "what": "The group in which a gene stands out most",
+      "columns": [
+        "group",
+        "mean",
+        "percent"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "map_by_sample.png",
+      "what": "The map, a panel for each sample",
+      "step": "Look at each sample.",
+      "references": {
+        "seurat": "map_by_sample.png",
+        "scanpy-counts": "map_by_sample.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "cells_per_group.png",
+      "what": "Cells in each group",
+      "step": "Look at each sample.",
+      "references": {
+        "seurat": "cells_per_group.png",
+        "scanpy-counts": "cells_per_group.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "share_per_group.png",
+      "what": "Share of each sample",
+      "step": "Look at each sample.",
+      "references": {
+        "seurat": "share_per_group.png",
+        "scanpy-counts": "share_per_group.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "map_by_phase.png",
+      "what": "The map, a panel for each phase",
+      "step": "Look at the cell cycle.",
+      "references": {
+        "seurat": "map_by_phase.png",
+        "scanpy-counts": "map_by_phase.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "metrics.png",
+      "what": "Five measures on the map",
+      "step": "Look at the quality of the cells.",
+      "references": {
+        "seurat": "metrics.png",
+        "scanpy-counts": "metrics.png"
+      },
+      "numbers": "quality.csv"
+    },
+    {
+      "file": "genes_per_group.png",
+      "what": "Genes seen in each group",
+      "step": "Look at the quality of the cells.",
+      "references": {
+        "seurat": "genes_per_group.png",
+        "scanpy-counts": "genes_per_group.png"
+      },
+      "numbers": "quality.csv"
+    },
+    {
+      "file": "components.png",
+      "what": "The first 16 components on the map",
+      "step": "Look at the components.",
+      "references": {
+        "seurat": "components.png",
+        "scanpy-counts": "components.png"
+      },
+      "numbers": "genes.csv"
+    },
+    {
+      "file": "component_2.png",
+      "what": "PC_2 on the map",
+      "step": "Look at the components.",
+      "references": {
+        "seurat": "component_2.png",
+        "scanpy-counts": "component_2.png"
+      },
+      "numbers": "genes.csv"
+    },
+    {
+      "file": "map.png",
+      "what": "The groups",
+      "step": "Look at known genes.",
+      "references": {
+        "seurat": "map.png",
+        "scanpy-counts": "map.png"
+      },
+      "numbers": "cells.csv"
+    },
+    {
+      "file": "cd14.png",
+      "what": "CD14 and LYZ",
+      "step": "Look at known genes.",
+      "references": {
+        "seurat": "cd14.png",
+        "scanpy-counts": "cd14.png"
+      },
+      "numbers": "percent.csv"
+    },
+    {
+      "file": "fcgr3a.png",
+      "what": "FCGR3A and MS4A7",
+      "step": "Look at known genes.",
+      "references": {
+        "seurat": "fcgr3a.png",
+        "scanpy-counts": "fcgr3a.png"
+      },
+      "numbers": "percent.csv"
+    },
+    {
+      "file": "macrophages.png",
+      "what": "Macrophage genes on the map",
+      "step": "Look at known genes.",
+      "references": {
+        "seurat": "macrophages.png",
+        "scanpy-counts": "macrophages.png"
+      },
+      "numbers": "strongest.csv"
+    },
+    {
+      "file": "conventional.png",
+      "what": "FCER1A and CST3",
+      "step": "Look at known genes.",
+      "references": {
+        "seurat": "conventional.png",
+        "scanpy-counts": "conventional.png"
+      },
+      "numbers": "percent.csv"
+    },
+    {
+      "file": "plasmacytoid.png",
+      "what": "Four genes of plasmacytoid dendritic cells",
+      "step": "Look at known genes.",
+      "references": {
+        "seurat": "plasmacytoid.png",
+        "scanpy-counts": "plasmacytoid.png"
+      },
+      "numbers": "percent.csv"
+    },
+    {
+      "file": "macrophages_violin.png",
+      "what": "Macrophage genes in each group",
+      "step": "Look at known genes.",
+      "references": {
+        "seurat": "macrophages_violin.png",
+        "scanpy-counts": "macrophages_violin.png"
+      },
+      "numbers": "strongest.csv"
+    },
+    {
+      "file": "conventional_violin.png",
+      "what": "FCER1A and CST3 in each group",
+      "step": "Look at known genes.",
+      "references": {
+        "seurat": "conventional_violin.png"
+      },
+      "numbers": "percent.csv"
+    },
+    {
+      "file": "dots.png",
+      "what": "All known genes and all groups",
+      "step": "Draw all of them at once.",
+      "references": {
+        "seurat": "dots.png",
+        "scanpy-counts": "dots.png"
+      },
+      "numbers": "strongest.csv"
+    }
+  ],
+  "columns": {
+    "group": "Group",
+    "ctrl": "Untreated",
+    "stim": "Treated",
+    "share_stim": "Share treated",
+    "molecules": "Molecules",
+    "genes": "Genes seen",
+    "mito": "Mitochondrial share",
+    "component": "Component",
+    "positive": "Weigh upwards",
+    "negative": "Weigh downwards",
+    "gene": "Gene",
+    "mean": "Mean",
+    "percent": "Per cent of cells",
+    "CD14": "CD14",
+    "LYZ": "LYZ",
+    "FCGR3A": "FCGR3A",
+    "MS4A7": "MS4A7",
+    "FCER1A": "FCER1A",
+    "CST3": "CST3",
+    "IL3RA": "IL3RA",
+    "GZMB": "GZMB"
+  },
+  "checks": [
+    {
+      "what": "Cells in the object",
+      "pattern": "genes in (\\d+) cells"
+    },
+    {
+      "what": "Groups",
+      "pattern": "cells, (\\d+) groups"
+    }
+  ],
+  "explained": [
+    "**What is the same.** BioLang and Seurat read the same file, and all five tables agree. The figures agree too, except for the sideways place of the dots in the violin plots, which is random.",
+    "**Scanpy.** The course gives its Python readers another file, in which scVI made 17 groups. The same types of cell are there under other numbers."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "groups 7, 11, 14",
+      "groups 9, 12",
+      "group 15"
+    ]
+  }
+}
