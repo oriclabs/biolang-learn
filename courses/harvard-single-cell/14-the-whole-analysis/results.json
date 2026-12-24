@@ -1,0 +1,122 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.2",
+      "build": "sc-notebooks b12ffcdd",
+      "system": "win32 x64",
+      "inputs": "c6697cef1b1db0f7",
+      "seconds": 102.5,
+      "output": "Table: 2 rows x 3 cols\n sample | before | after\n <str>  | <int>  | <int>\n -------+--------+------\n ctrl   | 15688  | 14847\n stim   | 15756  | 14782\n\n29629 cells joined\n16 groups\nTable: 10 rows x 3 cols\n celltype                     | ctrl  | stim \n <str>                        | <int> | <int>\n -----------------------------+-------+------\n CD4+ T cells                 | 4406  | 4445 \n CD8+ T cells                 | 2041  | 2117 \n NK cells                     | 1169  | 1215 \n B cells                      | 1632  | 1649 \n CD14+ monocytes              | 3463  | 3249 \n FCGR3A+ monocytes            | 601   | 614  \n Conventional dendritic cells | 256   | 208  \n Plasmacytoid dendritic cells | 45    | 79   \n Megakaryocytes               | 118   | 149  \n Stressed cells               | 1116  | 1057 \n\nTable: 10 rows x 2 cols\n celltype                     | markers                            \n <str>                        | <str>                              \n -----------------------------+------------------------------------\n CD4+ T cells                 | LTB TRAC CCR7 GIMAP7 LDHB          \n CD8+ T cells                 | CCL5 NKG7 CD2 CST7 CD3D            \n NK cells                     | GNLY NKG7 GZMB PRF1 CCL5           \n B cells                      | IGHM CD79A IGKC HLA-DRA HLA-DRB1   \n CD14+ monocytes              | C15orf48 TYROBP FCER1G LGALS3 TIMP1\n FCGR3A+ monocytes            | FCGR3A MS4A7 CXCL16 VMO1 LST1      \n Conventional dendritic cells | HLA-DQA1 HLA-DMA HLA-DQB1 LYZ CST3 \n Plasmacytoid dendritic cells | TSPAN13 TCF4 JCHAIN P2RY6 TRAF4    \n Megakaryocytes               | PPBP PF4 GNG11 CAVIN2 TUBB1        \n Stressed cells               | SRSF2 CACYBP SBDS HSPH1 BTG1",
+      "tables": "e79ae432076c1f06"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "afbdb8ec0b04d7d3",
+      "seconds": 526,
+      "output": "sample before after\n1   ctrl  15688 14847\n2   stim  15756 14782\n[1] 1\n[1] 2\n29629 cells joined\n17 groups\n                       celltype ctrl stim\n1                  CD4+ T cells 4572 4653\n2                  CD8+ T cells 1873 1923\n3                      NK cells 1163 1217\n4                       B cells 1517 1515\n5               CD14+ monocytes 3464 3244\n6             FCGR3A+ monocytes  603  611\n7  Conventional dendritic cells  250  203\n8  Plasmacytoid dendritic cells   45   79\n9                Megakaryocytes  115  143\n10               Stressed cells 1245 1194\n                       celltype                              markers\n1                  CD4+ T cells            LTB TRAC GIMAP7 LDHB CCR7\n2                  CD8+ T cells             CCL5 NKG7 CD3D GZMB CST7\n3                      NK cells             GNLY NKG7 GZMB PRF1 CST7\n4                       B cells     IGHM CD79A IGKC HLA-DRA HLA-DRB1\n5               CD14+ monocytes C15orf48 TYROBP FCER1G LGALS3 LGALS1\n6             FCGR3A+ monocytes        FCGR3A MS4A7 CXCL16 VMO1 LST1\n7  Conventional dendritic cells   HLA-DQA1 HLA-DMA HLA-DQB1 LYZ CST3\n8  Plasmacytoid dendritic cells      TSPAN13 TCF4 JCHAIN P2RY6 TRAF4\n9                Megakaryocytes           PPBP PF4 GNG11 CAVIN2 NRGN\n10               Stressed cells        SRSF2 CACYBP SRSF7 CYCS HSPE1",
+      "tables": "e0da05e14288407b"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "kept.csv",
+        "column": "before",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "after",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "ctrl",
+        "rows": 10,
+        "same": 2,
+        "share": 0.2,
+        "typical": 0.025423728813559324,
+        "worst": {
+          "row": "Stressed cells",
+          "ours": 1116,
+          "theirs": 1245
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "types.csv",
+        "column": "stim",
+        "rows": 10,
+        "same": 1,
+        "share": 0.1,
+        "typical": 0.040268456375838924,
+        "worst": {
+          "row": "Stressed cells",
+          "ours": 1057,
+          "theirs": 1194
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "best.csv",
+        "column": "markers",
+        "rows": 10,
+        "same": 4,
+        "share": 0.4,
+        "typical": null,
+        "worst": {
+          "row": "CD4+ T cells",
+          "ours": "ltb trac ccr7 gimap7 ldhb",
+          "theirs": "ltb trac gimap7 ldhb ccr7"
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      }
+    ]
+  },
+  "figures": {
+    "groups.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/groups.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-groups.png"
+      }
+    },
+    "named.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/named.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-named.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "6c945d67acda2c6b"
+  },
+  "problems": []
+}
