@@ -1,0 +1,29 @@
+import "singlecell" as sc
+let names = ["ctrl", "stim"]
+let load = |s| {
+    let raw = sc.load(f"data/{s}_raw_feature_bc_matrix", true)
+    let seen = cell_qc(raw.matrix, raw.genes).n_genes
+    sc_subset_cells(raw, range(0, raw.n_cells) |> filter(|i| seen[i] >= 100))
+}
+let both = sc.merge(load("ctrl"), load("stim"))
+let q = cell_qc(both.matrix, both.genes)
+let good = range(0, both.n_cells) |> filter(|i| q.total_counts[i] >= 500 && q.n_genes[i] >= 250 && log10(q.n_genes[i]) / log10(q.total_counts[i]) > 0.8 && q.pct_mito[i] < 20)
+let clean = sc_subset_cells(both, good)
+let seen_in = gene_qc(clean.matrix, clean.genes).n_cells
+let cells = sc.normalize(sc_subset_genes(clean, range(0, clean.n_genes) |> filter(|j| seen_in[j] >= 10)))
+
+# 1. The distance between the centres.
+let scores = sc.run_pca(sc.scale(sc.variable_genes(cells, 2000)), 50, true).pca_scores
+let lyz = sc.gene_values(cells, "LYZ")
+let centre = |b, k| mean(range(0, len(lyz)) |> filter(|i| cells.batch_ids[i] == b && lyz[i] > 0) |> map(|i| scores[i][k]))
+println(f"1. {round(sqrt((centre(0, 0) - centre(1, 0)) ** 2 + (centre(0, 1) - centre(1, 1)) ** 2), 1)} units")
+
+# 2. The nearest treated cell of the platelet.
+let ctrl = [["c1", 1.0, 1.0], ["c2", 1.5, 1.4], ["c3", 1.2, 1.9], ["c4", 6.0, 2.0], ["c5", 6.5, 2.6], ["c6", 6.2, 1.5], ["c7", 4.0, -3.0]]
+let stim = [["s1", 2.1, 5.1], ["s2", 2.4, 5.3], ["s3", 2.3, 6.0], ["s4", 7.0, 6.1], ["s5", 7.6, 6.5], ["s6", 7.1, 5.4]]
+let nearest = |one, others| others |> sort_by(|o| sqrt((one[1] - o[1]) ** 2 + (one[2] - o[2]) ** 2)) |> first()
+println(f"2. {nearest(ctrl[6], stim)[0]}")
+
+# 3. The platelet somewhere else.
+let changed = ctrl |> map(|c| if c[0] == "c7" { ["c7", c[1] + 5, c[2] + 7] } else { c })
+println(f"3. {changed |> count_if(|c| nearest(nearest(c, stim), changed)[0] == c[0])} pairs")

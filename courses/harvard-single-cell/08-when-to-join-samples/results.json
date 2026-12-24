@@ -1,0 +1,253 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.2",
+      "build": "sc-notebooks 110bcddc",
+      "system": "win32 x64",
+      "inputs": "04fc85dcbca3f1da",
+      "seconds": 40.4,
+      "output": "14065 genes in 29629 cells\nTable: 2 rows x 4 cols\n sample | cells | pc_1                | pc_2              \n <str>  | <int> | <dbl>               | <dbl>             \n -------+-------+---------------------+-------------------\n ctrl   | 3476  | -10.261369779858232 | 9.488396724211615 \n stim   | 3456  | -16.070622570828338 | -6.516823332553389\n\nTable: 2 rows x 5 cols\n ctrl  | stim  | distance          | shift_x             | shift_y            \n <str> | <str> | <dbl>             | <dbl>               | <dbl>              \n ------+-------+-------------------+---------------------+--------------------\n c3    | s1    | 3.324154027718932 | -0.9000000000000001 | -3.1999999999999997\n c5    | s6    | 2.863564212655271 | -0.5999999999999996 | -2.8000000000000003\n\nTable: 6 rows x 3 cols\n cell  | x                  | y                 \n <str> | <dbl>              | <dbl>             \n ------+--------------------+-------------------\n s1    | 1.2                | 1.9               \n s2    | 1.4999999999999998 | 2.1               \n s3    | 1.3999999999999997 | 2.8000000000000003\n s4    | 6.4                | 3.2999999999999994\n s5    | 7.0                | 3.6999999999999997\n s6    | 6.5                | 2.6",
+      "tables": "3ae97815f96ac357"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "3e256003bd530acb",
+      "seconds": 72.5,
+      "output": "An object of class Seurat \n14065 features across 29629 samples within 1 assay \nActive assay: RNA (14065 features, 0 variable features)\n 1 layer present: counts\n  sample cells      pc_1      pc_2\n1   ctrl  3476 -10.26137  9.488397\n2   stim  3456 -16.07062 -6.516823\n  ctrl stim distance shift_x shift_y\n1   c3   s1 3.324154    -0.9    -3.2\n2   c5   s6 2.863564    -0.6    -2.8\n  cell   x   y\n1   s1 1.2 1.9\n2   s2 1.5 2.1\n3   s3 1.4 2.8\n4   s4 6.4 3.3\n5   s5 7.0 3.7\n6   s6 6.5 2.6",
+      "tables": "bb0a7aa738b98d61"
+    },
+    "scanpy-variable": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "0.5.3",
+      "system": "win32 x64",
+      "inputs": "12ed77155d846d26",
+      "seconds": 31.9,
+      "output": "14065 genes in 29629 cells\n  sample  cells      pc_1      pc_2\n0   ctrl   3476  4.656478 -4.859224\n1   stim   3456  8.093520  3.128234\n  ctrl stim  distance  shift_x  shift_y\n0   c3   s1  3.324154     -0.9     -3.2\n1   c5   s6  2.863564     -0.6     -2.8\n  cell    x    y\n0   s1  1.2  1.9\n1   s2  1.5  2.1\n2   s3  1.4  2.8\n3   s4  6.4  3.3\n4   s5  7.0  3.7\n5   s6  6.5  2.6",
+      "tables": "bdd11b23f0e6da3d"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "lyz.csv",
+        "column": "cells",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "lyz.csv",
+        "column": "pc_1",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.1159995005702114e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "lyz.csv",
+        "column": "pc_2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.4977087413451036e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "buddies.csv",
+        "column": "stim",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "buddies.csv",
+        "column": "distance",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 6.679732740224452e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "buddies.csv",
+        "column": "shift_x",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.551115123125783e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "buddies.csv",
+        "column": "shift_y",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.586032892321652e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "moved.csv",
+        "column": "x",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "moved.csv",
+        "column": "y",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.2002411077028718e-16,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-variable": [
+      {
+        "table": "lyz.csv",
+        "column": "cells",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "lyz.csv",
+        "column": "pc_1",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 1.5036220269028053,
+        "worst": {
+          "row": "ctrl",
+          "ours": -10.261369779858232,
+          "theirs": 4.656478343315002
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "lyz.csv",
+        "column": "pc_2",
+        "rows": 2,
+        "same": 0,
+        "share": 0,
+        "typical": 1.5121227623697202,
+        "worst": {
+          "row": "ctrl",
+          "ours": 9.488396724211615,
+          "theirs": -4.859223940863057
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "buddies.csv",
+        "column": "stim",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "buddies.csv",
+        "column": "distance",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "buddies.csv",
+        "column": "shift_x",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "buddies.csv",
+        "column": "shift_y",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "moved.csv",
+        "column": "x",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "moved.csv",
+        "column": "y",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "pca_sample.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_sample.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca_sample.png"
+      },
+      "scanpy-variable": {
+        "state": "SAVED",
+        "file": "figures/scanpy-variable-pca_sample.png"
+      }
+    },
+    "pca_lyz.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_lyz.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-pca_lyz.png"
+      },
+      "scanpy-variable": {
+        "state": "SAVED",
+        "file": "figures/scanpy-variable-pca_lyz.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "6a891df565b7ffb0"
+  },
+  "problems": []
+}
