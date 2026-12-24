@@ -1,0 +1,364 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-markers",
+  "type": "lesson",
+  "title": "Find the markers",
+  "summary": "Test every gene to find the markers of 16 groups of blood cells, compare groups that look alike, and give every group a name.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "marker genes",
+    "Wilcoxon test",
+    "cell types",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 60,
+  "needs": [
+    "How known genes name a group (lesson 11)"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 13
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the figures are the course's. The text, the tables and the BioLang code are ours. The first exercise is the course's."
+  },
+  "datasets": [
+    {
+      "path": "data/seurat_integrated.rds",
+      "title": "The joined and grouped cells, as a Seurat object",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2251859864,
+      "sha256": "42bf36c51c6f76d081aa4e1042ca9baeb4bddedbecc99b8fedd7a69ec6be2151",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/additional_data/seurat_integrated.rds",
+        "piece": {
+          "start": 3032,
+          "bytes": 2245291275
+        }
+      }
+    },
+    {
+      "path": "data/annotation.csv",
+      "title": "Descriptions of the genes, from Ensembl",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 7425671,
+      "sha256": "e96a7cf1d4c02ceb96e8e330ba1a0cb4f1b674775f4025beefa6f106bba9cfd2",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/additional_data/annotation.csv",
+        "piece": {
+          "start": 2245295668,
+          "bytes": 1408170
+        }
+      }
+    },
+    {
+      "path": "data/adata_integrated.h5ad",
+      "title": "The joined and grouped cells of the Python course",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 619886069,
+      "sha256": "f232848b920fe597eaba8e1c826686e465ff9906e4ae1198287bd9e1491ab739",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/additional_data/adata_integrated.h5ad",
+        "piece": {
+          "start": 2246704264,
+          "bytes": 172361351
+        }
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "scanpy-counts",
+      "name": "Python reference",
+      "tool": "Scanpy",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "The course's own code, with the tables written by us",
+      "note": "The course gives Python its own file, whose 17 groups were made by scVI, so its tables and pictures show other groups. It has no test for markers that hold in both samples.",
+      "differences": [],
+      "without": [
+        "markers.csv",
+        "described.csv",
+        "conserved.csv",
+        "between.csv",
+        "types.csv",
+        "b_cells.csv"
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Marker identification",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/13_marker_identification.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat",
+      "Scanpy"
+    ],
+    "rows": [
+      [
+        "Markers of every group",
+        "sc.find_all_markers(object, 0.01, 0.25, true)",
+        "FindAllMarkers(object, only.pos = TRUE, logfc.threshold = 0.25)",
+        "sc.tl.rank_genes_groups(ad, groupby)"
+      ],
+      [
+        "Markers in both samples",
+        "sc.find_conserved_markers(object, 1, sample)",
+        "FindConservedMarkers(object, ident.1 = 1, grouping.var = \"sample\")",
+        "not available"
+      ],
+      [
+        "Some groups against others",
+        "sc.markers_between(object, 3, [1, 6, 8])",
+        "FindMarkers(object, ident.1 = 3, ident.2 = c(1, 6, 8))",
+        "sc.tl.rank_genes_groups(subset, groupby, groups=[\"1\"])"
+      ],
+      [
+        "Add descriptions",
+        "left_join(described, \"gene_name\")",
+        "left_join(annotations, by = ...)",
+        "merge(annotations, how=\"left\")"
+      ],
+      [
+        "Name the groups",
+        "group |> map(|g| names[g])",
+        "RenameIdents(object, \"1\" = ...)",
+        "ad.obs[\"leiden_0.8\"].map(names)"
+      ],
+      [
+        "Volcano plot",
+        "sc.labelled_volcano(rows)",
+        "EnhancedVolcano(rows, ...)",
+        "not in the course"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "markers.csv",
+      "rows": "groups",
+      "what": "The first three markers of each group",
+      "columns": [
+        "markers",
+        "first",
+        "second",
+        "third"
+      ]
+    },
+    {
+      "file": "described.csv",
+      "rows": "genes",
+      "what": "The first genes of group 1, described",
+      "columns": [
+        "avg_log2fc",
+        "pct_1",
+        "pct_2",
+        "description"
+      ]
+    },
+    {
+      "file": "conserved.csv",
+      "rows": "markers",
+      "what": "Ten markers that hold in both samples, for four groups",
+      "columns": [
+        "ctrl_log2fc",
+        "stim_log2fc",
+        "ctrl_pct",
+        "stim_pct"
+      ]
+    },
+    {
+      "file": "between.csv",
+      "rows": "genes",
+      "what": "Group 3 against groups 1, 6 and 8",
+      "columns": [
+        "avg_log2fc",
+        "pct_1",
+        "pct_2",
+        "p_adj"
+      ]
+    },
+    {
+      "file": "types.csv",
+      "rows": "cell types",
+      "what": "Cells of each type in each sample",
+      "columns": [
+        "ctrl",
+        "stim"
+      ]
+    },
+    {
+      "file": "b_cells.csv",
+      "rows": "genes",
+      "what": "What the treatment changes in B cells",
+      "columns": [
+        "avg_log2fc",
+        "pct_ctrl",
+        "pct_stim",
+        "p_adj"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "groups.png",
+      "what": "The groups",
+      "step": "Compare each group with all other cells.",
+      "references": {
+        "seurat": "groups.png",
+        "scanpy-counts": "groups.png"
+      },
+      "numbers": "markers.csv"
+    },
+    {
+      "file": "t_cells.png",
+      "what": "Genes of the T cell states",
+      "step": "Look at the states of the T cells.",
+      "references": {
+        "seurat": "t_cells.png",
+        "scanpy-counts": "t_cells.png"
+      },
+      "numbers": "conserved.csv"
+    },
+    {
+      "file": "named.png",
+      "what": "The cells with their names",
+      "step": "Name the groups.",
+      "references": {
+        "seurat": "named.png",
+        "scanpy-counts": "named.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "without_stressed.png",
+      "what": "Without the stressed cells",
+      "step": "Name the groups.",
+      "references": {
+        "seurat": "without_stressed.png",
+        "scanpy-counts": "without_stressed.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "cells_per_type.png",
+      "what": "Cells of each type",
+      "step": "Compare the samples.",
+      "references": {
+        "seurat": "cells_per_type.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "volcano.png",
+      "what": "Genes that differ between the samples in B cells",
+      "step": "Compare the samples.",
+      "references": {
+        "seurat": "volcano.png"
+      },
+      "numbers": "b_cells.csv"
+    }
+  ],
+  "columns": {
+    "group": "Group",
+    "markers": "Markers",
+    "first": "First",
+    "second": "Second",
+    "third": "Third",
+    "gene": "Gene",
+    "avg_log2fc": "Change (log2)",
+    "pct_1": "Share in the group",
+    "pct_2": "Share in the others",
+    "description": "What it is",
+    "marker": "Group and gene",
+    "ctrl_log2fc": "Change, untreated",
+    "stim_log2fc": "Change, treated",
+    "ctrl_pct": "Share, untreated",
+    "stim_pct": "Share, treated",
+    "p_adj": "Adjusted p-value",
+    "celltype": "Cell type",
+    "ctrl": "Untreated",
+    "stim": "Treated",
+    "pct_ctrl": "Share, untreated",
+    "pct_stim": "Share, treated"
+  },
+  "checks": [
+    {
+      "what": "Markers found",
+      "pattern": "(\\d+) markers of"
+    },
+    {
+      "what": "Without ribosomal genes",
+      "pattern": "(\\d+) without the ribosomal"
+    },
+    {
+      "what": "Genes tested between close groups",
+      "pattern": "(\\d+) genes tested between"
+    },
+    {
+      "what": "Genes changed in B cells",
+      "pattern": "B cells, (\\d+) with"
+    }
+  ],
+  "explained": [
+    "**What is the same.** BioLang and Seurat test the same cells the same way, and all six tables agree, down to the smallest p-values. The figures agree too, except where names are moved apart: Seurat moves them with random numbers.",
+    "**Scanpy.** The course gives its Python readers another file with other groups, so the numbers can't be compared one by one. The same markers show up: `CCR7` for naive T cells, `FCGR3A` for one kind of monocyte, `PPBP` for megakaryocytes."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "FCGR3A 1, MS4A7 3",
+      "CCL2, CCL7, CTSL, CCL8, CCL3",
+      "CCL5, NKG7, APOBEC3G, GZMB, GZMA"
+    ]
+  }
+}

@@ -1,0 +1,324 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.2",
+      "build": "sc-notebooks b12ffcdd",
+      "system": "win32 x64",
+      "inputs": "e1b45ef82d35b269",
+      "seconds": 30.5,
+      "output": "26561 markers of 16 groups\n26134 without the ribosomal genes\nTable: 16 rows x 5 cols\n group | markers | first    | second   | third   \n <str> | <int>   | <str>    | <str>    | <str>   \n ------+---------+----------+----------+---------\n 1     | 1404    | CCR7     | SELL     | GIMAP7  \n 2     | 2065    | C15orf48 | TYROBP   | FCER1G  \n 3     | 927     | CREM     | TRAT1    | PABPC1  \n 4     | 1939    | CCL2     | C15orf48 | CST3    \n 5     | 743     | CCL5     | NKG7     | GZMB    \n 6     | 2723    | SRSF2    | CACYBP   | SBDS    \n 7     | 1468    | IGKC     | IGHM     | CD79A   \n 8     | 287     | MT-CYB   | MT-CO3   | MT-CO2  \n 9     | 1063    | GNLY     | NKG7     | GZMB    \n 10    | 2075    | FCGR3A   | MS4A7    | CXCL16  \n 11    | 946     | IGHM     | CD79A    | IGLC2   \n 12    | 757     | GNLY     | NKG7     | CCL5    \n 13    | 2386    | HLA-DQA1 | HLA-DMA  | HLA-DQB1\n 14    | 3192    | NME1     | MIR155HG | HLA-DQA1\n 15    | 651     | PPBP     | PF4      | GNG11   \n 16    | 3508    | TSPAN13  | TCF4     | JCHAIN  \n\nTable: 6 rows x 5 cols\n gene   | avg_log2fc         | pct_1 | pct_2 | description                             \n <str>  | <dbl>              | <dbl> | <dbl> | <str>                                   \n -------+--------------------+-------+-------+-----------------------------------------\n CCR7   | 1.5985798971960579 | 0.88  | 0.376 | C-C motif chemokine receptor 7 [Source:~\n SELL   | 2.037274106751343  | 0.723 | 0.256 | selectin L [Source:HGNC Symbol;Acc:HGNC~\n GIMAP7 | 1.6068985941353358 | 0.871 | 0.423 | GTPase, IMAP family member 7 [Source:HG~\n LTB    | 1.699628453959337  | 0.735 | 0.291 | lymphotoxin beta [Source:HGNC Symbol;Ac~\n LDHB   | 1.645669763404146  | 0.721 | 0.314 | lactate dehydrogenase B [Source:HGNC Sy~\n TRAC   | 1.3410269774865013 | 0.741 | 0.339 | T cell receptor alpha constant [Source:~\n\nTable: 40 rows x 7 cols\n marker    | group | gene    | ctrl_log2fc        | stim_log2fc        | ctrl_pct | stim_pct\n <str>     | <int> | <str>   | <dbl>              | <dbl>              | <dbl>    | <dbl>   \n ----------+-------+---------+--------------------+--------------------+----------+---------\n 1 CCR7    | 1     | CCR7    | 1.5657708848563487 | 1.60030129486179   | 0.835    | 0.922   \n 1 SELL    | 1     | SELL    | 2.333428667406332  | 1.8759408437257847 | 0.611    | 0.828   \n 1 GIMAP7  | 1     | GIMAP7  | 1.6101641397733286 | 1.5848424019391385 | 0.804    | 0.934   \n 1 LDHB    | 1     | LDHB    | 1.5252769217853253 | 1.7990848721398893 | 0.726    | 0.716   \n 1 LTB     | 1     | LTB     | 1.71608377170908   | 1.6907038493393953 | 0.769    | 0.703   \n 1 CD3D    | 1     | CD3D    | 1.3620470756967014 | 1.3522760437814343 | 0.693    | 0.645   \n 1 SARAF   | 1     | SARAF   | 1.253725871230873  | 1.0515335744052319 | 0.937    | 0.908   \n 1 PABPC1  | 1     | PABPC1  | 1.0145138674576701 | 1.0137423803270176 | 0.975    | 0.952   \n 1 EEF1A1  | 1     | EEF1A1  | 0.8389481603699318 | 0.9254594746069529 | 0.999    | 0.999   \n 1 TRAC    | 1     | TRAC    | 1.383824834925322  | 1.303358167370381  | 0.807    | 0.678   \n 3 PABPC1  | 3     | PABPC1  | 1.314827217191497  | 1.361156856142368  | 0.971    | 0.948   \n 3 CREM    | 3     | CREM    | 1.277586916327305  | 1.1937360900397733 | 0.679    | 0.748   \n 3 TMSB4X  | 3     | TMSB4X  | 0.4323727326021949 | 0.5477924764684055 | 0.999    | 0.999   \n 3 TRAT1   | 3     | TRAT1   | 1.65025126105904   | 1.6318332980197772 | 0.44     | 0.483   \n 3 ALOX5AP | 3     | ALOX5AP | 1.0146431948045427 | 1.450960139685486  | 0.437    | 0.546   \n 3 TNFRSF4 | 3     | TNFRSF4 | 2.202724758000537  | 2.873487982030861  | 0.161    | 0.184   \n 3 ZFP36L2 | 3     | ZFP36L2 | 0.9852777261843637 | 1.3035945563550033 | 0.653    | 0.611   \n 3 TRAC    | 3     | TRAC    | 0.9045923626730485 | 0.876670229072952  | 0.761    | 0.609   \n 3 GPR171  | 3     | GPR171  | 1.873953571092379  | 1.890900474608985  | 0.164    | 0.305   \n 3 ARHGDIB | 3     | ARHGDIB | 0.5973965251852262 | 0.9752422264312846 | 0.823    | 0.78    \n # 20 more rows\n5577 genes tested between group 3 and groups 1, 6 and 8\nTable: 8 rows x 5 cols\n gene    | avg_log2fc          | pct_1 | pct_2 | p_adj     \n <str>   | <dbl>               | <dbl> | <dbl> | <dbl>     \n --------+---------------------+-------+-------+-----------\n SRGN    | 1.0700603095862937  | 0.87  | 0.529 | 0.0       \n FTH1    | 1.4757182756560274  | 0.999 | 0.975 | 0.0       \n GAPDH   | 1.3498931980822912  | 0.723 | 0.376 | 1.348e-317\n ALOX5AP | 1.736464542753305   | 0.491 | 0.182 | 9.249e-277\n TMSB4X  | 0.37616443092849394 | 0.999 | 0.998 | 9.865e-237\n CREM    | 0.9593894497340547  | 0.713 | 0.378 | 1.42e-236 \n CCR7    | -1.1356593499707395 | 0.56  | 0.757 | 6.761e-208\n SELL    | -1.2669230072039266 | 0.378 | 0.608 | 5.045e-162\n\nTable: 11 rows x 3 cols\n celltype                     | ctrl  | stim \n <str>                        | <int> | <int>\n -----------------------------+-------+------\n Naive CD4+ T cells           | 2618  | 2760 \n CD14+ monocytes              | 3457  | 3242 \n Activated T cells            | 1666  | 1628 \n CD8+ T cells                 | 1339  | 1314 \n B cells                      | 1637  | 1651 \n CD4+ T cells                 | 844   | 868  \n NK cells                     | 1163  | 1240 \n FCGR3A+ monocytes            | 611   | 618  \n Conventional dendritic cells | 254   | 209  \n Megakaryocytes               | 112   | 130  \n Plasmacytoid dendritic cells | 45    | 79   \n\n5067 genes tested in the B cells, 669 with an adjusted p-value below 0.05\nTable: 10 rows x 5 cols\n gene    | avg_log2fc          | pct_ctrl | pct_stim | p_adj\n <str>   | <dbl>               | <dbl>    | <dbl>    | <dbl>\n --------+---------------------+----------+----------+------\n IFIT3   | -6.606661992083627  | 0.036    | 0.927    | 0.0  \n IFI6    | -5.3406241530643666 | 0.067    | 0.932    | 0.0  \n IFIT1   | -6.419379416053124  | 0.023    | 0.845    | 0.0  \n ISG15   | -5.493924723562355  | 0.175    | 0.995    | 0.0  \n MX1     | -4.423963685516013  | 0.089    | 0.858    | 0.0  \n LY6E    | -4.070198211200475  | 0.125    | 0.849    | 0.0  \n TNFSF10 | -5.926942745056396  | 0.025    | 0.713    | 0.0  \n IFIT2   | -6.048697257012408  | 0.027    | 0.71     | 0.0  \n PLSCR1  | -4.094643321449793  | 0.082    | 0.744    | 0.0  \n ISG20   | -3.1329302399904293 | 0.594    | 0.999    | 0.0",
+      "tables": "95ebfbe3b01e8eb8"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "406330471579cddf",
+      "seconds": 67.3,
+      "output": "26561 markers of 16 groups\n26134 without the ribosomal genes\n   group markers    first   second    third\n1      1    1404     CCR7     SELL   GIMAP7\n2      2    2065 C15orf48   TYROBP   FCER1G\n3      3     927     CREM    TRAT1   PABPC1\n4      4    1939     CCL2 C15orf48     CST3\n5      5     743     CCL5     NKG7     GZMB\n6      6    2723    SRSF2   CACYBP     SBDS\n7      7    1468     IGKC     IGHM    CD79A\n8      8     287   MT-CYB   MT-CO3   MT-CO2\n9      9    1063     GNLY     NKG7     GZMB\n10    10    2075   FCGR3A    MS4A7   CXCL16\n11    11     946     IGHM    CD79A    IGLC2\n12    12     757     GNLY     NKG7     CCL5\n13    13    2386 HLA-DQA1  HLA-DMA HLA-DQB1\n14    14    3192     NME1 MIR155HG HLA-DQA1\n15    15     651     PPBP      PF4    GNG11\n16    16    3508  TSPAN13     TCF4   JCHAIN\n    gene avg_log2fc pct_1 pct_2\n1   CCR7   1.598580 0.880 0.376\n2   SELL   2.037274 0.723 0.256\n3 GIMAP7   1.606899 0.871 0.423\n4    LTB   1.699628 0.735 0.291\n5   LDHB   1.645670 0.721 0.314\n6   TRAC   1.341027 0.741 0.339\n                                                         description\n1  C-C motif chemokine receptor 7 [Source:HGNC Symbol;Acc:HGNC:1608]\n2                     selectin L [Source:HGNC Symbol;Acc:HGNC:10720]\n3   GTPase, IMAP family member 7 [Source:HGNC Symbol;Acc:HGNC:22404]\n4                lymphotoxin beta [Source:HGNC Symbol;Acc:HGNC:6711]\n5         lactate dehydrogenase B [Source:HGNC Symbol;Acc:HGNC:6541]\n6 T cell receptor alpha constant [Source:HGNC Symbol;Acc:HGNC:12029]\n         marker group       gene ctrl_log2fc stim_log2fc ctrl_pct stim_pct\n1        1 CCR7     1       CCR7   1.5657709   1.6003013    0.835    0.922\n2        1 SELL     1       SELL   2.3334287   1.8759408    0.611    0.828\n3      1 GIMAP7     1     GIMAP7   1.6101641   1.5848424    0.804    0.934\n4        1 LDHB     1       LDHB   1.5252769   1.7990849    0.726    0.716\n5         1 LTB     1        LTB   1.7160838   1.6907038    0.769    0.703\n6        1 CD3D     1       CD3D   1.3620471   1.3522760    0.693    0.645\n7       1 SARAF     1      SARAF   1.2537259   1.0515336    0.937    0.908\n8      1 PABPC1     1     PABPC1   1.0145139   1.0137424    0.975    0.952\n9      1 EEF1A1     1     EEF1A1   0.8389482   0.9254595    0.999    0.999\n10       1 TRAC     1       TRAC   1.3838248   1.3033582    0.807    0.678\n11     3 PABPC1     3     PABPC1   1.3148272   1.3611569    0.971    0.948\n12       3 CREM     3       CREM   1.2775869   1.1937361    0.679    0.748\n13     3 TMSB4X     3     TMSB4X   0.4323727   0.5477925    0.999    0.999\n14      3 TRAT1     3      TRAT1   1.6502513   1.6318333    0.440    0.483\n15    3 ALOX5AP     3    ALOX5AP   1.0146432   1.4509601    0.437    0.546\n16    3 TNFRSF4     3    TNFRSF4   2.2027248   2.8734880    0.161    0.184\n17    3 ZFP36L2     3    ZFP36L2   0.9852777   1.3035946    0.653    0.611\n18       3 TRAC     3       TRAC   0.9045924   0.8766702    0.761    0.609\n19     3 GPR171     3     GPR171   1.8739536   1.8909005    0.164    0.305\n20    3 ARHGDIB     3    ARHGDIB   0.5973965   0.9752422    0.823    0.780\n21       6 EIF1     6       EIF1   1.2894934   1.4969539    0.976    0.992\n22 6 AC026979.2     6 AC026979.2   5.5548635   5.1932100    0.179    0.157\n23      6 SRSF2     6      SRSF2   2.9148322   3.1000301    0.531    0.547\n24      6 HSPH1     6      HSPH1   4.1403332   3.4583718    0.361    0.336\n25       6 BTG1     6       BTG1   1.4125085   1.4652243    0.953    0.938\n26      6 NR4A2     6      NR4A2   4.3691707   3.7821869    0.196    0.127\n27     6 CACYBP     6     CACYBP   3.1934121   2.9753692    0.576    0.545\n28        6 UBB     6        UBB   1.9354220   1.7426046    0.869    0.860\n29        6 UBC     6        UBC   1.9550808   1.6881761    0.865    0.907\n30       6 SBDS     6       SBDS   2.5989161   2.5949530    0.404    0.398\n31     8 MT-CO2     8     MT-CO2   0.8284321   0.8625314    0.995    0.998\n32     8 MT-CO1     8     MT-CO1   0.7366348   0.7730947    1.000    1.000\n33     8 MT-CYB     8     MT-CYB   1.0217577   1.1199601    0.974    0.953\n34     8 MT-CO3     8     MT-CO3   0.9688278   0.9979356    0.977    0.962\n35     8 MT-ND4     8     MT-ND4   0.9389636   0.9932325    0.969    0.965\n36     8 MT-ND2     8     MT-ND2   1.0001565   1.0711511    0.940    0.919\n37    8 MT-ATP6     8    MT-ATP6   0.9332233   0.9332580    0.944    0.930\n38     8 PABPC1     8     PABPC1   0.5262968   0.7546463    0.912    0.892\n39       8 TRAC     8       TRAC   0.8453637   0.7956971    0.724    0.571\n40       8 CD3D     8       CD3D   0.8429492   0.8284515    0.596    0.514\n5577 genes tested between group 3 and groups 1, 6 and 8\n     gene avg_log2fc pct_1 pct_2         p_adj\n1    SRGN  1.0700603 0.870 0.529  0.000000e+00\n2    FTH1  1.4757183 0.999 0.975  0.000000e+00\n3   GAPDH  1.3498932 0.723 0.376 1.348112e-317\n4 ALOX5AP  1.7364645 0.491 0.182 9.248530e-277\n5  TMSB4X  0.3761644 0.999 0.998 9.865195e-237\n6    CREM  0.9593894 0.713 0.378 1.420340e-236\n7    CCR7 -1.1356593 0.560 0.757 6.760718e-208\n8    SELL -1.2669230 0.378 0.608 5.044603e-162\n                       celltype ctrl stim\n1            Naive CD4+ T cells 2618 2760\n2               CD14+ monocytes 3457 3242\n3             Activated T cells 1666 1628\n4                  CD8+ T cells 1339 1314\n5                       B cells 1637 1651\n6                  CD4+ T cells  844  868\n7                      NK cells 1163 1240\n8             FCGR3A+ monocytes  611  618\n9  Conventional dendritic cells  254  209\n10               Megakaryocytes  112  130\n11 Plasmacytoid dendritic cells   45   79\n5067 genes tested in the B cells, 669 with an adjusted p-value below 0.05\n      gene avg_log2fc pct_ctrl pct_stim p_adj\n1    IFIT3  -6.606662    0.036    0.927     0\n2     IFI6  -5.340624    0.067    0.932     0\n3    IFIT1  -6.419379    0.023    0.845     0\n4    ISG15  -5.493925    0.175    0.995     0\n5      MX1  -4.423964    0.089    0.858     0\n6     LY6E  -4.070198    0.125    0.849     0\n7  TNFSF10  -5.926943    0.025    0.713     0\n8    IFIT2  -6.048697    0.027    0.710     0\n9   PLSCR1  -4.094643    0.082    0.744     0\n10   ISG20  -3.132930    0.594    0.999     0",
+      "tables": "034d4c35ba5e7b4d"
+    },
+    "scanpy-counts": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.12.6",
+      "system": "win32 x64",
+      "inputs": "c2f26bad0140a5f3",
+      "seconds": 48.8,
+      "output": "group     first    second     third\n0      0    EEF1A1      CCR7    GIMAP7\n1      1    PABPC1    TMSB4X      CREM\n2      2       FTL    TYROBP  C15orf48\n3      3   HLA-DRA  HLA-DPB1  HLA-DPA1\n4      4      EIF1      BTG1       UBB\n5      5    SEC61B   TSPAN13       TXN\n6      6      NKG7      GNLY      GZMB\n7      7     RACK1  SERPINB1     SNHG7\n8      8      CCL5      NKG7       B2M\n9      9      GNLY      NKG7      GZMB\n10    10      CD74      IGHM   HLA-DRA\n11    11  HSP90AB1      YBX1      NPM1\n12    12       FTL     TIMP1  C15orf48\n13    13    FCGR3A     MS4A7    CXCL16\n14    14      EIF1      BTG1   GADD45B\n15    15      PPBP     GNG11    CAVIN2\n16    16     GAPDH      CD27     ARPC2\n  group  ...                                        description\n0     0  ...  eukaryotic translation elongation factor 1 alp...\n1     0  ...  C-C motif chemokine receptor 7 [Source:HGNC Sy...\n2     0  ...  GTPase, IMAP family member 7 [Source:HGNC Symb...\n3     0  ...  store-operated calcium entry associated regula...\n4     0  ...     selectin L [Source:HGNC Symbol;Acc:HGNC:10720]\n5     0  ...  poly(A) binding protein cytoplasmic 1 [Source:...\n\n[6 rows x 4 columns]\nScanpy has no such test.\n    names     scores  logfoldchanges          pvals      pvals_adj\n0    FTH1  63.320152        1.946407   0.000000e+00   0.000000e+00\n1    SRGN  49.945690        1.660870   0.000000e+00   0.000000e+00\n2   GAPDH  46.814243        1.933491   0.000000e+00   0.000000e+00\n3  TMSB4X  36.443802        0.383904  8.624785e-291  2.443747e-287\n4    CREM  35.840622        1.404957  2.574613e-281  5.210650e-278\n      names     scores  logfoldchanges          pvals      pvals_adj\n4      CREM  35.840622        1.404957  2.574613e-281  5.210650e-278\n14164  SELL -35.529308       -1.526981  1.734514e-276  3.071608e-273\n14166  CCR7 -41.740414       -1.411810   0.000000e+00   0.000000e+00\nsample                        ctrl  stim\ncelltype                                \nActivated T cells             2305  2320\nB cells                       1421  1434\nCD4+ T cells                   482   493\nCD8+ T cells                  1088  1117\nCD14+ monocytes               3711  3406\nConventional dendritic cells   229   204\nFCGR3A+ monocytes              526   574\nMegakaryocytes                  34    35\nNK cells                       986   991\nNaive CD4+ T cells            2925  3047\nPlasmacytoid dendritic cells    47    81\nT cells                        188   229",
+      "tables": "e3b0c44298fc1c14"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "markers.csv",
+        "column": "markers",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "first",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "second",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "markers.csv",
+        "column": "third",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "described.csv",
+        "column": "avg_log2fc",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.592734320087773e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "described.csv",
+        "column": "pct_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "described.csv",
+        "column": "pct_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "described.csv",
+        "column": "description",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "conserved.csv",
+        "column": "ctrl_log2fc",
+        "rows": 40,
+        "same": 40,
+        "share": 1,
+        "typical": 1.6759048334515806e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "conserved.csv",
+        "column": "stim_log2fc",
+        "rows": 40,
+        "same": 40,
+        "share": 1,
+        "typical": 2.554988479844833e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "conserved.csv",
+        "column": "ctrl_pct",
+        "rows": 40,
+        "same": 40,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "conserved.csv",
+        "column": "stim_pct",
+        "rows": 40,
+        "same": 40,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "between.csv",
+        "column": "avg_log2fc",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.8131765366225996e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "between.csv",
+        "column": "pct_1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "between.csv",
+        "column": "pct_2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "between.csv",
+        "column": "p_adj",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 9.19673037943628e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "ctrl",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "stim",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "b_cells.csv",
+        "column": "avg_log2fc",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 7.4927197537123625e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "b_cells.csv",
+        "column": "pct_ctrl",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "b_cells.csv",
+        "column": "pct_stim",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "b_cells.csv",
+        "column": "p_adj",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-counts": []
+  },
+  "figures": {
+    "groups.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/groups.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-groups.png"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-groups.png"
+      }
+    },
+    "t_cells.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/t_cells.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-t_cells.png"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-t_cells.png"
+      }
+    },
+    "named.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/named.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-named.png"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-named.png"
+      }
+    },
+    "without_stressed.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/without_stressed.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-without_stressed.png"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-without_stressed.png"
+      }
+    },
+    "cells_per_type.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cells_per_type.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-cells_per_type.png"
+      }
+    },
+    "volcano.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/volcano.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-volcano.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "ecb3b146de71413b"
+  },
+  "problems": []
+}

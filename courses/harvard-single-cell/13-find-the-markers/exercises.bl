@@ -1,0 +1,18 @@
+import "singlecell" as sc
+
+let object = sc.load_seurat("data/seurat_integrated.rds")
+let cells = object.obs |> to_records()
+let normal = {...sc.normalize(object), clusters: cells |> map(|c| c["integrated_snn_res.0.8"])}
+
+# 1. The markers of group 10 in both samples: the places of FCGR3A and MS4A7.
+let both = sc.find_conserved_markers(normal, 10, cells |> map(|c| c.sample), 0.01, 0.25, true) |> map(|m| m.gene)
+let place = |gene| (range(0, len(both)) |> filter(|i| both[i] == gene))[0] + 1
+println(f"1. FCGR3A {place("FCGR3A")}, MS4A7 {place("MS4A7")}")
+
+# 2. Groups 2 and 4 are both CD14+ monocytes: the first five genes that are higher in group 4.
+let treated = sc.markers_between(normal, 4, 2, 0.01, 0.25, true) |> take(5) |> map(|m| m.gene)
+println(f"2. {join(treated, ", ")}")
+
+# 3. Groups 9 and 12 are both NK cells: the first five genes that are higher in group 12.
+let other = sc.markers_between(normal, 12, 9, 0.01, 0.25, true) |> take(5) |> map(|m| m.gene)
+println(f"3. {join(other, ", ")}")
