@@ -1,0 +1,27 @@
+import "singlecell" as sc
+import "spatial" as sp
+
+let read = |name| {
+    let start = f"data/V1_Mouse_Brain_Sagittal_{name}"
+    untar(f"{start}_spatial.tar.gz", f"{name}/spatial")
+    copy_file(f"{start}_filtered_feature_bc_matrix.h5", f"{name}/filtered_feature_bc_matrix.h5")
+    sp.load_visium(name, {slice: lower(name)})
+}
+let brain = read("Anterior")
+let counts = col(brain.meta, "nCount_Spatial")
+let cluster = |obj| sc.cluster_louvain(sc.neighbors(sc.run_pca(obj, 50, true), 20, true, 30, true)).clusters
+
+# 1. The group with the most counts in its middle spot.
+let groups = cluster(sc.sctransform(brain, 3000))
+let middles = range(0, len(unique(groups))) |> map(|g| median(range(0, brain.n_cells) |> filter(|i| groups[i] == g) |> map(|i| counts[i])))
+let top = index_of(middles, max(middles))
+println(f"1. group {top}, {max(middles)} counts")
+
+# 2. Spots without a gene.
+println(f"2. {sc.gene_values({...brain, norm_matrix: brain.matrix}, \"Ttr\") |> count_if(|v| v == 0)} spots")
+
+# 3. Groups on one slice.
+let both = sp.join_slices([sc.sctransform(brain), sc.sctransform(read("Posterior"))])
+let joined = cluster(both)
+let shares = range(0, len(unique(joined))) |> map(|g| mean(range(0, both.n_cells) |> filter(|i| joined[i] == g) |> map(|i| both.batch_ids[i] * 1.0)))
+println(f"3. {shares |> count_if(|s| s <= 0.05 || s >= 0.95)} of {len(shares)} groups")

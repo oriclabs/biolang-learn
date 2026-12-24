@@ -1,0 +1,372 @@
+{
+  "schema": 3,
+  "id": "seurat-spatial-visium",
+  "type": "lesson",
+  "title": "Where in the brain is this gene on?",
+  "summary": "Seurat's guide to spatial data, the part about Visium: genes drawn on a slice of mouse brain, spots grouped into regions, genes that depend on place, the cortex cut out and two slices joined, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "spatial transcriptomics",
+    "Visium",
+    "brain",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson about grouping blood cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 13
+  },
+  "source": {
+    "title": "Analysis, visualization, and integration of spatial datasets with Seurat",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/spatial_vignette",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "This is the guide up to the cortex, and its part about two slices. The steps, their settings and the plots are the guide's. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/V1_Mouse_Brain_Sagittal_Anterior_filtered_feature_bc_matrix.h5",
+      "title": "Counts of the front slice",
+      "url": "https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Mouse_Brain_Sagittal_Anterior/V1_Mouse_Brain_Sagittal_Anterior_filtered_feature_bc_matrix.h5",
+      "page": "https://www.10xgenomics.com/datasets/mouse-brain-serial-section-1-sagittal-anterior-1-standard-1-0-0",
+      "bytes": 19777797,
+      "sha256": "c0ed26ce191a31a49ad97fc92c84814b90c2354d838a56b6c9e4c0f35bbf9f6a"
+    },
+    {
+      "path": "data/V1_Mouse_Brain_Sagittal_Anterior_spatial.tar.gz",
+      "title": "Picture and places of the spots of the front slice",
+      "url": "https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Mouse_Brain_Sagittal_Anterior/V1_Mouse_Brain_Sagittal_Anterior_spatial.tar.gz",
+      "page": "https://www.10xgenomics.com/datasets/mouse-brain-serial-section-1-sagittal-anterior-1-standard-1-0-0",
+      "bytes": 10130119,
+      "sha256": "4af3314aa0a6a73c9d2ac40760e792660bc75f6122c1a83e6fb52cb646f23e27"
+    },
+    {
+      "path": "data/V1_Mouse_Brain_Sagittal_Posterior_filtered_feature_bc_matrix.h5",
+      "title": "Counts of the back slice",
+      "url": "https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Mouse_Brain_Sagittal_Posterior/V1_Mouse_Brain_Sagittal_Posterior_filtered_feature_bc_matrix.h5",
+      "page": "https://www.10xgenomics.com/datasets/mouse-brain-serial-section-1-sagittal-posterior-1-standard-1-0-0",
+      "bytes": 20183365,
+      "sha256": "9d8956bedbb755772f9e073d2d87a8b8b12eeafee2ce1dc2513ac9c2a0cea238"
+    },
+    {
+      "path": "data/V1_Mouse_Brain_Sagittal_Posterior_spatial.tar.gz",
+      "title": "Picture and places of the spots of the back slice",
+      "url": "https://cf.10xgenomics.com/samples/spatial-exp/1.0.0/V1_Mouse_Brain_Sagittal_Posterior/V1_Mouse_Brain_Sagittal_Posterior_spatial.tar.gz",
+      "page": "https://www.10xgenomics.com/datasets/mouse-brain-serial-section-1-sagittal-posterior-1-standard-1-0-0",
+      "bytes": 10659366,
+      "sha256": "e46aa2e6f8be886392d83d5fa703bc9c62c4199980688811c76af0e1bff505e3"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": [
+        {
+          "tables": [
+            "both.csv"
+          ],
+          "columns": [
+            "anterior",
+            "posterior"
+          ],
+          "reason": "SEARCH",
+          "least": 0.4
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Analysis, visualization, and integration of spatial datasets with Seurat",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/spatial_vignette.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Load a slice",
+        "sp.load_visium(folder, {slice: name})",
+        "Load10X_Spatial(folder, slice = name)"
+      ],
+      [
+        "Draw a gene on the slice",
+        "sp.spatial_feature_plot(object, gene)",
+        "SpatialFeaturePlot(object, features = gene)"
+      ],
+      [
+        "Draw the groups on the slice",
+        "sp.spatial_dim_plot(object)",
+        "SpatialDimPlot(object)"
+      ],
+      [
+        "Genes that depend on place",
+        "sp.find_spatially_variable_features(object, {method: \"moransi\"})",
+        "FindSpatiallyVariableFeatures(object, selection.method = \"moransi\")"
+      ],
+      [
+        "Cut out a part",
+        "sp.crop(picture, {x: [150, 500], y: [0, 425]})",
+        "Crop(picture, x = c(150, 500), y = c(0, 425))"
+      ],
+      [
+        "Join slices",
+        "sp.join_slices([first, second])",
+        "merge(first, second)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "spots.csv",
+      "rows": "spots",
+      "what": "Place and counts of each spot",
+      "columns": [
+        "x",
+        "y",
+        "counts"
+      ]
+    },
+    {
+      "file": "variable_genes.csv",
+      "rows": "variable_genes",
+      "what": "The genes that vary most",
+      "columns": [
+        "gene"
+      ]
+    },
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "Spots in each group",
+      "columns": [
+        "spots"
+      ]
+    },
+    {
+      "file": "markers.csv",
+      "rows": "markers",
+      "what": "Genes that tell group 5 from group 7",
+      "columns": [
+        "avg_log2FC",
+        "pct.1",
+        "pct.2",
+        "p_val_adj"
+      ]
+    },
+    {
+      "file": "spatial_genes.csv",
+      "rows": "spatial_genes",
+      "what": "Genes that depend most on place",
+      "columns": [
+        "morans_i"
+      ]
+    },
+    {
+      "file": "cortex.csv",
+      "rows": "cortex",
+      "what": "Spots of the cortex in each group",
+      "columns": [
+        "spots"
+      ]
+    },
+    {
+      "file": "both.csv",
+      "rows": "both",
+      "what": "Spots of each slice in the groups of both",
+      "columns": [
+        "anterior",
+        "posterior"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "depth.png",
+      "what": "Counts of each spot",
+      "step": "Load a slice of brain and look at it.",
+      "references": {
+        "seurat": "depth.png"
+      },
+      "numbers": "spots.csv"
+    },
+    {
+      "file": "depth-map.png",
+      "what": "Counts on the slice",
+      "step": "Load a slice of brain and look at it.",
+      "references": {
+        "seurat": "depth-map.png"
+      },
+      "numbers": "spots.csv"
+    },
+    {
+      "file": "two-genes.png",
+      "what": "Two genes on the slice",
+      "step": "Make the spots comparable.",
+      "references": {
+        "seurat": "two-genes.png"
+      },
+      "numbers": "variable_genes.csv"
+    },
+    {
+      "file": "sizes.png",
+      "what": "One gene with smaller dots and with see-through dots",
+      "step": "Make the spots comparable.",
+      "references": {
+        "seurat": "sizes.png"
+      },
+      "numbers": "variable_genes.csv"
+    },
+    {
+      "file": "map.png",
+      "what": "The spots grouped by their genes",
+      "step": "Group the spots.",
+      "references": {
+        "seurat": "map.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "tissue.png",
+      "what": "The groups on the slice",
+      "step": "Group the spots.",
+      "references": {
+        "seurat": "tissue.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "each-group.png",
+      "what": "Six groups, one at a time",
+      "step": "Group the spots.",
+      "references": {
+        "seurat": "each-group.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "markers.png",
+      "what": "Three markers of a region",
+      "step": "Find genes that depend on place.",
+      "references": {
+        "seurat": "markers.png"
+      },
+      "numbers": "markers.csv"
+    },
+    {
+      "file": "spatial-genes.png",
+      "what": "Six genes that depend most on place",
+      "step": "Find genes that depend on place.",
+      "references": {
+        "seurat": "spatial-genes.png"
+      },
+      "numbers": "spatial_genes.csv"
+    },
+    {
+      "file": "cortex.png",
+      "what": "The cortex alone, near and on the whole slice",
+      "step": "Cut out the cortex.",
+      "references": {
+        "seurat": "cortex.png"
+      },
+      "numbers": "cortex.csv"
+    },
+    {
+      "file": "both-map.png",
+      "what": "Both slices on one map",
+      "step": "Join two slices.",
+      "references": {
+        "seurat": "both-map.png"
+      },
+      "numbers": "both.csv"
+    },
+    {
+      "file": "both-tissue.png",
+      "what": "The groups on both slices",
+      "step": "Join two slices.",
+      "references": {
+        "seurat": "both-tissue.png"
+      },
+      "numbers": "both.csv"
+    },
+    {
+      "file": "both-genes.png",
+      "what": "Two genes on both slices",
+      "step": "Join two slices.",
+      "references": {
+        "seurat": "both-genes.png"
+      },
+      "numbers": "both.csv"
+    }
+  ],
+  "columns": {
+    "spot": "Spot",
+    "x": "x",
+    "y": "y",
+    "counts": "Counts",
+    "rank": "Rank",
+    "gene": "Gene",
+    "group": "Group",
+    "spots": "Spots",
+    "avg_log2FC": "Average log2 fold change",
+    "pct.1": "Share in group 5",
+    "pct.2": "Share in group 7",
+    "p_val_adj": "Adjusted p-value",
+    "morans_i": "Moran's I",
+    "anterior": "Front slice",
+    "posterior": "Back slice"
+  },
+  "checks": [
+    {
+      "what": "Genes and spots in the file",
+      "pattern": "(\\d+ genes in \\d+ spots)"
+    }
+  ],
+  "explained": [
+    "**What is the same.** On the front slice every number is Seurat's: the places and counts of the spots, the genes that vary, the size of every group, the markers, Moran's I and the spots of the cortex.",
+    "**The two slices together.** Both programs find 22 groups, but some spots at the borders between groups differ (rand index 0.98, where 1 is the same). One gene of the back slice, `Dok1`, has a spread that the data hardly settle, and Seurat's own search ends at another value whenever it starts a little differently. Seurat run again with the spots in reverse order differs more from itself (0.94) than BioLang does from it. That is why this one table shows other sizes, and why two groups of nearly the same size may swap their numbers.",
+    "**The maps.** They show the same islands. Their exact shape depends on the 15th digit of the input, in Seurat too."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "group 11, 35056.0 counts",
+      "356 spots",
+      "16 of 22 groups"
+    ]
+  }
+}

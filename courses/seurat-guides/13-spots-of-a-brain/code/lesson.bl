@@ -1,0 +1,72 @@
+# Genes in their places on slices of a brain.
+import "singlecell" as sc
+import "spatial" as sp
+
+# A slice from the files of Space Ranger: the counts, and the folder with the picture and the places of the spots.
+let read = |name| {
+    let start = f"data/V1_Mouse_Brain_Sagittal_{name}"
+    untar(f"{start}_spatial.tar.gz", f"{name}/spatial")
+    copy_file(f"{start}_filtered_feature_bc_matrix.h5", f"{name}/filtered_feature_bc_matrix.h5")
+    sp.load_visium(name, {slice: lower(name)})
+}
+let count_groups = |groups| range(0, len(unique(groups))) |> map(|g| {group: g, spots: groups |> count_if(|x| x == g)})
+
+# Load a slice of brain and look at it.
+let brain = read("Anterior")
+println(f"{brain.n_genes} genes in {brain.n_cells} spots")
+let counts = col(brain.meta, "nCount_Spatial")
+sc.seurat_violin_plots([counts], counts |> map(|c| "anterior"), ["nCount_Spatial"], {legend: false, ylabel: false, point_size: 0.1, width: 450}) |> save_png("depth.png")
+sp.spatial_feature_plot(brain, "nCount_Spatial", {legend_right: true}) |> save_png("depth-map.png")
+let places = sp.tissue_coordinates(sp.get_image(brain))
+range(0, brain.n_cells) |> map(|i| {spot: col(places, "cell")[i], x: col(places, "x")[i], y: col(places, "y")[i], counts: counts[i]}) |> to_table() |> write_csv("spots.csv")
+
+# Make the spots comparable.
+let normal = sc.sctransform(brain)
+range(0, 20) |> map(|i| {rank: i + 1, gene: normal.hvg_ranked_genes[i]}) |> to_table() |> write_csv("variable_genes.csv")
+sp.spatial_feature_plot(normal, ["Hpca", "Ttr"], {width: 1000}) |> save_png("two-genes.png")
+let beside = |left, right, width, height| plot_grid([left, right], {columns: 2, gap: 0, tight: true, panel_labels: ["", ""], width: width, height: height})
+let ttr = |options| sp.spatial_feature_plot(normal, "Ttr", {...options, width: 500, height: 500})
+beside(ttr({point_size: 1}), ttr({alpha: [0.1, 1]}), 1000, 500) |> save_png("sizes.png")
+
+# Group the spots.
+let normal = sc.sctransform(brain, 3000)
+let whole = sc.sctransform(brain)
+let grouped = sc.cluster_louvain(sc.neighbors(sc.run_pca(normal, 50, true), 20, true, 30, true)) |> sc.run_umap(30, 30, 0.3, 42, true)
+let groups = grouped.clusters
+count_groups(groups) |> to_table() |> write_csv("groups.csv")
+if env("KEEP") == "1" { write_lines("k_umap.csv", grouped.umap |> map(|p| f"{p[0]},{p[1]}"))
+    write_lines("k_groups.txt", groups |> map(|g| str(g))) }
+sc.seurat_dim_plot(grouped.umap, groups, "", {axis: "umap", label: true, width: 900}) |> save_png("map.png")
+let placed = {...whole, clusters: groups}
+sp.spatial_dim_plot(placed, nil, {label: true, label_size: 3, width: 800, height: 600}) |> save_png("tissue.png")
+let spots_of = |g| range(0, brain.n_cells) |> filter(|i| groups[i] == g) |> map(|i| brain.barcodes[i])
+sp.spatial_dim_plot(placed, nil, {cells_highlight: {"1": spots_of(1), "2": spots_of(2), "3": spots_of(3), "4": spots_of(4), "5": spots_of(5), "8": spots_of(8)}, facet_highlight: true, ncol: 3, margin: 1, width: 1000, height: 700}) |> save_png("each-group.png")
+
+# Find genes that depend on place.
+let markers = sc.markers_between(placed, 5, 7) |> take(15) |> map(|m| {gene: m.gene, "avg_log2FC": m.avg_log2fc, "pct.1": m.pct_1, "pct.2": m.pct_2, p_val_adj: m.p_adj}) |> to_table()
+println(markers)
+markers |> write_csv("markers.csv")
+sp.spatial_feature_plot(placed, col(markers, "gene") |> take(3), {alpha: [0.1, 1], ncol: 3, width: 1000}) |> save_png("markers.png")
+let by_place = sp.svf_info(sp.find_spatially_variable_features(normal, {features: normal.hvg_ranked_genes |> take(1000), method: "moransi"}), "moransi") |> take(12)
+by_place |> select("gene", "morans_i") |> write_csv("spatial_genes.csv")
+sp.spatial_feature_plot(placed, col(by_place, "gene") |> take(6), {alpha: [0.1, 1], ncol: 3, margin: 1, width: 1000, height: 800}) |> save_png("spatial-genes.png")
+
+# Cut out the cortex.
+let picture = sp.get_image(brain)
+let chosen = range(0, brain.n_cells) |> filter(|i| contains([1, 2, 3, 4, 6, 7], groups[i])) |> map(|i| brain.barcodes[i])
+let part = sp.crop(sp.keep_cells(picture, chosen), {x: [150, 500], y: [0, 425]})
+let inside = sp.tissue_coordinates(part, {scale: "lowres"}) |> filter(|p| 0 - p.y >= 0.6 * p.x - 550) |> col("cell")
+let cortex = {...sc_subset_cells({...placed, images: nil}, range(0, brain.n_cells) |> filter(|i| contains(inside, brain.barcodes[i]))), images: {anterior: sp.keep_cells(part, inside)}}
+[1, 2, 3, 4, 6, 7] |> map(|g| {group: g, spots: cortex.clusters |> count_if(|x| x == g)}) |> to_table() |> write_csv("cortex.csv")
+beside(sp.spatial_dim_plot(cortex, nil, {label: true, width: 500, height: 500}), sp.spatial_dim_plot(cortex, nil, {crop: false, label: true, point_size: 1, label_size: 3, width: 500, height: 500}), 1000, 500) |> save_png("cortex.png")
+
+# Join two slices.
+let second = sc.sctransform(read("Posterior"))
+let both = sp.join_slices([whole, second])
+let both = sc.cluster_louvain(sc.neighbors(sc.run_pca(both, 50, true), 20, true, 30, true)) |> sc.run_umap(30, 30, 0.3, 42, true)
+let slice = both.batch_ids |> map(|k| ["anterior", "posterior"][k])
+range(0, len(unique(both.clusters))) |> map(|g| { let of = range(0, both.n_cells) |> filter(|i| both.clusters[i] == g)
+    {group: g, anterior: of |> count_if(|i| slice[i] == "anterior"), posterior: of |> count_if(|i| slice[i] == "posterior")} }) |> to_table() |> write_csv("both.csv")
+sc.seurat_dim_plots(both.umap, [both.clusters, slice], ["ident", "orig.ident"], {axis: "umap", width: 1100}) |> save_png("both-map.png")
+sp.spatial_dim_plot(both, nil, {width: 1100, height: 600}) |> save_png("both-tissue.png")
+sp.spatial_feature_plot(both, ["Hpca", "Plp1"], {width: 900, height: 900}) |> save_png("both-genes.png")
