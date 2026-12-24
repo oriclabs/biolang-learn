@@ -1,0 +1,18 @@
+import "singlecell" as sc
+
+let object = sc.normalize(sc.load_seurat("data/seurat_integrated.rds"))
+let group = object.obs |> to_records() |> map(|c| c["integrated_snn_res.0.8"])
+let order = range(1, len(set(group)) + 1) |> map(|k| str(k))
+let genes = ["CD79A", "MS4A1", "GNLY", "NKG7", "PPBP"]
+let dots = sc.dot_values(genes |> map(|g| sc.gene_values(object, g)), group, genes, order) |> to_records()
+let percent = |g, gene| (dots |> filter(|r| r.group == g && r.gene == gene))[0].percent
+let with_all = |wanted, least| order |> filter(|g| len(wanted |> filter(|gene| percent(g, gene) > least)) == len(wanted))
+
+# 1. B cells: CD79A and MS4A1 in more than 20% of the cells.
+println(f"1. groups {join(with_all(["CD79A", "MS4A1"], 20), ", ")}")
+
+# 2. NK cells: GNLY and NKG7 in more than 80%.
+println(f"2. groups {join(with_all(["GNLY", "NKG7"], 80), ", ")}")
+
+# 3. Megakaryocytes: PPBP in more than 80%.
+println(f"3. group {join(with_all(["PPBP"], 80), ", ")}")
