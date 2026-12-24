@@ -146,6 +146,21 @@
     "install": "pip install pandas pyarrow anndata",
     "check": "python -c \"import anndata; print(anndata.__version__)\""
   },
+  "seurat": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"Seurat\", \"dplyr\", \"ggplot2\"))",
+    "check": "Rscript -e \"packageVersion('Seurat')\""
+  },
+  "scikit-learn": {
+    "needs": "Python 3.12 or later",
+    "install": "pip install scikit-learn pandas seaborn matplotlib",
+    "check": "python -c \"import sklearn; print(sklearn.__version__)\""
+  },
+  "scanpy-counts": {
+    "needs": "Python 3.12 or later",
+    "install": "pip install scanpy matplotlib",
+    "check": "python -c \"import scanpy; print(scanpy.__version__)\""
+  },
   "scanpy-object": {
     "needs": "Python 3.12 or later",
     "install": "pip install anndata rdata matplotlib",

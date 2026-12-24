@@ -1,0 +1,205 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "sc-notebooks d8721c55",
+      "system": "win32 x64",
+      "inputs": "31ee2923425c76bd",
+      "seconds": 4.4,
+      "output": "Table: 19 rows x 3 cols\n metric                                   | ctrl        | stim       \n <str>                                    | <dbl>       | <dbl>      \n -----------------------------------------+-------------+------------\n Estimated Number of Cells                | 15338.0     | 15288.0    \n Mean Reads per Cell                      | 11299.0     | 9823.0     \n Median Genes per Cell                    | 701.0       | 723.0      \n Number of Reads                          | 173299520.0 | 150179402.0\n Valid Barcodes                           | 99.7        | 99.4       \n Sequencing Saturation                    | 79.8        | 74.5       \n Q30 Bases in Barcode                     | 67.4        | 62.1       \n Q30 Bases in RNA Read                    | 75.5        | 72.6       \n Q30 Bases in UMI                         | 88.4        | 87.2       \n Reads Mapped to Genome                   | 97.0        | 96.7       \n Reads Mapped Confidently to Genome       | 95.6        | 95.2       \n Reads Mapped Confidently to Intergenic ~ | 1.9         | 1.8        \n Reads Mapped Confidently to Intronic Re~ | 14.4        | 13.4       \n Reads Mapped Confidently to Exonic Regi~ | 79.3        | 80.1       \n Reads Mapped Confidently to Transcripto~ | 88.2        | 88.3       \n Reads Mapped Antisense to Gene           | 5.2         | 4.7        \n Fraction Reads in Cells                  | 97.5        | 96.7       \n Total Genes Detected                     | 25673.0     | 25268.0    \n Median UMI Counts per Cell               | 1524.0      | 1616.0     \n\nTable: 7 rows x 4 cols\n metric                    | least | ctrl  | stim \n <str>                     | <int> | <str> | <str>\n --------------------------+-------+-------+------\n Estimated Number of Cells | 500   | yes   | yes  \n Mean Reads per Cell       | 20000 | no    | no   \n Valid Barcodes            | 75    | yes   | yes  \n Q30 Bases in Barcode      | 75    | no    | no   \n Q30 Bases in RNA Read     | 75    | yes   | no   \n Q30 Bases in UMI          | 75    | yes   | yes  \n Reads Mapped to Genome    | 85    | yes   | yes  \n\nTable: 6 rows x 3 cols\n sample | region     | value\n <str>  | <str>      | <dbl>\n -------+------------+------\n ctrl   | Intergenic | 1.9  \n ctrl   | Intronic   | 14.4 \n ctrl   | Exonic     | 79.3 \n stim   | Intergenic | 1.8  \n stim   | Intronic   | 13.4 \n stim   | Exonic     | 80.1 \n\nctrl: 303315 barcodes with a count, 15027 with at least 500\nstim: 388867 barcodes with a count, 14990 with at least 500",
+      "tables": "84f59205cc10af5f"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "8ecf8feeb595830b",
+      "seconds": 25.1,
+      "output": "metric        ctrl        stim\n1                       Estimated Number of Cells     15338.0     15288.0\n2                             Mean Reads per Cell     11299.0      9823.0\n3                           Median Genes per Cell       701.0       723.0\n4                                 Number of Reads 173299520.0 150179402.0\n5                                  Valid Barcodes        99.7        99.4\n6                           Sequencing Saturation        79.8        74.5\n7                            Q30 Bases in Barcode        67.4        62.1\n8                           Q30 Bases in RNA Read        75.5        72.6\n9                                Q30 Bases in UMI        88.4        87.2\n10                         Reads Mapped to Genome        97.0        96.7\n11             Reads Mapped Confidently to Genome        95.6        95.2\n12 Reads Mapped Confidently to Intergenic Regions         1.9         1.8\n13   Reads Mapped Confidently to Intronic Regions        14.4        13.4\n14     Reads Mapped Confidently to Exonic Regions        79.3        80.1\n15      Reads Mapped Confidently to Transcriptome        88.2        88.3\n16                 Reads Mapped Antisense to Gene         5.2         4.7\n17                        Fraction Reads in Cells        97.5        96.7\n18                           Total Genes Detected     25673.0     25268.0\n19                     Median UMI Counts per Cell      1524.0      1616.0\n                     metric least ctrl stim\n1 Estimated Number of Cells   500  yes  yes\n2       Mean Reads per Cell 20000   no   no\n3            Valid Barcodes    75  yes  yes\n4      Q30 Bases in Barcode    75   no   no\n5     Q30 Bases in RNA Read    75  yes   no\n6          Q30 Bases in UMI    75  yes  yes\n7    Reads Mapped to Genome    85  yes  yes\n      region sample value\n1 Intergenic   ctrl   1.9\n2   Intronic   ctrl  14.4\n3     Exonic   ctrl  79.3\n4 Intergenic   stim   1.8\n5   Intronic   stim  13.4\n6     Exonic   stim  80.1\nctrl 303315 barcodes with a count, 15027 with at least 500\nstim 388867 barcodes with a count, 14990 with at least 500",
+      "tables": "262938c42550bfaf"
+    },
+    "scanpy-counts": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.12.6",
+      "system": "win32 x64",
+      "inputs": "12e918d9c5143691",
+      "seconds": 8.1,
+      "output": "ctrl         stim\nEstimated Number of Cells                           15338.0      15288.0\nMean Reads per Cell                                 11299.0       9823.0\nMedian Genes per Cell                                 701.0        723.0\nNumber of Reads                                 173299520.0  150179402.0\nValid Barcodes                                         99.7         99.4\nSequencing Saturation                                  79.8         74.5\nQ30 Bases in Barcode                                   67.4         62.1\nQ30 Bases in RNA Read                                  75.5         72.6\nQ30 Bases in UMI                                       88.4         87.2\nReads Mapped to Genome                                 97.0         96.7\nReads Mapped Confidently to Genome                     95.6         95.2\nReads Mapped Confidently to Intergenic Regions          1.9          1.8\nReads Mapped Confidently to Intronic Regions           14.4         13.4\nReads Mapped Confidently to Exonic Regions             79.3         80.1\nReads Mapped Confidently to Transcriptome              88.2         88.3\nReads Mapped Antisense to Gene                          5.2          4.7\nFraction Reads in Cells                                97.5         96.7\nTotal Genes Detected                                25673.0      25268.0\nMedian UMI Counts per Cell                           1524.0       1616.0\n                           least ctrl stim\nEstimated Number of Cells    500  yes  yes\nMean Reads per Cell        20000   no   no\nValid Barcodes                75  yes  yes\nQ30 Bases in Barcode          75   no   no\nQ30 Bases in RNA Read         75  yes   no\nQ30 Bases in UMI              75  yes  yes\nReads Mapped to Genome        85  yes  yes\n      Exonic  Intergenic  Intronic\nctrl    79.3         1.9      14.4\nstim    80.1         1.8      13.4\nctrl 303315 barcodes with a count, 15027 with at least 500\nstim 388867 barcodes with a count, 14990 with at least 500",
+      "tables": "02ea89d541efc53a"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "metrics.csv",
+        "column": "ctrl",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "metrics.csv",
+        "column": "stim",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "judged.csv",
+        "column": "least",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "judged.csv",
+        "column": "ctrl",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "judged.csv",
+        "column": "stim",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "barcodes",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "highest",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "scanpy-counts": [
+      {
+        "table": "metrics.csv",
+        "column": "ctrl",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "metrics.csv",
+        "column": "stim",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "judged.csv",
+        "column": "least",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "judged.csv",
+        "column": "ctrl",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "judged.csv",
+        "column": "stim",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "barcodes",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "highest",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "regions.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/regions.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-regions.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-regions.svg"
+      }
+    },
+    "ranks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ranks.svg"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-ranks.svg"
+      },
+      "scanpy-counts": {
+        "state": "SAVED",
+        "file": "figures/scanpy-counts-ranks.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "5f314ea46d446b64"
+  },
+  "problems": []
+}

@@ -1,0 +1,181 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-do-you-need-single-cells",
+  "type": "lesson",
+  "title": "Do you need single cells?",
+  "summary": "What averaging hides, why most genes read zero in most cells, and how a batch can spoil the experiment.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "experimental design",
+    "batch effects"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "How to run a BioLang program"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 1
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the points of the original in its order. The original explains them with pictures; the three calculations and their made-up numbers are ours, as are the text and all the code."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "dplyr and ggplot2",
+      "file": "reference/ggplot2.R",
+      "run": "Rscript ggplot2.R",
+      "made": "Written by us",
+      "differences": []
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "pandas and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Single-cell RNA-seq",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/01_intro_to_scRNA-seq.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Correlation",
+        "cor(a, b)",
+        "cor(a, b)",
+        "a.corr(b)"
+      ],
+      [
+        "Rows of one type",
+        "filter(t, |r| r.type == \"first\")",
+        "filter(t, type == \"first\")",
+        "t[t.type == \"first\"]"
+      ],
+      [
+        "A log axis",
+        "x_scale: \"log10\"",
+        "scale_x_log10()",
+        "ax.set_xscale(\"log\")"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "correlations.csv",
+      "rows": "cells",
+      "what": "Genes A and B in all cells and in each type",
+      "columns": [
+        "mean_a",
+        "mean_b",
+        "correlation"
+      ]
+    },
+    {
+      "file": "missed.csv",
+      "rows": "settings",
+      "what": "The chance to miss a gene",
+      "columns": [
+        "missed"
+      ]
+    },
+    {
+      "file": "design.csv",
+      "rows": "days",
+      "what": "Samples of each group on each day",
+      "columns": [
+        "control",
+        "treated"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "types.svg",
+      "what": "Two genes in 60 cells of three types",
+      "step": "Average the cells away.",
+      "references": {
+        "ggplot2": "types.svg",
+        "matplotlib": "types.svg"
+      },
+      "numbers": "correlations.csv"
+    },
+    {
+      "file": "missed.svg",
+      "what": "The chance to see no molecule of a gene",
+      "step": "See how often a gene is missed.",
+      "references": {
+        "ggplot2": "missed.svg",
+        "matplotlib": "missed.svg"
+      },
+      "numbers": "missed.csv"
+    }
+  ],
+  "columns": {
+    "mean_a": "Mean of A",
+    "mean_b": "Mean of B",
+    "correlation": "Correlation",
+    "missed": "Chance to see none",
+    "control": "Control",
+    "treated": "Treated"
+  },
+  "checks": [
+    {
+      "what": "Correlation over all cells",
+      "pattern": "all cells together: correlation (-?[\\d.]+)"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All tables agree in the three languages.",
+    "**The figures.** BioLang draws as ggplot2 does. Matplotlib has its own colours and puts the legend inside."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "7 molecules",
+      "the second and the third",
+      "no"
+    ]
+  }
+}

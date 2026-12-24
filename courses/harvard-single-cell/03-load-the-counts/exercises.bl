@@ -1,0 +1,17 @@
+import "singlecell" as sc
+let read = |sample| {
+    let all = sc.load(f"data/{sample}_raw_feature_bc_matrix", true)
+    let q = cell_qc(all.matrix, all.genes)
+    {all: all.n_cells, counts: range(0, all.n_cells) |> filter(|i| q.n_genes[i] >= 100) |> map(|i| q.total_counts[i])}
+}
+let ctrl = read("ctrl")
+let stim = read("stim")
+
+# 1. Cells of the treated sample.
+println(f"1. {len(stim.counts)} cells")
+
+# 2. The share that is kept.
+println(f"2. {100 * len(ctrl.counts) / ctrl.all:.1f}%")
+
+# 3. The higher median.
+println(f"3. {if median(ctrl.counts) > median(stim.counts) { "ctrl" } else { "stim" }}")

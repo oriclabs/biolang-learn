@@ -1,0 +1,72 @@
+# Principal components by hand, for four cells and two genes.
+
+# Make four cells.
+let names = ["Cell_1", "Cell_2", "Cell_3", "Cell_4"]
+let expression = table({cells: names, Gene_A: [0, 12, 65, 23], Gene_B: [4, 30, 57, 18]})
+println(expression)
+let draw = |t, x, y, limits, title, labels, file, centre| {
+    let mark = if centre == nil { [] } else {
+        let at = table({x: [centre[0]], y: [centre[1]], label: ["New Center"]})
+        [{geom: "point", data: at, x: "x", y: "y", color: "red", size: 3}, {geom: "text", data: at, x: "x", y: "y", label: "label", color: "red", hjust: 0, vjust: -1}]
+    }
+    layered_plot(t, {x: x, y: y, layers: [{geom: "point", color: "cornflowerblue"}, {geom: "text", label: "cells", hjust: 0, vjust: -1}] + mark, theme: "bw", minor_grid: true, width: 700, height: 500, format: "svg",
+        x_limits: limits[0], y_limits: limits[1], expand: 0.05, title: title, title_align: "center", xlabel: labels[0], ylabel: labels[1]}) |> save_svg(file)
+}
+let genes = ["Gene A", "Gene B"]
+draw(expression, "Gene_A", "Gene_B", [[0, 80], [0, 80]], "Example Expression Values from Four Cells", genes, "raw.svg", nil)
+
+# Move the centre to zero.
+let centre = [mean(expression.Gene_A), mean(expression.Gene_B)]
+println(f"centre: {centre[0]} and {centre[1]}")
+draw(expression, "Gene_A", "Gene_B", [[0, 80], [0, 80]], "Example Expression Values from Four Cells", genes, "centre.svg", centre)
+let centred = table({cells: names, Gene_A: expression.Gene_A |> map(|v| v - centre[0]), Gene_B: expression.Gene_B |> map(|v| v - centre[1])})
+println(centred)
+centred |> write_csv("centred.csv")
+draw(centred, "Gene_A", "Gene_B", [[-50, 50], [-50, 50]], "Example Re-centered Expression Values from Four Cells", genes, "centred.svg", [0, 0])
+
+# Measure how the genes vary together.
+let cells = matrix(range(0, 4) |> map(|i| [centred.Gene_A[i], centred.Gene_B[i]]))
+let covariance = cov_matrix(cells)
+println(covariance)
+table({gene: ["Gene_A", "Gene_B"], Gene_A: [covariance[0][0], covariance[1][0]], Gene_B: [covariance[0][1], covariance[1][1]]}) |> write_csv("covariance.csv")
+let by_hand = (1 / (4 - 1)) * ((0 - 25) * (4 - 27.25) + (12 - 25) * (30 - 27.25) + (65 - 25) * (57 - 27.25) + (23 - 25) * (18 - 27.25))
+println(f"by hand: {by_hand}")
+
+# Find the directions.
+let found = eigenvalues(covariance)
+println(found.values)
+println(found.vectors)
+# The covariance times a direction is that direction again, times its eigenvalue.
+let first = [found.vectors[0][0], found.vectors[1][0]]
+println(range(0, 2) |> map(|i| covariance[i][0] * first[0] + covariance[i][1] * first[1] - found.values[0] * first[i]))
+
+# Turn the cells.
+let percent = |values| values |> map(|v| 100 * v / sum(values))
+let axis = |values| percent(values) |> map(|p| f"(Variance Explained {round(p, 2)}%)")
+let labels = |values| [f"PC 1 {axis(values)[0]}", f"PC 2 {axis(values)[1]}"]
+let scores_table = |m, turn| table({cells: names, PC_1: range(0, 4) |> map(|i| m[i][0] * turn[0]), PC_2: range(0, 4) |> map(|i| m[i][1] * turn[1])})
+# A direction and its opposite are the same line. In the figure we take the one that R takes.
+let signs = |vectors, way| [0, 1] |> map(|k| if vectors[0][k] * way[k] < 0 { -1 } else { 1 })
+let scores = mat_mul(cells, found.vectors)
+let in_r = scores_table(scores, signs(found.vectors, [-1, 1]))
+println(in_r)
+println(percent(found.values))
+draw(in_r, "PC_1", "PC_2", [[-50, 50], [-12, 12]], "PCA of Expression Values from Four Cells", labels(found.values), "by_hand.svg", nil)
+
+# Compare with the ready-made function.
+let ready = pca(range(0, 4) |> map(|i| [expression.Gene_A[i], expression.Gene_B[i]]), 2)
+println(ready.mean)
+println(ready.explained_variance)
+println(ready.loadings)
+println(ready.scores)
+let turn = signs(ready.loadings, [1, 1])
+draw(scores_table(ready.scores, turn), "PC_1", "PC_2", [[-50, 50], [-12, 12]], "PCA of Expression Values from Four Cells", labels(ready.explained_variance), "ready_made.svg", nil)
+
+# For the tables, each direction is turned so that its weight for gene A is positive.
+let directions = |values, vectors, way| [0, 1] |> map(|k| {
+    let s = signs(vectors, [1, 1])[k]
+    {what: f"{way} PC_{k + 1}", eigenvalue: values[k], percent: percent(values)[k], gene_a: s * vectors[0][k], gene_b: s * vectors[1][k]}
+})
+to_table(directions(found.values, found.vectors, "by hand") + directions(ready.explained_variance, ready.loadings, "ready-made")) |> write_csv("directions.csv")
+let out = scores_table(scores, signs(found.vectors, [1, 1]))
+table({cell: names, pc_1: out.PC_1, pc_2: out.PC_2}) |> write_csv("scores.csv")

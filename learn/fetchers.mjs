@@ -27,6 +27,9 @@ export function downloads(datasets) {
 }
 
 const json = (x) => JSON.stringify(x);
+/** One line for data/ and one for each folder in it that a file goes to. */
+const folders = (list, line) =>
+  [...new Set(["data", ...list.flatMap((d) => d.files.map((f) => f.path.slice(0, f.path.lastIndexOf("/"))))])].map(line).join("\n");
 const HEAD = "Gets the data this program reads into data/, checking each file's SHA-256.";
 const plural = (list) => (list.length === 1 ? "file" : "files");
 
@@ -41,7 +44,7 @@ let by_hand = |d, f| if d.archive {
   "  Get it by hand: download " + d.url + "\\n  and save it as " + f.path
 }
 
-mkdir("data")
+${folders(list, (f) => `mkdir("${f}")`)}
 let failed = 0
 for d in downloads {
   let missing = d.files |> filter(|f| !good(f.path, f.sha256))
@@ -123,7 +126,7 @@ def by_hand(d, f):
     return f"  Get it by hand: download {d['url']}\\n  and save it as {f['path']}"
 
 
-os.makedirs("data", exist_ok=True)
+${folders(list, (f) => `os.makedirs("${f}", exist_ok=True)`)}
 failed = 0
 for d in DOWNLOADS:
     missing = [f for f in d["files"] if not good(f["path"], f["sha256"])]
@@ -204,7 +207,7 @@ if (!exists("sha256sum", envir = asNamespace("tools"))) {
 }
 
 options(timeout = max(600, getOption("timeout")))
-dir.create("data", showWarnings = FALSE)
+${folders(list, (f) => `dir.create("${f}", showWarnings = FALSE)`)}
 failed <- 0
 for (d in downloads) {
   here <- vapply(d$files, function(f) good(f$path, f$sha256), logical(1))
@@ -308,7 +311,7 @@ function untarMember(packed, member) {
   throw new Error("not found in the archive");
 }
 
-mkdirSync("data", { recursive: true });
+${folders(list, (f) => `mkdirSync("${f}", { recursive: true });`)}
 let failed = 0;
 for (const d of downloads) {
   const missing = d.files.filter((f) => !good(f.path, f.sha256));
@@ -449,10 +452,10 @@ func untarMember(archive []byte, name string) ([]byte, error) {
 }
 
 func main() {
-	if err := os.MkdirAll("data", 0o755); err != nil {
-		fmt.Println("FAILED  cannot make the folder data:", err)
+${folders(list, (f) => `	if err := os.MkdirAll("${f}", 0o755); err != nil {
+		fmt.Println("FAILED  cannot make the folder ${f}:", err)
 		os.Exit(1)
-	}
+	}`)}
 	failed := 0
 	for _, d := range downloads {
 		var missing []file
@@ -530,7 +533,7 @@ static string ByHand(Source d, File f) => d.Archive
     ? $"  Get it by hand: download {d.Url}\\n  unpack {f.Member} from it, and save that as {f.Path}"
     : $"  Get it by hand: download {d.Url}\\n  and save it as {f.Path}";
 
-Directory.CreateDirectory("data");
+${folders(list, (f) => `Directory.CreateDirectory("${f}");`)}
 using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
 http.DefaultRequestHeaders.UserAgent.ParseAdd("biolang-learn");
 var failed = 0;
@@ -632,7 +635,7 @@ void main() {
       ? '  Get it by hand: download \${d['url']}\\n  unpack \${f['member']} from it, and save that as \${f['path']}'
       : '  Get it by hand: download \${d['url']}\\n  and save it as \${f['path']}';
 
-  Directory('data').createSync(recursive: true);
+${folders(list, (f) => `  Directory('${f}').createSync(recursive: true);`)}
   var failed = 0;
   for (final d in downloads) {
     final files = (d['files'] as List).cast<Map>();

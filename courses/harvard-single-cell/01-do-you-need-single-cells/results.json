@@ -1,0 +1,187 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "sc-notebooks 6fff8da8",
+      "system": "win32 x64",
+      "inputs": "ba8e6311e7675b3b",
+      "seconds": 0.2,
+      "output": "all cells together: correlation 0.897\nTable: 4 rows x 4 cols\n cells  | mean_a | mean_b | correlation        \n <str>  | <dbl>  | <dbl>  | <dbl>              \n -------+--------+--------+--------------------\n all    | 25.8   | 23.0   | 0.8965653375444137 \n first  | 13.8   | 11.0   | -0.9699248120300753\n second | 25.8   | 23.0   | -0.9699248120300751\n third  | 37.8   | 35.0   | -0.9699248120300753\n\nTable: 18 rows x 4 cols\n row       | caught | molecules | missed               \n <str>     | <str>  | <int>     | <dbl>                \n ----------+--------+-----------+----------------------\n 10% of 1  | 10%    | 1         | 0.9                  \n 10% of 2  | 10%    | 2         | 0.81                 \n 10% of 5  | 10%    | 5         | 0.5904900000000001   \n 10% of 10 | 10%    | 10        | 0.3486784401000001   \n 10% of 20 | 10%    | 20        | 0.12157665459056935  \n 10% of 50 | 10%    | 50        | 0.00515377520732012  \n 30% of 1  | 30%    | 1         | 0.7                  \n 30% of 2  | 30%    | 2         | 0.48999999999999994  \n 30% of 5  | 30%    | 5         | 0.16806999999999994  \n 30% of 10 | 30%    | 10        | 0.02824752489999998  \n 30% of 20 | 30%    | 20        | 0.0007979226629761189\n 30% of 50 | 30%    | 50        | 1.798e-8             \n 50% of 1  | 50%    | 1         | 0.5                  \n 50% of 2  | 50%    | 2         | 0.25                 \n 50% of 5  | 50%    | 5         | 0.03125              \n 50% of 10 | 50%    | 10        | 0.0009765625         \n 50% of 20 | 50%    | 20        | 9.537e-7             \n 50% of 50 | 50%    | 50        | 8.882e-16            \n\nTable: 4 rows x 3 cols\n row              | control | treated\n <str>            | <int>   | <int>  \n -----------------+---------+--------\n bad plan, day 1  | 4       | 0      \n bad plan, day 2  | 0       | 4      \n good plan, day 1 | 2       | 2      \n good plan, day 2 | 2       | 2",
+      "tables": "a93735d81c0a9840"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "4.0.5",
+      "system": "win32 x64",
+      "inputs": "8dfade0483758acc",
+      "seconds": 2.7,
+      "output": "cells mean_a mean_b correlation\n1    all   25.8     23   0.8965653\n2  first   13.8     11  -0.9699248\n3 second   25.8     23  -0.9699248\n4  third   37.8     35  -0.9699248\n   molecules   p caught       row       missed\n1          1 0.1    10%  10% of 1 9.000000e-01\n2          2 0.1    10%  10% of 2 8.100000e-01\n3          5 0.1    10%  10% of 5 5.904900e-01\n4         10 0.1    10% 10% of 10 3.486784e-01\n5         20 0.1    10% 10% of 20 1.215767e-01\n6         50 0.1    10% 10% of 50 5.153775e-03\n7          1 0.3    30%  30% of 1 7.000000e-01\n8          2 0.3    30%  30% of 2 4.900000e-01\n9          5 0.3    30%  30% of 5 1.680700e-01\n10        10 0.3    30% 30% of 10 2.824752e-02\n11        20 0.3    30% 30% of 20 7.979227e-04\n12        50 0.3    30% 30% of 50 1.798465e-08\n13         1 0.5    50%  50% of 1 5.000000e-01\n14         2 0.5    50%  50% of 2 2.500000e-01\n15         5 0.5    50%  50% of 5 3.125000e-02\n16        10 0.5    50% 50% of 10 9.765625e-04\n17        20 0.5    50% 50% of 20 9.536743e-07\n18        50 0.5    50% 50% of 50 8.881784e-16\n                row control treated\n1   bad plan, day 1       4       0\n2   bad plan, day 2       0       4\n11 good plan, day 1       2       2\n21 good plan, day 2       2       2",
+      "tables": "d3d90efc4d107348"
+    },
+    "matplotlib": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "3.11.2",
+      "system": "win32 x64",
+      "inputs": "55c4a26bdf22c103",
+      "seconds": 3.7,
+      "output": "cells  mean_a  mean_b  correlation\n0     all    25.8    23.0     0.896565\n1   first    13.8    11.0    -0.969925\n2  second    25.8    23.0    -0.969925\n3   third    37.8    35.0    -0.969925\n          row caught  molecules        missed\n0    10% of 1    10%          1  9.000000e-01\n1    10% of 2    10%          2  8.100000e-01\n2    10% of 5    10%          5  5.904900e-01\n3   10% of 10    10%         10  3.486784e-01\n4   10% of 20    10%         20  1.215767e-01\n5   10% of 50    10%         50  5.153775e-03\n6    30% of 1    30%          1  7.000000e-01\n7    30% of 2    30%          2  4.900000e-01\n8    30% of 5    30%          5  1.680700e-01\n9   30% of 10    30%         10  2.824752e-02\n10  30% of 20    30%         20  7.979227e-04\n11  30% of 50    30%         50  1.798465e-08\n12   50% of 1    50%          1  5.000000e-01\n13   50% of 2    50%          2  2.500000e-01\n14   50% of 5    50%          5  3.125000e-02\n15  50% of 10    50%         10  9.765625e-04\n16  50% of 20    50%         20  9.536743e-07\n17  50% of 50    50%         50  8.881784e-16\n                row  control  treated\n0   bad plan, day 1        4        0\n1   bad plan, day 2        0        4\n2  good plan, day 1        2        2\n3  good plan, day 2        2        2",
+      "tables": "f715f46d302ed3ed"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "correlations.csv",
+        "column": "mean_a",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "mean_b",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "correlation",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.4339456343057164e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "missed.csv",
+        "column": "missed",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 1.1328806373726087e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "control",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "treated",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "matplotlib": [
+      {
+        "table": "correlations.csv",
+        "column": "mean_a",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "mean_b",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlations.csv",
+        "column": "correlation",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.2892970895371436e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "missed.csv",
+        "column": "missed",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "control",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "design.csv",
+        "column": "treated",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "types.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/types.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-types.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-types.svg"
+      }
+    },
+    "missed.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/missed.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-missed.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-missed.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "082022dce45f84cc"
+  },
+  "problems": []
+}

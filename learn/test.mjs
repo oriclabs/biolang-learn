@@ -533,6 +533,12 @@ test("a lesson's data is fetched once per download, and each language gets its f
     for (const d of datasets) assert.ok(Object.values(f.files).join("").includes(d.sha256), `${file} checks ${d.path}`);
   }
   assert.equal(fetcher("x.py", []), null);
+  // A file in a folder of data/ has its folder made first, once.
+  const deep = ["a", "b"].map((n, i) => ({ ...datasets[0], path: `data/run/${n}`, url: `https://x/${n}`, sha256: String(i).repeat(64) }));
+  for (const file of ["x.bl", "x.py", "x.R", "x.mjs", "x.go", "x.cs", "x.dart", "x.c"]) {
+    const program = Object.values(fetcher(file, deep).files).join("");
+    assert.equal(program.match(/(mkdir|makedirs|dir\.create|mkdirSync|MkdirAll|CreateDirectory|Directory)\(\\?["']data\/run/g)?.length, 1, file);
+  }
 });
 
 test("the JavaScript fetcher gets the files, takes members out of an archive, replaces a bad one and says what failed", async () => {

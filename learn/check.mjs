@@ -37,7 +37,7 @@ export function review(folder, { strict = false } = {}) {
   must(!existsSync(join(folder, "data")) && !existsSync(join(folder, "..", "data")), "a data folder is in the repository: give each file's source instead");
   for (const d of facts.datasets) {
     must(!d.stored, `${d.path}: "stored" is gone: data comes from its url`);
-    must(/^data\/[^/]+$/.test(d.path ?? ""), `${d.path}: a dataset goes in data/<name>`);
+    must(/^data\/([\w.-]+\/)?[^/]+$/.test(d.path ?? "") && !d.path.includes(".."), `${d.path}: a dataset goes in data/<name>, or data/<folder>/<name>`);
     must(/^[0-9a-f]{64}$/.test(d.sha256 ?? ""), `${d.path}: sha256 is missing`);
     for (const f of ["title", "url", "page", "bytes"]) must(d[f], `${d.path}: ${f} is missing`);
     if (d.archive) for (const f of ["member", "sha256", "bytes"]) must(d.archive[f], `${d.path}: archive.${f} is missing`);
@@ -169,7 +169,7 @@ export function reviewTutorial(folder, { strict = false } = {}) {
   there("ATTRIBUTION.md");
   must(!existsSync(join(folder, "data")), "a data folder is in the repository: give each file's source instead");
   for (const d of facts.datasets) {
-    must(/^data\/[^/]+$/.test(d.path ?? ""), `${d.path}: a dataset goes in data/<name>`);
+    must(/^data\/([\w.-]+\/)?[^/]+$/.test(d.path ?? "") && !d.path.includes(".."), `${d.path}: a dataset goes in data/<name>, or data/<folder>/<name>`);
     must(/^[0-9a-f]{64}$/.test(d.sha256 ?? ""), `${d.path}: sha256 is missing`);
     for (const f of ["title", "url", "page", "bytes"]) must(d[f], `${d.path}: ${f} is missing`);
   }

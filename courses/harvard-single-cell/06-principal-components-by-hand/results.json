@@ -1,0 +1,301 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.9.2",
+      "build": "sc-notebooks d8721c55",
+      "system": "win32 x64",
+      "inputs": "4288a27ed4c55a8e",
+      "seconds": 0.1,
+      "output": "Table: 4 rows x 3 cols\n cells  | Gene_A | Gene_B\n <str>  | <int>  | <int> \n -------+--------+-------\n Cell_1 | 0      | 4     \n Cell_2 | 12     | 30    \n Cell_3 | 65     | 57    \n Cell_4 | 23     | 18    \n\ncentre: 25.0 and 27.25\nTable: 4 rows x 3 cols\n cells  | Gene_A | Gene_B\n <str>  | <dbl>  | <dbl> \n -------+--------+-------\n Cell_1 | -25.0  | -23.25\n Cell_2 | -13.0  | 2.75  \n Cell_3 | 40.0   | 29.75 \n Cell_4 | -2.0   | -9.25 \n\nMatrix: 2x2\n [799.3333, 584.6667]\n [584.6667, 506.2500]\n\nby hand: 584.6666666666666\n[1255.5433329277857, 50.04000040554757]\nMatrix: 2x2\n [0.7884, -0.6152]\n [0.6152, 0.7884]\n\n[0.0, 0.00000000000011368683772161603]\nTable: 4 rows x 3 cols\n cells  | PC_1                | PC_2              \n <str>  | <dbl>               | <dbl>             \n -------+---------------------+-------------------\n Cell_1 | 34.01258087849439   | 2.950735837698396 \n Cell_2 | 8.557355260981755   | -10.16534165374425\n Cell_3 | -49.837080778301726 | 1.1523365380948505\n Cell_4 | 7.267144638825581   | 6.062269277951005 \n\n[96.16723045339523, 3.83276954660478]\n[25.0, 27.25]\n[1255.5433329277857, 50.04000040554752]\n[[0.788391124619098, -0.6151743123878255], [0.6151743123878255, 0.788391124619098]]\n[[-34.01258087849439, -2.9507358376983923], [-8.557355260981755, 10.165341653744251], [49.837080778301726, -1.152336538094854], [-7.267144638825582, -6.062269277951005]]",
+      "tables": "a9ce6b1dd179ed1a"
+    },
+    "tidyverse": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.2.1",
+      "system": "win32 x64",
+      "inputs": "86a6f1dbe1a060b2",
+      "seconds": 2.1,
+      "output": "# A tibble: 4 × 3\n  cells  Gene_A Gene_B\n  <chr>   <dbl>  <dbl>\n1 Cell_1      0      4\n2 Cell_2     12     30\n3 Cell_3     65     57\n4 Cell_4     23     18\nGene_A Gene_B \n 25.00  27.25 \n# A tibble: 4 × 3\n  cells  Gene_A Gene_B\n  <chr>   <dbl>  <dbl>\n1 Cell_1    -25 -23.2 \n2 Cell_2    -13   2.75\n3 Cell_3     40  29.8 \n4 Cell_4     -2  -9.25\n         Gene_A   Gene_B\nGene_A 799.3333 584.6667\nGene_B 584.6667 506.2500\nby hand: 584.6667 \neigen() decomposition\n$values\n[1] 1255.543   50.040\n\n$vectors\n           [,1]       [,2]\n[1,] -0.7883911  0.6151743\n[2,] -0.6151743 -0.7883911\n\n                [,1]\nGene_A -5.684342e-14\nGene_B  0.000000e+00\n             PC_1       PC_2\nCell_1  34.012581   2.950736\nCell_2   8.557355 -10.165342\nCell_3 -49.837081   1.152337\nCell_4   7.267145   6.062269\n    PC_1     PC_2 \n96.16723  3.83277 \nGene_A Gene_B \n 25.00  27.25 \n[1] 1255.543   50.040\n             PC1        PC2\nGene_A 0.7883911  0.6151743\nGene_B 0.6151743 -0.7883911\n              PC1        PC2\nCell_1 -34.012581   2.950736\nCell_2  -8.557355 -10.165342\nCell_3  49.837081   1.152337\nCell_4  -7.267145   6.062269",
+      "tables": "9e1b87baa0d174de"
+    },
+    "scikit-learn": {
+      "state": "RAN",
+      "date": "2026-12-23",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "9eba998931570154",
+      "seconds": 3.2,
+      "output": "Gene_A  Gene_B\ncells                 \nCell_1       0       4\nCell_2      12      30\nCell_3      65      57\nCell_4      23      18\nGene_A    25.00\nGene_B    27.25\ndtype: float64\n        Gene_A  Gene_B\ncells                 \nCell_1   -25.0  -23.25\nCell_2   -13.0    2.75\nCell_3    40.0   29.75\nCell_4    -2.0   -9.25\n            Gene_A      Gene_B\nGene_A  799.333333  584.666667\nGene_B  584.666667  506.250000\nby hand: 584.6666666666666\n[1255.54333293   50.04000041]\n[[-0.78839112  0.61517431]\n [-0.61517431 -0.78839112]]\nGene_A    0.0\nGene_B    0.0\ndtype: float64\n             PC_1       PC_2\ncells                       \nCell_1  34.012581   2.950736\nCell_2   8.557355 -10.165342\nCell_3 -49.837081   1.152337\nCell_4   7.267145   6.062269\n[96.16723045  3.83276955]\n[25.   27.25]\n[1255.54333293   50.04000041]\n[[ 0.78839112 -0.61517431]\n [ 0.61517431  0.78839112]]\n             PC_1       PC_2\ncells                       \nCell_1 -34.012581  -2.950736\nCell_2  -8.557355  10.165342\nCell_3  49.837081  -1.152337\nCell_4  -7.267145  -6.062269",
+      "tables": "cc3ef4be6cc220de"
+    }
+  },
+  "comparisons": {
+    "tidyverse": [
+      {
+        "table": "centred.csv",
+        "column": "Gene_A",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "centred.csv",
+        "column": "Gene_B",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "covariance.csv",
+        "column": "Gene_A",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.833418127106863e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "covariance.csv",
+        "column": "Gene_B",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.833418127106863e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "directions.csv",
+        "column": "eigenvalue",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.440820973775081e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "directions.csv",
+        "column": "percent",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.955446392331928e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "directions.csv",
+        "column": "gene_a",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.414187502315133e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "directions.csv",
+        "column": "gene_b",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.414187502315133e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "pc_1",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.702924205540218e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "pc_2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.9565152713073557e-15,
+        "state": "MATCH"
+      }
+    ],
+    "scikit-learn": [
+      {
+        "table": "centred.csv",
+        "column": "Gene_A",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "centred.csv",
+        "column": "Gene_B",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "covariance.csv",
+        "column": "Gene_A",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.422270697101118e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "covariance.csv",
+        "column": "Gene_B",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "directions.csv",
+        "column": "eigenvalue",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "directions.csv",
+        "column": "percent",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "directions.csv",
+        "column": "gene_a",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.8047291674383772e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "directions.csv",
+        "column": "gene_b",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.8047291674383772e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "pc_1",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "pc_2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.6555129218754547e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "raw.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/raw.svg"
+      },
+      "tidyverse": {
+        "state": "SAVED",
+        "file": "figures/tidyverse-raw.svg"
+      },
+      "scikit-learn": {
+        "state": "SAVED",
+        "file": "figures/scikit-learn-raw.svg"
+      }
+    },
+    "centre.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/centre.svg"
+      },
+      "tidyverse": {
+        "state": "SAVED",
+        "file": "figures/tidyverse-centre.svg"
+      },
+      "scikit-learn": {
+        "state": "SAVED",
+        "file": "figures/scikit-learn-centre.svg"
+      }
+    },
+    "centred.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/centred.svg"
+      },
+      "tidyverse": {
+        "state": "SAVED",
+        "file": "figures/tidyverse-centred.svg"
+      },
+      "scikit-learn": {
+        "state": "SAVED",
+        "file": "figures/scikit-learn-centred.svg"
+      }
+    },
+    "by_hand.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/by_hand.svg"
+      },
+      "tidyverse": {
+        "state": "SAVED",
+        "file": "figures/tidyverse-by_hand.svg"
+      },
+      "scikit-learn": {
+        "state": "SAVED",
+        "file": "figures/scikit-learn-by_hand.svg"
+      }
+    },
+    "ready_made.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ready_made.svg"
+      },
+      "tidyverse": {
+        "state": "SAVED",
+        "file": "figures/tidyverse-ready_made.svg"
+      },
+      "scikit-learn": {
+        "state": "SAVED",
+        "file": "figures/scikit-learn-ready_made.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-23",
+    "inputs": "dbc231db3acb9187"
+  },
+  "problems": []
+}

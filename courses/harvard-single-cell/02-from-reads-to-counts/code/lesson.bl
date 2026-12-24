@@ -1,0 +1,58 @@
+# From reads to a count matrix, with 26 made-up reads.
+
+# Look at the reads.
+# A read pair holds a sample index, a cell barcode of 6 bases, a UMI of 4 bases, and a piece of a gene.
+let genes = {ACTB: "GCTATTCTCGCAGCTCACCATGGATGATGA", ARL1: "TTGACGGTACCAGATGTTGAAGGCAAATCC", CD14: "CCAGTCACGTTAGGCGATCTTGAACCGTAT"}
+let samples = {ACGT: "A", TGCA: "B"}
+let known = ["AACCGG", "CCTTAA", "GGAATT", "TTGGCC"]
+let molecules = [
+    ["ACGT", "AACCGG", "CCCT", "ACTB", 5], ["ACGT", "AACCGG", "GATC", "ACTB", 1], ["ACGT", "AACCGG", "AAGT", "ARL1", 1], ["ACGT", "AACCGG", "TTCA", "ARL1", 1],
+    ["ACGT", "CCTTAA", "CAGA", "ACTB", 3], ["ACGT", "CCTTAA", "GGTA", "CD14", 4], ["ACGT", "CCTTAA", "TACG", "CD14", 2],
+    ["TGCA", "GGAATT", "ATAT", "ACTB", 2], ["TGCA", "GGAATT", "CGCG", "ARL1", 1], ["TGCA", "GGAATT", "ACAC", "CD14", 1], ["TGCA", "GGAATT", "GTGT", "CD14", 1],
+    ["TGCA", "AACCGG", "CCCT", "ACTB", 2]]
+let clean = molecules |> flat_map(|m| range(0, m[4]) |> map(|copy| {index: m[0], read1: m[1] + m[2], read2: genes[m[3]]}))
+# The sequencer misread one base of the fourth read. Two more reads are useless: an unknown barcode, and a piece of no gene.
+let reads = concat(clean |> enumerate() |> map(|r| if r[0] == 3 { {...r[1], read1: "AACCGTCCCT"} } else { r[1] }),
+    [{index: "ACGT", read1: "CACACAGGGG", read2: genes.ACTB}, {index: "TGCA", read1: "GGAATTTTTT", read2: "AAAAAAAAAACCCCCCCCCCGGGGGGGGGG"}])
+println(f"{len(reads)} reads")
+println(f"the first: sample index {reads[0].index}, barcode {substr(reads[0].read1, 0, 6)}, UMI {substr(reads[0].read1, 6, 4)}")
+
+# Repair the barcodes.
+# A barcode one base away from a known one is taken as that one. All others are dropped.
+fn repair(barcode) {
+    let near = known |> filter(|k| count_if(range(0, 6), |i| substr(k, i, 1) != substr(barcode, i, 1)) <= 1)
+    if len(near) == 1 { near[0] } else { "" }
+}
+let with_cell = reads |> map(|r| {sample: samples[r.index], barcode: repair(substr(r.read1, 0, 6)), umi: substr(r.read1, 6, 4), read2: r.read2}) |> filter(|r| r.barcode != "")
+println(f"{len(with_cell)} reads with a known barcode")
+
+# Find the gene.
+fn gene_of(piece) {
+    let hit = keys(genes) |> filter(|g| genes[g] == piece)
+    if len(hit) == 1 { hit[0] } else { "" }
+}
+let mapped = with_cell |> map(|r| {cell: r.sample + "_" + r.barcode, umi: r.umi, gene: gene_of(r.read2)}) |> filter(|r| r.gene != "")
+println(f"{len(mapped)} reads in a gene")
+
+# Count molecules, not reads.
+let unique_molecules = mapped |> map(|r| f"{r.cell} {r.gene} {r.umi}") |> unique()
+println(f"{len(unique_molecules)} molecules")
+let steps = [{step: "all", reads: len(reads)}, {step: "known barcode", reads: len(with_cell)}, {step: "in a gene", reads: len(mapped)}, {step: "different molecules", reads: len(unique_molecules)}] |> to_table()
+steps |> write_csv("steps.csv")
+
+# Build the count matrix.
+let cells = mapped |> map(|r| r.cell) |> unique() |> sort()
+let pairs = cells |> flat_map(|c| keys(genes) |> sort() |> map(|g| {
+    row: f"{c} {g}", cell: c, gene: g,
+    reads: count_if(mapped, |r| r.cell == c && r.gene == g),
+    molecules: count_if(unique_molecules, |m| starts_with(m, f"{c} {g} "))
+}))
+let matrix_table = keys(genes) |> sort() |> map(|g| {
+    let of = |c| (pairs |> filter(|p| p.cell == c && p.gene == g))[0].molecules
+    {gene: g, A_AACCGG: of("A_AACCGG"), A_CCTTAA: of("A_CCTTAA"), B_AACCGG: of("B_AACCGG"), B_GGAATT: of("B_GGAATT")}
+}) |> to_table()
+println(matrix_table)
+matrix_table |> write_csv("matrix.csv")
+pairs |> to_table() |> write_csv("pairs.csv")
+let bars = pairs |> flat_map(|p| [{cell: p.cell, gene: p.gene, counted: "molecules", n: p.molecules}, {cell: p.cell, gene: p.gene, counted: "reads", n: p.reads}]) |> to_table()
+layered_plot(bars, {x: "gene", y: "n", fill_by: "counted", facet_by: "cell", facet_columns: 4, layers: [{geom: "col", position: "dodge"}], theme: "bw", width: 800, height: 300, format: "svg", xlabel: "Gene", ylabel: "Count"}) |> save_svg("counts.svg")

@@ -1,0 +1,323 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-cell-ranger-report",
+  "type": "lesson",
+  "title": "Read Cell Ranger's report",
+  "summary": "Judge two samples by the 19 numbers that Cell Ranger writes, see where the reads fall in the genome, and draw the curve that parts cells from empty droplets.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "Cell Ranger",
+    "quality control"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "How to run a BioLang program",
+    "What a count matrix is (lesson 2)"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 4
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The first figure is the course's. The course shows the report's pictures; here the curve of the barcodes is drawn from the counts, and the limits it names are applied by a program. The text and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/ctrl_metrics_summary.csv",
+      "title": "Cell Ranger's numbers, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 648,
+      "sha256": "e74a3abd9a11ab0a535fa90656018a6b2aafeca2af80f8d345ea28783cc5d28c",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/cellranger_outs/ctrl_metrics_summary.csv",
+        "piece": {
+          "start": 2419066051,
+          "bytes": 308
+        }
+      }
+    },
+    {
+      "path": "data/stim_metrics_summary.csv",
+      "title": "Cell Ranger's numbers, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 647,
+      "sha256": "3cc1d3373cdeeb4f200d582284c69cc94afea44440dcbf91820e234707889fe9",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/cellranger_outs/stim_metrics_summary.csv",
+        "piece": {
+          "start": 2420317445,
+          "bytes": 308
+        }
+      }
+    },
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/barcodes.tsv.gz",
+      "title": "Barcodes, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2304182,
+      "sha256": "8b5be3eb26bbdba7434ee14b0b1b3f9cc3eec51fe584004d5fccb4fc1dbd3145",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/barcodes.tsv.gz",
+        "piece": {
+          "start": 2471146325,
+          "bytes": 1902896
+        }
+      }
+    },
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/features.tsv.gz",
+      "title": "Genes, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 304728,
+      "sha256": "a8d2fd656ba28de0bd3139f21df9297b5916dcfb490c644429e8de7e0a5bf55f",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/features.tsv.gz",
+        "piece": {
+          "start": 2470841059,
+          "bytes": 304823
+        }
+      }
+    },
+    {
+      "path": "data/ctrl_raw_feature_bc_matrix/matrix.mtx.gz",
+      "title": "Counts, untreated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 42329214,
+      "sha256": "2de56ade96b6ea60eb3709dd2262c2ef36960c8ec6b3a1628a8912f8235f7fe8",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/ctrl_raw_feature_bc_matrix/matrix.mtx.gz",
+        "piece": {
+          "start": 2473049662,
+          "bytes": 42342119
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/barcodes.tsv.gz",
+      "title": "Barcodes, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2304182,
+      "sha256": "c45585efbf7ec557c91f3a893755dd1a3ce9518a9e513f4f50c8e1a2a1ac682c",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/barcodes.tsv.gz",
+        "piece": {
+          "start": 2421903659,
+          "bytes": 1902896
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/features.tsv.gz",
+      "title": "Genes, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 304728,
+      "sha256": "b03759c46dd1e710047d5400268ceda45227564c4eb803d339754b7ed0855270",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/features.tsv.gz",
+        "piece": {
+          "start": 2421598393,
+          "bytes": 304823
+        }
+      }
+    },
+    {
+      "path": "data/stim_raw_feature_bc_matrix/matrix.mtx.gz",
+      "title": "Counts, treated cells",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 47019287,
+      "sha256": "3f4d83edf8dfc30b92b6b75a9756eba7b4fbb9be3ba1cccdfbafc4721f4c0f9a",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/stim_raw_feature_bc_matrix/matrix.mtx.gz",
+        "piece": {
+          "start": 2423806996,
+          "bytes": 47033622
+        }
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1 and ggplot2",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    },
+    {
+      "id": "scanpy-counts",
+      "name": "Python reference",
+      "tool": "Scanpy",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Cell Ranger QC",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/04_cellranger_QC.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Text to number",
+        "float(replace(x, \",\", \"\"))",
+        "as.numeric(gsub(\",\", \"\", x))",
+        "x.str.replace(\",\", \"\").astype(float)"
+      ],
+      [
+        "Bars that lie down",
+        "flip: true",
+        "coord_flip()",
+        "plot(kind=\"barh\")"
+      ],
+      [
+        "Counts of each barcode",
+        "sparse_row_sums(m)",
+        "Matrix::colSums(m)",
+        "m.sum(axis=1)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "metrics.csv",
+      "rows": "numbers",
+      "what": "Cell Ranger's numbers",
+      "columns": [
+        "ctrl",
+        "stim"
+      ]
+    },
+    {
+      "file": "judged.csv",
+      "rows": "limits",
+      "what": "Is the number high enough?",
+      "columns": [
+        "least",
+        "ctrl",
+        "stim"
+      ]
+    },
+    {
+      "file": "ranks.csv",
+      "rows": "samples",
+      "what": "Barcodes with a count, and the highest count",
+      "columns": [
+        "barcodes",
+        "highest"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "regions.svg",
+      "what": "Where the reads fall in the genome",
+      "step": "See where the reads fall.",
+      "references": {
+        "seurat": "regions.svg",
+        "scanpy-counts": "regions.svg"
+      },
+      "numbers": "metrics.csv"
+    },
+    {
+      "file": "ranks.svg",
+      "what": "The barcodes by their number of molecules",
+      "step": "Rank the barcodes.",
+      "references": {
+        "seurat": "ranks.svg",
+        "scanpy-counts": "ranks.svg"
+      },
+      "numbers": "ranks.csv"
+    }
+  ],
+  "columns": {
+    "ctrl": "Untreated",
+    "stim": "Treated",
+    "least": "At least",
+    "barcodes": "Barcodes with a count",
+    "highest": "Highest count"
+  },
+  "checks": [
+    {
+      "what": "Untreated barcodes with a count",
+      "pattern": "ctrl: (\\d+) barcodes"
+    },
+    {
+      "what": "With at least 500",
+      "pattern": "ctrl: .* (\\d+) with at least 500"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All tables agree in the three languages.",
+    "**The figures.** BioLang draws as ggplot2 does. Matplotlib has its own colours, and its bars are thinner. In the first figure, ggplot2 stacks from the right, so the exons come last; Matplotlib starts with them."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "306.8 million reads",
+      "4.7%",
+      "stim"
+    ]
+  }
+}

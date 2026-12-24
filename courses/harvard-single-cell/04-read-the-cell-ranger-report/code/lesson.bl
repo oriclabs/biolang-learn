@@ -1,0 +1,35 @@
+# Judge two samples by Cell Ranger's own numbers, before any analysis.
+
+# Read the two reports.
+let samples = ["ctrl", "stim"]
+let number = |text| float(replace(replace(str(text), ",", ""), "%", ""))
+let tables = samples |> map(|s| read_csv(f"data/{s}_metrics_summary.csv"))
+let reports = tables |> map(|t| to_records(t)[0])
+let metrics = colnames(tables[0]) |> map(|name| {metric: name, ctrl: number(reports[0][name]), stim: number(reports[1][name])}) |> to_table()
+println(metrics)
+metrics |> write_csv("metrics.csv")
+
+# Compare them with the usual limits.
+let of = |name| (metrics |> filter(|r| r.metric == name) |> to_records())[0]
+let limits = [["Estimated Number of Cells", 500], ["Mean Reads per Cell", 20000], ["Valid Barcodes", 75], ["Q30 Bases in Barcode", 75], ["Q30 Bases in RNA Read", 75], ["Q30 Bases in UMI", 75], ["Reads Mapped to Genome", 85]]
+let judged = limits |> map(|l| {metric: l[0], least: l[1], ctrl: if of(l[0]).ctrl >= l[1] { "yes" } else { "no" }, stim: if of(l[0]).stim >= l[1] { "yes" } else { "no" }}) |> to_table()
+println(judged)
+judged |> write_csv("judged.csv")
+
+# See where the reads fall.
+let regions = samples |> flat_map(|s| ["Intergenic", "Intronic", "Exonic"] |> map(|region| {sample: s, region: region, value: of(f"Reads Mapped Confidently to {region} Regions")[s]})) |> to_table()
+println(regions)
+layered_plot(regions, {x: "sample", y: "value", fill_by: "region", flip: true, layers: [{geom: "col"}], theme: "grey", minor_grid: true, width: 700, height: 500, format: "svg",
+    title: "Percent of Reads Mapped to Each Region", xlabel: "Sample", ylabel: "Percentage of Reads", legend_title: "Region"}) |> save_svg("regions.svg")
+
+# Rank the barcodes.
+let ranked = samples |> flat_map(|s| {
+    let counts = read_10x_sparse(f"data/{s}_raw_feature_bc_matrix")
+    let totals = sparse_row_sums(counts.matrix) |> filter(|n| n > 0) |> sort() |> reverse()
+    println(f"{s}: {len(totals)} barcodes with a count, {count_if(totals, |n| n >= 500)} with at least 500")
+    # The curve needs only the ranks where the count changes.
+    range(0, len(totals)) |> filter(|i| i == 0 || i == len(totals) - 1 || totals[i] != totals[i - 1]) |> map(|i| {sample: s, rank: i + 1, umis: totals[i]})
+}) |> to_table()
+ranked |> group_by("sample") |> values() |> map(|t| {sample: t.sample[0], barcodes: max(t.rank), highest: max(t.umis)}) |> to_table() |> write_csv("ranks.csv")
+layered_plot(ranked, {x: "rank", y: "umis", color_by: "sample", layers: [{geom: "line"}], x_scale: "log10", y_scale: "log10", theme: "bw", width: 600, height: 400, format: "svg",
+    xlabel: "Barcodes, most counts first", ylabel: "UMI counts"}) |> save_svg("ranks.svg")
