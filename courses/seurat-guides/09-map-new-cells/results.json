@@ -1,0 +1,214 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "1.9.1",
+      "build": "rds-wrappers 3ecead5c",
+      "system": "win32 x64",
+      "inputs": "e5dd54618eb70476",
+      "seconds": 55.4,
+      "output": "34363 genes in 14890 cells\nTable: 5 rows x 2 cols\n tech       | cells\n <str>      | <int>\n -----------+------\n celseq     | 1004 \n celseq2    | 2285 \n fluidigmc1 | 638  \n indrop     | 8569 \n smartseq2  | 2394 \n\nTable: 16 rows x 3 cols\n group | celseq2 | smartseq2\n <str> | <int>   | <int>    \n ------+---------+----------\n 0     | 257     | 442      \n 1     | 402     | 265      \n 2     | 340     | 268      \n 3     | 234     | 309      \n 4     | 189     | 342      \n 5     | 233     | 141      \n 6     | 114     | 217      \n 7     | 197     | 122      \n 8     | 110     | 63       \n 9     | 60      | 49       \n 10    | 45      | 52       \n 11    | 25      | 40       \n 12    | 26      | 29       \n 13    | 21      | 21       \n 14    | 12      | 21       \n 15    | 20      | 13       \n\n2747 anchors\n1579 of 1642 names are right\nTable: 11 rows x 3 cols\n name               | cells | right\n <str>              | <int> | <int>\n -------------------+-------+------\n acinar             | 262   | 250  \n activated_stellate | 39    | 35   \n alpha              | 436   | 422  \n beta               | 419   | 411  \n delta              | 73    | 70   \n ductal             | 330   | 326  \n endothelial        | 19    | 19   \n gamma              | 41    | 36   \n macrophage         | 15    | 2    \n mast               | 2     | 2    \n schwann            | 6     | 6",
+      "tables": "eb849bde9aacf3e7"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-24",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "dec57717d26715aa",
+      "seconds": 79.7,
+      "output": "An object of class Seurat \n34363 features across 14890 samples within 1 assay \nActive assay: RNA (34363 features, 0 variable features)\n 2 layers present: counts, data\n        tech cells\n1     celseq  1004\n2    celseq2  2285\n3 fluidigmc1   638\n4     indrop  8569\n5  smartseq2  2394\n[1] 2747\n\nFALSE  TRUE \n   63  1579 \n                 name cells right\n1              acinar   262   250\n2  activated_stellate    39    35\n3               alpha   436   422\n4                beta   419   411\n5               delta    73    70\n6              ductal   330   326\n7         endothelial    19    19\n8               gamma    41    36\n9          macrophage    15     2\n10               mast     2     2\n11            schwann     6     6",
+      "tables": "4ded7b00cb6864bb"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "studies.csv",
+        "column": "cells",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "stdev",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.2228019642582267e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_apart.csv",
+        "column": "celseq2",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_apart.csv",
+        "column": "smartseq2",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "celseq2",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "smartseq2",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "names.csv",
+        "column": "name",
+        "rows": 1642,
+        "same": 1642,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "names.csv",
+        "column": "score",
+        "rows": 1642,
+        "same": 1642,
+        "share": 1,
+        "typical": 2.2204460492503126e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "cells",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "right",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "PC1",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 2.9230618403290164e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "PC2",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 1.853076890894696e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "PC3",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 5.349967422335335e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "PC4",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 4.477082774320059e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "PC5",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 1.023340539769376e-13,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "apart.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/apart.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-apart.png"
+      }
+    },
+    "together.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/together.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-together.png"
+      }
+    },
+    "violins.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/violins.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-violins.png"
+      }
+    },
+    "mapped.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mapped.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-mapped.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-24",
+    "inputs": "dbaf219aeeff9b96"
+  },
+  "problems": []
+}

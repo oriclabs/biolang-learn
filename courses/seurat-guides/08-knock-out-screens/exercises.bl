@@ -1,0 +1,25 @@
+import "singlecell" as sc
+
+untar("data/thp1.eccite.SeuratData_3.1.5.tar.gz", "data/thp1")
+let cells = sc.normalize(sc.load_seurat("data/thp1/thp1.eccite.rda"))
+let target = col(cells.obs, "gene")
+let reduced = sc.run_pca(sc.scale(sc.variable_genes(cells, 2000)), 50, true)
+let signed = sc.perturbation_signature(reduced, target |> map(|t| t == "NT"), {k: 20, dims: 40, groups: col(cells.obs, "replicate")})
+let found = sc.find_perturbed(signed, target)
+let places = |labels, wanted| range(0, len(labels)) |> filter(|i| labels[i] == wanted)
+
+# 1. The share of changed cells.
+let share = |t| { let own = places(target, t)
+    100 * (own |> count_if(|i| found.kinds[i] == "KO")) / len(own) }
+let best = unique(target) |> sort_by(|t| 0 - share(t)) |> first()
+println(f"1. {best}, {share(best):.0f} percent")
+
+# 2. Genes that a loss of SMAD4 changes.
+let changed = sc.markers_between({...cells, clusters: found.classes}, "SMAD4 KO", "NT")
+println(f"2. {changed |> count_if(|m| m.p_adj < 0.05)} genes")
+
+# 3. The least PD-L1.
+let proteins = sc.normalize(sc.load_seurat("data/thp1/thp1.eccite.rda", "ADT"), 10000, "CLR", "cell")
+let pd_l1 = sc.gene_values(proteins, "PDL1")
+let least = unique(found.classes) |> filter(|c| ends_with(c, "KO")) |> sort_by(|c| mean(places(found.classes, c) |> map(|i| pd_l1[i]))) |> first()
+println(f"3. {split(least, \" \")[0]}")

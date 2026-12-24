@@ -1,0 +1,68 @@
+# New cells named with the help of old ones.
+import "singlecell" as sc
+
+# Load the cells of eight studies.
+untar("data/panc8.SeuratData_3.0.2.tar.gz", "data/panc8")
+let cells = sc.load_seurat("data/panc8/panc8.rda")
+let study = col(cells.obs, "tech")
+let type = col(cells.obs, "celltype")
+println(f"{cells.n_genes} genes in {cells.n_cells} cells")
+let studies = sort(unique(study)) |> map(|s| {tech: s, cells: study |> count_if(|x| x == s)}) |> to_table()
+println(studies)
+studies |> write_csv("studies.csv")
+let of_studies = |names| range(0, cells.n_cells) |> filter(|i| contains(names, study[i]))
+
+# Group the cells of two of them.
+let two = of_studies(["celseq2", "smartseq2"])
+let tech = two |> map(|i| study[i])
+let known = two |> map(|i| type[i])
+let reference = sc_subset_cells(cells, two) |> sc.normalize() |> sc.variable_genes_by_sample(tech) |> sc.scale() |> sc.run_pca(50, true)
+range(1, 21) |> map(|k| {component: k, stdev: sqrt(reference.pca.explained_variance[k - 1])}) |> to_table() |> write_csv("components.csv")
+let grouped = |obj| sc.cluster_louvain(sc.neighbors(obj, 20, true, 30, true), 20, 0.8)
+let sizes = |labels| { let of = labels |> map(|c| str(c))
+    range(0, len(unique(of))) |> map(|g| { let row = {group: str(g)}
+        for s in ["celseq2", "smartseq2"] { row[s] = range(0, len(of)) |> count_if(|i| of[i] == str(g) && tech[i] == s) }
+        row }) |> to_table() }
+let apart = grouped(reference)
+sizes(apart.clusters) |> write_csv("groups_apart.csv")
+let map_of = |points| sc.run_umap({n_cells: len(points), pca_scores: points, reductions: {}}, 30, 30, 0.3, 42, true).umap
+sc.seurat_dim_plots(map_of(reference.pca_scores), [known, tech], ["celltype", "tech"], {axis: "umap", width: 1300}) |> save_png("apart.png")
+
+# Bring the two together as a reference.
+let points = sc.integrate_layers(reference, tech)
+let together = sc.cluster_louvain(sc.neighbors({...reference, pca_scores: points}, 20, true, 30, true), 20, 0.8)
+println(sizes(together.clusters))
+sizes(together.clusters) |> write_csv("groups.csv")
+let ground = map_of(points)
+sc.seurat_dim_plots(ground, [tech, known], ["tech", "celltype"], {axis: "umap", width: 1300}) |> save_png("together.png")
+
+# Name the cells of two other studies.
+let others = of_studies(["celseq", "fluidigmc1"])
+let query = sc.normalize(sc_subset_cells(cells, others))
+let anchors = sc.transfer_anchors(reference, query)
+let found = sc.transfer_labels(anchors, known)
+println(f"{len(anchors.anchors)} anchors")
+range(0, len(others)) |> map(|i| {cell: query.barcodes[i], name: found.labels[i], score: found.best[i]}) |> to_table() |> write_csv("names.csv")
+
+# Check the names.
+let truth = others |> map(|i| type[i])
+let right = range(0, len(others)) |> map(|i| found.labels[i] == truth[i])
+println(f"{right |> count_if(|r| r)} of {len(right)} names are right")
+let names = sort(unique(found.labels))
+let types = names |> map(|n| { let own = range(0, len(others)) |> filter(|i| found.labels[i] == n)
+    {name: n, cells: len(own), right: own |> count_if(|i| right[i])} }) |> to_table()
+println(types)
+types |> write_csv("types.csv")
+let shown = ["REG1A", "PPY", "SST", "GHRL", "VWF", "SOX10"]
+sc.seurat_violin_plots(shown |> map(|g| sc.gene_values(query, g)), found.labels, shown, {order: names, width: 1200, height: 900}) |> save_png("violins.png")
+
+# Put the new cells on the reference's map.
+let placed = sc.place_cells(anchors)
+names |> map(|n| { let own = range(0, len(others)) |> filter(|i| found.labels[i] == n)
+    let row = {name: n}
+    for k in range(0, 5) { row[f"PC{k + 1}"] = mean(own |> map(|i| placed[i][k])) }
+    row }) |> to_table() |> write_csv("places.csv")
+let on_map = sc.place_on_umap(anchors, ground)
+let one = |coords, labels, title, axis| |w, h| sc.seurat_dim_plot(coords, labels, title, {axis: axis, label: true, label_size: 3, repel: true, legend: false, width: w, height: h, style: {outer_margin: 0}})
+let rows = range(0, len(others)) |> map(|i| row(on_map, i))
+sc.plots_in_columns([[one(ground, known, "Reference annotations", "umap")], [one(rows, found.labels, "Query transferred labels", "refUMAP")]], 1000, 500) |> save_png("mapped.png")

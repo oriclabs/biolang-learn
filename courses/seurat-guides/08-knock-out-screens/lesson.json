@@ -1,0 +1,309 @@
+{
+  "schema": 3,
+  "id": "seurat-knock-out-screens",
+  "type": "lesson",
+  "title": "Which cells did a knock-out change?",
+  "summary": "Seurat's guide to Mixscape: a CRISPR screen of 20,729 cells, the cell cycle taken out, and each target's cells sorted into changed and unchanged, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "CRISPR",
+    "perturbation",
+    "Mixscape",
+    "Seurat"
+  ],
+  "level": "Advanced",
+  "minutes": 60,
+  "needs": [
+    "The lesson Proteins and genes in one cell"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 8
+  },
+  "source": {
+    "title": "Mixscape Vignette",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/mixscape_vignette",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the plots are the guide's. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/thp1.eccite.SeuratData_3.1.5.tar.gz",
+      "title": "20,729 cells of a CRISPR screen",
+      "url": "https://seurat.nygenome.org/src/contrib/thp1.eccite.SeuratData_3.1.5.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 128140483,
+      "sha256": "ed137f933f93c416b4480e970bd6937505c20c7dccaee0244b3c94d2c8f0ba1e"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Mixscape Vignette",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/mixscape_vignette.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Compare with untouched cells",
+        "sc.perturbation_signature(object, controls)",
+        "CalcPerturbSig(object)"
+      ],
+      [
+        "Find the changed cells",
+        "sc.find_perturbed(object, targets)",
+        "RunMixscape(object)"
+      ],
+      [
+        "Plot the scores",
+        "sc.perturbation_plot(found, target)",
+        "PlotPerturbScore(object, target.gene.ident)"
+      ],
+      [
+        "Heatmap of one target",
+        "sc.perturbation_heatmap(object, found, \"NT\", target)",
+        "MixscapeHeatmap(object, ident.1 = \"NT\", ident.2 = target)"
+      ],
+      [
+        "Set the targets apart",
+        "sc.perturbation_lda(object, targets)",
+        "MixscapeLDA(object)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "targets.csv",
+      "rows": "targets",
+      "what": "Cells of each target",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "Components of the genes",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "signature_components.csv",
+      "rows": "signature",
+      "what": "Components of the changes",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "kinds.csv",
+      "rows": "kinds",
+      "what": "Changed and unchanged cells",
+      "columns": [
+        "KO",
+        "NP",
+        "NT"
+      ]
+    },
+    {
+      "file": "guides.csv",
+      "rows": "guides",
+      "what": "Share of changed cells by guide",
+      "columns": [
+        "share"
+      ]
+    },
+    {
+      "file": "chance.csv",
+      "rows": "chance",
+      "what": "Chance of being changed, for IFNGR2",
+      "columns": [
+        "chance"
+      ]
+    },
+    {
+      "file": "protein.csv",
+      "rows": "protein",
+      "what": "Mean PD-L1 protein",
+      "columns": [
+        "PDL1"
+      ]
+    },
+    {
+      "file": "lda.csv",
+      "rows": "directions",
+      "what": "Mean distance along each direction",
+      "columns": [
+        "LDA_1",
+        "LDA_2",
+        "LDA_3",
+        "LDA_4",
+        "LDA_5",
+        "LDA_6",
+        "LDA_7",
+        "LDA_8",
+        "LDA_9",
+        "LDA_10",
+        "LDA_11"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "before.png",
+      "what": "The cells by their genes",
+      "step": "Look at the cells by their genes.",
+      "references": {
+        "seurat": "before.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "after.png",
+      "what": "The cells by their changes",
+      "step": "Compare each cell with its nearest untouched cells.",
+      "references": {
+        "seurat": "after.png"
+      },
+      "numbers": "signature_components.csv"
+    },
+    {
+      "file": "guides.png",
+      "what": "Share of changed cells by guide",
+      "step": "Find the cells that a knock-out changed.",
+      "references": {
+        "seurat": "guides.png"
+      },
+      "numbers": "guides.csv"
+    },
+    {
+      "file": "scores.png",
+      "what": "Scores for IFNGR2",
+      "step": "Look at one target closely.",
+      "references": {
+        "seurat": "scores.png"
+      },
+      "numbers": "chance.csv"
+    },
+    {
+      "file": "chance.png",
+      "what": "The chance of being changed",
+      "step": "Look at one target closely.",
+      "references": {
+        "seurat": "chance.png"
+      },
+      "numbers": "chance.csv"
+    },
+    {
+      "file": "heatmap.png",
+      "what": "Genes of the interferon answer",
+      "step": "Look at one target closely.",
+      "references": {
+        "seurat": "heatmap.png"
+      },
+      "numbers": "chance.csv"
+    },
+    {
+      "file": "pd-l1.png",
+      "what": "The protein PD-L1 by target and kind",
+      "step": "Look at one target closely.",
+      "references": {
+        "seurat": "pd-l1.png"
+      },
+      "numbers": "protein.csv"
+    },
+    {
+      "file": "lda.png",
+      "what": "Changed cells and controls",
+      "step": "Set the knock-outs apart on one map.",
+      "references": {
+        "seurat": "lda.png"
+      },
+      "numbers": "lda.csv"
+    }
+  ],
+  "columns": {
+    "target": "Target",
+    "cells": "Cells",
+    "component": "Component",
+    "stdev": "Standard deviation",
+    "KO": "Changed",
+    "NP": "Not perturbed",
+    "NT": "Controls",
+    "guide": "Guide",
+    "share": "Share changed",
+    "cell": "Cell",
+    "chance": "Chance",
+    "class": "Class",
+    "PDL1": "PD-L1",
+    "LDA_1": "Direction 1",
+    "LDA_2": "Direction 2",
+    "LDA_3": "Direction 3",
+    "LDA_4": "Direction 4",
+    "LDA_5": "Direction 5",
+    "LDA_6": "Direction 6",
+    "LDA_7": "Direction 7",
+    "LDA_8": "Direction 8",
+    "LDA_9": "Direction 9",
+    "LDA_10": "Direction 10",
+    "LDA_11": "Direction 11"
+  },
+  "checks": [
+    {
+      "what": "Cells in the file",
+      "pattern": "(\\d+ genes in \\d+ cells)"
+    }
+  ],
+  "explained": [
+    "**What is the same.** Every cell gets the same class as in Seurat. The components, the directions and the protein means agree to 12 digits.",
+    "**The chances.** They agree to four digits. Seurat fits the two curves from a random start, and stops when they hardly change any more.",
+    "**The figures.** They show the same cells at the same places."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "SMAD4, 82 percent",
+      "1729 genes",
+      "JAK2"
+    ]
+  }
+}
