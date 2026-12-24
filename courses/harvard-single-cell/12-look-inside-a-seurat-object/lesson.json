@@ -1,0 +1,357 @@
+{
+  "schema": 3,
+  "id": "hbc-sc-seurat-object",
+  "type": "lesson",
+  "title": "Look inside a Seurat object",
+  "summary": "Open a saved Seurat object, find its cells, genes, assays, layers and components, and draw the plots that Seurat users rely on.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "Seurat",
+    "plots"
+  ],
+  "level": "Beginner",
+  "minutes": 50,
+  "needs": [
+    "What the groups are (lesson 11)"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and both references only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "harvard-single-cell",
+    "title": "Single-cell RNA-seq with Seurat's steps",
+    "order": 12
+  },
+  "source": {
+    "title": "Introduction to single-cell RNA-seq",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the figures are the course's. The course uses an older object here; we use the one of lesson 11, so the groups that get a name are others. Its last plot, the dot plot, is in lesson 11. The text, the tables and the BioLang code are ours. The second exercise is the course's."
+  },
+  "datasets": [
+    {
+      "path": "data/seurat_integrated.rds",
+      "title": "The joined and grouped cells, as a Seurat object",
+      "url": "https://www.dropbox.com/scl/fi/pnnlp0pyaqbrqbfyfoidu/scrna_python_r_update.zip?rlkey=gz03gsqvg0l74fsxnwalw86mm&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-scRNAseq/",
+      "bytes": 2251859864,
+      "sha256": "42bf36c51c6f76d081aa4e1042ca9baeb4bddedbecc99b8fedd7a69ec6be2151",
+      "archive": {
+        "bytes": 2515397850,
+        "sha256": "1b39c58c5d95b4c50847de3792a3ac1def94298eda0f284dafe52453b5e659bf",
+        "member": "scrna_python_r_update/data/additional_data/seurat_integrated.rds",
+        "piece": {
+          "start": 3032,
+          "bytes": 2245291275
+        }
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the references first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the references first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The course's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Seurat Cheatsheet",
+      "url": "https://github.com/hbctraining/Intro-to-scRNAseq/blob/f2b72bf9037fd302fb73b181f142ed163f408e18/lessons/12_seurat_cheatsheet.qmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Open the object",
+        "sc.load_seurat(file)",
+        "readRDS(file)"
+      ],
+      [
+        "Cells and genes",
+        "object.barcodes, object.genes",
+        "Cells(object), Features(object)"
+      ],
+      [
+        "Table of the cells",
+        "object.obs",
+        "object@meta.data"
+      ],
+      [
+        "A layer of an assay",
+        "sc.seurat_layer(file, \"SCT\", \"data\")",
+        "LayerData(object, assay = \"SCT\", layer = \"data\")"
+      ],
+      [
+        "A gene in every cell",
+        "sc.gene_values(object, \"PTPRC\")",
+        "FetchData(object, \"PTPRC\")"
+      ],
+      [
+        "Scores and weights",
+        "object.pca_scores, object.pca_loadings",
+        "Embeddings(object, \"pca\"), Loadings(object, \"pca\")"
+      ],
+      [
+        "Map of labels",
+        "sc.seurat_dim_plot(map, labels)",
+        "DimPlot(object, group.by = ...)"
+      ],
+      [
+        "Map of genes",
+        "sc.seurat_feature_plots(map, values, genes)",
+        "FeaturePlot(object, features = genes)"
+      ],
+      [
+        "Scatter plot",
+        "sc.seurat_scatter(x, y, \"x\", \"y\")",
+        "FeatureScatter(object, \"x\", \"y\"), CellScatter(object, ...)"
+      ],
+      [
+        "Ridges",
+        "sc.seurat_ridge_plot(values, groups, \"CD3D\")",
+        "RidgePlot(object, \"CD3D\")"
+      ],
+      [
+        "Heatmap by group",
+        "sc.seurat_group_heatmap(values, genes, groups)",
+        "DoHeatmap(object, features = genes)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "named.csv",
+      "rows": "cell types",
+      "what": "Cells of each group after renaming",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "assays.csv",
+      "rows": "assays",
+      "what": "The size of each assay",
+      "columns": [
+        "genes",
+        "cells"
+      ]
+    },
+    {
+      "file": "ptprc.csv",
+      "rows": "cells",
+      "what": "PTPRC in the first six cells",
+      "columns": [
+        "rna",
+        "integrated",
+        "sample"
+      ]
+    },
+    {
+      "file": "weights.csv",
+      "rows": "genes",
+      "what": "Weights of five genes on five components",
+      "columns": [
+        "PC_1",
+        "PC_2",
+        "PC_3",
+        "PC_4",
+        "PC_5"
+      ]
+    },
+    {
+      "file": "pair.csv",
+      "rows": "measures",
+      "what": "Two cells compared",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "map.png",
+      "what": "The renamed groups",
+      "step": "Draw the cells on the map.",
+      "references": {
+        "seurat": "map.png"
+      },
+      "numbers": "named.csv"
+    },
+    {
+      "file": "map_by_sample.png",
+      "what": "The two samples",
+      "step": "Draw the cells on the map.",
+      "references": {
+        "seurat": "map_by_sample.png"
+      },
+      "numbers": "named.csv"
+    },
+    {
+      "file": "map_phase_split.png",
+      "what": "Phases in each sample",
+      "step": "Draw the cells on the map.",
+      "references": {
+        "seurat": "map_phase_split.png"
+      },
+      "numbers": "named.csv"
+    },
+    {
+      "file": "genes.png",
+      "what": "Two genes",
+      "step": "Draw genes on the map.",
+      "references": {
+        "seurat": "genes.png"
+      },
+      "numbers": "ptprc.csv"
+    },
+    {
+      "file": "genes_ordered.png",
+      "what": "Two genes, highest values on top",
+      "step": "Draw genes on the map.",
+      "references": {
+        "seurat": "genes_ordered.png"
+      },
+      "numbers": "ptprc.csv"
+    },
+    {
+      "file": "gene_labelled.png",
+      "what": "FCGR3A with the names of the groups",
+      "step": "Draw genes on the map.",
+      "references": {
+        "seurat": "gene_labelled.png"
+      },
+      "numbers": "ptprc.csv"
+    },
+    {
+      "file": "scatter.png",
+      "what": "A mitochondrial gene and the mitochondrial share",
+      "step": "Compare two values, and two cells.",
+      "references": {
+        "seurat": "scatter.png"
+      },
+      "numbers": "pair.csv"
+    },
+    {
+      "file": "two_cells.png",
+      "what": "Two cells compared",
+      "step": "Compare two values, and two cells.",
+      "references": {
+        "seurat": "two_cells.png"
+      },
+      "numbers": "pair.csv"
+    },
+    {
+      "file": "violins.png",
+      "what": "CD14 and CD79A in each group",
+      "step": "Compare the groups.",
+      "references": {
+        "seurat": "violins.png"
+      },
+      "numbers": "named.csv"
+    },
+    {
+      "file": "violins_sample.png",
+      "what": "Four genes in each sample",
+      "step": "Compare the groups.",
+      "references": {
+        "seurat": "violins_sample.png"
+      },
+      "numbers": "named.csv"
+    },
+    {
+      "file": "ridges.png",
+      "what": "CD3D in each group",
+      "step": "Compare the groups.",
+      "references": {
+        "seurat": "ridges.png"
+      },
+      "numbers": "named.csv"
+    },
+    {
+      "file": "component_heatmap.png",
+      "what": "Genes of the first component",
+      "step": "Compare the groups.",
+      "references": {
+        "seurat": "component_heatmap.png"
+      },
+      "numbers": "weights.csv"
+    },
+    {
+      "file": "heatmap.png",
+      "what": "Six genes in every cell",
+      "step": "Compare the groups.",
+      "references": {
+        "seurat": "heatmap.png"
+      },
+      "numbers": "named.csv"
+    }
+  ],
+  "columns": {
+    "celltype": "Cell type",
+    "cells": "Cells",
+    "assay": "Assay",
+    "genes": "Genes",
+    "cell": "Cell",
+    "rna": "RNA",
+    "integrated": "Integrated",
+    "sample": "Sample",
+    "gene": "Gene",
+    "PC_1": "PC_1",
+    "PC_2": "PC_2",
+    "PC_3": "PC_3",
+    "PC_4": "PC_4",
+    "PC_5": "PC_5",
+    "what": "Measure",
+    "value": "Value"
+  },
+  "checks": [
+    {
+      "what": "Cells in the object",
+      "pattern": "genes, (\\d+) cells"
+    },
+    {
+      "what": "Variable genes kept",
+      "pattern": "variable genes, (\\d+) without"
+    }
+  ],
+  "explained": [
+    "**What is the same.** BioLang and Seurat read the same file, and all five tables agree. The figures agree too, except for the sideways place of the dots in the violin plots, which is random.",
+    "**Python.** The course has no Python code for this lesson, because it is about Seurat itself."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "AL592183.1, AC007325.4, AL354822.1, AC004556.1, AC240274.1",
+      "SLC25A26, SMAGP, CDK5RAP1, SAP18, CASP3",
+      "13407 cells"
+    ]
+  }
+}

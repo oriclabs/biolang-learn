@@ -1,0 +1,15 @@
+import "singlecell" as sc
+
+let file = "data/seurat_integrated.rds"
+let object = sc.load_seurat(file)
+
+# 1. The last five genes of the RNA assay.
+println(f"1. {join(object.genes |> drop(object.n_genes - 5), ", ")}")
+
+# 2. The five variable genes at the end of the list, without the mitochondrial ones.
+let variable = sc.seurat_layer(file, "integrated", "data").genes |> filter(|g| !starts_with(g, "MT-"))
+println(f"2. {join(variable |> drop(len(variable) - 5), ", ")}")
+
+# 3. The cells in which the SCT assay holds a value above 0 for PTPRC.
+let ptprc = sc.layer_values(sc.seurat_layer(file, "SCT", "data"), "PTPRC")
+println(f"3. {ptprc |> count_if(|v| v > 0)} cells")
