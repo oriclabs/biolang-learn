@@ -1,0 +1,36 @@
+import "singlecell" as sc
+import "atac" as at
+
+# The names, as in the lesson.
+untar("data/pbmcMultiome.SeuratData_0.1.4.tar.gz", "data/multiome")
+let good = |obj| { let type = col(obj.obs, "seurat_annotations")
+    sc_subset_cells(obj, range(0, obj.n_cells) |> filter(|i| type[i] != "filtered")) }
+let rna = good(sc.load_seurat("data/multiome/pbmc.rna.rda"))
+let atac = good(sc.load_seurat("data/multiome/pbmc.atac.rda", "ATAC"))
+let genes_done = sc.run_pca(sc.scale(sc.variable_genes(sc.normalize(rna), 2000)), 50, true)
+let peaks_done = at.lsi(at.top_features(at.tfidf(atac), 0), 50)
+let lsi = matrix(range(0, atac.n_cells) |> map(|i| row(peaks_done.lsi_scores, i) |> drop(1) |> take(29)))
+let truth = col(rna.obs, "seurat_annotations")
+let wanted = set(genes_done.hvg_genes)
+let is_gene = |l| contains(l, "\tgene\t") && contains(l, "gene_biotype \"protein_coding\"")
+let bodies = at.from_gtf(join(read_lines("data/Homo_sapiens.GRCh38.86.gtf.gz") |> filter(is_gene), "\n"))
+    |> filter(|g| contains(wanted, g.gene_name) && g.end - g.start + 1 < 500000) |> mutate("chrom", |g| f"chr{g.chrom}")
+let activity = at.activity("data/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz", bodies, 2000, 0, atac.barcodes)
+let active = sc.normalize(activity)
+let anchors = sc.transfer_anchors(genes_done, active, {reduction: "cca", query_points: lsi})
+let predicted = sc.transfer_labels(anchors, truth)
+let hit = range(0, atac.n_cells) |> map(|i| predicted.labels[i] == truth[i])
+
+# 1. The type with the smallest share of right names.
+let share = |t| { let own = range(0, len(truth)) |> filter(|i| truth[i] == t)
+    (own |> count_if(|i| hit[i])) / len(own) }
+let hardest = unique(truth) |> sort_by(share) |> first()
+println(f"1. {hardest}: {100 * share(hardest):.0f} %")
+
+# 2. How many cells named CD14 Mono are that.
+let named = range(0, len(truth)) |> filter(|i| predicted.labels[i] == "CD14 Mono")
+println(f"2. {named |> count_if(|i| hit[i])} of {len(named)}")
+
+# 3. The share of right names among sure ones.
+let sure = range(0, len(truth)) |> filter(|i| predicted.best[i] > 0.8)
+println(f"3. {100 * (sure |> count_if(|i| hit[i])) / len(sure):.1f} % of {len(sure)} cells")

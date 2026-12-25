@@ -1,0 +1,24 @@
+import "singlecell" as sc
+
+untar("data/pbmc3k.SeuratData_3.1.4.tar.gz", "data/pbmc3k")
+untar("data/ifnb.SeuratData_3.1.0.tar.gz", "data/ifnb")
+let pbmc = sc.sctransform(sc.load_seurat("data/pbmc3k/pbmc3k.rda"))
+let type = col(pbmc.obs, "seurat_annotations")
+
+# 1. NK cells with CCL5 above 2.
+let ccl5 = sc.gene_values(pbmc, "CCL5")
+println(f"1. {range(0, pbmc.n_cells) |> count_if(|i| type[i] == \"NK\" && ccl5[i] > 2)} cells")
+
+# 2. The type with the most LYZ.
+let lyz = sc.gene_values(pbmc, "LYZ")
+let level = |t| mean(range(0, pbmc.n_cells) |> filter(|i| type[i] == t) |> map(|i| lyz[i]))
+let best = type |> filter(|t| t != nil) |> unique() |> sort_by(|t| 0 - level(t)) |> first()
+println(f"2. {best}, {level(best):.2f}")
+
+# 3. Counts of a treated B cell.
+let ifnb = sc.load_seurat("data/ifnb/ifnb.rda")
+let counts = sparse_row_sums(ifnb.matrix)
+let stim = col(ifnb.obs, "stim")
+let kind = col(ifnb.obs, "seurat_annotations")
+let treated = range(0, ifnb.n_cells) |> filter(|i| stim[i] == "STIM" && kind[i] == "B")
+println(f"3. {mean(treated |> map(|i| counts[i])):.0f} counts")

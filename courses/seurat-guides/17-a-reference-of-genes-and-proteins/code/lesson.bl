@@ -1,0 +1,62 @@
+# A reference of genes and proteins names new cells.
+import "singlecell" as sc
+
+# Load the reference and draw its map.
+untar("data/bmcite.SeuratData_0.3.0.tar.gz", "data/bmcite")
+let rna = sc.load_seurat("data/bmcite/bmcite.rda", "RNA")
+let adt = sc.load_seurat("data/bmcite/bmcite.rda", "ADT")
+let type = col(rna.obs, "celltype.l2")
+let genes = rna |> sc.normalize() |> sc.variable_genes(2000) |> sc.scale()
+let proteins = sc.normalize(adt, 10000, "CLR", "cell")
+let near = sc.seurat_neighbors("data/bmcite/bmcite.rda", "weighted.nn")
+let map_of = sc.umap_from_neighbors(genes, near).umap
+println(f"{rna.n_cells} cells in the reference: {rna.n_genes} genes and {adt.n_genes} proteins")
+sc.seurat_dim_plot(map_of, type, "celltype.l2", {axis: "wnnUMAP", width: 900, height: 600}) |> save_png("reference.png")
+sort(unique(type)) |> map(|t| {type: t, cells: type |> count_if(|x| x == t)}) |> to_table() |> write_csv("reference_types.csv")
+
+# Find the components that carry both genes and proteins.
+let guided = sc.run_spca({...genes, knn: sc.seurat_graph("data/bmcite/bmcite.rda", "wsnn")}, 50).reductions.spca
+range(0, 20) |> map(|k| {component: k + 1, stdev: guided.stdev[k]}) |> to_table() |> write_csv("components.csv")
+let reference = {...genes, pca_scores: guided.embeddings, pca_loadings: guided.loadings}
+
+# Map the cells of eight donors.
+untar("data/hcabm40k.SeuratData_3.0.0.tar.gz", "data/hcabm40k")
+let new = sc.load_seurat("data/hcabm40k/hcabm40k.rda")
+let donor = col(new.obs, "orig.ident")
+let level = to_dense(proteins.norm_matrix)
+let levels = range(0, rna.n_cells) |> map(|i| row(level, i))
+let mapped = unique(donor) |> map(|d| {
+    let query = sc.normalize(sc_subset_cells(new, range(0, new.n_cells) |> filter(|i| donor[i] == d)))
+    let anchors = sc.transfer_anchors(reference, query, {dims: 50})
+    let named = sc.transfer_labels(anchors, type)
+    {donor: d, query: query, anchors: len(anchors.anchors), labels: named.labels, best: named.best, scores: named.scores, kinds: named.groups,
+        place: sc.place_on_umap(anchors, map_of), proteins: sc.transfer_values(anchors, levels)}
+})
+let donors = mapped |> map(|m| {donor: m.donor, cells: m.query.n_cells, anchors: m.anchors, median_score: median(m.best)}) |> to_table()
+println(donors)
+donors |> write_csv("donors.csv")
+let one_donor = |m, width, legend| sc.seurat_dim_plot(m.place, m.labels, "predicted.celltype", {axis: "refUMAP", width: width, height: 600, legend: legend})
+plot_grid([one_donor(mapped[0], 553, false), one_donor(mapped[1], 847, true)], {columns: 2, widths: [553, 847], gap: 0, tight: true, panel_labels: ["", ""], width: 1400, height: 600}) |> save_png("two-donors.png")
+
+# Look at all donors together.
+let labels = mapped |> flat_map(|m| m.labels)
+let best = mapped |> flat_map(|m| m.best)
+let places = mapped |> flat_map(|m| range(0, m.query.n_cells) |> map(|i| row(m.place, i)))
+let of_type = |t| range(0, len(labels)) |> filter(|i| labels[i] == t)
+sort(unique(labels)) |> map(|t| { let own = of_type(t)
+    {type: t, cells: len(own), score: mean(own |> map(|i| best[i]))} }) |> to_table() |> write_csv("predicted_types.csv")
+sc.seurat_dim_plot(places, labels, "predicted.celltype", {axis: "refUMAP", label: true, repel: true, label_size: 3, legend: false, width: 800, height: 700}) |> save_png("all-donors.png")
+let row_of = |values, names, options, file| sc.seurat_feature_plots(places, values, names, {axis: "refUMAP", columns: 3, width: 1500, height: 450, ...options}) |> save_png(file)
+let found = ["TRDC", "MPO", "AVP"]
+row_of(found |> map(|g| mapped |> flat_map(|m| sc.gene_values(m.query, g)) |> map(|v| min([v, 3]))), found |> map(|g| f"rna_{g}"), {}, "genes.png")
+let kinds = ["CD16 Mono", "HSC", "Prog_RBC"]
+row_of(kinds |> map(|k| mapped |> flat_map(|m| { let at = index_of(m.kinds, k)
+    m.scores |> map(|r| r[at]) })), kinds, {colors: ["#D3D3D3", "#8B0000"]}, "scores.png")
+let guess = |p| { let at = index_of(adt.genes, p)
+    mapped |> flat_map(|m| m.proteins |> map(|r| r[at])) }
+let three = ["CD45RA", "CD16", "CD161"]
+let guessed = three |> map(guess)
+row_of(guessed, three, {colors: ["#D3D3D3", "#006400"], min_quantile: 0.1, max_quantile: 0.99}, "proteins.png")
+["CD16 Mono", "CD8 Naive", "HSC", "MAIT", "Memory B", "NK"] |> map(|t| { let own = of_type(t)
+    let of = |k| mean(own |> map(|i| guessed[k][i]))
+    {type: t, "CD45RA": of(0), "CD16": of(1), "CD161": of(2)} }) |> to_table() |> write_csv("proteins.csv")

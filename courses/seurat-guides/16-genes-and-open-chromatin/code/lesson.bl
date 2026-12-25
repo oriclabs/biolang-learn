@@ -1,0 +1,70 @@
+# RNA cells name ATAC cells.
+import "singlecell" as sc
+import "atac" as at
+import "singlecell/src/transfer" as tr
+
+# Prepare the genes and the open chromatin, each by itself.
+untar("data/pbmcMultiome.SeuratData_0.1.4.tar.gz", "data/multiome")
+let good = |obj| { let type = col(obj.obs, "seurat_annotations")
+    sc_subset_cells(obj, range(0, obj.n_cells) |> filter(|i| type[i] != "filtered")) }
+let rna = good(sc.load_seurat("data/multiome/pbmc.rna.rda"))
+let atac = good(sc.load_seurat("data/multiome/pbmc.atac.rda", "ATAC"))
+let genes_done = sc.run_umap(sc.run_pca(sc.scale(sc.variable_genes(sc.normalize(rna), 2000)), 50, true), 30, 30, 0.3, 42, true)
+let peaks_done = at.lsi(at.top_features(at.tfidf(atac), 0), 50)
+let lsi = matrix(range(0, atac.n_cells) |> map(|i| row(peaks_done.lsi_scores, i) |> drop(1) |> take(29)))
+let peak_map = sc.run_umap({...peaks_done, integrated_embedding: lsi}, 29, 30, 0.3, 42, true).umap
+let truth = col(rna.obs, "seurat_annotations")
+let types = unique(truth) |> sort()
+types |> map(|t| {type: t, cells: truth |> count_if(|x| x == t)}) |> to_table() |> write_csv("types.csv")
+println(f"{rna.n_cells} cells with {rna.n_genes} genes and {atac.n_genes} peaks")
+range(0, 20) |> map(|k| {component: k + 1, genes: sqrt(genes_done.pca.explained_variance[k]), peaks: peaks_done.lsi_singular_values[k] / sqrt(atac.n_genes - 1)}) |> to_table() |> write_csv("components.csv")
+let side_by_side = |a, b, w| plot_grid([a, b], {columns: 2, gap: 0, tight: true, panel_labels: ["", ""], width: w, height: 600})
+let named = |map_of, labels, title, axis| sc.seurat_dim_plot(map_of, labels, title, {axis: axis, label: true, legend: false, width: 700, height: 600})
+side_by_side(named(genes_done.umap, truth, "RNA", "umap"), sc.seurat_dim_plot(peak_map, truth |> map(|_| "ATAC"), "ATAC", {axis: "atacUMAP", legend: false, width: 700, height: 600}), 1400) |> save_png("apart.png")
+
+# Turn open chromatin into activity of genes.
+let wanted = set(genes_done.hvg_genes)
+let is_gene = |l| contains(l, "\tgene\t") && contains(l, "gene_biotype \"protein_coding\"")
+let bodies = at.from_gtf(join(read_lines("data/Homo_sapiens.GRCh38.86.gtf.gz") |> filter(is_gene), "\n"))
+    |> filter(|g| contains(wanted, g.gene_name) && g.end - g.start + 1 < 500000) |> mutate("chrom", |g| f"chr{g.chrom}")
+let activity = at.activity("data/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz", bodies, 2000, 0, atac.barcodes)
+let active = sc.normalize(activity)
+println(f"{activity.n_genes} genes with an activity in {activity.n_cells} cells")
+let raw = |g| sc.gene_values(activity, g)
+["MS4A1", "CD3D", "LEF1", "NKG7", "TREM1", "LYZ"] |> filter(|g| contains(activity.genes, g))
+    |> map(|g| {gene: g, fragments: sum(raw(g)), cells: raw(g) |> count_if(|v| v > 0)}) |> to_table() |> write_csv("activity.csv")
+
+# Name the ATAC cells by the RNA cells.
+let anchors = sc.transfer_anchors(genes_done, active, {reduction: "cca", query_points: lsi})
+let predicted = sc.transfer_labels(anchors, truth)
+let hit = range(0, atac.n_cells) |> map(|i| predicted.labels[i] == truth[i])
+println(f"{len(anchors.anchors)} anchors; {hit |> count_if(|h| h)} of {atac.n_cells} cells named as they should be")
+side_by_side(named(peak_map, predicted.labels, "Predicted annotation", "atacUMAP"), named(peak_map, truth, "Ground-truth annotation", "atacUMAP"), 1400) |> save_png("named.png")
+
+# Ask how sure and how right the names are.
+let of_type = |t| range(0, len(truth)) |> filter(|i| truth[i] == t)
+types |> map(|t| { let own = of_type(t)
+    let right = own |> count_if(|i| hit[i])
+    {type: t, cells: len(own), right: right, share: right / len(own)} }) |> to_table() |> write_csv("right.csv")
+let score = |ok| range(0, len(hit)) |> filter(|i| hit[i] == ok) |> map(|i| predicted.best[i])
+let scores = [["right", true], ["wrong", false]] |> map(|p| {named: p[0], cells: len(score(p[1])), median_score: median(score(p[1]))}) |> to_table()
+println(scores)
+scores |> write_csv("scores.csv")
+let shares = types |> flat_map(|t| { let own = of_type(t)
+    unique(predicted.labels) |> sort() |> map(|p| {truth: t, named: p, share: (own |> count_if(|i| predicted.labels[i] == p)) / len(own)}) }) |> to_table()
+let look = {theme: "cowplot", width: 850, height: 600}
+let squares = layered_plot(shares, {...look, x: "truth", y: "named", color_by: "share", color_low: "#ffffc8", color_high: "#7d0025", legend_title: "Fraction of cells",
+    xlabel: "Cell type annotation (RNA)", ylabel: "Predicted cell type label (ATAC)", x_tick_angle: 90, x_tick_hjust: 1, x_tick_vjust: 0.5, layers: [{geom: "tile", fill_by: "share"}]})
+let words = |ok| (if ok { "TRUE" } else { "FALSE" }) + f" (n = {len(score(ok))})"
+let sure = layered_plot(table({score: predicted.best, right: hit |> map(words)}), {...look, x: "score", xlabel: "Prediction Score", ylabel: "density", legend_title: "Annotation Correct",
+    color_levels: [words(false), words(true)], layers: [{geom: "density", fill_by: "right", color_by: "right", alpha: 0.5}]})
+side_by_side(squares, sure, 1700) |> save_png("right.png")
+
+# Draw both kinds of cells on one map.
+let values = tr.full(tr.columns_of(genes_done, genes_done.hvg_genes))
+let guessed = sc.transfer_values(anchors, tr.rows_of(values))
+let together = sc_scale(stack_matrices([values, matrix(guessed)]), 10.0, {scale: false})
+let joined = sc.run_umap(sc.run_pca({genes: genes_done.hvg_genes, hvg_genes: genes_done.hvg_genes, n_cells: rna.n_cells + atac.n_cells, scaled_matrix: together}, 50, true), 30, 30, 0.3, 42, true)
+range(0, 20) |> map(|k| {component: k + 1, stdev: sqrt(joined.pca.explained_variance[k])}) |> to_table() |> write_csv("together.csv")
+let kind = (truth |> map(|_| "RNA")) + (truth |> map(|_| "ATAC"))
+sc.seurat_dim_plots(joined.umap, [kind, truth + truth], ["orig.ident", "seurat_annotations"], {axis: "umap", width: 1400, height: 600}) |> save_png("together.png")

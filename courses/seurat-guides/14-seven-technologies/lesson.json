@@ -1,0 +1,261 @@
+{
+  "schema": 3,
+  "id": "seurat-technologies",
+  "type": "lesson",
+  "title": "Seven technologies, one map",
+  "summary": "Seurat's guide to integrative analysis: blood cells from seven technologies brought onto one map with CCA, RPCA and Harmony, and the three compared, with Seurat's groups and numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "integration",
+    "CCA",
+    "Harmony",
+    "Seurat"
+  ],
+  "level": "Intermediate",
+  "minutes": 60,
+  "needs": [
+    "The lesson Two samples, one map"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 14
+  },
+  "source": {
+    "title": "Integrative analysis in Seurat v5",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/integration",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps and their settings are the guide's. The types are the authors' own, not Azimuth's; FastMNN and scVI are left out, and Harmony takes scVI's place in the figures. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/pbmcsca.SeuratData_3.0.0.tar.gz",
+      "title": "Blood cells measured with seven technologies",
+      "url": "https://seurat.nygenome.org/src/contrib/pbmcsca.SeuratData_3.0.0.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 58634290,
+      "sha256": "5161e0e81ed72bb8d6f96b5cc776e04cce738600a3b439b1658fe648c2faf6cb"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Integrative analysis in Seurat v5",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/integration.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "CCA",
+        "sc.integrate_layers(object, batches)",
+        "IntegrateLayers(object, method = CCAIntegration)"
+      ],
+      [
+        "RPCA",
+        "sc.integrate_layers(object, batches, {method: \"rpca\"})",
+        "IntegrateLayers(object, method = RPCAIntegration)"
+      ],
+      [
+        "Harmony",
+        "sc.integrate_harmony(object, batches)",
+        "IntegrateLayers(object, method = HarmonyIntegration)"
+      ],
+      [
+        "Several maps at once",
+        "sc.seurat_dim_plots(map, labels, titles)",
+        "DimPlot(object, group.by = c(...))"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "methods.csv",
+      "rows": "batches",
+      "what": "Cells of each batch",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "variable_genes.csv",
+      "rows": "genes",
+      "what": "The ten most variable genes",
+      "columns": [
+        "rank"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "The first 20 components",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "groups_apart.csv",
+      "rows": "groups",
+      "what": "Groups without integration",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "ways.csv",
+      "rows": "ways",
+      "what": "Spread of the cells with each method",
+      "columns": [
+        "first",
+        "second",
+        "third"
+      ]
+    },
+    {
+      "file": "groups_cca.csv",
+      "rows": "groups",
+      "what": "Groups after CCA",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "groups_rpca.csv",
+      "rows": "groups",
+      "what": "Groups after RPCA",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "groups_harmony.csv",
+      "rows": "groups",
+      "what": "Groups after Harmony",
+      "columns": [
+        "cells"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "apart.png",
+      "what": "The map without integration",
+      "step": "Group the cells without bringing the technologies together.",
+      "references": {
+        "seurat": "apart.png"
+      },
+      "numbers": "groups_apart.csv"
+    },
+    {
+      "file": "cca.png",
+      "what": "CCA: batches, types and groups",
+      "step": "Group the cells again and compare.",
+      "references": {
+        "seurat": "cca.png"
+      },
+      "numbers": "groups_cca.csv"
+    },
+    {
+      "file": "rpca.png",
+      "what": "RPCA: batches, types and groups",
+      "step": "Group the cells again and compare.",
+      "references": {
+        "seurat": "rpca.png"
+      },
+      "numbers": "groups_rpca.csv"
+    },
+    {
+      "file": "harmony.png",
+      "what": "Harmony: batches, types and groups",
+      "step": "Group the cells again and compare.",
+      "references": {
+        "seurat": "harmony.png"
+      },
+      "numbers": "groups_harmony.csv"
+    },
+    {
+      "file": "violins.png",
+      "what": "CD8A in three groupings",
+      "step": "Group the cells again and compare.",
+      "references": {
+        "seurat": "violins.png"
+      },
+      "numbers": "groups_cca.csv"
+    },
+    {
+      "file": "three-maps.png",
+      "what": "CCA groups on three maps",
+      "step": "Group the cells again and compare.",
+      "references": {
+        "seurat": "three-maps.png"
+      },
+      "numbers": "groups_cca.csv"
+    }
+  ],
+  "columns": {
+    "rank": "Rank",
+    "gene": "Gene",
+    "component": "Component",
+    "stdev": "Standard deviation",
+    "group": "Group",
+    "cells": "Cells",
+    "way": "Method",
+    "first": "First direction",
+    "second": "Second direction",
+    "third": "Third direction"
+  },
+  "checks": [
+    {
+      "what": "Genes and cells",
+      "pattern": "(\\d+) genes in (\\d+) cells"
+    }
+  ],
+  "explained": [
+    "**What is the same.** Every group has as many cells as Seurat's: 48 without integration, then 26, 26 and 24. The components and the spread of the cells agree to 12 digits or more.",
+    "**The maps.** Harmony's map can stand upside down beside Seurat's, with the same cells in the same islands. Which way is up depends on the last digit: Seurat's own map turned over in one of three runs when its input was changed by less than a billionth."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "28 of 48 groups",
+      "2 of 24 groups",
+      "11 groups"
+    ]
+  }
+}
