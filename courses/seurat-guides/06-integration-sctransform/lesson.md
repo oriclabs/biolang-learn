@@ -32,7 +32,9 @@ The anchors are now sought with SCTransform's residuals. The rest is as before:
 
 ![With integration](figures/together.png)
 
-There are 19 groups, and every one holds cells of both conditions. In group 8, though, 583 of 634 cells are treated. It is worth asking what those cells are, and whether they are a state that interferon brings about.
+There are 19 groups, and every one holds cells of both conditions. In group 8, though, 585 of 634 cells are treated. It is worth asking what those cells are, and whether they are a state that interferon brings about.
+
+The sizes of the groups are not quite Seurat's. The joined components agree to about seven digits, and the search for groups is sensitive to the next one: when Seurat's own components are changed by one part in ten million, its groups change in four tries of five. Such a change moves cells at the edges of groups. BioLang finds 19 groups, as Seurat does.
 
 ## Step: Bring the counts to one depth and test.
 
