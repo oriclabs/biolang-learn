@@ -66,7 +66,19 @@
       "file": "reference/seurat.R",
       "run": "Rscript seurat.R",
       "made": "The guide's own code, with the tables written by us",
-      "differences": []
+      "differences": [
+        {
+          "tables": [
+            "groups.csv"
+          ],
+          "columns": [
+            "CTRL",
+            "STIM"
+          ],
+          "reason": "RANDOM",
+          "least": 0
+        }
+      ]
     }
   ],
   "upstream": [
@@ -176,7 +188,8 @@
     }
   ],
   "explained": [
-    "**What is the same.** The groups hold as many untreated and treated cells as Seurat's. The components agree to 8 digits and the tests to 12.",
+    "**What is the same.** The variable genes are Seurat's. The components agree to 8 digits and the tests to 12.",
+    "**The groups.** Both find 19, and agree with an adjusted Rand index of 0.97. Seurat's own groups change as much when its components change by one part in ten million, which is about how far BioLang's are from them.",
     "**The maps.** They show the same islands, but some stand a little differently. A UMAP reacts to differences in the last digits: Seurat's own map moves as much when its input changes by a billionth."
   ],
   "exercises": {
