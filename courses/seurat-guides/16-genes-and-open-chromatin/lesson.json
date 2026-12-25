@@ -1,0 +1,275 @@
+{
+  "schema": 3,
+  "id": "seurat-genes-and-open-chromatin",
+  "type": "lesson",
+  "title": "RNA cells name ATAC cells",
+  "summary": "Cells measured by RNA name cells measured by open chromatin, and the true answer, known here, shows how often the names are right.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "ATAC-seq",
+    "label transfer",
+    "Seurat"
+  ],
+  "level": "Advanced",
+  "minutes": 60,
+  "needs": [
+    "The lesson From counts to named groups of cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 16
+  },
+  "source": {
+    "title": "Integrating scRNA-seq and scATAC-seq data",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/atacseq_integration_vignette",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the figures are the guide's. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/pbmcMultiome.SeuratData_0.1.4.tar.gz",
+      "title": "Genes and open chromatin of the same blood cells",
+      "url": "https://seurat.nygenome.org/src/contrib/pbmcMultiome.SeuratData_0.1.4.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 280456325,
+      "sha256": "b960538a2caf8b6499aa9065d1f85248021afba0e937de1f9fabf04f8c124861"
+    },
+    {
+      "path": "data/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz",
+      "title": "Every piece of DNA that was read",
+      "url": "https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz",
+      "page": "https://www.10xgenomics.com/datasets/pbmc-from-a-healthy-donor-granulocytes-removed-through-cell-sorting-10-k-1-standard-1-0-0",
+      "bytes": 2051027831,
+      "sha256": "36e1ddeceb685404e509be43dcbad0be729ba598bd212a26e0597ff426b4ed47"
+    },
+    {
+      "path": "data/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz.tbi",
+      "title": "The index of the fragments",
+      "url": "https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz.tbi",
+      "page": "https://www.10xgenomics.com/datasets/pbmc-from-a-healthy-donor-granulocytes-removed-through-cell-sorting-10-k-1-standard-1-0-0",
+      "bytes": 1027204,
+      "sha256": "2cda024bab2a9a0d3e49cb941c2192c05890cf237d7138505fda96802bc9c6ac"
+    },
+    {
+      "path": "data/Homo_sapiens.GRCh38.86.gtf.gz",
+      "title": "The places of the human genes",
+      "url": "https://ftp.ensembl.org/pub/release-86/gtf/homo_sapiens/Homo_sapiens.GRCh38.86.gtf.gz",
+      "page": "https://www.ensembl.org",
+      "bytes": 45758566,
+      "sha256": "dfea661633dbd68ba6bbc3ffb35950aed633bc8beb741c9a12c38aa7162ea3bf"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Integrating scRNA-seq and scATAC-seq data",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/atacseq_integration_vignette.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Weigh the peaks",
+        "at.tfidf(atac)",
+        "RunTFIDF(atac)"
+      ],
+      [
+        "Components of the peaks",
+        "at.lsi(cells, 50)",
+        "RunSVD(atac)"
+      ],
+      [
+        "Activity of genes",
+        "at.activity(fragments, genes, 2000, 0, cells)",
+        "GeneActivity(atac, features = ...)"
+      ],
+      [
+        "Anchors",
+        "sc.transfer_anchors(rna, active, {reduction: \"cca\", ...})",
+        "FindTransferAnchors(reference, query, reduction = \"cca\")"
+      ],
+      [
+        "Names",
+        "sc.transfer_labels(anchors, types)",
+        "TransferData(anchorset, refdata = types)"
+      ],
+      [
+        "Guessed expression",
+        "sc.transfer_values(anchors, values)",
+        "TransferData(anchorset, refdata = values)"
+      ],
+      [
+        "Scale",
+        "sc_scale(matrix, 10.0, {scale: false})",
+        "ScaleData(object, do.scale = FALSE)"
+      ],
+      [
+        "Map",
+        "sc.run_umap(cells, 30, 30, 0.3, 42, true)",
+        "RunUMAP(object, dims = 1:30)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "types.csv",
+      "rows": "types",
+      "what": "Cells of each type",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "How much each component holds",
+      "columns": [
+        "genes",
+        "peaks"
+      ]
+    },
+    {
+      "file": "activity.csv",
+      "rows": "genes",
+      "what": "Activity of marker genes",
+      "columns": [
+        "fragments",
+        "cells"
+      ]
+    },
+    {
+      "file": "right.csv",
+      "rows": "types",
+      "what": "Names that are right",
+      "columns": [
+        "cells",
+        "right",
+        "share"
+      ]
+    },
+    {
+      "file": "scores.csv",
+      "rows": "names",
+      "what": "Scores of right and wrong names",
+      "columns": [
+        "cells",
+        "median_score"
+      ]
+    },
+    {
+      "file": "together.csv",
+      "rows": "components",
+      "what": "Components of both kinds of cells together",
+      "columns": [
+        "stdev"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "apart.png",
+      "what": "Each kind of cells on its own map",
+      "step": "Prepare the genes and the open chromatin, each by itself.",
+      "references": {
+        "seurat": "apart.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "named.png",
+      "what": "The predicted names beside the true ones",
+      "step": "Name the ATAC cells by the RNA cells.",
+      "references": {
+        "seurat": "named.png"
+      },
+      "numbers": "right.csv"
+    },
+    {
+      "file": "right.png",
+      "what": "Which names are right, and their scores",
+      "step": "Ask how sure and how right the names are.",
+      "references": {
+        "seurat": "right.png"
+      },
+      "numbers": "scores.csv"
+    },
+    {
+      "file": "together.png",
+      "what": "Both kinds of cells on one map",
+      "step": "Draw both kinds of cells on one map.",
+      "references": {
+        "seurat": "together.png"
+      },
+      "numbers": "together.csv"
+    }
+  ],
+  "columns": {
+    "type": "Type",
+    "cells": "Cells",
+    "component": "Component",
+    "genes": "Genes",
+    "peaks": "Peaks",
+    "gene": "Gene",
+    "fragments": "Fragments",
+    "right": "Right names",
+    "share": "Share right",
+    "named": "Name",
+    "median_score": "Median score",
+    "stdev": "Standard deviation"
+  },
+  "checks": [
+    {
+      "what": "Cells, genes and peaks",
+      "pattern": "(\\d+) cells with (\\d+) genes and (\\d+) peaks"
+    }
+  ],
+  "explained": [
+    "**What is the same.** The activity of every gene, the anchors, all 10,412 names, their scores and the components of the joint map, to 12 digits or more.",
+    "**The maps.** UMAP puts the same islands in slightly other places, as it does in Seurat itself when the last digit of its input changes."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "gdT: 47 %",
+      "2642 of 2864",
+      "97.7 % of 6522 cells"
+    ]
+  }
+}

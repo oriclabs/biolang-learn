@@ -1,0 +1,28 @@
+import "singlecell" as sc
+
+untar("data/pbmcsca.SeuratData_3.0.0.tar.gz", "data/pbmcsca")
+let loaded = sc.load_seurat("data/pbmcsca/pbmcsca.rda")
+let rich = cell_qc(loaded.matrix, loaded.genes)
+let cells = sc.normalize(sc_subset_cells(loaded, range(0, loaded.n_cells) |> filter(|i| rich[i].n_genes > 1000)))
+let method = col(cells.obs, "Method")
+let type = col(cells.obs, "CellType")
+let reduced = sc.run_pca(sc.scale(sc.variable_genes_by_sample(cells, method)), 50, true)
+let groups = |obj| sc.cluster_louvain(sc.neighbors(obj, 20, true, 30, true), 20, 2.0, {group_singletons: true}).clusters
+
+# The largest share of one label in each group.
+let largest = |found, labels| unique(found) |> map(|g| {
+    let of = range(0, len(found)) |> filter(|i| found[i] == g) |> map(|i| labels[i])
+    let by = frequencies(of)
+    max(keys(by) |> map(|k| by[k])) / len(of)
+})
+
+# 1. Groups that hold one technology.
+let apart = groups(reduced)
+println(f"1. {largest(apart, method) |> count_if(|s| s >= 0.9)} of {len(unique(apart))} groups")
+
+# 2. The same after Harmony.
+let joined = groups(sc.integrate_harmony(reduced, method))
+println(f"2. {largest(joined, method) |> count_if(|s| s >= 0.9)} of {len(unique(joined))} groups")
+
+# 3. Do the groups hold one type each?
+println(f"3. {largest(joined, type) |> count_if(|s| s >= 0.9)} groups")

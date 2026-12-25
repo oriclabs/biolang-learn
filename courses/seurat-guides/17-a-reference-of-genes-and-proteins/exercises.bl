@@ -1,0 +1,32 @@
+import "singlecell" as sc
+
+# The names, as in the lesson.
+untar("data/bmcite.SeuratData_0.3.0.tar.gz", "data/bmcite")
+let rna = sc.load_seurat("data/bmcite/bmcite.rda", "RNA")
+let type = col(rna.obs, "celltype.l2")
+let genes = rna |> sc.normalize() |> sc.variable_genes(2000) |> sc.scale()
+let guided = sc.run_spca({...genes, knn: sc.seurat_graph("data/bmcite/bmcite.rda", "wsnn")}, 50).reductions.spca
+let reference = {...genes, pca_scores: guided.embeddings, pca_loadings: guided.loadings}
+untar("data/hcabm40k.SeuratData_3.0.0.tar.gz", "data/hcabm40k")
+let new = sc.load_seurat("data/hcabm40k/hcabm40k.rda")
+let donor = col(new.obs, "orig.ident")
+let mapped = unique(donor) |> map(|d| {
+    let query = sc.normalize(sc_subset_cells(new, range(0, new.n_cells) |> filter(|i| donor[i] == d)))
+    let named = sc.transfer_labels(sc.transfer_anchors(reference, query, {dims: 50}), type)
+    {donor: d, labels: named.labels, best: named.best}
+})
+let labels = mapped |> flat_map(|m| m.labels)
+let best = mapped |> flat_map(|m| m.best)
+
+# 1. The type with the lowest average score.
+let score = |t| mean(range(0, len(labels)) |> filter(|i| labels[i] == t) |> map(|i| best[i]))
+let lowest = unique(labels) |> sort_by(score) |> first()
+println(f"1. {lowest}, {score(lowest):.2f}")
+
+# 2. The donor with the largest share of stem cells.
+let stem = |m| m.labels |> count_if(|l| l == "HSC")
+let most = mapped |> sort_by(|m| 0 - stem(m) / len(m.labels)) |> first()
+println(f"2. {most.donor}, {100 * stem(most) / len(most.labels):.1f} %")
+
+# 3. Cells with a score below 0.5.
+println(f"3. {best |> count_if(|b| b < 0.5)} cells")

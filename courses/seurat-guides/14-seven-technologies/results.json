@@ -1,0 +1,189 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-25",
+      "version": "1.9.1",
+      "build": "rds-wrappers cdb01228",
+      "system": "win32 x64",
+      "inputs": "5c8b0e9ccc365590",
+      "seconds": 149.8,
+      "output": "33694 genes in 10434 cells\n10434 cells stay one object; the ways are kept beside each other: cca, harmony, rpca",
+      "tables": "cc9417765f316f7f"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-25",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "8d5a64bff5486aea",
+      "seconds": 188.1,
+      "output": "An object of class Seurat \n33694 features across 10434 samples within 1 assay \nActive assay: RNA (33694 features, 0 variable features)\n 2 layers present: counts, data\ncca 53.58 s\nrpca 44.34 s\nharmony 5.66 s\nAn object of class Seurat \n33694 features across 10434 samples within 1 assay \nActive assay: RNA (33694 features, 2000 variable features)\n 3 layers present: data, counts, scale.data\n 8 dimensional reductions calculated: pca, umap.unintegrated, integrated.cca, integrated.rpca, harmony, umap.cca, umap.rpca, umap.harmony",
+      "tables": "2c6388a37133e152"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "methods.csv",
+        "column": "cells",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "variable_genes.csv",
+        "column": "rank",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "stdev",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.6711567174432871e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_apart.csv",
+        "column": "cells",
+        "rows": 48,
+        "same": 48,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "first",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.7217330641056057e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "second",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.8520623385993144e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "third",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.997073368521867e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_cca.csv",
+        "column": "cells",
+        "rows": 26,
+        "same": 26,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_rpca.csv",
+        "column": "cells",
+        "rows": 26,
+        "same": 26,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_harmony.csv",
+        "column": "cells",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "apart.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/apart.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-apart.png"
+      }
+    },
+    "cca.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cca.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-cca.png"
+      }
+    },
+    "rpca.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/rpca.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-rpca.png"
+      }
+    },
+    "harmony.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/harmony.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-harmony.png"
+      }
+    },
+    "violins.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/violins.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-violins.png"
+      }
+    },
+    "three-maps.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/three-maps.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-three-maps.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-25",
+    "inputs": "8f28ead1c572a27a"
+  },
+  "problems": []
+}

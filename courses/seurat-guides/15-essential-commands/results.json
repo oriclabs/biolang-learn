@@ -1,0 +1,276 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-25",
+      "version": "1.9.1",
+      "build": "rds-wrappers cdb01228",
+      "system": "win32 x64",
+      "inputs": "8f22b0c5e6e83672",
+      "seconds": 30.2,
+      "output": "13714 genes, 2700 cells, the first is AAACATACAACCAC\n[NOC2L, HES4, ISG15, TNFRSF18, TNFRSF4]\nTable: 10 rows x 4 cols\n cell           | PC_1                | nFeature_RNA | MS4A1\n <str>          | <dbl>               | <int>        | <int>\n ---------------+---------------------+--------------+------\n AAACATACAACCAC | -10.25377295845959  | 779          | 0    \n AAACATTGAGCTAC | -5.836790279392078  | 1352         | 4    \n AAACATTGATCAGC | -8.582281362776603  | 1129         | 0    \n AAACCGTGCTTCCG | 25.626098590620575  | 960          | 0    \n AAACCGTGTATGCG | -2.509053778533867  | 521          | 0    \n AAACGCACTGGTAC | -6.586536541249341  | 781          | 0    \n AAACGCTGACCAGT | -10.081900205751628 | 782          | 0    \n AAACGCTGGTTCTT | -9.704580115316181  | 790          | 0    \n AAACGCTGTAGCCA | -7.3301754717834005 | 532          | 1    \n AAACGCTGTTTCTG | 18.419903478371392  | 550          | 2    \n\nTable: 7 rows x 2 cols\n what                           | cells\n <str>                          | <int>\n -------------------------------+------\n B cells                        | 344  \n all but two types              | 1732 \n MS4A1 over 1.5                 | 80   \n MS4A1 over 1.5 and PC_2 over 5 | 80   \n B cells with MS4A1 over 1.5    | 77   \n at most 100 of each type       | 746  \n T helper cells after renaming  | 1180",
+      "tables": "63e5bf8d6eff415d"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-25",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "5fa37509f5a23383",
+      "seconds": 52.9,
+      "output": "PC_1 nFeature_RNA MS4A1\nAAACATACAACCAC -10.253773          779     0\nAAACATTGAGCTAC  -5.836790         1352     4\nAAACATTGATCAGC  -8.582281         1129     0\nAAACCGTGCTTCCG  25.626099          960     0\nAAACCGTGTATGCG  -2.509054          521     0\n                            what cells\n1                        B cells   344\n2              all but two types  1732\n3                 MS4A1 over 1.5    80\n4 MS4A1 over 1.5 and PC_2 over 5    80\n5    B cells with MS4A1 over 1.5    77\n6       at most 100 of each type   746\n7  T helper cells after renaming  1180",
+      "tables": "30c1361ae97be62a"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "groups.csv",
+        "column": "cells",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups_sct.csv",
+        "column": "cells",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "values.csv",
+        "column": "PC_1",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.3153324120790702e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "values.csv",
+        "column": "nFeature_RNA",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "values.csv",
+        "column": "MS4A1",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "cells",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "chosen.csv",
+        "column": "cells",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "cells",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "counts",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sums.csv",
+        "column": "counts",
+        "rows": 26,
+        "same": 26,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sums.csv",
+        "column": "ISG15",
+        "rows": 26,
+        "same": 26,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "both.csv",
+        "column": "CD3E",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "both.csv",
+        "column": "CD3",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.3519448520659502e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "map.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map.png"
+      }
+    },
+    "map-sct.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map-sct.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-map-sct.png"
+      }
+    },
+    "components.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/components.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-components.png"
+      }
+    },
+    "gene.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/gene.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-gene.png"
+      }
+    },
+    "scatter.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/scatter.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-scatter.png"
+      }
+    },
+    "cells.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cells.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-cells.png"
+      }
+    },
+    "violins.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/violins.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-violins.png"
+      }
+    },
+    "ridges.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ridges.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-ridges.png"
+      }
+    },
+    "two-genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/two-genes.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-two-genes.png"
+      }
+    },
+    "titled.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/titled.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-titled.png"
+      }
+    },
+    "dark.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dark.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-dark.png"
+      }
+    },
+    "protein.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/protein.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-protein.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-25",
+    "inputs": "121c35e01c789e58"
+  },
+  "problems": []
+}

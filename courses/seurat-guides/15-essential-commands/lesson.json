@@ -1,0 +1,396 @@
+{
+  "schema": 3,
+  "id": "seurat-commands",
+  "type": "lesson",
+  "title": "The commands of everyday work",
+  "summary": "Seurat's list of essential commands: how to look into an object, choose, split and merge cells, and draw the common plots, each in BioLang beside Seurat.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "reference",
+    "plots",
+    "Seurat"
+  ],
+  "level": "Beginner",
+  "minutes": 45,
+  "needs": [
+    "The lesson From counts to named groups of cells"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 15
+  },
+  "source": {
+    "title": "Seurat essential commands list",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/essential_commands",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The commands and their order are the guide's. Two cut-offs differ, because the guide's leave no cell with this version of the data. Commands without a result of their own and plots shown in other lessons are left out. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/pbmc3k.SeuratData_3.1.4.tar.gz",
+      "title": "2,700 blood cells",
+      "url": "https://seurat.nygenome.org/src/contrib/pbmc3k.SeuratData_3.1.4.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 93780025,
+      "sha256": "8124459c846eedd4800a7059f9aac08c43fcc2a2b7318844add3476143284774"
+    },
+    {
+      "path": "data/ifnb.SeuratData_3.1.0.tar.gz",
+      "title": "Blood cells with and without interferon",
+      "url": "https://seurat.nygenome.org/src/contrib/ifnb.SeuratData_3.1.0.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 413266233,
+      "sha256": "9023cc2ae6477bd0ec0f9997ccd864a490be76da6f16a340f7a50818ba81ff25"
+    },
+    {
+      "path": "data/cbmc.SeuratData_3.1.4.tar.gz",
+      "title": "Genes and proteins of cord blood cells",
+      "url": "https://seurat.nygenome.org/src/contrib/cbmc.SeuratData_3.1.4.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 75490386,
+      "sha256": "f8e6c38c536d55068b6e2de07f8803debc2cc58c83c1e4bdc4427d957110ac4a"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Seurat essential commands list",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/essential_commands.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Normalize",
+        "sc.normalize(cells)",
+        "NormalizeData(object)"
+      ],
+      [
+        "Normalize with a model",
+        "sc.sctransform(cells, 3000)",
+        "SCTransform(object)"
+      ],
+      [
+        "Names of cells and genes",
+        "cells.barcodes, cells.genes",
+        "Cells(object), Features(object)"
+      ],
+      [
+        "Variable genes",
+        "cells.hvg_genes",
+        "VariableFeatures(object)"
+      ],
+      [
+        "What is known of each cell",
+        "col(cells.obs, \"nFeature_RNA\")",
+        "object$nFeature_RNA"
+      ],
+      [
+        "Groups",
+        "cells.clusters",
+        "Idents(object)"
+      ],
+      [
+        "Components",
+        "cells.pca_scores",
+        "Embeddings(object, reduction = \"pca\")"
+      ],
+      [
+        "One gene in all cells",
+        "sc.gene_values(cells, \"MS4A1\")",
+        "FetchData(object, vars = \"MS4A1\")"
+      ],
+      [
+        "Choose cells",
+        "sc_subset_cells(cells, which)",
+        "subset(object, subset = ...)"
+      ],
+      [
+        "Merge",
+        "sc.merge_samples([a, b], names)",
+        "merge(x = a, y = b)"
+      ],
+      [
+        "Sum the counts of groups",
+        "sc.summed_expression(cells, groups)",
+        "AggregateExpression(object, group.by = ...)"
+      ],
+      [
+        "Map",
+        "sc.seurat_dim_plot(cells.umap, groups)",
+        "DimPlot(object)"
+      ],
+      [
+        "Gene on the map",
+        "sc.seurat_feature_plot(cells.umap, values, name)",
+        "FeaturePlot(object, features = ...)"
+      ],
+      [
+        "Two values",
+        "sc.seurat_scatter(x, y, xlabel, ylabel)",
+        "FeatureScatter(object, feature1, feature2)"
+      ],
+      [
+        "Violins",
+        "sc.seurat_violin_plots(values, groups, names)",
+        "VlnPlot(object, features = ...)"
+      ],
+      [
+        "Ridges",
+        "sc.seurat_ridge_plots(values, groups, names)",
+        "RidgePlot(object, features = ...)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "Groups after the usual normalization",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "groups_sct.csv",
+      "rows": "groups",
+      "what": "Groups after SCTransform",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "values.csv",
+      "rows": "cells",
+      "what": "A component, the number of genes and a gene in ten cells",
+      "columns": [
+        "PC_1",
+        "nFeature_RNA",
+        "MS4A1"
+      ]
+    },
+    {
+      "file": "types.csv",
+      "rows": "types",
+      "what": "Cells of each type",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "chosen.csv",
+      "rows": "choices",
+      "what": "Cells chosen in seven ways",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "parts.csv",
+      "rows": "objects",
+      "what": "Cells and counts after splitting and merging",
+      "columns": [
+        "cells",
+        "counts"
+      ]
+    },
+    {
+      "file": "sums.csv",
+      "rows": "samples",
+      "what": "Counts of each type and condition",
+      "columns": [
+        "counts",
+        "ISG15"
+      ]
+    },
+    {
+      "file": "both.csv",
+      "rows": "cells",
+      "what": "A gene and its protein in ten cells",
+      "columns": [
+        "CD3E",
+        "CD3"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "map.png",
+      "what": "The map after the usual normalization",
+      "step": "Run the standard steps, with either way of normalizing.",
+      "references": {
+        "seurat": "map.png"
+      },
+      "numbers": "groups.csv"
+    },
+    {
+      "file": "map-sct.png",
+      "what": "The map after SCTransform",
+      "step": "Run the standard steps, with either way of normalizing.",
+      "references": {
+        "seurat": "map-sct.png"
+      },
+      "numbers": "groups_sct.csv"
+    },
+    {
+      "file": "components.png",
+      "what": "Cells by their components",
+      "step": "Draw the common plots.",
+      "references": {
+        "seurat": "components.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "gene.png",
+      "what": "MS4A1 on the map",
+      "step": "Draw the common plots.",
+      "references": {
+        "seurat": "gene.png"
+      },
+      "numbers": "values.csv"
+    },
+    {
+      "file": "scatter.png",
+      "what": "Two values of each cell",
+      "step": "Draw the common plots.",
+      "references": {
+        "seurat": "scatter.png"
+      },
+      "numbers": "values.csv"
+    },
+    {
+      "file": "cells.png",
+      "what": "Two cells against each other",
+      "step": "Draw the common plots.",
+      "references": {
+        "seurat": "cells.png"
+      },
+      "numbers": "values.csv"
+    },
+    {
+      "file": "violins.png",
+      "what": "Three genes as violins",
+      "step": "Draw the common plots.",
+      "references": {
+        "seurat": "violins.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "ridges.png",
+      "what": "Three genes as ridges",
+      "step": "Draw the common plots.",
+      "references": {
+        "seurat": "ridges.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "two-genes.png",
+      "what": "Two genes on one map",
+      "step": "Draw the common plots.",
+      "references": {
+        "seurat": "two-genes.png"
+      },
+      "numbers": "values.csv"
+    },
+    {
+      "file": "titled.png",
+      "what": "A title of two lines",
+      "step": "Draw the common plots.",
+      "references": {
+        "seurat": "titled.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "dark.png",
+      "what": "A dark background",
+      "step": "Draw the common plots.",
+      "references": {
+        "seurat": "dark.png"
+      },
+      "numbers": "types.csv"
+    },
+    {
+      "file": "protein.png",
+      "what": "A gene and its protein",
+      "step": "Use genes and proteins side by side.",
+      "references": {
+        "seurat": "protein.png"
+      },
+      "numbers": "both.csv"
+    }
+  ],
+  "columns": {
+    "group": "Group",
+    "cells": "Cells",
+    "cell": "Cell",
+    "PC_1": "First component",
+    "nFeature_RNA": "Genes seen",
+    "MS4A1": "MS4A1",
+    "what": "What",
+    "counts": "Counts",
+    "sample": "Type and condition",
+    "ISG15": "ISG15",
+    "CD3E": "CD3E (gene)",
+    "CD3": "CD3 (protein)"
+  },
+  "checks": [
+    {
+      "what": "Genes and cells",
+      "pattern": "(\\d+) genes, (\\d+) cells"
+    }
+  ],
+  "explained": [
+    "**What is the same.** All groups, all choices of cells, all sums. The components after SCTransform agree to 7 digits.",
+    "**The maps after SCTransform.** The islands hold the same cells but have other shapes. This map reacts to the last digits: when we changed Seurat's own input by a hundred-millionth, its cells moved by up to 20 units.",
+    "**A fault in Seurat.** With `downsample = 100`, Seurat also draws the cells without a type and then returns 95, 87 and 83 cells of the first three types. Both programs here leave those cells out first."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "66 cells",
+      "CD14+ Mono, 3.57",
+      "1480 counts"
+    ]
+  }
+}

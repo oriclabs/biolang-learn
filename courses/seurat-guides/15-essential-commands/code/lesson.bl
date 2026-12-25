@@ -1,0 +1,83 @@
+# The commands of everyday work with single cells.
+import "singlecell" as sc
+
+# Run the standard steps, with either way of normalizing.
+untar("data/pbmc3k.SeuratData_3.1.4.tar.gz", "data/pbmc3k")
+let pbmc = sc.load_seurat("data/pbmc3k/pbmc3k.rda")
+let sizes = |labels, order| order |> map(|g| {group: g, cells: labels |> count_if(|l| str(l ?? "NA") == g)}) |> to_table()
+let numbers = |found| range(0, len(unique(found))) |> map(|k| str(k))
+let finish = |normal| sc.run_pca(normal, 50, true) |> sc.neighbors(20, true, 30, true) |> sc.cluster_louvain(20, 0.8, {group_singletons: true}) |> sc.run_umap(30, 30, 0.3, 42, true)
+let simple = finish(sc.scale(sc.variable_genes(sc.normalize(pbmc), 2000)))
+sizes(simple.clusters, numbers(simple.clusters)) |> write_csv("groups.csv")
+let draw = |map_of, groups, options| sc.seurat_dim_plot(map_of, groups, "", {axis: "umap", width: 700, height: 600, ...options})
+draw(simple.umap, simple.clusters, {}) |> save_png("map.png")
+let cells = finish(sc.sctransform(pbmc, 3000))
+sizes(cells.clusters, numbers(cells.clusters)) |> write_csv("groups_sct.csv")
+draw(cells.umap, cells.clusters, {}) |> save_png("map-sct.png")
+
+# Look into the object.
+println(f"{cells.n_genes} genes, {cells.n_cells} cells, the first is {cells.barcodes[0]}")
+println(cells.hvg_genes |> take(5))
+let whole = sc.sctransform(pbmc)
+let level = |g| sc.gene_values(whole, g)
+let score = |k| cells.pca_scores |> map(|r| r[k - 1])
+let found = col(pbmc.obs, "nFeature_RNA")
+let count = level("MS4A1") |> map(|v| int(round(exp(v) - 1)))
+let values = range(0, 10) |> map(|i| {cell: cells.barcodes[i], "PC_1": cells.pca_scores[i][0], nFeature_RNA: found[i], "MS4A1": count[i]}) |> to_table()
+println(values)
+values |> write_csv("values.csv")
+let type = col(pbmc.obs, "seurat_annotations")
+let types = ["Naive CD4 T", "Memory CD4 T", "CD14+ Mono", "B", "CD8 T", "FCGR3A+ Mono", "NK", "DC", "Platelet"]
+sizes(type, types) |> write_csv("types.csv")
+let renamed = type |> map(|t| if contains(["Naive CD4 T", "Memory CD4 T"], t) { "T Helper cells" } else { t })
+
+# Choose cells, split and merge.
+let where_cells = |test| range(0, cells.n_cells) |> filter(test)
+let gene = level("MS4A1")
+let second = score(2)
+let b_cells = sc_subset_cells(pbmc, where_cells(|i| type[i] == "B"))
+let few = types |> map(|t| min([100, len(where_cells(|i| type[i] == t))])) |> sum()
+let chosen = [{what: "B cells", cells: b_cells.n_cells},
+    {what: "all but two types", cells: len(where_cells(|i| !contains(["Naive CD4 T", "CD8 T"], type[i])))},
+    {what: "MS4A1 over 1.5", cells: len(where_cells(|i| gene[i] > 1.5))},
+    {what: "MS4A1 over 1.5 and PC_2 over 5", cells: len(where_cells(|i| gene[i] > 1.5 && second[i] > 5))},
+    {what: "B cells with MS4A1 over 1.5", cells: len(where_cells(|i| gene[i] > 1.5 && type[i] == "B"))},
+    {what: "at most 100 of each type", cells: few},
+    {what: "T helper cells after renaming", cells: renamed |> count_if(|t| t == "T Helper cells")}] |> to_table()
+println(chosen)
+chosen |> write_csv("chosen.csv")
+untar("data/ifnb.SeuratData_3.1.0.tar.gz", "data/ifnb")
+let ifnb = sc.load_seurat("data/ifnb/ifnb.rda")
+let stim = col(ifnb.obs, "stim")
+let part = |s| sc_subset_cells(ifnb, range(0, ifnb.n_cells) |> filter(|i| stim[i] == s))
+let merged = sc.merge_samples([part("CTRL"), part("STIM")], ["CTRL", "STIM"])
+let total = |o| sum(sparse_row_sums(o.matrix))
+[["CTRL", part("CTRL")], ["STIM", part("STIM")], ["merged", merged]] |> map(|p| {what: p[0], cells: p[1].n_cells, counts: total(p[1])}) |> to_table() |> write_csv("parts.csv")
+let kind = col(ifnb.obs, "seurat_annotations")
+let sums = sc.summed_expression(ifnb, range(0, ifnb.n_cells) |> map(|i| f"{stim[i]}_{kind[i]}"))
+let isg15 = index_of(ifnb.genes, "ISG15")
+colnames(sums) |> filter(|c| c != "gene") |> sort() |> map(|c| {sample: c, counts: sum(col(sums, c)), "ISG15": col(sums, c)[isg15]}) |> to_table() |> write_csv("sums.csv")
+
+# Draw the common plots.
+let place = cells.umap
+let three = ["LYZ", "CCL5", "IL32"]
+sc.seurat_dim_plot(cells.pca_scores, type, "", {order: types, width: 750, height: 600}) |> save_png("components.png")
+sc.seurat_feature_plot(place, gene, "MS4A1", {axis: "umap", width: 700, height: 600}) |> save_png("gene.png")
+sc.seurat_scatters([[gene, score(1)], [gene, level("CD3D")]], [["MS4A1", "PC_1"], ["MS4A1", "CD3D"]], {groups: type, order: types, width: 1300, height: 500}) |> save_png("scatter.png")
+let of_cell = |name| sc.cell_values(whole, name)
+sc.seurat_scatter(of_cell("AGTCTACTAGGGTG"), of_cell("CACAGATGGTTTCT"), "AGTCTACTAGGGTG", "CACAGATGGTTTCT", {height: 600, jitter: true}) |> save_png("cells.png")
+sc.seurat_violin_plots(three |> map(level), type, three, {order: types, width: 1300, height: 600}) |> save_png("violins.png")
+sc.seurat_ridge_plots(three |> map(level), type, three, {order: types, width: 1500, height: 900}) |> save_png("ridges.png")
+sc.seurat_blend_plot(place, gene, level("CD79A"), ["MS4A1", "CD79A"], {axis: "umap", width: 1500, height: 450}) |> save_png("two-genes.png")
+sc.seurat_dim_plot(place, type, "2,700 PBMCs clustered using Seurat and viewed\non a two-dimensional UMAP", {axis: "umap", order: types, title_align: "left", width: 750, height: 600}) |> save_png("titled.png")
+let dark = {background: "black", ink: "white", axis_width: 2.96, tick_mark_color: "black", legend_key_height: 15.75}
+draw(place, type, {order: types, width: 750, style: dark}) |> save_png("dark.png")
+
+# Use genes and proteins side by side.
+untar("data/cbmc.SeuratData_3.1.4.tar.gz", "data/cbmc")
+let rna = sc.normalize(sc.load_seurat("data/cbmc/cbmc.rda"))
+let proteins = sc.normalize(sc.load_seurat("data/cbmc/cbmc.rda", "ADT"), 10000, "CLR")
+let cd3e = sc.gene_values(rna, "CD3E")
+let cd3 = sc.gene_values(proteins, "CD3")
+range(0, 10) |> map(|i| {cell: rna.barcodes[i], "CD3E": cd3e[i], "CD3": cd3[i]}) |> to_table() |> write_csv("both.csv")
+sc.seurat_scatter(cd3e, cd3, "rna_CD3E", "adt_CD3", {groups: rna.barcodes |> map(|_| "cbmc"), width: 750, height: 600}) |> save_png("protein.png")

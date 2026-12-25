@@ -1,0 +1,55 @@
+# Bringing seven technologies together.
+import "singlecell" as sc
+
+let sizes = |found| { let of = found |> map(|c| str(c))
+    let by = frequencies(of)
+    unique(of) |> map(|g| {group: g, cells: by[g]}) |> to_table() }
+let numbers = |found| range(0, len(unique(found))) |> map(|k| str(k))
+
+# Load cells measured with seven technologies.
+untar("data/pbmcsca.SeuratData_3.0.0.tar.gz", "data/pbmcsca")
+let loaded = sc.load_seurat("data/pbmcsca/pbmcsca.rda")
+let rich = cell_qc(loaded.matrix, loaded.genes)
+let many = range(0, loaded.n_cells) |> filter(|i| rich[i].n_genes > 1000)
+let cells = sc.normalize(sc_subset_cells(loaded, many))
+let method = col(cells.obs, "Method")
+let type = col(cells.obs, "CellType")
+println(f"{cells.n_genes} genes in {cells.n_cells} cells")
+sizes(method) |> write_csv("methods.csv")
+
+# Group the cells without bringing the technologies together.
+let variable = sc.variable_genes_by_sample(cells, method)
+range(0, 10) |> map(|i| {gene: variable.hvg_genes[i], rank: i + 1}) |> to_table() |> write_csv("variable_genes.csv")
+let reduced = sc.run_pca(sc.scale(variable), 50, true)
+range(1, 21) |> map(|k| {component: k, stdev: sqrt(reduced.pca.explained_variance[k - 1])}) |> to_table() |> write_csv("components.csv")
+let grouped = |obj| sc.run_umap(sc.cluster_louvain(sc.neighbors(obj, 20, true, 30, true), 20, 2.0, {group_singletons: true}), 30, 30, 0.3, 42, true)
+let apart = grouped(reduced)
+sizes(apart.clusters) |> write_csv("groups_apart.csv")
+sc.seurat_dim_plots(apart.umap, [method, type], ["Method", "CellType"], {axis: "umapunintegrated", width: 1400}) |> save_png("apart.png")
+
+# Bring the technologies together in three ways.
+let ways = {
+    cca: sc.integrate_layers(reduced, method),
+    rpca: sc.integrate_layers(reduced, method, {method: "rpca"}),
+    harmony: sc.integrate_harmony(reduced, method).integrated_embedding
+}
+let spread = |way, name| { let of = |k| stdev(row(transpose(matrix(ways[way])), k))
+    {way: name, first: of(0), second: of(1), third: of(2)} }
+[spread("cca", "CCA"), spread("rpca", "RPCA"), spread("harmony", "Harmony")] |> to_table() |> write_csv("ways.csv")
+
+# Group the cells again and compare.
+let again = {}
+for way in ["cca", "rpca", "harmony"] {
+    let made = grouped({...reduced, integrated_embedding: matrix(ways[way])})
+    again[way] = {clusters: made.clusters, umap: made.umap}
+    sizes(made.clusters) |> write_csv(f"groups_{way}.csv")
+    sc.seurat_dim_plots(made.umap, [method, type, made.clusters], ["Method", "CellType", f"{way}_clusters"], {axis: f"umap{way}", orders: [nil, nil, numbers(made.clusters)], width: 1800}) |> save_png(f"{way}.png")
+}
+let cd8 = sc.gene_values(cells, "CD8A")
+let violin = |found, title| sc.seurat_violin_plots([cd8], found, [title], {width: 533, height: 500})
+plot_grid([violin(apart.clusters, "CD8A - Unintegrated Clusters"), violin(again.cca.clusters, "CD8A - CCA Clusters"), violin(again.harmony.clusters, "CD8A - Harmony Clusters")], {columns: 3, gap: 0, tight: true, panel_labels: ["", "", ""], width: 1600, height: 500}) |> save_png("violins.png")
+let one_map = |map_of, axis| sc.seurat_dim_plot(map_of, again.cca.clusters, "cca_clusters", {axis: axis, order: numbers(again.cca.clusters), width: 533, height: 500})
+plot_grid([one_map(apart.umap, "umapunintegrated"), one_map(again.rpca.umap, "umaprpca"), one_map(again.harmony.umap, "umapharmony")], {columns: 3, gap: 0, tight: true, panel_labels: ["", "", ""], width: 1600, height: 500}) |> save_png("three-maps.png")
+
+# Join the layers again.
+println(f"{cells.n_cells} cells stay one object; the ways are kept beside each other: {join(keys(ways), ", ")}")

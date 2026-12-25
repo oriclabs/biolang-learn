@@ -1,0 +1,231 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-25",
+      "version": "1.9.1",
+      "build": "rds-wrappers cdb01228",
+      "system": "win32 x64",
+      "inputs": "70b9bbf55f6a592c",
+      "seconds": 256.4,
+      "output": "30672 cells in the reference: 17009 genes and 25 proteins\nTable: 8 rows x 4 cols\n donor     | cells | anchors | median_score      \n <str>     | <int> | <int>   | <dbl>             \n ----------+-------+---------+-------------------\n MantonBM1 | 5000  | 11323   | 0.8905783318075227\n MantonBM2 | 5000  | 10770   | 0.9465464208504183\n MantonBM3 | 5000  | 9890    | 0.8096155606326008\n MantonBM4 | 5000  | 12693   | 0.9879306677580837\n MantonBM5 | 5000  | 11204   | 0.9517233112985728\n MantonBM6 | 5000  | 11883   | 0.914596044464739 \n MantonBM7 | 5000  | 11524   | 0.8990505591262974\n MantonBM8 | 5000  | 10611   | 0.8305122071169388",
+      "tables": "52a87efa56113422"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-25",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "71506f6a1de3bd32",
+      "seconds": 233.6,
+      "output": "",
+      "tables": "7d607295257401a4"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "reference_types.csv",
+        "column": "cells",
+        "rows": 27,
+        "same": 27,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "stdev",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.689471059863772e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "donors.csv",
+        "column": "cells",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "donors.csv",
+        "column": "anchors",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.0013884068031933356,
+        "worst": {
+          "row": "MantonBM6",
+          "ours": 11883,
+          "theirs": 11915
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "donors.csv",
+        "column": "median_score",
+        "rows": 8,
+        "same": 1,
+        "share": 0.125,
+        "typical": 0.00221375703249179,
+        "worst": {
+          "row": "MantonBM3",
+          "ours": 0.8096155606326008,
+          "theirs": 0.813441071074906
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "predicted_types.csv",
+        "column": "cells",
+        "rows": 27,
+        "same": 15,
+        "share": 0.5555555555555556,
+        "typical": 0.0008,
+        "worst": {
+          "row": "CD8 Memory_1",
+          "ours": 449,
+          "theirs": 442
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "predicted_types.csv",
+        "column": "score",
+        "rows": 27,
+        "same": 15,
+        "share": 0.5555555555555556,
+        "typical": 0.000825502048380323,
+        "worst": {
+          "row": "gdT",
+          "ours": 0.617096922746896,
+          "theirs": 0.614668969951268
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "proteins.csv",
+        "column": "CD45RA",
+        "rows": 6,
+        "same": 4,
+        "share": 0.6666666666666666,
+        "typical": 0.0005773016605221346,
+        "worst": {
+          "row": "CD16 Mono",
+          "ours": 1.9368370423746104,
+          "theirs": 1.94188181014127
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "proteins.csv",
+        "column": "CD16",
+        "rows": 6,
+        "same": 4,
+        "share": 0.6666666666666666,
+        "typical": 0.0006717679692894581,
+        "worst": {
+          "row": "CD8 Naive",
+          "ours": 0.5422852495296699,
+          "theirs": 0.541420056607076
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "proteins.csv",
+        "column": "CD161",
+        "rows": 6,
+        "same": 4,
+        "share": 0.6666666666666666,
+        "typical": 0.0008197138937457652,
+        "worst": {
+          "row": "CD8 Naive",
+          "ours": 0.24709243875160133,
+          "theirs": 0.246690726555618
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      }
+    ]
+  },
+  "figures": {
+    "reference.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/reference.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-reference.png"
+      }
+    },
+    "two-donors.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/two-donors.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-two-donors.png"
+      }
+    },
+    "all-donors.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/all-donors.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-all-donors.png"
+      }
+    },
+    "genes.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/genes.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-genes.png"
+      }
+    },
+    "scores.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/scores.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-scores.png"
+      }
+    },
+    "proteins.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/proteins.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-proteins.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-25",
+    "inputs": "8ee71db9c1f9a866"
+  },
+  "problems": []
+}

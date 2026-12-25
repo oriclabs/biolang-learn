@@ -1,0 +1,178 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-25",
+      "version": "1.9.1",
+      "build": "rds-wrappers 279e06ea",
+      "system": "win32 x64",
+      "inputs": "e0bdb93bf8e32ce4",
+      "seconds": 210.6,
+      "output": "10412 cells with 36601 genes and 108377 peaks\n1286 genes with an activity in 10412 cells\n23964 anchors; 9311 of 10412 cells named as they should be\nTable: 2 rows x 3 cols\n named | cells | median_score      \n <str> | <int> | <dbl>             \n ------+-------+-------------------\n right | 9311  | 0.8906480589412238\n wrong | 1101  | 0.5761444420651743",
+      "tables": "06d746f0cf2a6b85"
+    },
+    "seurat": {
+      "state": "RAN",
+      "date": "2026-12-25",
+      "version": "6.0.1",
+      "system": "win32 x64",
+      "inputs": "5dc9ee93f1936c1a",
+      "seconds": 328.3,
+      "output": "1286 genes with an activity in 10412 cells\n23964 anchors; 9311 of 10412 cells named as they should be",
+      "tables": "0e0f103f4e9d7fd5"
+    }
+  },
+  "comparisons": {
+    "seurat": [
+      {
+        "table": "types.csv",
+        "column": "cells",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "genes",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 2.075544670896503e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "peaks",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 3.881769900148061e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "activity.csv",
+        "column": "fragments",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "activity.csv",
+        "column": "cells",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "right.csv",
+        "column": "cells",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "right.csv",
+        "column": "right",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "right.csv",
+        "column": "share",
+        "rows": 19,
+        "same": 19,
+        "share": 1,
+        "typical": 3.5107052400308996e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "cells",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "scores.csv",
+        "column": "median_score",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.780961909372545e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "together.csv",
+        "column": "stdev",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.632752192514348e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "apart.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/apart.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-apart.png"
+      }
+    },
+    "named.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/named.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-named.png"
+      }
+    },
+    "right.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/right.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-right.png"
+      }
+    },
+    "together.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/together.png"
+      },
+      "seurat": {
+        "state": "SAVED",
+        "file": "figures/seurat-together.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-25",
+    "inputs": "fee4665940239aca"
+  },
+  "problems": []
+}

@@ -1,0 +1,290 @@
+{
+  "schema": 3,
+  "id": "seurat-a-reference-of-genes-and-proteins",
+  "type": "lesson",
+  "title": "A reference of genes and proteins names new cells",
+  "summary": "40,000 bone marrow cells of eight donors get their types, places and guessed proteins from one reference, with Seurat's numbers.",
+  "category": "Single cell",
+  "tags": [
+    "single-cell",
+    "CITE-seq",
+    "reference mapping",
+    "label transfer",
+    "Seurat"
+  ],
+  "level": "Advanced",
+  "minutes": 45,
+  "needs": [
+    "The lesson Which kind of data should a cell trust?"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Needs BioLang 1.10. BioLang and the Seurat reference only so far: the SDK programs follow after one SDK build, as for every lesson of this course.",
+  "series": {
+    "id": "seurat-guides",
+    "title": "Seurat's guides",
+    "order": 17
+  },
+  "source": {
+    "title": "Multimodal reference mapping",
+    "authors": "Seurat authors",
+    "url": "https://satijalab.org/seurat/articles/multimodal_reference_mapping",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/satijalab/seurat/blob/main/LICENSE.md",
+    "changed": "The steps, their settings and the plots are the guide's. Its first example needs a reference of 162,000 cells and is left out; the way it goes is the same. The text, the tables, the exercises and the BioLang code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/bmcite.SeuratData_0.3.0.tar.gz",
+      "title": "30,672 bone marrow cells with genes and proteins",
+      "url": "https://seurat.nygenome.org/src/contrib/bmcite.SeuratData_0.3.0.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 104592412,
+      "sha256": "84ed0f3cd6c94c79e1ba4fc65c408238e83bd89e53b9b2132799dd41a8f767f8"
+    },
+    {
+      "path": "data/hcabm40k.SeuratData_3.0.0.tar.gz",
+      "title": "40,000 bone marrow cells of eight donors",
+      "url": "https://seurat.nygenome.org/src/contrib/hcabm40k.SeuratData_3.0.0.tar.gz",
+      "page": "https://github.com/satijalab/seurat-data",
+      "bytes": 84136884,
+      "sha256": "03cefafb04f132a73a93e530e48a9853217a08ba8f22636159bdbf6e5df179a6"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "r": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "javascript": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dart": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "dotnet": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "go": "Written after the next SDK build: this course is done in BioLang and the reference first.",
+    "c": "Written after the next SDK build: this course is done in BioLang and the reference first."
+  },
+  "references": [
+    {
+      "id": "seurat",
+      "name": "R",
+      "tool": "Seurat 6.0.1",
+      "file": "reference/seurat.R",
+      "run": "Rscript seurat.R",
+      "made": "The guide's own code, with the tables written by us",
+      "differences": [
+        {
+          "tables": [
+            "donors.csv"
+          ],
+          "columns": [
+            "anchors",
+            "median_score"
+          ],
+          "reason": "SEARCH",
+          "least": 0
+        },
+        {
+          "tables": [
+            "predicted_types.csv"
+          ],
+          "columns": [
+            "cells",
+            "score"
+          ],
+          "reason": "SEARCH",
+          "least": 0
+        },
+        {
+          "tables": [
+            "proteins.csv"
+          ],
+          "columns": [
+            "CD45RA",
+            "CD16",
+            "CD161"
+          ],
+          "reason": "SEARCH",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Multimodal reference mapping",
+      "url": "https://github.com/satijalab/seurat/blob/2fee3a4edca6406110483bf0cbb8acc193b32584/vignettes/multimodal_reference_mapping.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Seurat"
+    ],
+    "rows": [
+      [
+        "Graph kept in a saved object",
+        "sc.seurat_graph(file, \"wsnn\")",
+        "object[[\"wsnn\"]]"
+      ],
+      [
+        "Map from kept neighbours",
+        "sc.umap_from_neighbors(object, near)",
+        "RunUMAP(object, nn.name = \"weighted.nn\", return.model = TRUE)"
+      ],
+      [
+        "Supervised components",
+        "sc.run_spca({...object, knn: graph}, 50)",
+        "RunSPCA(object, graph = \"wsnn\")"
+      ],
+      [
+        "Anchors",
+        "sc.transfer_anchors(reference, query, {dims: 50})",
+        "FindTransferAnchors(reference, query, reference.reduction = \"spca\", k.filter = NA)"
+      ],
+      [
+        "Names, places and proteins",
+        "sc.transfer_labels, sc.place_on_umap, sc.transfer_values",
+        "MapQuery(anchorset, query, reference, refdata)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "reference_types.csv",
+      "rows": "types",
+      "what": "Cells of each type in the reference",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "Spread of the supervised components",
+      "columns": [
+        "stdev"
+      ]
+    },
+    {
+      "file": "donors.csv",
+      "rows": "donors",
+      "what": "Anchors and scores of each donor",
+      "columns": [
+        "cells",
+        "anchors",
+        "median_score"
+      ]
+    },
+    {
+      "file": "predicted_types.csv",
+      "rows": "types",
+      "what": "Types given to the new cells",
+      "columns": [
+        "cells",
+        "score"
+      ]
+    },
+    {
+      "file": "proteins.csv",
+      "rows": "types",
+      "what": "Guessed proteins in six types",
+      "columns": [
+        "CD45RA",
+        "CD16",
+        "CD161"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "reference.png",
+      "what": "The reference, coloured by type",
+      "step": "Load the reference and draw its map.",
+      "references": {
+        "seurat": "reference.png"
+      },
+      "numbers": "reference_types.csv"
+    },
+    {
+      "file": "two-donors.png",
+      "what": "Two donors on the reference's map",
+      "step": "Map the cells of eight donors.",
+      "references": {
+        "seurat": "two-donors.png"
+      },
+      "numbers": "donors.csv"
+    },
+    {
+      "file": "all-donors.png",
+      "what": "All eight donors",
+      "step": "Look at all donors together.",
+      "references": {
+        "seurat": "all-donors.png"
+      },
+      "numbers": "predicted_types.csv"
+    },
+    {
+      "file": "genes.png",
+      "what": "Three marker genes",
+      "step": "Look at all donors together.",
+      "references": {
+        "seurat": "genes.png"
+      },
+      "numbers": "predicted_types.csv"
+    },
+    {
+      "file": "scores.png",
+      "what": "Scores of three types",
+      "step": "Look at all donors together.",
+      "references": {
+        "seurat": "scores.png"
+      },
+      "numbers": "predicted_types.csv"
+    },
+    {
+      "file": "proteins.png",
+      "what": "Three guessed proteins",
+      "step": "Look at all donors together.",
+      "references": {
+        "seurat": "proteins.png"
+      },
+      "numbers": "proteins.csv"
+    }
+  ],
+  "columns": {
+    "type": "Type",
+    "cells": "Cells",
+    "component": "Component",
+    "stdev": "Standard deviation",
+    "donor": "Donor",
+    "anchors": "Anchors",
+    "median_score": "Median score",
+    "score": "Mean score",
+    "CD45RA": "Mean CD45RA",
+    "CD16": "Mean CD16",
+    "CD161": "Mean CD161"
+  },
+  "checks": [
+    {
+      "what": "Cells in the reference",
+      "pattern": "(\\d+) cells in the reference"
+    }
+  ],
+  "explained": [
+    "**What is the same.** The reference's types, its map and the supervised components (to 13 digits), and every step of the mapping: given Seurat's own coordinates, BioLang finds exactly its 11,343 anchors for the first donor.",
+    "**The anchors and the names.** The neighbours are looked for with a quick search that does not find every one, and which ones it misses depends on the last digits of its input. When we changed Seurat's own input in the 8th digit, 2 % of its anchors for that donor were others. BioLang's differ by as much. In the end the types of all donors together hold the same number of cells within 0.1 % of the 40,000.",
+    "**The figures.** The names in the figure of all donors stand a little differently: R moves them apart by chance."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "CD8 Memory_1, 0.49",
+      "MantonBM6, 1.3 %",
+      "3648 cells"
+    ]
+  }
+}
