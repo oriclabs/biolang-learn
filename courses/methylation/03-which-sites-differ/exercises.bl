@@ -1,0 +1,35 @@
+# The answers to the exercises, worked out.
+# Sites with enough reads: how many of them say methylated (a C was read) and how many say not (a T).
+let read_calls = |name, least| read_tsv(f"data/{name}.myCpG.txt") |> filter(|r| r.coverage >= least)
+    |> mutate("cs", |r| floor(r.coverage * r.freqC / 100 + 0.5)) |> mutate("ts", |r| floor(r.coverage * r.freqT / 100 + 0.5))
+let names = ["test1", "test2", "control1", "control2"]
+# Sites that all four samples have, each with its place and strand.
+let samples = names |> map(|n| read_calls(n, 10)) |> collect()
+let by_site = samples |> map(|s| {
+    let r = {}
+    for x in s { r[x.chrBase + x.strand] = x }
+    r
+}) |> collect()
+let shared = samples[0] |> filter(|x| all(by_site, |s| has_key(s, x.chrBase + x.strand))) |> arrange("base")
+let keys = shared |> map(|x| x.chrBase + x.strand) |> collect()
+let calls = keys |> map(|k| by_site |> map(|s| s[k]) |> collect()) |> collect()
+# The logarithm of the chance of these reads if a share of them is methylated.
+let likelihood = |t, share| sum(range(0, 4) |> map(|i| {
+    let [c, n, s] = [t["cs"][i], t["n"][i], share[i]]
+    (if c == 0 then 0.0 else c * log(s)) + (if c == n then 0.0 else (n - c) * log(1 - s))
+}) |> collect())
+# Is a model with the group better than one without? Each site is a small table of four samples.
+let group = [1, 1, 0, 0]
+let test_site = |four| {
+    let t = table({cs: four |> map(|x| x.cs) |> collect(), n: four |> map(|x| x.cs + x.ts) |> collect(), group: group})
+    let [a, b] = [sum(slice(t["cs"], 0, 2)) / sum(slice(t["n"], 0, 2)), sum(slice(t["cs"], 2)) / sum(slice(t["n"], 2))]
+    let gain = likelihood(t, [a, a, b, b]) - likelihood(t, range(0, 4) |> map(|_| sum(t["cs"]) / sum(t["n"])) |> collect())
+    {difference: 100 * (a - b), chi2: max([2 * gain, 0]), p: pchisq(max([2 * gain, 0]), 1, {tail: "upper"})}
+}
+let results = calls |> map(test_site) |> collect() |> table() |> mutate("site", keys) |> mutate("base", shared["base"])
+# The share of sites without a difference, as the guide estimates it.
+let unchanged = 0.592173
+let results = results |> mutate("q", p_adjust(results["p"], "bh") |> map(|q| q * unchanged) |> collect())
+println(f"1. {count_if(results["p"], |p| p < 0.05 / nrow(results))}")
+println(f"2. {count_if(results["q"], |q| q < 0.05)}")
+println(f"3. {mean(results["difference"]):.1f}")

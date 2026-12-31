@@ -1,0 +1,243 @@
+{
+  "schema": 3,
+  "id": "methylation-which-sites-differ",
+  "type": "lesson",
+  "title": "Which sites differ?",
+  "summary": "A test for each of 963 sites, q-values, and a look at the replicates that puts the result in doubt.",
+  "category": "Statistics",
+  "tags": [
+    "Methylation",
+    "Bisulfite sequencing",
+    "Statistics"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson Do samples agree?"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "methylation",
+    "title": "DNA methylation",
+    "order": 3
+  },
+  "source": {
+    "title": "methylKit: User Guide",
+    "authors": "Altuna Akalin and others",
+    "url": "https://bioconductor.org/packages/release/bioc/vignettes/methylKit/inst/doc/methylKit.html",
+    "licence": "Artistic-2.0",
+    "licenceUrl": "https://opensource.org/license/artistic-2-0",
+    "changed": "The lesson follows a part of the guide: the same data, limits and comparisons in the same order. The exercises are ours, and so are the steps that say so. The text and all the code are ours, and the numbers the guide prints for these steps are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/test1.myCpG.txt",
+      "title": "Calls of the first test sample",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/test1.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 89437,
+      "sha256": "f823f0eebd6ec44994c28882c1b7d16ea21eaf32ee49c93a1a149c5096b5b54e"
+    },
+    {
+      "path": "data/test2.myCpG.txt",
+      "title": "Calls of the second test sample",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/test2.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 93574,
+      "sha256": "23a2f3e746a06de4b80a24349ba36aef61a5a81c4232cd01a794bff181d54d29"
+    },
+    {
+      "path": "data/control1.myCpG.txt",
+      "title": "Calls of the first control",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/control1.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 111285,
+      "sha256": "49f51ccc456330138ee3369e52935dd64d5680ad40c103567fffe8eabcfcc55a"
+    },
+    {
+      "path": "data/control2.myCpG.txt",
+      "title": "Calls of the second control",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/control2.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 79413,
+      "sha256": "a5035d47811e8eed891b8e2aea6bce31445f7020a20f2ce6914134f50bb5f3a1"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the guide",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the guide",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Logistic regression on counts",
+        "glm(\"cs ~ group\", t, {family: \"binomial\", trials: \"n\"})",
+        "glm(cbind(cs, ts) ~ group, family = binomial)",
+        "likelihood ratio with numpy"
+      ],
+      [
+        "Adjust p-values",
+        "p_adjust(p, \"bh\")",
+        "p.adjust(p, \"BH\")",
+        "stats.false_discovery_control(p)"
+      ],
+      [
+        "Upper end of F",
+        "pf(x, 1, 2, {tail: \"upper\"})",
+        "pf(x, 1, 2, lower.tail = FALSE)",
+        "stats.f.sf(x, 1, 2)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "best.csv",
+      "rows": "sites",
+      "what": "The 20 smallest p-values",
+      "columns": [
+        "difference",
+        "p",
+        "q"
+      ]
+    },
+    {
+      "file": "rules.csv",
+      "rows": "rules",
+      "what": "Sites that differ by three rules",
+      "columns": [
+        "more",
+        "less"
+      ]
+    },
+    {
+      "file": "agreement.csv",
+      "rows": "numbers",
+      "what": "Scatter within the groups",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "strict.csv",
+      "rows": "rules",
+      "what": "Sites with and without the scatter",
+      "columns": [
+        "sites"
+      ]
+    },
+    {
+      "file": "windows.csv",
+      "rows": "samples",
+      "what": "Windows of each sample",
+      "columns": [
+        "windows",
+        "sites",
+        "share"
+      ]
+    },
+    {
+      "file": "window-tests.csv",
+      "rows": "windows",
+      "what": "A test for each window",
+      "columns": [
+        "difference",
+        "p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the guide prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "volcano.svg",
+      "what": "Difference and q-value of each site",
+      "step": "Test all sites",
+      "references": {
+        "ggplot2": "volcano.svg",
+        "pandas-scipy": "volcano.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "site": "Site",
+    "difference": "Difference (points)",
+    "p": "p-value",
+    "q": "q-value",
+    "rule": "Rule",
+    "more": "More methylated",
+    "less": "Less methylated",
+    "what": "What",
+    "value": "Value",
+    "sites": "Sites",
+    "sample": "Sample",
+    "windows": "Windows",
+    "share": "Methylated (%)",
+    "start": "Start",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the guide",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "142",
+      "317",
+      "0.5"
+    ]
+  }
+}

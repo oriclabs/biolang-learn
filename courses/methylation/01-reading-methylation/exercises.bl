@@ -1,0 +1,9 @@
+# The answers to the exercises, worked out.
+# Sites with enough reads: how many of them say methylated (a C was read) and how many say not (a T).
+let read_calls = |name, least| read_tsv(f"data/{name}.myCpG.txt") |> filter(|r| r.coverage >= least)
+    |> mutate("cs", |r| floor(r.coverage * r.freqC / 100 + 0.5)) |> mutate("ts", |r| floor(r.coverage * r.freqT / 100 + 0.5))
+let names = ["test1", "test2", "control1", "control2"]
+println(f"1. {nrow(read_calls("test1", 100))}")
+let one = read_calls("control1", 10)
+println(f"2. {100 * sum(one["cs"]) / (sum(one["cs"]) + sum(one["ts"])):.1f}%")
+println(f"3. {count_if(one["strand"], |s| s == "F")}")

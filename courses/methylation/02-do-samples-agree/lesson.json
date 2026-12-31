@@ -1,0 +1,257 @@
+{
+  "schema": 3,
+  "id": "methylation-do-samples-agree",
+  "type": "lesson",
+  "title": "Do samples agree?",
+  "summary": "Compare the same 963 sites in four samples with correlation, a tree and principal components, and ask about batches.",
+  "category": "Statistics",
+  "tags": [
+    "Methylation",
+    "Bisulfite sequencing",
+    "Statistics"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lesson Reading methylation"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "methylation",
+    "title": "DNA methylation",
+    "order": 2
+  },
+  "source": {
+    "title": "methylKit: User Guide",
+    "authors": "Altuna Akalin and others",
+    "url": "https://bioconductor.org/packages/release/bioc/vignettes/methylKit/inst/doc/methylKit.html",
+    "licence": "Artistic-2.0",
+    "licenceUrl": "https://opensource.org/license/artistic-2-0",
+    "changed": "The lesson follows a part of the guide: the same data, limits and comparisons in the same order. The exercises are ours, and so are the steps that say so. The text and all the code are ours, and the numbers the guide prints for these steps are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/test1.myCpG.txt",
+      "title": "Calls of the first test sample",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/test1.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 89437,
+      "sha256": "f823f0eebd6ec44994c28882c1b7d16ea21eaf32ee49c93a1a149c5096b5b54e"
+    },
+    {
+      "path": "data/test2.myCpG.txt",
+      "title": "Calls of the second test sample",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/test2.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 93574,
+      "sha256": "23a2f3e746a06de4b80a24349ba36aef61a5a81c4232cd01a794bff181d54d29"
+    },
+    {
+      "path": "data/control1.myCpG.txt",
+      "title": "Calls of the first control",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/control1.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 111285,
+      "sha256": "49f51ccc456330138ee3369e52935dd64d5680ad40c103567fffe8eabcfcc55a"
+    },
+    {
+      "path": "data/control2.myCpG.txt",
+      "title": "Calls of the second control",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/control2.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 79413,
+      "sha256": "a5035d47811e8eed891b8e2aea6bce31445f7020a20f2ce6914134f50bb5f3a1"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the guide",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the guide",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Correlation",
+        "cor_matrix(m)",
+        "cor(m)",
+        "np.corrcoef(m.T)"
+      ],
+      [
+        "Tree of samples",
+        "cluster_tree(d, {distance: \"given\", linkage: \"ward.D\"})",
+        "hclust(d, \"ward.D\")",
+        "hierarchy.linkage(sqrt(d), \"ward\")"
+      ],
+      [
+        "Principal components",
+        "pca(m, 4)",
+        "prcomp(m, scale. = TRUE)",
+        "np.linalg.svd(m)"
+      ],
+      [
+        "Two groups by rank",
+        "wilcoxon(a, b)",
+        "wilcox.test(a, b)",
+        "stats.mannwhitneyu(a, b)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "sites.csv",
+      "rows": "samples",
+      "what": "Sites of each sample and of all",
+      "columns": [
+        "sites"
+      ]
+    },
+    {
+      "file": "alike.csv",
+      "rows": "samples",
+      "what": "Correlation of the samples",
+      "columns": [
+        "test1",
+        "test2",
+        "control1",
+        "control2"
+      ]
+    },
+    {
+      "file": "joins.csv",
+      "rows": "joins",
+      "what": "The joins of the tree",
+      "columns": [
+        "height",
+        "samples"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "Differences each component explains",
+      "columns": [
+        "percent"
+      ]
+    },
+    {
+      "file": "linked.csv",
+      "rows": "components",
+      "what": "Components against batch and age",
+      "columns": [
+        "batch_p",
+        "age_p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the guide prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pairs.svg",
+      "what": "Methylation of two samples against each other",
+      "step": "How alike are the samples?",
+      "references": {
+        "ggplot2": "pairs.svg",
+        "pandas-scipy": "pairs.svg"
+      }
+    },
+    {
+      "file": "components.svg",
+      "what": "Differences each component explains",
+      "step": "What separates them?",
+      "references": {
+        "ggplot2": "components.svg",
+        "pandas-scipy": "components.svg"
+      }
+    },
+    {
+      "file": "places.svg",
+      "what": "The samples on components 2 and 3",
+      "step": "What separates them?",
+      "references": {
+        "ggplot2": "places.svg",
+        "pandas-scipy": "places.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "samples": "Samples",
+    "sites": "Sites",
+    "sample": "Sample",
+    "test1": "test1",
+    "test2": "test2",
+    "control1": "control1",
+    "control2": "control2",
+    "step": "Join",
+    "height": "Height",
+    "component": "Component",
+    "percent": "Percent",
+    "batch_p": "p-value of the batch",
+    "age_p": "p-value of the age",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the guide",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1304",
+      "9",
+      "0.86"
+    ]
+  }
+}

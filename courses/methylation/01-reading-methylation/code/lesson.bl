@@ -1,0 +1,78 @@
+# Reading methylation: from counts of C and T to the share of a site that is methylated.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# What is in a file of calls?
+# Sites with enough reads: how many of them say methylated (a C was read) and how many say not (a T).
+let read_calls = |name, least| read_tsv(f"data/{name}.myCpG.txt") |> filter(|r| r.coverage >= least)
+    |> mutate("cs", |r| floor(r.coverage * r.freqC / 100 + 0.5)) |> mutate("ts", |r| floor(r.coverage * r.freqT / 100 + 0.5))
+let names = ["test1", "test2", "control1", "control2"]
+println(read_tsv("data/test1.myCpG.txt") |> take(5))
+let samples = names |> map(|n| {name: n, sites: read_calls(n, 10)}) |> collect()
+let sizes = samples |> map(|s| {sample: s.name, sites: nrow(s.sites), reads: sum(s.sites["coverage"]), median_reads: median(s.sites["coverage"])}) |> collect() |> table()
+println(sizes)
+write_csv(sizes, "samples.csv")
+
+# How methylated are the sites?
+let share_of = |sites| sites |> map(|r| 100 * r.cs / r.coverage) |> collect()
+let shares = share_of(samples[1].sites)
+let spread = samples |> map(|s| {
+    let x = share_of(s.sites)
+    {sample: s.name, quarter: quantile(x, 0.25), median: median(x), mean: mean(x), three_quarters: quantile(x, 0.75), below_20: 100 * count_if(x, |v| v < 20) / len(x), above_80: 100 * count_if(x, |v| v > 80) / len(x)}
+}) |> collect() |> table()
+println(spread)
+write_csv(spread, "shares.csv")
+let bin_of = |x| floor(min([x, 99.999]) / 5)
+let bins = samples |> flat_map(|s| {
+    let own = share_of(s.sites) |> map(bin_of) |> collect()
+    range(0, 20) |> map(|b| {bin: s.name + " " + str(5 * b), sample: s.name, share: 5 * b + 2.5, percent: 100 * count_if(own, |o| o == b) / len(own)}) |> collect()
+}) |> collect() |> table()
+write_csv(bins, "bins.csv")
+draw(bins, {x: "share", y: "percent", xlabel: "methylated reads (%)", ylabel: "sites (%)", facet_by: "sample", facet_levels: names, facet_columns: 2, height: 400, layers: [{geom: "col"}]}, "shares.svg")
+
+# How often was each site read?
+let depth = samples |> flat_map(|s| s.sites |> map(|r| {sample: s.name, reads: log10(r.coverage)}) |> collect()) |> collect() |> table()
+draw(depth, {x: "reads", xlabel: "log10 of reads", ylabel: "sites", facet_by: "sample", facet_levels: names, facet_columns: 2, height: 400, layers: [{geom: "histogram", binwidth: 0.1}]}, "reads.svg")
+
+# Which sites do we drop?
+let kept = samples |> map(|s| {
+    let limit = quantile(s.sites["coverage"], 0.999)
+    {sample: s.name, all: nrow(read_tsv(f"data/{s.name}.myCpG.txt")), ten_reads: nrow(s.sites), limit: limit, kept: count_if(s.sites["coverage"], |c| c <= limit)}
+}) |> collect() |> table()
+println(kept)
+write_csv(kept, "kept.csv")
+
+# Are these the numbers of the guide?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["test2: smallest", min(shares), "0.00"],
+    ["test2: first quartile", quantile(shares, 0.25), "20.00"],
+    ["test2: median", median(shares), "82.79"],
+    ["test2: mean", mean(shares), "63.17"],
+    ["test2: third quartile", quantile(shares, 0.75), "94.74"],
+    ["test2: largest", max(shares), "100.00"],
+    ["test2: 0 percent", quantile(shares, 0), "0.00000"],
+    ["test2: 10 percent", quantile(shares, 0.1), "0.00000"],
+    ["test2: 20 percent", quantile(shares, 0.2), "0.00000"],
+    ["test2: 30 percent", quantile(shares, 0.3), "48.38710"],
+    ["test2: 40 percent", quantile(shares, 0.4), "70.00000"],
+    ["test2: 50 percent", quantile(shares, 0.5), "82.78556"],
+    ["test2: 60 percent", quantile(shares, 0.6), "90.00000"],
+    ["test2: 70 percent", quantile(shares, 0.7), "93.33333"],
+    ["test2: 80 percent", quantile(shares, 0.8), "96.42857"],
+    ["test2: 90 percent", quantile(shares, 0.9), "100.00000"],
+    ["test2: 95 percent", quantile(shares, 0.95), "100.00000"],
+    ["test2: 99 percent", quantile(shares, 0.99), "100.00000"],
+    ["test2: 99.5 percent", quantile(shares, 0.995), "100.00000"],
+    ["test2: 99.9 percent", quantile(shares, 0.999), "100.00000"],
+    ["test2: 100 percent", quantile(shares, 1), "100.00000"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the guide")
