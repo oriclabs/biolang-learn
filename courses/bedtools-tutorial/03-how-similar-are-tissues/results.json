@@ -1,0 +1,905 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "d37ed20d86e71f3c",
+      "seconds": 3.3,
+      "output": "heart and heart: 0.50637\nheart and skin: 0.170995\nTable: 5 rows x 4 cols\n sample         | fBrain-DS14718      | fBrain-DS16302      | fHeart-DS15643     \n <str>          | <dbl>               | <dbl>               | <dbl>              \n ---------------+---------------------+---------------------+--------------------\n fBrain-DS14718 | 1.0                 | 0.3543412732734386  | 0.24054288784803837\n fBrain-DS16302 | 0.3543412732734386  | 1.0                 | 0.23157171416493516\n fHeart-DS15643 | 0.24054288784803837 | 0.23157171416493516 | 1.0                \n fHeart-DS15839 | 0.2200565473699486  | 0.20981335015674848 | 0.5014561082369654 \n fHeart-DS16621 | 0.22723453025844698 | 0.22611065061909577 | 0.612502458489061  \n\n[0.2844, 0.1568]\n[fIntestine_Sm-DS16712, fIntestine_Sm-DS18495, fIntestine_Sm-DS17808, fIntestine_Sm-DS16559, fIntestine_Sm-DS16822, fSkin_fibro_bicep_R-DS19745, fMuscle_leg-DS19158, fMuscle_arm-DS19053, fMuscle_back-DS18454, fMuscle_leg-DS19115, fStomach-DS17659, fKidney_renal_cortex_L-DS17550, fLung_R-DS15632, fLung_L-DS17154, fLung_L-DS18421, fHeart-DS15839, fHeart-DS15643, fHeart-DS16621, fBrain-DS14718, fBrain-DS16302]",
+      "tables": "691af57c932d2454"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "1adc100e66e39c6d",
+      "seconds": 158.7,
+      "output": "intersection\tunion\tjaccard\tn_intersections\n81269248\t160493950\t0.50637\t130852\nintersection\tunion\tjaccard\tn_intersections\n28076951\t164197278\t0.170995\t73261\nfBrain-DS14718\tfBrain-DS14718\t1\nfBrain-DS14718\tfBrain-DS16302\t0.354341\nfBrain-DS14718\tfHeart-DS15643\t0.240543\nfBrain-DS14718\tfHeart-DS15839\t0.220057\nfBrain-DS14718\tfHeart-DS16621\t0.227235",
+      "tables": "5cfac0fcff6c7d1c"
+    },
+    "bedtools": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.31.1",
+      "system": "win32 x64",
+      "inputs": "ab51141df68f03c0",
+      "seconds": 155,
+      "output": "intersection\tunion\tjaccard\tn_intersections\n81269248\t160493950\t0.50637\t130852\nintersection\tunion\tjaccard\tn_intersections\n28076951\t164197278\t0.170995\t73261\nfBrain-DS14718\tfBrain-DS14718\t1\nfBrain-DS14718\tfBrain-DS16302\t0.354341\nfBrain-DS14718\tfHeart-DS15643\t0.240543\nfBrain-DS14718\tfHeart-DS15839\t0.220057\nfBrain-DS14718\tfHeart-DS16621\t0.227235",
+      "tables": "5cfac0fcff6c7d1c"
+    },
+    "genomicranges": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.62.1",
+      "system": "win32 x64",
+      "inputs": "380007804356acf3",
+      "seconds": 128.9,
+      "output": "[1] 0.5063695\n[1] 0.1709952\n               fBrain-DS14718 fBrain-DS16302 fHeart-DS15643\nfBrain-DS14718      1.0000000      0.3543413      0.2405429\nfBrain-DS16302      0.3543413      1.0000000      0.2315717\nfHeart-DS15643      0.2405429      0.2315717      1.0000000\nfHeart-DS15839      0.2200565      0.2098134      0.5014561\nfHeart-DS16621      0.2272345      0.2261107      0.6125025\nComp.1 Comp.2 \n0.2844 0.1568 \n [1] \"fIntestine_Sm-DS16712\"          \"fIntestine_Sm-DS18495\"         \n [3] \"fIntestine_Sm-DS17808\"          \"fIntestine_Sm-DS16559\"         \n [5] \"fIntestine_Sm-DS16822\"          \"fSkin_fibro_bicep_R-DS19745\"   \n [7] \"fMuscle_leg-DS19158\"            \"fMuscle_arm-DS19053\"           \n [9] \"fMuscle_back-DS18454\"           \"fMuscle_leg-DS19115\"           \n[11] \"fStomach-DS17659\"               \"fKidney_renal_cortex_L-DS17550\"\n[13] \"fLung_R-DS15632\"                \"fLung_L-DS17154\"               \n[15] \"fLung_L-DS18421\"                \"fHeart-DS15839\"                \n[17] \"fHeart-DS15643\"                 \"fHeart-DS16621\"                \n[19] \"fBrain-DS14718\"                 \"fBrain-DS16302\"",
+      "tables": "b061f8495745e018"
+    },
+    "bioframe": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.8.0",
+      "system": "win32 x64",
+      "inputs": "f2dddc852e09c306",
+      "seconds": 39,
+      "output": "0.5063695422786965\n0.17099522806949333\n                fBrain-DS14718  fBrain-DS16302  fHeart-DS15643\nsample                                                        \nfBrain-DS14718        1.000000        0.354341        0.240543\nfBrain-DS16302        0.354341        1.000000        0.231572\nfHeart-DS15643        0.240543        0.231572        1.000000\nfHeart-DS15839        0.220057        0.209813        0.501456\nfHeart-DS16621        0.227235        0.226111        0.612502\n[0.2844 0.1568]\n['fIntestine_Sm-DS16712', 'fIntestine_Sm-DS18495', 'fIntestine_Sm-DS17808', 'fIntestine_Sm-DS16559', 'fIntestine_Sm-DS16822', 'fSkin_fibro_bicep_R-DS19745', 'fMuscle_leg-DS19158', 'fMuscle_arm-DS19053', 'fMuscle_back-DS18454', 'fMuscle_leg-DS19115', 'fStomach-DS17659', 'fKidney_renal_cortex_L-DS17550', 'fLung_R-DS15632', 'fLung_L-DS17154', 'fLung_L-DS18421', 'fHeart-DS15839', 'fHeart-DS15643', 'fHeart-DS16621', 'fBrain-DS14718', 'fBrain-DS16302']",
+      "tables": "c48993ec7fcd41d8"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "similarity.csv",
+        "column": "fBrain-DS14718",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000011166520723648358,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fBrain-DS16302",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000012267544289301279,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS15643",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000010184138712853807,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS15839",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.824724220580114e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS16621",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.369672712882782e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16559",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000011565124830840826,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16712",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 5.961788498274398e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16822",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000012033599451172358,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS17808",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000010627295963330898,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS18495",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.177784966161605e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fKidney_renal_cortex_L-DS17550",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.739812238000202e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_L-DS17154",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.862502773672027e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_L-DS18421",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.123729248416926e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_R-DS15632",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.561224181618133e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_arm-DS19053",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.264192218384727e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_back-DS18454",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.513903419529944e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_leg-DS19115",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.822690847038057e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_leg-DS19158",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.138859195805457e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fSkin_fibro_bicep_R-DS19745",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000014534309875223303,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fStomach-DS17659",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.104494052058154e-7,
+        "state": "MATCH"
+      }
+    ],
+    "bedtools": [
+      {
+        "table": "similarity.csv",
+        "column": "fBrain-DS14718",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000011166520723648358,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fBrain-DS16302",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000012267544289301279,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS15643",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000010184138712853807,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS15839",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.824724220580114e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS16621",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.369672712882782e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16559",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000011565124830840826,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16712",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 5.961788498274398e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16822",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000012033599451172358,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS17808",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000010627295963330898,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS18495",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.177784966161605e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fKidney_renal_cortex_L-DS17550",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.739812238000202e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_L-DS17154",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.862502773672027e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_L-DS18421",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.123729248416926e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_R-DS15632",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.561224181618133e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_arm-DS19053",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.264192218384727e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_back-DS18454",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.513903419529944e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_leg-DS19115",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.822690847038057e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_leg-DS19158",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.138859195805457e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fSkin_fibro_bicep_R-DS19745",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0.0000014534309875223303,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fStomach-DS17659",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.104494052058154e-7,
+        "state": "MATCH"
+      }
+    ],
+    "genomicranges": [
+      {
+        "table": "similarity.csv",
+        "column": "fBrain-DS14718",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.0915068536372215e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fBrain-DS16302",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.545912992026474e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS15643",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.544714582350217e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS15839",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.1486443599666433e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS16621",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.00407350790803e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16559",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.391173854618897e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16712",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.080761248770165e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16822",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.064449240181113e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS17808",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.351481245227909e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS18495",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.65891122174807e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fKidney_renal_cortex_L-DS17550",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.182441285580167e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_L-DS17154",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.896690231324565e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_L-DS18421",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.395874687179715e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_R-DS15632",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.076941756433546e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_arm-DS19053",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.7377380274193e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_back-DS18454",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.19472286534794e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_leg-DS19115",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.369077423694531e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_leg-DS19158",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.619418921166824e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fSkin_fibro_bicep_R-DS19745",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.0678529371382227e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fStomach-DS17659",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.223997736641422e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "PC1",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.242028978158718e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "PC2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.2011118541895683e-15,
+        "state": "MATCH"
+      }
+    ],
+    "bioframe": [
+      {
+        "table": "similarity.csv",
+        "column": "fBrain-DS14718",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fBrain-DS16302",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS15643",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS15839",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fHeart-DS16621",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16559",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16712",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS16822",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS17808",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fIntestine_Sm-DS18495",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fKidney_renal_cortex_L-DS17550",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_L-DS17154",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_L-DS18421",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fLung_R-DS15632",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_arm-DS19053",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_back-DS18454",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_leg-DS19115",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fMuscle_leg-DS19158",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fSkin_fibro_bicep_R-DS19745",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "similarity.csv",
+        "column": "fStomach-DS17659",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "PC1",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 6.007632451729128e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "PC2",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.5058071874643792e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "pca.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca.svg"
+      },
+      "genomicranges": {
+        "state": "SAVED",
+        "file": "figures/genomicranges-pca.png"
+      },
+      "bioframe": {
+        "state": "SAVED",
+        "file": "figures/bioframe-pca.png"
+      }
+    },
+    "heatmap.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap.svg"
+      },
+      "genomicranges": {
+        "state": "SAVED",
+        "file": "figures/genomicranges-heatmap.png"
+      },
+      "bioframe": {
+        "state": "SAVED",
+        "file": "figures/bioframe-heatmap.png"
+      }
+    }
+  },
+  "files": {
+    "biotoolx": {
+      "out/hearts.txt": {
+        "sha256": "a715ee7dbf90e6e8c3dc89d2dd51d0cbfdae33d7bcda39f0092c14499da7187c",
+        "bytes": 77,
+        "lines": 2
+      },
+      "out/heart-skin.txt": {
+        "sha256": "75fd506502ec12ae683aaa149ceaa65526ebbd7f997d71c4d4fa719b5dac88b1",
+        "bytes": 77,
+        "lines": 2
+      },
+      "out/pairwise.txt": {
+        "sha256": "be3aaa3347fa831a67fec73c607bd7fcc21ad2f908256e016f15b6c082f23e0e",
+        "bytes": 19004,
+        "lines": 400
+      },
+      "similarity.csv": {
+        "sha256": "5cfac0fcff6c7d1c1cd0217fb24df6ff0a6c714fc89974b7c1eb2a382929f50b",
+        "bytes": 4191,
+        "lines": 21
+      }
+    },
+    "bedtools": {
+      "out/hearts.txt": {
+        "sha256": "a715ee7dbf90e6e8c3dc89d2dd51d0cbfdae33d7bcda39f0092c14499da7187c",
+        "bytes": 77,
+        "lines": 2
+      },
+      "out/heart-skin.txt": {
+        "sha256": "75fd506502ec12ae683aaa149ceaa65526ebbd7f997d71c4d4fa719b5dac88b1",
+        "bytes": 77,
+        "lines": 2
+      },
+      "out/pairwise.txt": {
+        "sha256": "be3aaa3347fa831a67fec73c607bd7fcc21ad2f908256e016f15b6c082f23e0e",
+        "bytes": 19004,
+        "lines": 400
+      },
+      "similarity.csv": {
+        "sha256": "5cfac0fcff6c7d1c1cd0217fb24df6ff0a6c714fc89974b7c1eb2a382929f50b",
+        "bytes": 4191,
+        "lines": 21
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "69bdd66bdb86a113"
+  },
+  "problems": []
+}

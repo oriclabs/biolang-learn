@@ -1,0 +1,44 @@
+# How similar are the open regions of twenty fetal tissues?
+# Shared bases, as a share of the bases that either of two files covers: the Jaccard statistic.
+let bases = |t| sum(t.end) - sum(t.start)
+let similar = |a, b| {
+    let shared = sum(bed_intersect(a, b).overlap_length)
+    shared / (bases(a) + bases(b) - shared)
+}
+let read = |name| read_bed(f"data/{name}.bed")
+
+# How similar are two samples of the heart?
+let heart = read("fHeart-DS16621")
+println(f"heart and heart: {similar(heart, read(\"fHeart-DS15839\")):.5f}")
+
+# How similar are heart and skin?
+println(f"heart and skin: {similar(heart, read(\"fSkin_fibro_bicep_R-DS19745\")):.6f}")
+
+# How similar is every pair of the twenty samples?
+let names = ["fBrain-DS14718", "fBrain-DS16302", "fHeart-DS15643", "fHeart-DS15839", "fHeart-DS16621",
+    "fIntestine_Sm-DS16559", "fIntestine_Sm-DS16712", "fIntestine_Sm-DS16822", "fIntestine_Sm-DS17808", "fIntestine_Sm-DS18495",
+    "fKidney_renal_cortex_L-DS17550", "fLung_L-DS17154", "fLung_L-DS18421", "fLung_R-DS15632",
+    "fMuscle_arm-DS19053", "fMuscle_back-DS18454", "fMuscle_leg-DS19115", "fMuscle_leg-DS19158",
+    "fSkin_fibro_bicep_R-DS19745", "fStomach-DS17659"]
+let samples = names |> map(read)
+let scores = samples |> par_map(|a| samples |> map(|b| similar(a, b)))
+let similarity = table({sample: names})
+for i in 0..20 { similarity = mutate(similarity, names[i], scores[i]) }
+write_csv(similarity, "similarity.csv")
+println(similarity |> select("sample", "fBrain-DS14718", "fBrain-DS16302", "fHeart-DS15643") |> head(5))
+
+# Do samples of the same tissue lie together?
+let found = pca(scores, 2)
+# The sign of a component is arbitrary: here fHeart-DS16621 is positive.
+let first = found.scores[4]
+let points = range(0, 20) |> map(|i| {sample: names[i], tissue: split(replace(names[i], "_", "-"), "-")[0],
+    PC1: found.scores[i][0] * sign(first[0]), PC2: found.scores[i][1] * sign(first[1])}) |> table()
+write_csv(points |> select("sample", "PC1", "PC2"), "components.csv")
+println(found.explained_variance_ratio |> map(|x| round(x, 4)))
+save_svg(pca_plot(points, {title: "Similarity of open chromatin", precomputed: true, color: "tissue", pc1_variance_percent: 100 * found.explained_variance_ratio[0], pc2_variance_percent: 100 * found.explained_variance_ratio[1]}), "pca.svg")
+
+# Which tissues are alike?
+let blues = ["#F7FBFF", "#DEEBF7", "#C6DBEF", "#9ECAE1", "#6BAED6", "#4292C6", "#2171B5", "#08519C", "#08306B"]
+save_svg(clustered_heatmap(rename(similarity, "sample", "name"), {order: "hierarchical", reorder: true, style: "heatmap.2", colors: blues,
+    margins: [17, 15], lhei: [2, 8], legend_histogram: false}), "heatmap.svg")
+println(cluster_tree(similarity).order)
