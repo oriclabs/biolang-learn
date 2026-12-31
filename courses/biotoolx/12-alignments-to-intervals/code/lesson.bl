@@ -1,0 +1,34 @@
+# Reads as intervals, and what several samples have on each gene.
+let answers = []
+let genes = read_bed("data/chr22.bed12")
+let as_bed = |path| read_bam(path) |> filter(|r| r.is_mapped) |> map(|r| {chrom: r.rname, start: r.pos - 1, end: r.pos - 1 + r.aligned_length, name: r.qname}) |> table()
+
+# How do alignments become intervals?
+let reads = as_bed("data/human1.bam")
+println(reads |> head(3))
+answers = push(answers, {question: "intervals", value: nrow(reads)})
+
+# And intervals alignments?
+answers = push(answers, {question: "genes", value: nrow(genes)})
+
+# How do the reads get back into FASTQ files?
+let primary = read_bam("data/human1.bam") |> filter(|r| r.is_primary)
+answers = push(answers, {question: "first_of_a_pair", value: nrow(filter(primary, |r| r.is_read1))})
+
+# What are the parts of a gene with several exons?
+answers = push(answers, {question: "exons", value: sum(genes |> map(|g| g.block_count))})
+
+# Which pairs meet a gene?
+let meets = count_overlaps(interval_tree(genes), "chr22", 2000, 2100)
+println(f"{meets} gene lies there")
+
+# How many reads of each sample lie on each gene?
+let first = genes |> head(1)
+answers = push(answers, {question: "sample_1_on_the_first_gene", value: nrow(intersect(reads, first))})
+answers = push(answers, {question: "sample_2_on_the_first_gene", value: nrow(intersect(as_bed("data/human2.bam"), first))})
+answers = push(answers, {question: "reads_on_any_gene", value: nrow(intersect(reads, genes))})
+
+# How do I look at the places?
+println(genes |> head(3) |> map(|g| f"{g.chrom}:{g.start + 1}-{g.end}"))
+write_csv(table(answers), "answers.csv")
+println(table(answers))

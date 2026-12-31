@@ -1,0 +1,261 @@
+{
+  "schema": 3,
+  "id": "bedtools-merge-gaps-and-coverage",
+  "type": "lesson",
+  "title": "Merging, gaps and coverage",
+  "summary": "Which parts of the genome the exons cover, what they leave free and how deep they lie, and how to chain commands, checked against BEDTools file by file.",
+  "category": "Intervals",
+  "tags": [
+    "BED",
+    "intervals",
+    "BEDTools",
+    "BioToolX",
+    "coverage"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "Which intervals overlap?"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "bedtools-tutorial",
+    "title": "Genome arithmetic: the BEDTools tutorial",
+    "order": 2
+  },
+  "source": {
+    "title": "Bedtools Tutorial",
+    "authors": "Aaron Quinlan, Quinlan Lab",
+    "url": "https://quinlanlab.org/tutorials/bedtools.html",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/arq5x/bedtools2/blob/master/LICENSE",
+    "changed": "The steps and the BEDTools commands follow the tutorial; the last step, which chains three commands, is ours, as are the exercises' answers. The text, the counts and the other programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/cpg.bed",
+      "title": "CpG islands of hg19",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/cpg.bed",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 921494,
+      "sha256": "cd233526ba88bdc0e05b68a2c01bbfe5121c52e7ac245e39f5114140fd7b84cf"
+    },
+    {
+      "path": "data/exons.bed",
+      "title": "Exons of RefSeq genes, hg19",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/exons.bed",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 30191881,
+      "sha256": "14ff570abfbd30f6647dcb95740fa375c54df5fd2558627bc6366bf64d53a7d4"
+    },
+    {
+      "path": "data/genome.txt",
+      "title": "Lengths of the chromosomes of hg19",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/genome.txt",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 1971,
+      "sha256": "6d4ac4ffdae0faf7718df11595770214879471a4cf1f5fc633fc3b2118197dd2"
+    },
+    {
+      "path": "data/gwas.bed",
+      "title": "SNPs of genome-wide association studies",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/gwas.bed",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 618299,
+      "sha256": "e4fcd0550ba8c361a207ec2da3ef7cbd1e6fb10aed0b9096d38270a6bdab8ec4"
+    },
+    {
+      "path": "data/hesc.chromHmm.bed",
+      "title": "Chromatin states of human embryonic stem cells",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/hesc.chromHmm.bed",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 24250961,
+      "sha256": "050728a9cd5b132d393bed05ab53b407dd4432b3a116e43d308b7e76ac292a6d"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "The tutorial's commands with biotoolx in front",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "bedtools",
+      "name": "BEDTools",
+      "tool": "BEDTools 2.31.1",
+      "file": "reference/bedtools.sh",
+      "run": "bash bedtools.sh",
+      "made": "The tutorial's own commands",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "genomicranges",
+      "name": "R",
+      "tool": "GenomicRanges",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "Written by us",
+      "differences": []
+    },
+    {
+      "id": "bioframe",
+      "name": "Python reference",
+      "tool": "bioframe",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Bedtools Tutorial",
+      "url": "https://github.com/arq5x/bedtools2/blob/master/tutorial/bedtools.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "BEDTools",
+      "GenomicRanges",
+      "bioframe"
+    ],
+    "rows": [
+      [
+        "Merge",
+        "bed_merge(a)",
+        "biotoolx bedtools merge -i a.bed",
+        "bedtools merge -i a.bed",
+        "reduce(a)",
+        "bf.merge(a, min_dist=0)"
+      ],
+      [
+        "Merge what is close",
+        "bed_merge(a, 1000)",
+        "... -d 1000",
+        "... -d 1000",
+        "reduce(a, min.gapwidth = 1001)",
+        "bf.merge(a, min_dist=1000)"
+      ],
+      [
+        "The gaps",
+        "bed_subtract(genome, a)",
+        "biotoolx bedtools complement -i a.bed -g genome.txt",
+        "bedtools complement -i a.bed -g genome.txt",
+        "gaps(a)",
+        "bf.subtract(genome, a)"
+      ],
+      [
+        "Depth",
+        "coverage(interval_tree(a))",
+        "biotoolx bedtools genomecov -i a.bed -g genome.txt -bg",
+        "bedtools genomecov -i a.bed -g genome.txt -bg",
+        "coverage(a)",
+        "starts and ends, summed"
+      ],
+      [
+        "Meets any",
+        "intersect(a, b)",
+        "biotoolx bedtools intersect -a a.bed -b b.bed -u",
+        "bedtools intersect -a a.bed -b b.bed -u",
+        "subsetByOverlaps(a, b)",
+        "bf.count_overlaps(a, b) > 0"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "stretches.csv",
+      "rows": "questions",
+      "what": "Lines and bases of each result",
+      "columns": [
+        "lines",
+        "bases"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "bedtools"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "bedtools"
+    ],
+    "files": [
+      {
+        "file": "out/merged.bed",
+        "step": "Which stretches do the exons cover?"
+      },
+      {
+        "file": "out/counted.bed",
+        "step": "How many exons went into each stretch?"
+      },
+      {
+        "file": "out/near.bed",
+        "step": "What if stretches close together count as one?"
+      },
+      {
+        "file": "out/named.bed",
+        "step": "Which exons were merged?"
+      },
+      {
+        "file": "out/non-exonic.bed",
+        "step": "Which parts of the genome hold no exon?"
+      },
+      {
+        "file": "out/depths.txt",
+        "step": "How much of the genome is covered once, twice or more?"
+      },
+      {
+        "file": "out/depth.bedgraph",
+        "step": "Where is the genome covered, and how deep?"
+      },
+      {
+        "file": "out/busy.bed",
+        "step": "Which CpG islands lie where at least ten exons do?"
+      }
+    ]
+  },
+  "columns": {
+    "lines": "Lines",
+    "bases": "Bases"
+  },
+  "checks": [],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "235090 stretches, 3022723682 bases",
+      "51316.1 bases, for 17674 SNPs",
+      "chrY:15000000-15500000 with 1590",
+      "13_Heterochrom/lo with 1992618522"
+    ]
+  }
+}

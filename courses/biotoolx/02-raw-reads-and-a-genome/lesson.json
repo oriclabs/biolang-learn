@@ -1,0 +1,198 @@
+{
+  "schema": 3,
+  "id": "biotoolx-raw-reads-and-a-genome",
+  "type": "lesson",
+  "title": "Raw reads and a genome",
+  "summary": "Quality reports, paired reads in one file and back, and indexes that find a piece of a file without reading it all.",
+  "category": "Reads and quality",
+  "tags": [
+    "FASTQ",
+    "FASTA",
+    "FastQC",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "A terminal"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "biotoolx",
+    "title": "BioToolX, command by command",
+    "order": 2
+  },
+  "source": {
+    "title": "nf-core test data",
+    "authors": "nf-core community",
+    "url": "https://github.com/nf-core/test-datasets",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/nf-core/test-datasets/blob/master/LICENSE",
+    "changed": "Only the data are from there. The lesson and all programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/reads_1.fastq.gz",
+      "title": "reads_1.fastq.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 9413,
+      "sha256": "0515ba304cb1bf7abcdd9c156b6affad7e580273f983dfed2e8fe2d918e800ff"
+    },
+    {
+      "path": "data/reads_2.fastq.gz",
+      "title": "reads_2.fastq.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/fastq/test_2.fastq.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 9395,
+      "sha256": "0080f40cab58c7e7b85443e37de22775e3ed6b7afdef9a3271ac3147576f3027"
+    },
+    {
+      "path": "data/virus.fa",
+      "title": "virus.fa",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/genome/genome.fasta",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 30322,
+      "sha256": "1833c8720be7a62a4f132beefb68d2cbc32c3e20bd85a8939dba178850ba1ba4"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original programs",
+      "tool": "SAMtools, HTSlib 1.25 and FastQC 0.12.1",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with the original programs",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Quality report",
+        "fastq_qc(\"reads.fastq.gz\")",
+        "biotoolx readqc reads.fastq.gz",
+        "fastqc reads.fastq.gz"
+      ],
+      [
+        "Reads into one file",
+        "read_fastq() of both files",
+        "biotoolx samtools import -1 a -2 b",
+        "samtools import -1 a -2 b"
+      ],
+      [
+        "A part of a genome",
+        "slice(seq, from, to)",
+        "biotoolx samtools faidx g.fa chr:1-60",
+        "samtools faidx g.fa chr:1-60"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Numbers from the steps",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "originals"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "originals"
+    ],
+    "files": [
+      {
+        "file": "out/before.txt",
+        "step": "How do they come back out?"
+      },
+      {
+        "file": "out/reads.sam",
+        "step": "How do the pairs go into one file?"
+      },
+      {
+        "file": "out/after.txt",
+        "step": "How do they come back out?"
+      },
+      {
+        "file": "out/again_2.fastq",
+        "step": "How do they come back out?"
+      },
+      {
+        "file": "out/reads.fa",
+        "step": "How do they come back out?"
+      },
+      {
+        "file": "out/virus.fa.gz.fai",
+        "step": "How is a genome packed so that a part can be read alone?"
+      },
+      {
+        "file": "out/spike.fa",
+        "step": "How is a genome packed so that a part can be read alone?"
+      },
+      {
+        "file": "out/one.fastq",
+        "step": "Can one read be found without reading them all?"
+      },
+      {
+        "file": "out/virus.dict",
+        "step": "What does a header need to know of the genome?"
+      }
+    ]
+  },
+  "columns": {
+    "value": "Value"
+  },
+  "checks": [],
+  "explained": [
+    "FastQC and `readqc` list sequences that were seen equally often in another order; every line of the two reports is the same."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "12",
+      "38.0%"
+    ]
+  }
+}

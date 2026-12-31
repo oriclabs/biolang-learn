@@ -1,0 +1,21 @@
+# 1. How much of the genome is neither in an exon nor in a promoter? (The tutorial's puzzle 1.)
+let exons = read_bed("data/exons.bed")
+let states = read_bed("data/hesc.chromHmm.bed")
+let genome = read_tsv("data/genome.txt", {header: false}) |> map(|r| {chrom: r.col1, start: 0, end: r.col2}) |> table()
+let promoters = states |> filter(|r| contains(r.name, "Promoter"))
+let left = bed_subtract(bed_subtract(genome, bed_merge(exons)), bed_merge(promoters))
+println(f"1. {nrow(left)} stretches, {sum(left.end) - sum(left.start)} bases")
+
+# 2. How far is a GWAS SNP from the closest exon, on average? (Puzzle 2.)
+let snps = read_bed("data/gwas.bed")
+let nearest = bed_closest(snps, exons, {distance: "bedtools", ties: "first"}) |> filter(|r| r.distance != nil)
+println(f"2. {mean(nearest.distance):.1f} bases, for {nrow(nearest)} SNPs")
+
+# 3. Which window of 500,000 bases holds the most exons? (Puzzle 3.)
+let windows = tile_genome(genome |> map(|r| {chrom: r.chrom, size: r.end}), 500000)
+let counts = bed_intersect(windows, exons, {keep_b: true}) |> mutate("window", |r| f"{r.chrom}:{r.start}-{r.end}") |> count_by("window") |> table() |> sort_by(|w| -w.count)
+println(f"3. {counts.key[0]} with {counts.count[0]}")
+
+# 4. Which chromatin state covers the most bases? (Puzzle 10.)
+let bases = states |> mutate("bases", |r| r.end - r.start) |> group_by("name") |> summarize(|name, rows| {state: name, bases: sum(rows.bases)}) |> sort_by(|r| -r.bases)
+println(f"4. {bases.state[0]} with {bases.bases[0]}")

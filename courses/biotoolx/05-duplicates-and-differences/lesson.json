@@ -1,0 +1,182 @@
+{
+  "schema": 3,
+  "id": "biotoolx-duplicates-and-differences",
+  "type": "lesson",
+  "title": "Duplicates and differences",
+  "summary": "Copies of the same molecule marked in four steps, differences from the genome, and proof that no read was lost.",
+  "category": "Reads and quality",
+  "tags": [
+    "BAM",
+    "Duplicates",
+    "SAMtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "Order, join and split"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "biotoolx",
+    "title": "BioToolX, command by command",
+    "order": 5
+  },
+  "source": {
+    "title": "nf-core test data",
+    "authors": "nf-core community",
+    "url": "https://github.com/nf-core/test-datasets",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/nf-core/test-datasets/blob/master/LICENSE",
+    "changed": "Only the data are from there. The lesson and all programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/chr22.fa",
+      "title": "chr22.fa",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/genome/genome.fasta",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 40675,
+      "sha256": "48d0bbb875d37e529640d43f2751ec2a25e0ba1144f1994773e9c643d3cf9d05"
+    },
+    {
+      "path": "data/human1.bam",
+      "title": "human1.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 179552,
+      "sha256": "1ab90e4d913e6078c5c5234322b3db4e0de1f5a09e923c21891b1f9e5a37cc77"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original programs",
+      "tool": "SAMtools 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with the original programs",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Mark copies",
+        "samtools(\"markdup\", \"in.bam\", \"out.bam\")",
+        "biotoolx samtools markdup in.bam out.bam",
+        "samtools markdup in.bam out.bam"
+      ],
+      [
+        "Differences",
+        "samtools(\"calmd\", \"a.bam\", \"g.fa\")",
+        "biotoolx samtools calmd a.bam g.fa",
+        "samtools calmd a.bam g.fa"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Numbers from the steps",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "originals"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "originals"
+    ],
+    "files": [
+      {
+        "file": "out/fixed-sorted.sam",
+        "step": "Which reads are copies of one another?"
+      },
+      {
+        "file": "out/marked.sam",
+        "step": "Which reads are copies of one another?"
+      },
+      {
+        "file": "out/duplicates.txt",
+        "step": "Which reads are copies of one another?"
+      },
+      {
+        "file": "out/removed.sam",
+        "step": "Should they be removed?"
+      },
+      {
+        "file": "out/rmdup.sam",
+        "step": "What did the older command do?"
+      },
+      {
+        "file": "out/calmd.sam",
+        "step": "Where do the reads differ from the genome?"
+      },
+      {
+        "file": "out/equals.txt",
+        "step": "Where do the reads differ from the genome?"
+      },
+      {
+        "file": "out/before.txt",
+        "step": "Did a step lose or change any read?"
+      },
+      {
+        "file": "out/after.txt",
+        "step": "Did a step lose or change any read?"
+      }
+    ]
+  },
+  "columns": {
+    "value": "Value"
+  },
+  "checks": [],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "29.3%",
+      "379"
+    ]
+  }
+}

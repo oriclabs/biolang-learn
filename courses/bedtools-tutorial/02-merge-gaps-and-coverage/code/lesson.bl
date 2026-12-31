@@ -1,0 +1,58 @@
+# Merging, gaps and coverage: which parts of the genome do the exons cover, and how deep?
+let answers = []
+let place = |r| f"{r.chrom}:{r.start}"
+
+# Which stretches do the exons cover?
+let exons = read_bed("data/exons.bed")
+let merged = bed_merge(exons) |> select("chrom", "start", "end")
+println(merged |> head(5))
+answers = push(answers, {question: "merged", lines: nrow(merged), bases: sum(merged.end) - sum(merged.start)})
+
+# How many exons went into each stretch?
+let inside = |stretches| {
+    let found = frequencies(bed_intersect(stretches, exons, {keep_b: true}) |> map(place))
+    stretches |> mutate("exons", |r| found[place(r)])
+}
+let counted = inside(merged)
+println(counted |> head(5))
+let several = counted |> filter(|r| r.exons > 1)
+answers = push(answers, {question: "several_exons", lines: nrow(several), bases: sum(several.end) - sum(several.start)})
+
+# What if stretches close together count as one?
+let near = inside(bed_merge(exons, 1000) |> select("chrom", "start", "end"))
+println(near |> head(5))
+answers = push(answers, {question: "within_1000", lines: nrow(near), bases: sum(near.end) - sum(near.start)})
+
+# Which exons were merged?
+let close = bed_merge(exons, 90)
+let first = bed_intersect(close |> head(3), exons, {keep_b: true})
+println(first |> select("chrom", "start", "end", "b_name"))
+answers = push(answers, {question: "within_90", lines: nrow(close), bases: sum(close.end) - sum(close.start)})
+
+# Which parts of the genome hold no exon?
+let genome = read_tsv("data/genome.txt", {header: false}) |> map(|r| {chrom: r.col1, start: 0, end: r.col2}) |> table()
+let gaps = bed_subtract(genome, merged)
+println(gaps |> head(5))
+answers = push(answers, {question: "no_exon", lines: nrow(gaps), bases: sum(gaps.end) - sum(gaps.start)})
+
+# How much of the genome is covered once, twice or more?
+let depth = coverage(interval_tree(exons)) |> mutate("bases", |r| r.end - r.start)
+let whole = sum(genome.end)
+for d in 1..6 {
+    let bases = sum(filter(depth, |r| r.depth == d).bases)
+    println(f"{d} {bases} {bases / whole:.6f}")
+    answers = push(answers, {question: f"depth_{d}", lines: nrow(filter(depth, |r| r.depth == d)), bases: bases})
+}
+
+# Where is the genome covered, and how deep?
+println(depth |> head(5))
+answers = push(answers, {question: "covered", lines: nrow(depth), bases: sum(depth.bases)})
+
+# Which CpG islands lie where at least ten exons do?
+let busy = bed_merge(depth |> filter(|r| r.depth >= 10))
+let islands = read_bed("data/cpg.bed")
+let there = intersect(islands, busy)
+println(there |> head(5))
+answers = push(answers, {question: "busy_islands", lines: nrow(there), bases: sum(there.end) - sum(there.start)})
+write_csv(table(answers), "stretches.csv")
+println(table(answers))

@@ -1,0 +1,145 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "825a289444d01555",
+      "seconds": 0.5,
+      "output": "Table: 5 rows x 2 cols\n key   | count\n <str> | <int>\n ------+------\n chr1  | 3772 \n chr19 | 2738 \n chr6  | 2320 \n chr12 | 2022 \n chr11 | 1980 \n\nThis file is the whole analysis: bl run lesson.bl\nTable: 7 rows x 2 cols\n question        | value  \n <str>           | <int>  \n ----------------+--------\n lines           | 213690 \n mapped          | 39046  \n properly_paired | 35458  \n sure_reads      | 33518  \n on_chr1         | 3772   \n stretches       | 23271  \n bases           | 2514153",
+      "tables": "657291db93fb3f74"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "dd4ae6352feabea2",
+      "seconds": 5.2,
+      "output": "734aab1e39be72c0f9d0328ab580e873\nwhole\n213690 + 0 in total (QC-passed reads + QC-failed reads)\n210102 + 0 primary\n3588 + 0 secondary\n0 + 0 supplementary\n0 + 0 duplicates\n0 + 0 primary duplicates\n39046 + 0 mapped (18.27% : N/A)\n35458 + 0 primary mapped (16.88% : N/A)\n210102 + 0 paired in sequencing\n105051 + 0 read1\n105051 + 0 read2\n35458 + 0 properly paired (16.88% : N/A)\n35458 + 0 with itself and mate mapped\n0 + 0 singletons (0.00% : N/A)\n0 + 0 with mate mapped to a different chr\n0 + 0 with mate mapped to a different chr (mapQ>=5)\n33518\nchr1\t248956422\t3772\t0\nchr19\t58617616\t2738\t0\nchr6\t170805979\t2320\t0\nchr12\t133275309\t2022\t0\nchr11\t135086622\t1980\t0\n23271\nchrM\t1683\t4245\t348\nchrM\t8373\t9991\t280\nchrM\t5594\t7503\t272\nthe same\nquestion,value\nlines,213690\nmapped,39046\nproperly_paired,35458\nsure_reads,33518\non_chr1,3772\nstretches,23271\nbases,2514153",
+      "tables": "657291db93fb3f74"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "972642f75b336582",
+      "seconds": 19.9,
+      "output": "734aab1e39be72c0f9d0328ab580e873\nwhole\n213690 + 0 in total (QC-passed reads + QC-failed reads)\n210102 + 0 primary\n3588 + 0 secondary\n0 + 0 supplementary\n0 + 0 duplicates\n0 + 0 primary duplicates\n39046 + 0 mapped (18.27% : N/A)\n35458 + 0 primary mapped (16.88% : N/A)\n210102 + 0 paired in sequencing\n105051 + 0 read1\n105051 + 0 read2\n35458 + 0 properly paired (16.88% : N/A)\n35458 + 0 with itself and mate mapped\n0 + 0 singletons (0.00% : N/A)\n0 + 0 with mate mapped to a different chr\n0 + 0 with mate mapped to a different chr (mapQ>=5)\n33518\nchr1\t248956422\t3772\t0\nchr19\t58617616\t2738\t0\nchr6\t170805979\t2320\t0\nchr12\t133275309\t2022\t0\nchr11\t135086622\t1980\t0\n23271\nchrM\t1683\t4245\t348\nchrM\t8373\t9991\t280\nchrM\t5594\t7503\t272\nthe same\nquestion,value\nlines,213690\nmapped,39046\nproperly_paired,35458\nsure_reads,33518\non_chr1,3772\nstretches,23271\nbases,2514153",
+      "tables": "657291db93fb3f74"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "chromosomes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/chromosomes.svg"
+      },
+      "biotoolx": {
+        "state": "SAVED",
+        "file": "figures/biotoolx-chromosomes.svg"
+      }
+    }
+  },
+  "files": {
+    "biotoolx": {
+      "out/md5.txt": {
+        "sha256": "5215f0e30d61799ec5a9c6f36e5be708e6c33096ddb357d1e03b2e4e919fe75d",
+        "bytes": 33,
+        "lines": 1
+      },
+      "out/flagstat.txt": {
+        "sha256": "81fa5d6e94de4c778a6ec177b234fef41d0263df3f193e5e2a9f65af3352780c",
+        "bytes": 498,
+        "lines": 16
+      },
+      "out/sure.txt": {
+        "sha256": "48574453660f96569c3c7c37414c8284bd601b35cd85f838c8f721d86649371e",
+        "bytes": 14393319,
+        "lines": 33518
+      },
+      "out/idxstats.txt": {
+        "sha256": "139c3fb20b05f3e17be4b4e8b574fb13734e42a3c5158ae8a0bfb16e8a94bfc2",
+        "bytes": 7239,
+        "lines": 293
+      },
+      "out/covered.bed": {
+        "sha256": "cd95559206143ed8ea3e63a4a8fa7022ec572bcc69825d741dfd8a9587071412",
+        "bytes": 601427,
+        "lines": 23271
+      },
+      "out/one-line.bed": {
+        "sha256": "cd95559206143ed8ea3e63a4a8fa7022ec572bcc69825d741dfd8a9587071412",
+        "bytes": 601427,
+        "lines": 23271
+      }
+    },
+    "originals": {
+      "out/md5.txt": {
+        "sha256": "5215f0e30d61799ec5a9c6f36e5be708e6c33096ddb357d1e03b2e4e919fe75d",
+        "bytes": 33,
+        "lines": 1
+      },
+      "out/flagstat.txt": {
+        "sha256": "81fa5d6e94de4c778a6ec177b234fef41d0263df3f193e5e2a9f65af3352780c",
+        "bytes": 498,
+        "lines": 16
+      },
+      "out/sure.txt": {
+        "sha256": "48574453660f96569c3c7c37414c8284bd601b35cd85f838c8f721d86649371e",
+        "bytes": 14393319,
+        "lines": 33518
+      },
+      "out/idxstats.txt": {
+        "sha256": "139c3fb20b05f3e17be4b4e8b574fb13734e42a3c5158ae8a0bfb16e8a94bfc2",
+        "bytes": 7239,
+        "lines": 293
+      },
+      "out/covered.bed": {
+        "sha256": "cd95559206143ed8ea3e63a4a8fa7022ec572bcc69825d741dfd8a9587071412",
+        "bytes": 601427,
+        "lines": 23271
+      },
+      "out/one-line.bed": {
+        "sha256": "cd95559206143ed8ea3e63a4a8fa7022ec572bcc69825d741dfd8a9587071412",
+        "bytes": 601427,
+        "lines": 23271
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "409b949fccabc366"
+  },
+  "problems": []
+}

@@ -1,0 +1,7 @@
+# 1. How many reads lie on the reverse strand?
+let reads = read_bam("data/human1.bam")
+println(f"1. {reads |> filter(|r| r.is_mapped && r.is_reverse) |> nrow()}")
+
+# 2. Which CIGAR occurs most often, and how often?
+let most = reads |> count_by("cigar") |> table() |> sort_by(|c| -c.count)
+println(f"2. {most.key[0]} {most.count[0]}")

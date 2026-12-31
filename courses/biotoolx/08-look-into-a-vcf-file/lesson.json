@@ -1,0 +1,179 @@
+{
+  "schema": 3,
+  "id": "biotoolx-look-into-a-vcf-file",
+  "type": "lesson",
+  "title": "Look into a VCF file",
+  "summary": "Places, common variants, carriers and summary numbers for 3,202 people.",
+  "category": "Variants",
+  "tags": [
+    "VCF",
+    "BCFtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "A terminal"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "biotoolx",
+    "title": "BioToolX, command by command",
+    "order": 8
+  },
+  "source": {
+    "title": "nf-core test data",
+    "authors": "nf-core community",
+    "url": "https://github.com/nf-core/test-datasets",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/nf-core/test-datasets/blob/master/LICENSE",
+    "changed": "Only the data are from there. The lesson and all programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/people.vcf.gz",
+      "title": "people.vcf.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/popgen/1000GP.chr22.vcf.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 434288,
+      "sha256": "e0ab5ebb70ed674107d49e002e5c1e6bcb5140a71cf0f6d085e6bed9e08203ec"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original programs",
+      "tool": "BCFtools and HTSlib 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with the original programs",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Common variants",
+        "filter(v, |x| x.info[\"AF\"] >= 0.05)",
+        "biotoolx bcftools view -i 'AF >= 0.05' a.vcf.gz",
+        "bcftools view -i 'AF >= 0.05' a.vcf.gz"
+      ],
+      [
+        "Summary",
+        "variant_stats(v)",
+        "biotoolx bcftools stats a.vcf.gz",
+        "bcftools stats a.vcf.gz"
+      ],
+      [
+        "A region",
+        "read_vcf(\"a.vcf.gz\", \"chr22:1-100\")",
+        "biotoolx tabix a.vcf.gz chr22:1-100",
+        "tabix a.vcf.gz chr22:1-100"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Numbers from the steps",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "originals"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "originals"
+    ],
+    "files": [
+      {
+        "file": "out/head.txt",
+        "step": "What is in a VCF file?"
+      },
+      {
+        "file": "out/people.txt",
+        "step": "What is in a VCF file?"
+      },
+      {
+        "file": "out/index.txt",
+        "step": "How is one place found in a large file?"
+      },
+      {
+        "file": "out/place.txt",
+        "step": "How is one place found in a large file?"
+      },
+      {
+        "file": "out/common.vcf",
+        "step": "Which variants are common?"
+      },
+      {
+        "file": "out/carriers.txt",
+        "step": "Who carries a variant?"
+      },
+      {
+        "file": "out/three.vcf",
+        "step": "How do the numbers look for a few people?"
+      },
+      {
+        "file": "out/stats.txt",
+        "step": "How do the numbers look for a few people?"
+      },
+      {
+        "file": "out/sorted.vcf",
+        "step": "What if the lines are out of order?"
+      }
+    ]
+  },
+  "columns": {
+    "value": "Value"
+  },
+  "checks": [],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "484",
+      "2.30"
+    ]
+  }
+}

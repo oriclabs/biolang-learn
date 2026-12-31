@@ -1,0 +1,232 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "07c967234631705e",
+      "seconds": 1.4,
+      "output": "Table: 5 rows x 3 cols\n chrom | start | end  \n <str> | <int> | <int>\n ------+-------+------\n chr1  | 11873 | 12227\n chr1  | 12612 | 12721\n chr1  | 13220 | 14829\n chr1  | 14969 | 15038\n chr1  | 15795 | 15947\n\nTable: 5 rows x 4 cols\n chrom | start | end   | exons\n <str> | <int> | <int> | <int>\n ------+-------+-------+------\n chr1  | 11873 | 12227 | 1    \n chr1  | 12612 | 12721 | 1    \n chr1  | 13220 | 14829 | 2    \n chr1  | 14969 | 15038 | 1    \n chr1  | 15795 | 15947 | 1    \n\nTable: 5 rows x 4 cols\n chrom | start | end   | exons\n <str> | <int> | <int> | <int>\n ------+-------+-------+------\n chr1  | 11873 | 18366 | 12   \n chr1  | 24737 | 24891 | 1    \n chr1  | 29320 | 29370 | 1    \n chr1  | 34610 | 36081 | 6    \n chr1  | 69090 | 70008 | 1    \n\nTable: 4 rows x 4 cols\n chrom | start | end   | b_name                         \n <str> | <int> | <int> | <str>                          \n ------+-------+-------+--------------------------------\n chr1  | 11873 | 12227 | NR_046018_exon_0_0_chr1_11874_f\n chr1  | 12612 | 12721 | NR_046018_exon_1_0_chr1_12613_f\n chr1  | 13220 | 14829 | NR_046018_exon_2_0_chr1_13221_f\n chr1  | 13220 | 14829 | NR_024540_exon_0_0_chr1_14362_r\n\nTable: 5 rows x 3 cols\n chrom | start | end  \n <str> | <int> | <int>\n ------+-------+------\n chr1  | 0     | 11873\n chr1  | 12227 | 12612\n chr1  | 12721 | 13220\n chr1  | 14829 | 14969\n chr1  | 15038 | 15795\n\n1 44120515 0.014064\n2 15076446 0.004806\n3 7294047 0.002325\n4 3650324 0.001164\n5 1926397 0.000614\nTable: 5 rows x 5 cols\n chrom | start | end   | depth | bases\n <str> | <int> | <int> | <int> | <int>\n ------+-------+-------+-------+------\n chr1  | 11873 | 12227 | 1     | 354  \n chr1  | 12612 | 12721 | 1     | 109  \n chr1  | 13220 | 14361 | 1     | 1141 \n chr1  | 14361 | 14409 | 2     | 48   \n chr1  | 14409 | 14829 | 1     | 420  \n\nTable: 5 rows x 4 cols\n chrom | start    | end      | name    \n <str> | <int>    | <int>    | <str>   \n ------+----------+----------+---------\n chr1  | 3649294  | 3649674  | CpG:_36 \n chr1  | 6525996  | 6526228  | CpG:_24 \n chr1  | 24861702 | 24861920 | CpG:_19 \n chr1  | 31769246 | 31769978 | CpG:_55 \n chr1  | 44172668 | 44173763 | CpG:_109\n\nTable: 12 rows x 3 cols\n question      | lines  | bases     \n <str>         | <int>  | <int>     \n --------------+--------+-----------\n merged        | 229241 | 74754313  \n several_exons | 103379 | 33878760  \n within_1000   | 142468 | 109380257 \n within_90     | 221100 | 75365444  \n no_exon       | 229334 | 3062406951\n depth_1       | 134570 | 44120515  \n depth_2       | 53253  | 15076446  \n depth_3       | 27226  | 7294047   \n depth_4       | 14027  | 3650324   \n depth_5       | 7266   | 1926397   \n covered       | 245860 | 74754313  \n busy_islands  | 98     | 88115",
+      "tables": "4cf0fb54439c336a"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "a182d5f60f2023bc",
+      "seconds": 5.7,
+      "output": "chr1\t11873\t12227\nchr1\t12612\t12721\nchr1\t13220\t14829\nchr1\t14969\t15038\nchr1\t15795\t15947\nchr1\t11873\t12227\t1\nchr1\t12612\t12721\t1\nchr1\t13220\t14829\t2\nchr1\t14969\t15038\t1\nchr1\t15795\t15947\t1\nchr1\t11873\t18366\t12\nchr1\t24737\t24891\t1\nchr1\t29320\t29370\t1\nchr1\t34610\t36081\t6\nchr1\t69090\t70008\t1\nchr1\t11873\t12227\t1\tNR_046018_exon_0_0_chr1_11874_f\nchr1\t12612\t12721\t1\tNR_046018_exon_1_0_chr1_12613_f\nchr1\t13220\t14829\t2\tNR_046018_exon_2_0_chr1_13221_f,NR_024540_exon_0_0_chr1_14362_r\nchr1\t14969\t15038\t1\tNR_024540_exon_1_0_chr1_14970_r\nchr1\t15795\t15947\t1\tNR_024540_exon_2_0_chr1_15796_r\nchr1\t0\t11873\nchr1\t12227\t12612\nchr1\t12721\t13220\nchr1\t14829\t14969\nchr1\t15038\t15795\ngenome\t0\t3062406951\t3137161264\t0.976171\ngenome\t1\t44120515\t3137161264\t0.0140638\ngenome\t2\t15076446\t3137161264\t0.00480576\ngenome\t3\t7294047\t3137161264\t0.00232505\ngenome\t4\t3650324\t3137161264\t0.00116358\ngenome\t5\t1926397\t3137161264\t0.000614057\nchr1\t11873\t12227\t1\nchr1\t12612\t12721\t1\nchr1\t13220\t14361\t1\nchr1\t14361\t14409\t2\nchr1\t14409\t14829\t1\nchr1\t3649294\t3649674\tCpG:_36\nchr1\t6525996\t6526228\tCpG:_24\nchr1\t24861702\t24861920\tCpG:_19\nchr1\t31769246\t31769978\tCpG:_55\nchr1\t44172668\t44173763\tCpG:_109\nquestion,lines,bases\nmerged,229241,74754313\nseveral_exons,103379,33878760\nwithin_1000,142468,109380257\nwithin_90,221100,75365444\nno_exon,229334,3062406951\ndepth_1,134570,44120515\ndepth_2,53253,15076446\ndepth_3,27226,7294047\ndepth_4,14027,3650324\ndepth_5,7266,1926397\ncovered,245860,74754313\nbusy_islands,98,88115",
+      "tables": "4cf0fb54439c336a"
+    },
+    "bedtools": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.31.1",
+      "system": "win32 x64",
+      "inputs": "0cfe94ed014a5c7f",
+      "seconds": 286.9,
+      "output": "chr1\t11873\t12227\nchr1\t12612\t12721\nchr1\t13220\t14829\nchr1\t14969\t15038\nchr1\t15795\t15947\nchr1\t11873\t12227\t1\nchr1\t12612\t12721\t1\nchr1\t13220\t14829\t2\nchr1\t14969\t15038\t1\nchr1\t15795\t15947\t1\nchr1\t11873\t18366\t12\nchr1\t24737\t24891\t1\nchr1\t29320\t29370\t1\nchr1\t34610\t36081\t6\nchr1\t69090\t70008\t1\nchr1\t11873\t12227\t1\tNR_046018_exon_0_0_chr1_11874_f\nchr1\t12612\t12721\t1\tNR_046018_exon_1_0_chr1_12613_f\nchr1\t13220\t14829\t2\tNR_046018_exon_2_0_chr1_13221_f,NR_024540_exon_0_0_chr1_14362_r\nchr1\t14969\t15038\t1\tNR_024540_exon_1_0_chr1_14970_r\nchr1\t15795\t15947\t1\tNR_024540_exon_2_0_chr1_15796_r\nchr1\t0\t11873\nchr1\t12227\t12612\nchr1\t12721\t13220\nchr1\t14829\t14969\nchr1\t15038\t15795\ngenome\t0\t3062406951\t3137161264\t0.976171\ngenome\t1\t44120515\t3137161264\t0.0140638\ngenome\t2\t15076446\t3137161264\t0.00480576\ngenome\t3\t7294047\t3137161264\t0.00232505\ngenome\t4\t3650324\t3137161264\t0.00116358\ngenome\t5\t1926397\t3137161264\t0.000614057\nchr1\t11873\t12227\t1\nchr1\t12612\t12721\t1\nchr1\t13220\t14361\t1\nchr1\t14361\t14409\t2\nchr1\t14409\t14829\t1\nchr1\t3649294\t3649674\tCpG:_36\nchr1\t6525996\t6526228\tCpG:_24\nchr1\t24861702\t24861920\tCpG:_19\nchr1\t31769246\t31769978\tCpG:_55\nchr1\t44172668\t44173763\tCpG:_109\nquestion,lines,bases\nmerged,229241,74754313\nseveral_exons,103379,33878760\nwithin_1000,142468,109380257\nwithin_90,221100,75365444\nno_exon,229334,3.06241e+09\ndepth_1,134570,44120515\ndepth_2,53253,15076446\ndepth_3,27226,7294047\ndepth_4,14027,3650324\ndepth_5,7266,1926397\ncovered,245860,74754313\nbusy_islands,98,88115",
+      "tables": "4d114f0d4cae137b"
+    },
+    "genomicranges": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.62.1",
+      "system": "win32 x64",
+      "inputs": "d59ec10527c70360",
+      "seconds": 6,
+      "output": "GRanges object with 5 ranges and 0 metadata columns:\n      seqnames      ranges strand\n         <Rle>   <IRanges>  <Rle>\n  [1]     chr1 11874-12227      *\n  [2]     chr1 12613-12721      *\n  [3]     chr1 13221-14829      *\n  [4]     chr1 14970-15038      *\n  [5]     chr1 15796-15947      *\n  -------\n  seqinfo: 93 sequences from an unspecified genome\nGRanges object with 5 ranges and 1 metadata column:\n      seqnames      ranges strand |     exons\n         <Rle>   <IRanges>  <Rle> | <integer>\n  [1]     chr1 11874-12227      * |         1\n  [2]     chr1 12613-12721      * |         1\n  [3]     chr1 13221-14829      * |         2\n  [4]     chr1 14970-15038      * |         1\n  [5]     chr1 15796-15947      * |         1\n  -------\n  seqinfo: 93 sequences from an unspecified genome\nGRanges object with 5 ranges and 1 metadata column:\n      seqnames      ranges strand |     exons\n         <Rle>   <IRanges>  <Rle> | <integer>\n  [1]     chr1 11874-18366      * |        12\n  [2]     chr1 24738-24891      * |         1\n  [3]     chr1 29321-29370      * |         1\n  [4]     chr1 34611-36081      * |         6\n  [5]     chr1 69091-70008      * |         1\n  -------\n  seqinfo: 93 sequences from an unspecified genome\n  seqnames start   end                            exon\n1     chr1 11874 12227 NR_046018_exon_0_0_chr1_11874_f\n2     chr1 12613 12721 NR_046018_exon_1_0_chr1_12613_f\n3     chr1 13221 14829 NR_046018_exon_2_0_chr1_13221_f\n4     chr1 13221 14829 NR_024540_exon_0_0_chr1_14362_r\nGRanges object with 5 ranges and 0 metadata columns:\n      seqnames      ranges strand\n         <Rle>   <IRanges>  <Rle>\n  [1]     chr1     1-11873      *\n  [2]     chr1 12228-12612      *\n  [3]     chr1 12722-13220      *\n  [4]     chr1 14830-14969      *\n  [5]     chr1 15039-15795      *\n  -------\n  seqinfo: 93 sequences from an unspecified genome\n1 44120515 0.01406383 \n2 15076446 0.004805761 \n3 7294047 0.002325047 \n4 3650324 0.001163576 \n5 1926397 0.0006140574 \nGRanges object with 5 ranges and 1 metadata column:\n      seqnames      ranges strand |     score\n         <Rle>   <IRanges>  <Rle> | <integer>\n  [1]     chr1 11874-12227      * |         1\n  [2]     chr1 12613-12721      * |         1\n  [3]     chr1 13221-14361      * |         1\n  [4]     chr1 14362-14409      * |         2\n  [5]     chr1 14410-14829      * |         1\n  -------\n  seqinfo: 93 sequences from an unspecified genome\nGRanges object with 5 ranges and 1 metadata column:\n      seqnames            ranges strand |        name\n         <Rle>         <IRanges>  <Rle> | <character>\n  [1]     chr1   3649295-3649674      * |     CpG:_36\n  [2]     chr1   6525997-6526228      * |     CpG:_24\n  [3]     chr1 24861703-24861920      * |     CpG:_19\n  [4]     chr1 31769247-31769978      * |     CpG:_55\n  [5]     chr1 44172669-44173763      * |    CpG:_109\n  -------\n  seqinfo: 93 sequences from an unspecified genome\n        question  lines      bases\n1         merged 229241   74754313\n2  several_exons 103379   33878760\n3    within_1000 142468  109380257\n4      within_90 221100   75365444\n5        no_exon 229334 3062406951\n6        depth_1 134570   44120515\n7        depth_2  53253   15076446\n8        depth_3  27226    7294047\n9        depth_4  14027    3650324\n10       depth_5   7266    1926397\n11       covered 245860   74754313\n12  busy_islands     98      88115",
+      "tables": "4cf0fb54439c336a"
+    },
+    "bioframe": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.8.0",
+      "system": "win32 x64",
+      "inputs": "5237db558f7ceade",
+      "seconds": 4.6,
+      "output": "chrom  start    end  n_intervals\n0  chr1  11873  12227            1\n1  chr1  12612  12721            1\n2  chr1  13220  14829            2\n3  chr1  14969  15038            1\n4  chr1  15795  15947            1\n  chrom  start    end  n_intervals\n0  chr1  11873  12227            1\n1  chr1  12612  12721            1\n2  chr1  13220  14829            2\n3  chr1  14969  15038            1\n4  chr1  15795  15947            1\n  chrom  start    end  n_intervals\n0  chr1  11873  18366           12\n1  chr1  24737  24891            1\n2  chr1  29320  29370            1\n3  chr1  34610  36081            6\n4  chr1  69090  70008            1\n  chrom  start    end                        name_exon\n0  chr1  11873  12227  NR_046018_exon_0_0_chr1_11874_f\n1  chr1  12612  12721  NR_046018_exon_1_0_chr1_12613_f\n2  chr1  13220  14829  NR_046018_exon_2_0_chr1_13221_f\n3  chr1  13220  14829  NR_024540_exon_0_0_chr1_14362_r\n  chrom  start    end\n0  chr1      0  11873\n1  chr1  12227  12612\n2  chr1  12721  13220\n3  chr1  14829  14969\n4  chr1  15038  15795\n1 44120515 0.014063833920907421\n2 15076446 0.004805760600517219\n3 7294047 0.002325046877156647\n4 3650324 0.001163575504354436\n5 1926397 0.0006140573715817753\n  chrom  start    end  depth\n0  chr1  11873  12227      1\n2  chr1  12612  12721      1\n4  chr1  13220  14361      1\n5  chr1  14361  14409      2\n6  chr1  14409  14829      1\n     chrom     start       end      name  count\n284   chr1   3649294   3649674   CpG:_36      1\n335   chr1   6525996   6526228   CpG:_24      1\n661   chr1  24861702  24861920   CpG:_19      1\n785   chr1  31769246  31769978   CpG:_55      1\n1011  chr1  44172668  44173763  CpG:_109      1\n         question   lines       bases\n0          merged  229241    74754313\n1   several_exons  103379    33878760\n2     within_1000  142468   109380257\n3       within_90  221100    75365444\n4         no_exon  229334  3062406951\n5         depth_1  134570    44120515\n6         depth_2   53253    15076446\n7         depth_3   27226     7294047\n8         depth_4   14027     3650324\n9         depth_5    7266     1926397\n10        covered  245860    74754313\n11   busy_islands      98       88115",
+      "tables": "4cf0fb54439c336a"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "stretches.csv",
+        "column": "lines",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "stretches.csv",
+        "column": "bases",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "bedtools": [
+      {
+        "table": "stretches.csv",
+        "column": "lines",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "stretches.csv",
+        "column": "bases",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "genomicranges": [
+      {
+        "table": "stretches.csv",
+        "column": "lines",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "stretches.csv",
+        "column": "bases",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "bioframe": [
+      {
+        "table": "stretches.csv",
+        "column": "lines",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "stretches.csv",
+        "column": "bases",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/merged.bed": {
+        "sha256": "a454b15e95f95aa3ab4956cd9b5e9c742f9dd8d90ab6180cad1e81f901969fee",
+        "bytes": 5533746,
+        "lines": 229241
+      },
+      "out/counted.bed": {
+        "sha256": "abca10cc108e38ea42c79246a931c0b3db17a184ce18961d3c44ee7c2aa5c440",
+        "bytes": 5993752,
+        "lines": 229241
+      },
+      "out/near.bed": {
+        "sha256": "4fa33f3588852db8b3ce4fa24e31acd78d7e9080796a98ba057d0b57ededabd0",
+        "bytes": 3715847,
+        "lines": 142468
+      },
+      "out/named.bed": {
+        "sha256": "da5483bc98d3d7ad4de617a99ebb4561cf09024d0de18e8fe598213e66c7d57d",
+        "bytes": 23021465,
+        "lines": 221100
+      },
+      "out/non-exonic.bed": {
+        "sha256": "d6431cf18b89d3f974b47e1c260821048febbc6bda8ba98ab1634532bb345492",
+        "bytes": 5535903,
+        "lines": 229334
+      },
+      "out/depths.txt": {
+        "sha256": "ef578184e09d5034d9e355f264cc9e884f0f81edbd9831441520a48af0f9532b",
+        "bytes": 23674,
+        "lines": 653
+      },
+      "out/depth.bedgraph": {
+        "sha256": "e72e73c07d9086a04ad31221f87dc4ed0e72fdbfff99e8907ea35f9308f80b7c",
+        "bytes": 6432052,
+        "lines": 245860
+      },
+      "out/busy.bed": {
+        "sha256": "586616c102e475a990982579584e3e631448705a06be05f9514713c879bda0ab",
+        "bytes": 3143,
+        "lines": 98
+      }
+    },
+    "bedtools": {
+      "out/merged.bed": {
+        "sha256": "a454b15e95f95aa3ab4956cd9b5e9c742f9dd8d90ab6180cad1e81f901969fee",
+        "bytes": 5533746,
+        "lines": 229241
+      },
+      "out/counted.bed": {
+        "sha256": "abca10cc108e38ea42c79246a931c0b3db17a184ce18961d3c44ee7c2aa5c440",
+        "bytes": 5993752,
+        "lines": 229241
+      },
+      "out/near.bed": {
+        "sha256": "4fa33f3588852db8b3ce4fa24e31acd78d7e9080796a98ba057d0b57ededabd0",
+        "bytes": 3715847,
+        "lines": 142468
+      },
+      "out/named.bed": {
+        "sha256": "da5483bc98d3d7ad4de617a99ebb4561cf09024d0de18e8fe598213e66c7d57d",
+        "bytes": 23021465,
+        "lines": 221100
+      },
+      "out/non-exonic.bed": {
+        "sha256": "d6431cf18b89d3f974b47e1c260821048febbc6bda8ba98ab1634532bb345492",
+        "bytes": 5535903,
+        "lines": 229334
+      },
+      "out/depths.txt": {
+        "sha256": "ef578184e09d5034d9e355f264cc9e884f0f81edbd9831441520a48af0f9532b",
+        "bytes": 23674,
+        "lines": 653
+      },
+      "out/depth.bedgraph": {
+        "sha256": "e72e73c07d9086a04ad31221f87dc4ed0e72fdbfff99e8907ea35f9308f80b7c",
+        "bytes": 6432052,
+        "lines": 245860
+      },
+      "out/busy.bed": {
+        "sha256": "586616c102e475a990982579584e3e631448705a06be05f9514713c879bda0ab",
+        "bytes": 3143,
+        "lines": 98
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "29a630c0b10a9fda"
+  },
+  "problems": []
+}

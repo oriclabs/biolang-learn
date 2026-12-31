@@ -1,0 +1,43 @@
+# Which gene, how near, how much: questions about places on the genome.
+let answers = []
+let to_bed = |g| {chrom: g.seqid, start: g.start - 1, end: g.end, name: g.attributes.gene_id, strand: g.strand}
+let records = read_gtf("data/chr22.gtf")
+let genes = records |> filter(|g| g.type == "transcript") |> map(to_bed) |> table() |> sort_by(|g| g.start)
+let seen = read_vcf("data/gnomad.vcf.gz")
+let variants = seen |> map(|v| {chrom: v.chrom, start: v.pos - 1, end: v.pos - 1 + len(v.ref), id: v.id, qual: v.qual}) |> table()
+let first = genes |> head(1)
+let places = variants |> map(|v| {chrom: v.chrom, start: v.start, end: v.end, id: v.id}) |> unique() |> table()
+
+# Which gene is nearest?
+let inside = intersect(places, genes)
+answers = push(answers, {question: "variants_in_a_gene", value: nrow(inside)})
+
+# What lies within 500 bases?
+let wide = first |> map(|g| {...g, start: max([0, g.start - 500]), end: g.end + 500}) |> table()
+answers = push(answers, {question: "near_the_first_gene", value: nrow(intersect(places, wide))})
+
+# How much of each gene do the reads cover?
+let reads = read_bam("data/human1.bam") |> filter(|r| r.is_mapped) |> map(|r| {chrom: r.rname, start: r.pos - 1, end: r.pos - 1 + r.aligned_length}) |> table()
+answers = push(answers, {question: "reads_on_the_first_gene", value: nrow(intersect(reads, first))})
+answers = push(answers, {question: "bases_with_reads", value: sum(bed_intersect(bed_merge(reads), first).overlap_length)})
+
+# What is the mean quality of the variants in each gene?
+answers = push(answers, {question: "mean_quality", value: round(mean(intersect(variants, first).qual), 3)})
+
+# Which part of the genes is not in an exon?
+let exons = records |> filter(|g| g.type == "exon") |> map(to_bed) |> table()
+let introns = bed_subtract(genes, exons)
+answers = push(answers, {question: "bases_outside_exons", value: sum(introns |> map(|i| i.end - i.start))})
+
+# What lies around a gene?
+let second = genes[1]
+answers = push(answers, {question: "start_before_the_second_gene", value: flank(second, 1000, "5'").start})
+
+# Which genes form a group?
+answers = push(answers, {question: "groups", value: nrow(bed_merge(genes, 1000))})
+
+# Where do several samples have reads?
+let other = read_bam("data/human2.bam") |> filter(|r| r.is_mapped) |> map(|r| {chrom: r.rname, start: r.pos - 1, end: r.pos - 1 + r.aligned_length}) |> table()
+answers = push(answers, {question: "bases_in_both", value: sum(bed_intersect(bed_merge(reads), bed_merge(other)).overlap_length)})
+write_csv(table(answers), "answers.csv")
+println(table(answers))

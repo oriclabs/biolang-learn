@@ -1,0 +1,36 @@
+# Variants of 3,202 people: finding places, choosing by frequency, and who carries what.
+let answers = []
+let path = "data/people.vcf.gz"
+let people = read_vcf(path)
+let query = |file, options| bcftools("query", file, options).text |> trim() |> split("\n")
+
+# What is in a VCF file?
+answers = push(answers, {question: "people", value: len(query(path, {l: true}))})
+
+# How is one place found in a large file?
+answers = push(answers, {question: "variants", value: len(people)})
+answers = push(answers, {question: "in_region", value: len(filter(people, |v| v.pos >= 16570000 && v.pos <= 16575000))})
+
+# Which variants are common?
+let common = people |> filter(|v| v.info["AF"] >= 0.05 && str(variant_type(v)) == "Snp")
+answers = push(answers, {question: "common_snps", value: len(common)})
+
+# Who carries a variant?
+let carriers = query(path, {i: "GT = \"alt\"", f: "[%POS %SAMPLE %GT\\n]"})
+println(take(carriers, 3))
+answers = push(answers, {question: "genotypes_with_a_variant", value: len(carriers)})
+
+# How do the numbers look for a few people?
+mkdir("work")
+bcftools("view", path, {s: "HG00096,HG00097,HG00099", c: 1, o: "work/three.vcf"})
+let three = read_vcf("work/three.vcf")
+let numbers = variant_stats(three)
+answers = push(answers, {question: "variants_in_three_people", value: len(three)})
+answers = push(answers, {question: "transitions", value: numbers.transitions})
+answers = push(answers, {question: "transversions", value: numbers.transversions})
+
+# What if the lines are out of order?
+let sorted = reverse(three) |> sort_by(|v| v.pos)
+answers = push(answers, {question: "first_after_sorting", value: sorted[0].pos})
+write_csv(table(answers), "answers.csv")
+println(table(answers))

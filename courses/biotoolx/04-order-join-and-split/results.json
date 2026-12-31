@@ -1,0 +1,184 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "557d7a02d0364c03",
+      "seconds": 0.1,
+      "output": "Table: 5 rows x 5 cols\n qname             | flag  | pos   | mapq  | cigar\n <str>             | <int> | <int> | <int> | <str>\n ------------------+-------+-------+-------+------\n ERR5069949.29668  | 163   | 121   | 60    | 150M \n ERR5069949.29668  | 83    | 267   | 60    | 89M  \n ERR5069949.114870 | 99    | 643   | 60    | 150M \n ERR5069949.147998 | 163   | 674   | 60    | 151M \n ERR5069949.114870 | 147   | 748   | 60    | 150M \n\ntestN\tdata/human1.bam\n\nTable: 8 rows x 2 cols\n question               | value\n <str>                  | <int>\n -----------------------+------\n first_position         | 121  \n names_with_two_lines   | 2819 \n names_with_three_lines | 2    \n both_samples           | 11080\n sample_1               | 5644 \n sample_2               | 5436 \n in_region              | 166  \n reads_as_sequenced     | 5642",
+      "tables": "8cd1c71fc42adc97"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "d8d5ea6d99cc8dbf",
+      "seconds": 6.2,
+      "output": "@HD\tVN:1.6\tSO:unsorted\n@PG\tID:minimap2\tPN:minimap2\tVN:2.17-r941\tCL:minimap2 -ax sr tests/data/fasta/sarscov2/GCA_011545545.1_ASM1154554v1_genomic.fna tests/data/fastq/dna/sarscov2_1.fastq.gz tests/data/fastq/dna/sarscov2_2.fastq.gz\n@PG\tID:samtools\tPN:samtools\tPP:minimap2\tVN:1.11\tCL:samtools view -Sb sarscov2_aln.sam\nERR5069949.29668\t163\tMT192765.1\t121\t60\t150M\nERR5069949.29668\t83\tMT192765.1\t267\t60\t89M\nERR5069949.114870\t99\tMT192765.1\t643\t60\t150M\n   2819 2\n      2 3\n11080\n11080\n   5647 out/1.sam\n   5439 out/2.sam\n  11086 total\n166\n@RG\tID:one\tSM:patient1\nnormal\tout/renamed.bam\ntestN:1\t77\t*\t0\t0\t*\t*\t0\t0\ntestN:4\t77\t*\t0\t0\t*\t*\t0\t0\ntestN:5\t77\t*\t0\t0\t*\t*\t0\t0\nquestion,value\nfirst_position,121\nnames_with_two_lines,2819\nnames_with_three_lines,2\nboth_samples,11080\nsample_1,5644\nsample_2,5436\nin_region,166\nreads_as_sequenced,5642",
+      "tables": "8cd1c71fc42adc97"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "ab150df9d68f15f7",
+      "seconds": 19.9,
+      "output": "@HD\tVN:1.6\tSO:unsorted\n@PG\tID:minimap2\tPN:minimap2\tVN:2.17-r941\tCL:minimap2 -ax sr tests/data/fasta/sarscov2/GCA_011545545.1_ASM1154554v1_genomic.fna tests/data/fastq/dna/sarscov2_1.fastq.gz tests/data/fastq/dna/sarscov2_2.fastq.gz\n@PG\tID:samtools\tPN:samtools\tPP:minimap2\tVN:1.11\tCL:samtools view -Sb sarscov2_aln.sam\nERR5069949.29668\t163\tMT192765.1\t121\t60\t150M\nERR5069949.29668\t83\tMT192765.1\t267\t60\t89M\nERR5069949.114870\t99\tMT192765.1\t643\t60\t150M\n   2819 2\n      2 3\n11080\n11080\n   5647 out/1.sam\n   5439 out/2.sam\n  11086 total\n166\n@RG\tID:one\tSM:patient1\nnormal\tout/renamed.bam\ntestN:1\t77\t*\t0\t0\t*\t*\t0\t0\ntestN:4\t77\t*\t0\t0\t*\t*\t0\t0\ntestN:5\t77\t*\t0\t0\t*\t*\t0\t0\nquestion,value\nfirst_position,121\nnames_with_two_lines,2819\nnames_with_three_lines,2\nboth_samples,11080\nsample_1,5644\nsample_2,5436\nin_region,166\nreads_as_sequenced,5642",
+      "tables": "8cd1c71fc42adc97"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/sorted.sam": {
+        "sha256": "f7cb704599b59446d498a9aff9af04aef8690308fa7db8a34729fa5c18f88234",
+        "bytes": 84730,
+        "lines": 205
+      },
+      "out/names.sam": {
+        "sha256": "d79f3ce2f87f1846a8d8e00d772e9bba43b69222393c6c8fdca65f968a039fac",
+        "bytes": 1880978,
+        "lines": 5648
+      },
+      "out/pairs-sorted.txt": {
+        "sha256": "eb0315f7be0cd4db5062f449a4197f4f8fb0b3c5873925f74977e83e9a30809d",
+        "bytes": 1880965,
+        "lines": 5648
+      },
+      "out/both.sam": {
+        "sha256": "a3ba3c0cbd86fd6e81e13f31a4d57639020ae0f1beb92c60cc5421b6ebfc35df",
+        "bytes": 3707256,
+        "lines": 11084
+      },
+      "out/1.sam": {
+        "sha256": "7e113499dfacf3d35265e48384afe65483067e22f888b1738697030244bd3d61",
+        "bytes": 1880788,
+        "lines": 5647
+      },
+      "out/2.sam": {
+        "sha256": "6a723427754cfa82916c40246f68ad36951699cbadd7aa58ef530e6a12197746",
+        "bytes": 1826515,
+        "lines": 5439
+      },
+      "out/region.txt": {
+        "sha256": "df4dbcf752155e353f22f032408eebaf0ad7635f68364132f83c25fff94070b1",
+        "bytes": 4,
+        "lines": 1
+      },
+      "out/named.sam": {
+        "sha256": "dbcf3fe385e041427394088660b9e19b617a2f5ab9c33cc736321f6ffad16506",
+        "bytes": 1892225,
+        "lines": 5648
+      },
+      "out/new-header.sam": {
+        "sha256": "00a9c5962a04902fc4c628f2f8ff5a80288bbad6f7f4667c6bb96931eba13bea",
+        "bytes": 263,
+        "lines": 4
+      },
+      "out/renamed.txt": {
+        "sha256": "bf77b8b6e568da1bb404f7d18687ae30fdcf51d1d80d46e5fd30aa2a925814aa",
+        "bytes": 23,
+        "lines": 1
+      },
+      "out/raw.sam": {
+        "sha256": "7d3ac3b8929bdadb3d749ee23f9cbad61296ba805d374f438f967343db78aca8",
+        "bytes": 1593344,
+        "lines": 5645
+      }
+    },
+    "originals": {
+      "out/sorted.sam": {
+        "sha256": "f7cb704599b59446d498a9aff9af04aef8690308fa7db8a34729fa5c18f88234",
+        "bytes": 84730,
+        "lines": 205
+      },
+      "out/names.sam": {
+        "sha256": "d79f3ce2f87f1846a8d8e00d772e9bba43b69222393c6c8fdca65f968a039fac",
+        "bytes": 1880978,
+        "lines": 5648
+      },
+      "out/pairs-sorted.txt": {
+        "sha256": "eb0315f7be0cd4db5062f449a4197f4f8fb0b3c5873925f74977e83e9a30809d",
+        "bytes": 1880965,
+        "lines": 5648
+      },
+      "out/both.sam": {
+        "sha256": "a3ba3c0cbd86fd6e81e13f31a4d57639020ae0f1beb92c60cc5421b6ebfc35df",
+        "bytes": 3707256,
+        "lines": 11084
+      },
+      "out/1.sam": {
+        "sha256": "7e113499dfacf3d35265e48384afe65483067e22f888b1738697030244bd3d61",
+        "bytes": 1880788,
+        "lines": 5647
+      },
+      "out/2.sam": {
+        "sha256": "6a723427754cfa82916c40246f68ad36951699cbadd7aa58ef530e6a12197746",
+        "bytes": 1826515,
+        "lines": 5439
+      },
+      "out/region.txt": {
+        "sha256": "df4dbcf752155e353f22f032408eebaf0ad7635f68364132f83c25fff94070b1",
+        "bytes": 4,
+        "lines": 1
+      },
+      "out/named.sam": {
+        "sha256": "dbcf3fe385e041427394088660b9e19b617a2f5ab9c33cc736321f6ffad16506",
+        "bytes": 1892225,
+        "lines": 5648
+      },
+      "out/new-header.sam": {
+        "sha256": "00a9c5962a04902fc4c628f2f8ff5a80288bbad6f7f4667c6bb96931eba13bea",
+        "bytes": 263,
+        "lines": 4
+      },
+      "out/renamed.txt": {
+        "sha256": "bf77b8b6e568da1bb404f7d18687ae30fdcf51d1d80d46e5fd30aa2a925814aa",
+        "bytes": 23,
+        "lines": 1
+      },
+      "out/raw.sam": {
+        "sha256": "7d3ac3b8929bdadb3d749ee23f9cbad61296ba805d374f438f967343db78aca8",
+        "bytes": 1593344,
+        "lines": 5645
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "72adc14b532c728d"
+  },
+  "problems": []
+}

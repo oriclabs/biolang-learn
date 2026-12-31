@@ -1,0 +1,32 @@
+# Raw reads and a genome: quality, conversion, and finding a part without reading the whole.
+let answers = []
+
+# Are the reads good?
+let quality = fastq_qc("data/reads_1.fastq.gz")
+println(f"{quality.reads} reads of {quality.min_length} to {quality.max_length} bases, {quality.gc_percent}% G and C")
+
+# How do the pairs go into one file?
+let first = read_fastq("data/reads_1.fastq.gz")
+let second = read_fastq("data/reads_2.fastq.gz")
+println(first |> head(2))
+answers = push(answers, {question: "reads", value: nrow(first) + nrow(second)})
+
+# How do they come back out?
+answers = push(answers, {question: "bases_read_1", value: sum(first |> map(|r| len(r.seq)))})
+println(answers[1])
+
+# How is a genome packed so that a part can be read alone?
+let genome = read_fasta("data/virus.fa")
+let spike = slice(genome[0].seq, 21551, 21611)
+println(spike)
+answers = push(answers, {question: "genome_length", value: len(genome[0].seq)})
+answers = push(answers, {question: "spike_g_and_c", value: int(round(gc_content(spike) * len(spike), 0))})
+
+# Can one read be found without reading them all?
+println(first[4])
+answers = push(answers, {question: "length_of_read_5", value: len(first[4].seq)})
+
+# What does a header need to know of the genome?
+println(genome |> map(|g| f"{g.id} has {len(g.seq)} bases"))
+write_csv(table(answers), "answers.csv")
+println(table(answers))

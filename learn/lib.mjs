@@ -50,6 +50,8 @@ export function inputs(folder, facts, program) {
     biolang: facts.biolang, setup: setup[program.id] ?? null, run: program.run, tables: facts.tables, checks: facts.checks,
     figures: (facts.figures ?? []).map((f) => ({ file: f.file, step: f.step, numbers: f.numbers, references: f.references })),
     differences: program.differences ?? null, without: program.without ?? null, columnNames: program.columnNames ?? null, gives: program.gives ?? null,
+    // Files that two programs must write alike, byte for byte.
+    ...(facts.sameFiles?.between.includes(program.id) && { sameFiles: facts.sameFiles }),
   });
   return hash.digest("hex").slice(0, 16);
 }
@@ -80,7 +82,9 @@ export function proofInputs(folder, facts) {
 const TOOLS = { bl: ["BIOLANG_CLI"], python: ["PYTHON"], Rscript: ["RSCRIPT"], dart: ["DART"] };
 const OWN_TOOLS = { bioconductor: { Rscript: ["DESEQ2_RSCRIPT", "RSCRIPT"] }, pydeseq2: { python: ["PYDESEQ2_PYTHON"] },
   singlecell: { Rscript: ["SINGLECELL_RSCRIPT", "RSCRIPT"] }, scanpy: { python: ["SCANPY_PYTHON", "PYTHON"] },
-  scvi: { python: ["SCVI_PYTHON", "PYTHON"] } };
+  scvi: { python: ["SCVI_PYTHON", "PYTHON"] },
+  // Scripts for a shell: on Windows, "bash" alone may be another system's, and the original tools need Linux.
+  biotoolx: { bash: ["BIOTOOLX_BASH"] }, bedtools: { bash: ["BEDTOOLS_BASH"] }, originals: { bash: ["ORIGINALS_BASH"] }, bioframe: { python: ["BIOFRAME_PYTHON", "PYTHON"] } };
 export function shownCommand(line, id, env, work, win = process.platform === "win32") {
   const [first, ...rest] = line.trim().split(/\s+/);
   if (first.startsWith("./")) return [join(work, first.slice(2) + (win ? ".exe" : "")), ...rest];
@@ -99,9 +103,17 @@ export const dataCache = () => process.env.BIOLANG_LEARN_DATA ?? join(homedir(),
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 async function download(url) {
-  const answer = await fetch(url, { redirect: "follow" });
-  if (!answer.ok) throw new Error(`${url}: ${answer.status} ${answer.statusText}`);
-  return Buffer.from(await answer.arrayBuffer());
+  for (let tries = 1; ; tries += 1) {
+    try {
+      const answer = await fetch(url, { redirect: "follow" });
+      if (!answer.ok) throw new Error(`${url}: ${answer.status} ${answer.statusText}`);
+      return Buffer.from(await answer.arrayBuffer());
+    } catch (error) {
+      // A server may break off a long download: that is a TypeError of fetch, unlike an answer that says no.
+      if (tries === 3 || !(error instanceof TypeError)) throw error.cause ? new Error(`${url}: ${error.cause.message ?? error.message}`) : error;
+      await new Promise((go) => setTimeout(go, 2000 * tries));
+    }
+  }
 }
 
 /**

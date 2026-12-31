@@ -1,0 +1,27 @@
+# 1. How similar are the CpG islands to the enhancers and to the promoters? (The tutorial's puzzle 8.)
+let bases = |t| sum(t.end) - sum(t.start)
+let similar = |a, b| {
+    let shared = sum(bed_intersect(a, b).overlap_length)
+    shared / (bases(a) + bases(b) - shared)
+}
+let islands = bed_merge(read_bed("data/cpg.bed"))
+let states = read_bed("data/hesc.chromHmm.bed")
+let enhancers = bed_merge(states |> filter(|r| contains(r.name, "Enhancer")))
+let promoters = bed_merge(states |> filter(|r| contains(r.name, "Promoter")))
+println(f"1. {similar(islands, enhancers):.4f} {similar(islands, promoters):.4f}")
+
+# 2. What would the promoters score if they lay anywhere? (Puzzle 9.)
+# With each start drawn at random, a base is in a promoter by chance alone.
+let lengths = {}
+for r in read_tsv("data/genome.txt", {header: false}) { lengths[r.col1] = r.col2 }
+set_seed(1)
+let moved = promoters |> map(|r| {
+    let start = random_int(0, lengths[r.chrom] - (r.end - r.start))
+    {chrom: r.chrom, start: start, end: start + r.end - r.start}
+}) |> table() |> bed_merge()
+println(f"2. {similar(islands, moved):.3f}")
+
+# 3. How many bases do the two bases on either side of each exon cover together? (Puzzle 7.)
+let exons = read_bed("data/exons.bed")
+let sites = [...map(exons, |r| {chrom: r.chrom, start: r.start - 2, end: r.start}), ...map(exons, |r| {chrom: r.chrom, start: r.end, end: r.end + 2})] |> table()
+println(f"3. {nrow(sites)} sites, {bases(bed_merge(sites))} bases")

@@ -1,0 +1,16 @@
+# 1. How many exons lie completely inside an enhancer? (The tutorial's puzzle 4.)
+let exons = read_bed("data/exons.bed")
+let states = read_bed("data/hesc.chromHmm.bed")
+let enhancers = states |> filter(|r| contains(r.name, "Enhancer"))
+let inside = bed_intersect(exons, enhancers, {keep_b: true}) |> filter(|r| r.overlap_length == r.end - r.start)
+println(f"1. {inside |> map(|r| f\"{r.chrom}:{r.start}:{r.end}:{r.name}\") |> unique() |> len()}")
+
+# 2. What share of the GWAS SNPs is in an exon, each SNP counted once? (Puzzle 5.)
+let snps = read_bed("data/gwas.bed")
+let exonic = intersect(snps, exons)
+println(f"2. {nrow(exonic)} of {nrow(snps)}, {100 * nrow(exonic) / nrow(snps):.1f}%")
+
+# 3. What share of the GWAS SNPs is in an enhancer or a promoter? (Puzzle 6.)
+let active = states |> filter(|r| contains(r.name, "Enhancer") || contains(r.name, "Promoter"))
+let there = intersect(snps, active)
+println(f"3. {nrow(there)} of {nrow(snps)}, {100 * nrow(there) / nrow(snps):.1f}%")

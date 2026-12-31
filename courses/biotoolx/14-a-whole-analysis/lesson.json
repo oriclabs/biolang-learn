@@ -1,0 +1,173 @@
+{
+  "schema": 3,
+  "id": "biotoolx-a-whole-analysis",
+  "type": "lesson",
+  "title": "A whole analysis, checked against published numbers",
+  "summary": "A public ENCODE file: checksum, ten counts against the published ones, sure reads, and what they cover, in one line.",
+  "category": "Reads and quality",
+  "tags": [
+    "RNA-seq",
+    "ENCODE",
+    "Workflow",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "Look into a BAM file",
+    "From alignments to intervals and back"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "biotoolx",
+    "title": "BioToolX, command by command",
+    "order": 14
+  },
+  "source": {
+    "title": "BioToolX, command by command",
+    "authors": "BioLang",
+    "url": "https://biotoolx.biolang.dev/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/oriclabs/biolang/blob/main/LICENSE",
+    "changed": "The lesson and all programs are ours. The data and the ten published counts are ENCODE file ENCFF697RJZ, free to use with a citation of the ENCODE Project Consortium."
+  },
+  "datasets": [
+    {
+      "path": "data/encode.bam",
+      "title": "ENCODE file ENCFF697RJZ",
+      "url": "https://www.encodeproject.org/files/ENCFF697RJZ/@@download/ENCFF697RJZ.bam",
+      "page": "https://www.encodeproject.org/files/ENCFF697RJZ/",
+      "bytes": 12249246,
+      "sha256": "b6617f604ba5e2923cd3679bae5dc2e974eca7ce88eae51b74b2f911f0dc83f5"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original programs",
+      "tool": "SAMtools 1.25 and BEDTools 2.31.1",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with the original programs",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Counts by flag",
+        "flagstat(reads)",
+        "biotoolx samtools flagstat a.bam",
+        "samtools flagstat a.bam"
+      ],
+      [
+        "Covered stretches",
+        "bed_merge(parts)",
+        "biotoolx bedtools merge -i a.bed",
+        "bedtools merge -i a.bed"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Numbers from the steps",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "originals"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "originals"
+    ],
+    "files": [
+      {
+        "file": "out/md5.txt",
+        "step": "Is this the file that was published?"
+      },
+      {
+        "file": "out/flagstat.txt",
+        "step": "Do the counts agree with the published ones?"
+      },
+      {
+        "file": "out/sure.txt",
+        "step": "Which reads can be placed for sure?"
+      },
+      {
+        "file": "out/idxstats.txt",
+        "step": "On which chromosomes do they lie?"
+      },
+      {
+        "file": "out/covered.bed",
+        "step": "Which stretches of the genome do they cover?"
+      },
+      {
+        "file": "out/one-line.bed",
+        "step": "How does all of it run as one?"
+      }
+    ]
+  },
+  "columns": {
+    "value": "Value"
+  },
+  "checks": [],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "18.27%",
+      "1470"
+    ]
+  },
+  "figures": [
+    {
+      "file": "chromosomes.svg",
+      "what": "Reads on each chromosome",
+      "step": "On which chromosomes do they lie?",
+      "references": {
+        "biotoolx": "chromosomes.svg"
+      }
+    }
+  ]
+}

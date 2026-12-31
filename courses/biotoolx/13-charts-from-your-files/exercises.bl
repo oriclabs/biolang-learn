@@ -1,0 +1,7 @@
+# 1. Which length do most fragments have?
+let pairs = samtools("stats", "data/HG00349.bam").text |> split("\n") |> map(|l| split(l, "\t")) |> filter(|f| f[0] == "IS")
+let most = pairs |> sort_by(|f| -int(f[2]))
+println(f"1. {most[0][1]}")
+
+# 2. How long is the longest read?
+println(f"2. {max(read_bam(\"data/HG00349.bam\") |> map(|r| len(r.seq)))}")

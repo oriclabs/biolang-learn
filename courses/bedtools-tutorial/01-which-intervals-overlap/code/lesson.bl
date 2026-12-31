@@ -1,0 +1,50 @@
+# Which intervals lie on each other? CpG islands, exons, GWAS SNPs and chromatin states.
+let answers = []
+
+# Which parts of the CpG islands lie in exons?
+let islands = read_bed("data/cpg.bed")
+let exons = read_bed("data/exons.bed")
+let pairs = bed_intersect(islands, exons, {keep_b: true})
+let parts = pairs |> select("chrom", "overlap_start", "overlap_end", "name")
+println(head(parts, 5))
+answers = push(answers, {question: "parts", lines: nrow(parts), bases: sum(pairs.overlap_length)})
+
+# Which exon does each island meet?
+println(pairs |> select("name", "start", "end", "b_name", "b_start", "b_end") |> head(5))
+
+# How many bases do they share?
+println(pairs |> select("name", "b_name", "overlap_length") |> head(10))
+
+# How many exons does each island meet?
+let place = |r| f"{r.chrom}:{r.start}"
+let met = pairs |> map(place) |> frequencies()
+let counts = islands |> mutate("exons", |r| met[place(r)] ?? 0)
+println(head(counts, 10))
+let some = counts |> filter(|r| r.exons > 0)
+answers = push(answers, {question: "with_exon", lines: nrow(some), bases: sum(some.end) - sum(some.start)})
+
+# Which islands meet no exon?
+let none = subtract(islands, exons)
+println(head(none, 10))
+answers = push(answers, {question: "without_exon", lines: nrow(none), bases: sum(none.end) - sum(none.start)})
+
+# Which exons cover at least half of an island?
+let half = pairs |> filter(|r| r.overlap_length >= 0.5 * (r.end - r.start))
+println(half |> select("name", "b_name", "overlap_length") |> head(10))
+answers = push(answers, {question: "half", lines: nrow(half), bases: sum(half.overlap_length)})
+
+# What changes when the files are sorted?
+let snps = read_bed("data/gwas.bed")
+let states = read_bed("data/hesc.chromHmm.bed")
+let marked = bed_intersect(snps, states)
+println(f"SNPs in a chromatin state: {nrow(marked)}")
+answers = push(answers, {question: "snps_in_states", lines: nrow(marked), bases: sum(marked.end) - sum(marked.start)})
+
+# What do several files say at once?
+for one in [["cpg", islands], ["gwas", snps], ["chromhmm", states]] {
+  let found = bed_intersect(exons, one[1], {keep_b: true})
+  println(one[0], nrow(found))
+  answers = push(answers, {question: "exons_" + one[0], lines: nrow(found), bases: sum(found.overlap_length)})
+}
+write_csv(table(answers), "overlaps.csv")
+println(table(answers))

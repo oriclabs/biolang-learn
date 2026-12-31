@@ -1,0 +1,214 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "64bc0a7abaef7b87",
+      "seconds": 0.1,
+      "output": "ACTCAAGATAATGATGAGTAAAGAATATATTTCTAACAACAAAAAGGAAATTTGATAGTATTTCTAAAGACAAAAAGGAA... (124 total)\nTable: 5 rows x 4 cols\n chrom | start | end   | id          \n <str> | <int> | <int> | <str>       \n ------+-------+-------+-------------\n chr22 | 15476 | 15477 | rs1266268697\n chr22 | 38819 | 38820 | rs1212037996\n chr22 | 15013 | 15014 | rs1235216179\n chr22 | 39393 | 39394 | rs1463103038\n chr22 | 6370  | 6371  | rs887085628 \n\nTable: 8 rows x 2 cols\n question                    | value \n <str>                       | <dbl> \n ----------------------------+-------\n exons_in_the_first_window   | 8     \n exons                       | 20    \n g_and_c_in_the_first_window | 0.3217\n bases_in_exons              | 7564  \n exons_of_the_first_gene     | 5     \n first_gap                   | 557   \n variants_in_exons           | 571   \n variants                    | 3322",
+      "tables": "9e6ced8c8288791f"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "3cd9e073ce9d68e1",
+      "seconds": 7.1,
+      "output": "chr22\t10000\t20000\t3\nchr22\t30000\t40000\t6\nchr22\t0\t10000\t8\nchr22\t20000\t30000\t8\nchr22\t40000\t40001\t0\nchrom\tchrom_length\tnum_ivls\ttotal_ivl_bp\tchrom_frac_genome\tfrac_all_ivls\tfrac_all_bp\tmin\tmax\tmean\nchr22\t40001\t20\t9087\t1.000000000\t1.000000000\t1.000000000\t46\t2711\t454.350000000\t\nall\t40001\t20\t9087\t1.0\t1.0\t1.0\t46\t2711\t454.350000000\n#1_usercol\t2_usercol\t3_usercol\t4_pct_at\t5_pct_gc\nchr22\t0\t10000\t0.678300\t0.321700\nchr22\t10000\t20000\t0.555000\t0.445000\nchr22\t20000\t30000\t0.527000\t0.473000\nchr22\t30000\t40000\t0.517800\t0.482200\nchr22\t40000\t40001\t0.000000\t1.000000\n>ENSG00000233995::chr22:0-124(+)\nACTCAAGATAATGATGAGTAAAGAATATATTTCTAACAACAAAAAGGAAATTTGATAGTATTTCTAAAGACAAAAAGGAAATTTGTATTCACATTCAGTTAGTCATTCCACCAGAATGACTTCA\n7564\nENSG00000233995\t0\t2611\t5\nENSG00000239435\t3336\t10681\t5\nENSG00000198445\t18724\t20784\t1\nENSG00000287285\t20868\t20949\t1\nENSG00000240122\t23062\t23459\t1\nENSG00000287285\t27393\t28084\t1\nENSG00000100181\t29860\t30189\t2\nENSG00000283633\t29884\t30189\t2\nENSG00000100181\t30017\t30189\t1\nENSG00000283633\t30023\t30189\t1\nENSG00000233995\t0\nENSG00000233995\t681\nENSG00000233995\t1017\nchr22\t0\t124\tENSG00000233995\t0\t+\t.\nchr22\t681\t727\tENSG00000233995\t0\t+\t557\nchr22\t1017\t1186\tENSG00000233995\t0\t+\t290\n# Number of query intervals: 3322\n# Number of db intervals: 13\n# Number of overlaps: 571\n# Number of possible intervals (estimated): 3322\n# phyper(571 - 1, 3322, 3322 - 3322, 13, lower.tail=F)\n# Contingency Table Of Counts\n#_________________________________________\n#           |  in -b       | not in -b    |\n#     in -a | 571          | 2751         |\n# not in -a | 0            | 0            |\n#_________________________________________\n# p-values for fisher's exact test\nleft\tright\ttwo-tail\tratio\n1\t1\t1\t-nan\nreldist\tcount\ttotal\tfraction\n0.00\t37\t2271\t0.016\n0.01\t43\t2271\t0.019\n0.02\t43\t2271\t0.019\nchr22\t26833\t26957\tENSG00000233995\t0\t+\nchr22\t3414\t3460\tENSG00000233995\t0\t+\nchr22\t36737\t36906\tENSG00000233995\t0\t+\nchr22\t26833\t26933\t1\t100\t-\nchr22\t36737\t36837\t2\t100\t-\nchr22\t25486\t25586\t3\t100\t-\nchr22\t26562\t26662\t4\t100\t-\nchr22\t17961\t18061\t5\t100\t+\nchr22\t8817\t8818\trs1234718966\nchr22\t20972\t20973\trs181987763\nchr22\t34412\t34413\trs749798300\nchr22\t39336\t39337\trs140044037\nchr22\t37900\t37901\trs936699228\nout/share.00001.bed\t1458\t1108\nout/share.00002.bed\t1467\t1107\nout/share.00003.bed\t1528\t1107\nquestion,value\nexons_in_the_first_window,8\nexons,20\ng_and_c_in_the_first_window,0.3217\nbases_in_exons,7564\nexons_of_the_first_gene,5\nfirst_gap,557\nvariants_in_exons,571\nvariants,3322",
+      "tables": "9e6ced8c8288791f"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "28854150c7240397",
+      "seconds": 1.1,
+      "output": "chr22\t10000\t20000\t3\nchr22\t30000\t40000\t6\nchr22\t0\t10000\t8\nchr22\t20000\t30000\t8\nchr22\t40000\t40001\t0\nchrom\tchrom_length\tnum_ivls\ttotal_ivl_bp\tchrom_frac_genome\tfrac_all_ivls\tfrac_all_bp\tmin\tmax\tmean\nchr22\t40001\t20\t9087\t1.000000000\t1.000000000\t1.000000000\t46\t2711\t454.350000000\t\nall\t40001\t20\t9087\t1.0\t1.0\t1.0\t46\t2711\t454.350000000\n#1_usercol\t2_usercol\t3_usercol\t4_pct_at\t5_pct_gc\nchr22\t0\t10000\t0.678300\t0.321700\nchr22\t10000\t20000\t0.555000\t0.445000\nchr22\t20000\t30000\t0.527000\t0.473000\nchr22\t30000\t40000\t0.517800\t0.482200\nchr22\t40000\t40001\t0.000000\t1.000000\n>ENSG00000233995::chr22:0-124(+)\nACTCAAGATAATGATGAGTAAAGAATATATTTCTAACAACAAAAAGGAAATTTGATAGTATTTCTAAAGACAAAAAGGAAATTTGTATTCACATTCAGTTAGTCATTCCACCAGAATGACTTCA\n7564\nENSG00000233995\t0\t2611\t5\nENSG00000239435\t3336\t10681\t5\nENSG00000198445\t18724\t20784\t1\nENSG00000287285\t20868\t20949\t1\nENSG00000240122\t23062\t23459\t1\nENSG00000287285\t27393\t28084\t1\nENSG00000100181\t29860\t30189\t2\nENSG00000283633\t29884\t30189\t2\nENSG00000100181\t30017\t30189\t1\nENSG00000283633\t30023\t30189\t1\nENSG00000233995\t0\nENSG00000233995\t681\nENSG00000233995\t1017\nchr22\t0\t124\tENSG00000233995\t0\t+\t.\nchr22\t681\t727\tENSG00000233995\t0\t+\t557\nchr22\t1017\t1186\tENSG00000233995\t0\t+\t290\n# Number of query intervals: 3322\n# Number of db intervals: 13\n# Number of overlaps: 571\n# Number of possible intervals (estimated): 3322\n# phyper(571 - 1, 3322, 3322 - 3322, 13, lower.tail=F)\n# Contingency Table Of Counts\n#_________________________________________\n#           |  in -b       | not in -b    |\n#     in -a | 571          | 2751         |\n# not in -a | 0            | 0            |\n#_________________________________________\n# p-values for fisher's exact test\nleft\tright\ttwo-tail\tratio\n1\t1\t1\t-nan\nreldist\tcount\ttotal\tfraction\n0.00\t37\t2271\t0.016\n0.01\t43\t2271\t0.019\n0.02\t43\t2271\t0.019\nchr22\t26833\t26957\tENSG00000233995\t0\t+\nchr22\t3414\t3460\tENSG00000233995\t0\t+\nchr22\t36737\t36906\tENSG00000233995\t0\t+\nchr22\t26833\t26933\t1\t100\t-\nchr22\t36737\t36837\t2\t100\t-\nchr22\t25486\t25586\t3\t100\t-\nchr22\t26562\t26662\t4\t100\t-\nchr22\t17961\t18061\t5\t100\t+\nchr22\t8817\t8818\trs1234718966\nchr22\t20972\t20973\trs181987763\nchr22\t34412\t34413\trs749798300\nchr22\t39336\t39337\trs140044037\nchr22\t37900\t37901\trs936699228\nout/share.00001.bed\t1458\t1108\nout/share.00002.bed\t1467\t1107\nout/share.00003.bed\t1528\t1107\nquestion,value\nexons_in_the_first_window,8\nexons,20\ng_and_c_in_the_first_window,0.3217\nbases_in_exons,7564\nexons_of_the_first_gene,5\nfirst_gap,557\nvariants_in_exons,571\nvariants,3322",
+      "tables": "9e6ced8c8288791f"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/annotated.bed": {
+        "sha256": "c1d6518f683f538fbd3759a688f48c5c9ce3ce346fa8630f5732dec654328f6b",
+        "bytes": 96,
+        "lines": 5
+      },
+      "out/summary.txt": {
+        "sha256": "f2581163455ed8d9095249d846d97c653e456104fa26076d08e731eb3740c73f",
+        "bytes": 229,
+        "lines": 3
+      },
+      "out/nuc.txt": {
+        "sha256": "cc6035a2616a7ccca6821b2a060b651269a1f34f22d3a9ab0a1b175b3522f8fe",
+        "bytes": 422,
+        "lines": 6
+      },
+      "out/exons.fa": {
+        "sha256": "22fff1acf276ead2ee9512d22433edf4773896b19f7f412d01ce57f82739f4e3",
+        "bytes": 9865,
+        "lines": 40
+      },
+      "out/masked.fa": {
+        "sha256": "5b807b6fc98543e5bc24b42f889f415308fc5ab14dea570a0b7e680320cd85b4",
+        "bytes": 40675,
+        "lines": 668
+      },
+      "out/genes.txt": {
+        "sha256": "bafd26b842485f31dece667cfa39ee7e588dbe426a628077f5ec4e58d69863e4",
+        "bytes": 294,
+        "lines": 10
+      },
+      "out/expanded.txt": {
+        "sha256": "8701188245ebb70bab019322cea4ecebe5063ee61e2218526e431af46cd30fea",
+        "bytes": 428,
+        "lines": 20
+      },
+      "out/spacing.txt": {
+        "sha256": "58f533be5d323fc8401c833464bce7e373598cf1237a46215e97e21481849172",
+        "bytes": 814,
+        "lines": 20
+      },
+      "out/fisher.txt": {
+        "sha256": "1767efd7865f0066fb64190a3ddb78e1de9a6ed4f1e219364a2fe18f5efc0a22",
+        "bytes": 513,
+        "lines": 14
+      },
+      "out/reldist.txt": {
+        "sha256": "7c8091d38ed58af4577b6aca4f9c20c33555443d90b64e6723767ede95b82c03",
+        "bytes": 997,
+        "lines": 52
+      },
+      "out/shuffled.bed": {
+        "sha256": "e7f3e32a9ddeaf3b13e8d901bad0c5a1cec550da81d3a010297681106f281a27",
+        "bytes": 754,
+        "lines": 20
+      },
+      "out/random.bed": {
+        "sha256": "55847bcfabbb90d87b63d23b531a1041a51c3ef9e00c1388bf37e7ebc45b6d7c",
+        "bytes": 130,
+        "lines": 5
+      },
+      "out/sample.bed": {
+        "sha256": "e7ecae08ce11dfb02c7de2f13915ceca66700fbbc8d0af6e5f955418a6ba4f2e",
+        "bytes": 149,
+        "lines": 5
+      },
+      "out/split.txt": {
+        "sha256": "04e09fbd1827d443cb650698846a18979ed8835ce03c2ef1ea3c5707978e231b",
+        "bytes": 90,
+        "lines": 3
+      }
+    },
+    "originals": {
+      "out/annotated.bed": {
+        "sha256": "c1d6518f683f538fbd3759a688f48c5c9ce3ce346fa8630f5732dec654328f6b",
+        "bytes": 96,
+        "lines": 5
+      },
+      "out/summary.txt": {
+        "sha256": "f2581163455ed8d9095249d846d97c653e456104fa26076d08e731eb3740c73f",
+        "bytes": 229,
+        "lines": 3
+      },
+      "out/nuc.txt": {
+        "sha256": "cc6035a2616a7ccca6821b2a060b651269a1f34f22d3a9ab0a1b175b3522f8fe",
+        "bytes": 422,
+        "lines": 6
+      },
+      "out/exons.fa": {
+        "sha256": "22fff1acf276ead2ee9512d22433edf4773896b19f7f412d01ce57f82739f4e3",
+        "bytes": 9865,
+        "lines": 40
+      },
+      "out/masked.fa": {
+        "sha256": "5b807b6fc98543e5bc24b42f889f415308fc5ab14dea570a0b7e680320cd85b4",
+        "bytes": 40675,
+        "lines": 668
+      },
+      "out/genes.txt": {
+        "sha256": "bafd26b842485f31dece667cfa39ee7e588dbe426a628077f5ec4e58d69863e4",
+        "bytes": 294,
+        "lines": 10
+      },
+      "out/expanded.txt": {
+        "sha256": "8701188245ebb70bab019322cea4ecebe5063ee61e2218526e431af46cd30fea",
+        "bytes": 428,
+        "lines": 20
+      },
+      "out/spacing.txt": {
+        "sha256": "58f533be5d323fc8401c833464bce7e373598cf1237a46215e97e21481849172",
+        "bytes": 814,
+        "lines": 20
+      },
+      "out/fisher.txt": {
+        "sha256": "1767efd7865f0066fb64190a3ddb78e1de9a6ed4f1e219364a2fe18f5efc0a22",
+        "bytes": 513,
+        "lines": 14
+      },
+      "out/reldist.txt": {
+        "sha256": "7c8091d38ed58af4577b6aca4f9c20c33555443d90b64e6723767ede95b82c03",
+        "bytes": 997,
+        "lines": 52
+      },
+      "out/shuffled.bed": {
+        "sha256": "e7f3e32a9ddeaf3b13e8d901bad0c5a1cec550da81d3a010297681106f281a27",
+        "bytes": 754,
+        "lines": 20
+      },
+      "out/random.bed": {
+        "sha256": "55847bcfabbb90d87b63d23b531a1041a51c3ef9e00c1388bf37e7ebc45b6d7c",
+        "bytes": 130,
+        "lines": 5
+      },
+      "out/sample.bed": {
+        "sha256": "e7ecae08ce11dfb02c7de2f13915ceca66700fbbc8d0af6e5f955418a6ba4f2e",
+        "bytes": 149,
+        "lines": 5
+      },
+      "out/split.txt": {
+        "sha256": "04e09fbd1827d443cb650698846a18979ed8835ce03c2ef1ea3c5707978e231b",
+        "bytes": 90,
+        "lines": 3
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "13eb03ce0fd6a55c"
+  },
+  "problems": []
+}

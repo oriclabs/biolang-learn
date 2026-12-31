@@ -1,0 +1,30 @@
+# Copies of the same molecule, differences from the genome, and a check that nothing was lost.
+let answers = []
+
+# Which reads are copies of one another?
+mkdir("work")
+samtools("collate", "data/human1.bam", {o: "work/collated.bam"})
+samtools("fixmate", "work/collated.bam", "work/fixed.bam", {m: true})
+samtools("sort", "work/fixed.bam", {o: "work/sorted.bam"})
+samtools("markdup", "work/sorted.bam", "work/marked.bam")
+let marked = read_bam("work/marked.bam")
+answers = push(answers, {question: "marked", value: nrow(filter(marked, |r| r.is_duplicate))})
+
+# Should they be removed?
+answers = push(answers, {question: "left_by_markdup", value: nrow(filter(marked, |r| !r.is_duplicate))})
+
+# What did the older command do?
+samtools("rmdup", "data/human1.bam", "work/rmdup.bam")
+answers = push(answers, {question: "left_by_rmdup", value: nrow(read_bam("work/rmdup.bam"))})
+
+# Where do the reads differ from the genome?
+let compared = samtools("calmd", "data/human1.bam", "data/chr22.fa").text
+let same = compared |> split("\n") |> filter(|l| contains(l, "\tMD:Z:143\t") || ends_with(l, "\tMD:Z:143"))
+answers = push(answers, {question: "143_bases_all_equal", value: len(same)})
+
+# Did a step lose or change any read?
+let before = read_bam("data/human1.bam") |> map(|r| f"{r.qname} {r.seq} {r.qual}") |> sort()
+let after = marked |> map(|r| f"{r.qname} {r.seq} {r.qual}") |> sort()
+println(f"no read lost: {before == after}")
+write_csv(table(answers), "answers.csv")
+println(table(answers))

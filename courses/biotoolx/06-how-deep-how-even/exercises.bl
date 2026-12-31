@@ -1,0 +1,7 @@
+# 1. What is the greatest depth in the 100,000 bases of HG00349?
+write_text("window.bed", "chr20\t1400000\t1500000\n")
+let depths = samtools("depth", "data/HG00349.bam", {a: true, b: "window.bed"}).text |> trim() |> split("\n") |> map(|l| int(split(l, "\t")[2]))
+println(f"1. {max(depths)}")
+
+# 2. How many bases have no read at all?
+println(f"2. {depths |> filter(|d| d == 0) |> len()}")

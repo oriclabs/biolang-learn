@@ -1,7 +1,7 @@
 // Checks every lesson without running it: node learn/check.mjs [--released]
 // --released also refuses results that are missing, from a test build, or on another BioLang than the lesson is for:
 // what the published site needs.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { REASONS, base, bundle, categories, courses, exerciseInputs, inputs, judge, lessons, programs, proofInputs, read, setup } from "./lib.mjs";
 import { codeSteps, compareText, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
@@ -61,6 +61,11 @@ export function review(folder, { strict = false } = {}) {
       must(typeof d.least === "number" && d.least >= 0 && d.least < 1, `${p.id}: a difference needs "least", the smallest share that may agree`);
     }
     must(!p.differences.length || facts.explained?.length, "differences without an explanation in \"explained\"");
+  }
+  for (const id of facts.show ?? []) must(facts.references.some((p) => p.id === id), `show names ${id}, which is no reference`);
+  if (facts.sameFiles) {
+    for (const id of facts.sameFiles.between) must(facts.references.some((p) => p.id === id), `sameFiles names ${id}, which is no reference`);
+    for (const f of facts.sameFiles.files) must(read(folder, "lesson.md").includes(`## Step: ${f.step}\n`) || read(folder, "lesson.md").includes(`## Step: ${f.step}\r\n`), `${f.file}: "${f.step}" is not a step of lesson.md`);
   }
   if (there(facts.exercises.file)) must(facts.exercises.answers.length, "the exercises have no answers");
   if (facts.proof) there(facts.proof.file);
@@ -142,6 +147,14 @@ export function review(folder, { strict = false } = {}) {
     must(made.biolang?.file && there(made.biolang.file), `${f.file}: BioLang's figure is not kept: run learn/run.mjs again`);
     for (const p of facts.implementations.slice(1)) if (results.runs[p.id]?.state === "RAN") must(made[p.id]?.state === "SAME", `${p.id}: ${f.file} is not BioLang's figure`);
     for (const id of Object.keys(f.references ?? {})) if (results.runs[id]?.state === "RAN") must(made[id]?.file && there(made[id].file), `${id}: its ${f.references[id]} is not kept`);
+  }
+  if (facts.sameFiles) {
+    const [a, b] = facts.sameFiles.between;
+    for (const f of facts.sameFiles.files) {
+      const one = results.files?.[a]?.[f.file], other = results.files?.[b]?.[f.file];
+      if (!one || !other) unrun.push(`${f.file}: not compared yet between ${a} and ${b}`);
+      else must(one.sha256 === other.sha256, `${f.file}: ${a} and ${b} do not write the same`);
+    }
   }
   must(results.exercises?.state === "MATCH", "the exercises were not checked");
   must(results.exercises?.inputs === exerciseInputs(folder, facts), "the exercises or their answers changed since they were checked: run learn/run.mjs again");
@@ -300,6 +313,18 @@ export function reviewNotebook(folder, { strict = false } = {}) {
   return { wrong, notes: [] };
 }
 
+/** Commands of BioToolX that no lesson uses, by the list beside its course. */
+export function unusedCommands(folder = courses) {
+  const list = join(folder, "biotoolx", "commands.json");
+  if (!existsSync(list)) return [];
+  const programs = ["biotoolx", "bedtools-tutorial"].flatMap((course) => readdirSync(join(folder, course))
+    .map((name) => join(folder, course, name, "reference", "biotoolx.sh")).filter((file) => existsSync(file)))
+    .flatMap((file) => readFileSync(file, "utf8").split(/\r?\n/).filter((line) => !/^\s*#/.test(line))).join("\n");
+  return Object.entries(JSON.parse(readFileSync(list, "utf8")).commands).flatMap(([tool, names]) => names
+    .map((name) => tool === "hts" ? name : `${tool} ${name}`)
+    .filter((command) => !new RegExp(`\\bbiotoolx ${command}(?![\\w-])`).test(programs)));
+}
+
 if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll("\\", "/")))) {
   let bad = 0;
   for (const [course, name] of lessons()) {
@@ -322,5 +347,8 @@ if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll(
     bad += found.length;
     console.log(`${found.length ? "WRONG" : draft ? "draft" : "ok   "} apps/${a.name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (draft) ${f}`).join("")}`);
   }
+  const unused = unusedCommands();
+  bad += unused.length;
+  console.log(unused.length ? `WRONG commands of BioToolX that no lesson uses: ${unused.join(", ")}` : "ok    every command of BioToolX is used in a lesson");
   process.exit(bad ? 1 : 0);
 }

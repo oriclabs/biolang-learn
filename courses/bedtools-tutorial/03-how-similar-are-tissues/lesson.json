@@ -1,0 +1,576 @@
+{
+  "schema": 3,
+  "id": "bedtools-how-similar-are-tissues",
+  "type": "lesson",
+  "title": "How similar are twenty fetal tissues?",
+  "summary": "The Jaccard statistic for 400 pairs of samples, a principal component analysis and a heatmap, checked against BEDTools, R and Python.",
+  "category": "Intervals",
+  "tags": [
+    "BED",
+    "intervals",
+    "BEDTools",
+    "BioToolX",
+    "Jaccard"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "Which intervals overlap?",
+    "Merging, gaps and coverage"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "bedtools-tutorial",
+    "title": "Genome arithmetic: the BEDTools tutorial",
+    "order": 3
+  },
+  "source": {
+    "title": "Bedtools Tutorial",
+    "authors": "Aaron Quinlan, Quinlan Lab",
+    "url": "https://quinlanlab.org/tutorials/bedtools.html",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/arq5x/bedtools2/blob/master/LICENSE",
+    "changed": "The steps, the BEDTools commands and the R code of the two figures follow the tutorial. A loop and awk take the place of GNU parallel and of a Python script. The text and the other programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/cpg.bed",
+      "title": "CpG islands of hg19",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/cpg.bed",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 921494,
+      "sha256": "cd233526ba88bdc0e05b68a2c01bbfe5121c52e7ac245e39f5114140fd7b84cf"
+    },
+    {
+      "path": "data/exons.bed",
+      "title": "Exons of RefSeq genes, hg19",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/exons.bed",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 30191881,
+      "sha256": "14ff570abfbd30f6647dcb95740fa375c54df5fd2558627bc6366bf64d53a7d4"
+    },
+    {
+      "path": "data/genome.txt",
+      "title": "Lengths of the chromosomes of hg19",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/genome.txt",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 1971,
+      "sha256": "6d4ac4ffdae0faf7718df11595770214879471a4cf1f5fc633fc3b2118197dd2"
+    },
+    {
+      "path": "data/hesc.chromHmm.bed",
+      "title": "Chromatin states of human embryonic stem cells",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/hesc.chromHmm.bed",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 24250961,
+      "sha256": "050728a9cd5b132d393bed05ab53b407dd4432b3a116e43d308b7e76ac292a6d"
+    },
+    {
+      "path": "data/fBrain-DS14718.bed",
+      "title": "Open regions, fBrain-DS14718",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 6322320,
+      "sha256": "25fa237ea44aa9bf140f91f863797700e6a45234e975b1c454206db4654a9b01",
+      "archive": {
+        "member": "fBrain-DS14718.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fBrain-DS16302.bed",
+      "title": "Open regions, fBrain-DS16302",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5362272,
+      "sha256": "3dfbec23e8632da9a11c75548bb1367b0ef12e92db865348dc4eb67074d31081",
+      "archive": {
+        "member": "fBrain-DS16302.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fHeart-DS15643.bed",
+      "title": "Open regions, fHeart-DS15643",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 4931864,
+      "sha256": "3529c6d9d4efe9dc1fb2e06cb646fab8cd8509a42c59cc08df69ec2f8e544262",
+      "archive": {
+        "member": "fHeart-DS15643.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fHeart-DS15839.bed",
+      "title": "Open regions, fHeart-DS15839",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 7301999,
+      "sha256": "c6c5bf716fb74156b6d80ae2d8c92e182a9b75a6278570e19f5fea52f48cc3e6",
+      "archive": {
+        "member": "fHeart-DS15839.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fHeart-DS16621.bed",
+      "title": "Open regions, fHeart-DS16621",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5491890,
+      "sha256": "f9c4d2351ce05ebdfb7dae5965cfb3b13be65a50cd9c9277e093f1125012d925",
+      "archive": {
+        "member": "fHeart-DS16621.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fIntestine_Sm-DS16559.bed",
+      "title": "Open regions, fIntestine_Sm-DS16559",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5939724,
+      "sha256": "b7ddacf6e94f6c134177044391c1ab982c20ac8110d14b4028641b9112a45e61",
+      "archive": {
+        "member": "fIntestine_Sm-DS16559.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fIntestine_Sm-DS16712.bed",
+      "title": "Open regions, fIntestine_Sm-DS16712",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 4193094,
+      "sha256": "e0f2582a7313cff2fb8213529989e022f5d865bda185c50b94c02ebc8c8e453c",
+      "archive": {
+        "member": "fIntestine_Sm-DS16712.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fIntestine_Sm-DS16822.bed",
+      "title": "Open regions, fIntestine_Sm-DS16822",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 6097711,
+      "sha256": "7e8e9ac3ee38feebf256473a59e50f0df81e8ed8b2f3c17e13393ec097b3ea0c",
+      "archive": {
+        "member": "fIntestine_Sm-DS16822.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fIntestine_Sm-DS17808.bed",
+      "title": "Open regions, fIntestine_Sm-DS17808",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5820245,
+      "sha256": "a28fc0a57a1d95615aec6cfc214c41874a735b31aa7254886dd9fefbf181f651",
+      "archive": {
+        "member": "fIntestine_Sm-DS17808.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fIntestine_Sm-DS18495.bed",
+      "title": "Open regions, fIntestine_Sm-DS18495",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5128715,
+      "sha256": "bdb8120d8ce6a05a235e132287231fd9fc1a9f894f0b19df6c1c73395f6b1d95",
+      "archive": {
+        "member": "fIntestine_Sm-DS18495.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fKidney_renal_cortex_L-DS17550.bed",
+      "title": "Open regions, fKidney_renal_cortex_L-DS17550",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 6632009,
+      "sha256": "fb9d49aacbc10e10fbe9d0a757aae59d320363bf31024ab5397850e70977df73",
+      "archive": {
+        "member": "fKidney_renal_cortex_L-DS17550.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fLung_L-DS17154.bed",
+      "title": "Open regions, fLung_L-DS17154",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 6516518,
+      "sha256": "60195b3b2420858b8250b08d8585ea4840ebda49ad1c6c404ba437367d44d4a2",
+      "archive": {
+        "member": "fLung_L-DS17154.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fLung_L-DS18421.bed",
+      "title": "Open regions, fLung_L-DS18421",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 6216207,
+      "sha256": "6b437ca8697751db2170f55a8a979b7d74fc3095a77f9c48c20c98f6f36f4183",
+      "archive": {
+        "member": "fLung_L-DS18421.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fLung_R-DS15632.bed",
+      "title": "Open regions, fLung_R-DS15632",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5397663,
+      "sha256": "3a3a6e4fa14e26f8c40554ae93615dc4d87c983b0b827003e59894b28365261f",
+      "archive": {
+        "member": "fLung_R-DS15632.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fMuscle_arm-DS19053.bed",
+      "title": "Open regions, fMuscle_arm-DS19053",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5688029,
+      "sha256": "4a2e40c39862e5db0a770d2ea4b6639690e4a522c95a6b0a155f215f23d9095a",
+      "archive": {
+        "member": "fMuscle_arm-DS19053.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fMuscle_back-DS18454.bed",
+      "title": "Open regions, fMuscle_back-DS18454",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 6050388,
+      "sha256": "20b2d5f38ac3368bdfa4db32abb6ca2cd488b4980136d97f8fc8bebc2e2eeb13",
+      "archive": {
+        "member": "fMuscle_back-DS18454.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fMuscle_leg-DS19115.bed",
+      "title": "Open regions, fMuscle_leg-DS19115",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5592879,
+      "sha256": "1ff0902b7d3a283ae3630bc6a35d8bc1c2ae9acb83585109e17ede6c2fd36c04",
+      "archive": {
+        "member": "fMuscle_leg-DS19115.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fMuscle_leg-DS19158.bed",
+      "title": "Open regions, fMuscle_leg-DS19158",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 6158251,
+      "sha256": "1684d71bec5e0b2dcc0f6d696435bd46982e8dfe11dcf87bc8000c34d9f52824",
+      "archive": {
+        "member": "fMuscle_leg-DS19158.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fSkin_fibro_bicep_R-DS19745.bed",
+      "title": "Open regions, fSkin_fibro_bicep_R-DS19745",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5366500,
+      "sha256": "02d3f0a71c962053d68095e1772fe728e1c322d14ea25103935b732450cce718",
+      "archive": {
+        "member": "fSkin_fibro_bicep_R-DS19745.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    },
+    {
+      "path": "data/fStomach-DS17659.bed",
+      "title": "Open regions, fStomach-DS17659",
+      "url": "https://s3.amazonaws.com/bedtools-tutorials/web/maurano.dnaseI.tgz",
+      "page": "https://quinlanlab.org/tutorials/bedtools.html",
+      "bytes": 5557744,
+      "sha256": "a0ec6df561c24bdf4d37a6d4932112cb98cbd65f885494c2fb6da3fb30b80f10",
+      "archive": {
+        "member": "fStomach-DS17659.hg19.hotspot.twopass.fdr0.05.merge.bed",
+        "sha256": "2d9575f78261d56ebff27530894d78191e813c7ade017c25d73bcd8b392dc06e",
+        "bytes": 39355111,
+        "format": "tar.gz"
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "without": [
+        "components.csv"
+      ],
+      "made": "The tutorial's commands with biotoolx in front",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "bedtools",
+      "name": "BEDTools",
+      "tool": "BEDTools 2.31.1",
+      "file": "reference/bedtools.sh",
+      "run": "bash bedtools.sh",
+      "without": [
+        "components.csv"
+      ],
+      "made": "The tutorial's own commands",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "genomicranges",
+      "name": "R",
+      "tool": "GenomicRanges",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "The figures as in the tutorial, the scores written by us",
+      "differences": []
+    },
+    {
+      "id": "bioframe",
+      "name": "Python reference",
+      "tool": "bioframe",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Bedtools Tutorial",
+      "url": "https://github.com/arq5x/bedtools2/blob/master/tutorial/bedtools.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "BEDTools",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Shared bases",
+        "sum(bed_intersect(a, b).overlap_length)",
+        "biotoolx bedtools jaccard -a a.bed -b b.bed",
+        "bedtools jaccard -a a.bed -b b.bed",
+        "sum(width(intersect(a, b)))",
+        "bf.overlap(a, b, how=\"inner\", return_overlap=True)"
+      ],
+      [
+        "Principal components",
+        "pca(scores, 2)",
+        "",
+        "",
+        "princomp(x)",
+        "PCA(2).fit_transform(scores)"
+      ],
+      [
+        "Heatmap",
+        "clustered_heatmap(t, {style: \"heatmap.2\"})",
+        "",
+        "",
+        "heatmap.2(x)",
+        "linkage(), dendrogram(), imshow()"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "similarity.csv",
+      "rows": "samples",
+      "what": "Jaccard statistic of each pair",
+      "columns": [
+        "fBrain-DS14718",
+        "fBrain-DS16302",
+        "fHeart-DS15643",
+        "fHeart-DS15839",
+        "fHeart-DS16621",
+        "fIntestine_Sm-DS16559",
+        "fIntestine_Sm-DS16712",
+        "fIntestine_Sm-DS16822",
+        "fIntestine_Sm-DS17808",
+        "fIntestine_Sm-DS18495",
+        "fKidney_renal_cortex_L-DS17550",
+        "fLung_L-DS17154",
+        "fLung_L-DS18421",
+        "fLung_R-DS15632",
+        "fMuscle_arm-DS19053",
+        "fMuscle_back-DS18454",
+        "fMuscle_leg-DS19115",
+        "fMuscle_leg-DS19158",
+        "fSkin_fibro_bicep_R-DS19745",
+        "fStomach-DS17659"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "samples",
+      "what": "The first two components",
+      "columns": [
+        "PC1",
+        "PC2"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pca.svg",
+      "what": "The samples by their first two components",
+      "step": "Do samples of the same tissue lie together?",
+      "references": {
+        "genomicranges": "pca.png",
+        "bioframe": "pca.png"
+      },
+      "numbers": "components.csv"
+    },
+    {
+      "file": "heatmap.svg",
+      "what": "Heatmap of the Jaccard statistic of each pair",
+      "step": "Which tissues are alike?",
+      "references": {
+        "genomicranges": "heatmap.png",
+        "bioframe": "heatmap.png"
+      },
+      "numbers": "similarity.csv"
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "bedtools"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "bedtools"
+    ],
+    "files": [
+      {
+        "file": "out/hearts.txt",
+        "step": "How similar are two samples of the heart?"
+      },
+      {
+        "file": "out/heart-skin.txt",
+        "step": "How similar are heart and skin?"
+      },
+      {
+        "file": "out/pairwise.txt",
+        "step": "How similar is every pair of the twenty samples?"
+      },
+      {
+        "file": "similarity.csv",
+        "step": "How similar is every pair of the twenty samples?"
+      }
+    ]
+  },
+  "columns": {
+    "fBrain-DS14718": "fBrain-DS14718",
+    "fBrain-DS16302": "fBrain-DS16302",
+    "fHeart-DS15643": "fHeart-DS15643",
+    "fHeart-DS15839": "fHeart-DS15839",
+    "fHeart-DS16621": "fHeart-DS16621",
+    "fIntestine_Sm-DS16559": "fIntestine_Sm-DS16559",
+    "fIntestine_Sm-DS16712": "fIntestine_Sm-DS16712",
+    "fIntestine_Sm-DS16822": "fIntestine_Sm-DS16822",
+    "fIntestine_Sm-DS17808": "fIntestine_Sm-DS17808",
+    "fIntestine_Sm-DS18495": "fIntestine_Sm-DS18495",
+    "fKidney_renal_cortex_L-DS17550": "fKidney_renal_cortex_L-DS17550",
+    "fLung_L-DS17154": "fLung_L-DS17154",
+    "fLung_L-DS18421": "fLung_L-DS18421",
+    "fLung_R-DS15632": "fLung_R-DS15632",
+    "fMuscle_arm-DS19053": "fMuscle_arm-DS19053",
+    "fMuscle_back-DS18454": "fMuscle_back-DS18454",
+    "fMuscle_leg-DS19115": "fMuscle_leg-DS19115",
+    "fMuscle_leg-DS19158": "fMuscle_leg-DS19158",
+    "fSkin_fibro_bicep_R-DS19745": "fSkin_fibro_bicep_R-DS19745",
+    "fStomach-DS17659": "fStomach-DS17659",
+    "PC1": "PC1",
+    "PC2": "PC2"
+  },
+  "checks": [],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0.0086 0.2924",
+      "0.006",
+      "919504 sites, 950114 bases"
+    ]
+  }
+}

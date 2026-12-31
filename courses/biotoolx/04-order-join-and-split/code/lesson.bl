@@ -1,0 +1,33 @@
+# Order, join and split files of aligned reads, and put their labels right.
+let answers = []
+let one = read_bam("data/human1.bam")
+let two = read_bam("data/human2.bam")
+
+# Why does the order matter?
+let virus = read_bam("data/virus-unsorted.bam") |> filter(|r| r.is_mapped) |> sort_by(|r| r.pos)
+println(virus |> select("qname", "flag", "pos", "mapq", "cigar") |> head(5))
+answers = push(answers, {question: "first_position", value: virus.pos[0]})
+
+# How do the two reads of a pair come together?
+let lines = one |> count_by("qname") |> table()
+answers = push(answers, {question: "names_with_two_lines", value: nrow(filter(lines, |r| r.count == 2))})
+answers = push(answers, {question: "names_with_three_lines", value: nrow(filter(lines, |r| r.count == 3))})
+
+# How are two samples put into one file?
+answers = push(answers, {question: "both_samples", value: nrow(one) + nrow(two)})
+
+# And how are they taken apart again?
+answers = push(answers, {question: "sample_1", value: nrow(one)})
+answers = push(answers, {question: "sample_2", value: nrow(two)})
+
+# How is a file indexed?
+let near = |reads| reads |> filter(|r| r.is_mapped && r.pos <= 5000 && r.pos + r.aligned_length - 1 >= 4000) |> nrow()
+answers = push(answers, {question: "in_region", value: near(one) + near(two)})
+
+# How is the name of a sample put right?
+println(samtools("samples", "data/human1.bam").text)
+
+# How do I get back to the reads as they were sequenced?
+answers = push(answers, {question: "reads_as_sequenced", value: nrow(filter(one, |r| r.is_primary))})
+write_csv(table(answers), "answers.csv")
+println(table(answers))

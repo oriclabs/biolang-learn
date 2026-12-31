@@ -120,7 +120,13 @@ for (const x of chosen) {
     writeFileSync(join(keep, x.keep), text);
   }
   const data = {};
-  for (const d of x.facts.datasets ?? []) data[d.path] = await datasetFile(d);
+  try {
+    for (const d of x.facts.datasets ?? []) data[d.path] = await datasetFile(d);
+  } catch (error) {
+    problems.push(`${x.id}: its data cannot be fetched: ${error.message}`);
+    console.log(`FAIL ${x.id}: its data cannot be fetched: ${error.message}`);
+    continue;
+  }
   const began = performance.now();
   // The program's download has a folder out when it saves there; the notebook makes its own.
   const code = read(x.folder, x.program);

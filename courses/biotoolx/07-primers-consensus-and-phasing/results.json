@@ -1,0 +1,164 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "d5dedbe697e888c2",
+      "seconds": 1.3,
+      "output": "Table: 9 rows x 2 cols\n question              | value\n <str>                 | <int>\n ----------------------+------\n clipped               | 50   \n not_clipped           | 148  \n amplicons             | 98   \n consensus_a           | 3820 \n consensus_n           | 16631\n genome_a              | 3830 \n phase_set_start       | 2123 \n targets               | 1    \n second_read_starts_at | 7",
+      "tables": "5fa6193f13b57627"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "ccce5e39d1f5ee8c",
+      "seconds": 6.2,
+      "output": "TOTAL READS: 200\nTOTAL CLIPPED: 50\nFORWARD CLIPPED: 39\nREVERSE CLIPPED: 11\nBOTH CLIPPED: 1\nNOT CLIPPED: 148\nEXCLUDED: 3\nFILTERED: 0\nFAILED: 0\nWRITTEN: 200\nSS\tNumber of files:\t1\nSS\tNumber of amplicons:\tMT192765.1\t98\nSS\tReference length:\tMT192765.1\t29829\nSS\tEnd of summary\nFREADS\tclipped\t1\t0\t3\t2\t0\t0\t0\t0\t0\t1\t2\t0\t0\t1\t0\t1\t2\t0\t3\t0\t0\t1\t0\t0\t0\t1\t1\t0\t0\t2\t0\t0\t0\t2\t1\t1\t2\t1\t0\t2\t1\t4\t1\t4\t1\t1\t1\t0\t1\t1\t0\t1\t0\n   3820 A\n   2417 C\n   2565 G\n  16631 N\n   4046 T\nMT192765.1\t220\t0\t1\tG\t12\tG\t/\nMT192765.1\t221\t0\t1\tC\t25\tC\t<\nMT192765.1\t222\t0\t1\tA\t31\tA\tE\n   3830 A\n   2418 C\n   2566 G\n  16976 N\n   4039 T\nPS\tchr22\t2123\t3413\nchr20:1399933-1500086\t0\tchr20\t1399933\t60\t100154M\n@SQ\tSN:copy\tLN:16\nr1\t0\tcopy\t1\t60\t10M\t*\t0\t0\tACGTACGTAC\t*\nr2\t0\tcopy\t7\t60\t10M\t*\t0\t0\tGTACGTTGCA\t*\nquestion,value\nclipped,50\nnot_clipped,148\namplicons,98\nconsensus_a,3820\nconsensus_n,16631\ngenome_a,3830\nphase_set_start,2123\ntargets,1\nsecond_read_starts_at,7",
+      "tables": "5fa6193f13b57627"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "e760d64777fadc3f",
+      "seconds": 2.1,
+      "output": "TOTAL READS: 200\nTOTAL CLIPPED: 50\nFORWARD CLIPPED: 39\nREVERSE CLIPPED: 11\nBOTH CLIPPED: 1\nNOT CLIPPED: 148\nEXCLUDED: 3\nFILTERED: 0\nFAILED: 0\nWRITTEN: 200\nSS\tNumber of files:\t1\nSS\tNumber of amplicons:\tMT192765.1\t98\nSS\tReference length:\tMT192765.1\t29829\nSS\tEnd of summary\nFREADS\tclipped\t1\t0\t3\t2\t0\t0\t0\t0\t0\t1\t2\t0\t0\t1\t0\t1\t2\t0\t3\t0\t0\t1\t0\t0\t0\t1\t1\t0\t0\t2\t0\t0\t0\t2\t1\t1\t2\t1\t0\t2\t1\t4\t1\t4\t1\t1\t1\t0\t1\t1\t0\t1\t0\n   3820 A\n   2417 C\n   2565 G\n  16631 N\n   4046 T\nMT192765.1\t220\t0\t1\tG\t12\tG\t/\nMT192765.1\t221\t0\t1\tC\t25\tC\t<\nMT192765.1\t222\t0\t1\tA\t31\tA\tE\n   3830 A\n   2418 C\n   2566 G\n  16976 N\n   4039 T\nPS\tchr22\t2123\t3413\nchr20:1399933-1500086\t0\tchr20\t1399933\t60\t100154M\n@SQ\tSN:copy\tLN:16\nr1\t0\tcopy\t1\t60\t10M\t*\t0\t0\tACGTACGTAC\t*\nr2\t0\tcopy\t7\t60\t10M\t*\t0\t0\tGTACGTTGCA\t*\nquestion,value\nclipped,50\nnot_clipped,148\namplicons,98\nconsensus_a,3820\nconsensus_n,16631\ngenome_a,3830\nphase_set_start,2123\ntargets,1\nsecond_read_starts_at,7",
+      "tables": "5fa6193f13b57627"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/clipped.txt": {
+        "sha256": "2b7608664b7e4eb0f1713c3c75b4c18a270e5d82b7a3ca1ae5726c82ca1782f3",
+        "bytes": 155,
+        "lines": 10
+      },
+      "out/clipped.sam": {
+        "sha256": "7fa3cae02a0ecd44d9bfbbe49e5d36297b49934e3dfbf648d156342efa0b9733",
+        "bytes": 84639,
+        "lines": 206
+      },
+      "out/amplicons.txt": {
+        "sha256": "02457a31b359b536f165ae1e377fae9f9b7b1ae5dc471d37080bf91ce3ac4b9a",
+        "bytes": 26780,
+        "lines": 574
+      },
+      "out/consensus.fa": {
+        "sha256": "b344a1a81373a8b2c06e2dce12da17696a434aded812d6ca170b00c99b413ae4",
+        "bytes": 29913,
+        "lines": 423
+      },
+      "out/consensus.pileup": {
+        "sha256": "9cbf5dac312dbffee50148dbaa0cf4fa05223dbe4cf8610361cff6333d9657c0",
+        "bytes": 410344,
+        "lines": 12850
+      },
+      "out/reference.fa": {
+        "sha256": "9e571f33078674492c029ab1e782905e2551e14243b3cd0c701b80b9c25d74f3",
+        "bytes": 30339,
+        "lines": 499
+      },
+      "out/phase.txt": {
+        "sha256": "92bbf341f472f84dc52dc7531b3d8d2001cc68a1684f7b00da30e471e3fb2c94",
+        "bytes": 1586,
+        "lines": 37
+      },
+      "out/targets.txt": {
+        "sha256": "7dda753febb5db102d584dec1d6aa9bf24317242405e7e2efe91a369c26fe62d",
+        "bytes": 49,
+        "lines": 1
+      },
+      "out/usual.sam": {
+        "sha256": "fda3336eb2c649f37b82e311db4191dfc6d0133359bbe7b9bb76f64602f809cd",
+        "bytes": 94,
+        "lines": 3
+      }
+    },
+    "originals": {
+      "out/clipped.txt": {
+        "sha256": "2b7608664b7e4eb0f1713c3c75b4c18a270e5d82b7a3ca1ae5726c82ca1782f3",
+        "bytes": 155,
+        "lines": 10
+      },
+      "out/clipped.sam": {
+        "sha256": "7fa3cae02a0ecd44d9bfbbe49e5d36297b49934e3dfbf648d156342efa0b9733",
+        "bytes": 84639,
+        "lines": 206
+      },
+      "out/amplicons.txt": {
+        "sha256": "02457a31b359b536f165ae1e377fae9f9b7b1ae5dc471d37080bf91ce3ac4b9a",
+        "bytes": 26780,
+        "lines": 574
+      },
+      "out/consensus.fa": {
+        "sha256": "b344a1a81373a8b2c06e2dce12da17696a434aded812d6ca170b00c99b413ae4",
+        "bytes": 29913,
+        "lines": 423
+      },
+      "out/consensus.pileup": {
+        "sha256": "9cbf5dac312dbffee50148dbaa0cf4fa05223dbe4cf8610361cff6333d9657c0",
+        "bytes": 410344,
+        "lines": 12850
+      },
+      "out/reference.fa": {
+        "sha256": "9e571f33078674492c029ab1e782905e2551e14243b3cd0c701b80b9c25d74f3",
+        "bytes": 30339,
+        "lines": 499
+      },
+      "out/phase.txt": {
+        "sha256": "92bbf341f472f84dc52dc7531b3d8d2001cc68a1684f7b00da30e471e3fb2c94",
+        "bytes": 1586,
+        "lines": 37
+      },
+      "out/targets.txt": {
+        "sha256": "7dda753febb5db102d584dec1d6aa9bf24317242405e7e2efe91a369c26fe62d",
+        "bytes": 49,
+        "lines": 1
+      },
+      "out/usual.sam": {
+        "sha256": "fda3336eb2c649f37b82e311db4191dfc6d0133359bbe7b9bb76f64602f809cd",
+        "bytes": 94,
+        "lines": 3
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "619527eac8f17385"
+  },
+  "problems": []
+}

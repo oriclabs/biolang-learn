@@ -1,0 +1,144 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "81e77c84404f2d7e",
+      "seconds": 0.7,
+      "output": "[#rname\tstartpos\tendpos\tnumreads\tcovbases\tcoverage\tmeandepth\tmeanbaseq\tmeanmapq, chr22\t1\t40001\t11076\t1315\t3.28742\t33.1123\t40.1\t60]\nTable: 3 rows x 9 cols\n chrom | pos   | depth | A     | C     | G     | T     | N     | deletions\n <str> | <int> | <int> | <int> | <int> | <int> | <int> | <int> | <int>    \n ------+-------+-------+-------+-------+-------+-------+-------+----------\n chr22 | 1966  | 43    | 0     | 0     | 0     | 43    | 0     | 0        \n chr22 | 1967  | 55    | 0     | 0     | 55    | 0     | 0     | 0        \n chr22 | 1968  | 71    | 0     | 0     | 1     | 70    | 0     | 0        \n\nTable: 6 rows x 2 cols\n question            | value \n <str>               | <dbl> \n --------------------+-------\n sequences           | 9595  \n mapped              | 9557  \n mean_depth          | 9.4877\n covered_bases       | 1315  \n bases_in_first_part | 107182\n reads_in_cram       | 5644",
+      "tables": "f8aa877f7260bd16"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "2f420f39ea384578",
+      "seconds": 5.9,
+      "output": "raw total sequences:\t9595\t# excluding supplementary and secondary reads\nfiltered sequences:\t0\nsequences:\t9595\nis sorted:\t1\t# sorted by coordinate\n1st fragments:\t4796\nlast fragments:\t4799\nreads mapped:\t9557\nreads mapped and paired:\t9519\t# paired-end technology bit set + both mates mapped\nreads unmapped:\t38\nreads properly paired:\t9450\t# proper-pair bit set\nreads paired:\t9595\t# paired-end technology bit set\nreads duplicated:\t101\t# PCR or optical duplicate bit set\n9.48771\n#rname\tstartpos\tendpos\tnumreads\tcovbases\tcoverage\tmeandepth\tmeanbaseq\tmeanmapq\nchr22\t1\t40001\t11076\t1315\t3.28742\t33.1123\t40.1\t60\nchr22 (40.0Kbp)\n>  71.08% |    :                                                       | Number of reads: 5640\n>  63.18% |    :                                                       |     (2 filtered)\n>  55.29% |    :                                                       | Covered bases:   1.2Kbp\n>  47.39% |    :                                                       | Percent covered: 2.952%\n>  39.49% |    ::                                                      | Mean coverage:   16.8x\n>  31.59% |    ::                                                      | Mean baseQ:      40.9\n>  23.69% |    ::                                                      | Mean mapQ:       60\n>  15.80% |   .:::                                                     | \n>   7.90% |   ::::                                                     | Histo bin width: 666bp\n>   0.00% |  :::::                                                     | Histo max bin:   78.979%\n          1        6.7K     13.3K     20.0K     26.6K     33.3K      40.0K  \nchr20\t1400000\t1410000\t107222\t96559\t72714\t97535\nchr20\t1410000\t1420000\t80292\t75797\t53063\t86410\nchr20\t1420000\t1430000\t84450\t82912\t65552\t104512\nchr20\t1430000\t1440000\t83699\t74082\t60403\t97769\nchr20\t1440000\t1450000\t119051\t102225\t79789\t120737\nchr20\t1450000\t1460000\t97542\t88539\t77187\t104749\nchr20\t1460000\t1470000\t96523\t86701\t67217\t104751\nchr20\t1470000\t1480000\t134537\t116460\t86958\t146941\nchr20\t1480000\t1490000\t65904\t64529\t46226\t77555\nchr20\t1490000\t1500000\t79669\t64163\t48489\t83125\nchr22\t1966\tT\t26\t.....,.......^].^].^].^].^].^].^].^].^],^],^],^],^],\t@CeNC{N{{{{NNiiiieeEE\nchr22\t1967\tG\t32\t.....,...............,,,,,^].^].^],^],^],^],\t@CbNC{N{{{{NN{z{{]bNNe{{b{iii\nchr22\t1968\tT\t39\t.....,..............,,,,,..,,,,^].^].^],^],^],^],^],^],\tCC]NC{N{{{{NN{{{{_\n#   Content_ID  Uncomp.size    Comp.size   Ratio Method  Data_series\nBLOCK     CORE            0            0 100.00% .      \nBLOCK       11        59865         8526  14.24% _.      RN\nBLOCK       12       672202        46134   6.86% Rr      QS\nBLOCK       14          895          296  33.07% g       SC\nBLOCK       15         8467         1338  15.80% R.      BF\nBLOCK       16         5642         1043  18.49% R       CF\nBLOCK       17         5646          374   6.62% r       AP\nBLOCK       19         5642           46   0.82% r       MQ\nBLOCK       21         2058          273  13.27% R       MF\nBLOCK       22         6434         2724  42.34% g       TS\nBLOCK       23         4116          664  16.13% g       NP\nBLOCK       24         2448         1746  71.32% g       NF\nBLOCK       25         8207         2659  32.40% g.      RL\nBLOCK       26         5642          559   9.91% r       FN\nBLOCK       27         1387           79   5.70% r       FC\nBLOCK       28         1407         1149  81.66% g       FP\nBLOCK       30          277          103  37.18% r       BA\nBLOCK       31         1340          369  27.54% r       BS\nBLOCK       32         5642           36   0.64% r       TL\nBLOCK       36            3            3 100.00% .       HC\nBLOCK  4281155         5644         3033  53.74% g.      ASC\nBLOCK  5063514        32640         3862  11.83% g       MCZ\nBLOCK  5456218          110           85  77.27% g       SAZ\nBLOCK  5788483         5644           50   0.89% g.      XSC\n\nNumber of containers                   2\nNumber of slices                       2\nNumber of sequences                 5644\nNumber of bases                   672202\nTotal file size                    76810\nFormat overhead size                1659\nquestion,value\nsequences,9595\nmapped,9557\nmean_depth,9.4877\ncovered_bases,1315\nbases_in_first_part,107182\nreads_in_cram,5644",
+      "tables": "f8aa877f7260bd16"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "c24be4e517158156",
+      "seconds": 5,
+      "output": "raw total sequences:\t9595\t# excluding supplementary and secondary reads\nfiltered sequences:\t0\nsequences:\t9595\nis sorted:\t1\t# sorted by coordinate\n1st fragments:\t4796\nlast fragments:\t4799\nreads mapped:\t9557\nreads mapped and paired:\t9519\t# paired-end technology bit set + both mates mapped\nreads unmapped:\t38\nreads properly paired:\t9450\t# proper-pair bit set\nreads paired:\t9595\t# paired-end technology bit set\nreads duplicated:\t101\t# PCR or optical duplicate bit set\n9.48771\n#rname\tstartpos\tendpos\tnumreads\tcovbases\tcoverage\tmeandepth\tmeanbaseq\tmeanmapq\nchr22\t1\t40001\t11076\t1315\t3.28742\t33.1123\t40.1\t60\nchr22 (40.0Kbp)\n>  71.08% |    :                                                       | Number of reads: 5640\n>  63.18% |    :                                                       |     (2 filtered)\n>  55.29% |    :                                                       | Covered bases:   1.2Kbp\n>  47.39% |    :                                                       | Percent covered: 2.952%\n>  39.49% |    ::                                                      | Mean coverage:   16.8x\n>  31.59% |    ::                                                      | Mean baseQ:      40.9\n>  23.69% |    ::                                                      | Mean mapQ:       60\n>  15.80% |   .:::                                                     | \n>   7.90% |   ::::                                                     | Histo bin width: 666bp\n>   0.00% |  :::::                                                     | Histo max bin:   78.979%\n          1        6.7K     13.3K     20.0K     26.6K     33.3K      40.0K  \nchr20\t1400000\t1410000\t107222\t96559\t72714\t97535\nchr20\t1410000\t1420000\t80292\t75797\t53063\t86410\nchr20\t1420000\t1430000\t84450\t82912\t65552\t104512\nchr20\t1430000\t1440000\t83699\t74082\t60403\t97769\nchr20\t1440000\t1450000\t119051\t102225\t79789\t120737\nchr20\t1450000\t1460000\t97542\t88539\t77187\t104749\nchr20\t1460000\t1470000\t96523\t86701\t67217\t104751\nchr20\t1470000\t1480000\t134537\t116460\t86958\t146941\nchr20\t1480000\t1490000\t65904\t64529\t46226\t77555\nchr20\t1490000\t1500000\t79669\t64163\t48489\t83125\nchr22\t1966\tT\t26\t.....,.......^].^].^].^].^].^].^].^].^],^],^],^],^],\t@CeNC{N{{{{NNiiiieeEE\nchr22\t1967\tG\t32\t.....,...............,,,,,^].^].^],^],^],^],\t@CbNC{N{{{{NN{z{{]bNNe{{b{iii\nchr22\t1968\tT\t39\t.....,..............,,,,,..,,,,^].^].^],^],^],^],^],^],\tCC]NC{N{{{{NN{{{{_\n#   Content_ID  Uncomp.size    Comp.size   Ratio Method  Data_series\nBLOCK     CORE            0            0 100.00% .      \nBLOCK       11        59865         8526  14.24% _.      RN\nBLOCK       12       672202        46134   6.86% Rr      QS\nBLOCK       14          895          296  33.07% g       SC\nBLOCK       15         8467         1338  15.80% R.      BF\nBLOCK       16         5642         1043  18.49% R       CF\nBLOCK       17         5646          374   6.62% r       AP\nBLOCK       19         5642           46   0.82% r       MQ\nBLOCK       21         2058          273  13.27% R       MF\nBLOCK       22         6434         2724  42.34% g       TS\nBLOCK       23         4116          664  16.13% g       NP\nBLOCK       24         2448         1746  71.32% g       NF\nBLOCK       25         8207         2659  32.40% g.      RL\nBLOCK       26         5642          559   9.91% r       FN\nBLOCK       27         1387           79   5.70% r       FC\nBLOCK       28         1407         1149  81.66% g       FP\nBLOCK       30          277          103  37.18% r       BA\nBLOCK       31         1340          369  27.54% r       BS\nBLOCK       32         5642           36   0.64% r       TL\nBLOCK       36            3            3 100.00% .       HC\nBLOCK  4281155         5644         3033  53.74% g.      ASC\nBLOCK  5063514        32640         3862  11.83% g       MCZ\nBLOCK  5456218          110           85  77.27% g       SAZ\nBLOCK  5788483         5644           50   0.89% g.      XSC\n\nNumber of containers                   2\nNumber of slices                       2\nNumber of sequences                 5644\nNumber of bases                   672202\nTotal file size                    76810\nFormat overhead size                1659\nquestion,value\nsequences,9595\nmapped,9557\nmean_depth,9.4877\ncovered_bases,1315\nbases_in_first_part,107182\nreads_in_cram,5644",
+      "tables": "f8aa877f7260bd16"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/stats.txt": {
+        "sha256": "150d5ccc6a3cfbee9d3cfe65b108a7a14fa799008d2900da1f48d9c6d6064f4b",
+        "bytes": 48094,
+        "lines": 1427
+      },
+      "out/depth.txt": {
+        "sha256": "92048a343f55e670760d94ea5765a46dea179eea30052c54f2187ad063e2996a",
+        "bytes": 1645830,
+        "lines": 100000
+      },
+      "out/coverage.txt": {
+        "sha256": "d94f14577075420ccec45f6dfaef2e7f40080dede0bd2a57e13ba278462d4a3a",
+        "bytes": 128,
+        "lines": 2
+      },
+      "out/coverage-drawn.txt": {
+        "sha256": "5a15a0623a29030efcaf0b63cb47b732434f8a1779c154a65fc3a14b653a6da4",
+        "bytes": 1024,
+        "lines": 12
+      },
+      "out/bedcov.txt": {
+        "sha256": "300f2b96056eba440537588b5f53d0ea9aeca8a1f86fcfa3ead0196c7182da87",
+        "bytes": 470,
+        "lines": 10
+      },
+      "out/pileup.txt": {
+        "sha256": "3c1a77a610101abd79f0bc8c2a706b89b7d8c2e5e20fc12c04742e8372837036",
+        "bytes": 1448751,
+        "lines": 1274
+      },
+      "out/cram.txt": {
+        "sha256": "a740db9a4d22ae9824c38422b508908c91cc3eb5caccebfde68411dfa1a90c3f",
+        "bytes": 1757,
+        "lines": 32
+      }
+    },
+    "originals": {
+      "out/stats.txt": {
+        "sha256": "150d5ccc6a3cfbee9d3cfe65b108a7a14fa799008d2900da1f48d9c6d6064f4b",
+        "bytes": 48094,
+        "lines": 1427
+      },
+      "out/depth.txt": {
+        "sha256": "92048a343f55e670760d94ea5765a46dea179eea30052c54f2187ad063e2996a",
+        "bytes": 1645830,
+        "lines": 100000
+      },
+      "out/coverage.txt": {
+        "sha256": "d94f14577075420ccec45f6dfaef2e7f40080dede0bd2a57e13ba278462d4a3a",
+        "bytes": 128,
+        "lines": 2
+      },
+      "out/coverage-drawn.txt": {
+        "sha256": "5a15a0623a29030efcaf0b63cb47b732434f8a1779c154a65fc3a14b653a6da4",
+        "bytes": 1024,
+        "lines": 12
+      },
+      "out/bedcov.txt": {
+        "sha256": "300f2b96056eba440537588b5f53d0ea9aeca8a1f86fcfa3ead0196c7182da87",
+        "bytes": 470,
+        "lines": 10
+      },
+      "out/pileup.txt": {
+        "sha256": "3c1a77a610101abd79f0bc8c2a706b89b7d8c2e5e20fc12c04742e8372837036",
+        "bytes": 1448751,
+        "lines": 1274
+      },
+      "out/cram.txt": {
+        "sha256": "a740db9a4d22ae9824c38422b508908c91cc3eb5caccebfde68411dfa1a90c3f",
+        "bytes": 1757,
+        "lines": 32
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "d58fe28b0e974878"
+  },
+  "problems": []
+}
