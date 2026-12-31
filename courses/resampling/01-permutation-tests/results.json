@@ -1,0 +1,443 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "f8c7f61be2d7812e",
+      "seconds": 2.7,
+      "output": "high fat minus control: 3.021 g\n49 of 1000 shuffles are at least as far from 0\n141760 of 2704156 splits, p = 0.0524\n816 of 1000 shuffles are at least as far from 0\np = 0.8090\n31 of 1000 shuffles are at least as far from 0\nTable: 6 rows x 4 cols\n first | second | difference           | splits  \n <int> | <int>  | <dbl>                | <dbl>   \n ------+--------+----------------------+---------\n 7     | 12     | 0.4166666666666667   | 50388.0 \n 8     | 11     | 0.25                 | 377910.0\n 9     | 10     | 0.08333333333333333  | 923780.0\n 10    | 9      | -0.08333333333333333 | 923780.0\n 11    | 8      | -0.25                | 377910.0\n 12    | 7      | -0.4166666666666667  | 50388.0 \n\nTable: 3 rows x 6 cols\n measure          | observed            | at_least | larger  | splits  | p                   \n <str>            | <dbl>               | <dbl>    | <int>   | <int>   | <dbl>               \n -----------------+---------------------+----------+---------+---------+---------------------\n mean weight      | 3.0208333333333357  | 141760   | 141416  | 2704156 | 0.05242301109847213 \n range of weights | 0.45000000000000284 | 2187660  | 2185410 | 2704156 | 0.8089991849582643  \n share of rats    | -0.4166666666666667 | 100776.0 | 0       | 2704156 | 0.037267080745341616\n\nFisher's test: p = 0.0373\nTable: 4 rows x 2 cols\n shuffles | error              \n <int>    | <dbl>              \n ---------+--------------------\n 100      | 2.2287852971033706 \n 1000     | 0.7048037954341733 \n 10000    | 0.22287852971033706\n 100000   | 0.07048037954341733\n\nTable: 12 rows x 4 cols\n number                        | computed            | printed    | agrees\n <str>                         | <dbl>               | <str>      | <bool>\n ------------------------------+---------------------+------------+-------\n mean weight, control          | 23.813333333333333  | 23.8       | true  \n mean weight, high fat         | 26.83416666666667   | 26.8       | true  \n difference of the means       | 3.0208333333333357  | 3.020833   | true  \n interquartile range, control  | 5.037499999999998   | 5.0375     | true  \n interquartile range, high fat | 5.487500000000001   | 5.4875     | true  \n difference of the ranges      | 0.45000000000000284 | 0.45       | true  \n control rats that stayed      | 12                  | 12         | true  \n treated rats that stayed      | 7                   | 7          | true  \n share of control rats         | 1.0                 | 1          | true  \n share of treated rats         | 0.5833333333333334  | 0.583333   | true  \n difference of the shares      | -0.4166666666666667 | -0.4166667 | true  \n pairs out of 24               | 276.0               | 276        | true  \n\n12 of 12 as printed in the course",
+      "tables": "f17a0bfc3fb5f972"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "5870513a918ec75e",
+      "seconds": 4.1,
+      "output": "[1] 0.03726708",
+      "tables": "4f55fb1fde332169"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "17b6e9817102e5cd",
+      "seconds": 4.7,
+      "output": "0.037267080745341616",
+      "tables": "fbc05aa580b69e39"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "groups.csv",
+        "column": "mice",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.3427109368366955e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "iqr",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.526266678710175e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "observed",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.99360577730112e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "at_least",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "larger",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "splits",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 4.117024016590692e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shuffled.csv",
+        "column": "shuffles",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shuffled.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 0,
+        "share": 0,
+        "typical": 0.1803278688524585,
+        "worst": {
+          "row": "share of rats",
+          "ours": 0.03196803196803197,
+          "theirs": 0.041958041958042
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "rats.csv",
+        "column": "rats",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rats.csv",
+        "column": "stayed",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rats.csv",
+        "column": "share",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.709718412357947e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "rats.csv",
+        "column": "median",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "second",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "difference",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.3306690738754696e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "splits",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "precision.csv",
+        "column": "error",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.150445646908689e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "groups.csv",
+        "column": "mice",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.3239515588213412e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "iqr",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "observed",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "at_least",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "larger",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "splits",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "exact.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shuffled.csv",
+        "column": "shuffles",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shuffled.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 0,
+        "share": 0,
+        "typical": 0.23809523809523814,
+        "worst": {
+          "row": "mean weight",
+          "ours": 0.04995004995004995,
+          "theirs": 0.06993006993006994
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      },
+      {
+        "table": "rats.csv",
+        "column": "rats",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rats.csv",
+        "column": "stayed",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rats.csv",
+        "column": "share",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rats.csv",
+        "column": "median",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "second",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "difference",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "splits",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "precision.csv",
+        "column": "error",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "mice.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mice.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-mice.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-mice.svg"
+      }
+    },
+    "shuffles.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/shuffles.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-shuffles.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-shuffles.svg"
+      }
+    },
+    "rats.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/rats.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-rats.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rats.svg"
+      }
+    },
+    "ways.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ways.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-ways.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-ways.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "9c5a46d8b90c6f92"
+  },
+  "problems": []
+}
