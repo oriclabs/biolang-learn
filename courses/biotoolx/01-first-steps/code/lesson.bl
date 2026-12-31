@@ -1,0 +1,25 @@
+# First steps: the same work in BioLang, without any other program.
+let answers = []
+
+# Is it there?
+println("BioLang is running this file.")
+
+# Do I have to learn new commands?
+let reads = read_bam("data/human1.bam")
+answers = push(answers, {question: "lines", value: nrow(reads)})
+answers = push(answers, {question: "stretches_with_genes", value: nrow(bed_merge(read_bed("data/chr22.bed12")))})
+
+# What can a command do?
+println("In the terminal: bl help read_bam")
+
+# How do commands work together?
+let sure = reads |> filter(|r| r.mapq >= 30)
+answers = push(answers, {question: "sure_reads", value: nrow(sure)})
+
+# How do I run a command on many files?
+for n in [1, 2] {
+  let path = f"data/human{n}.bam"
+  answers = push(answers, {question: f"sure_in_sample_{n}", value: read_bam(path) |> filter(|r| r.mapq >= 30) |> nrow()})
+}
+write_csv(table(answers), "answers.csv")
+println(table(answers))

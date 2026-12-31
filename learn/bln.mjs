@@ -83,7 +83,7 @@ function cellIds() {
 /** The line a notebook starts with when its program saves into out/, which a download has and a notebook does not. */
 const OUT = /["'`]out\//;
 const MAKE_OUT = { biolang: 'mkdir("out")  # where this notebook saves its files', py: 'import os; os.makedirs("out", exist_ok=True)  # where this notebook saves its files', r: 'dir.create("out", showWarnings = FALSE)  # where this notebook saves its files' };
-const makeOut = (language, all, first) => (OUT.test(all) ? `${MAKE_OUT[language]}\n${first ?? ""}` : first);
+const makeOut = (language, all, first) => (MAKE_OUT[language] && OUT.test(all) ? `${MAKE_OUT[language]}\n${first ?? ""}` : first);
 
 /** Code shown without running: indented, which a notebook keeps as text. */
 const shownCode = (code) => code.trimEnd().split("\n").map((l) => (l ? `    ${l}` : "")).join("\n");

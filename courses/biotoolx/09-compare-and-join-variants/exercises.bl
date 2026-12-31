@@ -1,0 +1,6 @@
+# 1. How many variants of the first file are longer or shorter than the genome (insertions and deletions)?
+let seen = read_vcf("data/gnomad.vcf.gz")
+println(f"1. {seen |> filter(|v| str(variant_type(v)) == \"Indel\") |> len()}")
+
+# 2. How many variants does the first virus sample have, and the second?
+println(f"2. {len(read_vcf(\"data/virus1.vcf.gz\"))} {len(read_vcf(\"data/virus2.vcf.gz\"))}")

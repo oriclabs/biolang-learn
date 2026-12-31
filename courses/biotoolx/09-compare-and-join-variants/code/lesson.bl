@@ -1,0 +1,52 @@
+# Compare and join files of variants: one spelling, filters, names, and what files share.
+let answers = []
+let known = read_vcf("data/dbsnp.vcf.gz")
+let seen = read_vcf("data/gnomad.vcf.gz")
+
+# Do two files mean the same variant?
+answers = push(answers, {question: "variants_split", value: len(filter(known, |v| contains(v.alt, ",")))})
+mkdir("work")
+bcftools("norm", "data/dbsnp.vcf.gz", {f: "data/chr22.fa", m: "-any", o: "work/normal.vcf"})
+answers = push(answers, {question: "lines_after_norm", value: len(read_vcf("work/normal.vcf"))})
+
+# Which variants pass?
+answers = push(answers, {question: "passed", value: len(filter(seen, |v| v.qual >= 1000))})
+answers = push(answers, {question: "low_quality", value: len(filter(seen, |v| v.qual < 1000))})
+
+# What is a variant called in dbSNP?
+let alleles = read_vcf("work/normal.vcf") |> map(|v| f"{v.pos} {v.ref} {v.alt}") |> set()
+let named = seen |> filter(|v| contains(alleles, f"{v.pos} {v.ref} {v.alt}"))
+answers = push(answers, {question: "named_after_dbsnp", value: len(named)})
+
+# Which variants do two files share?
+let sites = known |> map(|v| f"{v.pos} {v.ref} {v.alt}") |> set()
+answers = push(answers, {question: "shared_with_same_alleles", value: len(filter(seen, |v| contains(sites, f"{v.pos} {v.ref} {v.alt}")))})
+
+# How are two samples put together?
+for n in ["1", "2"] {
+  bcftools("norm", f"data/human{n}.g.vcf.gz", {m: "+any", O: "z", o: f"work/h{n}.vcf.gz"})
+  bcftools("index", f"work/h{n}.vcf.gz", {f: true, t: true})
+}
+bcftools("merge", "work/h1.vcf.gz", "work/h2.vcf.gz", {o: "work/merged.vcf"})
+answers = push(answers, {question: "two_samples_together", value: len(read_vcf("work/merged.vcf"))})
+
+# How are the parts of one file joined?
+let parts = [filter(seen, |v| v.pos <= 20000), filter(seen, |v| v.pos > 20000)]
+answers = push(answers, {question: "parts_joined", value: sum(parts |> map(|p| len(p)))})
+
+# How is a sample given another name?
+write_text("work/name.txt", "patient1\n")
+bcftools("reheader", "data/virus1.vcf.gz", {s: "work/name.txt", o: "work/renamed.vcf.gz"})
+println(bcftools("query", "work/renamed.vcf.gz", {l: true}).text)
+
+# How do the variants look in another program's format?
+bcftools("view", "data/people.vcf.gz", {s: "HG00096,HG00097", O: "z", o: "work/two.vcf.gz"})
+bcftools("convert", "work/two.vcf.gz", {hapsample: "work/haps"})
+println(read_text("work/haps.samples"))
+
+# Which sequence does the sample have?
+let genome = read_fasta("data/virus.fa")[0].seq
+let changes = read_vcf("data/virus1.vcf.gz") |> map(|v| len(v.alt) - len(v.ref))
+answers = push(answers, {question: "sequence_length", value: len(genome) + sum(changes)})
+write_csv(table(answers), "answers.csv")
+println(table(answers))

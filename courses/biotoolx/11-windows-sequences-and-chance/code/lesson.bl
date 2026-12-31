@@ -1,0 +1,38 @@
+# Windows, sequences, groups and chance.
+let answers = []
+let genome = read_fasta("data/chr22.fa")[0].seq
+let exons = read_gtf("data/chr22.gtf") |> filter(|g| g.type == "exon")
+  |> map(|g| {chrom: g.seqid, start: g.start - 1, end: g.end, name: g.attributes.gene_id, strand: g.strand}) |> table() |> sort_by(|e| e.start)
+
+# How many exons lie in each window?
+let windows = tile_genome([{chrom: "chr22", size: 40001}], 10000)
+answers = push(answers, {question: "exons_in_the_first_window", value: nrow(intersect(exons, windows |> head(1)))})
+answers = push(answers, {question: "exons", value: nrow(exons)})
+
+# How rich in G and C is each window?
+answers = push(answers, {question: "g_and_c_in_the_first_window", value: round(gc_content(slice(genome, 0, 10000)), 4)})
+
+# What is the sequence of an exon?
+let merged = bed_merge(exons)
+println(slice(genome, exons.start[0], exons.end[0]))
+answers = push(answers, {question: "bases_in_exons", value: sum(merged |> map(|e| e.end - e.start))})
+
+# How many bases of exon does each gene have?
+let of_first = exons |> filter(|e| e.name == exons.name[0])
+answers = push(answers, {question: "exons_of_the_first_gene", value: nrow(of_first)})
+
+# How far apart are the exons?
+answers = push(answers, {question: "first_gap", value: exons.start[1] - exons.end[0]})
+
+# Do two sets meet more often than by chance?
+let places = read_vcf("data/gnomad.vcf.gz") |> map(|v| {chrom: v.chrom, start: v.pos - 1, end: v.pos - 1 + len(v.ref), id: v.id}) |> unique() |> table()
+answers = push(answers, {question: "variants_in_exons", value: nrow(bed_intersect(places, merged))})
+
+# What does chance look like?
+set_seed(42)
+println(places |> sample(5))
+
+# How is work shared out?
+answers = push(answers, {question: "variants", value: nrow(places)})
+write_csv(table(answers), "answers.csv")
+println(table(answers))

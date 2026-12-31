@@ -1,0 +1,12 @@
+# 1. What share of the reads are copies?
+mkdir("work")
+samtools("collate", "data/human1.bam", {o: "work/c.bam"})
+samtools("fixmate", "work/c.bam", "work/f.bam", {m: true})
+samtools("sort", "work/f.bam", {o: "work/s.bam"})
+samtools("markdup", "work/s.bam", "work/m.bam")
+let counts = flagstat(bam("work/m.bam"))
+println(f"1. {counts.duplicate_pct:.1f}%")
+
+# 2. How many reads would be left if every read that starts at the same place were dropped but one?
+let reads = read_bam("data/human1.bam") |> filter(|r| r.is_primary && r.is_mapped)
+println(f"2. {reads |> map(|r| r.pos) |> unique() |> len()}")

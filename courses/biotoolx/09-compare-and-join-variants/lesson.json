@@ -1,0 +1,250 @@
+{
+  "schema": 3,
+  "id": "biotoolx-compare-and-join-variants",
+  "type": "lesson",
+  "title": "Compare and join files of variants",
+  "summary": "One spelling for each variant, filters, dbSNP names, shared variants, joined samples and a sample's own sequence.",
+  "category": "Variants",
+  "tags": [
+    "VCF",
+    "dbSNP",
+    "BCFtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "Look into a VCF file"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "biotoolx",
+    "title": "BioToolX, command by command",
+    "order": 9
+  },
+  "source": {
+    "title": "nf-core test data",
+    "authors": "nf-core community",
+    "url": "https://github.com/nf-core/test-datasets",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/nf-core/test-datasets/blob/master/LICENSE",
+    "changed": "Only the data are from there. The lesson and all programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/chr22.fa",
+      "title": "chr22.fa",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/genome/genome.fasta",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 40675,
+      "sha256": "48d0bbb875d37e529640d43f2751ec2a25e0ba1144f1994773e9c643d3cf9d05"
+    },
+    {
+      "path": "data/dbsnp.vcf.gz",
+      "title": "dbsnp.vcf.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/genome/vcf/dbsnp_146.hg38.vcf.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 54037,
+      "sha256": "25c4720a49c9cebc6e6de06a8d986511ff9499ab18f03609dd97a1073afe442f"
+    },
+    {
+      "path": "data/gnomad.vcf.gz",
+      "title": "gnomad.vcf.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/genome/vcf/gnomAD.r2.1.1.vcf.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 70609,
+      "sha256": "c31d2931ae726508b5d1670fc17173f8b04ee2e060c2632f322a420d377cfe9e"
+    },
+    {
+      "path": "data/human1.g.vcf.gz",
+      "title": "human1.g.vcf.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/gvcf/test.genome.vcf.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 5874,
+      "sha256": "f9ac7353f87bf82950aa91450d3da5a85a4c656f42250b1f9cd3449b70e20c23"
+    },
+    {
+      "path": "data/human2.g.vcf.gz",
+      "title": "human2.g.vcf.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/gvcf/test2.genome.vcf.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 6539,
+      "sha256": "2c42beefd7385f8f7829bc25bf862978a27956c4ae874a1287eb81c20c8b1306"
+    },
+    {
+      "path": "data/people.vcf.gz",
+      "title": "people.vcf.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/popgen/1000GP.chr22.vcf.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 434288,
+      "sha256": "e0ab5ebb70ed674107d49e002e5c1e6bcb5140a71cf0f6d085e6bed9e08203ec"
+    },
+    {
+      "path": "data/virus.fa",
+      "title": "virus.fa",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/genome/genome.fasta",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 30322,
+      "sha256": "1833c8720be7a62a4f132beefb68d2cbc32c3e20bd85a8939dba178850ba1ba4"
+    },
+    {
+      "path": "data/virus1.vcf.gz",
+      "title": "virus1.vcf.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/vcf/test.vcf.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 1313,
+      "sha256": "a4b4560560fb08a44d76d8354cea89540f41403781be5a86f57db07985071bd5"
+    },
+    {
+      "path": "data/virus2.vcf.gz",
+      "title": "virus2.vcf.gz",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/vcf/test2.vcf.gz",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 1314,
+      "sha256": "712c1ec923545b198e0a18fdb60767c8d6f596c42436827fdf133ab7e0065b31"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original programs",
+      "tool": "BCFtools and HTSlib 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with the original programs",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "One spelling",
+        "bcftools(\"norm\", \"a.vcf\", {f: \"g.fa\"})",
+        "biotoolx bcftools norm -f g.fa a.vcf",
+        "bcftools norm -f g.fa a.vcf"
+      ],
+      [
+        "Shared variants",
+        "filter() with a set of the other file",
+        "biotoolx bcftools isec -n =2 a b",
+        "bcftools isec -n =2 a b"
+      ],
+      [
+        "Join samples",
+        "bcftools(\"merge\", \"a.vcf.gz\", \"b.vcf.gz\")",
+        "biotoolx bcftools merge a b",
+        "bcftools merge a b"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Numbers from the steps",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "originals"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "originals"
+    ],
+    "files": [
+      {
+        "file": "out/normal.vcf",
+        "step": "Do two files mean the same variant?"
+      },
+      {
+        "file": "out/norm.txt",
+        "step": "Do two files mean the same variant?"
+      },
+      {
+        "file": "out/marked.vcf",
+        "step": "Which variants pass?"
+      },
+      {
+        "file": "out/annotated.vcf",
+        "step": "What is a variant called in dbSNP?"
+      },
+      {
+        "file": "out/named.txt",
+        "step": "What is a variant called in dbSNP?"
+      },
+      {
+        "file": "out/shared.txt",
+        "step": "Which variants do two files share?"
+      },
+      {
+        "file": "out/merged.vcf",
+        "step": "How are two samples put together?"
+      },
+      {
+        "file": "out/joined.vcf",
+        "step": "How are the parts of one file joined?"
+      },
+      {
+        "file": "out/haps.txt",
+        "step": "How do the variants look in another program's format?"
+      },
+      {
+        "file": "out/patient.fa",
+        "step": "Which sequence does the sample have?"
+      }
+    ]
+  },
+  "columns": {
+    "value": "Value"
+  },
+  "checks": [],
+  "explained": [
+    "BCFtools may change the order of variants at the same place in `annotate`; BioToolX keeps the order of the file. Both are sorted before the comparison."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "484",
+      "9 9"
+    ]
+  }
+}

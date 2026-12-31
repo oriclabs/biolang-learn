@@ -1,0 +1,174 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "2961cb64cab22cf8",
+      "seconds": 0.2,
+      "output": "patient1\n\nID_1 ID_2 missing\n0 0 0\nHG00096 HG00096 0\nHG00097 HG00097 0\n\nTable: 9 rows x 2 cols\n question                 | value\n <str>                    | <int>\n -------------------------+------\n variants_split           | 40   \n lines_after_norm         | 2216 \n passed                   | 1541 \n low_quality              | 1959 \n named_after_dbsnp        | 1114 \n shared_with_same_alleles | 1079 \n two_samples_together     | 246  \n parts_joined             | 3500 \n sequence_length          | 29797",
+      "tables": "016fc5be2fd85dbf"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "a32de4b23cba58ff",
+      "seconds": 8.4,
+      "output": "Lines   total/split/joined/realigned/mismatch_removed/dup_removed/skipped:\t2174/40/0/9/0/0/0\n   1959 LOWQUAL\n   1541 PASS\n1114\n4595\n1079\ntestN\ntestT\n246\n3500\ntest\npatient1\nchr22 chr22:16570065_A_G 16570065 A G 0 0 0 0\nchr22 chr22:16570067_A_C 16570067 A C 0 0 0 0\n>MT192765.1 Severe acute respiratory syndrome coronavirus 2 isolate SARS-CoV-2/human/USA/PC00101P/2020, complete genome\nGTTTATACCTTCCCAGGTAACAAACCAACCAACTTTCGATCTCTTGTAGATCTGTTCTCT\nAAACGAACTTTAAAATCTGquestion,value\nvariants_split,40\nlines_after_norm,2216\npassed,1541\nlow_quality,1959\nnamed_after_dbsnp,1114\nshared_with_same_alleles,1079\ntwo_samples_together,246\nparts_joined,3500\nsequence_length,29797",
+      "tables": "016fc5be2fd85dbf"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "f2a74764fcc6ec60",
+      "seconds": 3.9,
+      "output": "Lines   total/split/joined/realigned/mismatch_removed/dup_removed/skipped:\t2174/40/0/9/0/0/0\n   1959 LOWQUAL\n   1541 PASS\n1114\n4595\n1079\ntestN\ntestT\n246\n3500\ntest\npatient1\nchr22 chr22:16570065_A_G 16570065 A G 0 0 0 0\nchr22 chr22:16570067_A_C 16570067 A C 0 0 0 0\n>MT192765.1 Severe acute respiratory syndrome coronavirus 2 isolate SARS-CoV-2/human/USA/PC00101P/2020, complete genome\nGTTTATACCTTCCCAGGTAACAAACCAACCAACTTTCGATCTCTTGTAGATCTGTTCTCT\nAAACGAACTTTAAAATCTGquestion,value\nvariants_split,40\nlines_after_norm,2216\npassed,1541\nlow_quality,1959\nnamed_after_dbsnp,1114\nshared_with_same_alleles,1079\ntwo_samples_together,246\nparts_joined,3500\nsequence_length,29797",
+      "tables": "016fc5be2fd85dbf"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/normal.vcf": {
+        "sha256": "bbc6f2483f9c0eef6454d63415a1926773f51b4b672a002c3d0f6e52cdc073de",
+        "bytes": 403157,
+        "lines": 2279
+      },
+      "out/norm.txt": {
+        "sha256": "dbe18ef97e9975437e4441530e23d504ea31a7f2cd5d18d07e5c5c9fc69f401d",
+        "bytes": 93,
+        "lines": 1
+      },
+      "out/marked.vcf": {
+        "sha256": "f63eaa7cfd216dc57598c43709493595d849e9b1f053d8951f3485c34a33af9d",
+        "bytes": 308615,
+        "lines": 4086
+      },
+      "out/annotated.vcf": {
+        "sha256": "602465f179e91bebe543b5cbbb5abd07465c45aef564160d5642018d617850f2",
+        "bytes": 277347,
+        "lines": 4085
+      },
+      "out/named.txt": {
+        "sha256": "f544f60fcfd52c2d2dd42f730e0954c6521b55c64bbe6371b104e4b1261574e9",
+        "bytes": 68132,
+        "lines": 1114
+      },
+      "out/shared.txt": {
+        "sha256": "6e5a0708be624c12471b8e0c094b1559db22a40b301474250f4065a7c6340785",
+        "bytes": 20613,
+        "lines": 1079
+      },
+      "out/merged.vcf": {
+        "sha256": "e959d1dfa28371af3eac9de1f40b229af1cdfc6c5317d05d1151f26bb07ec933",
+        "bytes": 35533,
+        "lines": 340
+      },
+      "out/joined.vcf": {
+        "sha256": "986e6dad3e0689c84b3734ad9503e45086240104fa680645724ba5cfa6f5bc18",
+        "bytes": 302677,
+        "lines": 4085
+      },
+      "out/haps.txt": {
+        "sha256": "ab5d254a5064b77f28f57b71f1e6509bbf10243b29d0a68a54892b3cc25d7ca2",
+        "bytes": 41538,
+        "lines": 903
+      },
+      "out/patient.fa": {
+        "sha256": "09116d2f2c66148242a62ddd33ba7c34fae2de40e210ad1e6bed81a5804d72e3",
+        "bytes": 30414,
+        "lines": 498
+      }
+    },
+    "originals": {
+      "out/normal.vcf": {
+        "sha256": "bbc6f2483f9c0eef6454d63415a1926773f51b4b672a002c3d0f6e52cdc073de",
+        "bytes": 403157,
+        "lines": 2279
+      },
+      "out/norm.txt": {
+        "sha256": "dbe18ef97e9975437e4441530e23d504ea31a7f2cd5d18d07e5c5c9fc69f401d",
+        "bytes": 93,
+        "lines": 1
+      },
+      "out/marked.vcf": {
+        "sha256": "f63eaa7cfd216dc57598c43709493595d849e9b1f053d8951f3485c34a33af9d",
+        "bytes": 308615,
+        "lines": 4086
+      },
+      "out/annotated.vcf": {
+        "sha256": "602465f179e91bebe543b5cbbb5abd07465c45aef564160d5642018d617850f2",
+        "bytes": 277347,
+        "lines": 4085
+      },
+      "out/named.txt": {
+        "sha256": "f544f60fcfd52c2d2dd42f730e0954c6521b55c64bbe6371b104e4b1261574e9",
+        "bytes": 68132,
+        "lines": 1114
+      },
+      "out/shared.txt": {
+        "sha256": "6e5a0708be624c12471b8e0c094b1559db22a40b301474250f4065a7c6340785",
+        "bytes": 20613,
+        "lines": 1079
+      },
+      "out/merged.vcf": {
+        "sha256": "e959d1dfa28371af3eac9de1f40b229af1cdfc6c5317d05d1151f26bb07ec933",
+        "bytes": 35533,
+        "lines": 340
+      },
+      "out/joined.vcf": {
+        "sha256": "986e6dad3e0689c84b3734ad9503e45086240104fa680645724ba5cfa6f5bc18",
+        "bytes": 302677,
+        "lines": 4085
+      },
+      "out/haps.txt": {
+        "sha256": "ab5d254a5064b77f28f57b71f1e6509bbf10243b29d0a68a54892b3cc25d7ca2",
+        "bytes": 41538,
+        "lines": 903
+      },
+      "out/patient.fa": {
+        "sha256": "09116d2f2c66148242a62ddd33ba7c34fae2de40e210ad1e6bed81a5804d72e3",
+        "bytes": 30414,
+        "lines": 498
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "a04d4d8b28d4d50c"
+  },
+  "problems": []
+}

@@ -1,0 +1,5 @@
+# 1. How many genes does the BED file hold?
+println(f"1. {nrow(read_bed(\"data/chr22.bed12\"))}")
+
+# 2. How many bases do the merged stretches cover?
+println(f"2. {bed_merge(read_bed(\"data/chr22.bed12\")) |> map(|g| g.end - g.start) |> sum()}")

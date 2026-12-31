@@ -1,0 +1,35 @@
+# A whole analysis: from a published file to the stretches of the genome that are read.
+let answers = []
+
+# Is this the file that was published?
+samtools("quickcheck", "data/encode.bam")
+
+# Do the counts agree with the published ones?
+let reads = read_bam("data/encode.bam")
+let counts = flagstat(reads)
+answers = push(answers, {question: "lines", value: nrow(reads)})
+answers = push(answers, {question: "mapped", value: counts.mapped})
+answers = push(answers, {question: "properly_paired", value: counts.proper_pair})
+
+# Which reads can be placed for sure?
+let sure = reads |> filter(|r| r.is_mapped && r.is_primary && r.mapq >= 30)
+answers = push(answers, {question: "sure_reads", value: nrow(sure)})
+
+# On which chromosomes do they lie?
+let most = sure |> count_by("rname") |> table() |> sort_by(|c| -c.count)
+println(most |> head(5))
+answers = push(answers, {question: "on_chr1", value: filter(most, |c| c.key == "chr1").count[0]})
+save_svg(plot(most |> head(25), {type: "bar", label: "key", value: "count", title: "Reads on each chromosome"}), "chromosomes.svg")
+
+# Which stretches of the genome do they cover?
+mkdir("work")
+samtools("view", "data/encode.bam", {b: true, F: "0x904", q: 30, o: "work/sure.bam"})
+bedtools("bamtobed", {i: "work/sure.bam", split: true, save: "work/parts.bed"})
+let covered = bed_merge(read_bed("work/parts.bed"))
+answers = push(answers, {question: "stretches", value: nrow(covered)})
+answers = push(answers, {question: "bases", value: covered |> map(|c| c.end - c.start) |> sum()})
+
+# How does all of it run as one?
+println("This file is the whole analysis: bl run lesson.bl")
+write_csv(table(answers), "answers.csv")
+println(table(answers))

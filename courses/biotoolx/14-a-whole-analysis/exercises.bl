@@ -1,0 +1,7 @@
+# 1. What share of the read lines is mapped?
+let counts = flagstat(bam("data/encode.bam"))
+println(f"1. {counts.mapped_pct:.2f}%")
+
+# 2. How many of the sure reads come from the mitochondrion (chrM)?
+let sure = read_bam("data/encode.bam") |> filter(|r| r.is_mapped && r.is_primary && r.mapq >= 30)
+println(f"2. {sure |> filter(|r| r.rname == \"chrM\") |> nrow()}")

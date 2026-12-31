@@ -1,0 +1,174 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "4fb17395af832fa9",
+      "seconds": 0.1,
+      "output": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:chr22\tLN:40001\n@RG\tID:1\tPU:1\tSM:testN\tLB:testN\tPL:illumina\n@PG\tID:bwa\tPN:bwa\tVN:0.7.17-r1188\tCL:bwa mem -K 100000000 -R @RG\\tID:1\\tPU:1\\tSM:testN\\tLB:testN\\tPL:illumina -t 19 -M genome.fasta test_1.retry.fq.gz test_2.retry.fq.gz\n\nTable: 3 rows x 6 cols\n qname   | flag  | rname | pos   | mapq  | cigar  \n <str>   | <int> | <str> | <int> | <int> | <str>  \n --------+-------+-------+-------+-------+--------\n testN:1 | 99    | chr22 | 1952  | 60    | 130M13S\n testN:4 | 99    | chr22 | 1959  | 60    | 143M   \n testN:5 | 99    | chr22 | 1963  | 60    | 135M   \n\nTable: 1 rows x 5 cols\n flag  | is_paired | is_proper_pair | is_mate_reverse | is_read1\n <int> | <bool>    | <bool>         | <bool>          | <bool>  \n ------+-----------+----------------+-----------------+---------\n 99    | true      | true           | true            | true    \n\nwhole: a damaged file would have stopped the program here\nTable: 0 rows x 3 cols\n qname | pos   | cigar\n <nil> | <nil> | <nil>\n ------+-------+------\n\nTable: 6 rows x 2 cols\n question                 | value\n <str>                    | <int>\n -------------------------+------\n reads                    | 5644 \n mapped                   | 5642 \n properly_paired          | 5638 \n sure_and_primary         | 5640 \n long_without_differences | 3816 \n in_region                | 92",
+      "tables": "64c8a403f32e67bb"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "cef6b30c4c701011",
+      "seconds": 4.9,
+      "output": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:chr22\tLN:40001\n@RG\tID:1\tPU:1\tSM:testN\tLB:testN\tPL:illumina\n@PG\tID:bwa\tPN:bwa\tVN:0.7.17-r1188\tCL:bwa mem -K 100000000 -R @RG\\tID:1\\tPU:1\\tSM:testN\\tLB:testN\\tPL\n#SM\tPATH\ntestN\tdata/human1.bam\ntestT\tdata/human2.bam\nHG00349\tdata/HG00349.bam\ntestN:1\t99\tchr22\t1952\t60\t130M13S\t=\t2014\t157\tTTGTGTAAATCATCTGTGAATCCAGAGGGGAAAAATATGACAAAGAAAGCTATATA\ntestN:4\t99\tchr22\t1959\t60\t143M\t=\t1972\t156\tAATTATCTGTGAATCGAGAGGGGAAAAATATGACAAAGAAAGCTATATAAGATATTATT\ntestN:5\t99\tchr22\t1963\t60\t135M\t=\t1963\t135\tATCTGTGAATCCAGAGGGGAAAAATATGACAAAGAAAGCTATATAAGATATTATTTTAT\n0x63\t99\tPAIRED,PROPER_PAIR,MREVERSE,READ1\n0x400\t1024\tDUP\nall whole\ncut.bam is damaged\n5644 + 0 in total (QC-passed reads + QC-failed reads)\n5642 + 0 primary\n2 + 0 secondary\n0 + 0 supplementary\n0 + 0 duplicates\n0 + 0 primary duplicates\n5642 + 0 mapped (99.96% : N/A)\n5640 + 0 primary mapped (99.96% : N/A)\n5642 + 0 paired in sequencing\n2821 + 0 read1\n2821 + 0 read2\n5638 + 0 properly paired (99.93% : N/A)\n5640 + 0 with itself and mate mapped\n0 + 0 singletons (0.00% : N/A)\n0 + 0 with mate mapped to a different chr\n0 + 0 with mate mapped to a different chr (mapQ>=5)\nchr22\t40001\t5642\t0\n*\t0\t0\t2\n5640\n3816\n92\n 4251      4261      4271      4281      4291      4301      4311      4321      4331               \nAAAAACTAGATGTTTATTTAATCACATATTCAGGAACTACCTGAAACTCATGGTGGTTTTGCTTCTAAATTACAGGTTTTGAATAATGTTATTATTAGTA\nquestion,value\nreads,5644\nmapped,5642\nproperly_paired,5638\nsure_and_primary,5640\nlong_without_differences,3816\nin_region,92",
+      "tables": "64c8a403f32e67bb"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "5f66b2322068d20f",
+      "seconds": 1.2,
+      "output": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:chr22\tLN:40001\n@RG\tID:1\tPU:1\tSM:testN\tLB:testN\tPL:illumina\n@PG\tID:bwa\tPN:bwa\tVN:0.7.17-r1188\tCL:bwa mem -K 100000000 -R @RG\\tID:1\\tPU:1\\tSM:testN\\tLB:testN\\tPL\n#SM\tPATH\ntestN\tdata/human1.bam\ntestT\tdata/human2.bam\nHG00349\tdata/HG00349.bam\ntestN:1\t99\tchr22\t1952\t60\t130M13S\t=\t2014\t157\tTTGTGTAAATCATCTGTGAATCCAGAGGGGAAAAATATGACAAAGAAAGCTATATA\ntestN:4\t99\tchr22\t1959\t60\t143M\t=\t1972\t156\tAATTATCTGTGAATCGAGAGGGGAAAAATATGACAAAGAAAGCTATATAAGATATTATT\ntestN:5\t99\tchr22\t1963\t60\t135M\t=\t1963\t135\tATCTGTGAATCCAGAGGGGAAAAATATGACAAAGAAAGCTATATAAGATATTATTTTAT\n0x63\t99\tPAIRED,PROPER_PAIR,MREVERSE,READ1\n0x400\t1024\tDUP\nall whole\ncut.bam is damaged\n5644 + 0 in total (QC-passed reads + QC-failed reads)\n5642 + 0 primary\n2 + 0 secondary\n0 + 0 supplementary\n0 + 0 duplicates\n0 + 0 primary duplicates\n5642 + 0 mapped (99.96% : N/A)\n5640 + 0 primary mapped (99.96% : N/A)\n5642 + 0 paired in sequencing\n2821 + 0 read1\n2821 + 0 read2\n5638 + 0 properly paired (99.93% : N/A)\n5640 + 0 with itself and mate mapped\n0 + 0 singletons (0.00% : N/A)\n0 + 0 with mate mapped to a different chr\n0 + 0 with mate mapped to a different chr (mapQ>=5)\nchr22\t40001\t5642\t0\n*\t0\t0\t2\n5640\n3816\n92\n 4251      4261      4271      4281      4291      4301      4311      4321      4331               \nAAAAACTAGATGTTTATTTAATCACATATTCAGGAACTACCTGAAACTCATGGTGGTTTTGCTTCTAAATTACAGGTTTTGAATAATGTTATTATTAGTA\nquestion,value\nreads,5644\nmapped,5642\nproperly_paired,5638\nsure_and_primary,5640\nlong_without_differences,3816\nin_region,92",
+      "tables": "64c8a403f32e67bb"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/header.txt": {
+        "sha256": "194456999e9dc7ebb9cd777dfc43e976e500098a4821f5c7c966f822b7be99c9",
+        "bytes": 261,
+        "lines": 4
+      },
+      "out/samples.txt": {
+        "sha256": "6fdc02c9d29d262ffd4185b193f3b74308295e462c49f7521b9b09850225b8a8",
+        "bytes": 78,
+        "lines": 4
+      },
+      "out/first.sam": {
+        "sha256": "c888f8889685ba6bd7ed6b987fdc47c8afaa2dbf9ea321c3e8aa047ef2237352",
+        "bytes": 1137,
+        "lines": 3
+      },
+      "out/flags.txt": {
+        "sha256": "4902b27a0700c9b60a664eb1df757311a9f93f71429680f407617d875f7d22e2",
+        "bytes": 57,
+        "lines": 2
+      },
+      "out/check.txt": {
+        "sha256": "ff89fa0875ddb822c25d4a8de90bb95d8f60718873dfc7c57e4ecce0c37f23cf",
+        "bytes": 29,
+        "lines": 2
+      },
+      "out/flagstat.txt": {
+        "sha256": "8dd21f0490a7e94aa1ea53152fdc68dfd647cb7f05a7ca67917245aaf910d105",
+        "bytes": 481,
+        "lines": 16
+      },
+      "out/idxstats.txt": {
+        "sha256": "85a5241635252a82d2fcc01bed71eb86beaa68673dfdd0147f9094e61e443e8a",
+        "bytes": 27,
+        "lines": 2
+      },
+      "out/counts.txt": {
+        "sha256": "77ab188d0ad6ae387c492146e35466e1e15ed9a0d37de82fe98732992de6fd9f",
+        "bytes": 13,
+        "lines": 3
+      },
+      "out/region.sam": {
+        "sha256": "a1cfeb565670626229a84748feed644b4e82eceaa446975ac87ce27a41dd6c2f",
+        "bytes": 22796,
+        "lines": 92
+      },
+      "out/tview.txt": {
+        "sha256": "bb36007b97d6034e7350dd4df0d3d1f45a82592c4fa8c0db9c06cc3027f60dcf",
+        "bytes": 202,
+        "lines": 2
+      }
+    },
+    "originals": {
+      "out/header.txt": {
+        "sha256": "194456999e9dc7ebb9cd777dfc43e976e500098a4821f5c7c966f822b7be99c9",
+        "bytes": 261,
+        "lines": 4
+      },
+      "out/samples.txt": {
+        "sha256": "6fdc02c9d29d262ffd4185b193f3b74308295e462c49f7521b9b09850225b8a8",
+        "bytes": 78,
+        "lines": 4
+      },
+      "out/first.sam": {
+        "sha256": "c888f8889685ba6bd7ed6b987fdc47c8afaa2dbf9ea321c3e8aa047ef2237352",
+        "bytes": 1137,
+        "lines": 3
+      },
+      "out/flags.txt": {
+        "sha256": "4902b27a0700c9b60a664eb1df757311a9f93f71429680f407617d875f7d22e2",
+        "bytes": 57,
+        "lines": 2
+      },
+      "out/check.txt": {
+        "sha256": "ff89fa0875ddb822c25d4a8de90bb95d8f60718873dfc7c57e4ecce0c37f23cf",
+        "bytes": 29,
+        "lines": 2
+      },
+      "out/flagstat.txt": {
+        "sha256": "8dd21f0490a7e94aa1ea53152fdc68dfd647cb7f05a7ca67917245aaf910d105",
+        "bytes": 481,
+        "lines": 16
+      },
+      "out/idxstats.txt": {
+        "sha256": "85a5241635252a82d2fcc01bed71eb86beaa68673dfdd0147f9094e61e443e8a",
+        "bytes": 27,
+        "lines": 2
+      },
+      "out/counts.txt": {
+        "sha256": "77ab188d0ad6ae387c492146e35466e1e15ed9a0d37de82fe98732992de6fd9f",
+        "bytes": 13,
+        "lines": 3
+      },
+      "out/region.sam": {
+        "sha256": "a1cfeb565670626229a84748feed644b4e82eceaa446975ac87ce27a41dd6c2f",
+        "bytes": 22796,
+        "lines": 92
+      },
+      "out/tview.txt": {
+        "sha256": "bb36007b97d6034e7350dd4df0d3d1f45a82592c4fa8c0db9c06cc3027f60dcf",
+        "bytes": 202,
+        "lines": 2
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "c29ddc0c9f7c23d8"
+  },
+  "problems": []
+}

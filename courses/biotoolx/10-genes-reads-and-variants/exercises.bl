@@ -1,0 +1,7 @@
+# 1. How many of the variants lie in no gene at all?
+let genes = read_gtf("data/chr22.gtf") |> filter(|g| g.type == "transcript") |> map(|g| {chrom: g.seqid, start: g.start - 1, end: g.end}) |> table()
+let variants = read_vcf("data/gnomad.vcf.gz") |> map(|v| {chrom: v.chrom, start: v.pos - 1, end: v.pos - 1 + len(v.ref), id: v.id}) |> unique() |> table()
+println(f"1. {nrow(subtract(variants, genes))}")
+
+# 2. How many bases of this part of the chromosome belong to some gene?
+println(f"2. {sum(bed_merge(genes) |> map(|g| g.end - g.start))}")

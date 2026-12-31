@@ -1,0 +1,7 @@
+# 1. How many variants does fewer than one chromosome in a thousand carry?
+let people = read_vcf("data/people.vcf.gz")
+println(f"1. {people |> filter(|v| v.info[\"AF\"] < 0.001) |> len()}")
+
+# 2. What is the ratio of transitions to transversions over all 903 variants?
+let numbers = variant_stats(people)
+println(f"2. {numbers.transitions / numbers.transversions:.2f}")

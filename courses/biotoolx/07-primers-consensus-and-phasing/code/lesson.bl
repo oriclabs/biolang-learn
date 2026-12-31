@@ -1,0 +1,43 @@
+# Special questions: primers, a virus' own sequence, phasing, and genomes with gaps.
+let answers = []
+mkdir("work")
+let count = |text, letter| len(text) - len(replace(text, letter, ""))
+let letters = |fasta| fasta |> split("\n") |> filter(|l| !starts_with(l, ">")) |> join("")
+
+# Which part of a read is primer?
+write_text("work/primers.bed", replace(read_text("data/primers.bed"), "MN908947.3", "MT192765.1"))
+samtools("ampliconclip", "data/virus.bam", {both_ends: true, strand: true, b: "work/primers.bed", f: "work/clipped.txt", o: "work/clipped.bam"})
+let report = read_text("work/clipped.txt") |> split("\n")
+let number = |name| int(split(find(report, |l| starts_with(l, name)), ": ")[1])
+answers = push(answers, {question: "clipped", value: number("TOTAL CLIPPED")})
+answers = push(answers, {question: "not_clipped", value: number("NOT CLIPPED")})
+
+# How well is each amplicon covered?
+samtools("sort", "work/clipped.bam", {o: "work/sorted.bam"})
+let amplicons = samtools("ampliconstats", "work/primers.bed", "work/sorted.bam").text |> split("\n")
+answers = push(answers, {question: "amplicons", value: int(split(find(amplicons, |l| starts_with(l, "SS\tNumber of amplicons")), "\t")[3])})
+
+# Which sequence did the patient's virus have?
+let own = letters(samtools("consensus", "data/virus.bam", {f: "fasta"}).text)
+answers = push(answers, {question: "consensus_a", value: count(own, "A")})
+answers = push(answers, {question: "consensus_n", value: count(own, "N")})
+
+# Which genome does a file need?
+samtools("calmd", "data/virus.bam", "data/virus.fa", {b: true, save: "work/md.bam"})
+answers = push(answers, {question: "genome_a", value: count(letters(samtools("reference", "work/md.bam", {q: true}).text), "A")})
+
+# Which letters lie on the same copy of a chromosome?
+let sets = samtools("phase", "data/human1.bam").text |> split("\n") |> filter(|l| starts_with(l, "PS")) |> sort()
+answers = push(answers, {question: "phase_set_start", value: int(split(sets[0], "\t")[2])})
+
+# Which stretches did a targeted experiment reach?
+let targets = samtools("targetcut", "data/HG00349.bam").text |> trim() |> split("\n")
+answers = push(answers, {question: "targets", value: len(targets)})
+
+# What if the genome was written with gaps?
+write_text("work/padded.fa", ">copy\nACGTAC**GTACGTTGCA\n")
+write_text("work/padded.sam", "@SQ\tSN:copy\tLN:18\nr1\t0\tcopy\t1\t60\t6M2D4M\t*\t0\t0\tACGTACGTAC\t*\nr2\t0\tcopy\t9\t60\t10M\t*\t0\t0\tGTACGTTGCA\t*\n")
+let usual = samtools("depad", "work/padded.sam", {T: "work/padded.fa", s: true}).text
+answers = push(answers, {question: "second_read_starts_at", value: int(split(find(split(usual, "\n"), |l| starts_with(l, "r2")), "\t")[3])})
+write_csv(table(answers), "answers.csv")
+println(table(answers))

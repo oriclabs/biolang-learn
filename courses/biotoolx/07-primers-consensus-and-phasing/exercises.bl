@@ -1,0 +1,6 @@
+# 1. How many primers does the scheme have?
+println(f"1. {read_bed(\"data/primers.bed\") |> nrow()}")
+
+# 2. What share of the virus' genome could not be read from this sample?
+let own = samtools("consensus", "data/virus.bam", {f: "fasta"}).text |> split("\n") |> filter(|l| !starts_with(l, ">")) |> join("")
+println(f"2. {100 * (len(own) - len(replace(own, \"N\", \"\"))) / len(own):.1f}%")

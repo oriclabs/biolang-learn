@@ -1,0 +1,7 @@
+# 1. How many reads of the second sample are mapped with a quality of 0?
+let two = read_bam("data/human2.bam")
+println(f"1. {two |> filter(|r| r.is_mapped && r.mapq == 0) |> nrow()}")
+
+# 2. At which position does the last read of the first sample start?
+let one = read_bam("data/human1.bam")
+println(f"2. {max(one |> filter(|r| r.is_mapped) |> map(|r| r.pos))}")

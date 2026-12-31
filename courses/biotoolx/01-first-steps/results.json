@@ -1,0 +1,124 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "95e53b31fef69d9b",
+      "seconds": 0.1,
+      "output": "BioLang is running this file.\nIn the terminal: bl help read_bam\nTable: 5 rows x 2 cols\n question             | value\n <str>                | <int>\n ---------------------+------\n lines                | 5644 \n stretches_with_genes | 5    \n sure_reads           | 5642 \n sure_in_sample_1     | 5642 \n sure_in_sample_2     | 5436",
+      "tables": "943c4fc432924d23"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "4be4154a39a41545",
+      "seconds": 3,
+      "output": "biotoolx 0.1.0\n5644 + 0 in total (QC-passed reads + QC-failed reads)\nchr22\t0\t2611\nchr22\t3336\t10681\nchr22\t18724\t20784\nchr22\t20868\t28084\nchr22\t29884\t40000\n  biotoolx samtools depth       Gives the depth at each position; the files have to be sorted\n  biotoolx samtools coverage    Sums up depth and quality for each sequence; the files have to be sorted\n  biotoolx samtools bedcov      Adds the depth over each place in a BED file to its lines\n  biotoolx samtools ampliconstats Says how well each amplicon was sequenced, for plot-ampliconstats too\n  biotoolx bcftools filter      Filters sites by an expression, or marks them\n  biotoolx bcftools stats       Counts what is in one file, or in two and what they share: transitions, indels, frequencies, depths, samples\n  biotoolx bedtools coverage    Measures how much of each A record the B files cover\n  biotoolx bedtools genomecov   Measures how deep a whole genome is covered\n  biotoolx plot depth           what samtools depth writes, or bedtools genomecov -d: depth at each place, for one file or more\n  biotoolx plot genomecov       what bedtools genomecov writes: how much of the genome has which depth\n  biotoolx plot coverage        Depth along a region\nbiotoolx samtools flagstat: Counts reads by flag\n\n  biotoolx samtools flagstat [options] FILE\n\n  -O, --output-fmt VALUE      Form of the output: text, json or tsv [text]\n  -@, --threads N             Threads to use\n  --reference FILE            The genome (FASTA) that a CRAM file was made with\n  --input-fmt-option VALUE    KEY=VALUE for reading: filter, reference, nthreads, required_fields,\n                              name_prefix, fastq_name2, fastq_casava, fastq_barcode, fastq_umi,\n                              fastq_umi_regex or fastq_aux\n\nFor example:\n  biotoolx samtools flagstat reads.bam\n5642\nthe same\n==> out/human1.txt <==\n5642\n\n==> out/human2.txt <==\n5436\nquestion,value\nlines,5644\nstretches_with_genes,5\nsure_reads,5642\nsure_in_sample_1,5642\nsure_in_sample_2,5436",
+      "tables": "943c4fc432924d23"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "16ee39022fd2696c",
+      "seconds": 0.9,
+      "output": "samtools 1.25\nbedtools v2.31.1\n5644 + 0 in total (QC-passed reads + QC-failed reads)\nchr22\t0\t2611\nchr22\t3336\t10681\nchr22\t18724\t20784\nchr22\t20868\t28084\nchr22\t29884\t40000\nUsage: samtools flagstat [options] <in.bam>\n      --input-fmt-option OPT[=VAL]\n               Specify a single input file format option in the form\n               of OPTION or OPTION=VALUE\n  -@, --threads INT\n5642\n==> out/human1.txt <==\n5642\n\n==> out/human2.txt <==\n5436\nquestion,value\nlines,5644\nstretches_with_genes,5\nsure_reads,5642\nsure_in_sample_1,5642\nsure_in_sample_2,5436",
+      "tables": "943c4fc432924d23"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/flagstat.txt": {
+        "sha256": "8dd21f0490a7e94aa1ea53152fdc68dfd647cb7f05a7ca67917245aaf910d105",
+        "bytes": 481,
+        "lines": 16
+      },
+      "out/merged.bed": {
+        "sha256": "e63467610c438c616e6cb04336a7ee8555829ceb34f4573369b4a771aa1d7d36",
+        "bytes": 84,
+        "lines": 5
+      },
+      "out/sure.sam": {
+        "sha256": "11093c2d276489264d2dc8f7fb40cbb3faca04dbf9294bde72d45a79957dc71c",
+        "bytes": 1880321,
+        "lines": 5646
+      },
+      "out/human1.txt": {
+        "sha256": "3672473317c4b5f811c0ffdeff43960f50443e308cf63dd3f8ee01f3caae6dc4",
+        "bytes": 5,
+        "lines": 1
+      },
+      "out/human2.txt": {
+        "sha256": "2bd538b5f57c430e6baebb2ff0c9de7be2c1691758bd00b4b130aae2a508ef2b",
+        "bytes": 5,
+        "lines": 1
+      }
+    },
+    "originals": {
+      "out/flagstat.txt": {
+        "sha256": "8dd21f0490a7e94aa1ea53152fdc68dfd647cb7f05a7ca67917245aaf910d105",
+        "bytes": 481,
+        "lines": 16
+      },
+      "out/merged.bed": {
+        "sha256": "e63467610c438c616e6cb04336a7ee8555829ceb34f4573369b4a771aa1d7d36",
+        "bytes": 84,
+        "lines": 5
+      },
+      "out/sure.sam": {
+        "sha256": "11093c2d276489264d2dc8f7fb40cbb3faca04dbf9294bde72d45a79957dc71c",
+        "bytes": 1880321,
+        "lines": 5646
+      },
+      "out/human1.txt": {
+        "sha256": "3672473317c4b5f811c0ffdeff43960f50443e308cf63dd3f8ee01f3caae6dc4",
+        "bytes": 5,
+        "lines": 1
+      },
+      "out/human2.txt": {
+        "sha256": "2bd538b5f57c430e6baebb2ff0c9de7be2c1691758bd00b4b130aae2a508ef2b",
+        "bytes": 5,
+        "lines": 1
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "ea935f6bddc0a1b6"
+  },
+  "problems": []
+}

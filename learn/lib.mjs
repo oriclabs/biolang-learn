@@ -84,7 +84,7 @@ const OWN_TOOLS = { bioconductor: { Rscript: ["DESEQ2_RSCRIPT", "RSCRIPT"] }, py
   singlecell: { Rscript: ["SINGLECELL_RSCRIPT", "RSCRIPT"] }, scanpy: { python: ["SCANPY_PYTHON", "PYTHON"] },
   scvi: { python: ["SCVI_PYTHON", "PYTHON"] },
   // Scripts for a shell: on Windows, "bash" alone may be another system's, and the original tools need Linux.
-  biotoolx: { bash: ["BIOTOOLX_BASH"] }, bedtools: { bash: ["BEDTOOLS_BASH"] }, bioframe: { python: ["BIOFRAME_PYTHON", "PYTHON"] } };
+  biotoolx: { bash: ["BIOTOOLX_BASH"] }, bedtools: { bash: ["BEDTOOLS_BASH"] }, originals: { bash: ["ORIGINALS_BASH"] }, bioframe: { python: ["BIOFRAME_PYTHON", "PYTHON"] } };
 export function shownCommand(line, id, env, work, win = process.platform === "win32") {
   const [first, ...rest] = line.trim().split(/\s+/);
   if (first.startsWith("./")) return [join(work, first.slice(2) + (win ? ".exe" : "")), ...rest];

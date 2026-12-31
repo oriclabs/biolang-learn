@@ -1,0 +1,135 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "523fb6d2f44a46f9",
+      "seconds": 3.6,
+      "output": "Each chart is a file here; `biotoolx plot figure` puts them side by side.\nTable: 6 rows x 2 cols\n question    | value \n <str>       | <dbl> \n ------------+-------\n places      | 100000\n mean_length | 310.8 \n HG00349     | 9.49  \n HG00350     | 8.52  \n HG00351     | 6.57  \n HG00358     | 10.24",
+      "tables": "a6c8204429d88bcf"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "1ccfcfef966325bf",
+      "seconds": 5.8,
+      "output": "100000 9.48771\ninsert size average:\t310.8\nperson\tdepth\nHG00349\t9.49\nHG00350\t8.52\nHG00351\t6.57\nHG00358\t10.24\nbiotoolx plot bar TABLE [name=value ...] [-o FILE]\n\nBars for each label, beside each other for groups, with error bars.\n\nColumns:\n  label       words\n  value       numbers\n  group       words, if there are any\n  low         numbers, if there are any\n  high        numbers, if there are any\n\nOptions:\n  title             above the chart\n  subtitle          below the title\n  note              below that, small and grey\n  caption           at the bottom right, such as where the data are from\n  tag               a letter for a part of a figure, such as A\n  title-side        left, middle or right\n  theme             clean, ggplot, bw, minimal, classic, matplotlib, seaborn, nature ...; the command `plot themes` shows all\n  colors            for groups: a name such as okabe-ito, or #112233,#445566\ndepth.txt\nfigure.svg\nggplot.png\npeople.tsv\nstats.txt\nwindow.bed\nquestion,value\nplaces,100000\nmean_length,310.8\nHG00349,9.49\nHG00350,8.52\nHG00351,6.57\nHG00358,10.24",
+      "tables": "a6c8204429d88bcf"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "8da17c8fe025bdcb",
+      "seconds": 4.9,
+      "output": "100000 9.48771\ninsert size average:\t310.8\nperson\tdepth\nHG00349\t9.49\nHG00350\t8.52\nHG00351\t6.57\nHG00358\t10.24\nquestion,value\nplaces,100000\nmean_length,310.8\nHG00349,9.49\nHG00350,8.52\nHG00351,6.57\nHG00358,10.24",
+      "tables": "a6c8204429d88bcf"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "depth.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth.svg"
+      },
+      "biotoolx": {
+        "state": "SAVED",
+        "file": "figures/biotoolx-depth.svg"
+      }
+    },
+    "sizes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sizes.svg"
+      },
+      "biotoolx": {
+        "state": "SAVED",
+        "file": "figures/biotoolx-sizes.svg"
+      }
+    },
+    "people.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/people.svg"
+      },
+      "biotoolx": {
+        "state": "SAVED",
+        "file": "figures/biotoolx-people.svg"
+      }
+    }
+  },
+  "files": {
+    "biotoolx": {
+      "out/depth.txt": {
+        "sha256": "92048a343f55e670760d94ea5765a46dea179eea30052c54f2187ad063e2996a",
+        "bytes": 1645830,
+        "lines": 100000
+      },
+      "out/stats.txt": {
+        "sha256": "150d5ccc6a3cfbee9d3cfe65b108a7a14fa799008d2900da1f48d9c6d6064f4b",
+        "bytes": 48094,
+        "lines": 1427
+      },
+      "out/people.tsv": {
+        "sha256": "c22f34a87ae161038c86b50d2b1fef0aa09da270fb15b8988ab7892c938b44e6",
+        "bytes": 66,
+        "lines": 5
+      }
+    },
+    "originals": {
+      "out/depth.txt": {
+        "sha256": "92048a343f55e670760d94ea5765a46dea179eea30052c54f2187ad063e2996a",
+        "bytes": 1645830,
+        "lines": 100000
+      },
+      "out/stats.txt": {
+        "sha256": "150d5ccc6a3cfbee9d3cfe65b108a7a14fa799008d2900da1f48d9c6d6064f4b",
+        "bytes": 48094,
+        "lines": 1427
+      },
+      "out/people.tsv": {
+        "sha256": "c22f34a87ae161038c86b50d2b1fef0aa09da270fb15b8988ab7892c938b44e6",
+        "bytes": 66,
+        "lines": 5
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "361726cbbf79c8e4"
+  },
+  "problems": []
+}

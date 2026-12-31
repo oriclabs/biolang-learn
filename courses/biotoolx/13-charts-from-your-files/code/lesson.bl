@@ -1,0 +1,28 @@
+# Charts from files of reads, and from tables of your own.
+let answers = []
+
+# What does a chart need?
+write_text("window.bed", "chr20\t1400000\t1500000\n")
+let depth_of = |path| samtools("depth", path, {a: true, b: "window.bed"}).text |> trim() |> split("\n") |> map(|l| split(l, "\t"))
+let depth = depth_of("data/HG00349.bam") |> map(|f| {chrom: f[0], pos: int(f[1]), depth: int(f[2])}) |> table()
+save_svg(plot(depth, {type: "coverage", title: "Reads on chromosome 20"}), "depth.svg")
+answers = push(answers, {question: "places", value: nrow(depth)})
+
+# How far apart are the two ends of a pair?
+let sizes = samtools("stats", "data/HG00349.bam").text |> split("\n") |> map(|l| split(l, "\t"))
+let pairs = sizes |> filter(|f| f[0] == "IS") |> map(|f| {length: int(f[1]), pairs: int(f[2])}) |> table()
+save_svg(plot(pairs, {type: "line", x: "length", y: "pairs", title: "Length of the fragments"}), "sizes.svg")
+answers = push(answers, {question: "mean_length", value: float(find(sizes, |f| len(f) > 2 && f[1] == "insert size average:")[2])})
+
+# How do I draw a table of my own?
+let people = ["HG00349", "HG00350", "HG00351", "HG00358"] |> map(|p| {person: p, depth: round(mean(depth_of(f"data/{p}.bam") |> map(|f| int(f[2]))), 2)}) |> table()
+save_svg(plot(people, {type: "bar", label: "person", value: "depth", title: "Mean depth"}), "people.svg")
+for p in people { answers = push(answers, {question: p.person, value: p.depth}) }
+
+# How do I change how it looks?
+save_svg(plot(people, {type: "bar", label: "person", value: "depth", theme: "ggplot"}), "ggplot.svg")
+
+# How do several charts go into one figure?
+println("Each chart is a file here; `biotoolx plot figure` puts them side by side.")
+write_csv(table(answers), "answers.csv")
+println(table(answers))

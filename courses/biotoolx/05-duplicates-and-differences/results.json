@@ -1,0 +1,164 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "cb0f9b2f0abf55c3",
+      "seconds": 0.2,
+      "output": "no read lost: true\nTable: 4 rows x 2 cols\n question            | value\n <str>               | <int>\n --------------------+------\n marked              | 1656 \n left_by_markdup     | 3988 \n left_by_rmdup       | 3992 \n 143_bases_all_equal | 1466",
+      "tables": "83d8c3044870a84d"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "a6597411e292c875",
+      "seconds": 4.8,
+      "output": "READ: 5644\nWRITTEN: 5644\nEXCLUDED: 4\nEXAMINED: 5640\nPAIRED: 5640\nSINGLE: 0\nDUPLICATE PAIR: 1656\nDUPLICATE SINGLE: 0\nDUPLICATE PAIR OPTICAL: 0\nDUPLICATE SINGLE OPTICAL: 0\nDUPLICATE NON PRIMARY: 0\nDUPLICATE NON PRIMARY OPTICAL: 0\nDUPLICATE PRIMARY TOTAL: 1656\nDUPLICATE TOTAL: 1656\nESTIMATED_LIBRARY_SIZE: 3807\n\n1656\n3988\n3992\n   1466 MD:Z:143\n     94 MD:Z:96\n     88 MD:Z:115\n==G===============================================================================================================================AGTCTGTTACTCT\n===T===========G============================================GG===============T=================================================================\n# Aux tags:          BC,FI,QT,RT,TC\n# BAM flags:         PAIRED,READ1,READ2\n\n# Group    QC          count  flag+seq  +name     +qual     +aux      combined\nall        all          5642  00981bca  73b7b13c  2d6f98cb  00981bca  1b5c86e4\n1          all          5642  00981bca  73b7b13c  2d6f98cb  00981bca  1b5c86e4\nno read lost\nquestion,value\nmarked,1656\nleft_by_markdup,3988\nleft_by_rmdup,3992\n143_bases_all_equal,1466",
+      "tables": "83d8c3044870a84d"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "475b7fffda7353dc",
+      "seconds": 15.2,
+      "output": "READ: 5644\nWRITTEN: 5644\nEXCLUDED: 4\nEXAMINED: 5640\nPAIRED: 5640\nSINGLE: 0\nDUPLICATE PAIR: 1656\nDUPLICATE SINGLE: 0\nDUPLICATE PAIR OPTICAL: 0\nDUPLICATE SINGLE OPTICAL: 0\nDUPLICATE NON PRIMARY: 0\nDUPLICATE NON PRIMARY OPTICAL: 0\nDUPLICATE PRIMARY TOTAL: 1656\nDUPLICATE TOTAL: 1656\nESTIMATED_LIBRARY_SIZE: 3807\n\n1656\n3988\n3992\n   1466 MD:Z:143\n     94 MD:Z:96\n     88 MD:Z:115\n==G===============================================================================================================================AGTCTGTTACTCT\n===T===========G============================================GG===============T=================================================================\n# Aux tags:          BC,FI,QT,RT,TC\n# BAM flags:         PAIRED,READ1,READ2\n\n# Group    QC          count  flag+seq  +name     +qual     +aux      combined\nall        all          5642  00981bca  73b7b13c  2d6f98cb  00981bca  1b5c86e4\n1          all          5642  00981bca  73b7b13c  2d6f98cb  00981bca  1b5c86e4\nno read lost\nquestion,value\nmarked,1656\nleft_by_markdup,3988\nleft_by_rmdup,3992\n143_bases_all_equal,1466",
+      "tables": "83d8c3044870a84d"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/fixed-sorted.sam": {
+        "sha256": "74b71e7a74d6ac7873daf0fbd19298eb5767f2dec4968df3f16f87ee8946b433",
+        "bytes": 1982495,
+        "lines": 5648
+      },
+      "out/marked.sam": {
+        "sha256": "db33cc34f36ffc85aeef3847ad3a586b1b8aaf9f363afccda4c3b88240a8309a",
+        "bytes": 1984979,
+        "lines": 5648
+      },
+      "out/duplicates.txt": {
+        "sha256": "43b1839715a5600ebe9ac1c8ca27f0b846200b11ddf29139eb653e016971dd1b",
+        "bytes": 310,
+        "lines": 16
+      },
+      "out/removed.sam": {
+        "sha256": "5a297f95b868bb61981f2d9ecc4a63952a430eaef59212bb89bb29533d98d3d5",
+        "bytes": 1391818,
+        "lines": 3992
+      },
+      "out/rmdup.sam": {
+        "sha256": "ea14c571608ab19dc79b7107d91a90463724dc56d13da82443292e05211a4b42",
+        "bytes": 1321438,
+        "lines": 3992
+      },
+      "out/calmd.sam": {
+        "sha256": "284f2736bba57c858aa62904e3269a9d1f81a923478ca0de7759e02edbbe9166",
+        "bytes": 1880958,
+        "lines": 5648
+      },
+      "out/equals.txt": {
+        "sha256": "b7472df3997eda45e5992ea2e77d6d162649eddfd40a2128bdac004e5b1e5cbb",
+        "bytes": 288,
+        "lines": 2
+      },
+      "out/before.txt": {
+        "sha256": "49f856e36fa03dc6e0dccfaeb2da552a9e014941e669b98b47f33860b5567125",
+        "bytes": 314,
+        "lines": 6
+      },
+      "out/after.txt": {
+        "sha256": "49f856e36fa03dc6e0dccfaeb2da552a9e014941e669b98b47f33860b5567125",
+        "bytes": 314,
+        "lines": 6
+      }
+    },
+    "originals": {
+      "out/fixed-sorted.sam": {
+        "sha256": "74b71e7a74d6ac7873daf0fbd19298eb5767f2dec4968df3f16f87ee8946b433",
+        "bytes": 1982495,
+        "lines": 5648
+      },
+      "out/marked.sam": {
+        "sha256": "db33cc34f36ffc85aeef3847ad3a586b1b8aaf9f363afccda4c3b88240a8309a",
+        "bytes": 1984979,
+        "lines": 5648
+      },
+      "out/duplicates.txt": {
+        "sha256": "43b1839715a5600ebe9ac1c8ca27f0b846200b11ddf29139eb653e016971dd1b",
+        "bytes": 310,
+        "lines": 16
+      },
+      "out/removed.sam": {
+        "sha256": "5a297f95b868bb61981f2d9ecc4a63952a430eaef59212bb89bb29533d98d3d5",
+        "bytes": 1391818,
+        "lines": 3992
+      },
+      "out/rmdup.sam": {
+        "sha256": "ea14c571608ab19dc79b7107d91a90463724dc56d13da82443292e05211a4b42",
+        "bytes": 1321438,
+        "lines": 3992
+      },
+      "out/calmd.sam": {
+        "sha256": "284f2736bba57c858aa62904e3269a9d1f81a923478ca0de7759e02edbbe9166",
+        "bytes": 1880958,
+        "lines": 5648
+      },
+      "out/equals.txt": {
+        "sha256": "b7472df3997eda45e5992ea2e77d6d162649eddfd40a2128bdac004e5b1e5cbb",
+        "bytes": 288,
+        "lines": 2
+      },
+      "out/before.txt": {
+        "sha256": "49f856e36fa03dc6e0dccfaeb2da552a9e014941e669b98b47f33860b5567125",
+        "bytes": 314,
+        "lines": 6
+      },
+      "out/after.txt": {
+        "sha256": "49f856e36fa03dc6e0dccfaeb2da552a9e014941e669b98b47f33860b5567125",
+        "bytes": 314,
+        "lines": 6
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "06075d535f8cc32b"
+  },
+  "problems": []
+}

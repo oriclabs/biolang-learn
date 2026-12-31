@@ -1,0 +1,7 @@
+# 1. How many reads of the first file are shorter than 100 bases?
+let reads = read_fastq("data/reads_1.fastq.gz")
+println(f"1. {reads |> filter(|r| len(r.seq) < 100) |> nrow()}")
+
+# 2. What share of the genome is G or C?
+let genome = read_fasta("data/virus.fa")
+println(f"2. {100 * gc_content(genome[0].seq):.1f}%")

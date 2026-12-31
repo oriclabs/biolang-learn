@@ -1,0 +1,229 @@
+{
+  "schema": 3,
+  "id": "biotoolx-how-deep-how-even",
+  "type": "lesson",
+  "title": "How deep, how even",
+  "summary": "Summaries, depth, coverage, several people side by side, pileups, and what fills a CRAM file.",
+  "category": "Reads and quality",
+  "tags": [
+    "Depth",
+    "Coverage",
+    "CRAM",
+    "SAMtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "Look into a BAM file"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "biotoolx",
+    "title": "BioToolX, command by command",
+    "order": 6
+  },
+  "source": {
+    "title": "nf-core test data",
+    "authors": "nf-core community",
+    "url": "https://github.com/nf-core/test-datasets",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/nf-core/test-datasets/blob/master/LICENSE",
+    "changed": "Only the data are from there. The lesson and all programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/HG00349.bam",
+      "title": "HG00349.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/HG00349.chr20_1400000-1500000.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 688595,
+      "sha256": "e33f7f91bce54328671766c054e763e1f4562d406d3042a65ff6621fbd89c161"
+    },
+    {
+      "path": "data/HG00350.bam",
+      "title": "HG00350.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/HG00350.chr20_1400000-1500000.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 611690,
+      "sha256": "9bf6ac839ee26fe38a0a99c6ce8b83227a91839d781f3ec860a0192702e17bbf"
+    },
+    {
+      "path": "data/HG00351.bam",
+      "title": "HG00351.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/HG00351.chr20_1400000-1500000.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 534040,
+      "sha256": "320f2f4f3f9806ab04fe0e5c1b35cfa6e9c9e29f0c9f51b4f0ea6223c29dcdd9"
+    },
+    {
+      "path": "data/HG00358.bam",
+      "title": "HG00358.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/HG00358.chr20_1400000-1500000.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 695850,
+      "sha256": "95cd4423aae69a0a16c51567b860df958f941077ea62531bb1191201c58a7e34"
+    },
+    {
+      "path": "data/chr22.fa",
+      "title": "chr22.fa",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/genome/genome.fasta",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 40675,
+      "sha256": "48d0bbb875d37e529640d43f2751ec2a25e0ba1144f1994773e9c643d3cf9d05"
+    },
+    {
+      "path": "data/human1.bam",
+      "title": "human1.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 179552,
+      "sha256": "1ab90e4d913e6078c5c5234322b3db4e0de1f5a09e923c21891b1f9e5a37cc77"
+    },
+    {
+      "path": "data/human1.cram",
+      "title": "human1.cram",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/cram/test.paired_end.sorted.cram",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 76810,
+      "sha256": "ed91bbc0633ab1c55be281e31aab165b9fb6ecd5c8775b1c5240a0d117d8bc9a"
+    },
+    {
+      "path": "data/human2.bam",
+      "title": "human2.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/test2.paired_end.sorted.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 201184,
+      "sha256": "19bde1970bef46ef40c5b28e01c34205fde191423108d424fdd602f2820650a9"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original programs",
+      "tool": "SAMtools 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with the original programs",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Bases at a place",
+        "pileup(\"a.bam\", \"chr1:5-9\")",
+        "biotoolx samtools mpileup a.bam",
+        "samtools mpileup a.bam"
+      ],
+      [
+        "Depth",
+        "samtools(\"depth\", \"a.bam\")",
+        "biotoolx samtools depth a.bam",
+        "samtools depth a.bam"
+      ],
+      [
+        "Reads of a CRAM file",
+        "read_cram(\"a.cram\")",
+        "biotoolx samtools view a.cram",
+        "samtools view a.cram"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Numbers from the steps",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "originals"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "originals"
+    ],
+    "files": [
+      {
+        "file": "out/stats.txt",
+        "step": "What does a summary say?"
+      },
+      {
+        "file": "out/depth.txt",
+        "step": "How deep is each base?"
+      },
+      {
+        "file": "out/coverage.txt",
+        "step": "How evenly is the genome covered?"
+      },
+      {
+        "file": "out/coverage-drawn.txt",
+        "step": "How evenly is the genome covered?"
+      },
+      {
+        "file": "out/bedcov.txt",
+        "step": "How many reads of each person lie on each part?"
+      },
+      {
+        "file": "out/pileup.txt",
+        "step": "Which bases do the reads show at one place?"
+      },
+      {
+        "file": "out/cram.txt",
+        "step": "What takes the room in a CRAM file?"
+      }
+    ]
+  },
+  "columns": {
+    "value": "Value"
+  },
+  "checks": [],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "33",
+      "1558"
+    ]
+  }
+}

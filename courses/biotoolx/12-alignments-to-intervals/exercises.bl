@@ -1,0 +1,7 @@
+# 1. Which gene has the most exons, and how many?
+let genes = read_bed("data/chr22.bed12") |> sort_by(|g| -g.block_count)
+println(f"1. {genes.name[0]} {genes.block_count[0]}")
+
+# 2. How many bases do all exons of the first gene have together?
+let first = read_bed("data/chr22.bed12") |> head(1)
+println(f"2. {split(first.block_sizes[0], \",\") |> filter(|s| s != \"\") |> map(|s| int(s)) |> sum()}")

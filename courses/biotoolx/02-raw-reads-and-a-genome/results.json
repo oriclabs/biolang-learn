@@ -1,0 +1,164 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "d434892ff4234088",
+      "seconds": 0,
+      "output": "100 reads of 72 to 151 bases, 39% G and C\nTable: 2 rows x 5 cols\n id                 | description                              | seq                                      | length | quality                                 \n <str>              | <str>                                    | <any>                                    | <int>  | <str>                                   \n -------------------+------------------------------------------+------------------------------------------+--------+-----------------------------------------\n ERR5069949.2151832 | NS500628:121:HK3MMAFX2:2:21208:10793:15~ | DNA(TCATAAACCAAAGCACTCACAGTGTCAACAATTTC~ | 150    | AAAAAAEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE~\n ERR5069949.576388  | NS500628:121:HK3MMAFX2:4:11501:11167:14~ | DNA(ACTGTTTTCTTTGTAGAAAACATCCGTAATAGGAC~ | 77     | AAA6AEEEEEEEEEAEEE/6EEAEEEAEEEEEAEEEEEE~\n\n{question: bases_read_1, value: 13897}\nAACAATGTTTGTTTTTCTTGTTTTATTGCCACTAGTCTCTAGTCAGTGTGTTAATCTTAC\n{description: NS500628:121:HK3MMAFX2:2:21107:15810:18317/1, id: ERR5069949.2161340, length: 80, quality: A/AA//EEAEA/E/AEEEE6EE/EEEA/6AEEEEEEEEE6EEEAEAEE//A/EEEEEE//E/E/A//E/E/<<EE</E/E, seq: DNA(AACCAGAATATTTCAATTCAGTGTGTAGACTTATGAAAACTATAGGTCCAGACATGTTCCTCGGAACTTGTCGGCGTTGT)}\n[MT192765.1 has 29829 bases]\nTable: 5 rows x 2 cols\n question         | value\n <str>            | <int>\n -----------------+------\n reads            | 200  \n bases_read_1     | 13897\n genome_length    | 29829\n spike_g_and_c    | 19   \n length_of_read_5 | 80",
+      "tables": "1ae28f8d0adb52cb"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "849be0a6a110e069",
+      "seconds": 5,
+      "output": ">>Basic Statistics\tpass\n>>Per base sequence quality\tpass\n>>Per tile sequence quality\tfail\n>>Per sequence quality scores\tpass\n>>Per base sequence content\tfail\n>>Per sequence GC content\tfail\n>>Per base N content\tpass\n>>Sequence Length Distribution\twarn\n>>Sequence Duplication Levels\tpass\n>>Overrepresented sequences\tfail\n>>Adapter Content\tpass\nreads\t100\nbases\t13897\nmin_length\t72\nmean_length\t138.97\nmax_length\t151\ngc_percent\t39.07\nn_percent\t0.00\nmean_quality\t33.33\nq20_percent\t92.98\nq30_percent\t88.37\n@HD\tVN:1.6\tSO:unsorted\tGO:query\n@CO\tReverse with: samtools fastq -1 R1.fastq -2 R2.fastq\n@RG\tID:sample1\nERR5069949.2151832\t77\t*\t0\t0\t*\t*\t0\t0\tTCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCGAGGAACATGTCTGGACCTATAGTTTTCATAAGTCTACACACTGAATTGAAATATTCTGGTTCTAGTGTGCCCTTAGTTAGCAATGTGCGT\tAAAAAAEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAAEEEEAEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAAEEEEE<EEAAAEEEEEEEEEAAAAEAEEEAEEEEEE<AAAA\tRG:Z:sample1\nthe same bases and qualities\n>ERR5069949.2151832/1\nTCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCGAGGAACATGTCTGGACCTATAGTTTTCATAAGTCTACACACTGAATTGAAATATTCTGGTTCTAGTGTGCCCTTAGTTAGCAATGTGCGT\n>ERR5069949.2151832/2\nATGTGTACATTGGCGACCCTGCTCAATTACCTGCACCACGCACATTGCTAACTAAGGGCACACTAGAACCAGAATATTTCAATTCAGTGTGTAGACTTATGAAAACTATAGGTCCAGACATGTTCCTCGGAACTTGTCGGCGTTGTCCTG\nMT192765.1\t29829\t120\t80\t81\n>MT192765.1:21552-21611\nAACAATGTTTGTTTTTCTTGTTTTATTGCCACTAGTCTCTAGTCAGTGTGTTAATCTTAC\n@ERR5069949.2161340\nAACCAGAATATTTCAATTCAGTGTGTAGACTTATGAAAACTATAGGTCCAGACATGTTCCTCGGAACTTGTCGGCGTTGT\n+\nA/AA//EEAEA/E/AEEEE6EE/EEEA/6AEEEEEEEEE6EEEAEAEE//A/EEEEEE//E/E/A//E/E/<<EE</E/E\n@HD\tVN:1.0\tSO:unsorted\n@SQ\tSN:MT192765.1\tLN:29829\tM5:c95f3e5592d0ad9974e41e7f0ea14eb0\tUR:virus.fa\tAS:MT192765.1\tSP:SARS-CoV-2\nquestion,value\nreads,200\nbases_read_1,13897\ngenome_length,29829\nspike_g_and_c,19\nlength_of_read_5,80",
+      "tables": "1ae28f8d0adb52cb"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "e9b7084d3be18c23",
+      "seconds": 7.3,
+      "output": ">>Basic Statistics\tpass\n>>Per base sequence quality\tpass\n>>Per tile sequence quality\tfail\n>>Per sequence quality scores\tpass\n>>Per base sequence content\tfail\n>>Per sequence GC content\tfail\n>>Per base N content\tpass\n>>Sequence Length Distribution\twarn\n>>Sequence Duplication Levels\tpass\n>>Overrepresented sequences\tfail\n>>Adapter Content\tpass\n@HD\tVN:1.6\tSO:unsorted\tGO:query\n@CO\tReverse with: samtools fastq -1 R1.fastq -2 R2.fastq\n@RG\tID:sample1\nERR5069949.2151832\t77\t*\t0\t0\t*\t*\t0\t0\tTCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCGAGGAACATGTCTGGACCTATAGTTTTCATAAGTCTACACACTGAATTGAAATATTCTGGTTCTAGTGTGCCCTTAGTTAGCAATGTGCGT\tAAAAAAEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAAEEEEAEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAAEEEEE<EEAAAEEEEEEEEEAAAAEAEEEAEEEEEE<AAAA\tRG:Z:sample1\nthe same bases and qualities\n>ERR5069949.2151832/1\nTCATAAACCAAAGCACTCACAGTGTCAACAATTTCAGCAGGACAACGCCGACAAGTTCCGAGGAACATGTCTGGACCTATAGTTTTCATAAGTCTACACACTGAATTGAAATATTCTGGTTCTAGTGTGCCCTTAGTTAGCAATGTGCGT\n>ERR5069949.2151832/2\nATGTGTACATTGGCGACCCTGCTCAATTACCTGCACCACGCACATTGCTAACTAAGGGCACACTAGAACCAGAATATTTCAATTCAGTGTGTAGACTTATGAAAACTATAGGTCCAGACATGTTCCTCGGAACTTGTCGGCGTTGTCCTG\nMT192765.1\t29829\t120\t80\t81\n>MT192765.1:21552-21611\nAACAATGTTTGTTTTTCTTGTTTTATTGCCACTAGTCTCTAGTCAGTGTGTTAATCTTAC\n@ERR5069949.2161340\nAACCAGAATATTTCAATTCAGTGTGTAGACTTATGAAAACTATAGGTCCAGACATGTTCCTCGGAACTTGTCGGCGTTGT\n+\nA/AA//EEAEA/E/AEEEE6EE/EEEA/6AEEEEEEEEE6EEEAEAEE//A/EEEEEE//E/E/A//E/E/<<EE</E/E\n@HD\tVN:1.0\tSO:unsorted\n@SQ\tSN:MT192765.1\tLN:29829\tM5:c95f3e5592d0ad9974e41e7f0ea14eb0\tUR:virus.fa\tAS:MT192765.1\tSP:SARS-CoV-2\nquestion,value\nreads,200\nbases_read_1,13897\ngenome_length,29829\nspike_g_and_c,19\nlength_of_read_5,80",
+      "tables": "1ae28f8d0adb52cb"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/before.txt": {
+        "sha256": "572d7a197ecb25617b2e326e0284f0930a6a9fc410396fc60eb192fa63a6ee9c",
+        "bytes": 27994,
+        "lines": 200
+      },
+      "out/reads.sam": {
+        "sha256": "c245b8f25addd7f99f11f80426db2f8fccdaec9e8f71d45517789a11701a98dc",
+        "bytes": 65634,
+        "lines": 203
+      },
+      "out/after.txt": {
+        "sha256": "572d7a197ecb25617b2e326e0284f0930a6a9fc410396fc60eb192fa63a6ee9c",
+        "bytes": 27994,
+        "lines": 200
+      },
+      "out/again_2.fastq": {
+        "sha256": "364e9ace87ee4c46b0f82f8a7894effe4290168db5196d190037758ba10a20f5",
+        "bytes": 29866,
+        "lines": 400
+      },
+      "out/reads.fa": {
+        "sha256": "3b3e6c9f6194fe34c03e60ff82827750c0d8af16acee7607ab2d4111625ce55c",
+        "bytes": 32185,
+        "lines": 400
+      },
+      "out/virus.fa.gz.fai": {
+        "sha256": "7460341f2de1295e0b54f86ff8a39d33a4f3e11da8a2f3763194eeaad99694d4",
+        "bytes": 27,
+        "lines": 1
+      },
+      "out/spike.fa": {
+        "sha256": "b5a96a6c94561828279fac78bb0600a5630e4d4469e520242efdaae8bac96a0d",
+        "bytes": 85,
+        "lines": 2
+      },
+      "out/one.fastq": {
+        "sha256": "d2a9926362e2c9bcbbf00d53dbee624e05b5da31b79675208982f42e371e230f",
+        "bytes": 184,
+        "lines": 4
+      },
+      "out/virus.dict": {
+        "sha256": "08f8f74f2cc096da124fe5ef185d67d1f6ff92f73712c0ea26795b2ba4a801be",
+        "bytes": 126,
+        "lines": 2
+      }
+    },
+    "originals": {
+      "out/before.txt": {
+        "sha256": "572d7a197ecb25617b2e326e0284f0930a6a9fc410396fc60eb192fa63a6ee9c",
+        "bytes": 27994,
+        "lines": 200
+      },
+      "out/reads.sam": {
+        "sha256": "c245b8f25addd7f99f11f80426db2f8fccdaec9e8f71d45517789a11701a98dc",
+        "bytes": 65634,
+        "lines": 203
+      },
+      "out/after.txt": {
+        "sha256": "572d7a197ecb25617b2e326e0284f0930a6a9fc410396fc60eb192fa63a6ee9c",
+        "bytes": 27994,
+        "lines": 200
+      },
+      "out/again_2.fastq": {
+        "sha256": "364e9ace87ee4c46b0f82f8a7894effe4290168db5196d190037758ba10a20f5",
+        "bytes": 29866,
+        "lines": 400
+      },
+      "out/reads.fa": {
+        "sha256": "3b3e6c9f6194fe34c03e60ff82827750c0d8af16acee7607ab2d4111625ce55c",
+        "bytes": 32185,
+        "lines": 400
+      },
+      "out/virus.fa.gz.fai": {
+        "sha256": "7460341f2de1295e0b54f86ff8a39d33a4f3e11da8a2f3763194eeaad99694d4",
+        "bytes": 27,
+        "lines": 1
+      },
+      "out/spike.fa": {
+        "sha256": "b5a96a6c94561828279fac78bb0600a5630e4d4469e520242efdaae8bac96a0d",
+        "bytes": 85,
+        "lines": 2
+      },
+      "out/one.fastq": {
+        "sha256": "d2a9926362e2c9bcbbf00d53dbee624e05b5da31b79675208982f42e371e230f",
+        "bytes": 184,
+        "lines": 4
+      },
+      "out/virus.dict": {
+        "sha256": "08f8f74f2cc096da124fe5ef185d67d1f6ff92f73712c0ea26795b2ba4a801be",
+        "bytes": 126,
+        "lines": 2
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "91972148dd1361e3"
+  },
+  "problems": []
+}

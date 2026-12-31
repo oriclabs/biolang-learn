@@ -1,0 +1,31 @@
+# What is in a file of aligned reads: the header, single reads, flags, counts and a view of a place.
+let answers = []
+
+# What does the file say about itself?
+println(samtools("head", "data/human1.bam").text)
+
+# What does one read look like?
+let reads = read_bam("data/human1.bam")
+println(reads |> select("qname", "flag", "rname", "pos", "mapq", "cigar") |> head(3))
+
+# What does the number in the second column mean?
+println(reads |> select("flag", "is_paired", "is_proper_pair", "is_mate_reverse", "is_read1") |> head(1))
+
+# Is the file whole?
+samtools("quickcheck", "data/human1.bam")
+println("whole: a damaged file would have stopped the program here")
+
+# How many reads are mapped, and where?
+answers = push(answers, {question: "reads", value: nrow(reads)})
+answers = push(answers, {question: "mapped", value: nrow(filter(reads, |r| r.is_mapped))})
+answers = push(answers, {question: "properly_paired", value: nrow(filter(reads, |r| r.is_proper_pair && r.is_primary))})
+
+# Which reads do I want to see?
+answers = push(answers, {question: "sure_and_primary", value: nrow(filter(reads, |r| r.mapq >= 30 && r.is_mapped && r.is_primary))})
+answers = push(answers, {question: "long_without_differences", value: int(trim(samtools("view", "data/human1.bam", {c: true, e: "length(seq) >= 100 && [NM] == 0"}).text))})
+answers = push(answers, {question: "in_region", value: int(trim(samtools("view", "data/human1.bam", {c: true, e: "pos <= 5000 && endpos >= 4000"}).text))})
+
+# How do the reads lie on the genome?
+println(reads |> filter(|r| r.pos >= 4250 && r.pos < 4350) |> select("qname", "pos", "cigar") |> head(5))
+write_csv(table(answers), "answers.csv")
+println(table(answers))

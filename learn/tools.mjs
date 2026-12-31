@@ -235,6 +235,7 @@ const how = {
   chipseeker: r(tool("RSCRIPT", "Rscript"), "ChIPseeker"),
   "annotation-python": python(tool("PYTHON", "python"), "pandas"),
   biotoolx: { version: () => command(".", tool("BIOTOOLX_CLI", "biotoolx"), "--version") },
+  originals: { version: () => command(".", tool("ORIGINALS", "samtools"), "--version").split("\n")[0].replace(/^samtools /, "") },
   bedtools: { version: () => command(".", tool("BEDTOOLS", "bedtools"), "--version").replace(/^bedtools v/, "") },
   genomicranges: r(tool("RSCRIPT", "Rscript"), "GenomicRanges"),
   bioframe: python(tool("BIOFRAME_PYTHON", tool("PYTHON", "python")), "bioframe"),

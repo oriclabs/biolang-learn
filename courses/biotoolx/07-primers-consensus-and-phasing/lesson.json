@@ -1,0 +1,207 @@
+{
+  "schema": 3,
+  "id": "biotoolx-primers-consensus-and-phasing",
+  "type": "lesson",
+  "title": "Primers, consensus and phasing",
+  "summary": "Primers clipped by position, a virus' own sequence, phased reads, and genomes written with gaps.",
+  "category": "Reads and quality",
+  "tags": [
+    "Amplicons",
+    "Consensus",
+    "Phasing",
+    "SAMtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "How deep, how even"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "biotoolx",
+    "title": "BioToolX, command by command",
+    "order": 7
+  },
+  "source": {
+    "title": "nf-core test data",
+    "authors": "nf-core community",
+    "url": "https://github.com/nf-core/test-datasets",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/nf-core/test-datasets/blob/master/LICENSE",
+    "changed": "Only the data are from there. The lesson and all programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/HG00349.bam",
+      "title": "HG00349.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/HG00349.chr20_1400000-1500000.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 688595,
+      "sha256": "e33f7f91bce54328671766c054e763e1f4562d406d3042a65ff6621fbd89c161"
+    },
+    {
+      "path": "data/human1.bam",
+      "title": "human1.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 179552,
+      "sha256": "1ab90e4d913e6078c5c5234322b3db4e0de1f5a09e923c21891b1f9e5a37cc77"
+    },
+    {
+      "path": "data/primers.bed",
+      "title": "primers.bed",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/genome/bed/v3.0.0.primer.bed",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 15671,
+      "sha256": "99072afd2bdadda154f88b1fd2284525175648371fa1098c82ef67ff9b928f13"
+    },
+    {
+      "path": "data/virus.bam",
+      "title": "virus.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 19725,
+      "sha256": "2bebae3cb61c7cb900ef1afa58f6260887664501bc3cf38b4d1a73a9cf60b040"
+    },
+    {
+      "path": "data/virus.fa",
+      "title": "virus.fa",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/genome/genome.fasta",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 30322,
+      "sha256": "1833c8720be7a62a4f132beefb68d2cbc32c3e20bd85a8939dba178850ba1ba4"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original programs",
+      "tool": "SAMtools 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with the original programs",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Clip primers",
+        "samtools(\"ampliconclip\", \"a.bam\", {b: \"p.bed\"})",
+        "biotoolx samtools ampliconclip -b p.bed a.bam",
+        "samtools ampliconclip -b p.bed a.bam"
+      ],
+      [
+        "Own sequence",
+        "samtools(\"consensus\", \"a.bam\")",
+        "biotoolx samtools consensus a.bam",
+        "samtools consensus a.bam"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Numbers from the steps",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "originals"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "originals"
+    ],
+    "files": [
+      {
+        "file": "out/clipped.txt",
+        "step": "Which part of a read is primer?"
+      },
+      {
+        "file": "out/clipped.sam",
+        "step": "Which part of a read is primer?"
+      },
+      {
+        "file": "out/amplicons.txt",
+        "step": "How well is each amplicon covered?"
+      },
+      {
+        "file": "out/consensus.fa",
+        "step": "Which sequence did the patient's virus have?"
+      },
+      {
+        "file": "out/consensus.pileup",
+        "step": "Which sequence did the patient's virus have?"
+      },
+      {
+        "file": "out/reference.fa",
+        "step": "Which genome does a file need?"
+      },
+      {
+        "file": "out/phase.txt",
+        "step": "Which letters lie on the same copy of a chromosome?"
+      },
+      {
+        "file": "out/targets.txt",
+        "step": "Which stretches did a targeted experiment reach?"
+      },
+      {
+        "file": "out/usual.sam",
+        "step": "What if the genome was written with gaps?"
+      }
+    ]
+  },
+  "columns": {
+    "value": "Value"
+  },
+  "checks": [],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "218",
+      "56.4%"
+    ]
+  }
+}

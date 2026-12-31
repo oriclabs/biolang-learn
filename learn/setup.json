@@ -501,6 +501,11 @@
     "install": "# Download BioToolX for your system from https://biotoolx.biolang.dev and put it on the PATH",
     "check": "biotoolx --version"
   },
+  "originals": {
+    "needs": "macOS or Linux (on Windows: WSL or Docker)",
+    "install": "conda install -c conda-forge -c bioconda samtools=1.25 bcftools=1.25 htslib=1.25 bedtools=2.31.1 fastqc=0.12.1",
+    "check": "samtools --version"
+  },
   "bedtools": {
     "needs": "macOS or Linux (on Windows: WSL or Docker)",
     "install": "conda install -c conda-forge -c bioconda bedtools=2.31.1",

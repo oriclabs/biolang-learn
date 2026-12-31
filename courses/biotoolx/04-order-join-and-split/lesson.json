@@ -1,0 +1,203 @@
+{
+  "schema": 3,
+  "id": "biotoolx-order-join-and-split",
+  "type": "lesson",
+  "title": "Order, join and split",
+  "summary": "Sorting, joining and splitting files of reads, an index, and a wrong sample name put right.",
+  "category": "Reads and quality",
+  "tags": [
+    "BAM",
+    "SAMtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "Look into a BAM file"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "biotoolx",
+    "title": "BioToolX, command by command",
+    "order": 4
+  },
+  "source": {
+    "title": "nf-core test data",
+    "authors": "nf-core community",
+    "url": "https://github.com/nf-core/test-datasets",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/nf-core/test-datasets/blob/master/LICENSE",
+    "changed": "Only the data are from there. The lesson and all programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/human1.bam",
+      "title": "human1.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 179552,
+      "sha256": "1ab90e4d913e6078c5c5234322b3db4e0de1f5a09e923c21891b1f9e5a37cc77"
+    },
+    {
+      "path": "data/human2.bam",
+      "title": "human2.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/test2.paired_end.sorted.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 201184,
+      "sha256": "19bde1970bef46ef40c5b28e01c34205fde191423108d424fdd602f2820650a9"
+    },
+    {
+      "path": "data/virus-unsorted.bam",
+      "title": "virus-unsorted.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/sarscov2/illumina/bam/test.paired_end.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 20047,
+      "sha256": "e50dd3e6c1ccf75248c34da906dbbd25ae1396ad274872e9fd3809e679147daf"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original programs",
+      "tool": "SAMtools 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with the original programs",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Order by position",
+        "sort_by(reads, |r| r.pos)",
+        "biotoolx samtools sort a.bam",
+        "samtools sort a.bam"
+      ],
+      [
+        "Lines of each name",
+        "count_by(reads, \"qname\")",
+        "biotoolx samtools collate a.bam",
+        "samtools collate a.bam"
+      ],
+      [
+        "An index",
+        "index_file(\"a.bam\")",
+        "biotoolx samtools index a.bam",
+        "samtools index a.bam"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Numbers from the steps",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "originals"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "originals"
+    ],
+    "files": [
+      {
+        "file": "out/sorted.sam",
+        "step": "Why does the order matter?"
+      },
+      {
+        "file": "out/names.sam",
+        "step": "How do the two reads of a pair come together?"
+      },
+      {
+        "file": "out/pairs-sorted.txt",
+        "step": "How do the two reads of a pair come together?"
+      },
+      {
+        "file": "out/both.sam",
+        "step": "How are two samples put into one file?"
+      },
+      {
+        "file": "out/1.sam",
+        "step": "And how are they taken apart again?"
+      },
+      {
+        "file": "out/2.sam",
+        "step": "And how are they taken apart again?"
+      },
+      {
+        "file": "out/region.txt",
+        "step": "How is a file indexed?"
+      },
+      {
+        "file": "out/named.sam",
+        "step": "How is the name of a sample put right?"
+      },
+      {
+        "file": "out/new-header.sam",
+        "step": "How is the name of a sample put right?"
+      },
+      {
+        "file": "out/renamed.txt",
+        "step": "How is the name of a sample put right?"
+      },
+      {
+        "file": "out/raw.sam",
+        "step": "How do I get back to the reads as they were sequenced?"
+      }
+    ]
+  },
+  "columns": {
+    "value": "Value"
+  },
+  "checks": [],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0",
+      "4541"
+    ]
+  }
+}

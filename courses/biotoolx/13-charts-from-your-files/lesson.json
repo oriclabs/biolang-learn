@@ -1,0 +1,201 @@
+{
+  "schema": 3,
+  "id": "biotoolx-charts-from-your-files",
+  "type": "lesson",
+  "title": "Charts from your files",
+  "summary": "Depth, fragment lengths and tables of your own as charts, with other looks and several in one figure.",
+  "category": "Reads and quality",
+  "tags": [
+    "Charts",
+    "SAMtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "How deep, how even"
+  ],
+  "biolang": "2.0.0",
+  "draft": "It needs BioLang 2 and BioToolX, which are not released yet.",
+  "series": {
+    "id": "biotoolx",
+    "title": "BioToolX, command by command",
+    "order": 13
+  },
+  "source": {
+    "title": "nf-core test data",
+    "authors": "nf-core community",
+    "url": "https://github.com/nf-core/test-datasets",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/nf-core/test-datasets/blob/master/LICENSE",
+    "changed": "Only the data are from there. The lesson and all programs are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/HG00349.bam",
+      "title": "HG00349.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/HG00349.chr20_1400000-1500000.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 688595,
+      "sha256": "e33f7f91bce54328671766c054e763e1f4562d406d3042a65ff6621fbd89c161"
+    },
+    {
+      "path": "data/HG00350.bam",
+      "title": "HG00350.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/HG00350.chr20_1400000-1500000.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 611690,
+      "sha256": "9bf6ac839ee26fe38a0a99c6ce8b83227a91839d781f3ec860a0192702e17bbf"
+    },
+    {
+      "path": "data/HG00351.bam",
+      "title": "HG00351.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/HG00351.chr20_1400000-1500000.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 534040,
+      "sha256": "320f2f4f3f9806ab04fe0e5c1b35cfa6e9c9e29f0c9f51b4f0ea6223c29dcdd9"
+    },
+    {
+      "path": "data/HG00358.bam",
+      "title": "HG00358.bam",
+      "url": "https://raw.githubusercontent.com/nf-core/test-datasets/15e555b16877659200f7d3150c83adb703a429c8/data/genomics/homo_sapiens/illumina/bam/HG00358.chr20_1400000-1500000.bam",
+      "page": "https://github.com/nf-core/test-datasets",
+      "bytes": 695850,
+      "sha256": "95cd4423aae69a0a16c51567b860df958f941077ea62531bb1191201c58a7e34"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original programs",
+      "tool": "SAMtools 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with the original programs",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Depth",
+        "plot(t, {type: \"coverage\"})",
+        "biotoolx plot depth depth.txt",
+        "none"
+      ],
+      [
+        "Bars",
+        "plot(t, {type: \"bar\"})",
+        "biotoolx plot bar table.tsv",
+        "none"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Numbers from the steps",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "show": [
+    "biotoolx",
+    "originals"
+  ],
+  "sameFiles": {
+    "between": [
+      "biotoolx",
+      "originals"
+    ],
+    "files": [
+      {
+        "file": "out/depth.txt",
+        "step": "What does a chart need?"
+      },
+      {
+        "file": "out/stats.txt",
+        "step": "How far apart are the two ends of a pair?"
+      },
+      {
+        "file": "out/people.tsv",
+        "step": "How do I draw a table of my own?"
+      }
+    ]
+  },
+  "columns": {
+    "value": "Value"
+  },
+  "checks": [],
+  "explained": [
+    "The original programs have no command for these charts; they make the same tables."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "314",
+      "101"
+    ]
+  },
+  "figures": [
+    {
+      "file": "depth.svg",
+      "what": "Depth of 100,000 bases",
+      "step": "What does a chart need?",
+      "references": {
+        "biotoolx": "depth.svg"
+      }
+    },
+    {
+      "file": "sizes.svg",
+      "what": "Lengths of the fragments",
+      "step": "How far apart are the two ends of a pair?",
+      "references": {
+        "biotoolx": "sizes.svg"
+      }
+    },
+    {
+      "file": "people.svg",
+      "what": "Mean depth of four people",
+      "step": "How do I draw a table of my own?",
+      "references": {
+        "biotoolx": "people.svg"
+      }
+    }
+  ]
+}

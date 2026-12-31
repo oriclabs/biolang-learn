@@ -1,0 +1,32 @@
+# How deep and how even: summaries of aligned reads.
+let answers = []
+let person = read_bam("data/HG00349.bam")
+
+# What does a summary say?
+let main = person |> filter(|r| !r.is_secondary && !r.is_supplementary)
+answers = push(answers, {question: "sequences", value: nrow(main)})
+answers = push(answers, {question: "mapped", value: nrow(filter(main, |r| r.is_mapped))})
+
+# How deep is each base?
+write_text("window.bed", "chr20\t1400000\t1500000\n")
+let depths = samtools("depth", "data/HG00349.bam", {a: true, b: "window.bed"}).text |> trim() |> split("\n") |> map(|l| int(split(l, "\t")[2]))
+answers = push(answers, {question: "mean_depth", value: round(mean(depths), 4)})
+
+# How evenly is the genome covered?
+let lines = samtools("coverage", "data/human1.bam", "data/human2.bam").text |> trim() |> split("\n")
+println(lines)
+answers = push(answers, {question: "covered_bases", value: int(split(lines[1], "\t")[4])})
+
+# How many reads of each person lie on each part?
+answers = push(answers, {question: "bases_in_first_part", value: sum(take(depths, 10000))})
+
+# Which bases do the reads show at one place?
+println(pileup("data/human1.bam", "chr22:1966-1968"))
+
+# What takes the room in a CRAM file?
+mkdir("work")
+write_text("work/chr22.fa", read_text("data/chr22.fa"))
+index_file("work/chr22.fa")
+answers = push(answers, {question: "reads_in_cram", value: nrow(read_cram("data/human1.cram", {reference: "work/chr22.fa"}))})
+write_csv(table(answers), "answers.csv")
+println(table(answers))

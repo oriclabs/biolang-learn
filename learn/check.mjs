@@ -1,7 +1,7 @@
 // Checks every lesson without running it: node learn/check.mjs [--released]
 // --released also refuses results that are missing, from a test build, or on another BioLang than the lesson is for:
 // what the published site needs.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { REASONS, base, bundle, categories, courses, exerciseInputs, inputs, judge, lessons, programs, proofInputs, read, setup } from "./lib.mjs";
 import { codeSteps, compareText, tutorialBundle, tutorialInputs, tutorialPrograms, tutorialText, tutorials } from "./tutorials.mjs";
@@ -313,6 +313,18 @@ export function reviewNotebook(folder, { strict = false } = {}) {
   return { wrong, notes: [] };
 }
 
+/** Commands of BioToolX that no lesson uses, by the list beside its course. */
+export function unusedCommands(folder = courses) {
+  const list = join(folder, "biotoolx", "commands.json");
+  if (!existsSync(list)) return [];
+  const programs = ["biotoolx", "bedtools-tutorial"].flatMap((course) => readdirSync(join(folder, course))
+    .map((name) => join(folder, course, name, "reference", "biotoolx.sh")).filter((file) => existsSync(file)))
+    .flatMap((file) => readFileSync(file, "utf8").split(/\r?\n/).filter((line) => !/^\s*#/.test(line))).join("\n");
+  return Object.entries(JSON.parse(readFileSync(list, "utf8")).commands).flatMap(([tool, names]) => names
+    .map((name) => tool === "hts" ? name : `${tool} ${name}`)
+    .filter((command) => !new RegExp(`\\bbiotoolx ${command}(?![\\w-])`).test(programs)));
+}
+
 if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll("\\", "/")))) {
   let bad = 0;
   for (const [course, name] of lessons()) {
@@ -335,5 +347,8 @@ if (process.argv[1] && import.meta.url.endsWith(base(process.argv[1].replaceAll(
     bad += found.length;
     console.log(`${found.length ? "WRONG" : draft ? "draft" : "ok   "} apps/${a.name}${found.map((f) => `\n  - ${f}`).join("")}${notes.map((f) => `\n  - (draft) ${f}`).join("")}`);
   }
+  const unused = unusedCommands();
+  bad += unused.length;
+  console.log(unused.length ? `WRONG commands of BioToolX that no lesson uses: ${unused.join(", ")}` : "ok    every command of BioToolX is used in a lesson");
   process.exit(bad ? 1 : 0);
 }
