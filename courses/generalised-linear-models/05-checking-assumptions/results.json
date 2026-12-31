@@ -1,0 +1,269 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "311c29c02b973d7d",
+      "seconds": 0,
+      "output": "728 people, the outcome is {0: 478, 1: 250}\nlargest Cook's distance 0.0983\nTable: 5 rows x 2 cols\n term                                 | vif               \n <str>                                | <dbl>             \n -------------------------------------+-------------------\n diabetes, crossed: glucose           | 37.987910475096534\n diabetes, crossed: diastolic         | 24.23780158180455 \n diabetes, crossed: glucose:diastolic | 69.45395409179555 \n diabetes: glucose                    | 1.0207307478525123\n diabetes: diastolic                  | 1.0207307478525123\n\nTable: 4 rows x 2 cols\n term                    | vif               \n <str>                   | <dbl>             \n ------------------------+-------------------\n levers: stress_type     | 1.8065919083094177\n levers: sex             | 2.229919335118865 \n levers: rat_age         | 1.0246064784718025\n levers: stress_type:sex | 2.704628793977172 \n\nTable: 5 rows x 6 cols\n light_condition | watering_freq | germinated | not_germinated | total_seeds | greenhouse\n <str>           | <str>         | <int>      | <int>          | <int>       | <int>     \n ----------------+---------------+------------+----------------+-------------+-----------\n sun             | low           | 12         | 13             | 25          | 1         \n shade           | low           | 9          | 16             | 25          | 1         \n sun             | low           | 11         | 14             | 25          | 1         \n shade           | low           | 9          | 16             | 25          | 1         \n sun             | medium        | 16         | 9              | 25          | 1         \n\nTable: 2 rows x 7 cols\n model                               | deviance           | df    | aic                | pearson            | scatter            | fit_p    \n <str>                               | <dbl>              | <int> | <dbl>              | <dbl>              | <dbl>              | <dbl>    \n ------------------------------------+--------------------+-------+--------------------+--------------------+--------------------+----------\n light_condition*watering_freq       | 144.48891140534823 | 42    | 316.050291886501   | 127.10126922024259 | 3.0262206957200615 | 3.567e-13\n light_condition*watering_freq+house | 129.47957650793526 | 39    | 307.04095698908793 | 112.79527695666283 | 2.8921865886323803 | 1.231e-11\n\nTable: 3 rows x 3 cols\n model    | largest             | row  \n <str>    | <dbl>               | <int>\n ---------+---------------------+------\n diabetes | 0.09825510198325722 | 518  \n levers   | 0.1349038934541207  | 42   \n seeds    | 1.5141564192932293  | 16   \n\nTable: 9 rows x 4 cols\n number                  | computed           | printed | agrees\n <str>                   | <dbl>              | <str>   | <bool>\n ------------------------+--------------------+---------+-------\n crossed: glucose        | 37.987910475096534 | 37.99   | true  \n crossed: blood pressure | 24.23780158180455  | 24.24   | true  \n crossed: interaction    | 69.45395409179555  | 69.45   | true  \n added: glucose          | 1.0207307478525123 | 1.02    | true  \n added: blood pressure   | 1.0207307478525123 | 1.02    | true  \n levers: stress          | 1.8065919083094177 | 1.81    | true  \n levers: sex             | 2.229919335118865  | 2.23    | true  \n levers: age             | 1.0246064784718025 | 1.02    | true  \n levers: stress and sex  | 2.704628793977172  | 2.70    | true  \n\n9 of 9 as printed in the course",
+      "tables": "aa642c5678aa81a8"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "63cd2b0aa142b29d",
+      "seconds": 1.4,
+      "output": "0   1 \n478 250 \n[1] 0.09824612\n                                  term       vif\n1           diabetes, crossed: glucose 37.987849\n2         diabetes, crossed: diastolic 24.237521\n3 diabetes, crossed: glucose:diastolic 69.454029\n4                    diabetes: glucose  1.020731\n5                  diabetes: diastolic  1.020731\n                     term      vif\n1     levers: stress_type 1.806592\n2             levers: sex 2.229919\n3         levers: rat_age 1.024606\n4 levers: stress_type:sex 2.704629\n                                model deviance df      aic  pearson  scatter\n1       light_condition*watering_freq 144.4889 42 316.0503 127.1013 3.026221\n2 light_condition*watering_freq+house 129.4796 39 307.0410 112.7953 2.892187\n         fit_p\n1 3.567339e-13\n2 1.231099e-11",
+      "tables": "b71e52300733690f"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "aadbf2175368973e",
+      "seconds": 3.2,
+      "output": "test_result\n0    478\n1    250\nName: count, dtype: int64\n                                   term        vif\n0            diabetes, crossed: glucose  37.987910\n1          diabetes, crossed: diastolic  24.237802\n2  diabetes, crossed: glucose:diastolic  69.453954                   term       vif\n0    diabetes: glucose  1.020731\n1  diabetes: diastolic  1.020731\n                                 model    deviance  ...   scatter         fit_p\n0        light_condition*watering_freq  144.488911  ...  3.026221  3.567339e-13\n1  light_condition*watering_freq+house  129.479577  ...  2.892187  1.231099e-11\n\n[2 rows x 7 columns]",
+      "tables": "7fccce37bcb9258d"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "influence.csv",
+        "column": "largest",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0.000010563743280640069,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "row",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "inflation.csv",
+        "column": "vif",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 3.382078492170447e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "deviance",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.975565504401842e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "df",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "aic",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.8513301749130553e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "pearson",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 9.680214677332899e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "scatter",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 9.679890651868741e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "fit_p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.8214716974478015e-14,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "influence.csv",
+        "column": "largest",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.7720364566588207e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "row",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "inflation.csv",
+        "column": "vif",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 3.896461488924697e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "deviance",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 4.3901455653374255e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "df",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "aic",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.5971122520729357e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "pearson",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.0079042384487051e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "scatter",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.0748353792831895e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "seeds_models.csv",
+        "column": "fit_p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.8214716974478015e-14,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "diabetes_cook.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/diabetes_cook.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-diabetes_cook.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-diabetes_cook.svg"
+      }
+    },
+    "levers_cook.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/levers_cook.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-levers_cook.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-levers_cook.svg"
+      }
+    },
+    "seeds.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/seeds.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-seeds.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-seeds.svg"
+      }
+    },
+    "seeds_cook.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/seeds_cook.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-seeds_cook.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-seeds_cook.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "6e0f1f511a4a3790"
+  },
+  "problems": []
+}

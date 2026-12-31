@@ -1,0 +1,126 @@
+# When counts scatter too much: negative binomial regression.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let dark = ["#1B9E77", "#D95F02", "#7570B3"]
+# The coefficients of a model as rows, and the numbers that describe it as a whole.
+let of_model = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], z: m.statistics[i], p: m.p_values[i]}) |> collect()
+let whole = |what, m| {model: what, deviance: m.deviance, df: m.df_residual, null_deviance: m.null_deviance, aic: m.aic}
+let poisson = {family: "poisson"}
+let negative = {family: "negative_binomial"}
+let scatter = |formula, rows, options| {
+    let d = glm_diagnostics(formula, rows, options)
+    sum(d["pearson"] |> map(|r| r * r) |> collect()) / glm(formula, rows, options).df_residual
+}
+# The curves of a model with one number and one group.
+let curves = |formula, rows, options, number, group, low, high| {
+    let steps = range(0, 101) |> map(|i| low + (high - low) * i / 100.0) |> collect()
+    let at = unique(rows[group] |> collect()) |> flat_map(|g| steps |> map(|s| {g: g, s: s}) |> collect()) |> table()
+    let grid = at |> mutate(number, |r| r.s) |> mutate(group, |r| r.g)
+    grid |> mutate("fit", glm_predict(formula, rows, grid, options)["fit"])
+}
+
+# How many parasites does a fish have?
+let fish = read_csv("data/parasites.csv")
+draw(fish, {x: "fish_length", y: "parasite_count", color_by: "lake", palette: dark, xlabel: "length of the fish (cm)", ylabel: "parasites", layers: [{geom: "point"}]}, "parasites.svg")
+draw(fish, {x: "lake", y: "parasite_count", ylabel: "parasites", layers: [{geom: "violin"}, {geom: "jitter", width: 0.2}]}, "parasites_lakes.svg")
+
+# Does a Poisson model do?
+let crossed = "parasite_count ~ lake * fish_length"
+let plain = glm(crossed, fish, poisson)
+println(f"deviance {plain.deviance:.1f} on {plain.df_residual} degrees of freedom, scatter {scatter(crossed, fish, poisson):.3f}")
+
+# What does the negative binomial model change?
+let wide = glm(crossed, fish, negative)
+println(table(of_model("fish", wide)))
+println(f"theta {wide.theta:.3f}, scatter {scatter(crossed, fish, negative):.2f}, AIC {plain.aic:.1f} before and {wide.aic:.1f} now")
+draw(fish, {x: "fish_length", y: "parasite_count", color_by: "lake", palette: dark, title: "Poisson", xlabel: "length of the fish (cm)", ylabel: "parasites", layers: [{geom: "point"}, {geom: "line", data: curves(crossed, fish, poisson, "fish_length", "lake", 10, 40), y: "fit", group: "lake"}]}, "parasites_poisson.svg")
+draw(fish, {x: "fish_length", y: "parasite_count", color_by: "lake", palette: dark, title: "negative binomial", xlabel: "length of the fish (cm)", ylabel: "parasites", layers: [{geom: "point"}, {geom: "line", data: curves(crossed, fish, negative, "fish_length", "lake", 10, 40), y: "fit", group: "lake"}]}, "parasites_negative.svg")
+
+# Which terms does it need?
+let added = glm("parasite_count ~ lake + fish_length", fish, negative)
+let gain = 2 * (wide.log_likelihood - added.log_likelihood)
+println(f"the interaction: chi-square {gain:.4f}, p = {pchisq(gain, 2, {tail: "upper"}):.3f}")
+let steps_fish = anova(crossed, fish, negative)
+println(steps_fish)
+
+# Does the treatment stop the bacteria?
+let dishes = read_csv("data/bacteria.csv")
+let growth = "colony_count ~ treatment + incubation_time"
+let colonies = glm(growth, dishes, negative)
+println(table(of_model("bacteria", colonies)))
+draw(dishes, {x: "incubation_time", y: "colony_count", color_by: "treatment", palette: dark, xlabel: "hours", ylabel: "colonies", layers: [{geom: "point"}, {geom: "line", data: curves(growth, dishes, negative, "incubation_time", "treatment", 12, 24), y: "fit", group: "treatment"}]}, "bacteria.svg")
+let none = glm("colony_count ~ 1", dishes, negative)
+let better = 2 * (colonies.log_likelihood - none.log_likelihood)
+println(f"against no predictor: chi-square {better:.3f}, p = {pchisq(better, 3, {tail: "upper"}):.2e}")
+
+# Why does no model fit the Galapagos plants?
+let plants = read_csv("data/galapagos.csv")
+let some = plants |> filter(|p| p.endemics > 0) |> mutate("log_endemics", |p| log(p.endemics)) |> mutate("log_species", |p| log(p.species))
+let e = table({endemics: range(0, 101) |> map(|i| 0.95 * i) |> collect()})
+let l = table({log_endemics: range(0, 101) |> map(|i| log(95) * i / 100) |> collect()})
+let line = lm("log_species ~ log_endemics", some)
+let panel = |rows, x, y, title, data| layered_plot(rows, {x: x, y: y, title: title, layers: [{geom: "point"}, {geom: "line", data: data, y: "fit", color: "blue"}], format: "spec"})
+save_svg(plot_grid([
+    panel(plants, "endemics", "species", "Poisson", e |> mutate("fit", glm_predict("species ~ endemics", plants, e, poisson)["fit"])),
+    panel(plants, "endemics", "species", "negative binomial", e |> mutate("fit", glm_predict("species ~ endemics", plants, e, negative)["fit"])),
+    panel(some, "log_endemics", "log_species", "line through the logarithms", l |> mutate("fit", |r| line.intercept + line.slope * r.log_endemics)),
+    panel(some, "log_endemics", "species", "negative binomial of the log", l |> mutate("fit", glm_predict("species ~ log_endemics", some, l, negative)["fit"]))
+], {columns: 2, width: 700, height: 560, panel_labels: ["A", "B", "C", "D"]}), "galapagos.svg")
+let power = glm("species ~ log_endemics", some, negative)
+let raw = glm("species ~ endemics", some, negative)
+println(f"AIC {raw.aic:.1f} with the number of endemics, {power.aic:.1f} with its logarithm; exponent {power.coefficients[1]:.3f}")
+let whole_nb = |what, m| {model: what, theta: m.theta, deviance: m.deviance, df: m.df_residual, null_deviance: m.null_deviance, aic: m.aic}
+write_csv(table(of_model("fish, Poisson", plain) + of_model("fish", wide) + of_model("fish, additive", added) + of_model("bacteria", colonies) + of_model("plants, logarithm", power)), "coefficients.csv")
+write_csv(table([whole_nb("fish", wide), whole_nb("fish, additive", added), whole_nb("bacteria", colonies), whole_nb("plants, logarithm", power)]), "models.csv")
+write_csv(steps_fish, "deviance.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["Poisson: intercept", plain.coefficients[0], "1.656"],
+    ["Poisson: length", plain.coefficients[3], "0.09127"],
+    ["Poisson: deviance", plain.deviance, "1056.5"],
+    ["Poisson: AIC", plain.aic, "1429.2"],
+    ["Poisson: scatter", scatter(crossed, fish, poisson), "18.378"],
+    ["Poisson: deviance per degree of freedom", plain.deviance / plain.df_residual, "18.2154175728"],
+    ["fish: intercept", wide.coefficients[0], "1.943370"],
+    ["fish: lake B", wide.coefficients[1], "-0.784885"],
+    ["fish: lake C", wide.coefficients[2], "0.212060"],
+    ["fish: length", wide.coefficients[3], "0.079939"],
+    ["fish: lake B and length", wide.coefficients[4], "0.015428"],
+    ["fish: lake C and length", wide.coefficients[5], "0.005719"],
+    ["fish: theta", wide.theta, "3.379"],
+    ["fish: its error", wide.theta_se, "0.623"],
+    ["fish: deviance", wide.deviance, "67.288"],
+    ["fish: AIC", wide.aic, "615.99"],
+    ["fish: 2 x log likelihood", 2 * wide.log_likelihood, "-601.991"],
+    ["fish: chi2, lake", steps_fish["deviance"][1], "19.1628"],
+    ["fish: p, lake", steps_fish["p_value"][1], "6.900e-05"],
+    ["fish: chi2, length", steps_fish["deviance"][2], "31.6050"],
+    ["fish: p, length", steps_fish["p_value"][2], "1.889e-08"],
+    ["fish: chi2, interaction by turn", steps_fish["deviance"][3], "0.1471"],
+    ["fish: chi2, interaction", gain, "0.14690"],
+    ["fish: p, interaction", pchisq(gain, 2, {tail: "upper"}), "0.92918"],
+    ["fish, additive: intercept", added.coefficients[0], "1.78006"],
+    ["fish, additive: length", added.coefficients[3], "0.08654"],
+    ["fish, additive: theta", added.theta, "3.370"],
+    ["bacteria: intercept", colonies.coefficients[0], "2.55945"],
+    ["bacteria: high dose", colonies.coefficients[1], "-1.16289"],
+    ["bacteria: low dose", colonies.coefficients[2], "0.31331"],
+    ["bacteria: p, low dose", colonies.p_values[2], "0.089058"],
+    ["bacteria: time", colonies.coefficients[3], "0.07973"],
+    ["bacteria: p, time", colonies.p_values[3], "0.000353"],
+    ["bacteria: theta", colonies.theta, "2.196"],
+    ["bacteria: AIC", colonies.aic, "836.62"],
+    ["bacteria: chi2 against nothing", better, "55.9224"],
+    ["bacteria: its p", pchisq(better, 3, {tail: "upper"}), "4.36e-12"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

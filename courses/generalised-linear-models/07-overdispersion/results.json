@@ -1,0 +1,387 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "a6a72a1e4e85e803",
+      "seconds": 0.1,
+      "output": "deviance 1056.5 on 58 degrees of freedom, scatter 18.378\nTable: 6 rows x 5 cols\n term                    | estimate            | error                | z                   | p                   \n <str>                   | <dbl>               | <dbl>                | <dbl>               | <dbl>               \n ------------------------+---------------------+----------------------+---------------------+---------------------\n fish: (Intercept)       | 1.9433702020505166  | 0.7394344728857863   | 2.6281844751788994  | 0.008584194954740264\n fish: lakeB             | -0.7848850873755282 | 1.0946251316788589   | -0.7170355080115206 | 0.47335218739095297 \n fish: lakeC             | 0.21206014229511538 | 1.006020822057138    | 0.21079100714982138 | 0.833050356141995   \n fish: fish_length       | 0.07993923357243382 | 0.02948541918259834  | 2.7111445517319366  | 0.006705138809030409\n fish: lakeB:fish_length | 0.01542847047351703 | 0.04338036167699078  | 0.3556556440999059  | 0.722098466657765   \n fish: lakeC:fish_length | 0.0057185713940342  | 0.039542201916067006 | 0.14461944749997846 | 0.8850113417727881  \n\ntheta 3.379, scatter 1.08, AIC 1429.2 before and 616.0 now\nthe interaction: chi-square 0.1469, p = 0.929\nTable: 4 rows x 6 cols\n term             | df    | deviance            | df_residual | residual_deviance  | p_value           \n <str>            | <int> | <dbl>               | <int>       | <dbl>              | <dbl>             \n -----------------+-------+---------------------+-------------+--------------------+-------------------\n Null             | nil   | nil                 | 63          | 118.20249991394418 | nil               \n lake             | 2     | 19.162805905811226  | 61          | 99.03969400813295  | 6.9e-5            \n fish_length      | 1     | 31.605037336608888  | 60          | 67.43465667152407  | 1.889e-8          \n lake:fish_length | 2     | 0.14707598546382883 | 58          | 67.28758068606024  | 0.9291008460415916\n\nTable: 4 rows x 5 cols\n term                      | estimate            | error                | z                  | p                     \n <str>                     | <dbl>               | <dbl>                | <dbl>              | <dbl>                 \n --------------------------+---------------------+----------------------+--------------------+-----------------------\n bacteria: (Intercept)     | 2.5594517016130425  | 0.39275875983127634  | 6.516599916733995  | 7.192e-11             \n bacteria: treatmenthigh   | -1.1628902226267144 | 0.18516489084255913  | -6.280295456310287 | 3.379e-10             \n bacteria: treatmentlow    | 0.3133060322631831  | 0.18425554884158069  | 1.7003885865741688 | 0.08905785723836712   \n bacteria: incubation_time | 0.07973271817635474 | 0.022317073325719056 | 3.57272286615054   | 0.00035328858883386605\n\nagainst no predictor: chi-square 55.922, p = 4.36e-12\nAIC 274.3 with the number of endemics, 214.2 with its logarithm; exponent 1.327\nTable: 37 rows x 4 cols\n number                                  | computed            | printed       | agrees\n <str>                                   | <dbl>               | <str>         | <bool>\n ----------------------------------------+---------------------+---------------+-------\n Poisson: intercept                      | 1.6555946414254095  | 1.656         | true  \n Poisson: length                         | 0.09126672260147473 | 0.09127       | true  \n Poisson: deviance                       | 1056.4942192250282  | 1056.5        | true  \n Poisson: AIC                            | 1429.2213010766034  | 1429.2        | true  \n Poisson: scatter                        | 18.377673236130114  | 18.378        | true  \n Poisson: deviance per degree of freedom | 18.215417572845315  | 18.2154175728 | true  \n fish: intercept                         | 1.9433702020505166  | 1.943370      | true  \n fish: lake B                            | -0.7848850873755282 | -0.784885     | true  \n fish: lake C                            | 0.21206014229511538 | 0.212060      | true  \n fish: length                            | 0.07993923357243382 | 0.079939      | true  \n fish: lake B and length                 | 0.01542847047351703 | 0.015428      | true  \n fish: lake C and length                 | 0.0057185713940342  | 0.005719      | true  \n fish: theta                             | 3.378592160674677   | 3.379         | true  \n fish: its error                         | 0.6228321601010947  | 0.623         | true  \n fish: deviance                          | 67.28758068606024   | 67.288        | true  \n fish: AIC                               | 615.991235091805    | 615.99        | true  \n fish: 2 x log likelihood                | -601.991235091805   | -601.991      | true  \n fish: chi2, lake                        | 19.162805905811226  | 19.1628       | true  \n fish: p, lake                           | 6.9e-5              | 6.900e-05     | true  \n fish: chi2, length                      | 31.605037336608888  | 31.6050       | true  \n # 17 more rows\n36 of 37 as printed in the course",
+      "tables": "3234a9a4a738e676"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "f3ff1a12d756bd22",
+      "seconds": 2,
+      "output": "[1] 18.37767\n\nCall:\nnb(formula = parasite_count ~ lake * fish_length, data = fish, \n    init.theta = 3.37859216, link = log)\n\nCoefficients:\n                   Estimate Std. Error z value Pr(>|z|)   \n(Intercept)        1.943370   0.739434   2.628  0.00858 **\nlakeB             -0.784885   1.094625  -0.717  0.47335   \nlakeC              0.212060   1.006021   0.211  0.83305   \nfish_length        0.079939   0.029485   2.711  0.00671 **\nlakeB:fish_length  0.015428   0.043380   0.356  0.72210   \nlakeC:fish_length  0.005719   0.039542   0.145  0.88501   \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n(Dispersion parameter for Negative Binomial(3.3786) family taken to be 1)\n\n    Null deviance: 118.202  on 63  degrees of freedom\nResidual deviance:  67.288  on 58  degrees of freedom\nAIC: 615.99\n\nNumber of Fisher Scoring iterations: 1\n\n\n              Theta:  3.379 \n          Std. Err.:  0.623 \n\n 2 x log-likelihood:  -601.991 \nLikelihood ratio tests of Negative Binomial Models\n\nResponse: parasite_count\n               Model    theta Resid. df    2 x log-lik.   Test    df  LR stat.\n1 lake + fish_length 3.370433        60       -602.1381                       \n2 lake * fish_length 3.378592        58       -601.9912 1 vs 2     2 0.1469037\n    Pr(Chi)\n1          \n2 0.9291809\nAnalysis of Deviance Table\n\nModel: Negative Binomial(3.3786), link: log\n\nResponse: parasite_count\n\nTerms added sequentially (first to last)\n\n\n                 Df Deviance Resid. Df Resid. Dev  Pr(>Chi)    \nNULL                                63    118.202              \nlake              2  19.1628        61     99.040 6.900e-05 ***\nfish_length       1  31.6050        60     67.435 1.889e-08 ***\nlake:fish_length  2   0.1471        58     67.288    0.9291    \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\nLikelihood ratio tests of Negative Binomial Models\n\nResponse: colony_count\n                        Model    theta Resid. df    2 x log-lik.   Test    df\n1                           1 1.220838        89       -882.5434             \n2 treatment + incubation_time 2.196271        86       -826.6210 1 vs 2     3\n  LR stat.      Pr(Chi)\n1                      \n2 55.92243 4.364176e-12\n[1] 274.3478 214.1833",
+      "tables": "44d66c39e2fe4548"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "65827ef85b24d86c",
+      "seconds": 3.8,
+      "output": "18.377673236130963\n                 Generalized Linear Model Regression Results                  \n==============================================================================\nDep. Variable:         parasite_count   No. Observations:                   64\nModel:                            GLM   Df Residuals:                       58\nModel Family:        NegativeBinomial   Df Model:                            5\nLink Function:                    Log   Scale:                          1.0000\nMethod:                          IRLS   Log-Likelihood:                -301.00\nDate:                Fri, 01 Jan 2027   Deviance:                       67.288\nTime:                        04:05:18   Pearson chi2:                     62.4\nNo. Iterations:                     7   Pseudo R-squ. (CS):             0.5487\nCovariance Type:            nonrobust                                         \n=========================================================================================\n                            coef    std err          z      P>|z|      [0.025      0.975]\n-----------------------------------------------------------------------------------------\nIntercept                 1.9434      0.739      2.628      0.009       0.494       3.393\nlake[T.B]                -0.7849      1.095     -0.717      0.473      -2.930       1.361\nlake[T.C]                 0.2121      1.006      0.211      0.833      -1.760       2.184\nfish_length               0.0799      0.029      2.711      0.007       0.022       0.138\nlake[T.B]:fish_length     0.0154      0.043      0.356      0.722      -0.070       0.100\nlake[T.C]:fish_length     0.0057      0.040      0.145      0.885      -0.072       0.083\n========================================================================================= 3.3785921989268117\n0.1469037375809421 0.9291808673142752\n               term   df  ...  residual_deviance       p_value\n0              Null  NaN  ...         118.202501           NaN\n1              lake  2.0  ...          99.039695  6.900007e-05\n2       fish_length  1.0  ...          67.434657  1.889388e-08\n3  lake:fish_length  2.0  ...          67.287581  9.291008e-01\n\n[4 rows x 6 columns]\n55.92242554577149 4.364156630380365e-12\n274.3477593727117 214.18327504586762",
+      "tables": "e85afc4ca8f01251"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 4.2624347021230983e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 2.674789155275158e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 6.715270273373635e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 5.131016235748251e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "theta",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 8.314988258769316e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "deviance",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.487946200484954e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "null_deviance",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.575247631109041e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "aic",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.7858132954848134e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "deviance",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.684384626101105e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "df_residual",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "residual_deviance",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.575247631109041e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "p_value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.446457496874265e-9,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 2.694237819809461e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 1.608443213723393e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 2.532809494458624e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 0.000001062611379624734,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "theta",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.407928056184728e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "deviance",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.8410729670319813e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "null_deviance",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.0378446857302726e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "aic",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.5971996227446052e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "deviance",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.0706178543860561e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "df_residual",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "residual_deviance",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.0443974692037236e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "p_value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.0241980425984729e-7,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "parasites.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parasites.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parasites.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-parasites.svg"
+      }
+    },
+    "parasites_lakes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parasites_lakes.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parasites_lakes.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-parasites_lakes.svg"
+      }
+    },
+    "parasites_poisson.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parasites_poisson.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parasites_poisson.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-parasites_poisson.svg"
+      }
+    },
+    "parasites_negative.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parasites_negative.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parasites_negative.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-parasites_negative.svg"
+      }
+    },
+    "bacteria.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/bacteria.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-bacteria.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-bacteria.svg"
+      }
+    },
+    "galapagos.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/galapagos.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-galapagos.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-galapagos.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "b14d1ca5acb72957"
+  },
+  "problems": []
+}

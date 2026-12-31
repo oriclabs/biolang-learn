@@ -1,0 +1,212 @@
+{
+  "schema": 3,
+  "id": "generalised-linear-models-counts",
+  "type": "lesson",
+  "title": "Counting things: Poisson regression",
+  "summary": "Species on islands and deaths on the road: how a model of counts works, how to read its coefficients as factors, and how to see that the counts scatter too much.",
+  "category": "Statistics",
+  "tags": [
+    "Poisson regression",
+    "GLM",
+    "Counts",
+    "Dispersion"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lesson about yes and no"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "generalised-linear-models",
+    "title": "Generalised linear models, with every number checked",
+    "order": 6
+  },
+  "source": {
+    "title": "Generalised linear models: Count data",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-glm/materials/glm-12-analysing-count-data.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/islands.csv",
+      "title": "Plant species and area of 35 islands",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/islands.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/islands.csv",
+      "bytes": 603,
+      "sha256": "79b0e5f7639ad57c5392e04b14a1711e22910974b6ebc1b5f47f1562ed201569"
+    },
+    {
+      "path": "data/seatbelts.csv",
+      "title": "Monthly road deaths in Great Britain, 1969 to 1984",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/seatbelts.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/seatbelts.csv",
+      "bytes": 9562,
+      "sha256": "522513b36bc0b1992226b271a8175e1e42a9c54b7c94d38bc0cb454967d0cfda"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Poisson regression",
+        "glm(\"y ~ x\", rows, {family: \"poisson\"})",
+        "glm(y ~ x, family = poisson)",
+        "smf.glm(\"y ~ x\", rows, family=sm.families.Poisson())"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "coefficients.csv",
+      "rows": "coefficients",
+      "what": "Coefficients of the two models",
+      "columns": [
+        "estimate",
+        "error",
+        "z",
+        "p"
+      ]
+    },
+    {
+      "file": "fit.csv",
+      "rows": "fits",
+      "what": "How well the two models fit",
+      "columns": [
+        "deviance",
+        "df",
+        "fit_p",
+        "pearson",
+        "scatter",
+        "chi2",
+        "p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "islands.svg",
+      "what": "Species against area",
+      "step": "Do larger islands have more species?",
+      "references": {
+        "ggplot2": "islands.svg",
+        "pandas-statsmodels": "islands.svg"
+      }
+    },
+    {
+      "file": "islands_curve.svg",
+      "what": "The curve of the model",
+      "step": "What does the curve look like?",
+      "references": {
+        "ggplot2": "islands_curve.svg",
+        "pandas-statsmodels": "islands_curve.svg"
+      }
+    },
+    {
+      "file": "belts_law.svg",
+      "what": "Monthly deaths before and after the law",
+      "step": "Did the seat belt law save lives?",
+      "references": {
+        "ggplot2": "belts_law.svg",
+        "pandas-statsmodels": "belts_law.svg"
+      }
+    },
+    {
+      "file": "belts_curve.svg",
+      "what": "Monthly deaths by year",
+      "step": "Did the seat belt law save lives?",
+      "references": {
+        "ggplot2": "belts_curve.svg",
+        "pandas-statsmodels": "belts_curve.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "estimate": "Estimate",
+    "error": "Standard error",
+    "z": "z",
+    "p": "p-value",
+    "model": "Model",
+    "deviance": "Deviance",
+    "df": "Degrees of freedom",
+    "fit_p": "p-value of the fit",
+    "pearson": "Pearson chi-square",
+    "scatter": "Pearson per degree of freedom",
+    "chi2": "Chi-square",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "by 1.6 percent",
+      "the law 13 percent at once, the years 1.1 percent each",
+      "202, from 198 to 207"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+let seeds = read_csv("data/seeds.csv") |> mutate("house", |s| f"g{s.greenhouse}")
+let trays = {family: "binomial", trials: "total_seeds"}
+let sown = "germinated ~ light_condition * watering_freq + house"
+let m = glm(sown, seeds, trays)
+
+# 1. The trays scatter more than the binomial distribution allows. By how much are the standard errors too small?
+let pearson = glm_diagnostics(sown, seeds, trays)["pearson"] |> map(|r| r * r) |> collect() |> sum()
+let factor = sqrt(pearson / m.df_residual)
+println(f"1. by a factor of {factor:.2f}")
+
+# 2. The coefficient of sun with medium watering has a small p-value. What is left of it with the larger error?
+let i = range(0, len(m.terms)) |> find(|i| contains(m.terms[i], "sun:") && contains(m.terms[i], "medium"))
+println(f"2. {m.p_values[i]:.4f} becomes {2 * pt(abs(m.statistics[i]) / factor, m.df_residual, {tail: "upper"}):.3f}")
+
+# 3. Which diabetes patient moves the model most, and what were the glucose and the result?
+let people = read_csv("data/diabetes.csv")
+let d = glm_diagnostics("test_result ~ glucose * diastolic", people)["cook_distance"]
+let who = range(0, len(d)) |> find(|i| d[i] == max(d))
+println(f"3. row {who + 1}: glucose {people[who].glucose}, blood pressure {people[who].diastolic}, result {people[who].test_result}")

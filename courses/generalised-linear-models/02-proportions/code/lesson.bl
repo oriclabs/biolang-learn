@@ -1,0 +1,79 @@
+# So many out of so many: logistic regression for proportions.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let dark = ["#1B9E77", "#D95F02", "#7570B3"]
+# The coefficients of a model as rows, and the numbers that describe it as a whole.
+let of_model = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], z: m.statistics[i], p: m.p_values[i]}) |> collect()
+let whole = |what, m| {model: what, deviance: m.deviance, df: m.df_residual, null_deviance: m.null_deviance, aic: m.aic}
+
+# When did the seals of the shuttle fail?
+let flights = read_csv("data/challenger.csv") |> mutate("total", |f| 6) |> mutate("intact", |f| f.total - f.damage) |> mutate("share", |f| f.damage / f.total)
+println(flights |> head(5))
+draw(flights, {x: "temp", y: "share", xlabel: "temperature (F)", ylabel: "share of damaged seals", layers: [{geom: "point"}]}, "seals.svg")
+
+# How does the model know how many there were?
+let seals = glm("damage ~ temp", flights, {trials: "total"})
+println(table(of_model("seals", seals)))
+println(f"null deviance {seals.null_deviance:.3f}, residual deviance {seals.deviance:.3f}, AIC {seals.aic:.3f}")
+
+# What was to be expected at 31 degrees?
+let cold = glm_predict("damage ~ temp", flights, table({temp: range(25, 86)}), {trials: "total"}) |> mutate("temp", range(25, 86))
+draw(flights, {x: "temp", y: "share", xlabel: "temperature (F)", ylabel: "share of damaged seals", layers: [{geom: "line", data: cold, y: "fit", color: "blue"}, {geom: "point"}, {geom: "vline", xintercept: 31, linetype: "dashed"}]}, "seals_curve.svg")
+let day = (cold |> filter(|c| c.temp == 31))[0]
+println(f"at 31 degrees: {day.fit:.4f}, from {day.lower:.2f} to {day.upper:.4f}")
+
+# Which rats press the right lever?
+let rats = read_csv("data/levers.csv") |> mutate("group", |r| f"{r.sex}, {r.stress_type}")
+draw(rats, {x: "rat_age", y: "prop_correct", color_by: "sex", palette: dark, facet_by: "stress_type", xlabel: "age (weeks)", ylabel: "share of correct presses", width: 640, layers: [{geom: "point"}]}, "levers.svg")
+let press = glm("correct_presses ~ stress_type * sex + rat_age", rats, {trials: "trials"})
+println(table(of_model("levers", press)))
+let ages = range(0, 100) |> map(|i| 9 + 6 * i / 99.0) |> collect()
+let grid = ["female", "male"] |> flat_map(|s| ["control", "stressed"] |> flat_map(|t| ages |> map(|a| {sex: s, stress_type: t, rat_age: a, group: f"{s}, {t}"}) |> collect())) |> table()
+let shown = grid |> mutate("fit", glm_predict("correct_presses ~ stress_type * sex + rat_age", rats, grid, {trials: "trials"})["fit"])
+draw(rats, {x: "rat_age", y: "prop_correct", color_by: "group", palette: ["#1B9E77", "#D95F02", "#7570B3", "#E7298A"], xlabel: "age (weeks)", ylabel: "share of correct presses", width: 560, layers: [{geom: "point"}, {geom: "line", data: shown, y: "fit", group: "group", linewidth: 1.5}]}, "levers_curves.svg")
+
+# What does the growth factor do to stem cells?
+let plates = read_csv("data/stemcells.csv")
+draw(plates, {x: "time_in_culture", y: "prop_marker_positive", color_by: "growth_factor_conc", palette: dark, xlabel: "days in culture", ylabel: "share of cells with the marker", width: 560, layers: [{geom: "point"}]}, "stemcells.svg")
+let cells = glm("marker_positive_cells ~ growth_factor_conc + time_in_culture", plates, {trials: "total_cells", reference: {growth_factor_conc: "low"}})
+let coefficients = table(of_model("seals", seals) + of_model("levers", press) + of_model("stem cells", cells))
+let models = table([whole("seals", seals), whole("levers", press), whole("stem cells", cells)])
+write_csv(coefficients, "coefficients.csv")
+write_csv(models, "models.csv")
+write_csv(cold |> filter(|c| c.temp == 31 || c.temp == 53 || c.temp == 70) |> select("temp", "fit", "link", "link_error"), "predicted.csv")
+println(coefficients |> filter(|c| starts_with(c.term, "stem")))
+println(models)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["seals: intercept", seals.coefficients[0], "11.66299"],
+    ["seals: its error", seals.standard_errors[0], "3.29626"],
+    ["seals: temperature", seals.coefficients[1], "-0.21623"],
+    ["seals: its error, temperature", seals.standard_errors[1], "0.05318"],
+    ["seals: z, temperature", seals.statistics[1], "-4.066"],
+    ["seals: p, temperature", seals.p_values[1], "4.78e-05"],
+    ["seals: null deviance", seals.null_deviance, "38.898"],
+    ["seals: deviance", seals.deviance, "16.912"],
+    ["seals: AIC", seals.aic, "33.675"],
+    ["levers: intercept", press.coefficients[0], "-2.51920"],
+    ["levers: stressed", press.coefficients[1], "0.93649"],
+    ["levers: male", press.coefficients[2], "0.50633"],
+    ["levers: age", press.coefficients[3], "0.13458"],
+    ["levers: stressed and male", press.coefficients[4], "-1.43779"],
+    ["levers: z, stressed and male", press.statistics[4], "-5.769"],
+    ["levers: p, stressed and male", press.p_values[4], "7.96e-09"],
+    ["levers: null deviance", press.null_deviance, "120.646"],
+    ["levers: deviance", press.deviance, "60.331"],
+    ["levers: AIC", press.aic, "275.8"],
+    ["a stressed male of 8 weeks, by the rounded coefficients", 1 / (1 + exp(2.519 - 0.937 - 0.506 + 1.438 - 0.135 * 8)), "0.1924762"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

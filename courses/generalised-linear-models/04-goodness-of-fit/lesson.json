@@ -1,0 +1,170 @@
+{
+  "schema": 3,
+  "id": "generalised-linear-models-goodness-of-fit",
+  "type": "lesson",
+  "title": "Does the model fit well enough? Deviance, AIC and pseudo R squared",
+  "summary": "When the residual deviance tests the fit and when it says nothing, how the AIC compares models, how to simplify step by step, and what a pseudo R squared is.",
+  "category": "Statistics",
+  "tags": [
+    "AIC",
+    "Goodness of fit",
+    "Deviance",
+    "Model selection"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "The lesson about tests by deviance"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "generalised-linear-models",
+    "title": "Generalised linear models, with every number checked",
+    "order": 4
+  },
+  "source": {
+    "title": "Generalised linear models: Goodness-of-fit",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-glm/materials/glm-10-goodness-of-fit.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/diabetes.csv",
+      "title": "Glucose, blood pressure and diabetes test of 728 people",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/diabetes.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/diabetes.csv",
+      "bytes": 7144,
+      "sha256": "52935a48e21823ed646cbad2a75beb1b1615bfff446edef16d171a5b421d83d6"
+    },
+    {
+      "path": "data/aphids.csv",
+      "title": "Aphids on 54 roses of two cultivars",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/aphids.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/aphids.csv",
+      "bytes": 689,
+      "sha256": "76b73ddcb8f247d708e6ced2feac162a475c8d945dd2b90b2f1410d8f12f3d7c"
+    },
+    {
+      "path": "data/levers.csv",
+      "title": "Lever presses of 62 rats, for the exercises",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/levers.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/levers.csv",
+      "bytes": 1946,
+      "sha256": "18cdf2c8f075ac78ace016a316b1b581d81f105e3cd8ea98578c633644a6e7e9"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "AIC",
+        "glm(\"y ~ x\", rows).aic",
+        "AIC(model)",
+        "model.aic"
+      ],
+      [
+        "Residual deviance",
+        "glm(\"y ~ x\", rows).deviance",
+        "deviance(model)",
+        "model.deviance"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "models.csv",
+      "rows": "models",
+      "what": "Seven models and how well they fit",
+      "columns": [
+        "deviance",
+        "df",
+        "aic",
+        "fit_p",
+        "mcfadden"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [],
+  "checks": [],
+  "columns": {
+    "model": "Model",
+    "deviance": "Deviance",
+    "df": "Degrees of freedom",
+    "aic": "AIC",
+    "fit_p": "p-value of the fit",
+    "mcfadden": "McFadden pseudo R squared",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "p = 1.000, a perfect fit of a model that knows nothing",
+      "p = 0.36",
+      "0.505 against 0.259: 0.246"
+    ]
+  }
+}

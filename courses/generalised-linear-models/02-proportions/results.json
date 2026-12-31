@@ -1,0 +1,319 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "fb2d71c81fcd28ae",
+      "seconds": 0.2,
+      "output": "Table: 5 rows x 5 cols\n temp  | damage | total | intact | share              \n <int> | <int>  | <int> | <int>  | <dbl>              \n ------+--------+-------+--------+--------------------\n 53    | 5      | 6     | 1      | 0.8333333333333334 \n 57    | 1      | 6     | 5      | 0.16666666666666666\n 58    | 1      | 6     | 5      | 0.16666666666666666\n 63    | 1      | 6     | 5      | 0.16666666666666666\n 66    | 0      | 6     | 6      | 0.0                \n\nTable: 2 rows x 5 cols\n term               | estimate             | error               | z                  | p                     \n <str>              | <dbl>                | <dbl>               | <dbl>              | <dbl>                 \n -------------------+----------------------+---------------------+--------------------+-----------------------\n seals: (Intercept) | 11.6629896952646     | 3.2962631484757376  | 3.5382459378759896 | 0.00040279469824997774\n seals: temp        | -0.21623366411365197 | 0.05317703057822459 | -4.066298207372964 | 4.777e-5              \n\nnull deviance 38.898, residual deviance 16.912, AIC 33.675\nat 31 degrees: 0.9930, from 0.84 to 0.9997\nTable: 5 rows x 5 cols\n term                                | estimate            | error               | z                  | p                   \n <str>                               | <dbl>               | <dbl>               | <dbl>              | <dbl>               \n ------------------------------------+---------------------+---------------------+--------------------+---------------------\n levers: (Intercept)                 | -2.5191980301421246 | 0.4195562400025366  | -6.004434662029801 | 1.92e-9             \n levers: stress_typestressed         | 0.9364900043806136  | 0.16166155389539258 | 5.792904879453246  | 6.918e-9            \n levers: sexmale                     | 0.5063331508010668  | 0.18124840202533643 | 2.7935868407286    | 0.005212703083930927\n levers: rat_age                     | 0.13458111141969745 | 0.03197016055188211 | 4.209585097369008  | 2.558e-5            \n levers: stress_typestressed:sexmale | -1.43778616865447   | 0.24921412149790784 | -5.769280488652166 | 7.961e-9            \n\nTable: 4 rows x 5 cols\n term                                 | estimate            | error                | z                   | p         \n <str>                                | <dbl>               | <dbl>                | <dbl>               | <dbl>     \n -------------------------------------+---------------------+----------------------+---------------------+-----------\n stem cells: (Intercept)              | -1.9622706938672478 | 0.07835911240824439  | -25.042022983159665 | 2.133e-138\n stem cells: growth_factor_conchigh   | 1.0133359193206837  | 0.05500891399029079  | 18.421303854490564  | 8.864e-76 \n stem cells: growth_factor_concmedium | 0.5501321358433282  | 0.05525832092784154  | 9.955643360240932   | 2.383e-23 \n stem cells: time_in_culture          | 0.18787925609420658 | 0.010360166264981336 | 18.134772289250037  | 1.694e-73 \n\nTable: 3 rows x 5 cols\n model      | deviance           | df    | null_deviance      | aic              \n <str>      | <dbl>              | <int> | <dbl>              | <dbl>            \n -----------+--------------------+-------+--------------------+------------------\n seals      | 16.912278528864856 | 21    | 38.897659596572566 | 33.67478750444175\n levers     | 60.33114768799557  | 57    | 120.64634125241957 | 275.7970219304606\n stem cells | 122.16387891847852 | 86    | 892.8057926281776  | 573.7082154057574\n\nTable: 20 rows x 4 cols\n number                                   | computed             | printed   | agrees\n <str>                                    | <dbl>                | <str>     | <bool>\n -----------------------------------------+----------------------+-----------+-------\n seals: intercept                         | 11.6629896952646     | 11.66299  | true  \n seals: its error                         | 3.2962631484757376   | 3.29626   | true  \n seals: temperature                       | -0.21623366411365197 | -0.21623  | true  \n seals: its error, temperature            | 0.05317703057822459  | 0.05318   | true  \n seals: z, temperature                    | -4.066298207372964   | -4.066    | true  \n seals: p, temperature                    | 4.777e-5             | 4.78e-05  | true  \n seals: null deviance                     | 38.897659596572566   | 38.898    | true  \n seals: deviance                          | 16.912278528864856   | 16.912    | true  \n seals: AIC                               | 33.67478750444175    | 33.675    | true  \n levers: intercept                        | -2.5191980301421246  | -2.51920  | true  \n levers: stressed                         | 0.9364900043806136   | 0.93649   | true  \n levers: male                             | 0.5063331508010668   | 0.50633   | true  \n levers: age                              | 0.13458111141969745  | 0.13458   | true  \n levers: stressed and male                | -1.43778616865447    | -1.43779  | true  \n levers: z, stressed and male             | -5.769280488652166   | -5.769    | true  \n levers: p, stressed and male             | 7.961e-9             | 7.96e-09  | true  \n levers: null deviance                    | 120.64634125241957   | 120.646   | true  \n levers: deviance                         | 60.33114768799557    | 60.331    | true  \n levers: AIC                              | 275.7970219304606    | 275.8     | true  \n a stressed male of 8 weeks, by the roun~ | 0.19247620289503575  | 0.1924762 | true  \n\n20 of 20 as printed in the course",
+      "tables": "22b8c96da188102b"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "654e89e3e8e98d98",
+      "seconds": 1.6,
+      "output": "Call:\nglm(formula = cbind(damage, intact) ~ temp, family = binomial, \n    data = flights)\n\nCoefficients:\n            Estimate Std. Error z value Pr(>|z|)    \n(Intercept) 11.66299    3.29626   3.538 0.000403 ***\ntemp        -0.21623    0.05318  -4.066 4.78e-05 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n(Dispersion parameter for binomial family taken to be 1)\n\n    Null deviance: 38.898  on 22  degrees of freedom\nResidual deviance: 16.912  on 21  degrees of freedom\nAIC: 33.675\n\nNumber of Fisher Scoring iterations: 6\n\n  temp       fit     link link_error\n7   31 0.9930342 4.959746    1.66731\n\nCall:\nglm(formula = cbind(correct_presses, trials - correct_presses) ~ \n    stress_type * sex + rat_age, family = binomial, data = rats)\n\nCoefficients:\n                            Estimate Std. Error z value Pr(>|z|)    \n(Intercept)                 -2.51920    0.41956  -6.004 1.92e-09 ***\nstress_typestressed          0.93649    0.16166   5.793 6.92e-09 ***\nsexmale                      0.50633    0.18125   2.794  0.00521 ** \nrat_age                      0.13458    0.03197   4.210 2.56e-05 ***\nstress_typestressed:sexmale -1.43779    0.24921  -5.769 7.96e-09 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n(Dispersion parameter for binomial family taken to be 1)\n\n    Null deviance: 120.646  on 61  degrees of freedom\nResidual deviance:  60.331  on 57  degrees of freedom\nAIC: 275.8\n\nNumber of Fisher Scoring iterations: 4\n\n\nCall:\nglm(formula = cbind(marker_positive_cells, total_cells - marker_positive_cells) ~ \n    growth_factor_conc + time_in_culture, family = binomial, \n    data = plates)\n\nCoefficients:\n                         Estimate Std. Error z value Pr(>|z|)    \n(Intercept)              -1.96227    0.07836 -25.042   <2e-16 ***\ngrowth_factor_conchigh    1.01334    0.05501  18.421   <2e-16 ***\ngrowth_factor_concmedium  0.55013    0.05526   9.956   <2e-16 ***\ntime_in_culture           0.18788    0.01036  18.135   <2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n(Dispersion parameter for binomial family taken to be 1)\n\n    Null deviance: 892.81  on 89  degrees of freedom\nResidual deviance: 122.16  on 86  degrees of freedom\nAIC: 573.71\n\nNumber of Fisher Scoring iterations: 4",
+      "tables": "c1effb642d2c618b"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "a76cd3287d880843",
+      "seconds": 3.1,
+      "output": "Generalized Linear Model Regression Results                   \n================================================================================\nDep. Variable:     ['damage', 'intact']   No. Observations:                   23\nModel:                              GLM   Df Residuals:                       21\nModel Family:                  Binomial   Df Model:                            1\nLink Function:                    Logit   Scale:                          1.0000\nMethod:                            IRLS   Log-Likelihood:                -14.837\nDate:                  Fri, 01 Jan 2027   Deviance:                       16.912\nTime:                          03:49:06   Pearson chi2:                     28.1\nNo. Iterations:                       7   Pseudo R-squ. (CS):             0.6155\nCovariance Type:              nonrobust                                         \n==============================================================================\n                 coef    std err          z      P>|z|      [0.025      0.975]\n------------------------------------------------------------------------------\nIntercept     11.6630      3.296      3.538      0.000       5.202      18.124\ntemp          -0.2162      0.053     -4.066      0.000      -0.320      -0.112\n==============================================================================\n   temp       fit      link  link_error\n6    31  0.993034  4.959746     1.66731\n                      Generalized Linear Model Regression Results                       \n========================================================================================\nDep. Variable:     ['correct_presses', 'wrong']   No. Observations:                   62\nModel:                                      GLM   Df Residuals:                       57\nModel Family:                          Binomial   Df Model:                            4\nLink Function:                            Logit   Scale:                          1.0000\nMethod:                                    IRLS   Log-Likelihood:                -132.90\nDate:                          Fri, 01 Jan 2027   Deviance:                       60.331\nTime:                                  03:49:06   Pearson chi2:                     59.5\nNo. Iterations:                               4   Pseudo R-squ. (CS):             0.6220\nCovariance Type:                      nonrobust                                         \n=======================================================================================================\n                                          coef    std err          z      P>|z|      [0.025      0.975]\n-------------------------------------------------------------------------------------------------------\nIntercept                              -2.5192      0.420     -6.004      0.000      -3.342      -1.697\nstress_type[T.stressed]                 0.9365      0.162      5.793      0.000       0.620       1.253\nsex[T.male]                             0.5063      0.181      2.794      0.005       0.151       0.862\nstress_type[T.stressed]:sex[T.male]    -1.4378      0.249     -5.769      0.000      -1.926      -0.949\nrat_age                                 0.1346      0.032      4.210      0.000       0.072       0.197\n=======================================================================================================\n                          Generalized Linear Model Regression Results                           \n================================================================================================\nDep. Variable:     ['marker_positive_cells', 'without']   No. Observations:                   90\nModel:                                              GLM   Df Residuals:                       86\nModel Family:                                  Binomial   Df Model:                            3\nLink Function:                                    Logit   Scale:                          1.0000\nMethod:                                            IRLS   Log-Likelihood:                -282.85\nDate:                                  Fri, 01 Jan 2027   Deviance:                       122.16\nTime:                                          03:49:06   Pearson chi2:                     122.\nNo. Iterations:                                       4   Pseudo R-squ. (CS):             0.9998\nCovariance Type:                              nonrobust                                         \n=====================================================================================================================\n                                                        coef    std err          z      P>|z|      [0.025      0.975]\n---------------------------------------------------------------------------------------------------------------------\nIntercept                                            -1.9623      0.078    -25.042      0.000      -2.116      -1.809\nC(growth_factor_conc, Treatment('low'))[T.high]       1.0133      0.055     18.421      0.000       0.906       1.121\nC(growth_factor_conc, Treatment('low'))[T.medium]     0.5501      0.055      9.956      0.000       0.442       0.658\ntime_in_culture                                       0.1879      0.010     18.135      0.000       0.168       0.208\n=====================================================================================================================",
+      "tables": "29109e2bd87d3333"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 1.3899156132482864e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 3.5162749384291446e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 9.69882475833313e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 3.1437132209108575e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "deviance",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.5208054652626028e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "df",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "null_deviance",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 9.133489561190827e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "aic",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6488479378907989e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "predicted.csv",
+        "column": "fit",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 4.961405518944869e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "predicted.csv",
+        "column": "link",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 6.894479760784452e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "predicted.csv",
+        "column": "link_error",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.1162984025718144e-14,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 9.95832669139845e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 6.587196043090294e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 6.587195069012988e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 5.292855431722979e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "deviance",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.3554756141378054e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "df",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "null_deviance",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.4007023982858372e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "aic",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "predicted.csv",
+        "column": "fit",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 4.699217422415274e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "predicted.csv",
+        "column": "link",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.091464896806851e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "predicted.csv",
+        "column": "link_error",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.258210405096746e-8,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "seals.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/seals.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-seals.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-seals.svg"
+      }
+    },
+    "seals_curve.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/seals_curve.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-seals_curve.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-seals_curve.svg"
+      }
+    },
+    "levers.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/levers.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-levers.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-levers.svg"
+      }
+    },
+    "levers_curves.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/levers_curves.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-levers_curves.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-levers_curves.svg"
+      }
+    },
+    "stemcells.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/stemcells.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-stemcells.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-stemcells.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "ee8b65b86306f6d8"
+  },
+  "problems": []
+}

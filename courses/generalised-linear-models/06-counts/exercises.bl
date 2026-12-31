@@ -1,0 +1,14 @@
+let poisson = {family: "poisson"}
+let belts = read_csv("data/seatbelts.csv")
+
+# 1. By how many percent did the deaths fall each year?
+let drop = glm("casualties ~ year", belts, poisson)
+println(f"1. by {100 * (1 - drop.rate_ratios[1]):.1f} percent")
+
+# 2. Add the law to the model. Which part of the fall does it take, and how much is left for the years?
+let both = glm("casualties ~ year + law", belts, poisson)
+println(f"2. the law {100 * (1 - both.rate_ratios[2]):.0f} percent at once, the years {100 * (1 - both.rate_ratios[1]):.1f} percent each")
+
+# 3. How many species does the model expect on an island of 30 km2, and with which interval for the mean?
+let p = glm_predict("species ~ area", read_csv("data/islands.csv"), table({area: [30]}), poisson)[0]
+println(f"3. {p.fit:.0f}, from {p.lower:.0f} to {p.upper:.0f}")

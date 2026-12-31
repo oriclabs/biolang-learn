@@ -1,0 +1,60 @@
+# Does the model fit well enough? Deviance, AIC and pseudo R squared.
+
+# Is the deviance small enough?
+let people = read_csv("data/diabetes.csv")
+let full = glm("test_result ~ glucose * diastolic", people)
+let fits = |m| pchisq(m.deviance, m.df_residual, {tail: "upper"})
+println(f"diabetes: deviance {full.deviance:.2f} on {full.df_residual} degrees of freedom, p = {fits(full):.4f}")
+
+# What does the AIC say?
+println(f"AIC {full.aic:.4f}")
+
+# Which terms may go?
+let judge = |what, formula, rows| {
+    let m = glm(formula, rows)
+    {model: f"{what}: {replace(formula, " ", "")}", deviance: m.deviance, df: m.df_residual, aic: m.aic, fit_p: fits(m), mcfadden: 1 - m.deviance / m.null_deviance}
+}
+let step_1 = ["glucose + diastolic + glucose:diastolic", "glucose + diastolic"] |> map(|t| judge("diabetes", f"test_result ~ {t}", people)) |> collect()
+let step_2 = ["glucose", "diastolic"] |> map(|t| judge("diabetes", f"test_result ~ {t}", people)) |> collect()
+println(table(step_1 + step_2) |> select("model", "deviance", "aic"))
+let kept = glm("test_result ~ glucose + diastolic", people)
+println(kept.coefficients)
+
+# How much does it explain?
+println(f"McFadden's pseudo R squared {step_1[1].mcfadden:.3f}")
+
+# How well do buds and cultivar tell where aphids sit?
+let roses = read_csv("data/aphids.csv")
+let aphids = ["buds + cultivar", "cultivar", "buds"] |> map(|t| judge("aphids", f"aphids_present ~ {t}", roses)) |> collect()
+let models = table(step_1 + step_2 + aphids)
+write_csv(models, "models.csv")
+println(models)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["diabetes: does it fit, p", fits(full), "0.260593146304"],
+    ["diabetes: AIC", full.aic, "756.0068586070"],
+    ["diabetes: AIC without the interaction", step_1[1].aic, "754.64"],
+    ["diabetes: deviance without it", step_1[1].deviance, "748.64"],
+    ["diabetes: AIC, glucose alone", step_2[0].aic, "756.20"],
+    ["diabetes: deviance, glucose alone", step_2[0].deviance, "752.20"],
+    ["diabetes: AIC, blood pressure alone", step_2[1].aic, "919.52"],
+    ["diabetes: loss without glucose", step_2[1].deviance - step_1[1].deviance, "166.884"],
+    ["kept: intercept", kept.coefficients[0], "-6.49941"],
+    ["kept: glucose", kept.coefficients[1], "0.03836"],
+    ["kept: blood pressure", kept.coefficients[2], "0.01407"],
+    ["aphids: does it fit, p", aphids[0].fit_p, "0.166617776774"],
+    ["aphids: AIC", aphids[0].aic, "66.666023403472"],
+    ["aphids: AIC, cultivar alone", aphids[1].aic, "67.511069083529"],
+    ["aphids: AIC, buds alone", aphids[2].aic, "75.191950971858"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

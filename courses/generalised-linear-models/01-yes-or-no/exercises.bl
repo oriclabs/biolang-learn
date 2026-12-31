@@ -1,0 +1,13 @@
+let people = read_csv("data/diabetes.csv")
+let m = glm("test_result ~ glucose", people)
+
+# 1. By how much do 10 more units of glucose multiply the odds of a positive test?
+println(f"1. by {exp(10 * m.coefficients[1]):.2f}")
+
+# 2. Say positive when the probability is above one half. How many of the 728 people does the model get right?
+let fitted = glm_diagnostics("test_result ~ glucose", people)["fitted"]
+let right = range(0, nrow(people)) |> count_if(|i| (fitted[i] > 0.5) == (people["test_result"][i] == 1))
+println(f"2. {right}, and {count_if(people["test_result"], |t| t == 0)} would be right by always saying negative")
+
+# 3. At which glucose is a positive test as likely as a negative one?
+println(f"3. at {-m.coefficients[0] / m.coefficients[1]:.0f}")

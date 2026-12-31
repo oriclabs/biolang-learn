@@ -1,0 +1,305 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "7e67ca1dd253cfad",
+      "seconds": 0,
+      "output": "Table: 2 rows x 5 cols\n term                 | estimate             | error                 | z                  | p        \n <str>                | <dbl>                | <dbl>                 | <dbl>              | <dbl>    \n ---------------------+----------------------+-----------------------+--------------------+----------\n islands: (Intercept) | 4.241129040171273    | 0.04132188774600306   | 102.63638162517164 | 0.0      \n islands: area        | 0.035613460329040336 | 0.0012473629169584154 | 28.551001352421654 | 2.73e-179\n\nspecies = exp(4.241 + 0.0356 x area): each km2 multiplies the species by 1.0363\n10 km2: 99.2 species, 50 km2: 412.3\n{chi2: 826.4623291533162, deviance: 30.437023367712882, df: 33, fit_p: 0.5953470127463328, model: islands, p: 0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000952335772501431, pearson: 30.338783078990588, scatter: 0.9193570629997148}\nlargest Cook's distance 0.167\nTable: 2 rows x 5 cols\n term               | estimate             | error                | z                  | p        \n <str>              | <dbl>                | <dbl>                | <dbl>              | <dbl>    \n -------------------+----------------------+----------------------+--------------------+----------\n belts: (Intercept) | 37.16895831259899    | 2.796636034167839    | 13.290595507777223 | 2.625e-40\n belts: year        | -0.01637299822704108 | 0.001415188600141331 | -11.56948142841594 | 5.884e-31\n\n{chi2: 134.08340160682167, deviance: 850.4117200598414, df: 190, fit_p: 0.000000000000000000000000000000000000000000000000000000000000000000000000000000000003129869714929198, model: belts, p: 0.0000000000000000000000000000005238791669458349, pearson: 861.6674486721187, scatter: 4.535091835116414}\nTable: 25 rows x 4 cols\n number                                  | computed              | printed         | agrees\n <str>                                   | <dbl>                 | <str>           | <bool>\n ----------------------------------------+-----------------------+-----------------+-------\n islands: intercept                      | 4.241129040171273     | 4.24112904      | true  \n islands: area                           | 0.035613460329040336  | 0.03561346      | true  \n islands: its error                      | 0.0012473629169584154 | 0.001247        | true  \n islands: null deviance                  | 856.8993525210291     | 856.899         | true  \n islands: deviance                       | 30.437023367712882    | 30.437          | true  \n islands: AIC                            | 282.6648265130009     | 282.66          | true  \n islands: 10 km2                         | 99.21246319660241     | 99.212463       | true  \n islands: 14 km2                         | 114.40187684259242    | 114.401877      | true  \n islands: deviance per degree of freedom | 0.922334041445845     | 0.9223340414458 | true  \n islands: p of the fit                   | 0.5953470127463328    | 0.5953470127463 | true  \n islands: Pearson                        | 30.338783078990588    | 30.339          | true  \n islands: Pearson per degree of freedom  | 0.9193570629997148    | 0.919           | true  \n islands: chi2 against nothing           | 826.4623291533162     | 826.46232915    | true  \n islands: its p                          | 9.523e-182            | 9.5233577e-182  | true  \n belts: intercept                        | 37.16895831259899     | 37.168958       | true  \n belts: year                             | -0.01637299822704108  | -0.016373       | true  \n belts: null deviance                    | 984.4951216666631     | 984.50          | true  \n belts: deviance                         | 850.4117200598414     | 850.41          | true  \n belts: 1971                             | 133.99182720735797    | 133.991827      | true  \n belts: Pearson                          | 861.6674486721187     | 861.667         | true  \n # 5 more rows\n25 of 25 as printed in the course",
+      "tables": "b18abf3dc1bef770"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "e0ec8d451ce2c8a6",
+      "seconds": 1.3,
+      "output": "Call:\nglm(formula = species ~ area, family = poisson, data = islands)\n\nCoefficients:\n            Estimate Std. Error z value Pr(>|z|)    \n(Intercept) 4.241129   0.041322  102.64   <2e-16 ***\narea        0.035613   0.001247   28.55   <2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n(Dispersion parameter for poisson family taken to be 1)\n\n    Null deviance: 856.899  on 34  degrees of freedom\nResidual deviance:  30.437  on 33  degrees of freedom\nAIC: 282.66\n\nNumber of Fisher Scoring iterations: 3\n\n    model deviance df    fit_p  pearson   scatter     chi2             p\n1 islands 30.43702 33 0.595347 30.33878 0.9193571 826.4623 9.523358e-182\n[1] 0.1669858\n  model deviance  df       fit_p  pearson  scatter     chi2            p\n1 belts 850.4117 190 3.12987e-84 861.6674 4.535092 134.0834 5.238792e-31",
+      "tables": "aa2e305d439c4490"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "fe79e6c320e2e1d0",
+      "seconds": 2.7,
+      "output": "Generalized Linear Model Regression Results                  \n==============================================================================\nDep. Variable:                species   No. Observations:                   35\nModel:                            GLM   Df Residuals:                       33\nModel Family:                 Poisson   Df Model:                            1\nLink Function:                    Log   Scale:                          1.0000\nMethod:                          IRLS   Log-Likelihood:                -139.33\nDate:                Fri, 01 Jan 2027   Deviance:                       30.437\nTime:                        04:04:24   Pearson chi2:                     30.3\nNo. Iterations:                     4   Pseudo R-squ. (CS):              1.000\nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          z      P>|z|      [0.025      0.975]\n------------------------------------------------------------------------------\nIntercept      4.2411      0.041    102.636      0.000       4.160       4.322\narea           0.0356      0.001     28.551      0.000       0.033       0.038\n==============================================================================\n{'model': 'islands', 'deviance': np.float64(30.437023367713206), 'df': np.int64(33), 'fit_p': np.float64(0.5953470127463165), 'pearson': np.float64(30.33878307899029), 'scatter': np.float64(0.9193570629997058), 'chi2': np.float64(826.4623291533155), 'p': np.float64(9.523357725017566e-182)} 0.166985916036082\n{'model': 'belts', 'deviance': np.float64(850.411720059841), 'df': np.int64(190), 'fit_p': np.float64(3.12986971492982e-84), 'pearson': np.float64(861.6674488016349), 'scatter': np.float64(4.535091835798078), 'chi2': np.float64(134.083401606822), 'p': np.float64(5.238791669457444e-31)}",
+      "tables": "3a2526c88f723ed9"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.826326975346568e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0.0000013328969962803456,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0.000001332888435399639,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.4075543208046214e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "deviance",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.684638823752088e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "df",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "fit_p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.247005253797476e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "pearson",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.5040873722437534e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "scatter",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.5040854962477113e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "chi2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.5436445456906974e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 4.084162394144553e-13,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.807707442918194e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.499541478879338e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.557618638972979e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0.0000011648219719039311,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "deviance",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.0621831867888582e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "df",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "fit_p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.988077436085939e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "pearson",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.5030886001970433e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "scatter",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.5030886414277255e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "chi2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.5436445456906974e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fit.csv",
+        "column": "p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.419111877318544e-13,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "islands.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/islands.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-islands.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-islands.svg"
+      }
+    },
+    "islands_curve.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/islands_curve.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-islands_curve.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-islands_curve.svg"
+      }
+    },
+    "belts_law.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/belts_law.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-belts_law.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-belts_law.svg"
+      }
+    },
+    "belts_curve.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/belts_curve.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-belts_curve.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-belts_curve.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "f06e2eb8f70e12c4"
+  },
+  "problems": []
+}

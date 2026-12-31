@@ -1,0 +1,140 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "8de6374ecc87b05b",
+      "seconds": 0,
+      "output": "diabetes: deviance 748.01 on 724 degrees of freedom, p = 0.2606\nAIC 756.0069\nTable: 4 rows x 3 cols\n model                                    | deviance          | aic              \n <str>                                    | <dbl>             | <dbl>            \n -----------------------------------------+-------------------+------------------\n diabetes: test_result~glucose+diastolic~ | 748.0068586069752 | 756.0068586069752\n diabetes: test_result~glucose+diastolic  | 748.6356787443347 | 754.6356787443347\n diabetes: test_result~glucose            | 752.1994124797206 | 756.1994124797206\n diabetes: test_result~diastolic          | 915.5196768000235 | 919.5196768000235\n\n[-6.499411423047054, 0.03836256511967471, 0.014068693047225522]\nMcFadden's pseudo R squared 0.201\nTable: 7 rows x 6 cols\n model                                    | deviance          | df    | aic               | fit_p                | mcfadden            \n <str>                                    | <dbl>             | <int> | <dbl>             | <dbl>                | <dbl>               \n -----------------------------------------+-------------------+-------+-------------------+----------------------+---------------------\n diabetes: test_result~glucose+diastolic~ | 748.0068586069752 | 724   | 756.0068586069752 | 0.2605931463040618   | 0.20135932838848847 \n diabetes: test_result~glucose+diastolic  | 748.6356787443347 | 725   | 754.6356787443347 | 0.2638420485976812   | 0.20068794238307297 \n diabetes: test_result~glucose            | 752.1994124797206 | 726   | 756.1994124797206 | 0.24293267915651617  | 0.19688297365701912 \n diabetes: test_result~diastolic          | 915.5196768000235 | 726   | 919.5196768000235 | 1.976e-6             | 0.022507292359863817\n aphids: aphids_present~buds+cultivar     | 60.66602340347231 | 51    | 66.66602340347231 | 0.1666177767742788   | 0.1765203424732903  \n aphids: aphids_present~cultivar          | 63.51106908352893 | 52    | 67.51106908352892 | 0.1315474923732716   | 0.13790173668996186 \n aphids: aphids_present~buds              | 71.19195097185757 | 52    | 75.19195097185757 | 0.039727606021241736 | 0.03364156547620223 \n\nTable: 15 rows x 4 cols\n number                                | computed             | printed         | agrees\n <str>                                 | <dbl>                | <str>           | <bool>\n --------------------------------------+----------------------+-----------------+-------\n diabetes: does it fit, p              | 0.2605931463040618   | 0.260593146304  | true  \n diabetes: AIC                         | 756.0068586069752    | 756.0068586070  | true  \n diabetes: AIC without the interaction | 754.6356787443347    | 754.64          | true  \n diabetes: deviance without it         | 748.6356787443347    | 748.64          | true  \n diabetes: AIC, glucose alone          | 756.1994124797206    | 756.20          | true  \n diabetes: deviance, glucose alone     | 752.1994124797206    | 752.20          | true  \n diabetes: AIC, blood pressure alone   | 919.5196768000235    | 919.52          | true  \n diabetes: loss without glucose        | 166.88399805568883   | 166.884         | true  \n kept: intercept                       | -6.499411423047054   | -6.49941        | true  \n kept: glucose                         | 0.03836256511967471  | 0.03836         | true  \n kept: blood pressure                  | 0.014068693047225522 | 0.01407         | true  \n aphids: does it fit, p                | 0.1666177767742788   | 0.166617776774  | true  \n aphids: AIC                           | 66.66602340347231    | 66.666023403472 | true  \n aphids: AIC, cultivar alone           | 67.51106908352892    | 67.511069083529 | true  \n aphids: AIC, buds alone               | 75.19195097185757    | 75.191950971858 | true  \n\n15 of 15 as printed in the course",
+      "tables": "1d49e6f5d7cfcc56"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "b167f2dfd50179ec",
+      "seconds": 0.4,
+      "output": "[1] 0.2605931\n[1] 756.0069\nStart:  AIC=756.01\ntest_result ~ glucose * diastolic\n\n                    Df Deviance    AIC     LRT Pr(>Chi)\n- glucose:diastolic  1   748.64 754.64 0.62882   0.4278\n<none>                   748.01 756.01                 \n\nStep:  AIC=754.64\ntest_result ~ glucose + diastolic\n\n            Df Deviance    AIC     LRT Pr(>Chi)    \n<none>           748.64 754.64                     \n- diastolic  1   752.20 756.20   3.564  0.05905 .  \n- glucose    1   915.52 919.52 166.884  < 2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCall:  glm(formula = test_result ~ glucose + diastolic, family = binomial, \n    data = people)\n\nCoefficients:\n(Intercept)      glucose    diastolic  \n   -6.49941      0.03836      0.01407  \n\nDegrees of Freedom: 727 Total (i.e. Null);  725 Residual\nNull Deviance:\t    936.6 \nResidual Deviance: 748.6 \tAIC: 754.6\n[1] 0.2006879\n                                                      model  deviance  df\n1 diabetes: test_result~glucose+diastolic+glucose:diastolic 748.00686 724\n2                   diabetes: test_result~glucose+diastolic 748.63568 725\n3                             diabetes: test_result~glucose 752.19941 726\n4                           diabetes: test_result~diastolic 915.51968 726\n5                      aphids: aphids_present~buds+cultivar  60.66602  51\n6                           aphids: aphids_present~cultivar  63.51107  52\n7                               aphids: aphids_present~buds  71.19195  52\n        aic        fit_p   mcfadden\n1 756.00686 2.605931e-01 0.20135933\n2 754.63568 2.638420e-01 0.20068794\n3 756.19941 2.429327e-01 0.19688297\n4 919.51968 1.976190e-06 0.02250729\n5  66.66602 1.666178e-01 0.17652034\n6  67.51107 1.315475e-01 0.13790174\n7  75.19195 3.972761e-02 0.03364157",
+      "tables": "0b295e18f9861b7e"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "7f2d9f91df17fbb0",
+      "seconds": 2.5,
+      "output": "0.26059314630406843\n756.0068586069744\n0.20068794238308607\n                                               model  ...  mcfadden\n0  diabetes: test_result~glucose+diastolic+glucos...  ...  0.201359\n1            diabetes: test_result~glucose+diastolic  ...  0.200688\n2                      diabetes: test_result~glucose  ...  0.196883\n3                    diabetes: test_result~diastolic  ...  0.022507\n4               aphids: aphids_present~buds+cultivar  ...  0.176520\n5                    aphids: aphids_present~cultivar  ...  0.137902\n6                        aphids: aphids_present~buds  ...  0.033642\n\n[7 rows x 6 columns]",
+      "tables": "7b4a8848255fedff"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "models.csv",
+        "column": "deviance",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 4.534176808786633e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "df",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "aic",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 9.039077339474617e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "fit_p",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 4.4308490980147084e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "mcfadden",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 6.486371233445397e-14,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "models.csv",
+        "column": "deviance",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 2.2375398367979085e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "df",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "aic",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 3.013025779824872e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "fit_p",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 1.8989353277205893e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "mcfadden",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 6.527861880994084e-14,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "431a2bbf1bd91fde"
+  },
+  "problems": []
+}

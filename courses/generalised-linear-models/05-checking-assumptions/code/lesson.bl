@@ -1,0 +1,76 @@
+# Can you trust the model? Influence and collinearity.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let cook = |formula, rows, options, file| {
+    let d = glm_diagnostics(formula, rows, options)["cook_distance"]
+    let n = len(d)
+    draw(table({x: range(1, n + 1), y: d, zero: range(0, n) |> map(|_| 0)}), {x: "x", y: "y", xlabel: "observation", ylabel: "Cook's distance", layers: [{geom: "segment", xend: "x", yend: "zero"}, {geom: "point"}]}, file)
+    d
+}
+let inflation = |what, formula, rows, options| vif(formula, rows, options) |> map(|r| {term: f"{what}: {r.term}", vif: r.vif}) |> collect()
+let binomial = {family: "binomial"}
+
+# What must hold for a generalised linear model?
+let people = read_csv("data/diabetes.csv")
+println(f"{nrow(people)} people, the outcome is {frequencies(people["test_result"])}")
+
+# Does anybody pull the model over?
+let full = "test_result ~ glucose * diastolic"
+let far = cook(full, people, binomial, "diabetes_cook.svg")
+println(f"largest Cook's distance {max(far):.4f}")
+
+# Do the predictors say the same thing?
+let crossed = inflation("diabetes, crossed", full, people, binomial)
+let added = inflation("diabetes", "test_result ~ glucose + diastolic", people, binomial)
+println(table(crossed + added))
+
+# Are the rats' levers sound?
+let rats = read_csv("data/levers.csv")
+let presses = {family: "binomial", trials: "trials"}
+let rats_far = cook("correct_presses ~ stress_type * sex + rat_age", rats, presses, "levers_cook.svg")
+let levers = inflation("levers", "correct_presses ~ stress_type * sex + rat_age", rats, presses)
+println(table(levers))
+
+# Can the seeds be modelled?
+let seeds = read_csv("data/seeds.csv")
+println(seeds |> head(5))
+draw(seeds |> mutate("share", |s| s.germinated / s.total_seeds) |> mutate("house", |s| f"greenhouse {s.greenhouse}"), {x: "watering_freq", y: "share", color_by: "light_condition", palette: ["#1B9E77", "#D95F02"], facet_by: "house", x_levels: ["low", "medium", "high"], xlabel: "watering", ylabel: "share of seeds that germinated", width: 700, layers: [{geom: "point"}]}, "seeds.svg")
+let trays = {family: "binomial", trials: "total_seeds"}
+let named = seeds |> mutate("house", |s| f"g{s.greenhouse}")
+let sowings = ["light_condition * watering_freq", "light_condition * watering_freq + house"] |> map(|terms| {
+    let f = f"germinated ~ {terms}"
+    let m = glm(f, named, trays)
+    let pearson = glm_diagnostics(f, named, trays)["pearson"] |> map(|r| r * r) |> collect() |> sum()
+    {model: replace(terms, " ", ""), deviance: m.deviance, df: m.df_residual, aic: m.aic, pearson: pearson, scatter: pearson / m.df_residual, fit_p: pchisq(m.deviance, m.df_residual, {tail: "upper"})}
+}) |> collect()
+println(table(sowings))
+let sown = "germinated ~ light_condition * watering_freq + house"
+let seeds_far = cook(sown, named, trays, "seeds_cook.svg")
+let largest = table([["diabetes", far], ["levers", rats_far], ["seeds", seeds_far]] |> map(|m| {model: m[0], largest: max(m[1]), row: 1 + (range(0, len(m[1])) |> find(|i| m[1][i] == max(m[1])))}))
+write_csv(largest, "influence.csv")
+write_csv(table(crossed + added + levers + inflation("seeds", sown, named, trays)), "inflation.csv")
+write_csv(table(sowings), "seeds_models.csv")
+println(largest)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["crossed: glucose", crossed[0].vif, "37.99"],
+    ["crossed: blood pressure", crossed[1].vif, "24.24"],
+    ["crossed: interaction", crossed[2].vif, "69.45"],
+    ["added: glucose", added[0].vif, "1.02"],
+    ["added: blood pressure", added[1].vif, "1.02"],
+    ["levers: stress", levers[0].vif, "1.81"],
+    ["levers: sex", levers[1].vif, "2.23"],
+    ["levers: age", levers[2].vif, "1.02"],
+    ["levers: stress and sex", levers[3].vif, "2.70"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")
