@@ -1,0 +1,81 @@
+# What do the counts look like? Reads of a yeast mutant, before any test.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# How do the counts come in?
+# The counts of featureCounts: a column for the gene, five that describe it, and one for each sample.
+let raw = read_tsv("data/yeast_counts_all_chr.txt", {comment: "#"})
+let names = ["WT1", "WT2", "WT3", "MT1", "MT2", "MT3"]
+let group = ["WT", "WT", "WT", "MT", "MT", "MT"]
+let files = colnames(raw) |> drop(6)
+let counts = table({gene: raw["Geneid"], WT1: raw[files[0]], WT2: raw[files[1]], WT3: raw[files[2]], MT1: raw[files[3]], MT2: raw[files[4]], MT3: raw[files[5]]})
+# A row for each gene and sample, for the plots.
+let long = |m| range(0, 6) |> flat_map(|j| m[names[j]] |> map(|v| {sample: names[j], group: group[j], value: v})) |> table()
+let quartiles = |what, m| names |> map(|n| {sample: f"{what}: {n}", lower: quantile(m[n], 0.25), median: median(m[n]), upper: quantile(m[n], 0.75)}) |> collect()
+println(f"{nrow(counts)} genes")
+println(counts |> take(6))
+
+# How unequal are the counts?
+draw(long(counts), {x: "sample", y: "value", ylabel: "reads", x_levels: names, layers: [{geom: "boxplot"}]}, "counts.svg")
+let zeros = names |> map(|n| counts[n] |> count_if(|v| v == 0)) |> collect()
+println(f"genes without any read: {zeros}")
+
+# What do logarithms change?
+let logs = names |> reduce(|t, n| mutate(t, n, |r| log2(r[n] + 0.5)), counts)
+draw(long(logs), {x: "sample", y: "value", ylabel: "log2(reads + 0.5)", x_levels: names, layers: [{geom: "boxplot"}]}, "logs.svg")
+draw(long(logs) |> mutate("line", |r| r.sample), {x: "value", xlabel: "log2(reads + 0.5)", ylabel: "density", color_by: "group", layers: [{geom: "density", group: "line"}]}, "densities.svg")
+println(table(quartiles("log", logs)))
+write_csv(table(quartiles("log", logs)), "quartiles.csv")
+
+# Were all samples read equally often?
+let sizes = names |> map(|n| sum(counts[n])) |> collect()
+let samples = table({sample: names, group: group, reads: sizes, zeros: zeros})
+println(samples)
+draw(samples, {x: "sample", y: "reads", x_levels: names, layers: [{geom: "col"}]}, "sizes.svg")
+write_csv(samples, "samples.csv")
+
+# How long is the gene?
+# Reads per million, and per thousand letters of the gene.
+let tmm = tmm_factors(counts)
+let per_million = cpm_matrix(counts, {norm_factors: tmm.factors}) |> table()
+let rpkm = range(0, 6) |> map(|i| {
+    let row = {gene: raw["Geneid"][i], length: raw["Length"][i]}
+    for n in names { row[n] = per_million[n][i] / raw["Length"][i] * 1000 }
+    row
+}) |> collect() |> table()
+println(rpkm)
+write_csv(table({sample: names, factor: tmm.factors}), "factors.csv")
+write_csv(rpkm, "rpkm.csv")
+
+# Are these the numbers of the workshop?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["genes", nrow(counts), "7127"],
+    ["WT1: reads", sizes[0], "4915975"],
+    ["WT2: reads", sizes[1], "4892227"],
+    ["WT3: reads", sizes[2], "4778158"],
+    ["MT1: reads", sizes[3], "4618409"],
+    ["MT2: reads", sizes[4], "4719413"],
+    ["MT3: reads", sizes[5], "4554283"],
+    ["WT1: genes without a read", zeros[0], "562"],
+    ["WT2: genes without a read", zeros[1], "563"],
+    ["WT3: genes without a read", zeros[2], "573"],
+    ["MT1: genes without a read", zeros[3], "437"],
+    ["MT2: genes without a read", zeros[4], "425"],
+    ["MT3: genes without a read", zeros[5], "435"],
+    ["YDL244W in WT1", counts["WT1"][5], "6"],
+    ["YDL244W in WT2", counts["WT2"][5], "6"],
+    ["YDL244W in WT3", counts["WT3"][5], "5"],
+    ["YDL244W in MT1", counts["MT1"][5], "20"],
+    ["YDL244W in MT2", counts["MT2"][5], "30"],
+    ["YDL244W in MT3", counts["MT3"][5], "19"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the workshop")

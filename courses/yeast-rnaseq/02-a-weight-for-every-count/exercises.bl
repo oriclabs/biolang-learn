@@ -1,0 +1,22 @@
+# The counts of featureCounts: a column for the gene, five that describe it, and one for each sample.
+let raw = read_tsv("data/yeast_counts_all_chr.txt", {comment: "#"})
+let names = ["WT1", "WT2", "WT3", "MT1", "MT2", "MT3"]
+let group = ["WT", "WT", "WT", "MT", "MT", "MT"]
+let files = colnames(raw) |> drop(6)
+let counts = table({gene: raw["Geneid"], WT1: raw[files[0]], WT2: raw[files[1]], WT3: raw[files[2]], MT1: raw[files[3]], MT2: raw[files[4]], MT3: raw[files[5]]})
+let tmm = tmm_factors(counts)
+let design = model_matrix(table({sample: names, group: group}), "~ group")
+let fit = gene_lm_fit(voom(counts, design, {norm_factors: tmm.factors, span: 0.5}), design)
+let results = gene_lm_test(fit, "groupWT").results |> filter(|r| r.padj <= 0.05)
+
+# 1. Of the genes that differ, how many are higher in the mutant?
+println(f"1. {results |> filter(|r| r.log2fc < 0) |> nrow()} of {nrow(results)}")
+
+# 2. How many genes differ by more than a doubling when the test itself asks for that?
+println(f"2. {gene_lm_test(fit, "groupWT", {lfc: 1}).results["padj"] |> count_if(|p| p <= 0.05)}")
+
+# 3. How many genes would a t-test for each gene find, with the same adjustment?
+let logs = cpm_matrix(counts, {log: true, prior_count: 3, norm_factors: tmm.factors}) |> table()
+let usable = range(0, nrow(logs)) |> map(|i| names |> map(|n| logs[n][i])) |> filter(|g| stdev(g[0:3]) > 0 && stdev(g[3:6]) > 0) |> collect()
+let p = usable |> map(|g| ttest(g[3:6], g[0:3]).p_value) |> collect()
+println(f"3. {p_adjust(p, "BH") |> count_if(|q| q <= 0.05)}")

@@ -1,0 +1,117 @@
+# Do the methods agree? The same counts with three models.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The counts of featureCounts: a column for the gene, five that describe it, and one for each sample.
+let raw = read_tsv("data/yeast_counts_all_chr.txt", {comment: "#"})
+let names = ["WT1", "WT2", "WT3", "MT1", "MT2", "MT3"]
+let group = ["WT", "WT", "WT", "MT", "MT", "MT"]
+let files = colnames(raw) |> drop(6)
+let counts = table({gene: raw["Geneid"], WT1: raw[files[0]], WT2: raw[files[1]], WT3: raw[files[2]], MT1: raw[files[3]], MT2: raw[files[4]], MT3: raw[files[5]]})
+let tmm = tmm_factors(counts)
+let design = model_matrix(table({sample: names, group: group}), "~ group")
+let found = |results| results |> filter(|r| r.padj != nil && r.padj <= 0.05) |> map(|r| r.gene) |> collect()
+
+# What does DESeq2's model say?
+let fit = nb_fit(counts, design)
+let deseq = nb_test(fit, "groupWT").results
+println(deseq |> take(6))
+let tested = deseq |> filter(|r| r.padj != nil)
+let up = tested |> filter(|r| r.padj < 0.1 && r.log2fc > 0) |> nrow()
+let down = tested |> filter(|r| r.padj < 0.1 && r.log2fc < 0) |> nrow()
+println(f"{nrow(tested)} genes with reads; adjusted p below 0.1: {up} higher in the wild type, {down} lower")
+write_csv(deseq |> take(100) |> select("gene", "base_mean", "log2fc", "se", "stat", "pvalue", "padj"), "deseq2.csv")
+
+# How strict is the adjustment?
+let holm = p_adjust(tested["pvalue"], "holm") |> count_if(|p| p <= 0.01)
+let deseq_genes = found(deseq)
+println(f"{len(deseq_genes)} genes at 0.05 with BH, {holm} at 0.01 with Holm")
+
+# What does edgeR's model say?
+let edger = nb_ql_test(counts, design, "groupWT", {norm_factors: tmm.factors}).results
+let edger_genes = found(edger)
+println(f"{len(edger_genes)} genes")
+write_csv(edger |> filter(|r| r.log2fc != nil) |> take(100) |> select("gene", "log2fc", "log2_cpm"), "edger.csv")
+
+# Do two of them agree?
+write_text("two.svg", venn({edgeR: edger_genes, DESeq2: deseq_genes}, {width: 420, height: 320}))
+
+# Do all three?
+let limma = gene_lm_test(gene_lm_fit(voom(counts, design, {norm_factors: tmm.factors, span: 0.5}), design), "groupWT").results
+let limma_genes = found(limma)
+write_text("three.svg", venn({edgeR: edger_genes, DESeq2: deseq_genes, limma: limma_genes}, {width: 420, height: 380}))
+let in_all = intersection(intersection(set(edger_genes), set(deseq_genes)), set(limma_genes))
+let methods = table([
+    {what: "DESeq2: adjusted p up to 0.05", genes: len(deseq_genes)},
+    {what: "DESeq2: Holm, up to 0.01", genes: holm},
+    {what: "DESeq2: higher in the wild type, 0.1", genes: up},
+    {what: "DESeq2: lower in the wild type, 0.1", genes: down}
+])
+println(methods)
+println(f"{len(in_all)} genes in all three")
+write_csv(methods, "methods.csv")
+write_csv(table([{what: "edgeR: adjusted p up to 0.05", genes: len(edger_genes)}, {what: "limma: adjusted p up to 0.05", genes: len(limma_genes)}, {what: "in all three", genes: len(in_all)}]), "agree.csv")
+let compared = range(0, nrow(counts)) |> filter(|i| deseq["log2fc"][i] != nil && limma["log2fc"][i] != nil) |> map(|i| {gene: counts["gene"][i], deseq2: deseq["log2fc"][i], limma: limma["log2fc"][i]}) |> collect() |> table()
+draw(compared, {x: "deseq2", y: "limma", xlabel: "log2 fold change, DESeq2", ylabel: "log2 fold change, limma", layers: [{geom: "point", size: 1, alpha: 0.4}, {geom: "abline", intercept: 0, slope: 1, color: "red"}]}, "changes.svg")
+
+let named = |g| (deseq |> filter(|r| r.gene == g) |> collect())[0]
+# Why do some digits differ from the workshop?
+let close = table([
+    {number: "Holm, up to 0.01", computed: holm, printed: "3429"},
+    {number: "YDL248W: log2 fold change", computed: named("YDL248W").log2fc, printed: "-0.2339470"},
+    {number: "YDL248W: error", computed: named("YDL248W").se, printed: "0.2278417"},
+    {number: "YDL248W: statistic", computed: named("YDL248W").stat, printed: "-1.0267961"},
+    {number: "YDL248W: p-value", computed: named("YDL248W").pvalue, printed: "0.3045165"},
+    {number: "YDL248W: adjusted p-value", computed: named("YDL248W").padj, printed: "0.3663639"},
+    {number: "YDL247W-A: log2 fold change", computed: named("YDL247W-A").log2fc, printed: "-0.5255769"},
+    {number: "YDL247W-A: error", computed: named("YDL247W-A").se, printed: "4.0804729"},
+    {number: "YDL247W-A: statistic", computed: named("YDL247W-A").stat, printed: "-0.1288030"},
+    {number: "YDL247W-A: p-value", computed: named("YDL247W-A").pvalue, printed: "0.8975136"},
+    {number: "YDL247W-A: adjusted p-value", computed: named("YDL247W-A").padj, printed: "0.9173926"},
+    {number: "YDL247W: log2 fold change", computed: named("YDL247W").log2fc, printed: "-0.8100552"},
+    {number: "YDL247W: error", computed: named("YDL247W").se, printed: "0.8332543"},
+    {number: "YDL247W: statistic", computed: named("YDL247W").stat, printed: "-0.9721584"},
+    {number: "YDL247W: p-value", computed: named("YDL247W").pvalue, printed: "0.3309718"},
+    {number: "YDL247W: adjusted p-value", computed: named("YDL247W").padj, printed: "0.3948536"},
+    {number: "YDL246C: log2 fold change", computed: named("YDL246C").log2fc, printed: "-1.0326364"},
+    {number: "YDL246C: error", computed: named("YDL246C").se, printed: "2.1560899"},
+    {number: "YDL246C: statistic", computed: named("YDL246C").stat, printed: "-0.4789394"},
+    {number: "YDL246C: p-value", computed: named("YDL246C").pvalue, printed: "0.6319817"},
+    {number: "YDL246C: adjusted p-value", computed: named("YDL246C").padj, printed: "0.6915148"},
+    {number: "YDL245C: log2 fold change", computed: named("YDL245C").log2fc, printed: "-1.9781751"},
+    {number: "YDL245C: error", computed: named("YDL245C").se, printed: "1.1758845"},
+    {number: "YDL245C: statistic", computed: named("YDL245C").stat, printed: "-1.6822869"},
+    {number: "YDL245C: p-value", computed: named("YDL245C").pvalue, printed: "0.0925132"},
+    {number: "YDL245C: adjusted p-value", computed: named("YDL245C").padj, printed: "0.1230028"},
+    {number: "YDL244W: log2 fold change", computed: named("YDL244W").log2fc, printed: "-1.5823354"},
+    {number: "YDL244W: error", computed: named("YDL244W").se, printed: "0.5128788"},
+    {number: "YDL244W: statistic", computed: named("YDL244W").stat, printed: "-3.0852037"},
+    {number: "YDL244W: p-value", computed: named("YDL244W").pvalue, printed: "0.0020341"},
+    {number: "YDL244W: adjusted p-value", computed: named("YDL244W").padj, printed: "0.0032860"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+println(f"the largest difference is {max(close["percent"]):.2f} percent")
+write_csv(close, "close.csv")
+
+# Are these the numbers of the workshop?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["genes with reads", nrow(tested), "6830"],
+    ["higher in the wild type", up, "2520"],
+    ["lower in the wild type", down, "2521"],
+    ["genes up to 0.05", len(deseq_genes), "4811"],
+    ["YDL248W: mean", named("YDL248W").base_mean, "56.2230316"],
+    ["YDL247W-A: mean", named("YDL247W-A").base_mean, "0.1397714"],
+    ["YDL247W: mean", named("YDL247W").base_mean, "4.2428211"],
+    ["YDL246C: mean", named("YDL246C").base_mean, "0.6182409"],
+    ["YDL245C: mean", named("YDL245C").base_mean, "2.8486580"],
+    ["YDL244W: mean", named("YDL244W").base_mean, "13.0883354"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the workshop")

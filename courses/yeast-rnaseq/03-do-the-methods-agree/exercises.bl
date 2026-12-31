@@ -1,0 +1,22 @@
+# The counts of featureCounts: a column for the gene, five that describe it, and one for each sample.
+let raw = read_tsv("data/yeast_counts_all_chr.txt", {comment: "#"})
+let names = ["WT1", "WT2", "WT3", "MT1", "MT2", "MT3"]
+let group = ["WT", "WT", "WT", "MT", "MT", "MT"]
+let files = colnames(raw) |> drop(6)
+let counts = table({gene: raw["Geneid"], WT1: raw[files[0]], WT2: raw[files[1]], WT3: raw[files[2]], MT1: raw[files[3]], MT2: raw[files[4]], MT3: raw[files[5]]})
+let tmm = tmm_factors(counts)
+let design = model_matrix(table({sample: names, group: group}), "~ group")
+let found = |results, most| results |> filter(|r| r.padj != nil && r.padj <= most) |> map(|r| r.gene) |> collect()
+let deseq = nb_test(nb_fit(counts, design), "groupWT").results
+let limma = gene_lm_test(gene_lm_fit(voom(counts, design, {norm_factors: tmm.factors, span: 0.5}), design), "groupWT").results
+
+# 1. The workshop takes limma's genes at 0.01, and the others' at 0.05. How many genes do DESeq2 and limma share then?
+println(f"1. {len(intersection(set(found(deseq, 0.05)), set(found(limma, 0.01))))}")
+
+# 2. And with 0.05 for both?
+println(f"2. {len(intersection(set(found(deseq, 0.05)), set(found(limma, 0.05))))}")
+
+# 3. Take one sample away from each group. How many genes does DESeq2's model still find?
+let four = table({gene: counts["gene"], WT1: counts["WT1"], WT2: counts["WT2"], MT1: counts["MT1"], MT2: counts["MT2"]})
+let small = model_matrix(table({sample: ["WT1", "WT2", "MT1", "MT2"], group: ["WT", "WT", "MT", "MT"]}), "~ group")
+println(f"3. {len(found(nb_test(nb_fit(four, small), "groupWT").results, 0.05))}")

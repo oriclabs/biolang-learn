@@ -1,0 +1,267 @@
+{
+  "schema": 3,
+  "id": "yeast-rnaseq-do-the-methods-agree",
+  "type": "lesson",
+  "title": "Do the methods agree?",
+  "summary": "The same yeast counts with the models of DESeq2, edgeR and limma: how strict each one is, and which genes all three find.",
+  "category": "RNA-seq",
+  "tags": [
+    "RNA-seq",
+    "DESeq2",
+    "edgeR"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson A weight for every count"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "yeast-rnaseq",
+    "title": "RNA-seq of a yeast mutant",
+    "order": 3
+  },
+  "source": {
+    "title": "RNA-seq data analysis: Differential expression analysis",
+    "authors": "Genomics Aotearoa and the University of Otago",
+    "url": "https://genomicsaotearoa.github.io/RNA-seq-workshop/5_rnaseq-diffexp/",
+    "licence": "Apache-2.0",
+    "licenceUrl": "https://github.com/GenomicsAotearoa/RNA-seq-workshop/blob/f5b7c4caff6d787f55388086700c616dc12c3bd4/LICENSE",
+    "changed": "The lesson follows the chapter: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the workshop prints. We use edgeR's quasi-likelihood test in place of its exact test, and the same limit for all three methods."
+  },
+  "datasets": [
+    {
+      "path": "data/yeast_counts_all_chr.txt",
+      "title": "Reads of 7,127 yeast genes in six samples, counted by featureCounts",
+      "url": "https://raw.githubusercontent.com/GenomicsAotearoa/RNA-seq-workshop/f5b7c4caff6d787f55388086700c616dc12c3bd4/4.Differential_Expression/yeast_counts_all_chr.txt",
+      "page": "https://github.com/GenomicsAotearoa/RNA-seq-workshop/blob/f5b7c4caff6d787f55388086700c616dc12c3bd4/4.Differential_Expression/yeast_counts_all_chr.txt",
+      "bytes": 392907,
+      "sha256": "2013a17fbc09f63679c208191c95c280862831f6bc06fa1ca8d6a21db0d5c50e"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "yeast-bioconductor",
+      "name": "R",
+      "tool": "limma, edgeR, DESeq2 and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the packages of the workshop",
+      "differences": [
+        {
+          "tables": [
+            "deseq2.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "padj"
+          ],
+          "reason": "SEARCH",
+          "least": 0.85
+        },
+        {
+          "tables": [
+            "agree.csv"
+          ],
+          "columns": [
+            "genes"
+          ],
+          "reason": "METHOD",
+          "least": 0.5
+        }
+      ],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    },
+    {
+      "id": "pydeseq2",
+      "name": "Python reference",
+      "tool": "PyDESeq2 and pandas",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [
+        {
+          "tables": [
+            "methods.csv"
+          ],
+          "columns": [
+            "genes"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ],
+      "without": [
+        "published.csv",
+        "close.csv",
+        "edger.csv",
+        "agree.csv",
+        "deseq2.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "DESeq2's model",
+        "nb_test(nb_fit(counts, design), \"groupWT\")",
+        "results(DESeq(dds))",
+        "DeseqStats(dds)"
+      ],
+      [
+        "edgeR's model",
+        "nb_ql_test(counts, design, \"groupWT\")",
+        "glmQLFTest(glmQLFit(dge, design))",
+        "not in Python"
+      ],
+      [
+        "Holm",
+        "p_adjust(p, \"holm\")",
+        "p.adjust(p, \"holm\")",
+        "multipletests(p, method=\"holm\")"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "deseq2.csv",
+      "rows": "genes",
+      "what": "DESeq2: the first 100 genes",
+      "columns": [
+        "base_mean",
+        "log2fc",
+        "se",
+        "stat",
+        "pvalue",
+        "padj"
+      ]
+    },
+    {
+      "file": "edger.csv",
+      "rows": "genes",
+      "what": "edgeR: the first 100 genes with reads",
+      "columns": [
+        "log2fc",
+        "log2_cpm"
+      ]
+    },
+    {
+      "file": "methods.csv",
+      "rows": "numbers",
+      "what": "How many genes each method finds",
+      "columns": [
+        "genes"
+      ]
+    },
+    {
+      "file": "agree.csv",
+      "rows": "numbers",
+      "what": "edgeR and limma, and the genes found by all three",
+      "columns": [
+        "genes"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "close",
+      "what": "Printed numbers that differ in the last digits",
+      "columns": [
+        "computed",
+        "printed",
+        "percent"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the workshop prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "two.svg",
+      "what": "Genes found by edgeR and DESeq2",
+      "step": "Do two of them agree?",
+      "references": {
+        "yeast-bioconductor": "two.svg"
+      }
+    },
+    {
+      "file": "three.svg",
+      "what": "Genes found by edgeR, DESeq2 and limma",
+      "step": "Do all three?",
+      "references": {
+        "yeast-bioconductor": "three.svg"
+      }
+    },
+    {
+      "file": "changes.svg",
+      "what": "Fold changes of DESeq2 and limma",
+      "step": "Do all three?",
+      "references": {
+        "yeast-bioconductor": "changes.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "gene": "Gene",
+    "base_mean": "Mean reads",
+    "log2fc": "log2 fold change",
+    "se": "Standard error",
+    "stat": "Statistic",
+    "pvalue": "p-value",
+    "padj": "Adjusted p-value",
+    "log2_cpm": "log2 reads per million",
+    "what": "What",
+    "genes": "Genes",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "percent": "Difference in percent",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "4471",
+      "4764",
+      "4186"
+    ]
+  },
+  "explained": [
+    "PyDESeq2 draws a lower curve through the scatter of all genes than DESeq2 does, so it finds 4,900 genes in place of 4,811.",
+    "edgeR uses an approximation where the scatter is very small, which is less exact for genes with tens of thousands of reads. BioLang calculates the formula itself, and finds 5,305 genes in place of 5,293."
+  ]
+}

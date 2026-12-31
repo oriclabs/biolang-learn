@@ -1,0 +1,220 @@
+{
+  "schema": 3,
+  "id": "yeast-rnaseq-a-weight-for-every-count",
+  "type": "lesson",
+  "title": "A weight for every count",
+  "summary": "From a t-test for one gene to voom and limma for 7,127: what the weights are, what moderated means, and which genes differ in a yeast mutant.",
+  "category": "RNA-seq",
+  "tags": [
+    "RNA-seq",
+    "limma",
+    "voom"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson What do the counts look like?",
+    "Knowing what a t-test is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "yeast-rnaseq",
+    "title": "RNA-seq of a yeast mutant",
+    "order": 2
+  },
+  "source": {
+    "title": "RNA-seq data analysis: Differential expression analysis",
+    "authors": "Genomics Aotearoa and the University of Otago",
+    "url": "https://genomicsaotearoa.github.io/RNA-seq-workshop/5_rnaseq-diffexp/",
+    "licence": "Apache-2.0",
+    "licenceUrl": "https://github.com/GenomicsAotearoa/RNA-seq-workshop/blob/f5b7c4caff6d787f55388086700c616dc12c3bd4/LICENSE",
+    "changed": "The lesson follows the chapter: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the workshop prints."
+  },
+  "datasets": [
+    {
+      "path": "data/yeast_counts_all_chr.txt",
+      "title": "Reads of 7,127 yeast genes in six samples, counted by featureCounts",
+      "url": "https://raw.githubusercontent.com/GenomicsAotearoa/RNA-seq-workshop/f5b7c4caff6d787f55388086700c616dc12c3bd4/4.Differential_Expression/yeast_counts_all_chr.txt",
+      "page": "https://github.com/GenomicsAotearoa/RNA-seq-workshop/blob/f5b7c4caff6d787f55388086700c616dc12c3bd4/4.Differential_Expression/yeast_counts_all_chr.txt",
+      "bytes": 392907,
+      "sha256": "2013a17fbc09f63679c208191c95c280862831f6bc06fa1ca8d6a21db0d5c50e"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "yeast-bioconductor",
+      "name": "R",
+      "tool": "limma, edgeR, DESeq2 and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the packages of the workshop",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Weights",
+        "voom(counts, design)",
+        "voom(dge, design)"
+      ],
+      [
+        "A model for each gene",
+        "gene_lm_fit(v, design)",
+        "eBayes(lmFit(v, design))"
+      ],
+      [
+        "The results",
+        "gene_lm_test(fit, \"groupWT\").results",
+        "topTable(fit, coef = 2, n = Inf)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "genes.csv",
+      "rows": "genes",
+      "what": "The 100 most certain genes",
+      "columns": [
+        "mean",
+        "log2fc",
+        "se",
+        "stat",
+        "pvalue",
+        "padj"
+      ]
+    },
+    {
+      "file": "numbers.csv",
+      "rows": "numbers",
+      "what": "How many genes differ",
+      "columns": [
+        "genes"
+      ]
+    },
+    {
+      "file": "quartiles.csv",
+      "rows": "samples",
+      "what": "The values before and after quantile normalisation",
+      "columns": [
+        "lower",
+        "median",
+        "upper"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the workshop prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "gene.svg",
+      "what": "YDL244W in the six samples",
+      "step": "What if we simply did a t-test?",
+      "references": {
+        "yeast-bioconductor": "gene.svg"
+      }
+    },
+    {
+      "file": "trend.svg",
+      "what": "Genes with few reads vary more",
+      "step": "What does voom look at?",
+      "references": {
+        "yeast-bioconductor": "trend.svg"
+      }
+    },
+    {
+      "file": "change.svg",
+      "what": "The first sample before and after",
+      "step": "What does voom change?",
+      "references": {
+        "yeast-bioconductor": "change.svg"
+      }
+    },
+    {
+      "file": "voom.svg",
+      "what": "The samples as they are",
+      "step": "Should the samples be made alike?",
+      "references": {
+        "yeast-bioconductor": "voom.svg"
+      }
+    },
+    {
+      "file": "alike.svg",
+      "what": "The samples made alike",
+      "step": "Should the samples be made alike?",
+      "references": {
+        "yeast-bioconductor": "alike.svg"
+      }
+    },
+    {
+      "file": "volcano.svg",
+      "what": "Size and certainty of the differences",
+      "step": "How large must a difference be?",
+      "references": {
+        "yeast-bioconductor": "volcano.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "gene": "Gene",
+    "mean": "Mean",
+    "log2fc": "log2 fold change",
+    "se": "Standard error",
+    "stat": "Statistic",
+    "pvalue": "p-value",
+    "padj": "Adjusted p-value",
+    "what": "What",
+    "genes": "Genes",
+    "sample": "Sample",
+    "lower": "From",
+    "median": "Median",
+    "upper": "To",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "2629 of 5140",
+      "1163",
+      "4641"
+    ]
+  }
+}

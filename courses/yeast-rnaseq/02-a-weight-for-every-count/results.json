@@ -1,0 +1,200 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "9a04d82c0916314e",
+      "seconds": 0.2,
+      "output": "Table: 3 rows x 7 cols\n name      | WT1                 | WT2                 | WT3                 | MT1                 | MT2                  | MT3                \n <str>     | <dbl>               | <dbl>               | <dbl>               | <dbl>               | <dbl>                | <dbl>              \n ----------+---------------------+---------------------+---------------------+---------------------+----------------------+--------------------\n YDL248W   | 3.7199528319305433  | 3.5561231862968894  | 3.2538405311748733  | 3.64463990647847    | 3.715648793740019    | 3.915536612297583  \n YDL247W-A | -0.6765788551433793 | -0.6765788551433793 | -0.6765788551433793 | -0.6765788551433793 | -0.31402972250126276 | -0.6765788551433793\n YDL247W   | 0.14846881331982412 | 0.6727144382798715  | 0.1645730585326165  | 0.7843936169459399  | 1.0395626054302642   | 0.6349275722327146 \n\nYDL244W: t = 7.0124, df = 2.3726, p = 0.01228\nMatrix: 6x2\n [1.0000, 1.0000]\n [1.0000, 1.0000]\n [1.0000, 1.0000]\n [1.0000, 0.0000]\n [1.0000, 0.0000]\n [1.0000, 0.0000]\n\nTable: 6 rows x 7 cols\n gene      | mean               | log2fc             | se                   | stat               | pvalue    | padj     \n <str>     | <dbl>              | <dbl>              | <dbl>                | <dbl>              | <dbl>     | <dbl>    \n ----------+--------------------+--------------------+----------------------+--------------------+-----------+----------\n YMR105C   | 9.65092025285775   | 2.7725393859791176 | 0.008355428013612871 | 331.8249384067492  | 3.019e-13 | 8.85e-10 \n YOR161C   | 10.808111704651296 | 2.5683893506402713 | 0.007977285131075727 | 321.9628367845399  | 3.575e-13 | 8.85e-10 \n YAL038W   | 10.80213933691447  | 2.313984587557035  | 0.007240366475494689 | 319.59495356882957 | 3.725e-13 | 8.85e-10 \n YMR122W-A | 9.476715017161025  | 2.3521706020356214 | 0.008169456317778994 | 287.92253860475984 | 6.685e-13 | 9.775e-10\n YML128C   | 11.408191275493087 | 1.6406636262381595 | 0.005724242193772222 | 286.61673819866405 | 6.858e-13 | 9.775e-10\n YHL021C   | 10.175101431678423 | 2.0344959688627693 | 0.007551856033417251 | 269.40343669954075 | 9.703e-13 | 1.153e-9 \n\nTable: 3 rows x 2 cols\n what                                     | genes\n <str>                                    | <int>\n -----------------------------------------+------\n adjusted p up to 0.05                    | 5140 \n adjusted p up to 0.01                    | 4566 \n adjusted p up to 0.05 and more than dou~ | 1891 \n\nwith a width chosen by the number of genes: 5138 genes\nTable: 41 rows x 4 cols\n number                    | computed             | printed      | agrees\n <str>                     | <dbl>                | <str>        | <bool>\n --------------------------+----------------------+--------------+-------\n YDL248W in WT1            | 3.7199528319305433   | 3.7199528    | true  \n YDL248W in MT3            | 3.915536612297583    | 3.9155366    | true  \n YDL247W in MT2            | 1.0395626054302642   | 1.0395626    | true  \n t-test: t                 | 7.012431600994182    | 7.0124       | true  \n t-test: df                | 2.3726267911589654   | 2.3726       | true  \n t-test: p-value           | 0.012279179814621913 | 0.01228      | true  \n mean of the mutant        | 2.2443103716351027   | 2.244310     | true  \n mean of the wild type     | 1.001942972817854    | 1.001943     | true  \n YAL038W: log2 fold change | 2.313984587557035    | 2.313985     | true  \n YAL038W: mean             | 10.80213933691447    | 10.80214     | true  \n YAL038W: t                | 319.59495356882957   | 319.5950     | true  \n YAL038W: p-value          | 3.725e-13            | 3.725452e-13 | true  \n YAL038W: adjusted p-value | 8.85e-10             | 8.850433e-10 | true  \n YOR161C: log2 fold change | 2.5683893506402713   | 2.568389     | true  \n YOR161C: mean             | 10.808111704651296   | 10.80811     | true  \n YOR161C: t                | 321.9628367845399    | 321.9628     | true  \n YOR161C: p-value          | 3.575e-13            | 3.574510e-13 | true  \n YOR161C: adjusted p-value | 8.85e-10             | 8.850433e-10 | true  \n YML128C: log2 fold change | 1.6406636262381595   | 1.640664     | true  \n YML128C: mean             | 11.408191275493087   | 11.40819     | true  \n # 21 more rows\n41 of 41 as printed in the workshop",
+      "tables": "5c0af616c155feaf"
+    },
+    "yeast-bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "3.66.0",
+      "system": "win32 x64",
+      "inputs": "60d245f29ee1ff35",
+      "seconds": 2.5,
+      "output": "WT1        WT2        WT3        MT1        MT2        MT3\nYDL248W    3.7199528  3.5561232  3.2538405  3.6446399  3.7156488  3.9155366\nYDL247W-A -0.6765789 -0.6765789 -0.6765789 -0.6765789 -0.3140297 -0.6765789\nYDL247W    0.1484688  0.6727144  0.1645731  0.7843936  1.0395626  0.6349276\n\n\tWelch Two Sample t-test\n\ndata:  logs[6, ] by group\nt = 7.0124, df = 2.3726, p-value = 0.01228\nalternative hypothesis: true difference in means between group MT and group WT is not equal to 0\n95 percent confidence interval:\n 0.5840587 1.9006761\nsample estimates:\nmean in group MT mean in group WT \n        2.244310         1.001943 \n\n  (Intercept) groupWT\n1           1       1\n2           1       1\n3           1       1\n4           1       0\n5           1       0\n6           1       0\nattr(,\"assign\")\n[1] 0 1\nattr(,\"contrasts\")\nattr(,\"contrasts\")$group\n[1] \"contr.treatment\"\n\n             logFC   AveExpr        t      P.Value    adj.P.Val        B\nYMR105C   2.772539  9.650920 331.8249 3.018547e-13 8.850433e-10 20.16815\nYOR161C   2.568389 10.808112 321.9628 3.574510e-13 8.850433e-10 21.08187\nYAL038W   2.313985 10.802139 319.5950 3.725452e-13 8.850433e-10 21.08951\nYMR122W-A 2.352171  9.476715 287.9225 6.685474e-13 9.775297e-10 19.73128\nYML128C   1.640664 11.408191 286.6167 6.857932e-13 9.775297e-10 20.84520\nYHL021C   2.034496 10.175101 269.4034 9.702963e-13 1.152550e-09 20.07857\n                                                   what genes\n1                                 adjusted p up to 0.05  5140\n2                                 adjusted p up to 0.01  4566\n3 adjusted p up to 0.05 and more than doubled or halved  1891\n[1] 5138",
+      "tables": "98fbd800748199fe"
+    }
+  },
+  "comparisons": {
+    "yeast-bioconductor": [
+      {
+        "table": "genes.csv",
+        "column": "mean",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 6.126876395663341e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "log2fc",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 1.2829461147675605e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "se",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 4.010017689214438e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "stat",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 3.946155741157003e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "pvalue",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 2.0882035051791974e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "padj",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 1.493130258203616e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "list",
+        "ours": 100,
+        "theirs": 100,
+        "shared": 100,
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "numbers.csv",
+        "column": "genes",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quartiles.csv",
+        "column": "lower",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 4.007573163777794e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "quartiles.csv",
+        "column": "median",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 3.150601800016826e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "quartiles.csv",
+        "column": "upper",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 3.867533447905969e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "gene.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/gene.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-gene.svg"
+      }
+    },
+    "trend.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/trend.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-trend.svg"
+      }
+    },
+    "change.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/change.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-change.svg"
+      }
+    },
+    "voom.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/voom.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-voom.svg"
+      }
+    },
+    "alike.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/alike.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-alike.svg"
+      }
+    },
+    "volcano.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/volcano.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-volcano.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "4a3157fa0b21d576"
+  },
+  "problems": []
+}
