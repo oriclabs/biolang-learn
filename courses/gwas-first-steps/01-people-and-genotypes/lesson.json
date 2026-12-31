@@ -1,0 +1,280 @@
+{
+  "schema": 3,
+  "id": "gwas-people-and-genotypes",
+  "type": "lesson",
+  "title": "People and genotypes",
+  "summary": "Read the genotypes of 284 people from one file, describe them, and decide by depth and call rate whose data can be trusted.",
+  "category": "Variants",
+  "tags": [
+    "Variants",
+    "GWAS",
+    "Statistics"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "gwas-first-steps",
+    "title": "A first genome-wide association study",
+    "order": 1
+  },
+  "source": {
+    "title": "GWAS Tutorial",
+    "authors": "The Hail team",
+    "url": "https://hail.is/docs/0.2/tutorials/01-genome-wide-association-study.html",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/hail-is/hail/blob/main/LICENSE",
+    "changed": "The lesson follows a part of the tutorial: the same data, limits, tests and plots in the same order. The exercises and some checks are ours. The text and all the code are ours, and the numbers the tutorial prints for these steps are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/1kg.vcf.bgz",
+      "title": "Genotypes of 284 people at 10,879 places",
+      "url": "https://storage.googleapis.com/hail-tutorial/1kg.vcf.bgz",
+      "page": "https://hail.is/docs/0.2/tutorials/01-genome-wide-association-study.html",
+      "bytes": 15989123,
+      "sha256": "80b444b2aa39de21c6db922a6c5d6e0206956921a99573c7032692dcf32a2f80"
+    },
+    {
+      "path": "data/1kg_annotations.txt",
+      "title": "Ancestry, sex and two invented traits of 3,500 people",
+      "url": "https://storage.googleapis.com/hail-tutorial/1kg_annotations.txt",
+      "page": "https://hail.is/docs/0.2/tutorials/01-genome-wide-association-study.html",
+      "bytes": 101505,
+      "sha256": "b514a77c5dff89df17031e7eb7c8d68aa12c54be1ee2ef797787748d19361e3f"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the tutorial",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the tutorial",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Read all genotypes",
+        "read_genotypes(file, {fields: [\"DP\"]})",
+        "read.table() and sub()",
+        "gzip and split()"
+      ],
+      [
+        "Count for each person",
+        "genotype_stats(m, {by: \"sample\"})",
+        "colMeans(!is.na(m))",
+        "np.isnan(m).mean(axis=0)"
+      ],
+      [
+        "Add what is known of them",
+        "left_join(a, b, \"Sample\")",
+        "match()",
+        "DataFrame.loc"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "first.csv",
+      "rows": "samples",
+      "what": "The first genotype of five people",
+      "columns": [
+        "alternate",
+        "reference",
+        "other",
+        "depth",
+        "quality"
+      ]
+    },
+    {
+      "file": "places.csv",
+      "rows": "groups",
+      "what": "People by ancestry",
+      "columns": [
+        "all",
+        "here"
+      ]
+    },
+    {
+      "file": "coffee.csv",
+      "rows": "groups",
+      "what": "The coffee trait",
+      "columns": [
+        "n",
+        "mean",
+        "sd",
+        "min",
+        "max",
+        "sum"
+      ]
+    },
+    {
+      "file": "changes.csv",
+      "rows": "changes",
+      "what": "Variants by change",
+      "columns": [
+        "variants"
+      ]
+    },
+    {
+      "file": "depth.csv",
+      "rows": "depths",
+      "what": "Genotypes by depth",
+      "columns": [
+        "genotypes"
+      ]
+    },
+    {
+      "file": "spread.csv",
+      "rows": "measures",
+      "what": "Quality of the samples",
+      "columns": [
+        "least",
+        "quarter",
+        "median",
+        "three_quarters",
+        "most"
+      ]
+    },
+    {
+      "file": "kept.csv",
+      "rows": "rules",
+      "what": "People left after each rule",
+      "columns": [
+        "people"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the tutorial prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "depth.svg",
+      "what": "Genotypes by depth",
+      "step": "How deep was each genotype read?",
+      "references": {
+        "ggplot2": "depth.svg",
+        "pandas-scipy": "depth.svg"
+      }
+    },
+    {
+      "file": "call-rate.svg",
+      "what": "Call rate of 284 people",
+      "step": "Whose data can be trusted?",
+      "references": {
+        "ggplot2": "call-rate.svg",
+        "pandas-scipy": "call-rate.svg"
+      }
+    },
+    {
+      "file": "quality.svg",
+      "what": "Mean quality of 284 people",
+      "step": "Whose data can be trusted?",
+      "references": {
+        "ggplot2": "quality.svg",
+        "pandas-scipy": "quality.svg"
+      }
+    },
+    {
+      "file": "depth-and-calls.svg",
+      "what": "Depth and call rate with the two limits",
+      "step": "Whose data can be trusted?",
+      "references": {
+        "ggplot2": "depth-and-calls.svg",
+        "pandas-scipy": "depth-and-calls.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "sample": "Sample",
+    "alternate": "Alternate letters",
+    "reference": "Reads with the reference",
+    "other": "Reads with the alternate",
+    "depth": "Depth",
+    "quality": "Quality",
+    "place": "Ancestry",
+    "all": "In the table",
+    "here": "With genotypes",
+    "people": "People",
+    "n": "Number",
+    "mean": "Mean",
+    "sd": "SD",
+    "min": "Smallest",
+    "max": "Largest",
+    "sum": "Sum",
+    "change": "Change",
+    "variants": "Variants",
+    "genotypes": "Genotypes",
+    "measure": "Measure",
+    "least": "Smallest",
+    "quarter": "First quartile",
+    "median": "Median",
+    "three_quarters": "Third quartile",
+    "most": "Largest",
+    "step": "Rule",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the tutorial",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "3.73",
+      "NA19456",
+      "149"
+    ]
+  }
+}

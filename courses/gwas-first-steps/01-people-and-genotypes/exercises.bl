@@ -1,0 +1,9 @@
+# The answers to the exercises, worked out.
+let study = read_genotypes("data/1kg.vcf.bgz", {fields: ["DP"]})
+let everyone = read_tsv("data/1kg_annotations.txt")
+let transitions = count_if(study.variants |> map(|v| v.ref + v.alt) |> collect(), |c| contains(["AG", "GA", "CT", "TC"], c))
+println(f"1. {transitions / (nrow(study.variants) - transitions):.2f}")
+let calls = genotype_stats(study.dosage, {by: "sample"})
+println(f"2. {calls["sample"][index_of(calls["call_rate"], min(calls["call_rate"]))]}")
+let here = left_join(table({Sample: study.samples}), everyone, "Sample")
+println(f"3. {count_if(here["isFemale"], |f| str(f) == "true")}")

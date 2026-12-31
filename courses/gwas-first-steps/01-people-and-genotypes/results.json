@@ -1,0 +1,485 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "81171957a15bc0ca",
+      "seconds": 0.7,
+      "output": "10879 variants, 284 people\nTable: 5 rows x 7 cols\n variant       | chrom | pos     | id    | ref   | alt   | qual              \n <str>         | <str> | <int>   | <nil> | <str> | <str> | <dbl>             \n --------------+-------+---------+-------+-------+-------+-------------------\n 1:904165:G:A  | 1     | 904165  | nil   | G     | A     | 52346.37109375    \n 1:909917:G:A  | 1     | 909917  | nil   | G     | A     | 1576.93994140625  \n 1:986963:C:T  | 1     | 986963  | nil   | C     | T     | 398.05999755859375\n 1:1563691:T:G | 1     | 1563691 | nil   | T     | G     | 1090.75           \n 1:1707740:T:G | 1     | 1707740 | nil   | T     | G     | 93517.8203125     \n\nTable: 5 rows x 6 cols\n sample  | alternate | reference | other | depth | quality\n <str>   | <dbl>     | <dbl>     | <dbl> | <dbl> | <dbl>  \n --------+-----------+-----------+-------+-------+--------\n HG00096 | 0.0       | 4.0       | 0.0   | 4.0   | 12.0   \n HG00099 | 0.0       | 8.0       | 0.0   | 8.0   | 24.0   \n HG00105 | 0.0       | 8.0       | 0.0   | 8.0   | 23.0   \n HG00118 | 0.0       | 7.0       | 0.0   | 7.0   | 21.0   \n HG00129 | 0.0       | 5.0       | 0.0   | 5.0   | 15.0   \n\nTable: 5 rows x 3 cols\n place | all   | here \n <str> | <int> | <int>\n ------+-------+------\n AFR   | 1018  | 76   \n AMR   | 535   | 34   \n EAS   | 617   | 72   \n EUR   | 669   | 47   \n SAS   | 661   | 55   \n\nTable: 2 rows x 7 cols\n people         | n     | mean               | sd                 | min   | max   | sum  \n <str>          | <int> | <dbl>              | <dbl>              | <int> | <int> | <int>\n ---------------+-------+--------------------+--------------------+-------+-------+------\n all            | 3500  | 3.9837142857142855 | 1.7021055628070707 | -1    | 10    | 13943\n with genotypes | 284   | 4.415492957746479  | 1.5777634274659171 | 0     | 9     | 1254 \n\nTable: 12 rows x 2 cols\n change | variants\n <str>  | <int>   \n -------+---------\n C>T    | 2418    \n G>A    | 2367    \n A>G    | 1929    \n T>C    | 1864    \n C>A    | 494     \n G>T    | 477     \n T>G    | 466     \n A>C    | 451     \n C>G    | 150     \n G>C    | 111     \n T>A    | 77      \n A>T    | 75      \n\nTable: 3 rows x 6 cols\n measure   | least              | quarter            | median             | three_quarters     | most             \n <str>     | <dbl>              | <dbl>              | <dbl>              | <dbl>              | <dbl>            \n ----------+--------------------+--------------------+--------------------+--------------------+------------------\n call_rate | 0.8787572387167938 | 0.9820985384686093 | 0.9941171063516867 | 0.9983454361614119 | 1.0              \n depth     | 2.953101207999188  | 5.196817823872576  | 6.754787955664533  | 8.329396599069009  | 20.27937120794264\n quality   | 10.890555779299234 | 24.030840669310365 | 31.09697224793888  | 37.21407289100638  | 70.76751241036956\n\n250 of 284 people stay\nTable: 55 rows x 4 cols\n number                | computed           | printed            | agrees\n <str>                 | <dbl>              | <str>              | <bool>\n ----------------------+--------------------+--------------------+-------\n people in the table   | 3500               | 3500               | true  \n people with genotypes | 284                | 284                | true  \n AFR: all              | 1018               | 1018               | true  \n AFR: here             | 76                 | 76                 | true  \n AMR: all              | 535                | 535                | true  \n AMR: here             | 34                 | 34                 | true  \n EAS: all              | 617                | 617                | true  \n EAS: here             | 72                 | 72                 | true  \n EUR: all              | 669                | 669                | true  \n EUR: here             | 47                 | 47                 | true  \n SAS: all              | 661                | 661                | true  \n SAS: here             | 55                 | 55                 | true  \n coffee, all: mean     | 3.9837142857142855 | 3.9837142857142855 | true  \n coffee, all: sd       | 1.7021055628070707 | 1.70210556280707   | true  \n coffee, all: min      | -1                 | -1.0               | true  \n coffee, all: max      | 10                 | 10.0               | true  \n coffee, all: sum      | 13943              | 13943.0            | true  \n coffee, here: mean    | 4.415492957746479  | 4.415492957746479  | true  \n coffee, here: sd      | 1.5777634274659171 | 1.57776342746592   | true  \n coffee, here: min     | 0                  | 0.0                | true  \n # 35 more rows\n55 of 55 as printed in the tutorial",
+      "tables": "22560e1cb18a0847"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "9b63e1c93be3364d",
+      "seconds": 11.1,
+      "output": "10879 variants, 284 people",
+      "tables": "246a26c3ef044194"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "4b53cf2954ad1470",
+      "seconds": 5,
+      "output": "10879 variants, 284 people",
+      "tables": "c40c84881977c884"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "first.csv",
+        "column": "alternate",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first.csv",
+        "column": "reference",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first.csv",
+        "column": "other",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first.csv",
+        "column": "depth",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first.csv",
+        "column": "quality",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "all",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "here",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "n",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.1147616972496718e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "sd",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.8295390891786644e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "min",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "max",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "sum",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "changes.csv",
+        "column": "variants",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "depth.csv",
+        "column": "genotypes",
+        "rows": 31,
+        "same": 31,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "least",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.519031326240011e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "quarter",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 8.54540653339922e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "median",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.9446615890672174e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "three_quarters",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.132635681675665e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "most",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 8.032417266722907e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "people",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "first.csv",
+        "column": "alternate",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first.csv",
+        "column": "reference",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first.csv",
+        "column": "other",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first.csv",
+        "column": "depth",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "first.csv",
+        "column": "quality",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "all",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "here",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "n",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "sd",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.4073377609066674e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "min",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "max",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "sum",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "changes.csv",
+        "column": "variants",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "depth.csv",
+        "column": "genotypes",
+        "rows": 31,
+        "same": 31,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "least",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "quarter",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.47839758404193e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "median",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "three_quarters",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "most",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.7518855206955537e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "people",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "depth.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-depth.svg"
+      }
+    },
+    "call-rate.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/call-rate.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-call-rate.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-call-rate.svg"
+      }
+    },
+    "quality.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/quality.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-quality.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-quality.svg"
+      }
+    },
+    "depth-and-calls.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth-and-calls.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth-and-calls.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-depth-and-calls.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "7a9f836a7b4e1453"
+  },
+  "problems": []
+}
