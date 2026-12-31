@@ -1,0 +1,44 @@
+# The counts from GEO: a row for each gene, with its Entrez number and its length first.
+let raw = read_tsv("data/GSE60450_Lactation-GenewiseCounts.txt.gz")
+let files = colnames(raw) |> drop(2)
+let names = files |> map(|f| replace(slice(f, 0, 7), "-", ".")) |> collect()
+let group = ["B.virgin", "B.virgin", "B.pregnant", "B.pregnant", "B.lactating", "B.lactating", "L.virgin", "L.virgin", "L.pregnant", "L.pregnant", "L.lactating", "L.lactating"]
+# Genes with an official symbol, from Bioconductor's annotation of the mouse.
+let org = sqlite("data/org.Mm.eg.sqlite", {read_only: true})
+let symbol_of = {}
+for r in sql(org, "SELECT g.gene_id AS gene, i.symbol FROM genes g JOIN gene_info i ON g._id = i._id") { symbol_of[r.gene] = r.symbol }
+let ids = raw["EntrezGeneID"] |> map(|g| str(g)) |> collect()
+let known = range(0, len(ids)) |> filter(|i| (symbol_of[ids[i]] ?? "") != "") |> collect()
+let pick = |rows| {
+    let t = table({gene: rows |> map(|i| ids[i]) |> collect()})
+    for j in range(0, 12) {
+        let column = raw[files[j]]
+        t = mutate(t, names[j], rows |> map(|i| column[i]) |> collect())
+    }
+    t
+}
+let all = pick(known)
+let design = model_matrix(table({sample: names, group: group}), "~ 0 + group")
+let keep = filter_by_expr(all, {design: design})
+let y = pick(range(0, len(known)) |> filter(|i| keep[i]) |> map(|i| known[i]) |> collect())
+let tmm = tmm_factors(y)
+# The weights of the six groups, in the order of the design: B.lactating, B.pregnant, B.virgin, L.lactating, L.pregnant, L.virgin.
+let common = nb_dispersions(y, design, {norm_factors: tmm.factors}).common
+let options = {robust: true, norm_factors: tmm.factors, abundance_dispersion: common}
+let ranked = |test| test.results |> filter(|r| r.pvalue != nil) |> arrange("pvalue") |> mutate("symbol", |r| symbol_of[r.gene])
+let c2 = read_rdata("data/mouse_c2_v5p1.rda")["Mm.c2"]
+let signatures = |contrast| {
+    let rows = nb_ql_test(y, design, contrast, options).results |> filter(|r| r.f != nil)
+    camera(rows |> mutate("stat", |r| if r.log2fc < 0 then 0 - sqrt(r.f) else sqrt(r.f)), c2).results
+}
+let cells = signatures([0, 0, 1, 0, 0, -1])
+
+# 1. How many of the signatures differ between basal and luminal cells, with an adjusted p-value below 0.05?
+println(f"1. {cells |> filter(|r| r.fdr < 0.05) |> nrow()} of {nrow(cells)}")
+
+# 2. Which signature is at the top when lactating luminal cells are compared with pregnant ones?
+let milk = signatures([0, 0, 0, 1, -1, 0])
+println(f"2. {milk["term"][0]}, {milk["direction"][0]}")
+
+# 3. How many signatures have their genes mostly down in that comparison?
+println(f"3. {milk |> filter(|r| r.fdr < 0.05 && r.direction == "Down") |> nrow()}")

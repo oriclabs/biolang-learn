@@ -1,0 +1,163 @@
+# What changes when milk begins? Basal cells of lactating mice against those of pregnant ones.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The counts from GEO: a row for each gene, with its Entrez number and its length first.
+let raw = read_tsv("data/GSE60450_Lactation-GenewiseCounts.txt.gz")
+let files = colnames(raw) |> drop(2)
+let names = files |> map(|f| replace(slice(f, 0, 7), "-", ".")) |> collect()
+let group = ["B.virgin", "B.virgin", "B.pregnant", "B.pregnant", "B.lactating", "B.lactating", "L.virgin", "L.virgin", "L.pregnant", "L.pregnant", "L.lactating", "L.lactating"]
+# Genes with an official symbol, from Bioconductor's annotation of the mouse.
+let org = sqlite("data/org.Mm.eg.sqlite", {read_only: true})
+let symbol_of = {}
+for r in sql(org, "SELECT g.gene_id AS gene, i.symbol FROM genes g JOIN gene_info i ON g._id = i._id") { symbol_of[r.gene] = r.symbol }
+let ids = raw["EntrezGeneID"] |> map(|g| str(g)) |> collect()
+let known = range(0, len(ids)) |> filter(|i| (symbol_of[ids[i]] ?? "") != "") |> collect()
+let pick = |rows| {
+    let t = table({gene: rows |> map(|i| ids[i]) |> collect()})
+    for j in range(0, 12) {
+        let column = raw[files[j]]
+        t = mutate(t, names[j], rows |> map(|i| column[i]) |> collect())
+    }
+    t
+}
+let all = pick(known)
+let design = model_matrix(table({sample: names, group: group}), "~ 0 + group")
+let keep = filter_by_expr(all, {design: design})
+let y = pick(range(0, len(known)) |> filter(|i| keep[i]) |> map(|i| known[i]) |> collect())
+let tmm = tmm_factors(y)
+
+# How much do two mice of a group differ?
+let d = nb_dispersions(y, design, {norm_factors: tmm.factors})
+println(f"common dispersion {d.common:.4f}, so {100 * sqrt(d.common):.1f} percent")
+let spread = d.genes |> filter(|r| r.bcv != nil) |> mutate("curve", |r| sqrt(r.trend)) |> arrange("log2_cpm")
+draw(spread, {x: "log2_cpm", y: "bcv", xlabel: "average log2 reads per million", ylabel: "biological coefficient of variation", layers: [{geom: "point", size: 1, alpha: 0.4}, {geom: "line", y: "curve", color: "#2a78d6", linewidth: 3}, {geom: "hline", yintercept: sqrt(d.common), color: "red"}]}, "spread.svg")
+
+# How sure are we of each gene's scatter?
+# The weights of the six groups, in the order of the design: B.lactating, B.pregnant, B.virgin, L.lactating, L.pregnant, L.virgin.
+let common = nb_dispersions(y, design, {norm_factors: tmm.factors}).common
+let options = {robust: true, norm_factors: tmm.factors, abundance_dispersion: common}
+let ranked = |test| test.results |> filter(|r| r.pvalue != nil) |> arrange("pvalue") |> mutate("symbol", |r| symbol_of[r.gene])
+let milk = nb_ql_test(y, design, [1, -1, 0, 0, 0, 0], options)
+let levels = milk.genes |> mutate("log2_cpm", milk.results["log2_cpm"]) |> filter(|r| r.quasi_dispersion != nil) |> arrange("log2_cpm")
+let root = |name| levels |> map(|r| {log2_cpm: r.log2_cpm, value: r[name] ** 0.25}) |> collect() |> table()
+draw(root("quasi_dispersion"), {x: "log2_cpm", y: "value", xlabel: "average log2 reads per million", ylabel: "fourth root of the quasi-dispersion", layers: [{geom: "point", size: 1, alpha: 0.4}, {geom: "point", data: root("moderated"), size: 1, alpha: 0.4, color: "red"}, {geom: "line", data: root("trend"), color: "#2a78d6", linewidth: 3}]}, "quasi.svg")
+println(f"the other genes count for {milk.prior_df:.2f} samples")
+
+# Which genes change?
+let genes = ranked(milk)
+println(genes |> take(10))
+let count = |rows| {down: rows |> filter(|r| r.padj < 0.05 && r.log2fc < 0) |> nrow(), up: rows |> filter(|r| r.padj < 0.05 && r.log2fc > 0) |> nrow()}
+println(count(genes))
+write_csv(genes |> take(100) |> select("gene", "log2fc", "log2_cpm", "f", "pvalue", "padj"), "genes.csv")
+# A plot of the difference against the mean, with the genes that change in colour.
+let md_plot = |rows, file| {
+    let marked = rows |> mutate("change", |r| if r.padj >= 0.05 then "none" else (if r.log2fc > 0 then "up" else "down"))
+    draw(marked, {x: "log2_cpm", y: "log2fc", xlabel: "average log2 reads per million", ylabel: "log2 fold change", color_by: "change", palette: ["#2a78d6", "#333333", "#e34948"], layers: [{geom: "point", size: 1, alpha: 0.5}]}, file)
+}
+md_plot(genes, "genes.svg")
+
+# Which genes change by more than half?
+let strong = ranked(nb_ql_test(y, design, [1, -1, 0, 0, 0, 0], {...options, at_least: log2(1.5)}))
+println(strong |> take(10))
+println(count(strong))
+write_csv(strong |> take(100) |> select("gene", "log2fc", "log2_cpm", "pvalue", "padj"), "strong.csv")
+md_plot(strong, "strong.svg")
+let numbers = table([{what: "any change: lower", genes: count(genes).down}, {what: "any change: higher", genes: count(genes).up}, {what: "more than half: lower", genes: count(strong).down}, {what: "more than half: higher", genes: count(strong).up}])
+write_csv(numbers, "numbers.csv")
+let of = |rows, gene| (rows |> filter(|r| r.gene == gene) |> collect())[0]
+
+# Why do some digits differ from the workflow?
+let close = table([
+    {number: "higher in lactation", computed: count(genes).up, printed: "2565"},
+    {number: "Wif1: F", computed: of(genes, "24117").f, printed: "287"},
+    {number: "Mrgprf: p-value", computed: of(genes, "211577").pvalue, printed: "7.94e-13"},
+    {number: "Mrgprf: adjusted p-value", computed: of(genes, "211577").padj, printed: "1.24e-08"},
+    {number: "Muc4: p-value", computed: of(genes, "140474").pvalue, printed: "4.72e-11"},
+    {number: "Muc4: adjusted p-value", computed: of(genes, "140474").padj, printed: "3.00e-07"},
+    {number: "Csn1s2b: p-value", computed: of(genes, "12992").pvalue, printed: "5.75e-11"},
+    {number: "Csn1s2b: adjusted p-value", computed: of(genes, "12992").padj, printed: "3.00e-07"},
+    {number: "Wif1: p-value", computed: of(genes, "24117").pvalue, printed: "1.39e-10"},
+    {number: "Wif1: adjusted p-value", computed: of(genes, "24117").padj, printed: "5.46e-07"},
+    {number: "Tnni2: p-value", computed: of(genes, "21953").pvalue, printed: "1.77e-10"},
+    {number: "Tnni2: adjusted p-value", computed: of(genes, "21953").padj, printed: "5.53e-07"},
+    {number: "Myof: p-value", computed: of(genes, "226101").pvalue, printed: "4.11e-10"},
+    {number: "Myof: adjusted p-value", computed: of(genes, "226101").padj, printed: "8.71e-07"},
+    {number: "Atp2b4: p-value", computed: of(genes, "381290").pvalue, printed: "4.23e-10"},
+    {number: "Atp2b4: adjusted p-value", computed: of(genes, "381290").padj, printed: "8.71e-07"},
+    {number: "Cldn4: p-value", computed: of(genes, "12740").pvalue, printed: "4.95e-10"},
+    {number: "Cldn4: adjusted p-value", computed: of(genes, "12740").padj, printed: "8.71e-07"},
+    {number: "Gjb4: p-value", computed: of(genes, "14621").pvalue, printed: "5.00e-10"},
+    {number: "Gjb4: adjusted p-value", computed: of(genes, "14621").padj, printed: "8.71e-07"},
+    {number: "Ecrg4: p-value", computed: of(genes, "78896").pvalue, printed: "6.08e-10"},
+    {number: "Ecrg4: adjusted p-value", computed: of(genes, "78896").padj, printed: "9.53e-07"},
+    {number: "Mrgprf, more than half: p-value", computed: of(strong, "211577").pvalue, printed: "1.38e-12"},
+    {number: "Mrgprf, more than half: adjusted p-value", computed: of(strong, "211577").padj, printed: "2.17e-08"},
+    {number: "Csn1s2b, more than half: p-value", computed: of(strong, "12992").pvalue, printed: "7.61e-11"},
+    {number: "Csn1s2b, more than half: adjusted p-value", computed: of(strong, "12992").padj, printed: "4.23e-07"},
+    {number: "Muc4, more than half: p-value", computed: of(strong, "140474").pvalue, printed: "8.10e-11"},
+    {number: "Muc4, more than half: adjusted p-value", computed: of(strong, "140474").padj, printed: "4.23e-07"},
+    {number: "Tnni2, more than half: p-value", computed: of(strong, "21953").pvalue, printed: "2.33e-10"},
+    {number: "Tnni2, more than half: adjusted p-value", computed: of(strong, "21953").padj, printed: "9.13e-07"},
+    {number: "Cldn4, more than half: p-value", computed: of(strong, "12740").pvalue, printed: "6.78e-10"},
+    {number: "Cldn4, more than half: adjusted p-value", computed: of(strong, "12740").padj, printed: "2.12e-06"},
+    {number: "Gjb4, more than half: p-value", computed: of(strong, "14621").pvalue, printed: "8.10e-10"},
+    {number: "Gjb4, more than half: adjusted p-value", computed: of(strong, "14621").padj, printed: "2.12e-06"},
+    {number: "Myof, more than half: p-value", computed: of(strong, "226101").pvalue, printed: "1.90e-09"},
+    {number: "Myof, more than half: adjusted p-value", computed: of(strong, "226101").padj, printed: "3.40e-06"},
+    {number: "Gjb3, more than half: p-value", computed: of(strong, "14620").pvalue, printed: "1.90e-09"},
+    {number: "Gjb3, more than half: adjusted p-value", computed: of(strong, "14620").padj, printed: "3.40e-06"},
+    {number: "Ecrg4, more than half: p-value", computed: of(strong, "78896").pvalue, printed: "1.95e-09"},
+    {number: "Ecrg4, more than half: adjusted p-value", computed: of(strong, "78896").padj, printed: "3.40e-06"},
+    {number: "Wif1, more than half: p-value", computed: of(strong, "24117").pvalue, printed: "2.18e-09"},
+    {number: "Wif1, more than half: adjusted p-value", computed: of(strong, "24117").padj, printed: "3.41e-06"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+println(f"the largest difference is {max(close["percent"]):.1f} percent")
+write_csv(close, "close.csv")
+
+# Are these the numbers of the workflow?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["lower in lactation", count(genes).down, "2797"],
+    ["lower by more than half", count(strong).down, "702"],
+    ["higher by more than half", count(strong).up, "397"],
+    ["coefficient of prior", milk.prior_df, "6.32"],
+    ["Mrgprf: log2 fold change", of(genes, "211577").log2fc, "5.15"],
+    ["Mrgprf: log2 reads per million", of(genes, "211577").log2_cpm, "2.75"],
+    ["Mrgprf: F", of(genes, "211577").f, "472"],
+    ["Muc4: log2 fold change", of(genes, "140474").log2fc, "-7.18"],
+    ["Muc4: log2 reads per million", of(genes, "140474").log2_cpm, "6.06"],
+    ["Muc4: F", of(genes, "140474").f, "338"],
+    ["Csn1s2b: log2 fold change", of(genes, "12992").log2fc, "6.08"],
+    ["Csn1s2b: log2 reads per million", of(genes, "12992").log2_cpm, "10.19"],
+    ["Csn1s2b: F", of(genes, "12992").f, "432"],
+    ["Wif1: log2 fold change", of(genes, "24117").log2fc, "-1.82"],
+    ["Wif1: log2 reads per million", of(genes, "24117").log2_cpm, "6.77"],
+    ["Tnni2: log2 fold change", of(genes, "21953").log2fc, "5.75"],
+    ["Tnni2: log2 reads per million", of(genes, "21953").log2_cpm, "3.87"],
+    ["Tnni2: F", of(genes, "21953").f, "358"],
+    ["Myof: log2 fold change", of(genes, "226101").log2fc, "2.32"],
+    ["Myof: log2 reads per million", of(genes, "226101").log2_cpm, "6.45"],
+    ["Myof: F", of(genes, "226101").f, "311"],
+    ["Atp2b4: log2 fold change", of(genes, "381290").log2fc, "2.14"],
+    ["Atp2b4: log2 reads per million", of(genes, "381290").log2_cpm, "6.15"],
+    ["Atp2b4: F", of(genes, "381290").f, "309"],
+    ["Cldn4: log2 fold change", of(genes, "12740").log2fc, "-5.32"],
+    ["Cldn4: log2 reads per million", of(genes, "12740").log2_cpm, "9.88"],
+    ["Cldn4: F", of(genes, "12740").f, "301"],
+    ["Gjb4: log2 fold change", of(genes, "14621").log2fc, "-4.54"],
+    ["Gjb4: log2 reads per million", of(genes, "14621").log2_cpm, "5.55"],
+    ["Gjb4: F", of(genes, "14621").f, "236"],
+    ["Ecrg4: log2 fold change", of(genes, "78896").log2fc, "-2.81"],
+    ["Ecrg4: log2 reads per million", of(genes, "78896").log2_cpm, "6.69"],
+    ["Ecrg4: F", of(genes, "78896").f, "229"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the workflow")

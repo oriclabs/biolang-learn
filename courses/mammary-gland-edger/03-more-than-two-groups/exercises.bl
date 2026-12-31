@@ -1,0 +1,38 @@
+# The counts from GEO: a row for each gene, with its Entrez number and its length first.
+let raw = read_tsv("data/GSE60450_Lactation-GenewiseCounts.txt.gz")
+let files = colnames(raw) |> drop(2)
+let names = files |> map(|f| replace(slice(f, 0, 7), "-", ".")) |> collect()
+let group = ["B.virgin", "B.virgin", "B.pregnant", "B.pregnant", "B.lactating", "B.lactating", "L.virgin", "L.virgin", "L.pregnant", "L.pregnant", "L.lactating", "L.lactating"]
+# Genes with an official symbol, from Bioconductor's annotation of the mouse.
+let org = sqlite("data/org.Mm.eg.sqlite", {read_only: true})
+let symbol_of = {}
+for r in sql(org, "SELECT g.gene_id AS gene, i.symbol FROM genes g JOIN gene_info i ON g._id = i._id") { symbol_of[r.gene] = r.symbol }
+let ids = raw["EntrezGeneID"] |> map(|g| str(g)) |> collect()
+let known = range(0, len(ids)) |> filter(|i| (symbol_of[ids[i]] ?? "") != "") |> collect()
+let pick = |rows| {
+    let t = table({gene: rows |> map(|i| ids[i]) |> collect()})
+    for j in range(0, 12) {
+        let column = raw[files[j]]
+        t = mutate(t, names[j], rows |> map(|i| column[i]) |> collect())
+    }
+    t
+}
+let all = pick(known)
+let design = model_matrix(table({sample: names, group: group}), "~ 0 + group")
+let keep = filter_by_expr(all, {design: design})
+let y = pick(range(0, len(known)) |> filter(|i| keep[i]) |> map(|i| known[i]) |> collect())
+let tmm = tmm_factors(y)
+# The weights of the six groups, in the order of the design: B.lactating, B.pregnant, B.virgin, L.lactating, L.pregnant, L.virgin.
+let common = nb_dispersions(y, design, {norm_factors: tmm.factors}).common
+let options = {robust: true, norm_factors: tmm.factors, abundance_dispersion: common}
+let ranked = |test| test.results |> filter(|r| r.pvalue != nil) |> arrange("pvalue") |> mutate("symbol", |r| symbol_of[r.gene])
+let found = |contrast| nb_ql_test(y, design, contrast, options).results["padj"] |> count_if(|p| p != nil && p < 0.05)
+
+# 1. How many genes change anywhere among the three basal groups?
+println(f"1. {found([{"groupB.pregnant": 1, "groupB.lactating": -1}, {"groupB.virgin": 1, "groupB.lactating": -1}])}")
+
+# 2. How many genes differ between the basal and the luminal cells, averaged over the three states?
+println(f"2. {found([1 / 3, 1 / 3, 1 / 3, 0 - 1 / 3, 0 - 1 / 3, 0 - 1 / 3])}")
+
+# 3. Do both cell types change in the same way from virgin to pregnant? How many genes do not?
+println(f"3. {found([0, 1, -1, 0, -1, 1])}")
