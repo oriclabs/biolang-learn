@@ -1,0 +1,223 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "aef5e37939862c4b",
+      "seconds": 0.9,
+      "output": "250 of 284 people stay\n3.60% of the genotypes do not fit their reads\nTable: 4 rows x 3 cols\n genotype              | before  | after  \n <str>                 | <int>   | <int>  \n ----------------------+---------+--------\n two reference alleles | 1524538 | 1516533\n one of each           | 672812  | 584004 \n two alternate alleles | 501924  | 499342 \n missing               | 20476   | 119871 \n\nTable: 3 rows x 2 cols\n rule                      | variants\n <str>                     | <int>   \n --------------------------+---------\n all variants              | 10879   \n alternate allele above 1% | 9095    \n and in balance            | 7774    \n\nTable: 10 rows x 5 cols\n variant         | beta                | std_error           | t                  | p_value \n <str>           | <dbl>               | <dbl>               | <dbl>              | <dbl>   \n ----------------+---------------------+---------------------+--------------------+---------\n 4:23424060:T:G  | -0.7275294400384539 | 0.1252794842170165  | -5.807251239781483 | 1.937e-8\n 8:19600329:A:G  | 0.7652058803037695  | 0.13306369992784992 | 5.750673404682727  | 2.605e-8\n 14:22133648:G:A | -0.7600364963503659 | 0.13345815021148114 | -5.694942535513889 | 3.48e-8 \n 14:49135134:G:A | -1.1571718813490424 | 0.21084170167623556 | -5.488344441110484 | 1.001e-7\n 6:27279852:T:C  | 0.7928614397433335  | 0.146516441037308   | 5.411416180532561  | 1.473e-7\n 11:81719231:A:G | -1.2142857142857064 | 0.2311452628615598  | -5.253344581900346 | 3.217e-7\n 5:147413500:T:G | -0.9043177703407035 | 0.17344990418940112 | -5.213711558775038 | 3.902e-7\n 2:22187647:T:C  | -0.6476674850929507 | 0.12541591713877    | -5.164156989549585 | 4.96e-7 \n 20:17670847:C:T | 0.8053244592346066  | 0.15606073340252477 | 5.160327275647533  | 5.053e-7\n 2:34814518:T:C  | -0.6882955915851543 | 0.133744393705465   | -5.146350979772167 | 5.405e-7\n\nTable: 4 rows x 2 cols\n what             | value            \n <str>            | <dbl>            \n -----------------+------------------\n variants tested  | 7766             \n p below 5e-8     | 3                \n p below 0.05     | 2249             \n inflation factor | 3.541380106399225\n\nTable: 3 rows x 4 cols\n number                        | computed           | printed | agrees\n <str>                         | <dbl>              | <str>   | <bool>\n ------------------------------+--------------------+---------+-------\n people                        | 250                | 250     | true  \n genotypes that do not fit (%) | 3.5962128872138983 | 3.60    | true  \n variants used                 | 7774               | 7774    | true  \n\n3 of 3 as printed in the tutorial",
+      "tables": "4799a24d1aefbc5e"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "57785adb167533d6",
+      "seconds": 13.8,
+      "output": "3.60% of the genotypes do not fit their reads",
+      "tables": "ce1eeecb1a0ee192"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "49c18a37ad981b7e",
+      "seconds": 6.1,
+      "output": "3.60% of the genotypes do not fit their reads",
+      "tables": "f8ee6008432f7743"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "genotypes.csv",
+        "column": "before",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genotypes.csv",
+        "column": "after",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "filters.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "beta",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 9.52186118408651e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "std_error",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.4228089288310286e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "t",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 8.453456706040286e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "p_value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.1427955333159592e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "scan.csv",
+        "column": "value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "genotypes.csv",
+        "column": "before",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genotypes.csv",
+        "column": "after",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "filters.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "beta",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.6130032477300886e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "std_error",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 4.1505404221657127e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "t",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.3759123458058803e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "p_value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.930052597999749e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "scan.csv",
+        "column": "value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "manhattan.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/manhattan.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-manhattan.png"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-manhattan.png"
+      }
+    },
+    "qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-qq.png"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-qq.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "9980fc6a75765d76"
+  },
+  "problems": []
+}

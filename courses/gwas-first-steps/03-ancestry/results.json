@@ -1,0 +1,413 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "fe308a1c3be58198",
+      "seconds": 1.6,
+      "output": "250 people, 7774 variants\nTable: 10 rows x 2 cols\n component | eigenvalue        \n <int>     | <dbl>             \n ----------+-------------------\n 1         | 18.084111467840692\n 2         | 9.984076405601847 \n 3         | 3.5406872298059473\n 4         | 2.65559810839012  \n 5         | 1.5968527017243974\n 6         | 1.5405241027955283\n 7         | 1.5077135041162135\n 8         | 1.4744976712480327\n 9         | 1.467690539034745 \n 10        | 1.4461994473306574\n\nTable: 5 rows x 3 cols\n place | people | coffee           \n <str> | <int>  | <dbl>            \n ------+--------+------------------\n AFR   | 64     | 3.53125          \n AMR   | 32     | 4.8125           \n EAS   | 61     | 5.213114754098361\n EUR   | 39     | 4.538461538461538\n SAS   | 54     | 4.555555555555555\n\nTable: 10 rows x 5 cols\n variant         | beta                 | std_error           | t                   | p_value               \n <str>           | <dbl>                | <dbl>               | <dbl>               | <dbl>                 \n ----------------+----------------------+---------------------+---------------------+-----------------------\n 8:19600329:A:G  | 0.7472255837886873   | 0.12188517200838181 | 6.130570039621407   | 3.497e-9              \n 8:19619751:G:A  | 0.8768407392469643   | 0.15224253488176467 | 5.759499077757346   | 2.528e-8              \n 8:19651161:T:C  | 0.6190519511600642   | 0.11841919583994855 | 5.227631776834174   | 3.689e-7              \n 8:19826373:G:A  | 0.6256996091742089   | 0.1292495338334049  | 4.841020239041629   | 2.294e-6              \n 8:19943027:G:A  | 0.9291462929477445   | 0.2025423483142601  | 4.587417400266843   | 7.179e-6              \n 12:4702230:G:A  | 1.3062171035037833   | 0.3338005987938664  | 3.913165848783927   | 0.00011819165695328713\n 4:108530885:C:T | 0.5061724380778142   | 0.1364290700313055  | 3.7101509081727677  | 0.00025654665381470254\n 8:145665407:C:T | -0.47930699139060695 | 0.1338536317437987  | -3.5808291874218257 | 0.00041324988855716104\n 14:22133648:G:A | -0.5181246936455923  | 0.1480768587613597  | -3.4990254249018125 | 0.0005548784517068463 \n 19:49164944:G:A | -2.2988058466264185  | 0.6657505251522631  | -3.452953861509401  | 0.0006535142272484474 \n\nTable: 2 rows x 4 cols\n model                         | below_5e_8 | below_0_05 | inflation         \n <str>                         | <int>      | <int>      | <dbl>             \n ------------------------------+------------+------------+-------------------\n genotype alone                | 3          | 2249       | 3.541380106399225 \n with sex and three components | 2          | 417        | 1.0743377612649727\n\nTable: 3 rows x 3 cols\n alternate | people | coffee            \n <str>     | <int>  | <dbl>             \n ----------+--------+-------------------\n 0         | 53     | 3.7358490566037736\n 1         | 105    | 4.457142857142857 \n 2         | 73     | 5.260273972602739 \n\nTable: 5 rows x 4 cols\n group | place | chromosome | mixed\n <str> | <str> | <str>      | <int>\n ------+-------+------------+------\n AFR:1 | AFR   | 1          | 11039\n AFR:2 | AFR   | 2          | 10813\n AFR:3 | AFR   | 3          | 9195 \n AFR:4 | AFR   | 4          | 7989 \n AFR:5 | AFR   | 5          | 8308 \n\nTable: 6 rows x 3 cols\n group                 | quality            | depth            \n <str>                 | <dbl>              | <dbl>            \n ----------------------+--------------------+------------------\n below 1%, other hair  | 23.51969199697046  | 7.545443069931835\n below 1%, purple hair | 23.530895167678903 | 7.526802218114602\n 1% to 5%, other hair  | 24.771746411968902 | 7.431639633787378\n 1% to 5%, purple hair | 24.59785688417375  | 7.466798747363712\n above 5%, other hair  | 36.95892184027996  | 7.64774035823205 \n above 5%, purple hair | 37.32648167868097  | 7.701160267565162\n\nTable: 80 rows x 4 cols\n number                | computed              | printed      | agrees\n <str>                 | <dbl>                 | <str>        | <bool>\n ----------------------+-----------------------+--------------+-------\n eigenvalue 1          | 18.084111467840692    | 18.084111468 | true  \n eigenvalue 2          | 9.984076405601847     | 9.9840764056 | true  \n eigenvalue 3          | 3.5406872298059473    | 3.5406872298 | true  \n eigenvalue 4          | 2.65559810839012      | 2.6555981084 | true  \n eigenvalue 5          | 1.5968527017243974    | 1.5968527017 | true  \n eigenvalue 6          | 1.5405241027955283    | 1.5405241028 | true  \n eigenvalue 7          | 1.5077135041162135    | 1.5077135041 | true  \n eigenvalue 8          | 1.4744976712480327    | 1.4744976712 | true  \n eigenvalue 9          | 1.467690539034745     | 1.467690539  | true  \n eigenvalue 10         | 1.4461994473306574    | 1.4461994473 | true  \n HG00096, component 1  | 0.1224449384662669    | 1.22e-01     | true  \n HG00096, component 2  | 0.28059167796940254   | 2.81e-01     | true  \n HG00096, component 3  | 0.10959616178979813   | 1.10e-01     | true  \n HG00096, component 4  | 0.1274825890455602    | 1.27e-01     | true  \n HG00096, component 5  | 0.0668290097041836    | 6.68e-02     | true  \n HG00096, component 6  | 0.0032931992654451287 | 3.29e-03     | true  \n HG00096, component 7  | 0.02258182317566186   | 2.26e-02     | true  \n HG00096, component 8  | 0.04263225580554618   | 4.26e-02     | true  \n HG00096, component 9  | 0.0929556463949584    | 9.30e-02     | true  \n HG00096, component 10 | 0.18277394032139094   | 1.83e-01     | true  \n # 60 more rows\n80 of 80 as printed in the tutorial",
+      "tables": "4997db2d976a7f27"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "7eb2f9f8fbd91db7",
+      "seconds": 19.1,
+      "output": "",
+      "tables": "1fd43da7d1e6d2f0"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "6dd5b7329a95d050",
+      "seconds": 6.5,
+      "output": "",
+      "tables": "6810df328fd39d62"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "components.csv",
+        "column": "eigenvalue",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.668616808690628e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "people",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "coffee",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.7037384780411208e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "beta",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.4347397145517793e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "std_error",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.061843655556986e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "t",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.3580222971740614e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "p_value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.807399452013569e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "below_5e_8",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "below_0_05",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "inflation",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.7939862492405815e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "lead.csv",
+        "column": "people",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "lead.csv",
+        "column": "coffee",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 5.978123978750839e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "mixed.csv",
+        "column": "place",
+        "rows": 115,
+        "same": 115,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "mixed.csv",
+        "column": "chromosome",
+        "rows": 115,
+        "same": 115,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mixed.csv",
+        "column": "mixed",
+        "rows": 115,
+        "same": 115,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "bins.csv",
+        "column": "quality",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 9.612600968593585e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "bins.csv",
+        "column": "depth",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.379007255321332e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "components.csv",
+        "column": "eigenvalue",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 9.212198441986956e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "people",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "coffee.csv",
+        "column": "coffee",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "beta",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 8.967123215948741e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "std_error",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.1474410616756444e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "t",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 7.944014102843325e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "p_value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.87470816062713e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "below_5e_8",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "below_0_05",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "inflation",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.2321207263369645e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "lead.csv",
+        "column": "people",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "lead.csv",
+        "column": "coffee",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mixed.csv",
+        "column": "place",
+        "rows": 115,
+        "same": 115,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "mixed.csv",
+        "column": "chromosome",
+        "rows": 115,
+        "same": 115,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "mixed.csv",
+        "column": "mixed",
+        "rows": 115,
+        "same": 115,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "bins.csv",
+        "column": "quality",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "bins.csv",
+        "column": "depth",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "ancestry.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ancestry.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-ancestry.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-ancestry.svg"
+      }
+    },
+    "qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-qq.png"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-qq.png"
+      }
+    },
+    "manhattan.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/manhattan.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-manhattan.png"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-manhattan.png"
+      }
+    },
+    "lead.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lead.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-lead.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-lead.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "e24eb05ae91c1276"
+  },
+  "problems": []
+}

@@ -1,0 +1,222 @@
+{
+  "schema": 3,
+  "id": "gwas-one-trait-many-variants",
+  "type": "lesson",
+  "title": "One trait, many variants",
+  "summary": "A first genome-wide association study: checks of genotypes and variants, 7,766 tests, and a Q-Q plot that shows the study is wrong.",
+  "category": "Variants",
+  "tags": [
+    "Variants",
+    "GWAS",
+    "Statistics"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson People and genotypes"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "gwas-first-steps",
+    "title": "A first genome-wide association study",
+    "order": 2
+  },
+  "source": {
+    "title": "GWAS Tutorial",
+    "authors": "The Hail team",
+    "url": "https://hail.is/docs/0.2/tutorials/01-genome-wide-association-study.html",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/hail-is/hail/blob/main/LICENSE",
+    "changed": "The lesson follows a part of the tutorial: the same data, limits, tests and plots in the same order. The exercises and some checks are ours. The text and all the code are ours, and the numbers the tutorial prints for these steps are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/1kg.vcf.bgz",
+      "title": "Genotypes of 284 people at 10,879 places",
+      "url": "https://storage.googleapis.com/hail-tutorial/1kg.vcf.bgz",
+      "page": "https://hail.is/docs/0.2/tutorials/01-genome-wide-association-study.html",
+      "bytes": 15989123,
+      "sha256": "80b444b2aa39de21c6db922a6c5d6e0206956921a99573c7032692dcf32a2f80"
+    },
+    {
+      "path": "data/1kg_annotations.txt",
+      "title": "Ancestry, sex and two invented traits of 3,500 people",
+      "url": "https://storage.googleapis.com/hail-tutorial/1kg_annotations.txt",
+      "page": "https://hail.is/docs/0.2/tutorials/01-genome-wide-association-study.html",
+      "bytes": 101505,
+      "sha256": "b514a77c5dff89df17031e7eb7c8d68aa12c54be1ee2ef797787748d19361e3f"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the tutorial",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the tutorial",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Work on several matrices",
+        "mat_map([a, b], |x, y| x / y)",
+        "a / b",
+        "a / b"
+      ],
+      [
+        "Exact test of balance",
+        "genotype_stats(m)[\"hwe_p\"]",
+        "own function",
+        "own function"
+      ],
+      [
+        "Test each variant",
+        "association_test(m, y)",
+        "lm() for each row",
+        "numpy.linalg and scipy.stats.t"
+      ],
+      [
+        "Inflation factor",
+        "genomic_inflation(p)",
+        "median(qchisq(...)) / qchisq(0.5, 1)",
+        "np.median(chi2.isf(p, 1)) / chi2.ppf(0.5, 1)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "genotypes.csv",
+      "rows": "kinds",
+      "what": "Genotypes before and after the check of reads",
+      "columns": [
+        "before",
+        "after"
+      ]
+    },
+    {
+      "file": "filters.csv",
+      "rows": "rules",
+      "what": "Variants left after each rule",
+      "columns": [
+        "variants"
+      ]
+    },
+    {
+      "file": "best.csv",
+      "rows": "variants",
+      "what": "The ten smallest p-values",
+      "columns": [
+        "beta",
+        "std_error",
+        "t",
+        "p_value"
+      ]
+    },
+    {
+      "file": "scan.csv",
+      "rows": "numbers",
+      "what": "The study in four numbers",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the tutorial prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "manhattan.svg",
+      "what": "p-values along the genome",
+      "step": "Does a variant go with coffee?",
+      "references": {
+        "ggplot2": "manhattan.png",
+        "pandas-scipy": "manhattan.png"
+      }
+    },
+    {
+      "file": "qq.svg",
+      "what": "Observed and expected p-values",
+      "step": "Can the list be believed?",
+      "references": {
+        "ggplot2": "qq.png",
+        "pandas-scipy": "qq.png"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "genotype": "Genotype",
+    "before": "Before",
+    "after": "After",
+    "rule": "Rule",
+    "variants": "Variants",
+    "variant": "Variant",
+    "beta": "Change for each letter",
+    "std_error": "Standard error",
+    "t": "t",
+    "p_value": "p-value",
+    "what": "What",
+    "value": "Value",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the tutorial",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1784",
+      "9.6e-28",
+      "3.54"
+    ]
+  }
+}

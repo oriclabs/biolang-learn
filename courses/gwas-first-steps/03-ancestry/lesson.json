@@ -1,0 +1,278 @@
+{
+  "schema": 3,
+  "id": "gwas-ancestry",
+  "type": "lesson",
+  "title": "Ancestry",
+  "summary": "Principal components find where people come from; with them in the model the false links go and one real signal stays.",
+  "category": "Variants",
+  "tags": [
+    "Variants",
+    "GWAS",
+    "Statistics"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson One trait, many variants"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "gwas-first-steps",
+    "title": "A first genome-wide association study",
+    "order": 3
+  },
+  "source": {
+    "title": "GWAS Tutorial",
+    "authors": "The Hail team",
+    "url": "https://hail.is/docs/0.2/tutorials/01-genome-wide-association-study.html",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/hail-is/hail/blob/main/LICENSE",
+    "changed": "The lesson follows a part of the tutorial: the same data, limits, tests and plots in the same order. The exercises and some checks are ours. The text and all the code are ours, and the numbers the tutorial prints for these steps are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/1kg.vcf.bgz",
+      "title": "Genotypes of 284 people at 10,879 places",
+      "url": "https://storage.googleapis.com/hail-tutorial/1kg.vcf.bgz",
+      "page": "https://hail.is/docs/0.2/tutorials/01-genome-wide-association-study.html",
+      "bytes": 15989123,
+      "sha256": "80b444b2aa39de21c6db922a6c5d6e0206956921a99573c7032692dcf32a2f80"
+    },
+    {
+      "path": "data/1kg_annotations.txt",
+      "title": "Ancestry, sex and two invented traits of 3,500 people",
+      "url": "https://storage.googleapis.com/hail-tutorial/1kg_annotations.txt",
+      "page": "https://hail.is/docs/0.2/tutorials/01-genome-wide-association-study.html",
+      "bytes": 101505,
+      "sha256": "b514a77c5dff89df17031e7eb7c8d68aa12c54be1ee2ef797787748d19361e3f"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the tutorial",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the tutorial",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Prepare genotypes",
+        "normalize_genotypes(m)",
+        "(m - mean) / sqrt(mean * (1 - mean / 2) * n)",
+        "the same with numpy"
+      ],
+      [
+        "Principal components",
+        "pca(z, 10)",
+        "svd(z)",
+        "np.linalg.svd(z)"
+      ],
+      [
+        "Test with covariates",
+        "association_test(m, y, {covariates: table})",
+        "lm(y ~ g + X)",
+        "QR of the covariates"
+      ],
+      [
+        "Q-Q plot",
+        "qq_plot(p)",
+        "ggplot2",
+        "matplotlib"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "How much each component holds",
+      "columns": [
+        "eigenvalue"
+      ]
+    },
+    {
+      "file": "coffee.csv",
+      "rows": "groups",
+      "what": "Coffee by ancestry",
+      "columns": [
+        "people",
+        "coffee"
+      ]
+    },
+    {
+      "file": "best.csv",
+      "rows": "variants",
+      "what": "The ten smallest p-values",
+      "columns": [
+        "beta",
+        "std_error",
+        "t",
+        "p_value"
+      ]
+    },
+    {
+      "file": "models.csv",
+      "rows": "models",
+      "what": "Without and with ancestry",
+      "columns": [
+        "below_5e_8",
+        "below_0_05",
+        "inflation"
+      ]
+    },
+    {
+      "file": "lead.csv",
+      "rows": "genotypes",
+      "what": "Coffee by genotype of the best variant",
+      "columns": [
+        "people",
+        "coffee"
+      ]
+    },
+    {
+      "file": "mixed.csv",
+      "rows": "groups",
+      "what": "Genotypes with one of each letter",
+      "columns": [
+        "place",
+        "chromosome",
+        "mixed"
+      ]
+    },
+    {
+      "file": "bins.csv",
+      "rows": "groups",
+      "what": "Quality by frequency and hair",
+      "columns": [
+        "quality",
+        "depth"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the tutorial prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "ancestry.svg",
+      "what": "250 people on the first two components",
+      "step": "What do the genotypes say about ancestry?",
+      "references": {
+        "ggplot2": "ancestry.svg",
+        "pandas-scipy": "ancestry.svg"
+      }
+    },
+    {
+      "file": "qq.svg",
+      "what": "Observed and expected p-values with ancestry in the model",
+      "step": "Test again, with ancestry in the model",
+      "references": {
+        "ggplot2": "qq.png",
+        "pandas-scipy": "qq.png"
+      }
+    },
+    {
+      "file": "manhattan.svg",
+      "what": "p-values along the genome with ancestry in the model",
+      "step": "Test again, with ancestry in the model",
+      "references": {
+        "ggplot2": "manhattan.png",
+        "pandas-scipy": "manhattan.png"
+      }
+    },
+    {
+      "file": "lead.svg",
+      "what": "Coffee by genotype of the best variant",
+      "step": "What is behind the best variant?",
+      "references": {
+        "ggplot2": "lead.svg",
+        "pandas-scipy": "lead.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "component": "Component",
+    "eigenvalue": "Eigenvalue",
+    "place": "Ancestry",
+    "people": "People",
+    "coffee": "Mean coffee",
+    "variant": "Variant",
+    "beta": "Change for each letter",
+    "std_error": "Standard error",
+    "t": "t",
+    "p_value": "p-value",
+    "model": "Model",
+    "below_5e_8": "p below 5e-8",
+    "below_0_05": "p below 0.05",
+    "inflation": "Inflation factor",
+    "alternate": "Alternate letters",
+    "group": "Group",
+    "chromosome": "Chromosome",
+    "mixed": "One of each letter",
+    "quality": "Quality",
+    "depth": "Depth",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the tutorial",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1.10",
+      "1.05",
+      "16%"
+    ]
+  }
+}

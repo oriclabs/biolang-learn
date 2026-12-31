@@ -1,0 +1,138 @@
+# People and genotypes: who is in a study, what was measured, and whose data can be trusted.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# What is in the file?
+# Everyone's genotypes, with the depth (DP), the quality (GQ) and the reads of each allele (AD).
+let study = read_genotypes("data/1kg.vcf.bgz", {fields: ["DP", "GQ", "AD"]})
+# What is known of each person, in the order of the genotypes.
+let everyone = read_tsv("data/1kg_annotations.txt")
+let people = left_join(table({Sample: study.samples}), everyone, "Sample")
+println(f"{nrow(study.variants)} variants, {len(study.samples)} people")
+println(study.variants |> take(5))
+let first = range(0, 5) |> map(|j| {
+    sample: study.samples[j], alternate: row(study.dosage, 0)[j], reference: row(study.AD[0], 0)[j], other: row(study.AD[1], 0)[j], depth: row(study.DP, 0)[j], quality: row(study.GQ, 0)[j]
+}) |> collect() |> table()
+println(first)
+write_csv(first, "first.csv")
+
+# Who are these people?
+let names = ["AFR", "AMR", "EAS", "EUR", "SAS"]
+let places = names |> map(|n| {
+    place: n, all: count_if(everyone["SuperPopulation"], |p| p == n), here: count_if(people["SuperPopulation"], |p| p == n)
+}) |> collect() |> table()
+println(places)
+write_csv(places, "places.csv")
+let summary = |who, x| {
+    let middle = mean(x)
+    {people: who, n: len(x), mean: middle, sd: sqrt(mean(x |> map(|v| (v - middle) ** 2) |> collect())), min: min(x), max: max(x), sum: sum(x)}
+}
+let coffee = table([summary("all", everyone["CaffeineConsumption"]), summary("with genotypes", people["CaffeineConsumption"])])
+println(coffee)
+write_csv(coffee, "coffee.csv")
+
+# Which letters change into which?
+let changes = study.variants |> mutate("change", |v| v.ref + ">" + v.alt) |> count_by("change") |> table() |> mutate("order", |r| 0 - r.count) |> arrange("order")
+let changes = table({change: changes["key"], variants: changes["count"]})
+println(changes)
+write_csv(changes, "changes.csv")
+
+# How deep was each genotype read?
+let depth_counts = range(0, 31) |> map(|_| 0) |> collect()
+for i in range(0, nrow(study.DP)) {
+    for d in row(study.DP, i) {
+        if d <= 30 { depth_counts[int(d)] = depth_counts[int(d)] + 1 }
+    }
+}
+let depth_table = table({depth: range(0, 31), genotypes: depth_counts})
+write_csv(depth_table, "depth.csv")
+draw(depth_table, {x: "depth", y: "genotypes", xlabel: "reads (DP)", layers: [{geom: "col"}]}, "depth.svg")
+
+# Whose data can be trusted?
+let known_mean = |numbers| mean(numbers |> filter(|x| !is_nan(x)))
+let calls = genotype_stats(study.dosage, {by: "sample"})["call_rate"]
+let depths = range(0, len(calls)) |> map(|j| known_mean(mat_col(study.DP, j))) |> collect()
+let kept = range(0, len(calls)) |> filter(|j| depths[j] >= 4 && calls[j] >= 0.97) |> collect()
+let qualities = range(0, len(calls)) |> map(|j| known_mean(mat_col(study.GQ, j))) |> collect()
+let quality = table({sample: study.samples, call_rate: calls, depth: depths, quality: qualities, kept: range(0, len(calls)) |> map(|j| if contains(kept, j) then "yes" else "no") |> collect()})
+let spread = ["call_rate", "depth", "quality"] |> map(|c| {
+    measure: c, least: min(quality[c]), quarter: quantile(quality[c], 0.25), median: median(quality[c]), three_quarters: quantile(quality[c], 0.75), most: max(quality[c])
+}) |> collect() |> table()
+println(spread)
+write_csv(spread, "spread.csv")
+draw(quality, {x: "call_rate", xlabel: "call rate", ylabel: "people", layers: [{geom: "histogram", binwidth: 0.0025}]}, "call-rate.svg")
+draw(quality, {x: "quality", xlabel: "mean quality (GQ)", ylabel: "people", layers: [{geom: "histogram", binwidth: 2}]}, "quality.svg")
+draw(quality, {x: "depth", y: "call_rate", color_by: "kept", palette: ["#c44e52", "#4c72b0"], xlabel: "mean depth", ylabel: "call rate", layers: [
+    {geom: "point"}, {geom: "vline", xintercept: 4, linetype: "dashed"}, {geom: "hline", yintercept: 0.97, linetype: "dashed"}
+]}, "depth-and-calls.svg")
+println(f"{len(kept)} of {len(calls)} people stay")
+write_csv(table({step: ["with genotypes", "depth of 4 or more", "and call rate of 0.97 or more"], people: [len(calls), count_if(depths, |d| d >= 4), len(kept)]}), "kept.csv")
+
+# Are these the numbers of the tutorial?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["people in the table", nrow(everyone), "3500"],
+    ["people with genotypes", len(study.samples), "284"],
+    ["AFR: all", places["all"][0], "1018"],
+    ["AFR: here", places["here"][0], "76"],
+    ["AMR: all", places["all"][1], "535"],
+    ["AMR: here", places["here"][1], "34"],
+    ["EAS: all", places["all"][2], "617"],
+    ["EAS: here", places["here"][2], "72"],
+    ["EUR: all", places["all"][3], "669"],
+    ["EUR: here", places["here"][3], "47"],
+    ["SAS: all", places["all"][4], "661"],
+    ["SAS: here", places["here"][4], "55"],
+    ["coffee, all: mean", coffee["mean"][0], "3.9837142857142855"],
+    ["coffee, all: sd", coffee["sd"][0], "1.70210556280707"],
+    ["coffee, all: min", coffee["min"][0], "-1.0"],
+    ["coffee, all: max", coffee["max"][0], "10.0"],
+    ["coffee, all: sum", coffee["sum"][0], "13943.0"],
+    ["coffee, here: mean", coffee["mean"][1], "4.415492957746479"],
+    ["coffee, here: sd", coffee["sd"][1], "1.57776342746592"],
+    ["coffee, here: min", coffee["min"][1], "0.0"],
+    ["coffee, here: max", coffee["max"][1], "9.0"],
+    ["coffee, here: sum", coffee["sum"][1], "1254.0"],
+    ["C>T", changes["variants"][0], "2418"],
+    ["G>A", changes["variants"][1], "2367"],
+    ["A>G", changes["variants"][2], "1929"],
+    ["T>C", changes["variants"][3], "1864"],
+    ["C>A", changes["variants"][4], "494"],
+    ["G>T", changes["variants"][5], "477"],
+    ["T>G", changes["variants"][6], "466"],
+    ["A>C", changes["variants"][7], "451"],
+    ["C>G", changes["variants"][8], "150"],
+    ["G>C", changes["variants"][9], "111"],
+    ["T>A", changes["variants"][10], "77"],
+    ["A>T", changes["variants"][11], "75"],
+    ["position 1", study.variants["pos"][0], "904165"],
+    ["position 2", study.variants["pos"][1], "909917"],
+    ["position 3", study.variants["pos"][2], "986963"],
+    ["position 4", study.variants["pos"][3], "1563691"],
+    ["position 5", study.variants["pos"][4], "1707740"],
+    ["genotype 1: reads", first["reference"][0], "4"],
+    ["genotype 1: depth", first["depth"][0], "4"],
+    ["genotype 1: quality", first["quality"][0], "12"],
+    ["genotype 2: reads", first["reference"][1], "8"],
+    ["genotype 2: depth", first["depth"][1], "8"],
+    ["genotype 2: quality", first["quality"][1], "24"],
+    ["genotype 3: reads", first["reference"][2], "8"],
+    ["genotype 3: depth", first["depth"][2], "8"],
+    ["genotype 3: quality", first["quality"][2], "23"],
+    ["genotype 4: reads", first["reference"][3], "7"],
+    ["genotype 4: depth", first["depth"][3], "7"],
+    ["genotype 4: quality", first["quality"][3], "21"],
+    ["genotype 5: reads", first["reference"][4], "5"],
+    ["genotype 5: depth", first["depth"][4], "5"],
+    ["genotype 5: quality", first["quality"][4], "15"],
+    ["people kept", len(kept), "250"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the tutorial")
