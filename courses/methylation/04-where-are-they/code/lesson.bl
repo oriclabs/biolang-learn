@@ -1,0 +1,164 @@
+# Where are they? Genes, promoters and islands around the sites that differ.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# Sites with enough reads: how many of them say methylated (a C was read) and how many say not (a T).
+let read_calls = |name, least| read_tsv(f"data/{name}.myCpG.txt") |> filter(|r| r.coverage >= least)
+    |> mutate("cs", |r| floor(r.coverage * r.freqC / 100 + 0.5)) |> mutate("ts", |r| floor(r.coverage * r.freqT / 100 + 0.5))
+let names = ["test1", "test2", "control1", "control2"]
+# Sites that all four samples have, each with its place and strand.
+let samples = names |> map(|n| read_calls(n, 10)) |> collect()
+let by_site = samples |> map(|s| {
+    let r = {}
+    for x in s { r[x.chrBase + x.strand] = x }
+    r
+}) |> collect()
+let shared = samples[0] |> filter(|x| all(by_site, |s| has_key(s, x.chrBase + x.strand))) |> arrange("base")
+let keys = shared |> map(|x| x.chrBase + x.strand) |> collect()
+let calls = keys |> map(|k| by_site |> map(|s| s[k]) |> collect()) |> collect()
+# The logarithm of the chance of these reads if a share of them is methylated.
+let likelihood = |t, share| sum(range(0, 4) |> map(|i| {
+    let [c, n, s] = [t["cs"][i], t["n"][i], share[i]]
+    (if c == 0 then 0.0 else c * log(s)) + (if c == n then 0.0 else (n - c) * log(1 - s))
+}) |> collect())
+# Is a model with the group better than one without? Each site is a small table of four samples.
+let group = [1, 1, 0, 0]
+let test_site = |four| {
+    let t = table({cs: four |> map(|x| x.cs) |> collect(), n: four |> map(|x| x.cs + x.ts) |> collect(), group: group})
+    let [a, b] = [sum(slice(t["cs"], 0, 2)) / sum(slice(t["n"], 0, 2)), sum(slice(t["cs"], 2)) / sum(slice(t["n"], 2))]
+    let gain = likelihood(t, [a, a, b, b]) - likelihood(t, range(0, 4) |> map(|_| sum(t["cs"]) / sum(t["n"])) |> collect())
+    {difference: 100 * (a - b), chi2: max([2 * gain, 0]), p: pchisq(max([2 * gain, 0]), 1, {tail: "upper"})}
+}
+let results = calls |> map(test_site) |> collect() |> table() |> mutate("site", keys) |> mutate("base", shared["base"])
+# The share of sites without a difference, as the guide estimates it.
+let unchanged = 0.592173
+let results = results |> mutate("q", p_adjust(results["p"], "bh") |> map(|q| q * unchanged) |> collect())
+
+# Take the sites that differ
+let hits = results |> filter(|r| r.q < 0.01 && abs(r.difference) > 25) |> arrange("base")
+println(f"{nrow(hits)} sites")
+
+# Which parts of genes are they in?
+let genes = read_tsv("data/refseq.hg18.bed.txt", {header: false}) |> filter(|g| g.col1 == "chr21")
+let everywhere = read_tsv("data/refseq.hg18.bed.txt", {header: false})
+let whole = |text| split(text, ",") |> filter(|x| x != "") |> map(|x| int(x)) |> collect()
+let exons_of = |g| {
+    let [sizes, starts] = [whole(g.col11), whole(g.col12)]
+    range(0, len(sizes)) |> map(|i| [g.col2 + starts[i] + 1, g.col2 + starts[i] + sizes[i]]) |> collect()
+}
+let introns_of = |g| {
+    let e = exons_of(g)
+    range(0, len(e) - 1) |> map(|i| [e[i][1] + 1, e[i + 1][0] - 1]) |> collect()
+}
+let start_of = |g| if g.col6 == "+" then g.col2 else g.col3
+let promoters = genes |> map(|g| [start_of(g) - 1000, start_of(g) + 1000]) |> collect()
+let exons = genes |> flat_map(exons_of) |> collect()
+let introns = genes |> flat_map(introns_of) |> collect()
+let inside = |places, base| any(places, |p| base >= p[0] && base <= p[1])
+let where_is = hits["base"] |> map(|b| [inside(promoters, b), inside(exons, b), inside(introns, b)]) |> collect()
+let part = |test| 100 * count_if(where_is, test) / len(where_is)
+let overlap = table({part: ["promoter", "exon", "intron", "neither"],
+    any: [part(|w| w[0]), part(|w| w[1]), part(|w| w[2]), part(|w| !w[0] && !w[1] && !w[2])],
+    first: [part(|w| w[0]), part(|w| !w[0] && w[1]), part(|w| !w[0] && !w[1] && w[2]), part(|w| !w[0] && !w[1] && !w[2])]})
+println(overlap)
+write_csv(overlap, "genes.csv")
+draw(overlap, {x: "part", y: "first", x_levels: ["promoter", "exon", "intron", "neither"], xlabel: "", ylabel: "sites that differ (%)", layers: [{geom: "col"}]}, "genes.svg")
+let touched = |places| count_if(places, |p| any(hits["base"], |b| b >= p[0] && b <= p[1]))
+let exons_hit = touched(exons) / sum(everywhere |> map(|g| len(exons_of(g))) |> collect())
+let introns_hit = touched(introns) / sum(everywhere |> map(|g| len(introns_of(g))) |> collect())
+
+# How far is the next gene start?
+let starts = genes |> map(|g| {gene: g.col4, strand: g.col6, start: start_of(g)}) |> collect()
+# Both ends are counted, so a site on the start itself has distance 1.
+let near = hits |> map(|h| {
+    let distances = starts |> map(|s| abs(h.base - s.start) + 1) |> collect()
+    {site: h.site, distance: min(distances)}
+}) |> collect() |> table()
+println(near |> take(6))
+write_csv(near, "nearest.csv")
+let distances = near["distance"]
+draw(near |> mutate("steps", |r| log10(r.distance)), {x: "steps", xlabel: "log10 of the distance to a gene start", ylabel: "sites that differ", layers: [{geom: "histogram", binwidth: 0.25}]}, "distances.svg")
+
+# Are they in CpG islands?
+let islands = read_tsv("data/cpgi.hg18.bed.txt", {header: false}) |> filter(|i| i.col1 == "chr21") |> map(|i| [i.col2 + 1, i.col3]) |> collect()
+let place_of = |base| if inside(islands, base) then "island" else (if any(islands, |i| base >= i[0] - 2000 && base <= i[1] + 2000) then "shore" else "elsewhere")
+let count_places = |bases| {
+    let own = bases |> map(place_of) |> collect()
+    ["island", "shore", "elsewhere"] |> map(|n| 100 * count_if(own, |o| o == n) / len(own)) |> collect()
+}
+let island_table = table({place: ["island", "shore", "elsewhere"], differ: count_places(hits["base"]), all: count_places(results["base"]),
+    more: count_places((hits |> filter(|h| h.difference > 0))["base"]), less: count_places((hits |> filter(|h| h.difference < 0))["base"])})
+println(island_table)
+write_csv(island_table, "islands.csv")
+let bars = ["differ", "all"] |> flat_map(|k| range(0, 3) |> map(|i| {place: island_table["place"][i], sites: if k == "differ" then "sites that differ" else "all sites", percent: island_table[k][i]}) |> collect()) |> collect() |> table()
+draw(bars, {x: "place", y: "percent", fill_by: "sites", x_levels: ["island", "shore", "elsewhere"], xlabel: "", ylabel: "sites (%)", layers: [{geom: "col", position: "dodge"}]}, "islands.svg")
+
+# How methylated is each promoter?
+let sites = samples[0]
+let unique_promoters = promoters |> map(|p| str(p[0])) |> collect() |> unique() |> map(|s| int(s)) |> collect() |> sort()
+let covered = unique_promoters |> map(|a| {
+    let own = sites |> filter(|x| x.base >= a && x.base <= a + 2000)
+    {from: a, sites: nrow(own), reads: sum(own["coverage"]), cs: sum(own["cs"]), ts: sum(own["ts"])}
+}) |> collect() |> filter(|p| p.sites > 0) |> table()
+println(covered |> take(6))
+write_csv(covered, "promoters.csv")
+
+# Are these the numbers of the guide?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["sites that differ", nrow(hits), "133"],
+    ["promoter: any overlap (%)", overlap["any"][0], "27.82"],
+    ["exon: any overlap (%)", overlap["any"][1], "15.04"],
+    ["intron: any overlap (%)", overlap["any"][2], "34.59"],
+    ["neither: any overlap (%)", overlap["any"][3], "57.14"],
+    ["promoter: first that fits (%)", overlap["first"][0], "27.82"],
+    ["exon: first that fits (%)", overlap["first"][1], "0.00"],
+    ["intron: first that fits (%)", overlap["first"][2], "15.04"],
+    ["neither: first that fits (%)", overlap["first"][3], "57.14"],
+    ["exons with a site (%)", 100 * exons_hit, "0.03"],
+    ["introns with a site (%)", 100 * introns_hit, "0.17"],
+    ["site 1: distance to a start", near["distance"][0], "106111"],
+    ["site 2: distance to a start", near["distance"][1], "106098"],
+    ["site 3: distance to a start", near["distance"][2], "106092"],
+    ["site 4: distance to a start", near["distance"][3], "105919"],
+    ["site 5: distance to a start", near["distance"][4], "85265"],
+    ["site 6: distance to a start", near["distance"][5], "68287"],
+    ["distances: smallest", min(distances), "5"],
+    ["distances: first quartile", quantile(distances, 0.25), "828"],
+    ["distances: median", median(distances), "45158"],
+    ["distances: mean", mean(distances), "52034"],
+    ["distances: third quartile", quantile(distances, 0.75), "94644"],
+    ["distances: largest", max(distances), "313528"],
+    ["promoter 1: start", covered["from"][0], "10011791"],
+    ["promoter 1: reads", covered["reads"][0], "7953"],
+    ["promoter 1: C", covered["cs"][0], "6662"],
+    ["promoter 1: T", covered["ts"][0], "1290"],
+    ["promoter 2: start", covered["from"][1], "10119796"],
+    ["promoter 2: reads", covered["reads"][1], "1725"],
+    ["promoter 2: C", covered["cs"][1], "1171"],
+    ["promoter 2: T", covered["ts"][1], "554"],
+    ["promoter 3: start", covered["from"][2], "10119808"],
+    ["promoter 3: reads", covered["reads"][2], "1725"],
+    ["promoter 3: C", covered["cs"][2], "1171"],
+    ["promoter 3: T", covered["ts"][2], "554"],
+    ["promoter 4: start", covered["from"][3], "13903368"],
+    ["promoter 4: reads", covered["reads"][3], "10"],
+    ["promoter 4: C", covered["cs"][3], "10"],
+    ["promoter 4: T", covered["ts"][3], "0"],
+    ["promoter 5: start", covered["from"][4], "14273636"],
+    ["promoter 5: reads", covered["reads"][4], "282"],
+    ["promoter 5: C", covered["cs"][4], "220"],
+    ["promoter 5: T", covered["ts"][4], "62"],
+    ["promoter 6: start", covered["from"][5], "14509336"],
+    ["promoter 6: reads", covered["reads"][5], "1058"],
+    ["promoter 6: C", covered["cs"][5], "55"],
+    ["promoter 6: T", covered["ts"][5], "1003"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the guide")

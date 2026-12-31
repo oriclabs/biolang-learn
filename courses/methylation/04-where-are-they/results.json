@@ -1,0 +1,291 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "2f957b457764b66c",
+      "seconds": 0.4,
+      "output": "133 sites\nTable: 4 rows x 3 cols\n part     | any                | first             \n <str>    | <dbl>              | <dbl>             \n ---------+--------------------+-------------------\n promoter | 27.81954887218045  | 27.81954887218045 \n exon     | 15.037593984962406 | 0.0               \n intron   | 34.58646616541353  | 15.037593984962406\n neither  | 57.142857142857146 | 57.142857142857146\n\nTable: 6 rows x 2 cols\n site           | distance\n <str>          | <int>   \n ---------------+---------\n chr21.9906681F | 106111  \n chr21.9906694F | 106098  \n chr21.9906700F | 106092  \n chr21.9906873F | 105919  \n chr21.9927527F | 85265   \n chr21.9944505F | 68287   \n\nTable: 3 rows x 5 cols\n place     | differ             | all               | more               | less              \n <str>     | <dbl>              | <dbl>             | <dbl>              | <dbl>             \n ----------+--------------------+-------------------+--------------------+-------------------\n island    | 48.87218045112782  | 53.79023883696781 | 86.66666666666667  | 0.0               \n shore     | 6.7669172932330826 | 11.42263759086189 | 2.6666666666666665 | 12.068965517241379\n elsewhere | 44.3609022556391   | 34.7871235721703  | 10.666666666666666 | 87.93103448275862 \n\nTable: 6 rows x 5 cols\n from     | sites | reads | cs    | ts   \n <int>    | <int> | <int> | <int> | <int>\n ---------+-------+-------+-------+------\n 10011791 | 81    | 7953  | 6662  | 1290 \n 10119796 | 12    | 1725  | 1171  | 554  \n 10119808 | 12    | 1725  | 1171  | 554  \n 13903368 | 1     | 10    | 10    | 0    \n 14273636 | 9     | 282   | 220   | 62   \n 14509336 | 17    | 1058  | 55    | 1003 \n\nTable: 47 rows x 4 cols\n number                        | computed            | printed | agrees\n <str>                         | <dbl>               | <str>   | <bool>\n ------------------------------+---------------------+---------+-------\n sites that differ             | 133                 | 133     | true  \n promoter: any overlap (%)     | 27.81954887218045   | 27.82   | true  \n exon: any overlap (%)         | 15.037593984962406  | 15.04   | true  \n intron: any overlap (%)       | 34.58646616541353   | 34.59   | true  \n neither: any overlap (%)      | 57.142857142857146  | 57.14   | true  \n promoter: first that fits (%) | 27.81954887218045   | 27.82   | true  \n exon: first that fits (%)     | 0.0                 | 0.00    | true  \n intron: first that fits (%)   | 15.037593984962406  | 15.04   | true  \n neither: first that fits (%)  | 57.142857142857146  | 57.14   | true  \n exons with a site (%)         | 0.02679049830326844 | 0.03    | true  \n introns with a site (%)       | 0.1704687891702181  | 0.17    | true  \n site 1: distance to a start   | 106111              | 106111  | true  \n site 2: distance to a start   | 106098              | 106098  | true  \n site 3: distance to a start   | 106092              | 106092  | true  \n site 4: distance to a start   | 105919              | 105919  | true  \n site 5: distance to a start   | 85265               | 85265   | true  \n site 6: distance to a start   | 68287               | 68287   | true  \n distances: smallest           | 5                   | 5       | true  \n distances: first quartile     | 828.0               | 828     | true  \n distances: median             | 45158.0             | 45158   | true  \n # 27 more rows\n47 of 47 as printed in the guide",
+      "tables": "69232268bfe7db6c"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "b86ff1b056e18617",
+      "seconds": 1.7,
+      "output": "133 sites",
+      "tables": "a35b6e76362c38d4"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "47a14ced5c811523",
+      "seconds": 1.8,
+      "output": "133 sites",
+      "tables": "9627cdec9f989a8f"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "genes.csv",
+        "column": "any",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.02719765060971e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "first",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 7.460698725481052e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "nearest.csv",
+        "column": "distance",
+        "rows": 133,
+        "same": 133,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "islands.csv",
+        "column": "differ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.9375909940038887e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "islands.csv",
+        "column": "all",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.3209510705347037e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "islands.csv",
+        "column": "more",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.332267629550186e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "islands.csv",
+        "column": "less",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6161364185916005e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "promoters.csv",
+        "column": "sites",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "promoters.csv",
+        "column": "reads",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "promoters.csv",
+        "column": "cs",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "promoters.csv",
+        "column": "ts",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "genes.csv",
+        "column": "any",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.2434497875801752e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "first",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.2434497875801752e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "nearest.csv",
+        "column": "distance",
+        "rows": 133,
+        "same": 133,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "islands.csv",
+        "column": "differ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "islands.csv",
+        "column": "all",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "islands.csv",
+        "column": "more",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6653345369377346e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "islands.csv",
+        "column": "less",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "promoters.csv",
+        "column": "sites",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "promoters.csv",
+        "column": "reads",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "promoters.csv",
+        "column": "cs",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "promoters.csv",
+        "column": "ts",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "genes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/genes.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-genes.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-genes.svg"
+      }
+    },
+    "distances.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/distances.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-distances.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-distances.svg"
+      }
+    },
+    "islands.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/islands.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-islands.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-islands.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "07750499faef2012"
+  },
+  "problems": []
+}

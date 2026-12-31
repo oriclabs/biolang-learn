@@ -1,0 +1,153 @@
+# Which sites differ? A test for each site, a correction for many tests, and what replicates have to say.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# Sites with enough reads: how many of them say methylated (a C was read) and how many say not (a T).
+let read_calls = |name, least| read_tsv(f"data/{name}.myCpG.txt") |> filter(|r| r.coverage >= least)
+    |> mutate("cs", |r| floor(r.coverage * r.freqC / 100 + 0.5)) |> mutate("ts", |r| floor(r.coverage * r.freqT / 100 + 0.5))
+let names = ["test1", "test2", "control1", "control2"]
+# Sites that all four samples have, each with its place and strand.
+let samples = names |> map(|n| read_calls(n, 10)) |> collect()
+let by_site = samples |> map(|s| {
+    let r = {}
+    for x in s { r[x.chrBase + x.strand] = x }
+    r
+}) |> collect()
+let shared = samples[0] |> filter(|x| all(by_site, |s| has_key(s, x.chrBase + x.strand))) |> arrange("base")
+let keys = shared |> map(|x| x.chrBase + x.strand) |> collect()
+let calls = keys |> map(|k| by_site |> map(|s| s[k]) |> collect()) |> collect()
+
+# Test one site
+# The logarithm of the chance of these reads if a share of them is methylated.
+let likelihood = |t, share| sum(range(0, 4) |> map(|i| {
+    let [c, n, s] = [t["cs"][i], t["n"][i], share[i]]
+    (if c == 0 then 0.0 else c * log(s)) + (if c == n then 0.0 else (n - c) * log(1 - s))
+}) |> collect())
+# Is a model with the group better than one without? Each site is a small table of four samples.
+let group = [1, 1, 0, 0]
+let test_site = |four| {
+    let t = table({cs: four |> map(|x| x.cs) |> collect(), n: four |> map(|x| x.cs + x.ts) |> collect(), group: group})
+    let [a, b] = [sum(slice(t["cs"], 0, 2)) / sum(slice(t["n"], 0, 2)), sum(slice(t["cs"], 2)) / sum(slice(t["n"], 2))]
+    let gain = likelihood(t, [a, a, b, b]) - likelihood(t, range(0, 4) |> map(|_| sum(t["cs"]) / sum(t["n"])) |> collect())
+    {difference: 100 * (a - b), chi2: max([2 * gain, 0]), p: pchisq(max([2 * gain, 0]), 1, {tail: "upper"})}
+}
+let example = calls[4] |> table() |> select("chrBase", "cs", "ts") |> mutate("sample", names)
+println(example)
+println(test_site(calls[4]))
+# The same test by a logistic regression, which can hold more than the group.
+let four = table({cs: example["cs"], n: range(0, 4) |> map(|i| example["cs"][i] + example["ts"][i]) |> collect(), group: group})
+let model = glm("cs ~ group", four, {family: "binomial", trials: "n"})
+println(pchisq(model.null_deviance - model.deviance, 1, {tail: "upper"}))
+
+# Test all sites
+let results = calls |> map(test_site) |> collect() |> table() |> mutate("site", keys) |> mutate("base", shared["base"])
+# The share of sites without a difference, as the guide estimates it.
+let unchanged = 0.592173
+let results = results |> mutate("q", p_adjust(results["p"], "bh") |> map(|q| q * unchanged) |> collect())
+println(results |> select("site", "difference", "p", "q") |> take(5))
+write_csv(results |> arrange("p") |> take(20) |> select("site", "difference", "p", "q"), "best.csv")
+let by_rule = |label, q| {rule: label, more: count_if(range(0, len(q)), |i| q[i] < 0.01 && results["difference"][i] >= 25), less: count_if(range(0, len(q)), |i| q[i] < 0.01 && results["difference"][i] <= -25)}
+let rules = [by_rule("p below 0.01", results["p"]), by_rule("adjusted p below 0.01", p_adjust(results["p"], "bh")), by_rule("q below 0.01, as in the guide", results["q"])] |> table()
+println(rules)
+write_csv(rules, "rules.csv")
+let [more, less] = [rules["more"][2], rules["less"][2]]
+let drawn = results |> mutate("height", |r| 0 - log10(max([r.q, 1e-60]))) |> mutate("kind", |r| if r.q < 0.01 && r.difference >= 25 then "more" else (if r.q < 0.01 && r.difference <= -25 then "less" else "neither"))
+draw(drawn, {x: "difference", y: "height", color_by: "kind", palette: ["#4c72b0", "#c44e52", "#999999"], xlabel: "difference in methylation (%)", ylabel: "-log10 q", layers: [{geom: "point"}]}, "volcano.svg")
+
+# Do the replicates agree?
+let checked_sites = calls |> map(|four| {
+    let [a, b] = [(four[0].cs + four[1].cs) / (four[0].cs + four[0].ts + four[1].cs + four[1].ts), (four[2].cs + four[3].cs) / (four[2].cs + four[2].ts + four[3].cs + four[3].ts)]
+    let expected = [a, a, b, b]
+    # How much further apart than chance allows the two samples of a group are: 1 is as expected.
+    let scatter = sum(range(0, 4) |> map(|i| {
+        let [n, s] = [four[i].cs + four[i].ts, expected[i]]
+        if s == 0 || s == 1 then 0.0 else (four[i].cs - n * s) ** 2 / (n * s * (1 - s))
+    }) |> collect()) / 2
+    let chi = test_site(four).chi2
+    {scatter: scatter, strict: pf(chi / max([scatter, 1]), 1, 2, {tail: "upper"})}
+}) |> collect() |> table()
+let scatter = checked_sites["scatter"]
+let agreement = table({what: ["sites", "scatter above 1", "scatter above 4", "median scatter"], value: [len(scatter), count_if(scatter, |s| s > 1), count_if(scatter, |s| s > 4), median(scatter)]})
+println(agreement)
+write_csv(agreement, "agreement.csv")
+let strict = table({rule: ["p below 0.01 without a correction", "p below 0.01 with the scatter of replicates"], sites: [count_if(results["p"], |p| p < 0.01), count_if(checked_sites["strict"], |p| p < 0.01)]})
+println(strict)
+write_csv(strict, "strict.csv")
+
+# Look at windows instead of sites
+let window_of = |base| floor((base - 1) / 1000) * 1000 + 1
+let windows = |name| read_calls(name, 3) |> mutate("start", |r| window_of(r.base)) |> group_by("start") |> summarize(|start, rows| {
+    start: int(start), sites: nrow(rows), reads: sum(rows["coverage"]), cs: sum(rows["cs"]), ts: sum(rows["ts"])
+}) |> filter(|w| w.sites >= 10) |> arrange("start")
+let one = windows("test1")
+println(one |> take(3))
+let tables = names |> map(windows) |> collect()
+let summary = range(0, 4) |> map(|i| {sample: names[i], windows: nrow(tables[i]), sites: sum(tables[i]["sites"]), share: 100 * sum(tables[i]["cs"]) / (sum(tables[i]["cs"]) + sum(tables[i]["ts"]))}) |> collect() |> table()
+println(summary)
+write_csv(summary, "windows.csv")
+let all_four = one["start"] |> filter(|s| all(tables, |t| contains(t["start"], s))) |> collect()
+let window_tests = all_four |> map(|s| {
+    let t = test_site(tables |> map(|w| w[index_of(w["start"], s)]) |> collect())
+    {start: s, difference: t.difference, p: t.p}
+}) |> collect() |> table()
+println(window_tests |> arrange("p") |> take(5))
+write_csv(window_tests, "window-tests.csv")
+
+# Are these the numbers of the guide?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["site 1: p", results["p"][0], "0.00990814"],
+    ["site 1: q", results["q"][0], "0.0215658"],
+    ["site 1: difference", results["difference"][0], "-7.012107"],
+    ["site 2: p", results["p"][1], "0.94735455"],
+    ["site 2: q", results["q"][1], "0.5921730"],
+    ["site 2: difference", results["difference"][1], "0.209136"],
+    ["site 3: p", results["p"][2], "0.04160449"],
+    ["site 3: q", results["q"][2], "0.0697808"],
+    ["site 3: difference", results["difference"][2], "-4.111581"],
+    ["site 4: p", results["p"][3], "0.21065168"],
+    ["site 4: q", results["q"][3], "0.2594531"],
+    ["site 4: difference", results["difference"][3], "-7.346369"],
+    ["site 5: p", results["p"][4], "0.00157650"],
+    ["site 5: q", results["q"][4], "0.0043222"],
+    ["site 5: difference", results["difference"][4], "18.817505"],
+    ["site 959: p", results["p"][958], "0.0390193"],
+    ["site 959: q", results["q"][958], "0.0660275"],
+    ["site 959: difference", results["difference"][958], "-6.52174"],
+    ["site 960: p", results["p"][959], "0.2371789"],
+    ["site 960: q", results["q"][959], "0.2829587"],
+    ["site 960: difference", results["difference"][959], "2.17391"],
+    ["site 961: p", results["p"][960], "0.0241291"],
+    ["site 961: q", results["q"][960], "0.0446546"],
+    ["site 961: difference", results["difference"][960], "-8.33333"],
+    ["site 962: p", results["p"][961], "0.7528367"],
+    ["site 962: q", results["q"][961], "0.5921730"],
+    ["site 962: difference", results["difference"][961], "1.45455"],
+    ["site 963: p", results["p"][962], "0.3904234"],
+    ["site 963: q", results["q"][962], "0.3960455"],
+    ["site 963: difference", results["difference"][962], "3.38765"],
+    ["more methylated", more, "75"],
+    ["more methylated: percent", 100 * more / nrow(results), "7.788162"],
+    ["less methylated", less, "59"],
+    ["less methylated: percent", 100 * less / nrow(results), "6.126687"],
+    ["window 1: start", one["start"][0], "9906001"],
+    ["window 1: reads", one["reads"][0], "970"],
+    ["window 1: C", one["cs"][0], "604"],
+    ["window 1: T", one["ts"][0], "366"],
+    ["window 2: start", one["start"][1], "10011001"],
+    ["window 2: reads", one["reads"][1], "2461"],
+    ["window 2: C", one["cs"][1], "2169"],
+    ["window 2: T", one["ts"][1], "292"],
+    ["window 3: start", one["start"][2], "10012001"],
+    ["window 3: reads", one["reads"][2], "4932"],
+    ["window 3: C", one["cs"][2], "4175"],
+    ["window 3: T", one["ts"][2], "756"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the guide")

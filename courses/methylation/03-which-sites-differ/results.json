@@ -1,0 +1,281 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "0bb6a74b9a884c49",
+      "seconds": 0.1,
+      "output": "Table: 4 rows x 4 cols\n chrBase       | cs    | ts    | sample  \n <str>         | <int> | <int> | <str>   \n --------------+-------+-------+---------\n chr21.9906616 | 52    | 16    | test1   \n chr21.9906616 | 104   | 7     | test2   \n chr21.9906616 | 14    | 9     | control1\n chr21.9906616 | 27    | 10    | control2\n\n{chi2: 9.986993679723724, difference: 18.81750465549348, p: 0.0015764977469575057}\n0.0015764977469575113\nTable: 5 rows x 4 cols\n site           | difference          | p                     | q                   \n <str>          | <dbl>               | <dbl>                 | <dbl>               \n ---------------+---------------------+-----------------------+---------------------\n chr21.9853296F | -7.012106537530272  | 0.009908141692361198  | 0.021565811575367005\n chr21.9853326F | 0.20913593835992783 | 0.9473545541119149    | 0.592173            \n chr21.9860126F | -4.111581173982026  | 0.041604489276872963  | 0.06978083583852118 \n chr21.9906604F | -7.346368715083795  | 0.21065168043802673   | 0.2594530772576816  \n chr21.9906616F | 18.81750465549348   | 0.0015764977469575057 | 0.004322200492777074\n\nTable: 3 rows x 3 cols\n rule                          | more  | less \n <str>                         | <int> | <int>\n ------------------------------+-------+------\n p below 0.01                  | 77    | 61   \n adjusted p below 0.01         | 73    | 57   \n q below 0.01, as in the guide | 75    | 59   \n\nTable: 4 rows x 2 cols\n what            | value             \n <str>           | <dbl>             \n ----------------+-------------------\n sites           | 963               \n scatter above 1 | 492               \n scatter above 4 | 191               \n median scatter  | 1.0496269122406776\n\nTable: 2 rows x 2 cols\n rule                                     | sites\n <str>                                    | <int>\n -----------------------------------------+------\n p below 0.01 without a correction        | 262  \n p below 0.01 with the scatter of replic~ | 0    \n\nTable: 3 rows x 5 cols\n start    | sites | reads | cs    | ts   \n <int>    | <int> | <int> | <int> | <int>\n ---------+-------+-------+-------+------\n 9906001  | 30    | 970   | 604   | 366  \n 10011001 | 15    | 2461  | 2169  | 292  \n 10012001 | 60    | 4932  | 4175  | 756  \n\nTable: 4 rows x 4 cols\n sample   | windows | sites | share             \n <str>    | <int>   | <int> | <dbl>             \n ---------+---------+-------+-------------------\n test1    | 35      | 1357  | 38.39004426298692 \n test2    | 46      | 1170  | 54.91787893007977 \n control1 | 48      | 1582  | 49.221802208941355\n control2 | 39      | 960   | 47.007895453307924\n\nTable: 5 rows x 3 cols\n start    | difference         | p         \n <int>    | <dbl>              | <dbl>     \n ---------+--------------------+-----------\n 13999001 | 30.220026158797193 | 9.033e-197\n 18539001 | 25.80364851379685  | 4.55e-171 \n 10011001 | 25.799426633767986 | 2.021e-65 \n 10012001 | 16.40283653640561  | 1.328e-55 \n 13991001 | 34.20621931260229  | 2.264e-37 \n\nTable: 46 rows x 4 cols\n number               | computed              | printed    | agrees\n <str>                | <dbl>                 | <str>      | <bool>\n ---------------------+-----------------------+------------+-------\n site 1: p            | 0.009908141692361198  | 0.00990814 | true  \n site 1: q            | 0.021565811575367005  | 0.0215658  | true  \n site 1: difference   | -7.012106537530272    | -7.012107  | true  \n site 2: p            | 0.9473545541119149    | 0.94735455 | true  \n site 2: q            | 0.592173              | 0.5921730  | true  \n site 2: difference   | 0.20913593835992783   | 0.209136   | true  \n site 3: p            | 0.041604489276872963  | 0.04160449 | true  \n site 3: q            | 0.06978083583852118   | 0.0697808  | true  \n site 3: difference   | -4.111581173982026    | -4.111581  | true  \n site 4: p            | 0.21065168043802673   | 0.21065168 | true  \n site 4: q            | 0.2594530772576816    | 0.2594531  | true  \n site 4: difference   | -7.346368715083795    | -7.346369  | true  \n site 5: p            | 0.0015764977469575057 | 0.00157650 | true  \n site 5: q            | 0.004322200492777074  | 0.0043222  | true  \n site 5: difference   | 18.81750465549348     | 18.817505  | true  \n site 959: p          | 0.03901932795309214   | 0.0390193  | true  \n site 959: q          | 0.06602748774410584   | 0.0660275  | true  \n site 959: difference | -6.521739130434778    | -6.52174   | true  \n site 960: p          | 0.2371789155984132    | 0.2371789  | true  \n site 960: q          | 0.2829587130484367    | 0.2829587  | true  \n # 26 more rows\n46 of 46 as printed in the guide",
+      "tables": "c12aa08d675fb0e0"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "f7ce179f6cec0778",
+      "seconds": 2.1,
+      "output": "difference         chi2            p \n18.817504655  9.986993680  0.001576498",
+      "tables": "419843a643e1fe24"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "6c5b4aad880af000",
+      "seconds": 2.1,
+      "output": "difference      chi2         p   scatter\n0   18.817505  9.986994  0.001576  6.065125",
+      "tables": "be1e91b710af8493"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "best.csv",
+        "column": "difference",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 5.818853963346665e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "p",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 2.190779911664196e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "q",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 2.013052715933136e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "rules.csv",
+        "column": "more",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rules.csv",
+        "column": "less",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "agreement.csv",
+        "column": "value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "strict.csv",
+        "column": "sites",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "windows.csv",
+        "column": "windows",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "windows.csv",
+        "column": "sites",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "windows.csv",
+        "column": "share",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.552554700582807e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "window-tests.csv",
+        "column": "difference",
+        "rows": 27,
+        "same": 27,
+        "share": 1,
+        "typical": 7.797411789761627e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "window-tests.csv",
+        "column": "p",
+        "rows": 27,
+        "same": 27,
+        "share": 1,
+        "typical": 2.6305612241282373e-13,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "best.csv",
+        "column": "difference",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "p",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 3.6550229194539026e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "best.csv",
+        "column": "q",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 4.0999177351500806e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "rules.csv",
+        "column": "more",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rules.csv",
+        "column": "less",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "agreement.csv",
+        "column": "value",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "strict.csv",
+        "column": "sites",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "windows.csv",
+        "column": "windows",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "windows.csv",
+        "column": "sites",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "windows.csv",
+        "column": "share",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "window-tests.csv",
+        "column": "difference",
+        "rows": 27,
+        "same": 27,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "window-tests.csv",
+        "column": "p",
+        "rows": 27,
+        "same": 27,
+        "share": 1,
+        "typical": 1.0003349826356339e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "volcano.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/volcano.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-volcano.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-volcano.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "c7ebaa9b11a4d6f3"
+  },
+  "problems": []
+}

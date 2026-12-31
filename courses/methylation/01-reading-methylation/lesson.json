@@ -1,0 +1,242 @@
+{
+  "schema": 3,
+  "id": "methylation-reading-methylation",
+  "type": "lesson",
+  "title": "Reading methylation",
+  "summary": "From counts of C and T in bisulfite sequencing to the share of methylated DNA at each site, in four samples.",
+  "category": "Statistics",
+  "tags": [
+    "Methylation",
+    "Bisulfite sequencing",
+    "Statistics"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "methylation",
+    "title": "DNA methylation",
+    "order": 1
+  },
+  "source": {
+    "title": "methylKit: User Guide",
+    "authors": "Altuna Akalin and others",
+    "url": "https://bioconductor.org/packages/release/bioc/vignettes/methylKit/inst/doc/methylKit.html",
+    "licence": "Artistic-2.0",
+    "licenceUrl": "https://opensource.org/license/artistic-2-0",
+    "changed": "The lesson follows a part of the guide: the same data, limits and comparisons in the same order. The exercises are ours, and so are the steps that say so. The text and all the code are ours, and the numbers the guide prints for these steps are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/test1.myCpG.txt",
+      "title": "Calls of the first test sample",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/test1.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 89437,
+      "sha256": "f823f0eebd6ec44994c28882c1b7d16ea21eaf32ee49c93a1a149c5096b5b54e"
+    },
+    {
+      "path": "data/test2.myCpG.txt",
+      "title": "Calls of the second test sample",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/test2.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 93574,
+      "sha256": "23a2f3e746a06de4b80a24349ba36aef61a5a81c4232cd01a794bff181d54d29"
+    },
+    {
+      "path": "data/control1.myCpG.txt",
+      "title": "Calls of the first control",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/control1.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 111285,
+      "sha256": "49f51ccc456330138ee3369e52935dd64d5680ad40c103567fffe8eabcfcc55a"
+    },
+    {
+      "path": "data/control2.myCpG.txt",
+      "title": "Calls of the second control",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/control2.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 79413,
+      "sha256": "a5035d47811e8eed891b8e2aea6bce31445f7020a20f2ce6914134f50bb5f3a1"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the guide",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the guide",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Read a table",
+        "read_tsv(file)",
+        "read.delim(file)",
+        "pd.read_csv(file, sep=\"\\t\")"
+      ],
+      [
+        "Quantile",
+        "quantile(x, 0.999)",
+        "quantile(x, 0.999)",
+        "x.quantile(0.999)"
+      ],
+      [
+        "One picture for each sample",
+        "facet_by: \"sample\"",
+        "facet_wrap(~sample)",
+        "plt.subplot()"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "Sites and reads of each sample",
+      "columns": [
+        "sites",
+        "reads",
+        "median_reads"
+      ]
+    },
+    {
+      "file": "shares.csv",
+      "rows": "samples",
+      "what": "How methylated the sites are",
+      "columns": [
+        "quarter",
+        "median",
+        "mean",
+        "three_quarters",
+        "below_20",
+        "above_80"
+      ]
+    },
+    {
+      "file": "bins.csv",
+      "rows": "bins",
+      "what": "Sites by share of methylated reads",
+      "columns": [
+        "share",
+        "percent"
+      ]
+    },
+    {
+      "file": "kept.csv",
+      "rows": "samples",
+      "what": "Sites left after each rule",
+      "columns": [
+        "all",
+        "ten_reads",
+        "limit",
+        "kept"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the guide prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "shares.svg",
+      "what": "Methylation of the sites of each sample",
+      "step": "How methylated are the sites?",
+      "references": {
+        "ggplot2": "shares.svg",
+        "pandas-scipy": "shares.svg"
+      }
+    },
+    {
+      "file": "reads.svg",
+      "what": "Reads of the sites of each sample",
+      "step": "How often was each site read?",
+      "references": {
+        "ggplot2": "reads.svg",
+        "pandas-scipy": "reads.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "sample": "Sample",
+    "sites": "Sites",
+    "reads": "Reads",
+    "median_reads": "Median reads",
+    "quarter": "First quartile",
+    "median": "Median",
+    "mean": "Mean",
+    "three_quarters": "Third quartile",
+    "below_20": "Below 20% (% of sites)",
+    "above_80": "Above 80% (% of sites)",
+    "bin": "Bin",
+    "share": "Methylated (%)",
+    "percent": "Percent",
+    "all": "All",
+    "ten_reads": "With 10 reads",
+    "limit": "Limit of reads",
+    "kept": "Kept",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the guide",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "360",
+      "63.4%",
+      "1228"
+    ]
+  }
+}

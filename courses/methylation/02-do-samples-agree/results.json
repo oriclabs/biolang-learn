@@ -1,0 +1,273 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "e93df56a16009e92",
+      "seconds": 0.1,
+      "output": "Table: 5 rows x 2 cols\n samples     | sites\n <str>       | <int>\n ------------+------\n test1       | 1904 \n test2       | 2006 \n control1    | 2377 \n control2    | 1697 \n in all four | 963  \n\nTable: 4 rows x 5 cols\n sample   | test1              | test2              | control1           | control2          \n <str>    | <dbl>              | <dbl>              | <dbl>              | <dbl>             \n ---------+--------------------+--------------------+--------------------+-------------------\n test1    | 1.0                | 0.9252529831104005 | 0.8767864526005372 | 0.8737509038975506\n test2    | 0.9252529831104005 | 1.0                | 0.8791863989549837 | 0.8801668807572413\n control1 | 0.8767864526005372 | 0.8791863989549837 | 1.0                | 0.9465369492924076\n control2 | 0.8737509038975506 | 0.8801668807572413 | 0.9465369492924076 | 1.0               \n\nTable: 3 rows x 3 cols\n step  | height               | samples\n <int> | <dbl>                | <int>  \n ------+----------------------+--------\n 1     | 0.053463050707592386 | 2      \n 2     | 0.0747470168895995   | 2      \n 3     | 0.18094964809624764  | 4      \n\n[row2, row3, row0, row1]\nTable: 4 rows x 2 cols\n component | percent           \n <int>     | <dbl>             \n ----------+-------------------\n 1         | 92.27188492338396 \n 2         | 4.525327771037155 \n 3         | 1.8709501589202402\n 4         | 1.331837146659593 \n\nTable: 4 rows x 3 cols\n component | batch_p            | age_p              \n <int>     | <dbl>              | <dbl>              \n ----------+--------------------+--------------------\n 1         | 0.3333333333333333 | 0.586435775574815  \n 2         | 0.3333333333333333 | 0.6794346046118469 \n 3         | 1.0                | 0.3140251278793036 \n 4         | 1.0                | 0.34679570180945996\n\nTable: 107 rows x 4 cols\n number                  | computed | printed | agrees\n <str>                   | <dbl>    | <str>   | <bool>\n ------------------------+----------+---------+-------\n sites in all samples    | 963      | 963     | true  \n site 1, sample 1: reads | 17       | 17      | true  \n site 1, sample 1: C     | 10       | 10      | true  \n site 1, sample 1: T     | 7        | 7       | true  \n site 1, sample 2: reads | 333      | 333     | true  \n site 1, sample 2: C     | 268      | 268     | true  \n site 1, sample 2: T     | 65       | 65      | true  \n site 1, sample 3: reads | 18       | 18      | true  \n site 1, sample 3: C     | 16       | 16      | true  \n site 1, sample 3: T     | 2        | 2       | true  \n site 1, sample 4: reads | 395      | 395     | true  \n site 1, sample 4: C     | 341      | 341     | true  \n site 1, sample 4: T     | 54       | 54      | true  \n site 2, sample 1: reads | 17       | 17      | true  \n site 2, sample 1: C     | 12       | 12      | true  \n site 2, sample 1: T     | 5        | 5       | true  \n site 2, sample 2: reads | 329      | 329     | true  \n site 2, sample 2: C     | 249      | 249     | true  \n site 2, sample 2: T     | 79       | 79      | true  \n site 2, sample 3: reads | 16       | 16      | true  \n # 87 more rows\n107 of 107 as printed in the guide",
+      "tables": "50f1ab7d090fb9cf"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "b223952fc7a2927b",
+      "seconds": 1.3,
+      "output": "",
+      "tables": "a23d9e4e2af0a4ed"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "f295a4d502b7a7ff",
+      "seconds": 2,
+      "output": "",
+      "tables": "172059967a60b897"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "sites.csv",
+        "column": "sites",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "test1",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.811920604623486e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "test2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.52556915335539e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "control1",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.532482159897087e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "control2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.5187945661976964e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "joins.csv",
+        "column": "height",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.5957717758600786e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "joins.csv",
+        "column": "samples",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "percent",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.954655519052518e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "linked.csv",
+        "column": "batch_p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 9.992007221626409e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "linked.csv",
+        "column": "age_p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.540599503695204e-13,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "sites.csv",
+        "column": "sites",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "test1",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.064964319794174e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "test2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.399825874417495e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "control1",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.864657610329496e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "control2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.353201007705808e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "joins.csv",
+        "column": "height",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.221156239100164e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "joins.csv",
+        "column": "samples",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "percent",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.515539044300055e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "linked.csv",
+        "column": "batch_p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "linked.csv",
+        "column": "age_p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.354729001490814e-13,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "pairs.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pairs.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-pairs.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-pairs.svg"
+      }
+    },
+    "components.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/components.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-components.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-components.svg"
+      }
+    },
+    "places.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/places.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-places.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-places.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "b14adbab74615960"
+  },
+  "problems": []
+}

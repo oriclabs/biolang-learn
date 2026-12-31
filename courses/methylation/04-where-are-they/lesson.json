@@ -1,0 +1,257 @@
+{
+  "schema": 3,
+  "id": "methylation-where-are-they",
+  "type": "lesson",
+  "title": "Where are they?",
+  "summary": "Genes, promoters and CpG islands around the 133 sites that differ, compared with all sites that were tested.",
+  "category": "Statistics",
+  "tags": [
+    "Methylation",
+    "Bisulfite sequencing",
+    "Statistics"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson Which sites differ?"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "methylation",
+    "title": "DNA methylation",
+    "order": 4
+  },
+  "source": {
+    "title": "methylKit: User Guide",
+    "authors": "Altuna Akalin and others",
+    "url": "https://bioconductor.org/packages/release/bioc/vignettes/methylKit/inst/doc/methylKit.html",
+    "licence": "Artistic-2.0",
+    "licenceUrl": "https://opensource.org/license/artistic-2-0",
+    "changed": "The lesson follows a part of the guide: the same data, limits and comparisons in the same order. The exercises are ours, and so are the steps that say so. The text and all the code are ours, and the numbers the guide prints for these steps are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/test1.myCpG.txt",
+      "title": "Calls of the first test sample",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/test1.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 89437,
+      "sha256": "f823f0eebd6ec44994c28882c1b7d16ea21eaf32ee49c93a1a149c5096b5b54e"
+    },
+    {
+      "path": "data/test2.myCpG.txt",
+      "title": "Calls of the second test sample",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/test2.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 93574,
+      "sha256": "23a2f3e746a06de4b80a24349ba36aef61a5a81c4232cd01a794bff181d54d29"
+    },
+    {
+      "path": "data/control1.myCpG.txt",
+      "title": "Calls of the first control",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/control1.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 111285,
+      "sha256": "49f51ccc456330138ee3369e52935dd64d5680ad40c103567fffe8eabcfcc55a"
+    },
+    {
+      "path": "data/control2.myCpG.txt",
+      "title": "Calls of the second control",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/control2.myCpG.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 79413,
+      "sha256": "a5035d47811e8eed891b8e2aea6bce31445f7020a20f2ce6914134f50bb5f3a1"
+    },
+    {
+      "path": "data/cpgi.hg18.bed.txt",
+      "title": "CpG islands of chromosomes 20 to 22",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/cpgi.hg18.bed.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 60836,
+      "sha256": "bc9f415fbe2599824bc169394de7108122a41999ed0b9479aac93df8d6cfd401"
+    },
+    {
+      "path": "data/refseq.hg18.bed.txt",
+      "title": "Genes of chromosomes 20 to 22",
+      "url": "https://raw.githubusercontent.com/al2na/methylKit/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata/refseq.hg18.bed.txt",
+      "page": "https://github.com/al2na/methylKit/tree/32212a6cc2046e97371eb528533964c1e1a54afa/inst/extdata",
+      "bytes": 357999,
+      "sha256": "e77a26cd5677b6fdf802e20b572f470868b79f174a19929ed2828f4a78f3b7c5"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the guide",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the guide",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Is a place inside any range?",
+        "any(places, |p| b >= p[0] && b <= p[1])",
+        "any(b >= p[, 1] & b <= p[, 2])",
+        "((b >= p[:, 0]) & (b <= p[:, 1])).any()"
+      ],
+      [
+        "Bars side by side",
+        "{geom: \"col\", position: \"dodge\"}",
+        "geom_col(position = \"dodge\")",
+        "two plt.bar() calls"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "genes.csv",
+      "rows": "parts",
+      "what": "Parts of genes with sites that differ",
+      "columns": [
+        "any",
+        "first"
+      ]
+    },
+    {
+      "file": "nearest.csv",
+      "rows": "sites",
+      "what": "Distance to the next gene start",
+      "columns": [
+        "distance"
+      ]
+    },
+    {
+      "file": "islands.csv",
+      "rows": "places",
+      "what": "Islands and shores",
+      "columns": [
+        "differ",
+        "all",
+        "more",
+        "less"
+      ]
+    },
+    {
+      "file": "promoters.csv",
+      "rows": "promoters",
+      "what": "Reads of test1 in each promoter",
+      "columns": [
+        "sites",
+        "reads",
+        "cs",
+        "ts"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the guide prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "genes.svg",
+      "what": "Parts of genes with sites that differ",
+      "step": "Which parts of genes are they in?",
+      "references": {
+        "ggplot2": "genes.svg",
+        "pandas-scipy": "genes.svg"
+      }
+    },
+    {
+      "file": "distances.svg",
+      "what": "Distance to the next gene start",
+      "step": "How far is the next gene start?",
+      "references": {
+        "ggplot2": "distances.svg",
+        "pandas-scipy": "distances.svg"
+      }
+    },
+    {
+      "file": "islands.svg",
+      "what": "Islands and shores, sites that differ and all sites",
+      "step": "Are they in CpG islands?",
+      "references": {
+        "ggplot2": "islands.svg",
+        "pandas-scipy": "islands.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "part": "Part",
+    "any": "Any overlap (%)",
+    "first": "First that fits (%)",
+    "site": "Site",
+    "distance": "Distance",
+    "place": "Place",
+    "differ": "Sites that differ (%)",
+    "all": "All",
+    "more": "More methylated",
+    "less": "Less methylated",
+    "from": "Start",
+    "sites": "Sites",
+    "reads": "Reads",
+    "cs": "Methylated reads",
+    "ts": "Other reads",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the guide",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "356",
+      "736",
+      "31%"
+    ]
+  }
+}

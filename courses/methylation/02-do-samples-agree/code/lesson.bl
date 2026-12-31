@@ -1,0 +1,182 @@
+# Do samples agree? Compare the same sites in four samples before testing anything.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# Sites with enough reads: how many of them say methylated (a C was read) and how many say not (a T).
+let read_calls = |name, least| read_tsv(f"data/{name}.myCpG.txt") |> filter(|r| r.coverage >= least)
+    |> mutate("cs", |r| floor(r.coverage * r.freqC / 100 + 0.5)) |> mutate("ts", |r| floor(r.coverage * r.freqT / 100 + 0.5))
+let names = ["test1", "test2", "control1", "control2"]
+
+# Which sites do all samples share?
+# Sites that all four samples have, each with its place and strand.
+let samples = names |> map(|n| read_calls(n, 10)) |> collect()
+let by_site = samples |> map(|s| {
+    let r = {}
+    for x in s { r[x.chrBase + x.strand] = x }
+    r
+}) |> collect()
+let shared = samples[0] |> filter(|x| all(by_site, |s| has_key(s, x.chrBase + x.strand))) |> arrange("base")
+let keys = shared |> map(|x| x.chrBase + x.strand) |> collect()
+let calls = keys |> map(|k| by_site |> map(|s| s[k]) |> collect()) |> collect()
+let counts = table({samples: ["test1", "test2", "control1", "control2", "in all four"], sites: (samples |> map(|s| nrow(s)) |> collect()) + [len(calls)]})
+println(counts)
+write_csv(counts, "sites.csv")
+
+# How alike are the samples?
+let percent = matrix(calls |> map(|four| four |> map(|x| 100 * x.cs / (x.cs + x.ts)) |> collect()) |> collect())
+let together = cor_matrix(percent)
+let alike = range(0, 4) |> map(|i| {sample: names[i], test1: row(together, i)[0], test2: row(together, i)[1], control1: row(together, i)[2], control2: row(together, i)[3]}) |> collect() |> table()
+println(alike)
+write_csv(alike, "alike.csv")
+let shares = table({test1: mat_col(percent, 0), test2: mat_col(percent, 1), control1: mat_col(percent, 2), control2: mat_col(percent, 3)})
+let pair = |a, b| layered_plot(shares, {x: a, y: b, title: f"r = {row(together, index_of(names, a))[index_of(names, b)]:.3f}", layers: [{geom: "point", alpha: 0.3}], format: "spec"})
+save_svg(plot_grid([pair("test1", "test2"), pair("control1", "control2"), pair("test1", "control1"), pair("test2", "control2")], {columns: 2, width: 560, height: 520, panel_labels: ["", "", "", ""]}), "pairs.svg")
+
+# Which samples belong together?
+let apart = matrix(range(0, 4) |> map(|i| range(0, 4) |> map(|j| 1 - row(together, i)[j]) |> collect()) |> collect())
+let tree = cluster_tree(apart, {distance: "given", linkage: "ward.D"})
+let joins = table({step: range(1, 4), height: tree.merges |> map(|m| m.height) |> collect(), samples: tree.merges |> map(|m| m.size) |> collect()})
+println(joins)
+write_csv(joins, "joins.csv")
+println(tree.order)
+
+# What separates them?
+let scaled = |x| {
+    let [m, s] = [mean(x), stdev(x)]
+    x |> map(|v| (v - m) / s) |> collect()
+}
+let standard = transpose(matrix(range(0, 4) |> map(|i| scaled(mat_col(percent, i))) |> collect()))
+let found = pca(standard, 4)
+let weights = range(0, 4) |> map(|k| found.loadings |> map(|l| l[k]) |> collect()) |> collect()
+let parts = table({component: range(1, 5), percent: found.explained_variance_ratio |> map(|v| 100 * v) |> collect()})
+println(parts)
+write_csv(parts, "components.csv")
+let places = table({sample: names, second: weights[1], third: weights[2], group: ["test", "test", "control", "control"]})
+draw(parts, {x: "component", y: "percent", ylabel: "differences explained (%)", layers: [{geom: "col"}]}, "components.svg")
+draw(places, {x: "second", y: "third", color_by: "group", xlabel: "component 2", ylabel: "component 3", layers: [{geom: "point", size: 3}]}, "places.svg")
+
+# Could a batch be behind it?
+let age = [19, 34, 23, 40]
+let linked = range(0, 4) |> map(|k| {component: k + 1, batch_p: wilcoxon(slice(weights[k], 0, 2), slice(weights[k], 2)).p_value, age_p: cor_test(weights[k], age).p_value}) |> collect() |> table()
+println(linked)
+write_csv(linked, "linked.csv")
+
+# Are these the numbers of the guide?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["sites in all samples", len(calls), "963"],
+    ["site 1, sample 1: reads", calls[0][0].coverage, "17"],
+    ["site 1, sample 1: C", calls[0][0].cs, "10"],
+    ["site 1, sample 1: T", calls[0][0].ts, "7"],
+    ["site 1, sample 2: reads", calls[0][1].coverage, "333"],
+    ["site 1, sample 2: C", calls[0][1].cs, "268"],
+    ["site 1, sample 2: T", calls[0][1].ts, "65"],
+    ["site 1, sample 3: reads", calls[0][2].coverage, "18"],
+    ["site 1, sample 3: C", calls[0][2].cs, "16"],
+    ["site 1, sample 3: T", calls[0][2].ts, "2"],
+    ["site 1, sample 4: reads", calls[0][3].coverage, "395"],
+    ["site 1, sample 4: C", calls[0][3].cs, "341"],
+    ["site 1, sample 4: T", calls[0][3].ts, "54"],
+    ["site 2, sample 1: reads", calls[1][0].coverage, "17"],
+    ["site 2, sample 1: C", calls[1][0].cs, "12"],
+    ["site 2, sample 1: T", calls[1][0].ts, "5"],
+    ["site 2, sample 2: reads", calls[1][1].coverage, "329"],
+    ["site 2, sample 2: C", calls[1][1].cs, "249"],
+    ["site 2, sample 2: T", calls[1][1].ts, "79"],
+    ["site 2, sample 3: reads", calls[1][2].coverage, "16"],
+    ["site 2, sample 3: C", calls[1][2].cs, "14"],
+    ["site 2, sample 3: T", calls[1][2].ts, "2"],
+    ["site 2, sample 4: reads", calls[1][3].coverage, "379"],
+    ["site 2, sample 4: C", calls[1][3].cs, "284"],
+    ["site 2, sample 4: T", calls[1][3].ts, "95"],
+    ["site 3, sample 1: reads", calls[2][0].coverage, "39"],
+    ["site 3, sample 1: C", calls[2][0].cs, "38"],
+    ["site 3, sample 1: T", calls[2][0].ts, "1"],
+    ["site 3, sample 2: reads", calls[2][1].coverage, "83"],
+    ["site 3, sample 2: C", calls[2][1].cs, "78"],
+    ["site 3, sample 2: T", calls[2][1].ts, "5"],
+    ["site 3, sample 3: reads", calls[2][2].coverage, "83"],
+    ["site 3, sample 3: C", calls[2][2].cs, "83"],
+    ["site 3, sample 3: T", calls[2][2].ts, "0"],
+    ["site 3, sample 4: reads", calls[2][3].coverage, "41"],
+    ["site 3, sample 4: C", calls[2][3].cs, "40"],
+    ["site 3, sample 4: T", calls[2][3].ts, "1"],
+    ["site 4, sample 1: reads", calls[3][0].coverage, "68"],
+    ["site 4, sample 1: C", calls[3][0].cs, "42"],
+    ["site 4, sample 1: T", calls[3][0].ts, "26"],
+    ["site 4, sample 2: reads", calls[3][1].coverage, "111"],
+    ["site 4, sample 2: C", calls[3][1].cs, "97"],
+    ["site 4, sample 2: T", calls[3][1].ts, "14"],
+    ["site 4, sample 3: reads", calls[3][2].coverage, "23"],
+    ["site 4, sample 3: C", calls[3][2].cs, "18"],
+    ["site 4, sample 3: T", calls[3][2].ts, "5"],
+    ["site 4, sample 4: reads", calls[3][3].coverage, "37"],
+    ["site 4, sample 4: C", calls[3][3].cs, "33"],
+    ["site 4, sample 4: T", calls[3][3].ts, "4"],
+    ["site 5, sample 1: reads", calls[4][0].coverage, "68"],
+    ["site 5, sample 1: C", calls[4][0].cs, "52"],
+    ["site 5, sample 1: T", calls[4][0].ts, "16"],
+    ["site 5, sample 2: reads", calls[4][1].coverage, "111"],
+    ["site 5, sample 2: C", calls[4][1].cs, "104"],
+    ["site 5, sample 2: T", calls[4][1].ts, "7"],
+    ["site 5, sample 3: reads", calls[4][2].coverage, "23"],
+    ["site 5, sample 3: C", calls[4][2].cs, "14"],
+    ["site 5, sample 3: T", calls[4][2].ts, "9"],
+    ["site 5, sample 4: reads", calls[4][3].coverage, "37"],
+    ["site 5, sample 4: C", calls[4][3].cs, "27"],
+    ["site 5, sample 4: T", calls[4][3].ts, "10"],
+    ["site 6, sample 1: reads", calls[5][0].coverage, "68"],
+    ["site 6, sample 1: C", calls[5][0].cs, "59"],
+    ["site 6, sample 1: T", calls[5][0].ts, "9"],
+    ["site 6, sample 2: reads", calls[5][1].coverage, "111"],
+    ["site 6, sample 2: C", calls[5][1].cs, "109"],
+    ["site 6, sample 2: T", calls[5][1].ts, "2"],
+    ["site 6, sample 3: reads", calls[5][2].coverage, "22"],
+    ["site 6, sample 3: C", calls[5][2].cs, "18"],
+    ["site 6, sample 3: T", calls[5][2].ts, "4"],
+    ["site 6, sample 4: reads", calls[5][3].coverage, "37"],
+    ["site 6, sample 4: C", calls[5][3].cs, "29"],
+    ["site 6, sample 4: T", calls[5][3].ts, "8"],
+    ["test1 and test2", row(together, 0)[1], "0.9252530"],
+    ["test1 and ctrl1", row(together, 0)[2], "0.8767865"],
+    ["test1 and ctrl2", row(together, 0)[3], "0.8737509"],
+    ["test2 and ctrl1", row(together, 1)[2], "0.8791864"],
+    ["test2 and ctrl2", row(together, 1)[3], "0.8801669"],
+    ["ctrl1 and ctrl2", row(together, 2)[3], "0.9465369"],
+    ["component 1, test1", abs(weights[0][0]), "0.4978699"],
+    ["component 1, test2", abs(weights[0][1]), "0.4990924"],
+    ["component 1, ctrl1", abs(weights[0][2]), "0.5016543"],
+    ["component 1, ctrl2", abs(weights[0][3]), "0.5013734"],
+    ["component 2, test1", abs(weights[1][0]), "0.5220504"],
+    ["component 2, test2", abs(weights[1][1]), "0.4805506"],
+    ["component 2, ctrl1", abs(weights[1][2]), "0.4938800"],
+    ["component 2, ctrl2", abs(weights[1][3]), "0.5026102"],
+    ["component 3, test1", abs(weights[2][0]), "0.68923849"],
+    ["component 3, test2", abs(weights[2][1]), "0.71827964"],
+    ["component 3, ctrl1", abs(weights[2][2]), "0.08068700"],
+    ["component 3, ctrl2", abs(weights[2][3]), "0.05014261"],
+    ["component 4, test1", abs(weights[3][0]), "0.06737363"],
+    ["component 4, test2", abs(weights[3][1]), "0.06365693"],
+    ["component 4, ctrl1", abs(weights[3][2]), "0.70563101"],
+    ["component 4, ctrl2", abs(weights[3][3]), "0.70249091"],
+    ["component 1: percent", parts["percent"][0], "92.271885"],
+    ["component 2: percent", parts["percent"][1], "4.525328"],
+    ["component 3: percent", parts["percent"][2], "1.870950"],
+    ["component 4: percent", parts["percent"][3], "1.331837"],
+    ["component 1 and batch", linked["batch_p"][0], "0.3333333"],
+    ["component 2 and batch", linked["batch_p"][1], "0.3333333"],
+    ["component 3 and batch", linked["batch_p"][2], "1.0000000"],
+    ["component 4 and batch", linked["batch_p"][3], "1.0000000"],
+    ["component 1 and age", linked["age_p"][0], "0.5864358"],
+    ["component 2 and age", linked["age_p"][1], "0.6794346"],
+    ["component 3 and age", linked["age_p"][2], "0.3140251"],
+    ["component 4 and age", linked["age_p"][3], "0.3467957"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the guide")

@@ -1,0 +1,349 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "f7e1f49068c0c000",
+      "seconds": 0.1,
+      "output": "Table: 5 rows x 7 cols\n chrBase       | chr   | base    | strand | coverage | freqC | freqT\n <str>         | <str> | <int>   | <str>  | <int>    | <dbl> | <dbl>\n --------------+-------+---------+--------+----------+-------+------\n chr21.9764539 | chr21 | 9764539 | R      | 12       | 25.0  | 75.0 \n chr21.9764513 | chr21 | 9764513 | R      | 12       | 0.0   | 100.0\n chr21.9820622 | chr21 | 9820622 | F      | 13       | 0.0   | 100.0\n chr21.9837545 | chr21 | 9837545 | F      | 11       | 0.0   | 100.0\n chr21.9849022 | chr21 | 9849022 | F      | 124      | 72.58 | 27.42\n\nTable: 4 rows x 4 cols\n sample   | sites | reads  | median_reads\n <str>    | <int> | <int>  | <dbl>       \n ---------+-------+--------+-------------\n test1    | 1904  | 118325 | 43.0        \n test2    | 2006  | 69110  | 26.0        \n control1 | 2377  | 74749  | 23.0        \n control2 | 1697  | 35183  | 15.0        \n\nTable: 4 rows x 7 cols\n sample   | quarter | median             | mean               | three_quarters    | below_20           | above_80         \n <str>    | <dbl>   | <dbl>              | <dbl>              | <dbl>             | <dbl>              | <dbl>            \n ---------+---------+--------------------+--------------------+-------------------+--------------------+------------------\n test1    | 0.0     | 58.152173913043484 | 48.48707105707595  | 91.31776704240472 | 40.38865546218487  | 36.76470588235294\n test2    | 20.0    | 82.78556034482759  | 63.16858461069406  | 94.73684210526316 | 24.92522432701894  | 53.09072781655035\n control1 | 0.0     | 82.75862068965517  | 58.5223181307812   | 100.0             | 33.403449726546064 | 51.66175851914178\n control2 | 0.0     | 74.13793103448276  | 58.212059578087334 | 100.0             | 29.345904537418974 | 45.9634649381261 \n\nTable: 4 rows x 5 cols\n sample   | all   | ten_reads | limit              | kept \n <str>    | <int> | <int>     | <dbl>              | <int>\n ---------+-------+-----------+--------------------+------\n test1    | 1904  | 1904      | 522.4849999999999  | 1902 \n test2    | 2006  | 2006      | 441.9449999999988  | 2003 \n control1 | 2377  | 2377      | 393.6239999999998  | 2374 \n control2 | 1697  | 1697      | 400.77600000000166 | 1695 \n\nTable: 21 rows x 4 cols\n number                | computed          | printed   | agrees\n <str>                 | <dbl>             | <str>     | <bool>\n ----------------------+-------------------+-----------+-------\n test2: smallest       | 0.0               | 0.00      | true  \n test2: first quartile | 20.0              | 20.00     | true  \n test2: median         | 82.78556034482759 | 82.79     | true  \n test2: mean           | 63.16858461069406 | 63.17     | true  \n test2: third quartile | 94.73684210526316 | 94.74     | true  \n test2: largest        | 100.0             | 100.00    | true  \n test2: 0 percent      | 0.0               | 0.00000   | true  \n test2: 10 percent     | 0.0               | 0.00000   | true  \n test2: 20 percent     | 0.0               | 0.00000   | true  \n test2: 30 percent     | 48.38709677419355 | 48.38710  | true  \n test2: 40 percent     | 70.0              | 70.00000  | true  \n test2: 50 percent     | 82.78556034482759 | 82.78556  | true  \n test2: 60 percent     | 90.0              | 90.00000  | true  \n test2: 70 percent     | 93.33333333333333 | 93.33333  | true  \n test2: 80 percent     | 96.42857142857143 | 96.42857  | true  \n test2: 90 percent     | 100.0             | 100.00000 | true  \n test2: 95 percent     | 100.0             | 100.00000 | true  \n test2: 99 percent     | 100.0             | 100.00000 | true  \n test2: 99.5 percent   | 100.0             | 100.00000 | true  \n test2: 99.9 percent   | 100.0             | 100.00000 | true  \n # 1 more rows\n21 of 21 as printed in the guide",
+      "tables": "c9e331a40c5661f6"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "e9c5a094432dd475",
+      "seconds": 1.2,
+      "output": "chrBase   chr    base strand coverage freqC  freqT\n1 chr21.9764539 chr21 9764539      R       12 25.00  75.00\n2 chr21.9764513 chr21 9764513      R       12  0.00 100.00\n3 chr21.9820622 chr21 9820622      F       13  0.00 100.00\n4 chr21.9837545 chr21 9837545      F       11  0.00 100.00\n5 chr21.9849022 chr21 9849022      F      124 72.58  27.42",
+      "tables": "8ff2eedb48e23121"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "dd440f79d2369215",
+      "seconds": 1.5,
+      "output": "chrBase    chr     base strand  coverage  freqC   freqT\n0  chr21.9764539  chr21  9764539      R        12  25.00   75.00\n1  chr21.9764513  chr21  9764513      R        12   0.00  100.00\n2  chr21.9820622  chr21  9820622      F        13   0.00  100.00\n3  chr21.9837545  chr21  9837545      F        11   0.00  100.00\n4  chr21.9849022  chr21  9849022      F       124  72.58   27.42",
+      "tables": "1a3cca3979da5eac"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "samples.csv",
+        "column": "sites",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "quarter",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "median",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.43428988950715e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.103054426436825e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "three_quarters",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.0000693287648666e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "below_20",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.0635768784016098e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "above_80",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 9.36848929158997e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "bins.csv",
+        "column": "share",
+        "rows": 80,
+        "same": 80,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "bins.csv",
+        "column": "percent",
+        "rows": 80,
+        "same": 80,
+        "share": 1,
+        "typical": 5.656145745772861e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "all",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "ten_reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "limit",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.776417988822634e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "kept",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "samples.csv",
+        "column": "sites",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "quarter",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "median",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.1248356127324239e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "three_quarters",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "below_20",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.2106335568121383e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "above_80",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "bins.csv",
+        "column": "share",
+        "rows": 80,
+        "same": 80,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "bins.csv",
+        "column": "percent",
+        "rows": 80,
+        "same": 80,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "all",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "ten_reads",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "limit",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kept.csv",
+        "column": "kept",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "shares.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/shares.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-shares.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-shares.svg"
+      }
+    },
+    "reads.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/reads.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-reads.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-reads.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "57ad1d36255fbcd5"
+  },
+  "problems": []
+}
