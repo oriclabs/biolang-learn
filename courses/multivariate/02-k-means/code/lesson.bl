@@ -1,0 +1,120 @@
+# K-means: groups in data without being told what they are.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# Each column with mean 0 and standard deviation 1.
+let standard = |t, columns| {
+    let scaled = columns |> map(|c| {
+        let [m, s] = [mean(t[c]), stdev(t[c])]
+        t[c] |> map(|x| (x - m) / s) |> collect()
+    }) |> collect()
+    range(0, nrow(t)) |> map(|i| scaled |> map(|c| c[i]) |> collect()) |> collect()
+}
+# Numbers of clusters mean nothing, so the largest gets number 1.
+let by_size = |groups| {
+    let sizes = groups |> frequencies()
+    let order = keys(sizes) |> map(|k| {k: k, n: 0 - sizes[k]}) |> collect() |> table() |> arrange("n")
+    let rank = {}
+    for i in range(0, nrow(order)) { rank[order.k[i]] = i + 1 }
+    groups |> map(|g| rank[str(g)]) |> collect()
+}
+let cluster = |rows, k| {
+    let t = rows |> map(|r| {depth: r[0], length: r[1]}) |> collect() |> table()
+    let groups = by_size(kmeans(t, k, {starts: 100, seed: 42}).clusters)
+    let centres = range(1, k + 1) |> map(|g| {
+        let own = range(0, len(rows)) |> filter(|i| groups[i] == g) |> map(|i| rows[i]) |> collect()
+        let [d, l] = [mean(own |> map(|r| r[0]) |> collect()), mean(own |> map(|r| r[1]) |> collect())]
+        {cluster: g, depth: d, length: l, size: len(own), within: sum(own |> map(|r| (r[0] - d) ** 2 + (r[1] - l) ** 2) |> collect())}
+    }) |> collect() |> table()
+    {rows: t |> mutate("cluster", groups |> map(|g| str(g)) |> collect()), groups: groups, centres: centres, within: sum(centres.within)}
+}
+let colours = ["#2a78d6", "#1baf7a", "#eda100", "#e34948", "#4a3aa7", "#7a7a7a"]
+let show = |found, file| draw(found.rows, {x: "depth", y: "length", color_by: "cluster", palette: colours, xlabel: "depth, standardised", ylabel: "length, standardised", width: 540, height: 380, layers: [{geom: "point", alpha: 0.7}, {geom: "point", data: found.centres |> select("depth", "length"), color: "#000000", size: 6, shape: "asterisk"}]}, file)
+# How many animals of each species are in each cluster?
+let compare = |found, species, k| unique(species) |> map(|s| {
+    let r = {species: s}
+    for g in range(1, k + 1) { r[f"cluster_{g}"] = count_if(range(0, len(species)) |> collect(), |i| species[i] == s && found.groups[i] == g) }
+    r
+}) |> collect() |> table()
+let try_all = |rows| range(1, 7) |> map(|k| {
+    let found = cluster(rows, k)
+    {found: found, line: {k: k, within: found.within, explained: if k == 1 then 0 else 100 * (1 - found.within / (2 * (len(rows) - 1))), silhouette: if k == 1 then nil else mean(silhouette(matrix(rows), found.groups).width)}}
+}) |> collect()
+let elbow = |lines, file| draw(lines, {x: "k", y: "within", xlabel: "number of clusters", ylabel: "sum of squares within clusters", layers: [{geom: "line"}, {geom: "point"}]}, file)
+
+# Look at the penguins
+let penguins = read_csv("data/penguins.csv") |> filter(|p| p.bill_depth_mm != nil && p.bill_length_mm != nil)
+draw(penguins, {x: "bill_depth_mm", y: "bill_length_mm", color_by: "species", xlabel: "bill depth (mm)", ylabel: "bill length (mm)", width: 540, height: 380, layers: [{geom: "point"}]}, "species.svg")
+
+# Make three clusters
+let bills = standard(penguins, ["bill_depth_mm", "bill_length_mm"])
+let three = cluster(bills, 3)
+println(three.centres)
+write_csv(three.centres, "clusters.csv")
+show(three, "clusters.svg")
+
+# Did the clusters find the species?
+let species = compare(three, penguins["species"], 3)
+println(species)
+write_csv(species, "species.csv")
+
+# How many clusters are there?
+let tries = try_all(bills)
+let lines = tries |> map(|t| t.line) |> collect() |> table()
+println(lines)
+write_csv(lines, "numbers.csv")
+let all_rows = tries |> map(|t| t.found.rows |> mutate("k", |_| f"k = {t.line.k}")) |> collect()
+let all_centres = tries |> map(|t| t.found.centres |> select("depth", "length") |> mutate("k", |_| f"k = {t.line.k}")) |> collect()
+let joined = |tables| reduce(tables, |a, b| concat(a, b))
+draw(joined(all_rows), {x: "depth", y: "length", color_by: "cluster", palette: colours, facet_by: "k", facet_columns: 3, xlabel: "depth, standardised", ylabel: "length, standardised", width: 760, height: 480, layers: [{geom: "point", alpha: 0.7}, {geom: "point", data: joined(all_centres), color: "#000000", size: 5, shape: "asterisk"}]}, "tries.svg")
+elbow(lines, "elbow.svg")
+
+# Two clusters of finches
+let finches = read_csv("data/finch_beaks.csv")
+draw(finches, {x: "beak_depth_mm", y: "beak_length_mm", color_by: "species", xlabel: "beak depth (mm)", ylabel: "beak length (mm)", width: 540, height: 380, layers: [{geom: "point"}]}, "finches.svg")
+let beaks = standard(finches, ["beak_depth_mm", "beak_length_mm"])
+let two = cluster(beaks, 2)
+println(two.centres)
+write_csv(two.centres, "finch-clusters.csv")
+show(two, "finch-clusters.svg")
+
+# Did it work this time?
+let finch_species = compare(two, finches["species"], 2)
+println(finch_species)
+write_csv(finch_species, "finch-species.csv")
+let finch_lines = try_all(beaks) |> map(|t| t.line) |> collect() |> table()
+println(finch_lines)
+write_csv(finch_lines, "finch-numbers.csv")
+elbow(finch_lines, "finch-elbow.svg")
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["penguins, cluster of 153: depth", three.centres.depth[0], "0.560"],
+    ["penguins, cluster of 153: length", three.centres.length[0], "-0.943"],
+    ["penguins, cluster of 153: size", three.centres.size[0], "153"],
+    ["penguins, cluster of 153: sum of squares", three.centres.within[0], "88.0"],
+    ["penguins, cluster of 125: depth", three.centres.depth[1], "-1.09"],
+    ["penguins, cluster of 125: length", three.centres.length[1], "0.590"],
+    ["penguins, cluster of 125: size", three.centres.size[1], "125"],
+    ["penguins, cluster of 125: sum of squares", three.centres.within[1], "59.4"],
+    ["penguins, cluster of 64: depth", three.centres.depth[2], "0.799"],
+    ["penguins, cluster of 64: length", three.centres.length[2], "1.10"],
+    ["penguins, cluster of 64: size", three.centres.size[2], "64"],
+    ["penguins, cluster of 64: sum of squares", three.centres.within[2], "39.0"],
+    ["finches, cluster of 339: depth", two.centres.depth[0], "0.618"],
+    ["finches, cluster of 339: length", two.centres.length[0], "0.676"],
+    ["finches, cluster of 339: size", two.centres.size[0], "339"],
+    ["finches, cluster of 339: sum of squares", two.centres.within[0], "486"],
+    ["finches, cluster of 312: depth", two.centres.depth[1], "-0.672"],
+    ["finches, cluster of 312: length", two.centres.length[1], "-0.734"],
+    ["finches, cluster of 312: size", two.centres.size[1], "312"],
+    ["finches, cluster of 312: sum of squares", two.centres.within[1], "220"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

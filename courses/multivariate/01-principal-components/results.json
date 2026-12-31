@@ -1,0 +1,573 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "cc02380bfc53583f",
+      "seconds": 0.2,
+      "output": "Table: 3 rows x 8 cols\n category   | birds | weight             | wing              | tarsus             | blength            | bdepth            | bwidth           \n <str>      | <int> | <dbl>              | <dbl>             | <dbl>              | <dbl>              | <dbl>             | <dbl>            \n -----------+-------+--------------------+-------------------+--------------------+--------------------+-------------------+------------------\n fortis     | 702   | 16.005213675213675 | 67.23823361823362 | 18.990883190883192 | 10.845242165242166 | 9.240612535612536 | 8.686538461538461\n fuliginosa | 27    | 12.492962962962963 | 62.41962962962963 | 18.127407407407407 | 9.112592592592593  | 7.281851851851852 | 7.133333333333333\n scandens   | 196   | 19.695561224489797 | 71.5025           | 20.73551020408163  | 14.035510204081632 | 9.063571428571429 | 8.625561224489797\n\nTable: 6 rows x 3 cols\n component | sd                  | percent           \n <str>     | <dbl>               | <dbl>             \n ----------+---------------------+-------------------\n PC1       | 1.9815711581102362  | 65.44373757757221 \n PC2       | 1.1261454984762143  | 21.13672806230397 \n PC3       | 0.5329781383711973  | 4.734428266360442 \n PC4       | 0.484737875920617   | 3.916180139200515 \n PC5       | 0.4170303982913609  | 2.8985725516508447\n PC6       | 0.33499433454120114 | 1.8703534029116984\n\nTable: 6 rows x 7 cols\n variable | PC1                 | PC2                  | PC3                   | PC4                   | PC5                   | PC6                 \n <str>    | <dbl>               | <dbl>                | <dbl>                 | <dbl>                 | <dbl>                 | <dbl>               \n ---------+---------------------+----------------------+-----------------------+-----------------------+-----------------------+---------------------\n weight   | 0.45854152646615176 | -0.15131499278914276 | -0.04230030578937667  | -0.4490096145848094   | 0.7449704294004325    | 0.09199755933053187 \n wing     | 0.4333116071013036  | -0.19469443523502505 | 0.8409683957826816    | 0.2084341283393184    | -0.12117514158422003  | -0.0947580315328264 \n tarsus   | 0.4174676319366262  | -0.3293945541946905  | -0.46092626353463695  | 0.703004813497785     | 0.08141531940970834   | -0.06263195271157525\n blength  | 0.4338156797843333  | -0.29864399883153414 | -0.2606713398236995   | -0.4921461195205587   | -0.6418463273203051   | 0.022173400189790842\n bdepth   | 0.3370530014887249  | 0.625653962660691    | -0.10181857522870226  | -0.033315993559708074 | -0.020413692583858733 | -0.6950242417794036 \n bwidth   | 0.35482492317099296 | 0.5916637207751569   | -0.014603127806789308 | 0.13195474211546812   | -0.10641317308924755  | 0.7036222329487415  \n\nTable: 6 rows x 2 cols\n component | between           \n <str>     | <dbl>             \n ----------+-------------------\n PC1       | 46.75157267223037 \n PC2       | 50.372908131201854\n PC3       | 2.105985960624383 \n PC4       | 4.962901069025488 \n PC5       | 4.040338895899181 \n PC6       | 0.2599962368867139\n\nTable: 4 rows x 3 cols\n component | percent            | between            \n <str>     | <dbl>              | <dbl>              \n ----------+--------------------+--------------------\n PC1       | 68.84387809732924  | 87.92982419595253  \n PC2       | 19.31291884639708  | 33.90932354919894  \n PC3       | 9.1308976602956    | 41.584031106165256 \n PC4       | 2.7123053959781083 | 0.24158647121738389\n\nTable: 4 rows x 5 cols\n variable          | PC1                 | PC2                   | PC3                  | PC4                 \n <str>             | <dbl>               | <dbl>                 | <dbl>                | <dbl>               \n ------------------+---------------------+-----------------------+----------------------+---------------------\n bill_length_mm    | 0.45525032889865374 | 0.597031143453452     | 0.6443011532661954   | -0.14552311048140062\n bill_depth_mm     | -0.4003346806552399 | 0.7977665718016558    | -0.41842723917159386 | 0.16798596935380816 \n flipper_length_mm | 0.576013323504266   | 0.0022822009488116975 | -0.23208396840905218 | 0.7837987460515008  \n body_mass_g       | 0.5483501916183712  | 0.08436291970603292   | -0.5966001181919046  | -0.5798821122471141 \n\nTable: 65 rows x 4 cols\n number                             | computed            | printed    | agrees\n <str>                              | <dbl>               | <str>      | <bool>\n -----------------------------------+---------------------+------------+-------\n finches: standard deviation of PC1 | 1.9815711581102362  | 1.9815712  | true  \n finches: standard deviation of PC2 | 1.1261454984762143  | 1.1261455  | true  \n finches: standard deviation of PC3 | 0.5329781383711973  | 0.5329781  | true  \n finches: standard deviation of PC4 | 0.484737875920617   | 0.4847379  | true  \n finches: standard deviation of PC5 | 0.4170303982913609  | 0.4170304  | true  \n finches: standard deviation of PC6 | 0.33499433454120114 | 0.3349943  | true  \n finches: variance of PC1 (%)       | 65.44373757757221   | 65.443738  | true  \n finches: variance of PC2 (%)       | 21.13672806230397   | 21.136728  | true  \n finches: variance of PC3 (%)       | 4.734428266360442   | 4.734428   | true  \n finches: variance of PC4 (%)       | 3.916180139200515   | 3.916180   | true  \n finches: variance of PC5 (%)       | 2.8985725516508447  | 2.898573   | true  \n finches: PC1 of weight, size       | 0.45854152646615176 | 0.4585415  | true  \n finches: PC2 of weight, size       | 0.15131499278914276 | 0.1513150  | true  \n finches: PC3 of weight, size       | 0.04230030578937667 | 0.04230031 | true  \n finches: PC4 of weight, size       | 0.4490096145848094  | 0.44900961 | true  \n finches: PC5 of weight, size       | 0.7449704294004325  | 0.74497043 | true  \n finches: PC6 of weight, size       | 0.09199755933053187 | 0.09199756 | true  \n finches: PC1 of wing, size         | 0.4333116071013036  | 0.4333116  | true  \n finches: PC2 of wing, size         | 0.19469443523502505 | 0.1946944  | true  \n finches: PC3 of wing, size         | 0.8409683957826816  | 0.84096840 | true  \n # 45 more rows\n65 of 65 as printed in the course",
+      "tables": "4a710ad4a3f12680"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "4d3375210b0a2b0c",
+      "seconds": 3.6,
+      "output": "",
+      "tables": "a58b428f2d10dbf4"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "a83faa8f9aee7bff",
+      "seconds": 4.2,
+      "output": "",
+      "tables": "b531a6ba55463436"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "means.csv",
+        "column": "birds",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "weight",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.5538059195121278e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "wing",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 4.2270160741844095e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "tarsus",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.9197151572251357e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "blength",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.278109070798588e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "bdepth",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.4394300729264414e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "bwidth",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.7353298024771626e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "variance.csv",
+        "column": "sd",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.999333119447055e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "variance.csv",
+        "column": "percent",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.0400458986164166e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.31884601196432e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.516723196297984e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.4915683858646107e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.1769250559305106e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC5",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.332726662644073e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC6",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.2220100695754856e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "between.csv",
+        "column": "between",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.462070276020079e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguins.csv",
+        "column": "percent",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.1037317684778467e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguins.csv",
+        "column": "between",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.8858779688018755e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguin-loadings.csv",
+        "column": "PC1",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.4172624157273509e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguin-loadings.csv",
+        "column": "PC2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.6320165980356957e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguin-loadings.csv",
+        "column": "PC3",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 8.61571501926571e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguin-loadings.csv",
+        "column": "PC4",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 9.913533513208153e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "means.csv",
+        "column": "birds",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "weight",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "wing",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "tarsus",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "blength",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "bdepth",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "bwidth",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "variance.csv",
+        "column": "sd",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.8635478862493964e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "variance.csv",
+        "column": "percent",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.2571920342318743e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.6469561459494906e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.0446507076416716e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.87400015347083e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.2520138922709155e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC5",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.868164941758865e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC6",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 9.050971292371278e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "between.csv",
+        "column": "between",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.3422266644253207e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguins.csv",
+        "column": "percent",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.4716423579704638e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguins.csv",
+        "column": "between",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 8.381679861341677e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguin-loadings.csv",
+        "column": "PC1",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.024660593896218e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguin-loadings.csv",
+        "column": "PC2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.1255197101673884e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguin-loadings.csv",
+        "column": "PC3",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 7.443666139322072e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "penguin-loadings.csv",
+        "column": "PC4",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.144378052000601e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "beaks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/beaks.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-beaks.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-beaks.svg"
+      }
+    },
+    "weights.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/weights.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-weights.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-weights.svg"
+      }
+    },
+    "scree.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/scree.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-scree.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-scree.svg"
+      }
+    },
+    "biplot.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/biplot.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-biplot.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-biplot.svg"
+      }
+    },
+    "bars.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/bars.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-bars.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-bars.svg"
+      }
+    },
+    "penguin-pairs.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/penguin-pairs.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-penguin-pairs.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-penguin-pairs.svg"
+      }
+    },
+    "penguin-scree.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/penguin-scree.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-penguin-scree.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-penguin-scree.svg"
+      }
+    },
+    "penguin-biplot.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/penguin-biplot.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-penguin-biplot.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-penguin-biplot.svg"
+      }
+    },
+    "penguin-bars.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/penguin-bars.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-penguin-bars.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-penguin-bars.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "8d4a849c40733a48"
+  },
+  "problems": []
+}

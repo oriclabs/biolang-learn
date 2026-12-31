@@ -1,0 +1,312 @@
+{
+  "schema": 3,
+  "id": "multivariate-principal-components",
+  "type": "lesson",
+  "title": "Principal components",
+  "summary": "Six measurements of 925 finches become two numbers, one for size and one for the shape of the beak.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Principal components",
+    "Plots"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "multivariate",
+    "title": "Many measurements at once",
+    "order": 1
+  },
+  "source": {
+    "title": "Multivariate analysis: Principal component analysis",
+    "authors": "Cambridge Informatics Training",
+    "url": "https://cambiotraining.github.io/stats-mva/materials/mva-pca.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter with its exercise: the same data and analyses in the same order. The comparisons with the true species and the exercises are ours, as are the text and all the code. The numbers printed in the course are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/finches_hybridisation.csv",
+      "title": "Six measurements of 925 finches",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mva/bc9a161a025727941a086f9da52c9e99ab515bd1/materials/data/finches_hybridisation.csv",
+      "page": "https://github.com/cambiotraining/stats-mva/tree/bc9a161a025727941a086f9da52c9e99ab515bd1/materials/data",
+      "bytes": 32070,
+      "sha256": "b9f0e9e31172ced98c08f1f31cd30feaae1240146409cac8ea35f13faed8cb9c"
+    },
+    {
+      "path": "data/penguins.csv",
+      "title": "Measurements of 344 penguins",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mva/bc9a161a025727941a086f9da52c9e99ab515bd1/materials/data/penguins.csv",
+      "page": "https://github.com/cambiotraining/stats-mva/tree/bc9a161a025727941a086f9da52c9e99ab515bd1/materials/data",
+      "bytes": 15587,
+      "sha256": "f06704fb21bdeb75d6795bc75c5097822788916680f5c6a93335733c0b770e78"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Principal components",
+        "pca(m, k)",
+        "prcomp(m, scale. = TRUE)",
+        "np.linalg.svd(m)"
+      ],
+      [
+        "Arrows in a plot",
+        "{geom: \"segment\", arrow: true}",
+        "geom_segment(arrow = arrow())",
+        "plt.annotate()"
+      ],
+      [
+        "Bars that lie down",
+        "flip: true",
+        "aes(y = variable)",
+        "plt.barh()"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "means.csv",
+      "rows": "species",
+      "what": "Means of each species",
+      "columns": [
+        "birds",
+        "weight",
+        "wing",
+        "tarsus",
+        "blength",
+        "bdepth",
+        "bwidth"
+      ]
+    },
+    {
+      "file": "variance.csv",
+      "rows": "components",
+      "what": "Components of the finches",
+      "columns": [
+        "sd",
+        "percent"
+      ]
+    },
+    {
+      "file": "loadings.csv",
+      "rows": "measurements",
+      "what": "Loadings of the finches",
+      "columns": [
+        "PC1",
+        "PC2",
+        "PC3",
+        "PC4",
+        "PC5",
+        "PC6"
+      ]
+    },
+    {
+      "file": "between.csv",
+      "rows": "components",
+      "what": "Variance between the species",
+      "columns": [
+        "between"
+      ]
+    },
+    {
+      "file": "penguins.csv",
+      "rows": "components",
+      "what": "Components of the penguins",
+      "columns": [
+        "percent",
+        "between"
+      ]
+    },
+    {
+      "file": "penguin-loadings.csv",
+      "rows": "measurements",
+      "what": "Loadings of the penguins",
+      "columns": [
+        "PC1",
+        "PC2",
+        "PC3",
+        "PC4"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "beaks.svg",
+      "what": "Weight and beak length of the finches",
+      "step": "Look at the measurements",
+      "references": {
+        "ggplot2": "beaks.svg",
+        "pandas-scipy": "beaks.svg"
+      }
+    },
+    {
+      "file": "weights.svg",
+      "what": "Weight of each species",
+      "step": "Look at the measurements",
+      "references": {
+        "ggplot2": "weights.svg",
+        "pandas-scipy": "weights.svg"
+      }
+    },
+    {
+      "file": "scree.svg",
+      "what": "Variance of each component",
+      "step": "Find the components",
+      "references": {
+        "ggplot2": "scree.svg",
+        "pandas-scipy": "scree.svg"
+      }
+    },
+    {
+      "file": "biplot.svg",
+      "what": "Finches and measurements on two components",
+      "step": "What is each component made of?",
+      "references": {
+        "ggplot2": "biplot.svg",
+        "pandas-scipy": "biplot.svg"
+      }
+    },
+    {
+      "file": "bars.svg",
+      "what": "Loadings of all components",
+      "step": "What is each component made of?",
+      "references": {
+        "ggplot2": "bars.svg",
+        "pandas-scipy": "bars.svg"
+      }
+    },
+    {
+      "file": "penguin-pairs.svg",
+      "what": "Pairs of measurements of the penguins",
+      "step": "Do the same for penguins",
+      "references": {
+        "ggplot2": "penguin-pairs.svg",
+        "pandas-scipy": "penguin-pairs.svg"
+      }
+    },
+    {
+      "file": "penguin-scree.svg",
+      "what": "Variance of each component, penguins",
+      "step": "Do the same for penguins",
+      "references": {
+        "ggplot2": "penguin-scree.svg",
+        "pandas-scipy": "penguin-scree.svg"
+      }
+    },
+    {
+      "file": "penguin-biplot.svg",
+      "what": "Penguins and measurements on two components",
+      "step": "Do the same for penguins",
+      "references": {
+        "ggplot2": "penguin-biplot.svg",
+        "pandas-scipy": "penguin-biplot.svg"
+      }
+    },
+    {
+      "file": "penguin-bars.svg",
+      "what": "Loadings of all components, penguins",
+      "step": "Do the same for penguins",
+      "references": {
+        "ggplot2": "penguin-bars.svg",
+        "pandas-scipy": "penguin-bars.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "category": "Species",
+    "birds": "Birds",
+    "weight": "Weight (g)",
+    "wing": "Wing (mm)",
+    "tarsus": "Tarsus (mm)",
+    "blength": "Beak length (mm)",
+    "bdepth": "Beak depth (mm)",
+    "bwidth": "Beak width (mm)",
+    "component": "Component",
+    "sd": "Standard deviation",
+    "percent": "Variance (%)",
+    "variable": "Measurement",
+    "PC1": "PC1",
+    "PC2": "PC2",
+    "PC3": "PC3",
+    "PC4": "PC4",
+    "PC5": "PC5",
+    "PC6": "PC6",
+    "between": "Between the species (%)",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "4",
+      "82.1%",
+      "0.35 and 0.77"
+    ]
+  }
+}

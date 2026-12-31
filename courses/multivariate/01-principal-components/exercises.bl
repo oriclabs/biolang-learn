@@ -1,0 +1,24 @@
+# Each column with mean 0 and standard deviation 1.
+let standard = |t, columns| {
+    let scaled = columns |> map(|c| {
+        let [m, s] = [mean(t[c]), stdev(t[c])]
+        t[c] |> map(|x| (x - m) / s) |> collect()
+    }) |> collect()
+    range(0, nrow(t)) |> map(|i| scaled |> map(|c| c[i]) |> collect()) |> collect()
+}
+
+let finches = read_csv("data/finches_hybridisation.csv")
+let measures = ["weight", "wing", "tarsus", "blength", "bdepth", "bwidth"]
+
+# 1. How many components of the finches are needed to keep 95 percent of the variance?
+let found = pca(matrix(standard(finches, measures)), 6)
+let kept = range(1, 7) |> filter(|n| sum(slice(found.explained_variance_ratio, 0, n)) >= 0.95) |> collect()
+println(f"1. {kept[0]}")
+
+# 2. Without standardising, which share of the variance does the first component hold?
+let raw = pca(matrix(range(0, nrow(finches)) |> map(|i| measures |> map(|m| finches[m][i]) |> collect()) |> collect()), 6)
+println(f"2. {100 * raw.explained_variance_ratio[0]:.1f}%")
+
+# 3. How strongly are beak length and beak depth correlated over all birds, and in fortis alone?
+let fortis = finches |> filter(|f| f.category == "fortis")
+println(f"3. {cor(finches["blength"], finches["bdepth"]):.2f} and {cor(fortis["blength"], fortis["bdepth"]):.2f}")

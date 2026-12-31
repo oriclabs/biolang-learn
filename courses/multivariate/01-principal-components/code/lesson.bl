@@ -1,0 +1,173 @@
+# Principal components: many measurements of a bird, and the few directions in which birds differ.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# Each column with mean 0 and standard deviation 1.
+let standard = |t, columns| {
+    let scaled = columns |> map(|c| {
+        let [m, s] = [mean(t[c]), stdev(t[c])]
+        t[c] |> map(|x| (x - m) / s) |> collect()
+    }) |> collect()
+    range(0, nrow(t)) |> map(|i| scaled |> map(|c| c[i]) |> collect()) |> collect()
+}
+# The sign of a component means nothing. Here the largest loading of each is above zero.
+let components = |rows, columns| {
+    let k = len(columns)
+    let found = pca(matrix(rows), k)
+    let sign = range(0, k) |> map(|j| {
+        let own = range(0, k) |> map(|i| found.loadings[i][j]) |> collect()
+        if max(own) >= 0 - min(own) then 1 else -1
+    }) |> collect()
+    let loadings = range(0, k) |> map(|i| range(0, k) |> map(|j| sign[j] * found.loadings[i][j]) |> collect()) |> collect()
+    let scores = found.scores |> map(|r| range(0, k) |> map(|j| sign[j] * r[j]) |> collect()) |> collect()
+    {percent: found.explained_variance_ratio |> map(|v| 100 * v) |> collect(), sd: found.explained_variance |> map(sqrt) |> collect(), loadings: loadings, scores: scores}
+}
+let write_loadings = |found, columns, file| {
+    let t = table({variable: columns})
+    for j in range(0, len(columns)) { t = t |> mutate(f"PC{j + 1}", found.loadings |> map(|r| r[j]) |> collect()) }
+    println(t)
+    write_csv(t, file)
+}
+let scree = |found, file| {
+    let t = table({component: range(1, len(found.percent) + 1) |> collect(), percent: found.percent})
+    draw(t, {x: "component", y: "percent", xlabel: "component", ylabel: "variance explained (%)", layers: [{geom: "line"}, {geom: "point"}]}, file)
+}
+# Points are animals, arrows are measurements. The arrows are three times as long as the loadings, to be seen at all.
+let biplot = |found, columns, groups, file| {
+    let points = table({PC1: found.scores |> map(|r| r[0]) |> collect(), PC2: found.scores |> map(|r| r[1]) |> collect(), group: groups})
+    let arrows = columns |> enumerate() |> map(|c| {name: c[1], x: 0.0, y: 0.0, xend: 3 * found.loadings[c[0]][0], yend: 3 * found.loadings[c[0]][1]}) |> collect() |> table()
+    draw(points, {x: "PC1", y: "PC2", color_by: "group", width: 620, height: 420, layers: [{geom: "point", alpha: 0.6}, {geom: "segment", data: arrows, x: "x", y: "y", xend: "xend", yend: "yend", color: "#000000", arrow: true}, {geom: "text", data: arrows, x: "xend", y: "yend", label: "name", color: "#000000"}]}, file)
+}
+let bars = |found, columns, file| {
+    let t = range(0, len(columns)) |> flat_map(|j| columns |> enumerate() |> map(|c| {variable: c[1], component: f"PC{j + 1}", size: abs(found.loadings[c[0]][j]), sign: if found.loadings[c[0]][j] < 0 then "negative" else "positive"}) |> collect()) |> collect() |> table()
+    draw(t, {x: "variable", y: "size", fill_by: "sign", facet_by: "component", facet_columns: 2, x_levels: reverse(columns), flip: true, xlabel: "", ylabel: "size of the loading", width: 640, height: 480, layers: [{geom: "col"}]}, file)
+}
+# The part of a component that lies between the groups: 1 means the groups explain it fully.
+let between = |values, groups| {
+    let whole = mean(values)
+    let own = unique(groups) |> map(|g| range(0, len(values)) |> filter(|i| groups[i] == g) |> map(|i| values[i]) |> collect()) |> collect()
+    sum(own |> map(|v| len(v) * (mean(v) - whole) ** 2) |> collect()) / sum(values |> map(|v| (v - whole) ** 2) |> collect())
+}
+
+# Look at the measurements
+let finches = read_csv("data/finches_hybridisation.csv")
+let measures = ["weight", "wing", "tarsus", "blength", "bdepth", "bwidth"]
+draw(finches, {x: "blength", y: "weight", color_by: "category", xlabel: "beak length (mm)", ylabel: "weight (g)", layers: [{geom: "point"}]}, "beaks.svg")
+draw(finches, {x: "category", y: "weight", xlabel: "", ylabel: "weight (g)", layers: [{geom: "boxplot"}]}, "weights.svg")
+let kinds = ["fortis", "fuliginosa", "scandens"]
+let means = kinds |> map(|k| {
+    let own = finches |> filter(|f| f.category == k)
+    let r = {category: k, birds: nrow(own)}
+    for m in measures { r[m] = mean(own[m]) }
+    r
+}) |> collect() |> table()
+println(means)
+write_csv(means, "means.csv")
+
+# Find the components
+let birds = components(standard(finches, measures), measures)
+let parts = table({component: range(1, 7) |> map(|i| f"PC{i}") |> collect(), sd: birds.sd, percent: birds.percent})
+println(parts)
+write_csv(parts, "variance.csv")
+scree(birds, "scree.svg")
+
+# What is each component made of?
+write_loadings(birds, measures, "loadings.csv")
+biplot(birds, measures, finches["category"], "biplot.svg")
+bars(birds, measures, "bars.svg")
+
+# Which component separates the species?
+let split_by = range(0, 6) |> map(|j| {component: f"PC{j + 1}", between: 100 * between(birds.scores |> map(|r| r[j]) |> collect(), finches["category"])}) |> collect() |> table()
+println(split_by)
+write_csv(split_by, "between.csv")
+
+# Do the same for penguins
+let sizes = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+let penguins = read_csv("data/penguins.csv") |> filter(|p| all(sizes, |s| p[s] != nil))
+let cold = components(standard(penguins, sizes), sizes)
+let cold_parts = table({component: range(1, 5) |> map(|i| f"PC{i}") |> collect(), percent: cold.percent, between: range(0, 4) |> map(|j| 100 * between(cold.scores |> map(|r| r[j]) |> collect(), penguins["species"])) |> collect()})
+println(cold_parts)
+write_csv(cold_parts, "penguins.csv")
+write_loadings(cold, sizes, "penguin-loadings.csv")
+let panel = |a, b| layered_plot(penguins, {x: a, y: b, layers: [{geom: "point", alpha: 0.5}], format: "spec"})
+save_svg(plot_grid([panel(sizes[0], sizes[1]), panel(sizes[0], sizes[2]), panel(sizes[0], sizes[3]), panel(sizes[1], sizes[2]), panel(sizes[1], sizes[3]), panel(sizes[2], sizes[3])], {columns: 3, width: 760, height: 460, panel_labels: ["", "", "", "", "", ""]}), "penguin-pairs.svg")
+scree(cold, "penguin-scree.svg")
+biplot(cold, sizes, penguins["species"], "penguin-biplot.svg")
+bars(cold, sizes, "penguin-bars.svg")
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["finches: standard deviation of PC1", birds.sd[0], "1.9815712"],
+    ["finches: standard deviation of PC2", birds.sd[1], "1.1261455"],
+    ["finches: standard deviation of PC3", birds.sd[2], "0.5329781"],
+    ["finches: standard deviation of PC4", birds.sd[3], "0.4847379"],
+    ["finches: standard deviation of PC5", birds.sd[4], "0.4170304"],
+    ["finches: standard deviation of PC6", birds.sd[5], "0.3349943"],
+    ["finches: variance of PC1 (%)", birds.percent[0], "65.443738"],
+    ["finches: variance of PC2 (%)", birds.percent[1], "21.136728"],
+    ["finches: variance of PC3 (%)", birds.percent[2], "4.734428"],
+    ["finches: variance of PC4 (%)", birds.percent[3], "3.916180"],
+    ["finches: variance of PC5 (%)", birds.percent[4], "2.898573"],
+    ["finches: PC1 of weight, size", abs(birds.loadings[0][0]), "0.4585415"],
+    ["finches: PC2 of weight, size", abs(birds.loadings[0][1]), "0.1513150"],
+    ["finches: PC3 of weight, size", abs(birds.loadings[0][2]), "0.04230031"],
+    ["finches: PC4 of weight, size", abs(birds.loadings[0][3]), "0.44900961"],
+    ["finches: PC5 of weight, size", abs(birds.loadings[0][4]), "0.74497043"],
+    ["finches: PC6 of weight, size", abs(birds.loadings[0][5]), "0.09199756"],
+    ["finches: PC1 of wing, size", abs(birds.loadings[1][0]), "0.4333116"],
+    ["finches: PC2 of wing, size", abs(birds.loadings[1][1]), "0.1946944"],
+    ["finches: PC3 of wing, size", abs(birds.loadings[1][2]), "0.84096840"],
+    ["finches: PC4 of wing, size", abs(birds.loadings[1][3]), "0.20843413"],
+    ["finches: PC5 of wing, size", abs(birds.loadings[1][4]), "0.12117514"],
+    ["finches: PC6 of wing, size", abs(birds.loadings[1][5]), "0.09475803"],
+    ["finches: PC1 of tarsus, size", abs(birds.loadings[2][0]), "0.4174676"],
+    ["finches: PC2 of tarsus, size", abs(birds.loadings[2][1]), "0.3293946"],
+    ["finches: PC3 of tarsus, size", abs(birds.loadings[2][2]), "0.46092626"],
+    ["finches: PC4 of tarsus, size", abs(birds.loadings[2][3]), "0.70300481"],
+    ["finches: PC5 of tarsus, size", abs(birds.loadings[2][4]), "0.08141532"],
+    ["finches: PC6 of tarsus, size", abs(birds.loadings[2][5]), "0.06263195"],
+    ["finches: PC1 of blength, size", abs(birds.loadings[3][0]), "0.4338157"],
+    ["finches: PC2 of blength, size", abs(birds.loadings[3][1]), "0.2986440"],
+    ["finches: PC3 of blength, size", abs(birds.loadings[3][2]), "0.26067134"],
+    ["finches: PC4 of blength, size", abs(birds.loadings[3][3]), "0.49214612"],
+    ["finches: PC5 of blength, size", abs(birds.loadings[3][4]), "0.64184633"],
+    ["finches: PC6 of blength, size", abs(birds.loadings[3][5]), "0.02217340"],
+    ["finches: PC1 of bdepth, size", abs(birds.loadings[4][0]), "0.3370530"],
+    ["finches: PC2 of bdepth, size", abs(birds.loadings[4][1]), "0.6256540"],
+    ["finches: PC3 of bdepth, size", abs(birds.loadings[4][2]), "0.10181858"],
+    ["finches: PC4 of bdepth, size", abs(birds.loadings[4][3]), "0.03331599"],
+    ["finches: PC5 of bdepth, size", abs(birds.loadings[4][4]), "0.02041369"],
+    ["finches: PC6 of bdepth, size", abs(birds.loadings[4][5]), "0.69502424"],
+    ["finches: PC1 of bwidth, size", abs(birds.loadings[5][0]), "0.3548249"],
+    ["finches: PC2 of bwidth, size", abs(birds.loadings[5][1]), "0.5916637"],
+    ["finches: PC3 of bwidth, size", abs(birds.loadings[5][2]), "0.01460313"],
+    ["finches: PC4 of bwidth, size", abs(birds.loadings[5][3]), "0.13195474"],
+    ["finches: PC5 of bwidth, size", abs(birds.loadings[5][4]), "0.10641317"],
+    ["finches: PC6 of bwidth, size", abs(birds.loadings[5][5]), "0.70362223"],
+    ["penguins with all measurements", nrow(penguins), "342"],
+    ["penguins: PC1 and PC2 together (%)", cold.percent[0] + cold.percent[1], "88.2"],
+    ["penguins: PC1 of bill length, size", abs(cold.loadings[0][0]), "0.455250"],
+    ["penguins: PC2 of bill length, size", abs(cold.loadings[0][1]), "0.597031"],
+    ["penguins: PC3 of bill length, size", abs(cold.loadings[0][2]), "0.644"],
+    ["penguins: PC4 of bill length, size", abs(cold.loadings[0][3]), "0.146"],
+    ["penguins: PC1 of bill depth, size", abs(cold.loadings[1][0]), "0.400335"],
+    ["penguins: PC2 of bill depth, size", abs(cold.loadings[1][1]), "0.797767"],
+    ["penguins: PC3 of bill depth, size", abs(cold.loadings[1][2]), "0.418"],
+    ["penguins: PC4 of bill depth, size", abs(cold.loadings[1][3]), "0.168"],
+    ["penguins: PC1 of flipper length, size", abs(cold.loadings[2][0]), "0.576013"],
+    ["penguins: PC2 of flipper length, size", abs(cold.loadings[2][1]), "0.002282"],
+    ["penguins: PC3 of flipper length, size", abs(cold.loadings[2][2]), "0.232"],
+    ["penguins: PC4 of flipper length, size", abs(cold.loadings[2][3]), "0.784"],
+    ["penguins: PC1 of body mass, size", abs(cold.loadings[3][0]), "0.548350"],
+    ["penguins: PC2 of body mass, size", abs(cold.loadings[3][1]), "0.084363"],
+    ["penguins: PC3 of body mass, size", abs(cold.loadings[3][2]), "0.597"],
+    ["penguins: PC4 of body mass, size", abs(cold.loadings[3][3]), "0.580"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")
