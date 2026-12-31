@@ -209,7 +209,7 @@ function lesson(course, name, where, checked) {
   const n = facts.names;
   body.push(`<h2>The same thing in other tools</h2><div class="scroll"><table><tr><th>What</th>${n.columns.map((c) => `<th>${html(c)}</th>`).join("")}</tr>${
     n.rows.map(([a, ...r]) => `<tr><td>${html(a)}</td>${r.map((c) => `<td>${/[(=]/.test(c) ? `<code>${html(c)}</code>` : html(c)}</td>`).join("")}</tr>`).join("")}</table></div>`);
-  body.push(`<h2 id="comparison">Comparison</h2>${comparison(facts, results)}${sameFiles(facts, results)}${facts.explained.length || !facts.sameFiles ? `<h3>Why they differ</h3><ul>${facts.explained.map((d) => `<li>${inline(d)}</li>`).join("")}</ul>` : ""}`);
+  body.push(`<h2 id="comparison">Comparison</h2>${comparison(facts, results)}${sameFiles(facts, results)}${facts.explained?.length ? `<h3>Why they differ</h3><ul>${facts.explained.map((d) => `<li>${inline(d)}</li>`).join("")}</ul>` : ""}`);
   body.push(`<h2 id="script">The whole script</h2><p>Each one runs from the folder of its language's download, under <a href="#files">Files</a>, which has the project file it needs, and the data once <code>get_data</code> has run.</p>${code(null)}`);
   const s = facts.source;
   body.push(`<h2>Source</h2><p>Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>${s.doi ? ", " : ""}${s.doi ? `<a href="https://doi.org/${s.doi}">doi:${s.doi}</a>` : ""}. ${html(s.changed)}</p>${facts.upstream ? `<p>The course's own pages, unchanged: ${facts.upstream.map((u) => `<a href="${u.url}">${html(u.title)}</a>`).join(", ")}.</p>` : ""}`);
