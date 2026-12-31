@@ -1,0 +1,227 @@
+{
+  "schema": 3,
+  "id": "mixed-models-counting-fruits",
+  "type": "lesson",
+  "title": "Counting fruits",
+  "summary": "Fruits of 625 plants: why a straight line fails, how a Poisson mixed model becomes far too sure of itself, and what the negative binomial does better.",
+  "category": "Statistics",
+  "tags": [
+    "Mixed models",
+    "Counts",
+    "Overdispersion"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson Can the model be trusted?",
+    "The lessons on generalised linear models, or knowing what a Poisson regression is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "mixed-models",
+    "title": "Mixed models, with every number checked",
+    "order": 8
+  },
+  "source": {
+    "title": "Mixed effects models: Generalised mixed models",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-mixed-effects-models/materials/10-generalised-mixed-models.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/Arabidopsis.csv",
+      "title": "Fruits of 625 plants (Arabidopsis in the R package lme4)",
+      "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/lme4/Arabidopsis.csv",
+      "page": "https://vincentarelbundock.github.io/Rdatasets/doc/lme4/Arabidopsis.html",
+      "bytes": 24508,
+      "sha256": "b2b27f04989554eeeabe90b7c0e868d64596c57b1a39acfc398ce40bfdf82eed"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "lme4",
+      "name": "R",
+      "tool": "lme4, lmerTest and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the lme4 package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv",
+        "fixed.csv",
+        "spread.csv",
+        "fits.csv",
+        "without_fruit.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Poisson mixed model",
+        "glmer(formula, rows, \"poisson\")",
+        "glmer(formula, rows, family = poisson)",
+        "not in statsmodels"
+      ],
+      [
+        "Negative binomial",
+        "glmer(formula, rows, \"negative_binomial\")",
+        "glmer.nb(formula, rows)",
+        "not in statsmodels"
+      ],
+      [
+        "Its size",
+        "m.nb_theta",
+        "getME(m, \"glmer.nb.theta\")",
+        "not in statsmodels"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "fixed.csv",
+      "rows": "effects",
+      "what": "Fixed effects of the three models",
+      "columns": [
+        "estimate",
+        "error",
+        "z"
+      ]
+    },
+    {
+      "file": "spread.csv",
+      "rows": "variances",
+      "what": "How much genotypes and populations differ",
+      "columns": [
+        "variance",
+        "sd"
+      ]
+    },
+    {
+      "file": "fits.csv",
+      "rows": "models",
+      "what": "The two models for counts",
+      "columns": [
+        "aic",
+        "log_likelihood",
+        "scatter",
+        "size"
+      ]
+    },
+    {
+      "file": "without_fruit.csv",
+      "rows": "models",
+      "what": "Plants without fruit",
+      "columns": [
+        "without_fruit"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "close",
+      "what": "Printed numbers that differ from ours",
+      "columns": [
+        "computed",
+        "printed",
+        "percent"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "fruits.svg",
+      "what": "Fruits of 625 plants",
+      "step": "What is wrong with a straight line?",
+      "references": {
+        "lme4": "fruits.svg",
+        "pandas-statsmodels": "fruits.svg"
+      }
+    },
+    {
+      "file": "expected.svg",
+      "what": "How often each number of fruits occurs, and what the models expect",
+      "step": "How many plants without fruit does each model expect?",
+      "references": {
+        "lme4": "expected.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "estimate": "Coefficient",
+    "error": "Standard error",
+    "z": "z",
+    "variance": "Variance",
+    "sd": "Standard deviation",
+    "model": "Model",
+    "aic": "AIC",
+    "log_likelihood": "Log-likelihood",
+    "scatter": "Pearson per degree of freedom",
+    "size": "Size",
+    "without_fruit": "Plants without fruit",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "percent": "Difference in percent",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1.32 times, from 1.06 to 1.65",
+      "by 3.3",
+      "yes: p = 2e-21 with Poisson, 0.015 with the negative binomial"
+    ]
+  }
+}

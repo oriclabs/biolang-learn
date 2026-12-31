@@ -1,0 +1,189 @@
+{
+  "schema": 3,
+  "id": "mixed-models-dragons-made-to-order",
+  "type": "lesson",
+  "title": "Dragons made to order",
+  "summary": "Simulate a study with nested and crossed groups, check that the model finds what was put in, and count how many mountains such a study needs.",
+  "category": "Statistics",
+  "tags": [
+    "Mixed models",
+    "Simulation",
+    "Power"
+  ],
+  "level": "Intermediate",
+  "minutes": 50,
+  "needs": [
+    "The lessons Groups that cross and Heights and slopes together"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "mixed-models",
+    "title": "Mixed models, with every number checked",
+    "order": 10
+  },
+  "source": {
+    "title": "Mixed effects models: Simulating hierarchical data",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-mixed-effects-models/materials/12-simulating-hierarchical-data.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours. The course makes its dragons with R's random numbers; ours come from a small generator that is the same in all three languages, so the numbers differ from those the course prints. The part about power is ours."
+  },
+  "datasets": [],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "lme4",
+      "name": "R",
+      "tool": "lme4, lmerTest and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the lme4 package, as in the course",
+      "differences": [],
+      "without": []
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "found.csv",
+        "power.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Random normal numbers",
+        "rnorm(n, 0, sd)",
+        "rnorm(n, 0, sd)",
+        "rng.normal(0, sd, n)"
+      ],
+      [
+        "Fixed start",
+        "set_seed(20)",
+        "set.seed(20)",
+        "np.random.default_rng(20)"
+      ],
+      [
+        "Correlated numbers",
+        "a part of the first number in the second",
+        "MASS::mvrnorm(n, mu, Sigma)",
+        "rng.multivariate_normal(mu, Sigma, n)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "recipe.csv",
+      "rows": "recipe",
+      "what": "5,000 mountains: what we wanted and what was made",
+      "columns": [
+        "wanted",
+        "made"
+      ]
+    },
+    {
+      "file": "dragons.csv",
+      "rows": "dragons",
+      "what": "The first 100 dragons",
+      "columns": [
+        "intelligence",
+        "wingspan",
+        "scales",
+        "mountain",
+        "cave",
+        "researcher"
+      ]
+    },
+    {
+      "file": "found.csv",
+      "rows": "found",
+      "what": "What we put in and what the model finds",
+      "columns": [
+        "put_in",
+        "found"
+      ]
+    },
+    {
+      "file": "power.csv",
+      "rows": "power",
+      "what": "How often the effect is found",
+      "columns": [
+        "dragons",
+        "found"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "dragons.svg",
+      "what": "The dragons of five mountains",
+      "step": "Do they look as planned?",
+      "references": {
+        "lme4": "dragons.svg",
+        "pandas-statsmodels": "dragons.svg"
+      }
+    },
+    {
+      "file": "power.svg",
+      "what": "How often a study finds the effect",
+      "step": "How many mountains does a study need?",
+      "references": {
+        "lme4": "power.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "what": "What",
+    "wanted": "Wanted",
+    "made": "Made",
+    "dragon": "Dragon",
+    "intelligence": "Intelligence",
+    "wingspan": "Wingspan",
+    "scales": "Scales",
+    "mountain": "Mountain",
+    "cave": "Cave",
+    "researcher": "Researcher",
+    "put_in": "Put in",
+    "found": "Found",
+    "mountains": "Mountains",
+    "dragons": "Dragons"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "in 4.5 of 100",
+      "in 27.0 of 100",
+      "in 100.0 of 100"
+    ]
+  }
+}

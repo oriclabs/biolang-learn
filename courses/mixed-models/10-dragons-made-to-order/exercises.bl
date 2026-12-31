@@ -1,0 +1,29 @@
+let state = 7
+let dice = || {
+    state = 16807 * state % 2147483647
+    state / 2147483647
+}
+range(0, 10) |> each(|i| dice())
+let normal = |sd| qnorm(dice()) * sd
+# 8 mountains with 4 caves of 5 dragons. How often is the effect found, by a model with caves and mountains or without groups?
+let study = |effect, groups| {
+    let rows = range(0, 8) |> flat_map(|m| {
+        let height = normal(8)
+        let own = effect + normal(8)
+        range(0, 4) |> flat_map(|c| {
+            let cave = normal(9)
+            range(0, 5) |> map(|d| {y: height + cave + own * (c % 2) + normal(10), scales: f"s{c % 2}", mountain: f"m{m}", cave: f"m{m}c{c}"}) |> collect()
+        }) |> collect()
+    }) |> table()
+    if groups then abs(lmer("y ~ scales + (1 + scales | mountain) + (1 | cave)", rows).statistics[1]) > qt(0.975, 7) else lm("y ~ scales", rows).p_values[1] < 0.05
+}
+let often = |effect, groups| range(0, 200) |> filter(|i| study(effect, groups)) |> count()
+
+# 1. How often does a study with 8 mountains find an effect that does not exist?
+println(f"1. in {often(0, true) / 2:.1f} of 100")
+
+# 2. How often does a linear model without groups find it?
+println(f"2. in {often(0, false) / 2:.1f} of 100")
+
+# 3. How often is an effect twice as large found?
+println(f"3. in {often(24, true) / 2:.1f} of 100")

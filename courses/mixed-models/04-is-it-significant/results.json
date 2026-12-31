@@ -1,0 +1,146 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "3e644d4dd7b120b8",
+      "seconds": 37.9,
+      "output": "{chi2: 209.10960723868425, df: 4, p: 0.000000000000000000000000000000000000000000041295595550626515, test: sleep: the whole model}\n{chi2: 23.536537497883273, df: 1, p: 0.0000012256399571859004, test: sleep: days}\n{F: 45.85300456937114, df: 16.999995512478527, p: 0.000003263793210138856, test: sleep: days}\nas z: 1.279e-11, with 17 degrees of freedom: 3.264e-06\n{chi2: 23.536537497883273, more: 0, p: 0.000999000999000999, test: sleep: days, times: 1000}\n{chi2: 42.139298542020924, df: 2, p: 0.0000000007072412547213911, test: sleep: slopes of the persons}\n{chi2: 42.139298542020924, more: 0, p: 0.000999000999000999, test: sleep: slopes of the persons, times: 1000}\nTable: 9 rows x 4 cols\n test                           | chi2                | df    | p                    \n <str>                          | <dbl>               | <int> | <dbl>                \n -------------------------------+---------------------+-------+----------------------\n sleep: the whole model         | 209.10960723868425  | 4     | 4.13e-44             \n sleep: days                    | 23.536537497883273  | 1     | 1.226e-6             \n sleep: slopes of the persons   | 42.139298542020924  | 2     | 7.072e-10            \n dragons: the whole model       | 361.97452969010806  | 6     | 4.143e-75            \n dragons: interaction           | 1.3554245936616098  | 1     | 0.24433201610606559  \n dragons: scales                | 28.28417285837827   | 1     | 1.047e-7             \n dragons: wingspan              | 8.272580532839811   | 1     | 0.0040248260391570045\n dragons: heights of the ranges | 0.06692333532305383 | 2     | 0.9670919814180713   \n dragons: slopes of the ranges  | 94.31033090304209   | 2     | 3.317e-21            \n\nTable: 4 rows x 4 cols\n test                 | F                  | df                 | p                   \n <str>                | <dbl>              | <dbl>              | <dbl>               \n ---------------------+--------------------+--------------------+---------------------\n sleep: days          | 45.85300456937114  | 16.999995512478527 | 3.264e-6            \n dragons: wingspan    | 16.915198764469572 | 3.9916126826290563 | 0.014761638327180974\n dragons: scales      | 10.537626263229287 | 188.8225828374557  | 0.001383923166561268\n dragons: interaction | 1.3275573346571814 | 188.4055107101563  | 0.25070012598240676 \n\nTable: 7 rows x 6 cols\n test                           | chi2                | times | more  | p                    | course  \n <str>                          | <dbl>               | <int> | <int> | <dbl>                | <dbl>   \n -------------------------------+---------------------+-------+-------+----------------------+---------\n sleep: days                    | 23.536537497883273  | 1000  | 0     | 0.000999000999000999 | 0.001002\n sleep: slopes of the persons   | 42.139298542020924  | 1000  | 0     | 0.000999000999000999 | 0.000999\n dragons: interaction           | 1.3554245936616098  | 1000  | 257   | 0.25774225774225773  | 0.2784  \n dragons: scales                | 28.28417285837827   | 1000  | 0     | 0.000999000999000999 | 0.001048\n dragons: wingspan              | 8.272580532839811   | 1000  | 10    | 0.01098901098901099  | 0.01332 \n dragons: heights of the ranges | 0.06692333532305383 | 1000  | 770   | 0.7702297702297702   | 0.8348  \n dragons: slopes of the ranges  | 94.31033090304209   | 1000  | 0     | 0.000999000999000999 | 0.001157\n\nTable: 9 rows x 4 cols\n number                          | computed             | printed  | percent              \n <str>                           | <dbl>                | <str>    | <dbl>                \n --------------------------------+----------------------+----------+----------------------\n wingspan: F                     | 16.915198764469572   | 16.9045  | 0.06328944641706968  \n wingspan: degrees of freedom    | 3.9916126826290563   | 3.988    | 0.0905888322230819   \n wingspan: p-value               | 0.014761638327180974 | 0.014803 | 0.2794141242925541   \n scales: F                       | 10.537626263229287   | 10.5378  | 0.0016487005894405549\n scales: degrees of freedom      | 188.8225828374557    | 188.815  | 0.004016014329222273 \n scales: p-value                 | 0.001383923166561268 | 0.001384 | 0.005551549041327153 \n interaction: F                  | 1.3275573346571814   | 1.3277   | 0.010745299602221703 \n interaction: degrees of freedom | 188.4055107101563    | 188.396  | 0.005048254822992426 \n interaction: p-value            | 0.25070012598240676  | 0.250678 | 0.008826455615063011 \n\nthe largest difference is 0.3 percent\nTable: 32 rows x 4 cols\n number                           | computed              | printed   | agrees\n <str>                            | <dbl>                 | <str>     | <bool>\n ---------------------------------+-----------------------+-----------+-------\n sleep, whole model: chi-square   | 209.10960723868425    | 209.11    | true  \n sleep, days: chi-square          | 23.536537497883273    | 23.537    | true  \n sleep, days: p-value             | 1.226e-6              | 1.226e-06 | true  \n sleep, slopes: chi-square        | 42.139298542020924    | 42.139    | true  \n sleep, slopes: p-value           | 7.072e-10             | 7.072e-10 | true  \n dragons, whole model: chi-square | 361.97452969010806    | 361.97    | true  \n dragons, interaction: chi-square | 1.3554245936616098    | 1.3554    | true  \n dragons, interaction: p-value    | 0.24433201610606559   | 0.2443    | true  \n dragons, scales: chi-square      | 28.28417285837827     | 28.284    | true  \n dragons, scales: p-value         | 1.047e-7              | 1.047e-07 | true  \n dragons, wingspan: chi-square    | 8.272580532839811     | 8.2726    | true  \n dragons, wingspan: p-value       | 0.0040248260391570045 | 0.004025  | true  \n dragons, heights: chi-square     | 0.06692333532305383   | 0.0669    | true  \n dragons, heights: p-value        | 0.9670919814180713    | 0.9671    | true  \n dragons, slopes: chi-square      | 94.31033090304209     | 94.31     | true  \n sleep, days: F                   | 45.85300456937114     | 45.853    | true  \n sleep, days: degrees of freedom  | 16.999995512478527    | 17        | true  \n sleep, days: p of F              | 3.264e-6              | 3.264e-06 | true  \n sleep, whole model: AIC          | 1763.9393444632105    | 1763.9    | true  \n sleep, whole model: BIC          | 1783.0970855685518    | 1783.1    | true  \n # 12 more rows\n32 of 32 as printed in the course",
+      "tables": "2c853080a216bd83"
+    },
+    "lme4": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.6",
+      "system": "win32 x64",
+      "inputs": "50ab244a4ed78abc",
+      "seconds": 21.5,
+      "output": "test     chi2 df           p\n1 sleep: the whole model 209.1096  4 4.12956e-44\n         test     chi2 df           p\n1 sleep: days 23.53654  1 1.22564e-06\nType III Analysis of Variance Table with Satterthwaite's method\n     Sum Sq Mean Sq NumDF DenDF F value    Pr(>F)    \nDays  30031   30031     1    17  45.853 3.264e-06 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n[1] 1.278953e-11\n[1] 0.00990099\n                          test    chi2 df            p\n1 sleep: slopes of the persons 42.1393  2 7.072413e-10\n[1] 0.00990099\n                            test         chi2 df            p\n1         sleep: the whole model 209.10960724  4 4.129560e-44\n2                    sleep: days  23.53653750  1 1.225640e-06\n3   sleep: slopes of the persons  42.13929854  2 7.072413e-10\n4       dragons: the whole model 361.97452968  6 4.142807e-75\n5           dragons: interaction   1.35542458  1 2.443320e-01\n6                dragons: scales  28.28865435  1 1.045067e-07\n7              dragons: wingspan   8.27258053  1 4.024826e-03\n8 dragons: heights of the ranges   0.06692332  2 9.670920e-01\n9  dragons: slopes of the ranges  94.31033089  2 3.317202e-21\n                  test         F         df            p\n1          sleep: days 45.852962  16.999984 3.263824e-06\n2    dragons: wingspan 16.915166   3.991602 1.476177e-02\n3      dragons: scales 10.537627 188.822545 1.383923e-03\n4 dragons: interaction  1.327558 188.405466 2.507000e-01\ninteraction      scales    wingspan     heights      slopes \n 0.29702970  0.00990099  0.01980198  0.81188119  0.00990099 \nType III Analysis of Variance Table with Satterthwaite's method\n                 Sum Sq Mean Sq NumDF   DenDF F value   Pr(>F)   \nwingspan        3052.91 3052.91     1   3.988 16.9045 0.014803 * \nscales          1903.09 1903.09     1 188.815 10.5378 0.001384 **\nwingspan:scales  239.78  239.78     1 188.396  1.3277 0.250678   \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1",
+      "tables": "760c1042fddf4f53"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "97ecf6093547bcd6",
+      "seconds": 3.2,
+      "output": "{'test': 'sleep: the whole model', 'chi2': np.float64(209.10960723751987), 'df': 4, 'p': np.float64(4.129559557444044e-44)}\n{'test': 'sleep: days', 'chi2': np.float64(23.536537502060582), 'df': 1, 'p': np.float64(1.225639954524919e-06)}\nstatsmodels does not estimate degrees of freedom; see the R program\n1.2789527454010594e-11 3.220036124215213e-12\nleft out here, for the time it takes; see the two other programs\n{'test': 'sleep: slopes of the persons', 'chi2': np.float64(42.139298545837846), 'df': 2, 'p': np.float64(7.072412533716522e-10)}\n                             test        chi2  df             p\n0          sleep: the whole model  209.109607   4  4.129560e-44\n1                     sleep: days   23.536538   1  1.225640e-06\n2    sleep: slopes of the persons   42.139299   2  7.072413e-10\n3        dragons: the whole model  361.974530   6  4.142807e-75\n4            dragons: interaction    1.355425   1  2.443320e-01\n5                 dragons: scales   28.284173   1  1.047490e-07\n6               dragons: wingspan    8.272581   1  4.024826e-03\n7  dragons: heights of the ranges    0.066927   2  9.670902e-01\n8   dragons: slopes of the ranges   94.310331   2  3.317201e-21\ncriterion of the dragon model by maximum likelihood: 1630.724490",
+      "tables": "ba213d3714c712bd"
+    }
+  },
+  "comparisons": {
+    "lme4": [
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 3.3168270259585455e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 5.937145736496377e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "f_tests.csv",
+        "column": "F",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 9.380740246445902e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "f_tests.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 6.933464669398477e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "f_tests.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0.000008618931741422251,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.7748189022609393e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.9084561702646547e-9,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lines.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-lines.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "e8597f0a27fda537"
+  },
+  "problems": []
+}

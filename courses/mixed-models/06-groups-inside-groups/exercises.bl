@@ -1,0 +1,14 @@
+let cake = read_csv("data/cake.csv") |> mutate("batch", |r| f"{r.recipe}{r.replicate}")
+
+# 1. Take the temperature as a number. By how much does the angle grow with 10 degrees more?
+let m = lmer("angle ~ temp + (1 | batch)", cake)
+println(f"1. by {10 * m.coefficients[1]:.2f} degrees")
+
+# 2. What would the model believe if `replicate` were used as the group, without the recipe?
+let wrong = lmer("angle ~ temp + (1 | replicate)", cake |> mutate("replicate", |r| f"r{r.replicate}"))
+println(f"2. that there are {wrong.n_groups.replicate} batches, not {m.n_groups.batch}")
+
+# 3. In the paste data, is it the batch or the cask that makes the difference?
+let paste = read_csv("data/Pastes.csv")
+let v = lmer("strength ~ 1 + (1 | batch) + (1 | batch:cask)", paste).variance_components["variance"]
+println(f"3. the cask: {100 * v[0] / sum(v):.0f} percent of the variance, the batch {100 * v[1] / sum(v):.0f} percent")

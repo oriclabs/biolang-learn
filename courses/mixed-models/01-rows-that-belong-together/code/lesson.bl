@@ -1,0 +1,101 @@
+# How many independent observations are there really?
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# What a fitted model says, as rows: its fixed effects, how much the groups differ, and how well it fits.
+let fixed_of = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i]}) |> collect()
+let spread_of = |what, m| m.variance_components |> map(|v| {term: f"{what}: {v.group}{if v.effect == "" || v.effect == "(Intercept)" then "" else "/" + v.effect}", variance: v.variance, sd: v.sd}) |> collect()
+let fit_row = |what, m| {model: what, n: m.n_obs, criterion: m.reml_criterion}
+
+# What was measured, and on what?
+let fields = read_csv("data/irrigation.csv")
+println(fields |> head(4))
+let levels = ["field", "irrigation", "variety"] |> map(|c| {what: c, count: len(unique(fields[c]))}) |> collect() |> table()
+println(levels)
+draw(fields, {x: "field", y: "yield", color_by: "variety", layers: [{geom: "point", size: 3}]}, "fields.svg")
+
+# What happens when every row counts?
+let rows_count = anova("yield ~ irrigation", fields)
+println(rows_count)
+
+# What happens when every field counts once?
+let means = unique(fields["field"]) |> map(|f| {
+    let own = fields |> filter(|r| r.field == f)
+    {field: f, irrigation: own["irrigation"][0], yield: mean(own["yield"])}
+}) |> collect() |> table()
+let fields_count = anova("yield ~ irrigation", means)
+println(fields_count)
+
+# How alike are the rows of one field?
+let model = lmer("yield ~ irrigation * variety + (1 | field)", fields)
+println(model.variance_components)
+let between = model.variance_components["variance"][0]
+let within = model.variance_components["variance"][1]
+let alike = between / (between + within)
+let effective = nrow(fields) / (1 + alike)
+println(f"{100 * alike:.0f} percent of the scatter is between fields: 16 rows are worth {effective:.1f}")
+
+# What does a mixed model do with all rows?
+let simple = lm("yield ~ irrigation * variety", fields)
+let both = range(0, len(model.terms)) |> map(|i| {term: model.terms[i], estimate: model.coefficients[i], error_rows: simple.std_errors[i], error: model.standard_errors[i], t: model.statistics[i]}) |> collect() |> table()
+println(both)
+
+# How often would the wrong count mislead us?
+set_seed(1)
+let trial = |_| {
+    let rows = range(0, 8) |> flat_map(|f| {
+        let own = rnorm(1)[0] * sqrt(between)
+        rnorm(2) |> map(|e| {irrigation: f"i{floor(f / 2)}", field: f, yield: own + e * sqrt(within)}) |> collect()
+    }) |> table()
+    let halves = range(0, 8) |> map(|f| {irrigation: f"i{floor(f / 2)}", yield: mean(rows["yield"] |> drop(2 * f) |> take(2) |> collect())}) |> collect() |> table()
+    [anova("yield ~ irrigation", rows)["p_value"][0] < 0.05, anova("yield ~ irrigation", halves)["p_value"][0] < 0.05]
+}
+let trials = range(0, 1000) |> map(trial) |> collect()
+let share = |k| mean(trials |> map(|t| if t[k] then 1 else 0) |> collect())
+println(f"false alarms when nothing is there: {100 * share(0):.0f} percent with 16 rows, {100 * share(1):.0f} percent with 8 fields")
+write_csv(levels, "levels.csv")
+write_csv(table([{test: "every row", F: rows_count["f_value"][0], df: rows_count["df"][1], p: rows_count["p_value"][0]}, {test: "every field once", F: fields_count["f_value"][0], df: fields_count["df"][1], p: fields_count["p_value"][0]}]), "tests.csv")
+write_csv(both, "fixed.csv")
+write_csv(table([{what: "variance between fields", value: between}, {what: "variance within fields", value: within}, {what: "share between fields", value: alike}, {what: "worth in independent rows", value: effective}]), "summary.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["intercept", model.coefficients[0], "38.500"],
+    ["intercept: error", model.standard_errors[0], "3.026"],
+    ["intercept: t", model.statistics[0], "12.725"],
+    ["irrigation 2", model.coefficients[1], "1.200"],
+    ["irrigation 2: error", model.standard_errors[1], "4.279"],
+    ["irrigation 2: t", model.statistics[1], "0.280"],
+    ["irrigation 3", model.coefficients[2], "0.700"],
+    ["irrigation 3: error", model.standard_errors[2], "4.279"],
+    ["irrigation 3: t", model.statistics[2], "0.164"],
+    ["irrigation 4", model.coefficients[3], "3.500"],
+    ["irrigation 4: error", model.standard_errors[3], "4.279"],
+    ["irrigation 4: t", model.statistics[3], "0.818"],
+    ["variety 2", model.coefficients[4], "0.600"],
+    ["variety 2: error", model.standard_errors[4], "1.452"],
+    ["variety 2: t", model.statistics[4], "0.413"],
+    ["irrigation 2 and variety 2", model.coefficients[5], "-0.400"],
+    ["irrigation 2 and variety 2: error", model.standard_errors[5], "2.053"],
+    ["irrigation 2 and variety 2: t", model.statistics[5], "-0.195"],
+    ["irrigation 3 and variety 2", model.coefficients[6], "-0.200"],
+    ["irrigation 3 and variety 2: error", model.standard_errors[6], "2.053"],
+    ["irrigation 3 and variety 2: t", model.statistics[6], "-0.097"],
+    ["irrigation 4 and variety 2", model.coefficients[7], "1.200"],
+    ["irrigation 4 and variety 2: error", model.standard_errors[7], "2.053"],
+    ["irrigation 4 and variety 2: t", model.statistics[7], "0.584"],
+    ["field: variance", model.variance_components["variance"][0], "16.200"],
+    ["field: standard deviation", model.variance_components["sd"][0], "4.025"],
+    ["residual: variance", model.variance_components["variance"][1], "2.107"],
+    ["residual: standard deviation", model.variance_components["sd"][1], "1.452"],
+    ["REML criterion", model.reml_criterion, "45.4"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

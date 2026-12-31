@@ -1,0 +1,14 @@
+let sleep = read_csv("data/sleepstudy.csv") |> mutate("Subject", |r| str(r.Subject))
+let m = lmer("Reaction ~ Days + (1 + Days | Subject)", sleep)
+
+# 1. Which person slows down most with each day, and which one does not slow down at all?
+let slopes = m.random_effects.Subject |> mutate("slope", |r| m.coefficients[1] + r["Days"]) |> arrange("slope")
+println(f"1. {slopes["level"][17]} by {slopes["slope"][17]:.1f} ms a day; {slopes["level"][0]} by {slopes["slope"][0]:.1f}")
+
+# 2. Between which two values do the slopes of 95 percent of all people lie, if they follow the normal curve?
+let sd = m.variance_components["sd"][1]
+println(f"2. from {m.coefficients[1] - 1.96 * sd:.1f} to {m.coefficients[1] + 1.96 * sd:.1f} ms a day")
+
+# 3. Write the same model without the 1. Does it change?
+let short = lmer("Reaction ~ Days + (Days | Subject)", sleep)
+println(f"3. {if abs(short.reml_criterion - m.reml_criterion) < 1e-9 then "no, the 1 is always meant" else "yes"}")

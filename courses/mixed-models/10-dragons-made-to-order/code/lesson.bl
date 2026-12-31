@@ -1,0 +1,111 @@
+# Dragons made to order: simulating data with groups.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# What does a study look like before it exists?
+let mountains = 5
+let caves = 7        # on each mountain
+let dragons = 30     # in each cave
+let researchers = 6  # each tests dragons from everywhere
+let base = 70
+let by_wing = 0.5
+let metallic = 12
+let noise = 10
+let sd_mountain = [8, 0.8, 8]  # of its height, its slope for wingspan, and its effect of the scales
+let sd_cave = 9
+let sd_researcher = 10
+println(f"{mountains * caves * dragons} dragons in {mountains * caves} caves")
+
+# How does a computer roll dice?
+# The same small generator in all three languages, so that they make the same dragons.
+let state = 20
+let dice = || {
+    state = 16807 * state % 2147483647
+    state / 2147483647
+}
+range(0, 10) |> each(|i| dice())
+let normal = |sd| qnorm(dice()) * sd
+let sample_of = range(0, 5) |> map(|i| normal(1)) |> collect()
+println(sample_of)
+
+# How can a mountain differ in three ways at once?
+let correlation = [[1, 0.8, 0.4], [0.8, 1, 0.6], [0.4, 0.6, 1]]
+# Three independent numbers become correlated ones when each takes over a part of those before it (Cholesky).
+let l21 = correlation[1][0]
+let l22 = sqrt(1 - l21 ** 2)
+let l31 = correlation[2][0]
+let l32 = (correlation[2][1] - l31 * l21) / l22
+let l33 = sqrt(1 - l31 ** 2 - l32 ** 2)
+let one_mountain = || {
+    let a = normal(1)
+    let b = normal(1)
+    let c = normal(1)
+    [sd_mountain[0] * a, sd_mountain[1] * (l21 * a + l22 * b), sd_mountain[2] * (l31 * a + l32 * b + l33 * c)]
+}
+let many = range(0, 5000) |> map(|i| one_mountain()) |> collect()
+let column = |j| many |> map(|m| m[j]) |> collect()
+let recipe = table([
+    {what: "sd of the heights", wanted: 8, made: stdev(column(0))},
+    {what: "sd of the slopes", wanted: 0.8, made: stdev(column(1))},
+    {what: "sd of the effect of scales", wanted: 8, made: stdev(column(2))},
+    {what: "correlation of height and slope", wanted: 0.8, made: cor(column(0), column(1))},
+    {what: "correlation of height and scales", wanted: 0.4, made: cor(column(0), column(2))},
+    {what: "correlation of slope and scales", wanted: 0.6, made: cor(column(1), column(2))}
+])
+println(recipe)
+write_csv(recipe, "recipe.csv")
+
+# How is a dragon made?
+let of_mountain = range(0, mountains) |> map(|i| one_mountain()) |> collect()
+let of_cave = range(0, mountains * caves) |> map(|i| normal(sd_cave)) |> collect()
+let of_researcher = range(0, researchers) |> map(|i| normal(sd_researcher)) |> collect()
+let made = range(0, mountains * caves * dragons) |> map(|i| {
+    let cave = floor(i / dragons)
+    let m = floor(cave / caves)
+    let shiny = cave % 2
+    let who = floor(dice() * researchers)
+    let wingspan = round(13 + dice() * 83)
+    let expected = base + of_mountain[m][0] + of_cave[cave] + of_researcher[who] + (by_wing + of_mountain[m][1]) * wingspan + (metallic + of_mountain[m][2]) * shiny
+    {dragon: i + 1, intelligence: round(expected + normal(noise)), wingspan: wingspan, scales: if shiny == 1 then "metallic" else "chromatic", mountain: ["A", "B", "C", "D", "E"][m], cave: f"c{cave + 1}", researcher: ["AP", "RS", "LO", "CN", "YW", "KH"][who]}
+}) |> collect() |> table()
+println(made |> take(10))
+write_csv(made |> take(100), "dragons.csv")
+
+# Do they look as planned?
+draw(made, {x: "wingspan", y: "intelligence", facet_by: "mountain", layers: [{geom: "point", color_by: "scales", alpha: 0.5}]}, "dragons.svg", 640, 400)
+
+# Does the model find what we put in?
+let model = lmer("intelligence ~ wingspan + scales + (1 + wingspan + scales | mountain) + (1 | cave) + (1 | researcher)", made)
+let sd_of = |group, effect| (model.variance_components |> filter(|v| v.group == group && v.effect == effect) |> collect())[0].sd
+let found = table([
+    {what: "average", put_in: base, found: model.coefficients[0]},
+    {what: "wingspan", put_in: by_wing, found: model.coefficients[1]},
+    {what: "metallic scales", put_in: metallic, found: model.coefficients[2]},
+    {what: "sd of mountains", put_in: sd_mountain[0], found: sd_of("mountain", "(Intercept)")},
+    {what: "sd of slopes", put_in: sd_mountain[1], found: sd_of("mountain", "wingspan")},
+    {what: "sd of the effect of scales", put_in: sd_mountain[2], found: sd_of("mountain", "scalesmetallic")},
+    {what: "sd of caves", put_in: sd_cave, found: sd_of("cave", "(Intercept)")},
+    {what: "sd of researchers", put_in: sd_researcher, found: sd_of("researcher", "(Intercept)")},
+    {what: "sd of dragons", put_in: noise, found: model.sigma}
+])
+println(found)
+println(f"the effect of scales has an error of {model.standard_errors[2]:.1f}")
+write_csv(found, "found.csv")
+
+# How many mountains does a study need?
+# A smaller study: 4 caves on each mountain, 5 dragons in each cave, one researcher, the same slope everywhere.
+let study = |n, effect| {
+    let rows = range(0, n) |> flat_map(|m| {
+        let own = one_mountain()
+        range(0, 4) |> flat_map(|c| {
+            let cave = normal(sd_cave)
+            range(0, 5) |> map(|d| {intelligence: base + own[0] + cave + (effect + own[2]) * (c % 2) + normal(noise), scales: if c % 2 == 1 then "metallic" else "chromatic", mountain: f"m{m}", cave: f"m{m}c{c}"}) |> collect()
+        }) |> collect()
+    }) |> table()
+    let fit = lmer("intelligence ~ scales + (1 + scales | mountain) + (1 | cave)", rows)
+    abs(fit.statistics[1]) > qt(0.975, n - 1)
+}
+let rounds = 100
+let power = [4, 8, 16] |> map(|n| {mountains: n, dragons: 20 * n, found: range(0, rounds) |> filter(|i| study(n, metallic)) |> count()}) |> collect() |> table()
+println(power)
+write_csv(power, "power.csv")
+draw(power, {x: "mountains", y: "found", ylabel: "studies in 100 that find the effect", layers: [{geom: "line"}, {geom: "point"}]}, "power.svg")

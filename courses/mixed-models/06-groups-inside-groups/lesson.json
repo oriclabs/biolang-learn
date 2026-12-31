@@ -1,0 +1,301 @@
+{
+  "schema": 3,
+  "id": "mixed-models-groups-inside-groups",
+  "type": "lesson",
+  "title": "Groups inside groups",
+  "summary": "Patients of doctors of hospitals, casks of batches, cakes of batters and slices of brains: nested random effects, and how a repeated name fits the wrong model without a word.",
+  "category": "Statistics",
+  "tags": [
+    "Mixed models",
+    "Nested effects",
+    "Hierarchical data"
+  ],
+  "level": "Intermediate",
+  "minutes": 50,
+  "needs": [
+    "The lessons A line for each person and Is it significant?"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "mixed-models",
+    "title": "Mixed models, with every number checked",
+    "order": 6
+  },
+  "source": {
+    "title": "Mixed effects models: Nested random effects",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-mixed-effects-models/materials/08-nested-random-effects.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/health.csv",
+      "title": "300 patients of doctors who give both treatments",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/health.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/health.csv",
+      "bytes": 9873,
+      "sha256": "a20aa6f8113dbf603e27e4db2f4cb7108a4b7f98c47ad1a08a897bd4610595e5"
+    },
+    {
+      "path": "data/health2.csv",
+      "title": "300 patients of doctors who give one treatment",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/health2.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/health2.csv",
+      "bytes": 9898,
+      "sha256": "854bcf9120595fd69b2d3aa1771072f65c1ca7acffd6223afb1112e287c827a1"
+    },
+    {
+      "path": "data/parallel.csv",
+      "title": "Length of nerve fibres at different depths",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/parallel.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/parallel.csv",
+      "bytes": 4728,
+      "sha256": "339eb9fbd484f56ebf152a111d4b810ad22502a711e3579bd3229105f9b9227c"
+    },
+    {
+      "path": "data/Pastes.csv",
+      "title": "Strength of a paste from 30 casks (Pastes in the R package lme4)",
+      "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/lme4/Pastes.csv",
+      "page": "https://vincentarelbundock.github.io/Rdatasets/doc/lme4/Pastes.html",
+      "bytes": 975,
+      "sha256": "5b18e90d073850c572f4bb080a397f60b9e8b292d26038d547296c99d87a6e25"
+    },
+    {
+      "path": "data/cake.csv",
+      "title": "Breaking angle of 270 cakes (cake in the R package lme4)",
+      "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/lme4/cake.csv",
+      "page": "https://vincentarelbundock.github.io/Rdatasets/doc/lme4/cake.html",
+      "bytes": 5179,
+      "sha256": "a4569314b01d51ab286055e48012370b5fd6ce4b2db69f3ebf078eb13b8ed1bc"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "lme4",
+      "name": "R",
+      "tool": "lme4, lmerTest and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the lme4 package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv",
+        "slopes_fixed.csv",
+        "slopes_spread.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Two levels of groups",
+        "(1 | doctor) + (1 | hospital)",
+        "(1 | doctor) + (1 | hospital)",
+        "groups=\"hospital\", vc_formula={\"doctor\": \"0 + C(doctor)\"}"
+      ],
+      [
+        "Names that repeat",
+        "(1 | batch) + (1 | batch:cask)",
+        "(1 | batch) + (1 | batch:cask)",
+        "groups=\"batch\", vc_formula={\"cask\": \"0 + C(cask)\"}"
+      ],
+      [
+        "Number of groups",
+        "m.n_groups",
+        "ngrps(m)",
+        "rows[column].nunique()"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "groups.csv",
+      "rows": "effects",
+      "what": "How many groups each model sees",
+      "columns": [
+        "levels"
+      ]
+    },
+    {
+      "file": "fixed.csv",
+      "rows": "effects",
+      "what": "Fixed effects",
+      "columns": [
+        "estimate",
+        "error",
+        "t"
+      ]
+    },
+    {
+      "file": "spread.csv",
+      "rows": "variances",
+      "what": "How much the groups differ",
+      "columns": [
+        "variance",
+        "sd"
+      ]
+    },
+    {
+      "file": "slopes_fixed.csv",
+      "rows": "effects",
+      "what": "Models with random slopes: fixed effects",
+      "columns": [
+        "estimate",
+        "error",
+        "t"
+      ]
+    },
+    {
+      "file": "slopes_spread.csv",
+      "rows": "variances",
+      "what": "Models with random slopes: how much the groups differ",
+      "columns": [
+        "variance",
+        "sd"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "What do the cakes need?",
+      "columns": [
+        "chi2",
+        "df",
+        "p"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "close",
+      "what": "Printed numbers that differ in the last digits",
+      "columns": [
+        "computed",
+        "printed",
+        "percent"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "health.svg",
+      "what": "Five hospitals with six doctors each",
+      "step": "Which groups sit inside which?",
+      "references": {
+        "lme4": "health.svg",
+        "pandas-statsmodels": "health.svg"
+      }
+    },
+    {
+      "file": "pastes.svg",
+      "what": "Two measurements of each cask",
+      "step": "What if names repeat?",
+      "references": {
+        "lme4": "pastes.svg",
+        "pandas-statsmodels": "pastes.svg"
+      }
+    },
+    {
+      "file": "cake.svg",
+      "what": "The angle of 45 batches at six temperatures",
+      "step": "Does the recipe of a cake matter?",
+      "references": {
+        "lme4": "cake.svg",
+        "pandas-statsmodels": "cake.svg"
+      }
+    },
+    {
+      "file": "fibres.svg",
+      "what": "A height for each cat",
+      "step": "How long are the fibres?",
+      "references": {
+        "lme4": "fibres.svg",
+        "pandas-statsmodels": "fibres.svg"
+      }
+    },
+    {
+      "file": "slopes.svg",
+      "what": "A slope for each cat",
+      "step": "How long are the fibres?",
+      "references": {
+        "lme4": "slopes.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "group": "Group",
+    "levels": "Groups",
+    "term": "Term",
+    "estimate": "Coefficient",
+    "error": "Standard error",
+    "t": "t",
+    "variance": "Variance",
+    "sd": "Standard deviation",
+    "test": "Test",
+    "chi2": "Chi-square",
+    "df": "Degrees of freedom",
+    "p": "p-value",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "percent": "Difference in percent",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "by 1.58 degrees",
+      "that there are 15 batches, not 45",
+      "the cask: 78 percent of the variance, the batch 15 percent"
+    ]
+  }
+}

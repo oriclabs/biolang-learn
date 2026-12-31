@@ -1,0 +1,180 @@
+# Is it significant? Four ways to a p-value.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# How many numbers a model estimates, and the likelihood ratio test of a model against a smaller one.
+let parameters = |m| round(m.aic / 2 + m.log_likelihood)
+let compare = |what, large, small| {
+    let chi2 = max([0, 2 * (large.log_likelihood - small.log_likelihood)])
+    let df = parameters(large) - parameters(small)
+    {test: what, chi2: chi2, df: df, p: pchisq(chi2, df, {tail: "upper"})}
+}
+# What the random effects of a model add to each row: the level of its group, and the slope times x.
+let share = |levels, heights, slopes, rows, group, x| {
+    let at = {}
+    range(0, len(levels)) |> each(|i| { at[levels[i]] = i })
+    range(0, nrow(rows)) |> map(|i| heights[at[rows[group][i]]] + slopes[at[rows[group][i]]] * rows[x][i]) |> collect()
+}
+# A p-value from data made by the smaller model: how often is the difference as large as the one seen?
+let bootstrap = |what, y, large, small, rows, group, x, times| {
+    let on = |terms| lmer(f"{y} ~ {terms}", rows, {reml: false})
+    let a = on(large)
+    let b = on(small)
+    let seen = 2 * (a.log_likelihood - b.log_likelihood)
+    let own = b.random_effects[group]
+    let none = own["level"] |> map(|_| 0.0) |> collect()
+    let has = |name| contains(colnames(own), name)
+    let sd = |name| if has(name) then (b.variance_components |> filter(|v| v.group == group && v.effect == name))["sd"][0] else 0.0
+    let r = if has("(Intercept)") && has(x) then b.correlations["correlation"][0] else 0.0
+    let part = share(own["level"], if has("(Intercept)") then own["(Intercept)"] else none, if has(x) then own[x] else none, rows, group, x)
+    let base = range(0, nrow(rows)) |> map(|i| b.fitted[i] - part[i]) |> collect()
+    let more = 0
+    range(0, times) |> each(|_| {
+        let u = rnorm(len(none))
+        let v = rnorm(len(none))
+        let heights = u |> map(|z| z * sd("(Intercept)")) |> collect()
+        let slopes = range(0, len(none)) |> map(|i| sd(x) * (r * u[i] + sqrt(1 - r * r) * v[i])) |> collect()
+        let made = share(own["level"], heights, slopes, rows, group, x)
+        let noise = rnorm(nrow(rows))
+        let rows2 = rows |> mutate(y, range(0, nrow(rows)) |> map(|i| base[i] + made[i] + noise[i] * b.sigma) |> collect())
+        let d = 2 * (lmer(f"{y} ~ {large}", rows2, {reml: false}).log_likelihood - lmer(f"{y} ~ {small}", rows2, {reml: false}).log_likelihood)
+        if d >= seen then { more = more + 1 }
+    })
+    {test: what, chi2: seen, times: times, more: more, p: (more + 1) / (times + 1)}
+}
+
+# Is the model better than none?
+let sleep = read_csv("data/sleepstudy.csv") |> mutate("Subject", |r| str(r.Subject))
+let ml = {reml: false}
+let full = lmer("Reaction ~ Days + (1 + Days | Subject)", sleep, ml)
+let nothing = glm("Reaction ~ 1", sleep, "gaussian")
+let whole = compare("sleep: the whole model", full, nothing)
+println(whole)
+
+# Is the slope real? A likelihood ratio test
+let no_days = lmer("Reaction ~ 1 + (1 + Days | Subject)", sleep, ml)
+let days = compare("sleep: days", full, no_days)
+println(days)
+
+# What do estimated degrees of freedom say?
+let model = lmer("Reaction ~ Days + (1 + Days | Subject)", sleep)
+let f_row = |what, m, i| {test: what, F: m.statistics[i] ** 2, df: m.df[i], p: m.p_values[i]}
+println(f_row("sleep: days", model, 1))
+
+# May a t be read as a z?
+let from_z = |z| 2 * pnorm(0 - abs(z))
+println(f"as z: {from_z(round(model.statistics[1], 3)):.3e}, with 17 degrees of freedom: {model.p_values[1]:.3e}")
+
+# What does chance alone do? The bootstrap
+set_seed(20)
+let sleep_days = bootstrap("sleep: days", "Reaction", "Days + (1 + Days | Subject)", "1 + (1 + Days | Subject)", sleep, "Subject", "Days", 1000)
+println(sleep_days)
+
+# Do people differ in their slopes?
+let same_slope = lmer("Reaction ~ Days + (1 | Subject)", sleep, ml)
+let slopes = compare("sleep: slopes of the persons", full, same_slope)
+let sleep_slopes = bootstrap("sleep: slopes of the persons", "Reaction", "Days + (1 + Days | Subject)", "Days + (1 | Subject)", sleep, "Subject", "Days", 1000)
+println(slopes)
+println(sleep_slopes)
+
+# Which effects do the dragons need?
+let dragons = read_csv("data/dragons.csv")
+let of = |terms| lmer(f"intelligence ~ {terms}", dragons, ml)
+let both = of("wingspan * scales + (1 + wingspan | mountain)")
+let added = of("wingspan + scales + (1 + wingspan | mountain)")
+let tests = [
+    whole, days, slopes,
+    compare("dragons: the whole model", both, glm("intelligence ~ 1", dragons, "gaussian")),
+    compare("dragons: interaction", both, added),
+    compare("dragons: scales", added, of("wingspan + (1 + wingspan | mountain)")),
+    compare("dragons: wingspan", added, of("scales + (1 + wingspan | mountain)")),
+    compare("dragons: heights of the ranges", both, of("wingspan * scales + (0 + wingspan | mountain)")),
+    compare("dragons: slopes of the ranges", both, of("wingspan * scales + (1 | mountain)"))
+]
+println(table(tests))
+# With scales as -1/2 and 1/2, the coefficient of the wingspan is its average over both kinds.
+let half = dragons |> mutate("scales", |r| if r.scales == "metallic" then 0.5 else -0.5)
+let averaged = lmer("intelligence ~ wingspan * scales + (1 + wingspan | mountain)", half)
+let f_tests = [f_row("sleep: days", model, 1), f_row("dragons: wingspan", averaged, 1), f_row("dragons: scales", averaged, 2), f_row("dragons: interaction", averaged, 3)]
+println(table(f_tests))
+draw(dragons, {x: "wingspan", y: "intelligence", color_by: "scales", facet_by: "mountain", facet_columns: 5, width: 760, height: 260, layers: [{geom: "point", size: 1.5}, {geom: "line", data: dragons |> mutate("intelligence", lmer("intelligence ~ wingspan + scales + (1 + wingspan | mountain)", dragons).fitted)}]}, "lines.svg")
+
+# Does the bootstrap agree?
+let again = |what, large, small| bootstrap(what, "intelligence", large, small, dragons, "mountain", "wingspan", 1000)
+let more = "wingspan * scales + (1 + wingspan | mountain)"
+let less = "wingspan + scales + (1 + wingspan | mountain)"
+let printed = [0.001002, 0.000999, 0.2784, 0.001048, 0.01332, 0.8348, 0.001157]
+let boots = [
+    sleep_days, sleep_slopes,
+    again("dragons: interaction", more, less),
+    again("dragons: scales", less, "wingspan + (1 + wingspan | mountain)"),
+    again("dragons: wingspan", less, "scales + (1 + wingspan | mountain)"),
+    again("dragons: heights of the ranges", more, "wingspan * scales + (0 + wingspan | mountain)"),
+    again("dragons: slopes of the ranges", more, "wingspan * scales + (1 | mountain)")
+] |> table() |> mutate("course", printed)
+println(boots)
+write_csv(table(tests), "tests.csv")
+write_csv(table(f_tests), "f_tests.csv")
+write_csv(boots, "bootstrap.csv")
+
+# Why do some digits differ from the course?
+# Numbers of a fit that stopped a little before the best one: how far are they apart?
+let close = table([
+    {number: "wingspan: F", computed: f_tests[1].F, printed: "16.9045"},
+    {number: "wingspan: degrees of freedom", computed: f_tests[1].df, printed: "3.988"},
+    {number: "wingspan: p-value", computed: f_tests[1].p, printed: "0.014803"},
+    {number: "scales: F", computed: f_tests[2].F, printed: "10.5378"},
+    {number: "scales: degrees of freedom", computed: f_tests[2].df, printed: "188.815"},
+    {number: "scales: p-value", computed: f_tests[2].p, printed: "0.001384"},
+    {number: "interaction: F", computed: f_tests[3].F, printed: "1.3277"},
+    {number: "interaction: degrees of freedom", computed: f_tests[3].df, printed: "188.396"},
+    {number: "interaction: p-value", computed: f_tests[3].p, printed: "0.250678"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+println(f"the largest difference is {max(close["percent"]):.1f} percent")
+write_csv(close, "close.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["sleep, whole model: chi-square", tests[0].chi2, "209.11"],
+    ["sleep, days: chi-square", tests[1].chi2, "23.537"],
+    ["sleep, days: p-value", tests[1].p, "1.226e-06"],
+    ["sleep, slopes: chi-square", tests[2].chi2, "42.139"],
+    ["sleep, slopes: p-value", tests[2].p, "7.072e-10"],
+    ["dragons, whole model: chi-square", tests[3].chi2, "361.97"],
+    ["dragons, interaction: chi-square", tests[4].chi2, "1.3554"],
+    ["dragons, interaction: p-value", tests[4].p, "0.2443"],
+    ["dragons, scales: chi-square", tests[5].chi2, "28.284"],
+    ["dragons, scales: p-value", tests[5].p, "1.047e-07"],
+    ["dragons, wingspan: chi-square", tests[6].chi2, "8.2726"],
+    ["dragons, wingspan: p-value", tests[6].p, "0.004025"],
+    ["dragons, heights: chi-square", tests[7].chi2, "0.0669"],
+    ["dragons, heights: p-value", tests[7].p, "0.9671"],
+    ["dragons, slopes: chi-square", tests[8].chi2, "94.31"],
+    ["sleep, days: F", f_tests[0].F, "45.853"],
+    ["sleep, days: degrees of freedom", f_tests[0].df, "17"],
+    ["sleep, days: p of F", f_tests[0].p, "3.264e-06"],
+    ["sleep, whole model: AIC", full.aic, "1763.9"],
+    ["sleep, whole model: BIC", full.bic, "1783.1"],
+    ["sleep, whole model: log-likelihood", full.log_likelihood, "-875.97"],
+    ["no model: AIC", nothing.aic, "1965.0"],
+    ["no model: log-likelihood", nothing.log_likelihood, "-980.52"],
+    ["without days: AIC", no_days.aic, "1785.5"],
+    ["without days: BIC", no_days.bic, "1801.4"],
+    ["dragons: AIC", both.aic, "1646.7"],
+    ["dragons: BIC", both.bic, "1673.1"],
+    ["dragons, added: AIC", added.aic, "1646.1"],
+    ["dragons, added: BIC", added.bic, "1669.2"],
+    ["sleep: p of t as z", from_z(6.771), "1.278953e-11"],
+    ["dragons, scales: p of t as z", from_z(3.256), "0.001129938"],
+    ["dragons, wingspan: p of t as z", from_z(4.244), "2.195704e-05"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

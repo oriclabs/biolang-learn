@@ -1,0 +1,251 @@
+# Groups inside groups: patients of doctors of hospitals.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# What a fitted model says, as rows: its fixed effects, how much the groups differ, and how well it fits.
+let fixed_of = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i]}) |> collect()
+let spread_of = |what, m| m.variance_components |> map(|v| {term: f"{what}: {v.group}{if v.effect == "" || v.effect == "(Intercept)" then "" else "/" + v.effect}", variance: v.variance, sd: v.sd}) |> collect()
+let fit_row = |what, m| {model: what, n: m.n_obs, criterion: m.reml_criterion}
+# The likelihood ratio test of a model against a smaller one, both fitted by maximum likelihood.
+let compare = |what, large, small| {
+    let parameters = |m| round(m.aic / 2 + m.log_likelihood)
+    let chi2 = max([0, 2 * (large.log_likelihood - small.log_likelihood)])
+    let df = parameters(large) - parameters(small)
+    {test: what, chi2: chi2, df: df, p: pchisq(chi2, df, {tail: "upper"})}
+}
+let of = |m, term| (range(0, len(m.terms)) |> map(|i| {term: m.terms[i], estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i]}) |> filter(|r| r.term == term) |> collect())[0]
+# How many levels each random effect has: the first thing to check.
+let sizes = |what, m| m.n_groups |> keys() |> map(|g| {group: f"{what}: {g}", levels: m.n_groups[g]}) |> collect()
+
+# Which groups sit inside which?
+let health = read_csv("data/health.csv")
+let inside = |rows, a, b| unique(rows[a]) |> map(|v| len(unique((rows |> filter(|r| r[a] == v))[b]))) |> collect() |> max()
+println(f"a doctor works in {inside(health, "doctor", "hospital")} hospital, a hospital has {inside(health, "hospital", "doctor")} doctors, a doctor gives {inside(health, "doctor", "treatment")} treatments")
+draw(health, {x: "doctor", y: "outcome", color_by: "treatment", facet_by: "hospital", facet_columns: 5, facet_scales: "free_x", facet_space: "free_x", width: 760, height: 280, layers: [{geom: "point", size: 1.5}]}, "health.svg")
+
+# How is a model with three levels written?
+let health_model = lmer("outcome ~ treatment + (1 | doctor) + (1 | hospital)", health)
+println(table(fixed_of("health", health_model)))
+println(table(spread_of("health", health_model)))
+
+# Where may a slope differ?
+let slopes = lmer("outcome ~ treatment + (1 + treatment | doctor) + (1 + treatment | hospital)", health)
+println(table(spread_of("slopes", slopes)))
+let specialists = read_csv("data/health2.csv")
+println(f"in the second data set a doctor gives {inside(specialists, "doctor", "treatment")} treatment")
+let fixed_doctors = lmer("outcome ~ treatment + (1 | doctor) + (1 + treatment | hospital)", specialists)
+println(table(spread_of("specialists", fixed_doctors)))
+println(fixed_doctors.warnings)
+
+# What if names repeat?
+let paste = read_csv("data/Pastes.csv")
+let wrong = lmer("strength ~ 1 + (1 | batch) + (1 | cask)", paste)
+let own_names = paste |> mutate("unique_cask", |r| r.batch + "_" + r.cask)
+let right = lmer("strength ~ 1 + (1 | batch) + (1 | unique_cask)", own_names)
+let explicit = lmer("strength ~ 1 + (1 | batch) + (1 | batch:cask)", paste)
+let shorthand = lmer("strength ~ 1 + (1 | batch/cask)", paste)
+println(table(spread_of("wrong", wrong)))
+println(table(spread_of("right", right)))
+println("the criteria of the three right ways:", right.reml_criterion, explicit.reml_criterion, shorthand.reml_criterion)
+draw(own_names, {x: "unique_cask", y: "strength", color_by: "batch", x_tick_angle: 90, width: 640, layers: [{geom: "point", size: 2}]}, "pastes.svg")
+
+# Does the recipe of a cake matter?
+let cake = read_csv("data/cake.csv") |> mutate("batch", |r| f"{r.recipe}{r.replicate}") |> mutate("temperature", |r| str(r.temperature))
+let ml = |terms| lmer(f"angle ~ {terms} + (1 | batch)", cake, {reml: false})
+let whole = ml("recipe * temperature")
+let tests = [
+    compare("cake: without batches", whole, glm("angle ~ recipe * temperature", cake, "gaussian")),
+    compare("cake: without interaction", whole, ml("recipe + temperature")),
+    compare("cake: without temperature", whole, ml("recipe")),
+    compare("cake: without recipe", whole, ml("temperature"))
+]
+println(table(tests))
+let heat = lmer("angle ~ temperature + (1 | batch)", cake)
+draw(cake, {x: "temperature", y: "angle", layers: [{geom: "point", alpha: 0.7}, {geom: "line", group: "batch", data: cake |> mutate("angle", heat.fitted), alpha: 0.5}]}, "cake.svg")
+# The six temperatures as a line, a bend, and so on: the columns that R makes for an ordered factor.
+let shapes = [[-5, -3, -1, 1, 3, 5], [5, -1, -4, -4, -1, 5], [-5, 7, 4, -4, -7, 5], [1, -3, 2, 2, -3, 1], [-1, 5, -10, 10, -5, 1]]
+let column = |rows, k| rows |> mutate(f"t{k + 1}", |r| shapes[k][int((r.temp - 175) / 10)] / sqrt(sum(shapes[k] |> map(|v| v * v))))
+let curved = column(column(column(column(column(cake, 0), 1), 2), 3), 4)
+let baked = lmer("angle ~ recipe * t1 + recipe * t2 + recipe * t3 + recipe * t4 + recipe * t5 + (1 | batch)", curved)
+println(table(fixed_of("cake", baked)))
+
+# How long are the fibres?
+let fibres = read_csv("data/parallel.csv") |> mutate("cat", |r| f"cat {r.cat}") |> mutate("slice", |r| f"s{r.slice}")
+let plain = lmer("length ~ depth + (1 | cat) + (1 | cat:slice)", fibres)
+let tilted = lmer("length ~ depth + (1 + depth | cat) + (1 | cat:slice)", fibres)
+println(table(fixed_of("fibres", plain)))
+println(table(spread_of("fibres", plain)))
+println(table(spread_of("fibres, slopes", tilted)))
+println(f"criterion {plain.reml_criterion:.1f}, with a slope for each cat {tilted.reml_criterion:.1f}")
+let cats = |m| fibres |> mutate("length", |r| {
+    let e = (m.random_effects.cat |> filter(|c| c.level == r.cat))[0]
+    m.coefficients[0] + e["(Intercept)"] + (m.coefficients[1] + (e?.depth ?? 0)) * r.depth
+})
+draw(fibres, {x: "depth", y: "length", color_by: "cat", layers: [{geom: "point", alpha: 0.6}, {geom: "line", data: cats(plain)}]}, "fibres.svg")
+draw(fibres, {x: "depth", y: "length", color_by: "slice", facet_by: "cat", facet_columns: 3, width: 640, height: 400, layers: [{geom: "point", size: 1.5}, {geom: "line", group: "cat", data: cats(tilted), color: "black"}]}, "slopes.svg")
+write_csv(concat(fixed_of("health", health_model), fixed_of("paste, wrong", wrong), fixed_of("paste", right), fixed_of("cake", baked), fixed_of("fibres", plain)) |> table(), "fixed.csv")
+write_csv(concat(spread_of("health", health_model), spread_of("paste, wrong", wrong), spread_of("paste", right), spread_of("cake", baked), spread_of("fibres", plain)) |> table(), "spread.csv")
+write_csv(concat(fixed_of("slopes", slopes), fixed_of("specialists", fixed_doctors), fixed_of("fibres, slopes", tilted)) |> table(), "slopes_fixed.csv")
+write_csv(concat(spread_of("slopes", slopes), spread_of("specialists", fixed_doctors), spread_of("fibres, slopes", tilted)) |> table(), "slopes_spread.csv")
+write_csv(concat(sizes("health", health_model), sizes("paste, wrong", wrong), sizes("paste", right), sizes("cake", baked), sizes("fibres", plain)) |> table(), "groups.csv")
+write_csv(table(tests), "tests.csv")
+
+# Why do some digits differ from the course?
+# Numbers of a fit that stopped a little before the best one: how far are they apart?
+let close = table([
+    {number: "slopes: intercept: error", computed: of(slopes, "(Intercept)").error, printed: "0.7223"},
+    {number: "slopes: intercept: t", computed: of(slopes, "(Intercept)").t, printed: "36.849"},
+    {number: "slopes: surgery: error", computed: of(slopes, "treatmentsurgery").error, printed: "1.1270"},
+    {number: "slopes: doctor: variance", computed: slopes.variance_components["variance"][0], printed: "7.8846"},
+    {number: "slopes: doctor: standard deviation", computed: slopes.variance_components["sd"][0], printed: "2.8080"},
+    {number: "slopes: doctor, surgery: variance", computed: slopes.variance_components["variance"][1], printed: "7.3157"},
+    {number: "slopes: doctor, surgery: standard deviation", computed: slopes.variance_components["sd"][1], printed: "2.7047"},
+    {number: "slopes: hospital: variance", computed: slopes.variance_components["variance"][2], printed: "0.5085"},
+    {number: "slopes: hospital: standard deviation", computed: slopes.variance_components["sd"][2], printed: "0.7131"},
+    {number: "slopes: hospital, surgery: variance", computed: slopes.variance_components["variance"][3], printed: "3.5595"},
+    {number: "slopes: hospital, surgery: standard deviation", computed: slopes.variance_components["sd"][3], printed: "1.8867"},
+    {number: "slopes: residual: variance", computed: slopes.variance_components["variance"][4], printed: "23.5775"},
+    {number: "cake, without temperature: chi-square", computed: tests[2].chi2, printed: "96.636"},
+    {number: "cake: AIC", computed: whole.aic, printed: "1719.0"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+println(f"the largest difference is {max(close["percent"]):.1f} percent")
+write_csv(close, "close.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["health: intercept", of(health_model, "(Intercept)").estimate, "26.6155"],
+    ["health: intercept: error", of(health_model, "(Intercept)").error, "0.5299"],
+    ["health: intercept: t", of(health_model, "(Intercept)").t, "50.23"],
+    ["health: surgery", of(health_model, "treatmentsurgery").estimate, "6.2396"],
+    ["health: surgery: error", of(health_model, "treatmentsurgery").error, "0.5926"],
+    ["health: surgery: t", of(health_model, "treatmentsurgery").t, "10.53"],
+    ["health: doctor: variance", health_model.variance_components["variance"][0], "2.1416"],
+    ["health: doctor: standard deviation", health_model.variance_components["sd"][0], "1.4634"],
+    ["health: hospital: variance", health_model.variance_components["variance"][1], "0.1688"],
+    ["health: hospital: standard deviation", health_model.variance_components["sd"][1], "0.4108"],
+    ["health: residual: variance", health_model.variance_components["variance"][2], "26.3425"],
+    ["health: residual: standard deviation", health_model.variance_components["sd"][2], "5.1325"],
+    ["health: criterion", health_model.reml_criterion, "1848.5"],
+    ["slopes: intercept", of(slopes, "(Intercept)").estimate, "26.6155"],
+    ["slopes: surgery", of(slopes, "treatmentsurgery").estimate, "6.2396"],
+    ["slopes: surgery: t", of(slopes, "treatmentsurgery").t, "5.537"],
+    ["slopes: residual: standard deviation", slopes.variance_components["sd"][4], "4.8557"],
+    ["slopes: correlation, doctor", slopes.correlations["correlation"][0], "-0.96"],
+    ["slopes: correlation, hospital", slopes.correlations["correlation"][1], "-0.91"],
+    ["slopes: criterion", slopes.reml_criterion, "1834.1"],
+    ["specialists: intercept", of(fixed_doctors, "(Intercept)").estimate, "25.7019"],
+    ["specialists: intercept: error", of(fixed_doctors, "(Intercept)").error, "0.9265"],
+    ["specialists: intercept: t", of(fixed_doctors, "(Intercept)").t, "27.740"],
+    ["specialists: surgery", of(fixed_doctors, "treatmentsurgery").estimate, "4.5061"],
+    ["specialists: surgery: error", of(fixed_doctors, "treatmentsurgery").error, "1.3766"],
+    ["specialists: surgery: t", of(fixed_doctors, "treatmentsurgery").t, "3.273"],
+    ["specialists: doctor: variance", fixed_doctors.variance_components["variance"][0], "6.318"],
+    ["specialists: doctor: standard deviation", fixed_doctors.variance_components["sd"][0], "2.514"],
+    ["specialists: hospital: variance", fixed_doctors.variance_components["variance"][1], "1.372"],
+    ["specialists: hospital: standard deviation", fixed_doctors.variance_components["sd"][1], "1.171"],
+    ["specialists: hospital, surgery: variance", fixed_doctors.variance_components["variance"][2], "3.635"],
+    ["specialists: hospital, surgery: standard deviation", fixed_doctors.variance_components["sd"][2], "1.907"],
+    ["specialists: residual: variance", fixed_doctors.variance_components["variance"][3], "24.417"],
+    ["specialists: residual: standard deviation", fixed_doctors.variance_components["sd"][3], "4.941"],
+    ["specialists: criterion", fixed_doctors.reml_criterion, "1845.7"],
+    ["paste, wrong: average", of(wrong, "(Intercept)").estimate, "60.0533"],
+    ["paste, wrong: average: error", of(wrong, "(Intercept)").error, "0.7125"],
+    ["paste, wrong: average: t", of(wrong, "(Intercept)").t, "84.28"],
+    ["paste, wrong: batch: variance", wrong.variance_components["variance"][0], "3.3639"],
+    ["paste, wrong: batch: standard deviation", wrong.variance_components["sd"][0], "1.8341"],
+    ["paste, wrong: cask: variance", wrong.variance_components["variance"][1], "0.1487"],
+    ["paste, wrong: cask: standard deviation", wrong.variance_components["sd"][1], "0.3856"],
+    ["paste, wrong: residual: variance", wrong.variance_components["variance"][2], "7.3060"],
+    ["paste, wrong: residual: standard deviation", wrong.variance_components["sd"][2], "2.7030"],
+    ["paste, wrong: criterion", wrong.reml_criterion, "301.5"],
+    ["paste: average", of(right, "(Intercept)").estimate, "60.0533"],
+    ["paste: average: error", of(right, "(Intercept)").error, "0.6769"],
+    ["paste: average: t", of(right, "(Intercept)").t, "88.72"],
+    ["paste: cask: variance", right.variance_components["variance"][0], "8.434"],
+    ["paste: cask: standard deviation", right.variance_components["sd"][0], "2.9041"],
+    ["paste: batch: variance", right.variance_components["variance"][1], "1.657"],
+    ["paste: batch: standard deviation", right.variance_components["sd"][1], "1.2874"],
+    ["paste: residual: variance", right.variance_components["variance"][2], "0.678"],
+    ["paste: residual: standard deviation", right.variance_components["sd"][2], "0.8234"],
+    ["paste: criterion", right.reml_criterion, "247"],
+    ["cake: intercept", of(baked, "(Intercept)").estimate, "33.12222"],
+    ["cake: intercept: error", of(baked, "(Intercept)").error, "1.73683"],
+    ["cake: intercept: t", of(baked, "(Intercept)").t, "19.070"],
+    ["cake: recipe B", of(baked, "recipeB").estimate, "-1.47778"],
+    ["cake: recipe B: error", of(baked, "recipeB").error, "2.45625"],
+    ["cake: recipe B: t", of(baked, "recipeB").t, "-0.602"],
+    ["cake: recipe C", of(baked, "recipeC").estimate, "-1.52222"],
+    ["cake: recipe C: error", of(baked, "recipeC").error, "2.45625"],
+    ["cake: recipe C: t", of(baked, "recipeC").t, "-0.620"],
+    ["cake: linear", of(baked, "t1").estimate, "6.43033"],
+    ["cake: linear: error", of(baked, "t1").error, "1.16822"],
+    ["cake: linear: t", of(baked, "t1").t, "5.504"],
+    ["cake: recipe B, linear", of(baked, "recipeB:t1").estimate, "0.45419"],
+    ["cake: recipe B, linear: error", of(baked, "recipeB:t1").error, "1.65211"],
+    ["cake: recipe B, linear: t", of(baked, "recipeB:t1").t, "0.275"],
+    ["cake: recipe C, linear", of(baked, "recipeC:t1").estimate, "0.08765"],
+    ["cake: recipe C, linear: error", of(baked, "recipeC:t1").error, "1.65211"],
+    ["cake: recipe C, linear: t", of(baked, "recipeC:t1").t, "0.053"],
+    ["cake: quadratic", of(baked, "t2").estimate, "-0.71285"],
+    ["cake: quadratic: error", of(baked, "t2").error, "1.16822"],
+    ["cake: quadratic: t", of(baked, "t2").t, "-0.610"],
+    ["cake: recipe B, quadratic", of(baked, "recipeB:t2").estimate, "-0.23277"],
+    ["cake: recipe B, quadratic: error", of(baked, "recipeB:t2").error, "1.65211"],
+    ["cake: recipe B, quadratic: t", of(baked, "recipeB:t2").t, "-0.141"],
+    ["cake: recipe C, quadratic", of(baked, "recipeC:t2").estimate, "1.21475"],
+    ["cake: recipe C, quadratic: error", of(baked, "recipeC:t2").error, "1.65211"],
+    ["cake: recipe C, quadratic: t", of(baked, "recipeC:t2").t, "0.735"],
+    ["cake: cubic", of(baked, "t3").estimate, "-2.32551"],
+    ["cake: cubic: error", of(baked, "t3").error, "1.16822"],
+    ["cake: cubic: t", of(baked, "t3").t, "-1.991"],
+    ["cake: recipe B, cubic", of(baked, "recipeB:t3").estimate, "2.69322"],
+    ["cake: recipe B, cubic: error", of(baked, "recipeB:t3").error, "1.65211"],
+    ["cake: recipe B, cubic: t", of(baked, "recipeB:t3").t, "1.630"],
+    ["cake: recipe C, cubic", of(baked, "recipeC:t3").estimate, "2.63856"],
+    ["cake: recipe C, cubic: error", of(baked, "recipeC:t3").error, "1.65211"],
+    ["cake: recipe C, cubic: t", of(baked, "recipeC:t3").t, "1.597"],
+    ["cake: fourth", of(baked, "t4").estimate, "-3.35128"],
+    ["cake: fourth: error", of(baked, "t4").error, "1.16822"],
+    ["cake: fourth: t", of(baked, "t4").t, "-2.869"],
+    ["cake: recipe B, fourth", of(baked, "recipeB:t4").estimate, "3.02372"],
+    ["cake: recipe B, fourth: error", of(baked, "recipeB:t4").error, "1.65211"],
+    ["cake: recipe B, fourth: t", of(baked, "recipeB:t4").t, "1.830"],
+    ["cake: recipe C, fourth", of(baked, "recipeC:t4").estimate, "3.13711"],
+    ["cake: recipe C, fourth: error", of(baked, "recipeC:t4").error, "1.65211"],
+    ["cake: recipe C, fourth: t", of(baked, "recipeC:t4").t, "1.899"],
+    ["cake: fifth", of(baked, "t5").estimate, "-0.15119"],
+    ["cake: fifth: error", of(baked, "t5").error, "1.16822"],
+    ["cake: fifth: t", of(baked, "t5").t, "-0.129"],
+    ["cake: recipe B, fifth", of(baked, "recipeB:t5").estimate, "-0.66354"],
+    ["cake: recipe B, fifth: error", of(baked, "recipeB:t5").error, "1.65211"],
+    ["cake: recipe B, fifth: t", of(baked, "recipeB:t5").t, "-0.402"],
+    ["cake: recipe C, fifth", of(baked, "recipeC:t5").estimate, "-1.62525"],
+    ["cake: recipe C, fifth: error", of(baked, "recipeC:t5").error, "1.65211"],
+    ["cake: recipe C, fifth: t", of(baked, "recipeC:t5").t, "-0.984"],
+    ["cake: batch: variance", baked.variance_components["variance"][0], "41.84"],
+    ["cake: batch: standard deviation", baked.variance_components["sd"][0], "6.468"],
+    ["cake: residual: variance", baked.variance_components["variance"][1], "20.47"],
+    ["cake: residual: standard deviation", baked.variance_components["sd"][1], "4.524"],
+    ["cake: criterion", baked.reml_criterion, "1638.6"],
+    ["cake, without batches: chi-square", tests[0].chi2, "184.21"],
+    ["cake, without batches: degrees of freedom", tests[0].df, "1"],
+    ["cake, without interaction: chi-square", tests[1].chi2, "10.53"],
+    ["cake, without interaction: degrees of freedom", tests[1].df, "10"],
+    ["cake, without interaction: p-value", tests[1].p, "0.3953"],
+    ["cake, without temperature: degrees of freedom", tests[2].df, "15"],
+    ["cake, without temperature: p-value", tests[2].p, "5.642e-14"],
+    ["cake, without recipe: chi-square", tests[3].chi2, "11.06"],
+    ["cake, without recipe: degrees of freedom", tests[3].df, "12"],
+    ["cake, without recipe: p-value", tests[3].p, "0.5238"],
+    ["cake: BIC", whole.bic, "1791.0"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

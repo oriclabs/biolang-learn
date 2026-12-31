@@ -1,0 +1,333 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "ba03fa096bd3ee56",
+      "seconds": 0.1,
+      "output": "one line for all: 251.4 ms and 10.47 ms more each day, error 1.24\nTable: 2 rows x 4 cols\n term                 | estimate           | error              | t                 \n <str>                | <dbl>              | <dbl>              | <dbl>             \n ---------------------+--------------------+--------------------+-------------------\n heights: (Intercept) | 251.40510484848448 | 9.746717235931229  | 25.793823578022835\n heights: Days        | 10.467285959595971 | 0.8042214190080597 | 13.015427980650527\n\nTable: 2 rows x 3 cols\n term              | variance          | sd               \n <str>             | <dbl>             | <dbl>            \n ------------------+-------------------+------------------\n heights: Subject  | 1378.178861213621 | 37.12383144576568\n heights: Residual | 960.4565548251354 | 30.99123351570788\n\nTable: 2 rows x 4 cols\n term              | estimate           | error              | t                 \n <str>             | <dbl>              | <dbl>              | <dbl>             \n ------------------+--------------------+--------------------+-------------------\n both: (Intercept) | 251.4051048484862  | 6.8245542217586115 | 36.838318911282954\n both: Days        | 10.467285959595436 | 1.545788918873173  | 6.771484665076865 \n\nTable: 3 rows x 3 cols\n term               | variance          | sd                \n <str>              | <dbl>             | <dbl>             \n -------------------+-------------------+-------------------\n both: Subject      | 612.0893449077735 | 24.740439464726034\n both: Subject/Days | 35.07166083728241 | 5.922133132350404 \n both: Residual     | 654.9411027651686 | 25.591817105574364\n\nTable: 1 rows x 5 cols\n group   | effect1     | effect2 | covariance        | correlation        \n <str>   | <str>       | <str>   | <dbl>             | <dbl>              \n --------+-------------+---------+-------------------+--------------------\n Subject | (Intercept) | Days    | 9.604121684507634 | 0.06554990670293223\n\nTable: 2 rows x 3 cols\n term                      | variance          | sd                \n <str>                     | <dbl>             | <dbl>             \n --------------------------+-------------------+-------------------\n slopes only: Subject/Days | 52.70799194472466 | 7.260026993388156 \n slopes only: Residual     | 842.0296874463852 | 29.017747801067973\n\nTable: 18 rows x 5 cols\n person | own_height         | own_slope           | height             | slope              \n <str>  | <dbl>              | <dbl>               | <dbl>              | <dbl>              \n -------+--------------------+---------------------+--------------------+--------------------\n 308    | 244.19266909090908 | 21.764702424242426  | 253.66365718530201 | 19.666259783004566 \n 309    | 205.05494545454545 | 2.2617854545454548  | 211.0065374397571  | 1.847582196195015  \n 310    | 203.48422545454545 | 6.114898787878788   | 212.44486407505713 | 5.018406102531426  \n 330    | 289.6850927272727  | 3.008072727272728   | 275.0956119581539  | 5.652952877152666  \n 331    | 285.73896545454545 | 5.266018787878788   | 273.6653135925567  | 7.397390005964909  \n 332    | 264.2516145454546  | 9.566767878787875   | 260.444631797348   | 10.195114961503112 \n 333    | 275.01910545454547 | 9.142045454545455   | 268.245537532831   | 10.243660942948532 \n 334    | 240.16291454545456 | 12.253141212121212  | 244.17252358618265 | 11.541862492403775 \n 335    | 263.0346927272727  | -2.8810339393939404 | 251.07142445297197 | -0.2848754428232496\n 337    | 290.1041272727273  | 19.02597393939394   | 286.2954457620459  | 19.09557067002047  \n 349    | 215.11177272727275 | 13.493932727272725  | 226.19499096187087 | 11.640701252395864 \n 350    | 225.83460363636365 | 19.50401696969697   | 238.3351377000254  | 17.0814927879978   \n 351    | 261.1470109090909  | 6.4334975757575785  | 255.98294468308328 | 7.452027983098724  \n 352    | 276.37206909090906 | 13.566549090909092  | 272.2686937325196  | 14.003299377112459 \n 369    | 254.96814909090907 | 11.348109090909091  | 254.68055684985313 | 11.339502644225671 \n 370    | 210.44909090909096 | 18.056150909090903  | 225.79222664459752 | 15.289752417280365 \n 371    | 253.63603818181818 | 9.188444848484849   | 252.2121460713921  | 9.479130630641743  \n 372    | 267.04479999999995 | 11.298073333333338  | 263.71964324718897 | 11.751315591071421 \n\nslopes run from -2.9 to 21.8 alone, from -0.3 to 19.7 in the model\nTable: 36 rows x 4 cols\n number                                | computed           | printed  | agrees\n <str>                                 | <dbl>              | <str>    | <bool>\n --------------------------------------+--------------------+----------+-------\n heights: intercept                    | 251.40510484848448 | 251.4051 | true  \n heights: intercept: error             | 9.746717235931229  | 9.7467   | true  \n heights: intercept: t                 | 25.793823578022835 | 25.79    | true  \n heights: day                          | 10.467285959595971 | 10.4673  | true  \n heights: day: error                   | 0.8042214190080597 | 0.8042   | true  \n heights: day: t                       | 13.015427980650527 | 13.02    | true  \n heights: person: variance             | 1378.178861213621  | 1378.2   | true  \n heights: person: standard deviation   | 37.12383144576568  | 37.12    | true  \n heights: residual: variance           | 960.4565548251354  | 960.5    | true  \n heights: residual: standard deviation | 30.99123351570788  | 30.99    | true  \n heights: criterion                    | 1786.4650853949215 | 1786.5   | true  \n both: intercept                       | 251.4051048484862  | 251.405  | true  \n both: intercept: error                | 6.8245542217586115 | 6.825    | true  \n both: intercept: t                    | 36.838318911282954 | 36.838   | true  \n both: day                             | 10.467285959595436 | 10.467   | true  \n both: day: error                      | 1.545788918873173  | 1.546    | true  \n both: day: t                          | 6.771484665076865  | 6.771    | true  \n both: person: variance                | 612.0893449077735  | 612.10   | false \n both: person: standard deviation      | 24.740439464726034 | 24.741   | false \n both: slope: variance                 | 35.07166083728241  | 35.07    | true  \n # 16 more rows\n34 of 36 as printed in the course",
+      "tables": "49569baf569ca978"
+    },
+    "lme4": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.6",
+      "system": "win32 x64",
+      "inputs": "6c4a724729cf713a",
+      "seconds": 3.3,
+      "output": "Estimate Std. Error   t value     Pr(>|t|)\n(Intercept) 251.40510   6.610154 38.033169 2.156888e-87\nDays         10.46729   1.238195  8.453663 9.894096e-15\nLinear mixed model fit by REML ['lmerMod']\nFormula: Reaction ~ Days + (1 | Subject)\n   Data: sleep\n\nREML criterion at convergence: 1786.5\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-3.2257 -0.5529  0.0109  0.5188  4.2506 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n Subject  (Intercept) 1378.2   37.12   \n Residual              960.5   30.99   \nNumber of obs: 180, groups:  Subject, 18\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept) 251.4051     9.7467   25.79\nDays         10.4673     0.8042   13.02\n\nCorrelation of Fixed Effects:\n     (Intr)\nDays -0.371\nLinear mixed model fit by REML ['lmerMod']\nFormula: Reaction ~ Days + (1 + Days | Subject)\n   Data: sleep\n\nREML criterion at convergence: 1743.6\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-3.9536 -0.4634  0.0231  0.4634  5.1793 \n\nRandom effects:\n Groups   Name        Variance Std.Dev. Corr \n Subject  (Intercept) 612.10   24.741        \n          Days         35.07    5.922   0.07 \n Residual             654.94   25.592        \nNumber of obs: 180, groups:  Subject, 18\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept)  251.405      6.825  36.838\nDays          10.467      1.546   6.771\n\nCorrelation of Fixed Effects:\n     (Intr)\nDays -0.138\nLinear mixed model fit by REML ['lmerMod']\nFormula: Reaction ~ Days + (0 + Days | Subject)\n   Data: sleep\n\nREML criterion at convergence: 1766.5\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-3.5104 -0.5588  0.0541  0.6244  4.6022 \n\nRandom effects:\n Groups   Name Variance Std.Dev.\n Subject  Days  52.71    7.26   \n Residual      842.03   29.02   \nNumber of obs: 180, groups:  Subject, 18\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept)   251.41       4.02  62.539\nDays           10.47       1.87   5.599\n\nCorrelation of Fixed Effects:\n     (Intr)\nDays -0.340\n    person own_height own_slope   height      slope\n308    308   244.1927 21.764702 253.6637 19.6662617\n309    309   205.0549  2.261785 211.0064  1.8476053\n310    310   203.4842  6.114899 212.4447  5.0184295\n330    330   289.6851  3.008073 275.0957  5.6529356\n331    331   285.7390  5.266019 273.6654  7.3973743\n332    332   264.2516  9.566768 260.4447 10.1951090\n333    333   275.0191  9.142045 268.2456 10.2436499\n334    334   240.1629 12.253141 244.1725 11.5418676\n335    335   263.0347 -2.881034 251.0714 -0.2848792\n337    337   290.1041 19.025974 286.2956 19.0955511\n349    349   215.1118 13.493933 226.1949 11.6407181\n350    350   225.8346 19.504017 238.3351 17.0815038\n351    351   261.1470  6.433498 255.9830  7.4520239\n352    352   276.3721 13.566549 272.2688 14.0032871\n369    369   254.9681 11.348109 254.6806 11.3395008\n370    370   210.4491 18.056151 225.7921 15.2897709\n371    371   253.6360  9.188445 252.2122  9.4791297\n372    372   267.0448 11.298073 263.7197 11.7513080",
+      "tables": "a31c8e7a88152144"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "13bc821fb4d63bf3",
+      "seconds": 3.4,
+      "output": "Intercept    251.405105\nDays          10.467286\ndtype: float64 Intercept    6.610154\nDays         1.238195\ndtype: float64\n          Mixed Linear Model Regression Results\n==========================================================\nModel:             MixedLM  Dependent Variable:  Reaction \nNo. Observations:  180      Method:              REML     \nNo. Groups:        18       Scale:               960.4568 \nMin. group size:   10       Log-Likelihood:      -893.2325\nMax. group size:   10       Converged:           Yes      \nMean group size:   10.0                                   \n----------------------------------------------------------\n             Coef.   Std.Err.   z    P>|z|  [0.025  0.975]\n----------------------------------------------------------\nIntercept    251.405    9.747 25.794 0.000 232.302 270.508\nDays          10.467    0.804 13.015 0.000   8.891  12.044\nSubject Var 1378.176   17.156                             \n==========================================================\n\n             Mixed Linear Model Regression Results\n================================================================\nModel:               MixedLM    Dependent Variable:    Reaction \nNo. Observations:    180        Method:                REML     \nNo. Groups:          18         Scale:                 654.9405 \nMin. group size:     10         Log-Likelihood:        -871.8141\nMax. group size:     10         Converged:             Yes      \nMean group size:     10.0                                       \n----------------------------------------------------------------\n                    Coef.  Std.Err.   z    P>|z|  [0.025  0.975]\n----------------------------------------------------------------\nIntercept          251.405    6.825 36.838 0.000 238.029 264.781\nDays                10.467    1.546  6.771 0.000   7.438  13.497\nSubject Var        612.096   11.881                             \nSubject x Days Cov   9.605    1.821                             \nDays Var            35.072    0.610                             \n================================================================\n\n         Mixed Linear Model Regression Results\n=======================================================\nModel:            MixedLM Dependent Variable: Reaction \nNo. Observations: 180     Method:             REML     \nNo. Groups:       18      Scale:              842.0310 \nMin. group size:  10      Log-Likelihood:     -883.2625\nMax. group size:  10      Converged:          Yes      \nMean group size:  10.0                                 \n-------------------------------------------------------\n           Coef.  Std.Err.   z    P>|z|  [0.025  0.975]\n-------------------------------------------------------\nIntercept 251.405    4.020 62.539 0.000 243.526 259.284\nDays       10.467    1.870  5.599 0.000   6.803  14.132\nDays Var   52.707    0.692                             \n=======================================================\n\n    person  own_height  own_slope      height      slope\n0      308  244.192669  21.764702  253.663689  19.666255\n1      309  205.054945   2.261785  211.006410   1.847600\n2      310  203.484225   6.114899  212.444749   5.018422\n3      330  289.685093   3.008073  275.095659   5.652947\n4      331  285.738965   5.266019  273.665362   7.397384\n5      332  264.251615   9.566768  260.444654  10.195112\n6      333  275.019105   9.142045  268.245580  10.243655\n7      334  240.162915  12.253141  244.172508  11.541864\n8      335  263.034693  -2.881034  251.071393  -0.284870\n9      337  290.104127  19.025974  286.295559  19.095555\n10     349  215.111773  13.493933  226.194930  11.640709\n11     350  225.834604  19.504017  238.335123  17.081494\n12     351  261.147011   6.433498  255.982948   7.452028\n13     352  276.372069  13.566549  272.268757  14.003291\n14     369  254.968149  11.348109  254.680568  11.339501\n15     370  210.449091  18.056151  225.792175  15.289759\n16     371  253.636038   9.188445  252.212145   9.479131\n17     372  267.044800  11.298073  263.719678  11.751311",
+      "tables": "032bb760164bd26a"
+    }
+  },
+  "comparisons": {
+    "lme4": [
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.748160530775142e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.356814509218147e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.356814338597376e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 8.170978262922461e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 4.0854899654168027e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "fits.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fits.csv",
+        "column": "criterion",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 8.909302180684806e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "persons.csv",
+        "column": "own_height",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 1.0805308279190761e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "persons.csv",
+        "column": "own_slope",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 7.826664447662381e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "persons.csv",
+        "column": "height",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 2.8306203403039844e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "persons.csv",
+        "column": "slope",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 0.0000010239263340365146,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.313417736819801e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.614347037257568e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.6143470357416e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0.0000015658267324943834,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 7.829136726903455e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "fits.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fits.csv",
+        "column": "criterion",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.5965039507407454e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "persons.csv",
+        "column": "own_height",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 2.0668898172313693e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "persons.csv",
+        "column": "own_slope",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 2.319900965212623e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "persons.csv",
+        "column": "height",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 1.579986032501818e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "persons.csv",
+        "column": "slope",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 5.467852800899479e-7,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "sleep.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sleep.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-sleep.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-sleep.svg"
+      }
+    },
+    "heights.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heights.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-heights.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-heights.svg"
+      }
+    },
+    "slopes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/slopes.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-slopes.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-slopes.svg"
+      }
+    },
+    "together.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/together.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-together.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-together.svg"
+      }
+    },
+    "only.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/only.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-only.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-only.svg"
+      }
+    },
+    "shrinkage.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/shrinkage.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-shrinkage.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-shrinkage.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "274f3931b7389741"
+  },
+  "problems": []
+}

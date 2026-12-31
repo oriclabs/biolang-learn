@@ -1,0 +1,233 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "99af673aa9f5d384",
+      "seconds": 0.1,
+      "output": "Table: 2 rows x 4 cols\n term                  | estimate          | error              | t                 \n <str>                 | <dbl>             | <dbl>              | <dbl>             \n ----------------------+-------------------+--------------------+-------------------\n together: (Intercept) | 26.65829162770369 | 1.1421991929488615 | 23.339441834903514\n together: week        | 4.139324720377453 | 0.2501220807411947 | 16.54921751854639 \n\nTable: 3 rows x 3 cols\n term                   | variance           | sd                \n <str>                  | <dbl>              | <dbl>             \n -----------------------+--------------------+-------------------\n together: subject      | 46.61649563274483  | 6.8276273794594875\n together: subject/week | 2.501186209316803  | 1.5815138979208507\n together: Residual     | 25.910055437242562 | 5.090192082548807 \n\nTable: 1 rows x 5 cols\n group   | effect1     | effect2 | covariance          | correlation        \n <str>   | <str>       | <str>   | <dbl>               | <dbl>              \n --------+-------------+---------+---------------------+--------------------\n subject | (Intercept) | week    | -10.029921626186734 | -0.9288695270465616\n\ncorrelation in the model -0.93, of the 45 persons -0.94\nTable: 11 rows x 2 cols\n week  | sd                \n <int> | <dbl>             \n ------+-------------------\n 0     | 6.8276273794594875\n 1     | 5.390532310420573 \n 2     | 4.062210477715932 \n 3     | 2.991260897928439 \n 4     | 2.529051595424618 \n 5     | 2.974379700676691 \n 6     | 4.037343142947962 \n 7     | 5.362435745317039 \n 8     | 6.798063474992896 \n 9     | 8.286977091560267 \n 10    | 9.804931618358715 \n\nTable: 2 rows x 4 cols\n term                     | estimate           | error               | t                 \n <str>                    | <dbl>              | <dbl>               | <dbl>             \n -------------------------+--------------------+---------------------+-------------------\n independent: (Intercept) | 26.658291627702138 | 0.9547469074097091  | 27.92184129721648 \n independent: week        | 4.139324720377959  | 0.20907332614809276 | 19.798435298465353\n\nTable: 3 rows x 3 cols\n term                      | variance           | sd                \n <str>                     | <dbl>              | <dbl>             \n --------------------------+--------------------+-------------------\n independent: subject      | 28.255284202791337 | 5.315569979107728 \n independent: subject/week | 1.6354896919518962 | 1.2788626556248706\n independent: Residual     | 27.351622224825793 | 5.2298778403348765\n\nwithout the correlation the criterion rises by 65.7: p = 5e-16\ncorrelation of the 45 persons all the same: -0.82\nTable: 5 rows x 4 cols\n number                         | computed           | printed | percent              \n <str>                          | <dbl>              | <str>   | <dbl>                \n -------------------------------+--------------------+---------+----------------------\n together: height: variance     | 46.61649563274483  | 46.617  | 0.0010819384670179844\n independent: slope: variance   | 1.6354896919518962 | 1.636   | 0.031192423478221265 \n height: variance               | 28.255284202791337 | 28.262  | 0.023762639617375125 \n scatter that is left: variance | 27.351622224825793 | 27.351  | 0.002274961887294147 \n intercept: error               | 0.9547469074097091 | 0.9548  | 0.0055605980614603645\n\nthe largest difference is 0.0 percent\nTable: 22 rows x 4 cols\n number                                  | computed            | printed | agrees\n <str>                                   | <dbl>               | <str>   | <bool>\n ----------------------------------------+---------------------+---------+-------\n together: intercept                     | 26.65829162770369   | 26.6583 | true  \n together: intercept: error              | 1.1421991929488615  | 1.1422  | true  \n together: intercept: t                  | 23.339441834903514  | 23.34   | true  \n together: week                          | 4.139324720377453   | 4.1393  | true  \n together: week: error                   | 0.2501220807411947  | 0.2501  | true  \n together: week: t                       | 16.54921751854639   | 16.55   | true  \n together: height: standard deviation    | 6.8276273794594875  | 6.828   | true  \n together: slope: variance               | 2.501186209316803   | 2.501   | true  \n together: slope: standard deviation     | 1.5815138979208507  | 1.582   | true  \n together: residual: variance            | 25.910055437242562  | 25.910  | true  \n together: residual: standard deviation  | 5.090192082548807   | 5.090   | true  \n together: correlation                   | -0.9288695270465616 | -0.93   | true  \n together: criterion                     | 2897.9301946942232  | 2897.9  | true  \n independent: intercept                  | 26.658291627702138  | 26.6583 | true  \n independent: intercept: t               | 27.92184129721648   | 27.92   | true  \n independent: week                       | 4.139324720377959   | 4.1393  | true  \n independent: week: error                | 0.20907332614809276 | 0.2091  | true  \n independent: week: t                    | 19.798435298465353  | 19.80   | true  \n independent: height: standard deviation | 5.315569979107728   | 5.316   | true  \n independent: slope: standard deviation  | 1.2788626556248706  | 1.279   | true  \n # 2 more rows\n22 of 22 as printed in the course",
+      "tables": "e472929e477d8fec"
+    },
+    "lme4": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.6",
+      "system": "win32 x64",
+      "inputs": "96097cb65bb02714",
+      "seconds": 2,
+      "output": "Linear mixed model fit by REML ['lmerMod']\nFormula: plank_time ~ week + (1 + week | subject)\n   Data: planks\nControl: patient\n\nREML criterion at convergence: 2897.9\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.70165 -0.65171  0.00492  0.61902  2.81377 \n\nRandom effects:\n Groups   Name        Variance Std.Dev. Corr  \n subject  (Intercept) 46.617   6.828          \n          week         2.501   1.582    -0.93 \n Residual             25.910   5.090          \nNumber of obs: 450, groups:  subject, 45\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept)  26.6583     1.1422   23.34\nweek          4.1393     0.2501   16.55\n\nCorrelation of Fixed Effects:\n     (Intr)\nweek -0.915\n[1] -0.9288696 -0.9428774\n   week       sd\n1     0 6.827630\n2     1 5.390534\n3     2 4.062211\n4     3 2.991261\n5     4 2.529051\n6     5 2.974380\n7     6 4.037345\n8     7 5.362439\n9     8 6.798068\n10    9 8.286983\n11   10 9.804938\nLinear mixed model fit by REML ['lmerMod']\nFormula: plank_time ~ week + ((1 | subject) + (0 + week | subject))\n   Data: planks\nControl: patient\n\nREML criterion at convergence: 2963.7\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.39260 -0.67169 -0.00848  0.63668  2.54026 \n\nRandom effects:\n Groups    Name        Variance Std.Dev.\n subject   (Intercept) 28.255   5.316   \n subject.1 week         1.635   1.279   \n Residual              27.352   5.230   \nNumber of obs: 450, groups:  subject, 45\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept)  26.6583     0.9547   27.92\nweek          4.1393     0.2091   19.80\n\nCorrelation of Fixed Effects:\n     (Intr)\nweek -0.203\nData: planks\nModels:\napart_model: plank_time ~ week + ((1 | subject) + (0 + week | subject))\nmodel: plank_time ~ week + (1 + week | subject)\n            npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)    \napart_model    5 2973.7 2994.2 -1481.8    2963.7                         \nmodel          6 2909.9 2934.6 -1449.0    2897.9 65.737  1  5.153e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n       usual      patient \n2963.6671488 2963.6671482",
+      "tables": "2bbb09f58acce14c"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "25465ca82c14e63d",
+      "seconds": 3.9,
+      "output": "Mixed Linear Model Regression Results\n==============================================================\nModel:              MixedLM   Dependent Variable:   plank_time\nNo. Observations:   450       Method:               REML      \nNo. Groups:         45        Scale:                25.9100   \nMin. group size:    10        Log-Likelihood:       -1448.9651\nMax. group size:    10        Converged:            Yes       \nMean group size:    10.0                                      \n--------------------------------------------------------------\n                    Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n--------------------------------------------------------------\nIntercept           26.658    1.142 23.340 0.000 24.420 28.897\nweek                 4.139    0.250 16.549 0.000  3.649  4.630\nsubject Var         46.615    2.605                           \nsubject x week Cov -10.030    0.544                           \nweek Var             2.501    0.125                           \n==============================================================\n\n-0.9288667096926707 -0.9428764341844498\n    week        sd\n0      0  6.827524\n1      1  5.390440\n2      2  4.062136\n3      3  2.991217\n4      4  2.529061\n5      5  2.974433\n6      6  4.037411\n7      7  5.362504\n8      8  6.798129\n9      9  8.287038\n10    10  9.804987\n         Mixed Linear Model Regression Results\n========================================================\nModel:            MixedLM Dependent Variable: plank_time\nNo. Observations: 450     Method:             REML      \nNo. Groups:       45      Scale:              27.3516   \nMin. group size:  10      Log-Likelihood:     -1481.8336\nMax. group size:  10      Converged:          Yes       \nMean group size:  10.0                                  \n--------------------------------------------------------\n              Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n--------------------------------------------------------\nIntercept     26.658    0.955 27.922 0.000 24.787 28.530\nweek           4.139    0.209 19.798 0.000  3.730  4.549\nsubject Var   28.255    1.979                           \nweek Var       1.636    0.095                           \n========================================================\n\ncriterion without the correlation: 2963.667148",
+      "tables": "7444c82d9954de0f"
+    }
+  },
+  "comparisons": {
+    "lme4": [
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.145139380670768e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.3163043288041694e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.3163042930353413e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.737457992325114e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.3687295731941565e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.000750147735875e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "apart.csv",
+        "column": "sd",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 4.315805911761716e-7,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.624544451287052e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0.00001207246952691278,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0.000012072469364486433,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.0000209794572331236,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.000010489783634258919,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "value",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0.0000010252446346655454,
+        "state": "MATCH"
+      },
+      {
+        "table": "apart.csv",
+        "column": "sd",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0.000014514465731374382,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "planks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/planks.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-planks.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-planks.svg"
+      }
+    },
+    "independent.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/independent.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-independent.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-independent.svg"
+      }
+    },
+    "together.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/together.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-together.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-together.svg"
+      }
+    },
+    "apart.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/apart.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-apart.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-apart.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "740666aaa036ecb1"
+  },
+  "problems": []
+}

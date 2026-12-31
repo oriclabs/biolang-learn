@@ -1,0 +1,191 @@
+# Groups that cross: every person sees every word.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# What a fitted model says, as rows: its fixed effects, how much the groups differ, and how well it fits.
+let fixed_of = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i]}) |> collect()
+let spread_of = |what, m| m.variance_components |> map(|v| {term: f"{what}: {v.group}{if v.effect == "" || v.effect == "(Intercept)" then "" else "/" + v.effect}", variance: v.variance, sd: v.sd}) |> collect()
+let fit_row = |what, m| {model: what, n: m.n_obs, criterion: m.reml_criterion}
+# The likelihood ratio test of a model against a smaller one, both fitted by maximum likelihood.
+let compare = |what, large, small| {
+    let parameters = |m| round(m.aic / 2 + m.log_likelihood)
+    let chi2 = max([0, 2 * (large.log_likelihood - small.log_likelihood)])
+    let df = parameters(large) - parameters(small)
+    {test: what, chi2: chi2, df: df, p: pchisq(chi2, df, {tail: "upper"})}
+}
+let of = |m, term| (range(0, len(m.terms)) |> map(|i| {term: m.terms[i], estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i]}) |> filter(|r| r.term == term) |> collect())[0]
+
+# Nested or crossed?
+let words = read_csv("data/stroop.csv") |> mutate("item", |r| f"w{r.item}")
+let seen_by = unique(words["item"]) |> map(|w| len(unique((words |> filter(|r| r.item == w))["subject"]))) |> collect()
+println(f"{len(seen_by)} words, each seen by {min(seen_by)} to {max(seen_by)} of {len(unique(words["subject"]))} persons")
+draw(words, {x: "subject", y: "reaction_time", color_by: "congruency", ylabel: "reaction time (ms)", layers: [{geom: "boxplot"}]}, "stroop.svg")
+
+# How are crossed groups written?
+let stroop = lmer("reaction_time ~ congruency + (1 | item) + (1 + congruency | subject)", words)
+println(table(fixed_of("stroop", stroop)))
+println(table(spread_of("stroop", stroop)))
+println(stroop.correlations)
+
+# What if not every pair was measured?
+let worn = read_csv("data/abrasion.csv") |> mutate("run", |r| f"run {r.run}") |> mutate("position", |r| f"p{r.position}")
+draw(worn, {x: "position", y: "run", fill_by: "wear", width: 420, layers: [{geom: "tile"}, {geom: "text", label: "material", size: 16}]}, "square.svg")
+let wear = lmer("wear ~ material + (1 | run) + (1 | position)", worn)
+println(table(fixed_of("wear", wear)))
+println(table(spread_of("wear", wear)))
+let blind = lm("wear ~ material", worn)
+println(f"the error of a difference: {wear.standard_errors[1]:.1f}, and {blind.std_errors[1]:.1f} without run and position")
+
+# What if there is no question but the scatter?
+let plates = read_csv("data/Penicillin.csv")
+let halo = lmer("diameter ~ (1 | sample) + (1 | plate)", plates)
+println(table(spread_of("penicillin", halo)))
+draw(plates, {x: "plate", y: "diameter", color_by: "sample", width: 640, layers: [{geom: "jitter", jitter_width: 0.2, jitter_height: 0, seed: 1}, {geom: "line", group: "sample", data: plates |> mutate("diameter", halo.fitted)}]}, "penicillin.svg")
+
+# Do people speak higher when they are polite?
+let voices = read_csv("data/politeness.csv") |> filter(|r| r.pitch != nil)
+println(f"{nrow(voices)} sentences with a pitch")
+let all_random = lmer("pitch ~ gender * context + (1 + gender * context | sentence) + (1 + context | subject)", voices)
+println(table(spread_of("everything", all_random)))
+println(all_random.warnings)
+let pitch = lmer("pitch ~ gender * context + (1 | sentence) + (1 | subject)", voices)
+println(table(fixed_of("pitch", pitch)))
+println(table(spread_of("pitch", pitch)))
+let ml = |terms| lmer(f"pitch ~ {terms}", voices, {reml: false})
+let large = ml("gender * context + (1 + gender * context | sentence) + (1 + context | subject)")
+let small = ml("gender * context + (1 | sentence) + (1 | subject)")
+let tests = [
+    compare("pitch: everything random or heights only", large, small),
+    compare("pitch: interaction", small, ml("gender + context + (1 | sentence) + (1 | subject)")),
+    compare("pitch: context", ml("gender + context + (1 | sentence) + (1 | subject)"), ml("gender + (1 | sentence) + (1 | subject)"))
+]
+println(table(tests))
+let named = |rows| rows |> mutate("who", |r| f"{r.gender} {r.context}")
+let averages = unique(named(voices)["who"]) |> map(|w| {who: w, gender: slice(w, 0, 1), pitch: mean((named(voices) |> filter(|r| r.who == w))["pitch"])}) |> collect() |> table()
+let lines = named(voices) |> mutate("pitch", pitch.fitted) |> mutate("pair", |r| r.sentence + r.subject)
+draw(named(voices), {x: "who", y: "pitch", color_by: "gender", xlabel: "", layers: [{geom: "point", alpha: 0.7}, {geom: "line", group: "pair", data: lines, alpha: 0.5}, {geom: "point", data: averages, size: 6}]}, "pitch.svg")
+write_csv(concat(fixed_of("wear", wear), fixed_of("penicillin", halo), fixed_of("pitch", pitch)) |> table(), "fixed.csv")
+write_csv(concat(spread_of("wear", wear), spread_of("penicillin", halo), spread_of("pitch", pitch)) |> table(), "spread.csv")
+write_csv(concat(fixed_of("stroop", stroop), fixed_of("everything", all_random)) |> table(), "slopes_fixed.csv")
+write_csv(concat(spread_of("stroop", stroop), spread_of("everything", all_random)) |> table(), "slopes_spread.csv")
+write_csv(table(tests |> take(1)), "slopes_tests.csv")
+write_csv(table(tests |> drop(1)), "tests.csv")
+
+# Why do some digits differ from the course?
+# Numbers of a fit that stopped a little before the best one: how far are they apart?
+let close = table([
+    {number: "penicillin: sample: variance", computed: halo.variance_components["variance"][1], printed: "3.7311"},
+    {number: "pitch, everything: men: error", computed: of(all_random, "genderM").error, printed: "21.618"},
+    {number: "pitch, everything: both: error", computed: of(all_random, "genderM:contextpol").error, printed: "12.191"},
+    {number: "pitch, everything: sentence: variance", computed: all_random.variance_components["variance"][0], printed: "398.96"},
+    {number: "pitch, everything: sentence: standard deviation", computed: all_random.variance_components["sd"][0], printed: "19.97"},
+    {number: "pitch, everything: sentence, men: variance", computed: all_random.variance_components["variance"][1], printed: "116.03"},
+    {number: "pitch, everything: sentence, polite: variance", computed: all_random.variance_components["variance"][2], printed: "217.26"},
+    {number: "pitch, everything: sentence, both: variance", computed: all_random.variance_components["variance"][3], printed: "292.04"},
+    {number: "pitch, everything: sentence, both: standard deviation", computed: all_random.variance_components["sd"][3], printed: "17.09"},
+    {number: "pitch, everything: person: variance", computed: all_random.variance_components["variance"][4], printed: "597.74"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+println(f"the largest difference is {max(close["percent"]):.1f} percent")
+write_csv(close, "close.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["stroop: intercept", of(stroop, "(Intercept)").estimate, "247.995"],
+    ["stroop: intercept: error", of(stroop, "(Intercept)").error, "4.107"],
+    ["stroop: intercept: t", of(stroop, "(Intercept)").t, "60.39"],
+    ["stroop: incongruent", of(stroop, "congruencyincongruent").estimate, "58.222"],
+    ["stroop: incongruent: error", of(stroop, "congruencyincongruent").error, "4.860"],
+    ["stroop: incongruent: t", of(stroop, "congruencyincongruent").t, "11.98"],
+    ["stroop: item: variance", stroop.variance_components["variance"][0], "42.2"],
+    ["stroop: item: standard deviation", stroop.variance_components["sd"][0], "6.496"],
+    ["stroop: person: variance", stroop.variance_components["variance"][1], "140.4"],
+    ["stroop: person: standard deviation", stroop.variance_components["sd"][1], "11.847"],
+    ["stroop: person, incongruent: variance", stroop.variance_components["variance"][2], "159.4"],
+    ["stroop: person, incongruent: standard deviation", stroop.variance_components["sd"][2], "12.626"],
+    ["stroop: residual: variance", stroop.variance_components["variance"][3], "609.9"],
+    ["stroop: residual: standard deviation", stroop.variance_components["sd"][3], "24.696"],
+    ["stroop: correlation", stroop.correlations["correlation"][0], "-0.68"],
+    ["stroop: criterion", stroop.reml_criterion, "4041.3"],
+    ["wear: material A", of(wear, "(Intercept)").estimate, "265.750"],
+    ["wear: material A: error", of(wear, "(Intercept)").error, "7.668"],
+    ["wear: material A: t", of(wear, "(Intercept)").t, "34.656"],
+    ["wear: material B", of(wear, "materialB").estimate, "-45.750"],
+    ["wear: material B: error", of(wear, "materialB").error, "5.534"],
+    ["wear: material B: t", of(wear, "materialB").t, "-8.267"],
+    ["wear: material C", of(wear, "materialC").estimate, "-24.000"],
+    ["wear: material C: error", of(wear, "materialC").error, "5.534"],
+    ["wear: material C: t", of(wear, "materialC").t, "-4.337"],
+    ["wear: material D", of(wear, "materialD").estimate, "-35.250"],
+    ["wear: material D: error", of(wear, "materialD").error, "5.534"],
+    ["wear: material D: t", of(wear, "materialD").t, "-6.370"],
+    ["wear: run: variance", wear.variance_components["variance"][0], "66.90"],
+    ["wear: run: standard deviation", wear.variance_components["sd"][0], "8.179"],
+    ["wear: position: variance", wear.variance_components["variance"][1], "107.06"],
+    ["wear: position: standard deviation", wear.variance_components["sd"][1], "10.347"],
+    ["wear: residual: variance", wear.variance_components["variance"][2], "61.25"],
+    ["wear: residual: standard deviation", wear.variance_components["sd"][2], "7.826"],
+    ["wear: criterion", wear.reml_criterion, "100.3"],
+    ["penicillin: average", of(halo, "(Intercept)").estimate, "22.9722"],
+    ["penicillin: average: error", of(halo, "(Intercept)").error, "0.8086"],
+    ["penicillin: average: t", of(halo, "(Intercept)").t, "28.41"],
+    ["penicillin: plate: variance", halo.variance_components["variance"][0], "0.7169"],
+    ["penicillin: plate: standard deviation", halo.variance_components["sd"][0], "0.8467"],
+    ["penicillin: sample: standard deviation", halo.variance_components["sd"][1], "1.9316"],
+    ["penicillin: residual: variance", halo.variance_components["variance"][2], "0.3024"],
+    ["penicillin: residual: standard deviation", halo.variance_components["sd"][2], "0.5499"],
+    ["penicillin: criterion", halo.reml_criterion, "330.9"],
+    ["pitch, everything: intercept", of(all_random, "(Intercept)").estimate, "260.686"],
+    ["pitch, everything: intercept: error", of(all_random, "(Intercept)").error, "16.804"],
+    ["pitch, everything: intercept: t", of(all_random, "(Intercept)").t, "15.513"],
+    ["pitch, everything: men", of(all_random, "genderM").estimate, "-116.195"],
+    ["pitch, everything: men: t", of(all_random, "genderM").t, "-5.375"],
+    ["pitch, everything: polite", of(all_random, "contextpol").estimate, "-27.400"],
+    ["pitch, everything: polite: error", of(all_random, "contextpol").error, "9.149"],
+    ["pitch, everything: polite: t", of(all_random, "contextpol").t, "-2.995"],
+    ["pitch, everything: both", of(all_random, "genderM:contextpol").estimate, "15.892"],
+    ["pitch, everything: both: t", of(all_random, "genderM:contextpol").t, "1.304"],
+    ["pitch, everything: sentence, men: standard deviation", all_random.variance_components["sd"][1], "10.77"],
+    ["pitch, everything: sentence, polite: standard deviation", all_random.variance_components["sd"][2], "14.74"],
+    ["pitch, everything: person: standard deviation", all_random.variance_components["sd"][4], "24.45"],
+    ["pitch, everything: person, polite: variance", all_random.variance_components["variance"][5], "1.21"],
+    ["pitch, everything: person, polite: standard deviation", all_random.variance_components["sd"][5], "1.10"],
+    ["pitch, everything: residual: variance", all_random.variance_components["variance"][6], "548.79"],
+    ["pitch, everything: residual: standard deviation", all_random.variance_components["sd"][6], "23.43"],
+    ["pitch, everything: criterion", all_random.reml_criterion, "762.5"],
+    ["pitch: intercept", of(pitch, "(Intercept)").estimate, "260.686"],
+    ["pitch: intercept: error", of(pitch, "(Intercept)").error, "16.348"],
+    ["pitch: intercept: t", of(pitch, "(Intercept)").t, "15.946"],
+    ["pitch: men", of(pitch, "genderM").estimate, "-116.195"],
+    ["pitch: men: error", of(pitch, "genderM").error, "21.728"],
+    ["pitch: men: t", of(pitch, "genderM").t, "-5.348"],
+    ["pitch: polite", of(pitch, "contextpol").estimate, "-27.400"],
+    ["pitch: polite: error", of(pitch, "contextpol").error, "7.791"],
+    ["pitch: polite: t", of(pitch, "contextpol").t, "-3.517"],
+    ["pitch: both", of(pitch, "genderM:contextpol").estimate, "15.572"],
+    ["pitch: both: error", of(pitch, "genderM:contextpol").error, "11.095"],
+    ["pitch: both: t", of(pitch, "genderM:contextpol").t, "1.403"],
+    ["pitch: sentence: variance", pitch.variance_components["variance"][0], "218.3"],
+    ["pitch: sentence: standard deviation", pitch.variance_components["sd"][0], "14.77"],
+    ["pitch: person: variance", pitch.variance_components["variance"][1], "617.1"],
+    ["pitch: person: standard deviation", pitch.variance_components["sd"][1], "24.84"],
+    ["pitch: residual: variance", pitch.variance_components["variance"][2], "637.4"],
+    ["pitch: residual: standard deviation", pitch.variance_components["sd"][2], "25.25"],
+    ["pitch: criterion", pitch.reml_criterion, "766.8"],
+    ["pitch, everything against heights: chi-square", tests[0].chi2, "3.952"],
+    ["pitch, everything against heights: degrees of freedom", tests[0].df, "11"],
+    ["pitch, everything against heights: p-value", tests[0].p, "0.9713"],
+    ["pitch, everything: AIC", large.aic, "825.15"],
+    ["pitch, everything: BIC", large.bic, "868.69"],
+    ["pitch: AIC", small.aic, "807.11"],
+    ["pitch: BIC", small.bic, "824.04"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

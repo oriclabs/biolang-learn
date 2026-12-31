@@ -1,0 +1,13 @@
+let plants = read_csv("data/Arabidopsis.csv") |> mutate("fruits", |r| r["total.fruits"]) |> mutate("gen", |r| f"g{r.gen}")
+let m = glmer("fruits ~ nutrient + amd + (1 | popu) + (1 | gen)", plants, "negative_binomial")
+
+# 1. How many times more fruits do unclipped plants have, and between which two values does that lie?
+println(f"1. {exp(m.coefficients[2]):.2f} times, from {exp(m.conf_lower[2]):.2f} to {exp(m.conf_upper[2]):.2f}")
+
+# 2. Ask only whether a plant has any fruit. By how much do nutrients multiply the odds?
+let any = glmer("any ~ nutrient + amd + (1 | popu) + (1 | gen)", plants |> mutate("any", |r| if r.fruits > 0 then 1 else 0), "binomial")
+println(f"2. by {exp(7 * any.coefficients[1]):.1f}")
+
+# 3. Would the clipping be judged differently with the Poisson model?
+let p = glmer("fruits ~ nutrient + amd + (1 | popu) + (1 | gen)", plants, "poisson")
+println(f"3. yes: p = {p.p_values[2]:.0e} with Poisson, {m.p_values[2]:.3f} with the negative binomial")

@@ -144,6 +144,7 @@ const how = {
   bioconductor: r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DESeq2"),
   pydeseq2: python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   ggplot2: r(tool("RSCRIPT", "Rscript"), "ggplot2"),
+  lme4: r(tool("RSCRIPT", "Rscript"), "lme4"),
   dplyr: r(tool("RSCRIPT", "Rscript"), "dplyr"),
   "rio-dbi": r(tool("RSCRIPT", "Rscript"), "rio"),
   cleanepi: r(tool("RSCRIPT", "Rscript"), "cleanepi"),

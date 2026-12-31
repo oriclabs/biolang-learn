@@ -1,0 +1,107 @@
+# Heights and slopes together: correlated random effects.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# What a fitted model says, as rows: its fixed effects, how much the groups differ, and how well it fits.
+let fixed_of = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i]}) |> collect()
+let spread_of = |what, m| m.variance_components |> map(|v| {term: f"{what}: {v.group}{if v.effect == "" || v.effect == "(Intercept)" then "" else "/" + v.effect}", variance: v.variance, sd: v.sd}) |> collect()
+let fit_row = |what, m| {model: what, n: m.n_obs, criterion: m.reml_criterion}
+let of = |m, term| (range(0, len(m.terms)) |> map(|i| {term: m.terms[i], estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i]}) |> filter(|r| r.term == term) |> collect())[0]
+
+# Who gets better at planking?
+let planks = read_csv("data/planking.csv") |> mutate("subject", |r| f"s{r.subject}")
+draw(planks, {x: "week", y: "plank_time", ylabel: "seconds", layers: [{geom: "line", group: "subject", alpha: 0.4}]}, "planks.svg")
+let model = lmer("plank_time ~ week + (1 + week | subject)", planks)
+println(table(fixed_of("together", model)))
+println(table(spread_of("together", model)))
+
+# What would we expect if heights and slopes were independent?
+let sds = model.variance_components["sd"]
+let r = model.correlations["correlation"][0]
+set_seed(13)
+let u = rnorm(45)
+let v = rnorm(45)
+# 90 of 100 pairs of a normal distribution with this correlation lie inside this ellipse.
+let ellipse = |a, b, r| range(0, 101) |> map(|i| {
+    let angle = 2 * pi() * i / 100
+    let k = sqrt(0 - 2 * log(0.1))
+    {height: k * a * cos(angle), slope: k * b * (r * cos(angle) + sqrt(1 - r * r) * sin(angle)), at: i}
+}) |> collect() |> table()
+# The curve goes back over itself, so it is drawn as short pieces, not as a line from left to right.
+let outline = |e| range(0, 100) |> map(|i| {height: e["height"][i], slope: e["slope"][i], to_height: e["height"][i + 1], to_slope: e["slope"][i + 1]}) |> collect() |> table()
+let cloud = |points, e, file| draw(points, {x: "height", y: "slope", xlabel: "height, seconds from the average", ylabel: "slope, seconds a week", layers: [{geom: "segment", data: outline(e), xend: "to_height", yend: "to_slope", color: "#888888"}, {geom: "point"}]}, file)
+cloud(table({height: u |> map(|z| z * sds[0]) |> collect(), slope: v |> map(|z| z * sds[1]) |> collect()}), ellipse(sds[0], sds[1], 0), "independent.svg")
+
+# What do we see?
+println(model.correlations)
+let persons = model.random_effects.subject |> mutate("height", |p| p["(Intercept)"]) |> mutate("slope", |p| p["week"])
+cloud(persons, ellipse(sds[0], sds[1], r), "together.svg")
+println(f"correlation in the model {r:.2f}, of the 45 persons {cor(persons["height"], persons["slope"]):.2f}")
+
+# What are the three numbers for?
+let variances = model.variance_components["variance"]
+let middle = |week| sqrt(variances[0] + 2 * week * model.correlations["covariance"][0] + week * week * variances[1])
+let apart = range(0, 11) |> map(|w| {week: w, sd: middle(w)}) |> collect() |> table()
+println(apart)
+draw(apart, {x: "week", y: "sd", ylabel: "how much persons differ (seconds)", layers: [{geom: "line"}, {geom: "point"}]}, "apart.svg")
+
+# May the correlation be left out?
+let apart_model = lmer("plank_time ~ week + (1 + week || subject)", planks)
+println(table(fixed_of("independent", apart_model)))
+println(table(spread_of("independent", apart_model)))
+let chi2 = apart_model.reml_criterion - model.reml_criterion
+println(f"without the correlation the criterion rises by {chi2:.1f}: p = {pchisq(chi2, 1, {tail: "upper"}):.0e}")
+let loose = apart_model.random_effects.subject
+println(f"correlation of the 45 persons all the same: {cor(loose["(Intercept)"], loose["week"]):.2f}")
+write_csv(concat(fixed_of("together", model), fixed_of("independent", apart_model)) |> table(), "fixed.csv")
+write_csv(concat(spread_of("together", model), spread_of("independent", apart_model)) |> table(), "spread.csv")
+write_csv(table([{what: "correlation in the model", value: r}, {what: "of the 45 persons", value: cor(persons["height"], persons["slope"])}, {what: "of the 45 persons, left out of the model", value: cor(loose["(Intercept)"], loose["week"])}, {what: "criterion, together", value: model.reml_criterion}, {what: "criterion, independent", value: apart_model.reml_criterion}]), "summary.csv")
+write_csv(apart, "apart.csv")
+
+# Why do some digits differ from the course?
+# Numbers of a fit that stopped a little before the best one: how far are they apart?
+let close = table([
+    {number: "together: height: variance", computed: model.variance_components["variance"][0], printed: "46.617"},
+    {number: "independent: slope: variance", computed: apart_model.variance_components["variance"][1], printed: "1.636"},
+    {number: "height: variance", computed: apart_model.variance_components["variance"][0], printed: "28.262"},
+    {number: "scatter that is left: variance", computed: apart_model.variance_components["variance"][2], printed: "27.351"},
+    {number: "intercept: error", computed: apart_model.standard_errors[0], printed: "0.9548"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+println(f"the largest difference is {max(close["percent"]):.1f} percent")
+write_csv(close, "close.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["together: intercept", of(model, "(Intercept)").estimate, "26.6583"],
+    ["together: intercept: error", of(model, "(Intercept)").error, "1.1422"],
+    ["together: intercept: t", of(model, "(Intercept)").t, "23.34"],
+    ["together: week", of(model, "week").estimate, "4.1393"],
+    ["together: week: error", of(model, "week").error, "0.2501"],
+    ["together: week: t", of(model, "week").t, "16.55"],
+    ["together: height: standard deviation", model.variance_components["sd"][0], "6.828"],
+    ["together: slope: variance", model.variance_components["variance"][1], "2.501"],
+    ["together: slope: standard deviation", model.variance_components["sd"][1], "1.582"],
+    ["together: residual: variance", model.variance_components["variance"][2], "25.910"],
+    ["together: residual: standard deviation", model.variance_components["sd"][2], "5.090"],
+    ["together: correlation", r, "-0.93"],
+    ["together: criterion", model.reml_criterion, "2897.9"],
+    ["independent: intercept", apart_model.coefficients[0], "26.6583"],
+    ["independent: intercept: t", apart_model.statistics[0], "27.92"],
+    ["independent: week", of(apart_model, "week").estimate, "4.1393"],
+    ["independent: week: error", of(apart_model, "week").error, "0.2091"],
+    ["independent: week: t", of(apart_model, "week").t, "19.80"],
+    ["independent: height: standard deviation", apart_model.variance_components["sd"][0], "5.316"],
+    ["independent: slope: standard deviation", apart_model.variance_components["sd"][1], "1.279"],
+    ["independent: residual: standard deviation", apart_model.variance_components["sd"][2], "5.230"],
+    ["independent: criterion", apart_model.reml_criterion, "2963.7"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

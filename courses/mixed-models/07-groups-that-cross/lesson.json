@@ -1,0 +1,280 @@
+{
+  "schema": 3,
+  "id": "mixed-models-groups-that-cross",
+  "type": "lesson",
+  "title": "Groups that cross",
+  "summary": "People and words, runs and positions, plates and samples: crossed random effects, the Latin square, a model without any fixed effect, and a coefficient whose sign matters.",
+  "category": "Statistics",
+  "tags": [
+    "Mixed models",
+    "Crossed effects",
+    "Latin square"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson Groups inside groups"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "mixed-models",
+    "title": "Mixed models, with every number checked",
+    "order": 7
+  },
+  "source": {
+    "title": "Mixed effects models: Crossed random effects",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-mixed-effects-models/materials/09-crossed-random-effects.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/stroop.csv",
+      "title": "Reaction times of 12 people to 36 words",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/stroop.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/stroop.csv",
+      "bytes": 8570,
+      "sha256": "b44c74ea45a6d06cba5651e38050b2c7bbc399c394f04cc22688bb1e040d160d"
+    },
+    {
+      "path": "data/abrasion.csv",
+      "title": "Wear of four materials in a Latin square",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/abrasion.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/abrasion.csv",
+      "bytes": 187,
+      "sha256": "87a0299b168c99fe9da491136ee6f957a5c5aed522303d792bde3565750fd373"
+    },
+    {
+      "path": "data/politeness.csv",
+      "title": "Pitch of polite and informal sentences",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/politeness.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/politeness.csv",
+      "bytes": 1508,
+      "sha256": "82195d6763c5264f8337eed857de9b962e70cb1575cdf89ca991f45c81df95f2"
+    },
+    {
+      "path": "data/Penicillin.csv",
+      "title": "Six samples of penicillin on 24 plates (Penicillin in the R package lme4)",
+      "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/lme4/Penicillin.csv",
+      "page": "https://vincentarelbundock.github.io/Rdatasets/doc/lme4/Penicillin.html",
+      "bytes": 1507,
+      "sha256": "0caff3b1bf332fcb8cc0e410ce3f5e49c390b3bc10beda1bc4587fee1c3a466d"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "lme4",
+      "name": "R",
+      "tool": "lme4, lmerTest and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the lme4 package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv",
+        "slopes_fixed.csv",
+        "slopes_spread.csv",
+        "slopes_tests.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Crossed groups",
+        "(1 | item) + (1 | person)",
+        "(1 | item) + (1 | person)",
+        "one group for all rows, vc_formula with two parts"
+      ],
+      [
+        "Only random effects",
+        "lmer(\"y ~ (1 | a) + (1 | b)\", rows)",
+        "lmer(y ~ (1 | a) + (1 | b), rows)",
+        "mixedlm(\"y ~ 1\", …)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "fixed.csv",
+      "rows": "effects",
+      "what": "Fixed effects",
+      "columns": [
+        "estimate",
+        "error",
+        "t"
+      ]
+    },
+    {
+      "file": "spread.csv",
+      "rows": "variances",
+      "what": "How much the groups differ",
+      "columns": [
+        "variance",
+        "sd"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "What does the pitch depend on?",
+      "columns": [
+        "chi2",
+        "df",
+        "p"
+      ]
+    },
+    {
+      "file": "slopes_fixed.csv",
+      "rows": "effects",
+      "what": "Models with random slopes: fixed effects",
+      "columns": [
+        "estimate",
+        "error",
+        "t"
+      ]
+    },
+    {
+      "file": "slopes_spread.csv",
+      "rows": "variances",
+      "what": "Models with random slopes: how much the groups differ",
+      "columns": [
+        "variance",
+        "sd"
+      ]
+    },
+    {
+      "file": "slopes_tests.csv",
+      "rows": "tests",
+      "what": "Is the largest model needed?",
+      "columns": [
+        "chi2",
+        "df",
+        "p"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "close",
+      "what": "Printed numbers of a fit that stopped a little early",
+      "columns": [
+        "computed",
+        "printed",
+        "percent"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "stroop.svg",
+      "what": "Reaction times of each person",
+      "step": "Nested or crossed?",
+      "references": {
+        "lme4": "stroop.svg",
+        "pandas-statsmodels": "stroop.svg"
+      }
+    },
+    {
+      "file": "square.svg",
+      "what": "Each material once in each run and position",
+      "step": "What if not every pair was measured?",
+      "references": {
+        "lme4": "square.svg",
+        "pandas-statsmodels": "square.svg"
+      }
+    },
+    {
+      "file": "penicillin.svg",
+      "what": "Six samples on 24 plates",
+      "step": "What if there is no question but the scatter?",
+      "references": {
+        "lme4": "penicillin.svg",
+        "pandas-statsmodels": "penicillin.svg"
+      }
+    },
+    {
+      "file": "pitch.svg",
+      "what": "Women and men, informal and polite",
+      "step": "Do people speak higher when they are polite?",
+      "references": {
+        "lme4": "pitch.svg",
+        "pandas-statsmodels": "pitch.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "estimate": "Coefficient",
+    "error": "Standard error",
+    "t": "t",
+    "variance": "Variance",
+    "sd": "Standard deviation",
+    "test": "Test",
+    "chi2": "Chi-square",
+    "df": "Degrees of freedom",
+    "p": "p-value",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "percent": "Difference in percent",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "plates 0.85 mm, samples 1.93 mm",
+      "by -19.7 Hz, with an error of 5.6",
+      "person B: 81 ms, and person K only 46 ms"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+let dragons = read_csv("data/dragons.csv")
+
+# 1. Leave the scales out of the model. How much smarter is a dragon with 10 more units of wingspan?
+let plain = lmer("intelligence ~ wingspan + (1 + wingspan | mountain)", dragons)
+println(f"1. {10 * plain.coefficients[1]:.1f} points")
+
+# 2. In which mountain range do long wings go along with the most intelligence?
+let model = lmer("intelligence ~ wingspan * scales + (1 + wingspan | mountain)", dragons)
+let steepest = model.random_effects.mountain |> arrange("wingspan")
+println(f"2. {steepest["level"][4]}, with {model.coefficients[1] + steepest["wingspan"][4]:.2f} points for each unit")
+
+# 3. Let the effect of the scales differ between ranges, too, but not the interaction. How many variances and correlations are there?
+let more = lmer("intelligence ~ wingspan * scales + (1 + wingspan + scales | mountain)", dragons)
+println(f"3. {nrow(more.variance_components) - 1} variances and {nrow(more.correlations)} correlations, and the variance that is left")
