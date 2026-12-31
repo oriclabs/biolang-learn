@@ -1,0 +1,156 @@
+{
+  "schema": 3,
+  "id": "published-count-a-benchmark",
+  "type": "lesson",
+  "title": "How many variants does a benchmark hold?",
+  "summary": "Count the 3.8 million trusted variants of HG001 by kind, and set the result beside the table that Genome in a Bottle published.",
+  "category": "Variants",
+  "tags": [
+    "Genome in a Bottle",
+    "VCF",
+    "BCFtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "What a variant is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "published-results",
+    "title": "Check against published results",
+    "order": 2
+  },
+  "source": {
+    "title": "Genome in a Bottle, benchmark variants of HG001, version 3.3.1",
+    "authors": "Genome in a Bottle Consortium",
+    "url": "https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/README_v4.2.1.txt",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/oriclabs/biolang/blob/main/LICENSE",
+    "changed": "The text and the programs are ours, under BioLang's MIT licence. The variants and the counts are published by the consortium for free use."
+  },
+  "datasets": [
+    {
+      "path": "data/hg001.vcf.gz",
+      "title": "Benchmark variants of HG001 on GRCh37, version 3.3.1",
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/giab/ftp/release/NA12878_HG001/NISTv3.3.1/GRCh37/HG001_GRCh37_GIAB_highconf_CG-IllFB-IllGATKHC-Ion-10X-SOLID_CHROM1-X_v.3.3.1_highconf_phased.vcf.gz",
+      "page": "https://www.nist.gov/programs-projects/genome-bottle",
+      "bytes": 130783926,
+      "sha256": "ee4ab331ebd1b9b13ac78b3598bf486ebf45de5de43696e165f6301fa5646534"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original program",
+      "tool": "BCFtools 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with BCFtools",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Lines of a VCF file",
+        "bcftools(\"view\", \"a.vcf.gz\", {H: true})",
+        "biotoolx bcftools view -H a.vcf.gz",
+        "bcftools view -H a.vcf.gz"
+      ],
+      [
+        "Alleles and genotypes",
+        "bcftools(\"query\", \"a.vcf.gz\", {f: \"%REF\\t[%TGT]\\n\"})",
+        "biotoolx bcftools query -f '%REF\\t[%TGT]\\n' a.vcf.gz",
+        "bcftools query -f '%REF\\t[%TGT]\\n' a.vcf.gz"
+      ],
+      [
+        "Count equal lines",
+        "frequencies(lines)",
+        "awk '{ seen[$0]++ }'",
+        "awk '{ seen[$0]++ }'"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Variants of each kind",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "lengths.csv",
+      "rows": "lengths",
+      "what": "Insertions and deletions by length",
+      "columns": [
+        "variants"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "lengths.svg",
+      "what": "Number of insertions and deletions of each length from 1 to 12 bases",
+      "step": "How long are the insertions and deletions?"
+    }
+  ],
+  "columns": {
+    "question": "Question",
+    "value": "Value",
+    "length": "Length",
+    "variants": "Variants"
+  },
+  "checks": [
+    {
+      "what": "Part that is one base long",
+      "pattern": "([\\d.]+) % of them are one base long"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "2.09",
+      "1.52",
+      "118861"
+    ]
+  }
+}

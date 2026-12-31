@@ -1,0 +1,175 @@
+{
+  "schema": 3,
+  "id": "published-did-the-download-arrive-whole",
+  "type": "lesson",
+  "title": "Did the download arrive whole?",
+  "summary": "Check downloaded reads against the size, the checksum, the number of reads and the number of bases that the archive publishes.",
+  "category": "Reads and quality",
+  "tags": [
+    "ENA",
+    "FASTQ",
+    "Checksum",
+    "SAMtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "What a FASTQ file is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "published-results",
+    "title": "Check against published results",
+    "order": 5
+  },
+  "source": {
+    "title": "Run DRR015090, Aspergillus fumigatus WGS",
+    "authors": "European Nucleotide Archive",
+    "url": "https://www.ebi.ac.uk/ena/browser/view/DRR015090",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/oriclabs/biolang/blob/main/LICENSE",
+    "changed": "The text and the programs are ours, under BioLang's MIT licence. The reads and the numbers are public records of the archive."
+  },
+  "datasets": [
+    {
+      "path": "data/reads_1.fastq.gz",
+      "title": "First reads of DRR015090",
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR015/DRR015090/DRR015090_1.fastq.gz",
+      "page": "https://www.ebi.ac.uk/ena/browser/view/DRR015090",
+      "bytes": 44148972,
+      "sha256": "68f503592898a913737f8874dba87c3c0a88bbcae87590a1ae660e30a16d0157"
+    },
+    {
+      "path": "data/reads_2.fastq.gz",
+      "title": "Second reads of DRR015090",
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR015/DRR015090/DRR015090_2.fastq.gz",
+      "page": "https://www.ebi.ac.uk/ena/browser/view/DRR015090",
+      "bytes": 48475189,
+      "sha256": "55b4795640f09e60f35c7fdc55783c9c1101f74b7b72bdcff5e2f5080e49d066"
+    },
+    {
+      "path": "data/archive.tsv",
+      "title": "What the archive says about the run",
+      "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=DRR015090&result=read_run&fields=run_accession,read_count,base_count,library_layout,fastq_bytes,fastq_md5&format=tsv",
+      "page": "https://www.ebi.ac.uk/ena/browser/view/DRR015090",
+      "bytes": 192,
+      "sha256": "b4007826578d831131f993a18fa3961436c399762da67c861f35028151565f7f"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original program",
+      "tool": "SAMtools 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with SAMtools",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Check a file",
+        "verify_checksum(\"a.gz\", sum)",
+        "md5sum a.gz",
+        "md5sum a.gz"
+      ],
+      [
+        "Two FASTQ files into one BAM",
+        "samtools(\"import\", {\"1\": \"a_1.fastq.gz\", \"2\": \"a_2.fastq.gz\", o: \"a.bam\"})",
+        "biotoolx samtools import -1 a_1.fastq.gz -2 a_2.fastq.gz -o a.bam",
+        "samtools import -1 a_1.fastq.gz -2 a_2.fastq.gz -o a.bam"
+      ],
+      [
+        "Numbers of the reads",
+        "samtools(\"stats\", \"a.bam\")",
+        "biotoolx samtools stats a.bam",
+        "samtools stats a.bam"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Published and computed numbers",
+      "columns": [
+        "published",
+        "computed"
+      ]
+    },
+    {
+      "file": "lengths.csv",
+      "rows": "lengths",
+      "what": "Reads of each length",
+      "columns": [
+        "reads"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "lengths.svg",
+      "what": "Number of reads of each length from 35 to 251 bases",
+      "step": "How long are the reads?"
+    }
+  ],
+  "columns": {
+    "question": "Question",
+    "published": "Published",
+    "computed": "Computed",
+    "length": "Length",
+    "reads": "Reads"
+  },
+  "checks": [
+    {
+      "what": "Both files have the published size and checksum",
+      "pattern": "reads_2.fastq.gz: size (right), checksum right"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "54.4",
+      "4.1",
+      "6381"
+    ]
+  }
+}

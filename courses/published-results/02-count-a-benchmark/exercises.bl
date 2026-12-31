@@ -1,0 +1,9 @@
+# 1. The ratio of transitions to transversions, from the table of the lesson.
+println(f"1. {3090872 / 1477889:.2f}")
+
+# 2. How many of the single-base variants have two different copies, for each one with equal copies?
+println(f"2. {1975346 / 1296255:.2f}")
+
+# 3. How many variants of the file lie on chromosome X?
+let places = bcftools("query", "data/hg001.vcf.gz", {f: "%CHROM\n", t: "X"}).lines |> count()
+println(f"3. {places}")

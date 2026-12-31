@@ -1,0 +1,93 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "8eca2e5822f332d8",
+      "seconds": 3,
+      "output": "1\t239339\trs184451216\tA\tG\n1\t239482\trs201702841\tG\tT\n1\t240147\trs202156508\tC\tT\n64222 combinations of letters\nTable: 10 rows x 2 cols\n question                           | value  \n <str>                              | <int>  \n -----------------------------------+--------\n variants                           | 3843181\n single bases                       | 3271601\n insertions                         | 268387 \n deletions                          | 287319 \n mixed                              | 15874  \n single bases with different copies | 1975346\n single bases with equal copies     | 1296255\n transitions                        | 3090872\n transversions                      | 1477889\n phased genotypes                   | 3788674\n\n49.6 % of them are one base long",
+      "tables": "23a99e5947daa02b"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "7c7b095bcbc31f16",
+      "seconds": 4,
+      "output": "1\t239339\trs184451216\tA\tG\n1\t239482\trs201702841\tG\tT\n1\t240147\trs202156508\tC\tT\nquestion,value\nvariants,3843181\nsingle bases,3271601\ninsertions,268387\ndeletions,287319\nmixed,15874\nsingle bases with different copies,1975346\nsingle bases with equal copies,1296255\ntransitions,3090872\ntransversions,1477889\nphased genotypes,3788674\nlength,variants\n-12,3517\n-11,1100\n-10,3239\n-9,1819\n-8,6356\n-7,2222\n-6,7998\n-5,8070\n-4,30195\n-3,19265\n-2,50778\n-1,142289\n1,133148\n2,47931\n3,17199\n4,28732\n5,7186\n6,7669\n7,1861\n8,6504\n9,1622\n10,3095\n11,837\n12,3286\n49.6 % of them are one base long",
+      "tables": "23a99e5947daa02b"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "287b0b6982a80273",
+      "seconds": 18.7,
+      "output": "1\t239339\trs184451216\tA\tG\n1\t239482\trs201702841\tG\tT\n1\t240147\trs202156508\tC\tT\nquestion,value\nvariants,3843181\nsingle bases,3271601\ninsertions,268387\ndeletions,287319\nmixed,15874\nsingle bases with different copies,1975346\nsingle bases with equal copies,1296255\ntransitions,3090872\ntransversions,1477889\nphased genotypes,3788674\nlength,variants\n-12,3517\n-11,1100\n-10,3239\n-9,1819\n-8,6356\n-7,2222\n-6,7998\n-5,8070\n-4,30195\n-3,19265\n-2,50778\n-1,142289\n1,133148\n2,47931\n3,17199\n4,28732\n5,7186\n6,7669\n7,1861\n8,6504\n9,1622\n10,3095\n11,837\n12,3286\n49.6 % of them are one base long",
+      "tables": "23a99e5947daa02b"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "lengths.csv",
+        "column": "variants",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "lengths.csv",
+        "column": "variants",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "lengths.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lengths.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "426737894351f2e8"
+  },
+  "problems": []
+}

@@ -1,0 +1,147 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "d4f91f8c45937e20",
+      "seconds": 3.3,
+      "output": "AFR: 661 people\nAMR: 347 people\nEAS: 504 people\nEUR: 503 people\nSAS: 489 people\nTable: 5 rows x 4 cols\n group | variants | same  | present\n <str> | <int>    | <int> | <int>  \n ------+----------+-------+--------\n AFR   | 31117    | 31117 | 15265  \n AMR   | 31117    | 31117 | 10632  \n EAS   | 31117    | 31117 | 9251   \n EUR   | 31117    | 31117 | 10044  \n SAS   | 31117    | 31117 | 10692  \n\nTable: 5 rows x 3 cols\n group | computed | published\n <str> | <dbl>    | <dbl>    \n ------+----------+----------\n AFR   | 0.2595   | 0.2595   \n AMR   | 0.0086   | 0.0086   \n EAS   | 0.0      | 0.0      \n EUR   | 0.0      | 0.0      \n SAS   | 0.0      | 0.0",
+      "tables": "60171c1564fd8801"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "92566c33c5223d96",
+      "seconds": 13,
+      "output": "AFR: 661 people\nAMR: 347 people\nEAS: 504 people\nEUR: 503 people\nSAS: 489 people\ngroup,variants,same,present\nAFR,31117,31117,15265\nAMR,31117,31117,10632\nEAS,31117,31117,9251\nEUR,31117,31117,10044\nSAS,31117,31117,10692\ngroup,computed,published\nAFR,0.2595,0.2595\nAMR,0.0086,0.0086\nEAS,0.0000,0\nEUR,0.0000,0\nSAS,0.0000,0\nAFR,31117,31117,15265",
+      "tables": "f20192cb49ec386f"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "5c17d10e98d93f04",
+      "seconds": 34.8,
+      "output": "AFR: 661 people\nAMR: 347 people\nEAS: 504 people\nEUR: 503 people\nSAS: 489 people\ngroup,variants,same,present\nAFR,31117,31117,15265\nAMR,31117,31117,10632\nEAS,31117,31117,9251\nEUR,31117,31117,10044\nSAS,31117,31117,10692\ngroup,computed,published\nAFR,0.2595,0.2595\nAMR,0.0086,0.0086\nEAS,0.0000,0\nEUR,0.0000,0\nSAS,0.0000,0\nAFR,31117,31117,15265",
+      "tables": "f20192cb49ec386f"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "variants",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "same",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "present",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "apol1.csv",
+        "column": "computed",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "apol1.csv",
+        "column": "published",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "variants",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "same",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "present",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "apol1.csv",
+        "column": "computed",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "apol1.csv",
+        "column": "published",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "groups.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/groups.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "9e3e32c02d2a49d2"
+  },
+  "problems": []
+}

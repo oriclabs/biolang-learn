@@ -1,0 +1,20 @@
+fn numbers(name) {
+  read_lines(f"data/{name}.dat")
+    |> drop(60)
+    |> filter(|line| trim(line) != "")
+    |> map(|line| regex_find(line, r"[^ ]+") |> map(|x| float(x)))
+}
+# 1. The short formula again, with 10000000 taken off every value first.
+let y = numbers("NumAcc4") |> map(|r| r[0] - 10000000.0)
+let n = len(y)
+let variance_short = (sum(y |> map(|v| v ** 2)) - n * mean(y) ** 2) / (n - 1)
+println(f"1. {variance_short:.6f}")
+
+# 2. How strongly do the year (x6) and the national product (x2) of Longley go together?
+let work = numbers("Longley")
+println(f"2. {cor(work |> map(|r| r[6]), work |> map(|r| r[2])):.3f}")
+
+# 3. Misra1a from the other starting point, 250 and 0.0005.
+let misra = numbers("Misra1a")
+let fit = nls(misra |> map(|r| r[1]), misra |> map(|r| r[0]), |x, b| b[0] * (1 - exp(-b[1] * x)), [250.0, 0.0005])
+println(f"3. {fit.params[0]:.4f}")

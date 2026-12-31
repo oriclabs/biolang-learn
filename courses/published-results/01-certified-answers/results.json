@@ -1,0 +1,75 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "9b73919f2d2aedab",
+      "seconds": 0.4,
+      "output": "1001 values: 10000000.2, 10000000.1, 10000000.3, …\nvariance by the short formula -0.032, by variance() 0.01000000011175871\nF = 2001.13 with 8.0 and 18000.0 degrees of freedom\neffect of prices 15.06, standard error 84.91\nb1 = 238.94212917973664, b2 = 0.0005501564318035623, after 18 steps\nTable: 9 rows x 4 cols\n question                 | value                 | certified         | digits\n <str>                    | <dbl>                 | <dbl>             | <dbl> \n -------------------------+-----------------------+-------------------+-------\n mean                     | 10000000.2            | 10000000.2        | 15.0  \n standard deviation       | 0.10000000055879354   | 0.1               | 8.3   \n F of the groups          | 2001.1349262209505    | 2001.0            | 4.2   \n R squared of the groups  | 0.4707295724438134    | 0.470712773465067 | 4.4   \n effect of prices         | 15.061872271209328    | 15.0618722713733  | 11.0  \n its standard error       | 84.91492577485873     | 84.9149257747669  | 12.0  \n tenth power of the curve | -4.03e-5              | -4.03e-5          | 7.4   \n most that is taken up    | 238.94212917973664    | 238.94212918      | 12.0  \n how fast it is taken up  | 0.0005501564318035623 | 0.00055015643181  | 10.9",
+      "tables": "e894bcb9ad05696f"
+    },
+    "base-r": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.5.2",
+      "system": "win32 x64",
+      "inputs": "70c89b6f1860864f",
+      "seconds": 0.9,
+      "output": "variance by the short formula 0.016 and by R 0.01 \nF without a constant taken off 687.0601 \nthe tenth power by default: NA \n                  question              value          certified digits\n1                     mean  1.00000002000e+07  1.00000002000e+07   15.0\n2       standard deviation  1.00000000559e-01  1.00000000000e-01    8.3\n3          F of the groups  2.00113492622e+03  2.00100000000e+03    4.2\n4  R squared of the groups  4.70729572444e-01  4.70712773465e-01    4.4\n5         effect of prices  1.50618722714e+01  1.50618722714e+01   13.0\n6       its standard error  8.49149257748e+01  8.49149257748e+01   14.7\n7 tenth power of the curve -4.02962500667e-05 -4.02962525080e-05    7.2\n8    most that is taken up  2.38942129565e+02  2.38942129180e+02    8.8\n9  how fast it is taken up  5.50156430768e-04  5.50156431810e-04    8.7",
+      "tables": "cdcd68c08673233c"
+    },
+    "numpy-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "daec0c10b83ce455",
+      "seconds": 3.9,
+      "output": "variance by the short formula -0.032 and by numpy 0.010000000111758708\nthe tenth power with numpy's lstsq: 2.99000118986253e-06\nmean                                   10000000.2             10000000.2  15.0\nstandard deviation              0.100000000558794                    0.1   8.3\nF of the groups                  2001.13492622095                   2001   4.2\nR squared of the groups         0.470729572443813      0.470712773465067   4.4\neffect of prices                 15.0618722715806       15.0618722713733  10.9\nits standard error               84.9149257747692       84.9149257747669  13.6\ntenth power of the curve    -4.02962531847045e-05  -4.02962525080404e-05   7.8\nmost that is taken up            238.942121256207           238.94212918   7.5\nhow fast it is taken up      0.000550156453099376       0.00055015643181   7.4",
+      "tables": "d6522d5f753447a6"
+    }
+  },
+  "comparisons": {
+    "base-r": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.083784673847008e-12,
+        "state": "MATCH"
+      }
+    ],
+    "numpy-scipy": [
+      {
+        "table": "answers.csv",
+        "column": "value",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.0548324273097117e-12,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "filip.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/filip.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "e131ac7bbdcbadaf"
+  },
+  "problems": []
+}

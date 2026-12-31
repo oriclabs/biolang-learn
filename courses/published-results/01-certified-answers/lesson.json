@@ -1,0 +1,182 @@
+{
+  "schema": 3,
+  "id": "published-certified-answers",
+  "type": "lesson",
+  "title": "Can you trust the numbers a program prints?",
+  "summary": "Five hard datasets whose answers NIST has certified: why a correct formula can print a wrong number, and how to count the digits that are right.",
+  "category": "Statistics",
+  "tags": [
+    "NIST",
+    "Accuracy",
+    "ANOVA",
+    "Regression"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "What a mean, a variance and a regression line are"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "published-results",
+    "title": "Check against published results",
+    "order": 1
+  },
+  "source": {
+    "title": "Statistical Reference Datasets",
+    "authors": "National Institute of Standards and Technology",
+    "url": "https://www.itl.nist.gov/div898/strd/",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/oriclabs/biolang/blob/main/LICENSE",
+    "changed": "The text and the programs are ours, under BioLang's MIT licence. The data and the certified values are NIST's, which are works of the US government and free to use."
+  },
+  "datasets": [
+    {
+      "path": "data/NumAcc4.dat",
+      "title": "1,001 values that differ in the ninth digit",
+      "url": "https://www.itl.nist.gov/div898/strd/univ/data/NumAcc4.dat",
+      "page": "https://www.itl.nist.gov/div898/strd/univ/numacc4.html",
+      "bytes": 15765,
+      "sha256": "ca310dc767f5130f980f8280bbe69e26ba414a4d85a89fc11b6c767b828e5fe4"
+    },
+    {
+      "path": "data/SmLs09.dat",
+      "title": "18,009 values in nine groups with 13 leading digits in common",
+      "url": "https://www.itl.nist.gov/div898/strd/anova/SmLs09.dat",
+      "page": "https://www.itl.nist.gov/div898/strd/anova/SmLs09.html",
+      "bytes": 595702,
+      "sha256": "f4688c5a0d5690fc86fa27e0c5a265eef0b24641e74af27aa72d9615084dd13f"
+    },
+    {
+      "path": "data/Longley.dat",
+      "title": "16 years of the US economy",
+      "url": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Longley.dat",
+      "page": "https://www.itl.nist.gov/div898/strd/lls/data/Longley.shtml",
+      "bytes": 2987,
+      "sha256": "fc4b0c824f8f0b834eb8e7d1c4c7e0b3cebdd7987bcb085e8f5e1007582480ea"
+    },
+    {
+      "path": "data/Filip.dat",
+      "title": "82 points for a curve of the tenth degree",
+      "url": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Filip.dat",
+      "page": "https://www.itl.nist.gov/div898/strd/lls/data/Filip.shtml",
+      "bytes": 4867,
+      "sha256": "403b34689e401d915cb28bd69311d3ca5c3007d88d3b670b00e3203042315072"
+    },
+    {
+      "path": "data/Misra1a.dat",
+      "title": "14 measurements from dental research",
+      "url": "https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Misra1a.dat",
+      "page": "https://www.itl.nist.gov/div898/strd/nls/data/misra1a.shtml",
+      "bytes": 1932,
+      "sha256": "9d3194d537d9a6bbf92eb819504070923a1885d0191f40b6b3aaeedd130b98e2"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "base-r",
+      "name": "R",
+      "tool": "base R",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us",
+      "differences": []
+    },
+    {
+      "id": "numpy-scipy",
+      "name": "Python reference",
+      "tool": "numpy and scipy",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Variance",
+        "variance(y)",
+        "var(y)",
+        "y.var(ddof=1)"
+      ],
+      [
+        "Compare groups",
+        "anova(groups)",
+        "anova(lm(v ~ factor(group)))",
+        "f_oneway(*groups)"
+      ],
+      [
+        "Fit a line in several columns",
+        "lm(\"y ~ x1 + x2\", table)",
+        "lm(y ~ x1 + x2, table)",
+        "a QR decomposition"
+      ],
+      [
+        "Fit any curve",
+        "nls(x, y, model, start)",
+        "nls(y ~ …, start = …)",
+        "curve_fit(model, x, y, p0=…)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "The nine computed values",
+      "columns": [
+        "value"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "filip.svg",
+      "what": "The points of Filip.dat and the fitted curve of the tenth degree",
+      "step": "How far does a curve of the tenth degree go?"
+    }
+  ],
+  "columns": {
+    "question": "Question",
+    "value": "Value"
+  },
+  "checks": [
+    {
+      "what": "Standard error of the effect of prices",
+      "pattern": "standard error ([\\d.]+)"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0.010000",
+      "0.995",
+      "238.9421"
+    ]
+  }
+}
