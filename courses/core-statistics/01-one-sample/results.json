@@ -1,0 +1,541 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "5c11b0f8041014d5",
+      "seconds": 0,
+      "output": "Table: 2 rows x 9 cols\n what         | n     | mean              | sd                 | min   | q1                 | median | q3     | max  \n <str>        | <int> | <dbl>             | <dbl>              | <dbl> | <dbl>              | <dbl>  | <dbl>  | <dbl>\n -------------+-------+-------------------+--------------------+-------+--------------------+--------+--------+------\n guppies (mm) | 29    | 18.29655172413793 | 2.5846363047025025 | 11.2  | 17.5               | 18.8   | 19.7   | 23.3 \n drug (s)     | 8     | 45.2125           | 1.6400675073213988 | 42.7  | 44.300000000000004 | 45.35  | 46.125 | 47.6 \n\nShapiro-Wilk: W = 0.9494, p = 0.1764\nTable: 4 rows x 5 cols\n shape       | mean                 | sd                 | W                  | p                 \n <str>       | <dbl>                | <dbl>              | <dbl>              | <dbl>             \n ------------+----------------------+--------------------+--------------------+-------------------\n normal      | 0.06753438764652309  | 1.0803229924957682 | 0.9909566704706867 | 0.2454046429830073\n uniform     | 0.04877818135022105  | 0.569429705153608  | 0.9561223363597963 | 7.698e-6          \n t           | -0.10486523630103362 | 1.2514487049731755 | 0.9528587190167818 | 3.595e-6          \n exponential | 1.0705825936459528   | 1.0193350055394252 | 0.808981571296134  | 6.42e-15          \n\nt = -3.549, df = 28, p = 0.00139; 95% interval of the mean 17.31 to 19.28\nV = 67.5, p = 0.001222, median 18.8\nTable: 6 rows x 3 cols\n test                         | statistic           | p                    \n <str>                        | <dbl>               | <dbl>                \n -----------------------------+---------------------+----------------------\n guppies: Shapiro-Wilk        | 0.9493842182692032  | 0.1764229422832898   \n guppies: t-test against 20   | -3.5491839564647205 | 0.0013868577835348009\n guppies: Wilcoxon against 20 | 67.5                | 0.0012215377818439038\n drug: Shapiro-Wilk           | 0.9802341143779957  | 0.9640536166472512   \n drug: t-test against 45      | 0.3664731856008762  | 0.7248382429835687   \n drug: Wilcoxon against 45    | 22.0                | 0.640625             \n\nTable: 12 rows x 4 cols\n number            | computed              | printed   | agrees\n <str>             | <dbl>                 | <str>     | <bool>\n ------------------+-----------------------+-----------+-------\n mean length       | 18.29655172413793     | 18.296552 | true  \n SD of the lengths | 2.5846363047025025    | 2.584636  | true  \n median length     | 18.8                  | 18.8      | true  \n guppies: W        | 0.9493842182692032    | 0.94938   | true  \n guppies: p of W   | 0.1764229422832898    | 0.1764    | true  \n guppies: t        | -3.5491839564647205   | -3.549    | true  \n guppies: p of t   | 0.0013868577835348009 | 0.00139   | true  \n guppies: V        | 67.5                  | 67.5      | true  \n guppies: p of V   | 0.0012215377818439038 | 0.00122   | true  \n drug: p of W      | 0.9640536166472512    | 0.964     | true  \n drug: p of t      | 0.7248382429835687    | 0.725     | true  \n drug: p of V      | 0.640625              | 0.641     | true  \n\n12 of 12 as printed in the course",
+      "tables": "c64164e9c0ea58ed"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "4afdf595e62c3949",
+      "seconds": 2.6,
+      "output": "what  n     mean       sd  min   q1 median     q3  max\n1 guppies (mm) 29 18.29655 2.584636 11.2 17.5  18.80 19.700 23.3\n2     drug (s)  8 45.21250 1.640068 42.7 44.3  45.35 46.125 47.6\n\n\tShapiro-Wilk normality test\n\ndata:  fish$length\nW = 0.94938, p-value = 0.1764\n\n        shape        mean        sd         W            p\n1      normal  0.06753439 1.0803230 0.9909567 2.454046e-01\n2     uniform  0.04877818 0.5694297 0.9561223 7.698290e-06\n3           t -0.10486524 1.2514487 0.9528587 3.594604e-06\n4 exponential  1.07058259 1.0193350 0.8089816 6.419927e-15\n\n\tOne Sample t-test\n\ndata:  fish$length\nt = -3.5492, df = 28, p-value = 0.001387\nalternative hypothesis: true mean is not equal to 20\n95 percent confidence interval:\n 17.31341 19.27969\nsample estimates:\nmean of x \n 18.29655 \n\n\n\tWilcoxon signed rank test with continuity correction\n\ndata:  fish$length\nV = 67.5, p-value = 0.001222\nalternative hypothesis: true location is not equal to 20\n\n                         test  statistic           p\n        guppies: Shapiro-Wilk  0.9493842 0.176422942\n   guppies: t-test against 20 -3.5491840 0.001386858\n guppies: Wilcoxon against 20 67.5000000 0.001221538\n           drug: Shapiro-Wilk  0.9802341 0.964053617\n      drug: t-test against 45  0.3664732 0.724838243\n    drug: Wilcoxon against 45 22.0000000 0.640625000",
+      "tables": "4a9e2a1933376644"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "15bb6a5f075797e4",
+      "seconds": 3.7,
+      "output": "what   n       mean        sd   min    q1  median      q3   max\n0  guppies (mm)  29  18.296552  2.584636  11.2  17.5   18.80  19.700  23.3\n1      drug (s)   8  45.212500  1.640068  42.7  44.3   45.35  46.125  47.6\nShapiroResult(statistic=np.float64(0.949384218269202), pvalue=np.float64(0.1764229422832786))\n         shape      mean        sd         W             p\n0       normal  0.067534  1.080323  0.990957  2.454046e-01\n1      uniform  0.048778  0.569430  0.956122  7.698290e-06\n2            t -0.104865  1.251449  0.952859  3.594604e-06\n3  exponential  1.070583  1.019335  0.808982  6.419927e-15\nTtestResult(statistic=np.float64(-3.54918395646472), pvalue=np.float64(0.001386857783534799), df=np.int64(28)) ConfidenceInterval(low=np.float64(17.313408653292324), high=np.float64(19.27969479498353))\n(np.float64(67.5), np.float64(0.0012215377818439025))\n                           test  statistic         p\n0         guppies: Shapiro-Wilk   0.949384  0.176423\n1    guppies: t-test against 20  -3.549184  0.001387\n2  guppies: Wilcoxon against 20  67.500000  0.001222\n3            drug: Shapiro-Wilk   0.980234  0.964054\n4       drug: t-test against 45   0.366473  0.724838\n5     drug: Wilcoxon against 45  22.000000  0.640625",
+      "tables": "da9dd2d233e09278"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.7475655299037518e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.0309130357151234e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "min",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "q1",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.6039339407677203e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "q3",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "max",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.4888647311424078e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "sd",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.5486009780926656e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "W",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 8.128207946657143e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 2.1477930267895408e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "statistic",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.058959117594453e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.195257550737455e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.9417394776708354e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "min",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "q1",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.6039339407677203e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "q3",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "max",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.2329530147323932e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "sd",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.2332123252069032e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "W",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 9.606598528474088e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.5976170150954029e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "statistic",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.251243145741062e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.4071838754077531e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "fish_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fish_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-fish_box.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-fish_box.svg"
+      }
+    },
+    "fish_hist.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fish_hist.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-fish_hist.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-fish_hist.svg"
+      }
+    },
+    "fish_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fish_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-fish_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-fish_qq.svg"
+      }
+    },
+    "normal_hist.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/normal_hist.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-normal_hist.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-normal_hist.svg"
+      }
+    },
+    "normal_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/normal_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-normal_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-normal_qq.svg"
+      }
+    },
+    "uniform_hist.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/uniform_hist.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-uniform_hist.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-uniform_hist.svg"
+      }
+    },
+    "uniform_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/uniform_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-uniform_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-uniform_qq.svg"
+      }
+    },
+    "t_hist.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/t_hist.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-t_hist.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-t_hist.svg"
+      }
+    },
+    "t_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/t_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-t_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-t_qq.svg"
+      }
+    },
+    "exponential_hist.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/exponential_hist.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-exponential_hist.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-exponential_hist.svg"
+      }
+    },
+    "exponential_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/exponential_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-exponential_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-exponential_qq.svg"
+      }
+    },
+    "claim.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/claim.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-claim.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-claim.svg"
+      }
+    },
+    "fish_median.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fish_median.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-fish_median.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-fish_median.svg"
+      }
+    },
+    "fish_symmetry.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fish_symmetry.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-fish_symmetry.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-fish_symmetry.svg"
+      }
+    },
+    "drug_hist.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/drug_hist.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-drug_hist.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-drug_hist.svg"
+      }
+    },
+    "drug_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/drug_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-drug_box.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-drug_box.svg"
+      }
+    },
+    "drug_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/drug_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-drug_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-drug_qq.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "64a1bdb54e57e616"
+  },
+  "problems": []
+}

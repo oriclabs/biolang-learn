@@ -1,0 +1,359 @@
+{
+  "schema": 3,
+  "id": "core-statistics-one-sample",
+  "type": "lesson",
+  "title": "Is the average what we think it is?",
+  "summary": "One group of measurements against a claimed value: the one-sample t-test and the Wilcoxon signed rank test, and how to see whether the data allow them.",
+  "category": "Statistics",
+  "tags": [
+    "t-test",
+    "Wilcoxon",
+    "Normality",
+    "Q-Q plot"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "What a mean and a median are"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "core-statistics",
+    "title": "Core statistics, with every number checked",
+    "order": 1
+  },
+  "source": {
+    "title": "Core statistics: One-sample data",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/corestats/materials/cs1_practical_one-sample.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/CS1-onesample.csv",
+      "title": "Lengths of 29 male guppies from a river in Trinidad",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-onesample.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-onesample.csv",
+      "bytes": 495,
+      "sha256": "85e66d8afe187727546afb92f07a448d4e4dc9cae89cf8f28af6f880c80c18ba"
+    },
+    {
+      "path": "data/CS1-gastric_juices.csv",
+      "title": "Eight dissolving times of a drug",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-gastric_juices.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-gastric_juices.csv",
+      "bytes": 85,
+      "sha256": "ec468e4f30f8c895d6c535d930946accaac926e85cd1bbb113241593064c8ced"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "One-sample t-test",
+        "ttest_one(v, 20)",
+        "t.test(v, mu = 20)",
+        "stats.ttest_1samp(v, 20)"
+      ],
+      [
+        "Wilcoxon signed rank test",
+        "wilcoxon_paired(v, claimed, {continuity: true})",
+        "wilcox.test(v, mu = 20)",
+        "stats.wilcoxon(v - 20, correction=True, method=\"asymptotic\")"
+      ],
+      [
+        "Shapiro-Wilk test",
+        "shapiro_wilk(v)",
+        "shapiro.test(v)",
+        "stats.shapiro(v)"
+      ],
+      [
+        "Q-Q plot",
+        "normal_qq_plot(v)",
+        "stat_qq() + stat_qq_line()",
+        "stats.probplot(v, plot=ax)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "summary.csv",
+      "rows": "data sets",
+      "what": "The two samples in numbers",
+      "columns": [
+        "n",
+        "mean",
+        "sd",
+        "min",
+        "q1",
+        "median",
+        "q3",
+        "max"
+      ]
+    },
+    {
+      "file": "shapes.csv",
+      "rows": "shapes",
+      "what": "200 made-up values of each shape, and the Shapiro-Wilk test of them",
+      "columns": [
+        "mean",
+        "sd",
+        "W",
+        "p"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "Every test of the lesson",
+      "columns": [
+        "statistic",
+        "p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "fish_box.svg",
+      "what": "Lengths of the guppies",
+      "step": "Read and summarise the fish.",
+      "references": {
+        "ggplot2": "fish_box.svg",
+        "pandas-scipy": "fish_box.svg"
+      }
+    },
+    {
+      "file": "fish_hist.svg",
+      "what": "The same lengths in 15 bins",
+      "step": "Are the data normal enough?",
+      "references": {
+        "ggplot2": "fish_hist.svg",
+        "pandas-scipy": "fish_hist.svg"
+      }
+    },
+    {
+      "file": "fish_qq.svg",
+      "what": "Q-Q plot of the lengths",
+      "step": "Are the data normal enough?",
+      "references": {
+        "ggplot2": "fish_qq.svg",
+        "pandas-scipy": "fish_qq.svg"
+      }
+    },
+    {
+      "file": "normal_hist.svg",
+      "what": "200 values from the normal distribution",
+      "step": "What do other shapes look like?",
+      "references": {
+        "ggplot2": "normal_hist.svg",
+        "pandas-scipy": "normal_hist.svg"
+      }
+    },
+    {
+      "file": "normal_qq.svg",
+      "what": "Q-Q plot of the normal values",
+      "step": "What do other shapes look like?",
+      "references": {
+        "ggplot2": "normal_qq.svg",
+        "pandas-scipy": "normal_qq.svg"
+      }
+    },
+    {
+      "file": "uniform_hist.svg",
+      "what": "200 values from the uniform distribution",
+      "step": "What do other shapes look like?",
+      "references": {
+        "ggplot2": "uniform_hist.svg",
+        "pandas-scipy": "uniform_hist.svg"
+      }
+    },
+    {
+      "file": "uniform_qq.svg",
+      "what": "Q-Q plot of the uniform values",
+      "step": "What do other shapes look like?",
+      "references": {
+        "ggplot2": "uniform_qq.svg",
+        "pandas-scipy": "uniform_qq.svg"
+      }
+    },
+    {
+      "file": "t_hist.svg",
+      "what": "200 values from the t distribution",
+      "step": "What do other shapes look like?",
+      "references": {
+        "ggplot2": "t_hist.svg",
+        "pandas-scipy": "t_hist.svg"
+      }
+    },
+    {
+      "file": "t_qq.svg",
+      "what": "Q-Q plot of the t values",
+      "step": "What do other shapes look like?",
+      "references": {
+        "ggplot2": "t_qq.svg",
+        "pandas-scipy": "t_qq.svg"
+      }
+    },
+    {
+      "file": "exponential_hist.svg",
+      "what": "200 values from the exponential distribution",
+      "step": "What do other shapes look like?",
+      "references": {
+        "ggplot2": "exponential_hist.svg",
+        "pandas-scipy": "exponential_hist.svg"
+      }
+    },
+    {
+      "file": "exponential_qq.svg",
+      "what": "Q-Q plot of the exponential values",
+      "step": "What do other shapes look like?",
+      "references": {
+        "ggplot2": "exponential_qq.svg",
+        "pandas-scipy": "exponential_qq.svg"
+      }
+    },
+    {
+      "file": "claim.svg",
+      "what": "The claim: a normal curve around 20 mm. The dots are the fish",
+      "step": "Is the mean 20 mm?",
+      "references": {
+        "ggplot2": "claim.svg",
+        "pandas-scipy": "claim.svg"
+      }
+    },
+    {
+      "file": "fish_median.svg",
+      "what": "Lengths in ten bins, with the median in red",
+      "step": "What if the data are not normal?",
+      "references": {
+        "ggplot2": "fish_median.svg",
+        "pandas-scipy": "fish_median.svg"
+      }
+    },
+    {
+      "file": "fish_symmetry.svg",
+      "what": "Box plot, to judge the symmetry",
+      "step": "What if the data are not normal?",
+      "references": {
+        "ggplot2": "fish_symmetry.svg",
+        "pandas-scipy": "fish_symmetry.svg"
+      }
+    },
+    {
+      "file": "drug_hist.svg",
+      "what": "Dissolving times",
+      "step": "Does the drug need 45 seconds?",
+      "references": {
+        "ggplot2": "drug_hist.svg",
+        "pandas-scipy": "drug_hist.svg"
+      }
+    },
+    {
+      "file": "drug_box.svg",
+      "what": "The same times as a box plot",
+      "step": "Does the drug need 45 seconds?",
+      "references": {
+        "ggplot2": "drug_box.svg",
+        "pandas-scipy": "drug_box.svg"
+      }
+    },
+    {
+      "file": "drug_qq.svg",
+      "what": "Q-Q plot of the times",
+      "step": "Does the drug need 45 seconds?",
+      "references": {
+        "ggplot2": "drug_qq.svg",
+        "pandas-scipy": "drug_qq.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "what": "What",
+    "n": "Values",
+    "mean": "Mean",
+    "sd": "SD",
+    "min": "Smallest",
+    "q1": "First quartile",
+    "median": "Median",
+    "q3": "Third quartile",
+    "max": "Largest",
+    "shape": "Shape",
+    "W": "W",
+    "p": "p-value",
+    "test": "Test",
+    "statistic": "Statistic",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "p = 0.00069",
+      "mean 18.55, p = 0.0019, Shapiro-Wilk p = 0.507",
+      "from 17.4 to 19.2 mm"
+    ]
+  }
+}
