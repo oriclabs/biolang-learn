@@ -1,0 +1,432 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "9d5c6e1ee9105e4d",
+      "seconds": 0,
+      "output": "Table: 3 rows x 8 cols\n term                     | estimate             | hazard_ratio       | error                | z                   | p                    | lower              | upper             \n <str>                    | <dbl>                | <dbl>              | <dbl>                | <dbl>               | <dbl>                | <dbl>              | <dbl>             \n -------------------------+----------------------+--------------------+----------------------+---------------------+----------------------+--------------------+-------------------\n three: age               | -0.05282924392289077 | 0.948541967959886  | 0.006193656474727692 | -8.5295728199413    | 1.469e-17            | 0.9370968994283463 | 0.9601268188274589\n three: surgery           | -0.4517368771855033  | 0.636521631055724  | 0.14986473130834727  | -3.0142974483839895 | 0.002575751387217295 | 0.4745129577420295 | 0.8538434624204837\n three: weekend_admission | -0.23200342967853238 | 0.7929434037610509 | 0.15916189009651527  | -1.4576569148421537 | 0.14493513336355657  | 0.5804480335658888 | 1.08323089270452  \n\nTable: 2 rows x 9 cols\n model | n     | events | concordance        | concordance_error    | likelihood_ratio  | p         | wald              | score            \n <str> | <int> | <int>  | <dbl>              | <dbl>                | <dbl>             | <dbl>     | <dbl>             | <dbl>            \n ------+-------+--------+--------------------+----------------------+-------------------+-----------+-------------------+------------------\n age   | 210   | 189    | 0.6800753930856605 | 0.021311548105624852 | 73.28364257391422 | 1.123e-17 | 75.45234880965117 | 78.36684026201321\n three | 210   | 189    | 0.6964684291453797 | 0.021543604629840278 | 85.01629184418584 | 2.574e-18 | 84.88711210937556 | 88.4612358615188 \n\nTable: 4 rows x 8 cols\n term                       | estimate              | hazard_ratio       | error                | z                    | p                   | lower               | upper             \n <str>                      | <dbl>                 | <dbl>              | <dbl>                | <dbl>                | <dbl>               | <dbl>               | <dbl>             \n ---------------------------+-----------------------+--------------------+----------------------+----------------------+---------------------+---------------------+-------------------\n crossed: age               | -0.04999135178446839  | 0.9512376509733692 | 0.007702382537285273 | -6.490375094001497   | 8.562e-11           | 0.9369852447939615  | 0.9657068493413749\n crossed: surgery           | -0.05244861309849151  | 0.9489030809921436 | 0.6541799768132852   | -0.08017459255476615 | 0.936098397301174   | 0.26325877187524577 | 3.420273712828365 \n crossed: weekend_admission | -0.22491106747264272  | 0.7985872359826709 | 0.15953569747582727  | -1.4097852144139782  | 0.15860311375598235 | 0.5841512799004779  | 1.0917404367976296\n crossed: age:surgery       | -0.006882322812242525 | 0.9931413061329855 | 0.010998785297604655 | -0.6257348085284814  | 0.5314888979097769  | 0.9719610514305588  | 1.0147831052446241\n\nthe interaction adds chi-square 0.39 on 1 degree of freedom, p = 0.53\nTable: 5 rows x 4 cols\n term              | chi2               | df    | p_value            \n <str>             | <dbl>              | <int> | <dbl>              \n ------------------+--------------------+-------+--------------------\n age               | 0.5193781091117167 | 1     | 0.4711070835425941 \n surgery           | 1.3297759200369252 | 1     | 0.24884508574848074\n weekend_admission | 1.2075069511304235 | 1     | 0.27182642647889566\n age:surgery       | 0.6661943843413431 | 1     | 0.4143815726341341 \n GLOBAL            | 3.5231871764602767 | 4     | 0.47436145334668256\n\nTable: 3 rows x 8 cols\n term                               | estimate              | hazard_ratio        | error              | z                    | p                   | lower              | upper             \n <str>                              | <dbl>                 | <dbl>               | <dbl>              | <dbl>                | <dbl>               | <dbl>              | <dbl>             \n -----------------------------------+-----------------------+---------------------+--------------------+----------------------+---------------------+--------------------+-------------------\n website: devicemobile              | 0.23625117305209314   | 1.266492378976331   | 0.3345720736914166 | 0.7061293862499503   | 0.48010767850386116 | 0.6573767127643061 | 2.440005730139426 \n website: discountnone              | -0.030310900721449423 | 0.9701438682284133  | 0.316989852453     | -0.09562104429176833 | 0.9238215508569577  | 0.5212113824742489 | 1.8057532062966584\n website: devicemobile:discountnone | -0.7803810378325804   | 0.45823137454595303 | 0.4720464161279138 | -1.6531870832403797  | 0.0982927944590275  | 0.1816678948305897 | 1.1558233380426512\n\nTable: 4 rows x 4 cols\n term            | chi2               | df    | p_value            \n <str>           | <dbl>              | <int> | <dbl>              \n ----------------+--------------------+-------+--------------------\n device          | 1.0463127129959613 | 1     | 0.30635783314023   \n discount        | 0.1284235730553018 | 1     | 0.7200721643767543 \n device:discount | 1.132519944250901  | 1     | 0.28723846787571405\n GLOBAL          | 1.3906111330978281 | 3     | 0.7077370023058578 \n\nTable: 3 rows x 8 cols\n term                                  | estimate             | hazard_ratio        | error               | z                   | p                     | lower               | upper             \n <str>                                 | <dbl>                | <dbl>               | <dbl>               | <dbl>               | <dbl>                 | <dbl>               | <dbl>             \n --------------------------------------+----------------------+---------------------+---------------------+---------------------+-----------------------+---------------------+-------------------\n penguins: temperature                 | -0.06267675479234365 | 0.9392470317264607  | 0.1039164620494471  | -0.6031455801730418 | 0.5464118465897749    | 0.7661714740664273  | 1.1514197754254702\n penguins: mass                        | -0.06876433620229336 | 0.9335466573074467  | 0.08408561180921442 | -0.8177895685449231 | 0.4134773555052239    | 0.7917028816652895  | 1.1008035736042172\n penguins: parent_experiencefirst-time | -1.859242963664268   | 0.15579052482522834 | 0.5562060702220019  | -3.342723251693706  | 0.0008296059207367248 | 0.05237180896482041 | 0.4634303856416986\n\nTable: 4 rows x 4 cols\n term              | chi2                | df    | p_value            \n <str>             | <dbl>               | <int> | <dbl>              \n ------------------+---------------------+-------+--------------------\n temperature       | 1.3914253062747168  | 1     | 0.23816454695908684\n mass              | 0.2259340544835335  | 1     | 0.6345551935470666 \n parent_experience | 0.10047703687505322 | 1     | 0.7512579204648671 \n GLOBAL            | 1.8977268432962653  | 3     | 0.5939027416761247 \n\nTable: 70 rows x 4 cols\n number                       | computed             | printed   | agrees\n <str>                        | <dbl>                | <str>     | <bool>\n -----------------------------+----------------------+-----------+-------\n three: age                   | -0.05282924392289077 | -0.052829 | true  \n three: age: hazard ratio     | 0.948541967959886    | 0.948542  | true  \n three: age: error            | 0.006193656474727692 | 0.006194  | true  \n three: age: z                | -8.5295728199413     | -8.530    | true  \n three: age: from             | 0.9370968994283463   | 0.9371    | true  \n three: age: to               | 0.9601268188274589   | 0.9601    | true  \n three: surgery               | -0.4517368771855033  | -0.451737 | true  \n three: surgery: hazard ratio | 0.636521631055724    | 0.636522  | true  \n three: surgery: error        | 0.14986473130834727  | 0.149865  | true  \n three: surgery: z            | -3.0142974483839895  | -3.014    | true  \n three: surgery: p            | 0.002575751387217295 | 0.00258   | true  \n three: surgery: from         | 0.4745129577420295   | 0.4745    | true  \n three: surgery: to           | 0.8538434624204837   | 0.8538    | true  \n three: weekend               | -0.23200342967853238 | -0.232003 | true  \n three: weekend: hazard ratio | 0.7929434037610509   | 0.792943  | true  \n three: weekend: error        | 0.15916189009651527  | 0.159162  | true  \n three: weekend: z            | -1.4576569148421537  | -1.458    | true  \n three: weekend: p            | 0.14493513336355657  | 0.14494   | true  \n three: weekend: from         | 0.5804480335658888   | 0.5804    | true  \n three: weekend: to           | 1.08323089270452     | 1.0832    | true  \n # 50 more rows\n70 of 70 as printed in the course",
+      "tables": "c440fb91ef92332a"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "4e07d0b35bd36458",
+      "seconds": 2,
+      "output": "Call:\ncoxph(formula = Surv(time, discharged) ~ age + surgery + weekend_admission, \n    data = stays)\n\n  n= 210, number of events= 189 \n\n                       coef exp(coef)  se(coef)      z Pr(>|z|)    \nage               -0.052829  0.948542  0.006194 -8.530  < 2e-16 ***\nsurgery           -0.451737  0.636522  0.149865 -3.014  0.00258 ** \nweekend_admission -0.232003  0.792943  0.159162 -1.458  0.14494    \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n                  exp(coef) exp(-coef) lower .95 upper .95\nage                  0.9485      1.054    0.9371    0.9601\nsurgery              0.6365      1.571    0.4745    0.8538\nweekend_admission    0.7929      1.261    0.5804    1.0832\n\nConcordance= 0.696  (se = 0.022 )\nLikelihood ratio test= 85.02  on 3 df,   p=<2e-16\nWald test            = 84.89  on 3 df,   p=<2e-16\nScore (logrank) test = 88.46  on 3 df,   p=<2e-16\n\nCall:\ncoxph(formula = Surv(time, discharged) ~ age * surgery + weekend_admission, \n    data = stays)\n\n  n= 210, number of events= 189 \n\n                       coef exp(coef)  se(coef)      z Pr(>|z|)    \nage               -0.049991  0.951238  0.007702 -6.490 8.56e-11 ***\nsurgery           -0.052449  0.948903  0.654180 -0.080    0.936    \nweekend_admission -0.224911  0.798587  0.159536 -1.410    0.159    \nage:surgery       -0.006882  0.993141  0.010999 -0.626    0.531    \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n                  exp(coef) exp(-coef) lower .95 upper .95\nage                  0.9512      1.051    0.9370    0.9657\nsurgery              0.9489      1.054    0.2633    3.4203\nweekend_admission    0.7986      1.252    0.5842    1.0917\nage:surgery          0.9931      1.007    0.9720    1.0148\n\nConcordance= 0.695  (se = 0.022 )\nLikelihood ratio test= 85.41  on 4 df,   p=<2e-16\nWald test            = 83.32  on 4 df,   p=<2e-16\nScore (logrank) test = 89.56  on 4 df,   p=<2e-16\n\nAnalysis of Deviance Table\n Cox model: response is  Surv(time, discharged)\n Model 1: ~ age + surgery + weekend_admission\n Model 2: ~ age * surgery + weekend_admission\n   loglik  Chisq Df Pr(>|Chi|)\n1 -804.60                     \n2 -804.41 0.3903  1     0.5321\n                  chisq df    p\nage               0.519  1 0.47\nsurgery           1.330  1 0.25\nweekend_admission 1.208  1 0.27\nage:surgery       0.666  1 0.41\nGLOBAL            3.523  4 0.47\nCall:\ncoxph(formula = Surv(time, purchased) ~ device * discount, data = visits)\n\n  n= 89, number of events= 73 \n\n                              coef exp(coef) se(coef)      z Pr(>|z|)  \ndevicemobile               0.23625   1.26649  0.33457  0.706   0.4801  \ndiscountnone              -0.03031   0.97014  0.31699 -0.096   0.9238  \ndevicemobile:discountnone -0.78038   0.45823  0.47205 -1.653   0.0983 .\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n                          exp(coef) exp(-coef) lower .95 upper .95\ndevicemobile                 1.2665     0.7896    0.6574     2.440\ndiscountnone                 0.9701     1.0308    0.5212     1.806\ndevicemobile:discountnone    0.4582     2.1823    0.1817     1.156\n\nConcordance= 0.57  (se = 0.038 )\nLikelihood ratio test= 6.12  on 3 df,   p=0.1\nWald test            = 5.71  on 3 df,   p=0.1\nScore (logrank) test = 5.91  on 3 df,   p=0.1\n\nCall:\ncoxph(formula = Surv(time, hatched) ~ temperature + mass + parent_experience, \n    data = eggs)\n\n  n= 29, number of events= 23 \n\n                                coef exp(coef) se(coef)      z Pr(>|z|)    \ntemperature                 -0.06268   0.93925  0.10392 -0.603  0.54641    \nmass                        -0.06876   0.93355  0.08409 -0.818  0.41348    \nparent_experiencefirst-time -1.85924   0.15579  0.55621 -3.343  0.00083 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n                            exp(coef) exp(-coef) lower .95 upper .95\ntemperature                    0.9392      1.065   0.76617    1.1514\nmass                           0.9335      1.071   0.79170    1.1008\nparent_experiencefirst-time    0.1558      6.419   0.05237    0.4634\n\nConcordance= 0.749  (se = 0.051 )\nLikelihood ratio test= 12.13  on 3 df,   p=0.007\nWald test            = 11.48  on 3 df,   p=0.009\nScore (logrank) test = 13.86  on 3 df,   p=0.003",
+      "tables": "5cd1148040052d96"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "a501009e4093504b",
+      "seconds": 2.2,
+      "output": "Results: PHReg\n=======================================================================\nModel:                        PH Reg          Sample size:          210\nDependent variable:           time            Num. events:          189\nTies:                         Efron                                    \n-----------------------------------------------------------------------\n                   log HR log HR SE   HR      t    P>|t|  [0.025 0.975]\n-----------------------------------------------------------------------\nage               -0.0528    0.0062 0.9485 -8.5296 0.0000 0.9371 0.9601\nsurgery           -0.4517    0.1499 0.6365 -3.0143 0.0026 0.4745 0.8538\nweekend_admission -0.2320    0.1592 0.7929 -1.4577 0.1449 0.5804 1.0832\n=======================================================================\nConfidence intervals are for the hazard ratios\n                            Results: PHReg\n=======================================================================\nModel:                        PH Reg          Sample size:          210\nDependent variable:           time            Num. events:          189\nTies:                         Efron                                    \n-----------------------------------------------------------------------\n                   log HR log HR SE   HR      t    P>|t|  [0.025 0.975]\n-----------------------------------------------------------------------\nage               -0.0500    0.0077 0.9512 -6.4904 0.0000 0.9370 0.9657\nsurgery           -0.0524    0.6542 0.9489 -0.0802 0.9361 0.2633 3.4203\nweekend_admission -0.2249    0.1595 0.7986 -1.4098 0.1586 0.5842 1.0917\nage:surgery       -0.0069    0.0110 0.9931 -0.6257 0.5315 0.9720 1.0148\n=======================================================================\nConfidence intervals are for the hazard ratios\n0.390298386328368 0.5321425989412358\n                                    Results: PHReg\n=======================================================================================\nModel:                             PH Reg                Sample size:                89\nDependent variable:                time                  Num. events:                73\nTies:                              Efron                                               \n---------------------------------------------------------------------------------------\n                                   log HR log HR SE   HR      t    P>|t|  [0.025 0.975]\n---------------------------------------------------------------------------------------\ndevice[T.mobile]                   0.2363    0.3346 1.2665  0.7061 0.4801 0.6574 2.4400\ndiscount[T.none]                  -0.0303    0.3170 0.9701 -0.0956 0.9238 0.5212 1.8058\ndevice[T.mobile]:discount[T.none] -0.7804    0.4720 0.4582 -1.6532 0.0983 0.1817 1.1558\n=======================================================================================\nConfidence intervals are for the hazard ratios\n                                   Results: PHReg\n=====================================================================================\nModel:                             PH Reg               Sample size:               29\nDependent variable:                time                 Num. events:               23\nTies:                              Efron                                             \n-------------------------------------------------------------------------------------\n                                 log HR log HR SE   HR      t    P>|t|  [0.025 0.975]\n-------------------------------------------------------------------------------------\nparent_experience[T.first-time] -1.8592    0.5562 0.1558 -3.3427 0.0008 0.0524 0.4634\ntemperature                     -0.0627    0.1039 0.9392 -0.6031 0.5464 0.7662 1.1514\nmass                            -0.0688    0.0841 0.9335 -0.8178 0.4135 0.7917 1.1008\n=====================================================================================\nConfidence intervals are for the hazard ratios",
+      "tables": "3f1076f8f0839eae"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 2.220830173610318e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "hazard_ratio",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 7.012899836144408e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 1.4004033667794539e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 4.41756457041414e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 4.094459300314017e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "lower",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 1.0528697961351138e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "upper",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 8.607556276546173e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "n",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "events",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 4.782225488616124e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance_error",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 6.772109464536177e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "likelihood_ratio",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 5.490890156555121e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "p",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.4441182745348818e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "wald",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 9.282778693235827e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "score",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.4613105070247714e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "proportional.csv",
+        "column": "chi2",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 1.981211520996513e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "proportional.csv",
+        "column": "df",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "proportional.csv",
+        "column": "p",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 1.1158050030066358e-10,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 1.6608904648767863e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "hazard_ratio",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 2.6728756879671013e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 2.6052124237713518e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 1.9214108487321878e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 2.170571318302012e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "lower",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 3.843673028219651e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "upper",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 1.5010360163796039e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "n",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "events",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance_error",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.6078849933267285e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "likelihood_ratio",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 9.307957442777212e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "p",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.432879070340015e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "wald",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 7.031172143887302e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "score",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.2030143973735227e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "steady_weekend.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/steady_weekend.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-steady_weekend.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-steady_weekend.svg"
+      }
+    },
+    "parallel_weekend.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parallel_weekend.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parallel_weekend.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-parallel_weekend.svg"
+      }
+    },
+    "parallel_device.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parallel_device.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parallel_device.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-parallel_device.svg"
+      }
+    },
+    "parallel_discount.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parallel_discount.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parallel_discount.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-parallel_discount.svg"
+      }
+    },
+    "linear_temperature.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/linear_temperature.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-linear_temperature.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-linear_temperature.svg"
+      }
+    },
+    "linear_mass.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/linear_mass.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-linear_mass.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-linear_mass.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "329a23f413c9c960"
+  },
+  "problems": []
+}

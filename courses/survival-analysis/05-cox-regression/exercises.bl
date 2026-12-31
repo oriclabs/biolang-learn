@@ -1,0 +1,13 @@
+let stays = read_csv("data/hospital_stays.csv")
+
+# 1. How does the hazard of being discharged change with a weekend admission, and is that more than chance?
+let w = cox_ph("Surv(time, discharged) ~ weekend_admission", stays)
+println(f"1. hazard ratio {w.hazard_ratios[0]:.2f} ({w.hazard_ratio_lower[0]:.2f} to {w.hazard_ratio_upper[0]:.2f}), p = {w.likelihood_ratio.p_value:.2f}")
+
+# 2. Compare a patient of 80 with one of 50. How many times the hazard does the older one have?
+let age = cox_ph("Surv(time, discharged) ~ age", stays)
+println(f"2. {age.hazard_ratios[0] ** 30:.2f} times")
+
+# 3. With three types of hospital, how many coefficients does the model have, and what do they compare?
+let t = cox_ph("Surv(time, discharged) ~ hospital_type", stays)
+println(f"3. {len(t.terms)}: {join(t.terms, " and ")}, each against private")

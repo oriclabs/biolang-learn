@@ -1,0 +1,264 @@
+{
+  "schema": 3,
+  "id": "survival-analysis-several-predictors",
+  "type": "lesson",
+  "title": "Several predictors in one Cox model",
+  "summary": "Age, surgery and the day of admission together, an interaction and its test, a categorical predictor with an offer, and a small study of penguin eggs, each with its checks.",
+  "category": "Statistics",
+  "tags": [
+    "Survival analysis",
+    "Cox regression",
+    "Interaction"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "The lessons about Cox regression and its checks"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "survival-analysis",
+    "title": "Survival analysis, with every number checked",
+    "order": 7
+  },
+  "source": {
+    "title": "Survival analysis: Extending Cox regression",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-survival-analysis/materials/09-extending-cox-regression.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/hospital_stays.csv",
+      "title": "Stays of 210 patients in hospital",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "bytes": 4789,
+      "sha256": "a4150a49eccb53ef9dc9032eb500cb782e3a452a5dfa846505695fe26145ee71"
+    },
+    {
+      "path": "data/website_purchases.csv",
+      "title": "Visits of 89 people to a shop on the web",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/website_purchases.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/website_purchases.csv",
+      "bytes": 1726,
+      "sha256": "34305398299df12bf2a1d46319ce71a499ae5bc173a9b0a588485dbb1ae91507"
+    },
+    {
+      "path": "data/chicks.csv",
+      "title": "29 penguin eggs and when they hatched",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/chicks.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/chicks.csv",
+      "bytes": 731,
+      "sha256": "1109e6df2e88b7e2b9452042006bd89dde2c7882895dfa112274c429a81b953e"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "survival and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the survival package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "proportional.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Several predictors",
+        "cox_ph(\"Surv(time, event) ~ a + b\", rows)",
+        "coxph(Surv(time, event) ~ a + b, rows)",
+        "PHReg.from_formula(\"time ~ a + b\", rows, status=event, ties=\"efron\").fit()"
+      ],
+      [
+        "Interaction",
+        "a * b in the formula",
+        "a * b in the formula",
+        "a * b in the formula"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "coefficients.csv",
+      "rows": "coefficients",
+      "what": "Coefficients and hazard ratios of the four models",
+      "columns": [
+        "estimate",
+        "hazard_ratio",
+        "error",
+        "z",
+        "p",
+        "lower",
+        "upper"
+      ]
+    },
+    {
+      "file": "models.csv",
+      "rows": "models",
+      "what": "The models as a whole",
+      "columns": [
+        "n",
+        "events",
+        "concordance",
+        "concordance_error",
+        "likelihood_ratio",
+        "p",
+        "wald",
+        "score"
+      ]
+    },
+    {
+      "file": "proportional.csv",
+      "rows": "tests",
+      "what": "Tests of proportional hazards",
+      "columns": [
+        "chi2",
+        "df",
+        "p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "steady_weekend.svg",
+      "what": "Schoenfeld residuals of weekend admission",
+      "step": "Are the hazards proportional?",
+      "references": {
+        "ggplot2": "steady_weekend.svg",
+        "pandas-statsmodels": "steady_weekend.svg"
+      }
+    },
+    {
+      "file": "parallel_weekend.svg",
+      "what": "Log-log curves by day of admission",
+      "step": "Are the hazards proportional?",
+      "references": {
+        "ggplot2": "parallel_weekend.svg",
+        "pandas-statsmodels": "parallel_weekend.svg"
+      }
+    },
+    {
+      "file": "parallel_device.svg",
+      "what": "Log-log curves by device",
+      "step": "Does a discount make people buy sooner?",
+      "references": {
+        "ggplot2": "parallel_device.svg",
+        "pandas-statsmodels": "parallel_device.svg"
+      }
+    },
+    {
+      "file": "parallel_discount.svg",
+      "what": "Log-log curves by discount",
+      "step": "Does a discount make people buy sooner?",
+      "references": {
+        "ggplot2": "parallel_discount.svg",
+        "pandas-statsmodels": "parallel_discount.svg"
+      }
+    },
+    {
+      "file": "linear_temperature.svg",
+      "what": "Martingale residuals against temperature",
+      "step": "When do the penguins hatch?",
+      "references": {
+        "ggplot2": "linear_temperature.svg",
+        "pandas-statsmodels": "linear_temperature.svg"
+      }
+    },
+    {
+      "file": "linear_mass.svg",
+      "what": "Martingale residuals against mass",
+      "step": "When do the penguins hatch?",
+      "references": {
+        "ggplot2": "linear_mass.svg",
+        "pandas-statsmodels": "linear_mass.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "estimate": "Coefficient",
+    "hazard_ratio": "Hazard ratio",
+    "error": "Standard error",
+    "z": "z",
+    "p": "p-value",
+    "lower": "From",
+    "upper": "To",
+    "model": "Model",
+    "n": "Number",
+    "events": "Events",
+    "concordance": "Concordance",
+    "concordance_error": "Its error",
+    "likelihood_ratio": "Likelihood ratio",
+    "wald": "Wald",
+    "score": "Score",
+    "chi2": "Chi-square",
+    "df": "Degrees of freedom",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "chi-square 16.7 on 2 degrees of freedom, p = 2e-04",
+      "no, age keeps its coefficient",
+      "hazard ratio 0.86, p = 0.47"
+    ]
+  }
+}

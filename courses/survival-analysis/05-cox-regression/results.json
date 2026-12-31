@@ -1,0 +1,367 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "cfb969e97b1a20fb",
+      "seconds": 0,
+      "output": "Table: 1 rows x 8 cols\n term      | estimate             | hazard_ratio       | error                | z                  | p         | lower              | upper             \n <str>     | <dbl>                | <dbl>              | <dbl>                | <dbl>              | <dbl>     | <dbl>              | <dbl>             \n ----------+----------------------+--------------------+----------------------+--------------------+-----------+--------------------+-------------------\n stay: age | -0.05312766493806512 | 0.9482589453349218 | 0.006116237573026011 | -8.686331147823642 | 3.743e-18 | 0.9369594535531064 | 0.9596947061025969\n\none year older: -5.17 percent, ten years older: -41 percent, ten years younger: 70 percent\nTable: 1 rows x 9 cols\n model     | n     | events | concordance        | concordance_error    | likelihood_ratio  | p         | wald              | score            \n <str>     | <int> | <int>  | <dbl>              | <dbl>                | <dbl>             | <dbl>     | <dbl>             | <dbl>            \n ----------+-------+--------+--------------------+----------------------+-------------------+-----------+-------------------+------------------\n stay: age | 210   | 189    | 0.6800753930856605 | 0.021311548105624852 | 73.28364257391422 | 1.123e-17 | 75.45234880965117 | 78.36684026201321\n\n[49.0, 59.0, 68.75]\nTable: 6 rows x 6 cols\n row   | time  | survival            | std_error            | lower                | upper              \n <int> | <dbl> | <dbl>               | <dbl>                | <dbl>                | <dbl>              \n ------+-------+---------------------+----------------------+----------------------+--------------------\n 1     | 10.0  | 0.24134251638801232 | 0.03619334293853677  | 0.1798796121411161   | 0.32380662557134976\n 1     | 20.0  | 0.04262360502043167 | 0.015652288438143258 | 0.020752526895763287 | 0.08754460187249147\n 2     | 10.0  | 0.4335895704059     | 0.03723625722270825  | 0.3664193951145687   | 0.5130730470912731 \n 2     | 20.0  | 0.15647118319569386 | 0.028649339830003093 | 0.1092904635432014   | 0.22401983097987702\n 3     | 10.0  | 0.6078589376685686  | 0.03969812816279637  | 0.5348258979525861   | 0.6908649889955728 \n 3     | 20.0  | 0.3312175509125928  | 0.04211507045884465  | 0.25815534131131646  | 0.42495756808781154\n\nTable: 3 rows x 9 cols\n model        | n     | events | concordance        | concordance_error    | likelihood_ratio     | p                   | wald                | score              \n <str>        | <int> | <int>  | <dbl>              | <dbl>                | <dbl>                | <dbl>               | <dbl>               | <dbl>              \n -------------+-------+--------+--------------------+----------------------+----------------------+---------------------+---------------------+--------------------\n lung: age    | 228   | 165    | 0.5502398321175177 | 0.02514211159433291  | 4.240898365321755    | 0.03946128102606749 | 4.141133653679958   | 4.153875325782599  \n lung: weight | 214   | 152    | 0.525097310172544  | 0.026576284745933265 | 0.046727971313885064 | 0.8288579372143708  | 0.04709511254937219 | 0.04709613564338487\n lung: both   | 214   | 152    | 0.5630047057456573 | 0.026362561069467712 | 5.273020489808005    | 0.07161073794909767 | 5.122486528939569   | 5.142395413514516  \n\nfive years older: 1.098 times the hazard, five pounds lost: 1.007 times\nlog-rank test 11.71, score test of Cox's model 11.83\nTable: 69 rows x 4 cols\n number                  | computed             | printed   | agrees\n <str>                   | <dbl>                | <str>     | <bool>\n ------------------------+----------------------+-----------+-------\n age                     | -0.05312766493806512 | -0.053128 | true  \n age: hazard ratio       | 0.9482589453349218   | 0.948259  | true  \n age: error              | 0.006116237573026011 | 0.006116  | true  \n age: z                  | -8.686331147823642   | -8.686    | true  \n age: from               | 0.9369594535531064   | 0.937     | true  \n age: to                 | 0.9596947061025969   | 0.9597    | true  \n age: concordance        | 0.6800753930856605   | 0.68      | true  \n age: its error          | 0.021311548105624852 | 0.021     | true  \n age: likelihood ratio   | 73.28364257391422    | 73.28     | true  \n age: Wald               | 75.45234880965117    | 75.45     | true  \n age: score              | 78.36684026201321    | 78.37     | true  \n lung, age               | 0.01872017920455147  | 0.018720  | true  \n lung, age: hazard ratio | 1.0188965002948611   | 1.018897  | true  \n lung, age: error        | 0.009199206717920348 | 0.009199  | true  \n lung, age: z            | 2.0349775560629553   | 2.035     | true  \n lung, age: p            | 0.0418531313418106   | 0.0419    | true  \n lung, age: from         | 1.0006903035009596   | 1.001     | true  \n lung, age: to           | 1.0374339340364365   | 1.037     | true  \n lung, age: concordance  | 0.5502398321175177   | 0.55      | true  \n lung, age: its error    | 0.02514211159433291  | 0.025     | true  \n # 49 more rows\n69 of 69 as printed in the course",
+      "tables": "207046cdae4c2470"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "32408ea4871c750a",
+      "seconds": 1.6,
+      "output": "Call:\ncoxph(formula = Surv(time, discharged) ~ age, data = stays)\n\n  n= 210, number of events= 189 \n\n         coef exp(coef)  se(coef)      z Pr(>|z|)    \nage -0.053128  0.948259  0.006116 -8.686   <2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n    exp(coef) exp(-coef) lower .95 upper .95\nage    0.9483      1.055     0.937    0.9597\n\nConcordance= 0.68  (se = 0.021 )\nLikelihood ratio test= 73.28  on 1 df,   p=<2e-16\nWald test            = 75.45  on 1 df,   p=<2e-16\nScore (logrank) test = 78.37  on 1 df,   p=<2e-16\n\n[1]  -5.174105 -41.214599  70.110263\n      model   n events concordance concordance_error likelihood_ratio\nC stay: age 210    189   0.6800754        0.02131155         73.28364\n             p     wald    score\nC 1.122947e-17 75.45235 78.36684\n            25%       50%       75%\n[1,] 0.24134252 0.4335896 0.6078589\n[2,] 0.04262361 0.1564712 0.3312176\nCall:\ncoxph(formula = Surv(time, dead) ~ age + weight_loss, data = lung)\n\n  n= 214, number of events= 152 \n   (14 observations deleted due to missingness)\n\n                coef exp(coef) se(coef)     z Pr(>|z|)  \nage         0.021697  1.021934 0.009627 2.254   0.0242 *\nweight_loss 0.001339  1.001340 0.006239 0.215   0.8301  \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n            exp(coef) exp(-coef) lower .95 upper .95\nage             1.022     0.9785    1.0028     1.041\nweight_loss     1.001     0.9987    0.9892     1.014\n\nConcordance= 0.563  (se = 0.026 )\nLikelihood ratio test= 5.27  on 2 df,   p=0.07\nWald test            = 5.12  on 2 df,   p=0.08\nScore (logrank) test = 5.14  on 2 df,   p=0.08\n\n        age weight_loss \n   1.098121    1.006618 \nCall:\nsurvdiff(formula = Surv(time, discharged) ~ surgery, data = stays)\n\n            N Observed Expected (O-E)^2/E (O-E)^2/V\nsurgery=0 119      112     89.2      5.82      11.7\nsurgery=1  91       77     99.8      5.20      11.7\n\n Chisq= 11.7  on 1 degrees of freedom, p= 6e-04 \nCall:\ncoxph(formula = Surv(time, discharged) ~ surgery, data = stays)\n\n  n= 210, number of events= 189 \n\n           coef exp(coef) se(coef)      z Pr(>|z|)    \nsurgery -0.5097    0.6006   0.1497 -3.404 0.000663 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n        exp(coef) exp(-coef) lower .95 upper .95\nsurgery    0.6006      1.665    0.4479    0.8055\n\nConcordance= 0.569  (se = 0.02 )\nLikelihood ratio test= 11.83  on 1 df,   p=6e-04\nWald test            = 11.59  on 1 df,   p=7e-04\nScore (logrank) test = 11.83  on 1 df,   p=6e-04",
+      "tables": "8732c5a9448f0e39"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "3b45a3871c1b2b59",
+      "seconds": 2,
+      "output": "Results: PHReg\n=========================================================\nModel:                    PH Reg     Sample size:     210\nDependent variable:       time       Num. events:     189\nTies:                     Efron                          \n---------------------------------------------------------\n     log HR log HR SE   HR      t    P>|t|  [0.025 0.975]\n---------------------------------------------------------\nage -0.0531    0.0061 0.9483 -8.6863 0.0000 0.9370 0.9597\n=========================================================\nConfidence intervals are for the hazard ratios\n[ -5.17410547 -41.2145993   70.11026346]\n{'model': 'stay: age', 'n': 210, 'events': 189, 'concordance': np.float64(0.6800753930856605), 'concordance_error': np.float64(0.021311548105624856), 'likelihood_ratio': np.float64(73.2836425739149), 'p': np.float64(1.1229470359124386e-17), 'wald': np.float64(75.4523488096513), 'score': np.float64(78.36684026201321)}\n[{'who': 'age 49, day 10', 'survival': np.float64(0.2413425163880122)}, {'who': 'age 49, day 20', 'survival': np.float64(0.042623605020431596)}, {'who': 'age 59, day 10', 'survival': np.float64(0.43358957040590007)}, {'who': 'age 59, day 20', 'survival': np.float64(0.15647118319569378)}, {'who': 'age 69, day 10', 'survival': np.float64(0.6078589376685688)}, {'who': 'age 69, day 20', 'survival': np.float64(0.33121755091259286)}]\n                        Results: PHReg\n===============================================================\nModel:                      PH Reg       Sample size:       214\nDependent variable:         time         Num. events:       152\nTies:                       Efron                              \n---------------------------------------------------------------\n            log HR log HR SE   HR     t    P>|t|  [0.025 0.975]\n---------------------------------------------------------------\nage         0.0217    0.0096 1.0219 2.2538 0.0242 1.0028 1.0414\nweight_loss 0.0013    0.0062 1.0013 0.2146 0.8301 0.9892 1.0137\n===============================================================\nConfidence intervals are for the hazard ratios [1.09812139] [1.00661776]\n(np.float64(11.713063682123163), np.float64(0.0006206285634970943)) {'model': 'stay: surgery', 'n': 210, 'events': 189, 'concordance': np.float64(0.5692425970933982), 'concordance_error': np.float64(0.020380040243577553), 'likelihood_ratio': np.float64(11.83372576012107), 'p': np.float64(0.0005816748998253108), 'wald': np.float64(11.589107076599658), 'score': np.float64(11.826600830577613)}",
+      "tables": "156ae1b71a109e3e"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.96505431340394e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "hazard_ratio",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.104465728516048e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.8857315953097456e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.209387288786312e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.977538896053684e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.4378286498469764e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.7718271028141623e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "n",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "events",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 5.915881412508355e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance_error",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.30546725590924e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "likelihood_ratio",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.0722901416477655e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "p",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 2.688602220506422e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "wald",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 7.975854514284742e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "score",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 5.2587903935259546e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "expected.csv",
+        "column": "survival",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.6156810517461553e-11,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.076463975431506e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "hazard_ratio",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.5280035529052065e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.925520531967074e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "z",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.883922221857935e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.2733783343283645e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.288572565284593e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.767699960008647e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "n",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "events",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance_error",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.702374926883157e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "likelihood_ratio",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 9.607019803072817e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "p",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 4.942611727451282e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "wald",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 2.302237743722716e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "score",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.6522012971708956e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "expected.csv",
+        "column": "survival",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.600196605393074e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "hazards.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/hazards.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-hazards.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-hazards.svg"
+      }
+    },
+    "ages.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ages.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-ages.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-ages.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "79e01be5eb6945d3"
+  },
+  "problems": []
+}

@@ -1,0 +1,272 @@
+{
+  "schema": 3,
+  "id": "survival-analysis-checking-a-cox-model",
+  "type": "lesson",
+  "title": "May you believe the model? Checking a Cox model",
+  "summary": "How often the model gets the order right, whether an effect is a straight line, and whether it stays the same over time: concordance, martingale and Schoenfeld residuals, and the test of proportional hazards.",
+  "category": "Statistics",
+  "tags": [
+    "Survival analysis",
+    "Cox regression",
+    "Proportional hazards",
+    "Residuals"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "The lesson about Cox regression"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "survival-analysis",
+    "title": "Survival analysis, with every number checked",
+    "order": 6
+  },
+  "source": {
+    "title": "Survival analysis: Evaluating a Cox model",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-survival-analysis/materials/08-evaluating-cox-model.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/hospital_stays.csv",
+      "title": "Stays of 210 patients in hospital",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "bytes": 4789,
+      "sha256": "a4150a49eccb53ef9dc9032eb500cb782e3a452a5dfa846505695fe26145ee71"
+    },
+    {
+      "path": "data/lung.csv",
+      "title": "Survival of 228 people with advanced lung cancer (lung in the R package survival)",
+      "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/survival/cancer.csv",
+      "page": "https://vincentarelbundock.github.io/Rdatasets/doc/survival/cancer.html",
+      "bytes": 7252,
+      "sha256": "4045e3fee76936bb8bd9312243d7b81b36ed224a12800fcef12e8a361883cfb6"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "survival and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the survival package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "proportional.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Concordance",
+        "cox_ph(\"Surv(time, event) ~ x\", rows).concordance",
+        "summary(model)$concordance",
+        "concordance() in the program"
+      ],
+      [
+        "Martingale residuals",
+        "cox_diagnostics(\"Surv(time, event) ~ 1\", rows)[\"martingale\"]",
+        "residuals(model)",
+        "null_residuals() in the program"
+      ],
+      [
+        "Schoenfeld residuals",
+        "cox_schoenfeld(\"Surv(time, event) ~ x\", rows)",
+        "residuals(model, \"schoenfeld\")",
+        "by_event() in the program"
+      ],
+      [
+        "Test of proportional hazards",
+        "cox_zph(\"Surv(time, event) ~ x\", rows)",
+        "cox.zph(model)",
+        "none"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "models.csv",
+      "rows": "models",
+      "what": "The three models of the lung cancer patients",
+      "columns": [
+        "n",
+        "concordance",
+        "concordance_error",
+        "likelihood_ratio",
+        "p"
+      ]
+    },
+    {
+      "file": "proportional.csv",
+      "rows": "tests",
+      "what": "Tests of proportional hazards",
+      "columns": [
+        "chi2",
+        "df",
+        "p"
+      ]
+    },
+    {
+      "file": "residuals.csv",
+      "rows": "residuals",
+      "what": "The Schoenfeld residuals in two numbers",
+      "columns": [
+        "mean",
+        "largest"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "linear_age.svg",
+      "what": "Martingale residuals against age",
+      "step": "Is the effect of age a straight line?",
+      "references": {
+        "ggplot2": "linear_age.svg",
+        "pandas-statsmodels": "linear_age.svg"
+      }
+    },
+    {
+      "file": "parallel_surgery.svg",
+      "what": "Log-log curves with and without surgery",
+      "step": "Do the curves of the groups keep their distance?",
+      "references": {
+        "ggplot2": "parallel_surgery.svg",
+        "pandas-statsmodels": "parallel_surgery.svg"
+      }
+    },
+    {
+      "file": "parallel_age.svg",
+      "what": "Log-log curves of many ages",
+      "step": "Do the curves of the groups keep their distance?",
+      "references": {
+        "ggplot2": "parallel_age.svg",
+        "pandas-statsmodels": "parallel_age.svg"
+      }
+    },
+    {
+      "file": "steady_age.svg",
+      "what": "Schoenfeld residuals of age over time",
+      "step": "Does the effect of age change with time?",
+      "references": {
+        "ggplot2": "steady_age.svg",
+        "pandas-statsmodels": "steady_age.svg"
+      }
+    },
+    {
+      "file": "linear_lung_age.svg",
+      "what": "Lung cancer: martingale residuals against age",
+      "step": "What do its residuals say?",
+      "references": {
+        "ggplot2": "linear_lung_age.svg",
+        "pandas-statsmodels": "linear_lung_age.svg"
+      }
+    },
+    {
+      "file": "linear_lung_weight.svg",
+      "what": "Lung cancer: martingale residuals against weight loss",
+      "step": "What do its residuals say?",
+      "references": {
+        "ggplot2": "linear_lung_weight.svg",
+        "pandas-statsmodels": "linear_lung_weight.svg"
+      }
+    },
+    {
+      "file": "steady_lung_age.svg",
+      "what": "Lung cancer: Schoenfeld residuals of age",
+      "step": "What do its residuals say?",
+      "references": {
+        "ggplot2": "steady_lung_age.svg",
+        "pandas-statsmodels": "steady_lung_age.svg"
+      }
+    },
+    {
+      "file": "steady_lung_weight.svg",
+      "what": "Lung cancer: Schoenfeld residuals of weight loss",
+      "step": "What do its residuals say?",
+      "references": {
+        "ggplot2": "steady_lung_weight.svg",
+        "pandas-statsmodels": "steady_lung_weight.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "model": "Model",
+    "n": "Number",
+    "concordance": "Concordance",
+    "concordance_error": "Its error",
+    "likelihood_ratio": "Likelihood ratio",
+    "p": "p-value",
+    "term": "Term",
+    "chi2": "Chi-square",
+    "df": "Degrees of freedom",
+    "what": "What",
+    "mean": "Mean",
+    "largest": "Largest distance",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "chi-square 0.43, p = 0.51: no sign of it",
+      "about 0.5, the value of guessing"
+    ]
+  }
+}

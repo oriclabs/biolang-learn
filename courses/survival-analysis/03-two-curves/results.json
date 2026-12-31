@@ -1,0 +1,291 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "23d1c5e4e91cc43b",
+      "seconds": 0,
+      "output": "{chi2: 11.713063682123133, df: 1, groups: Table: 2 rows x 5 cols\n group      | n     | observed | expected          | observed_minus_expected\n <str>      | <int> | <dbl>    | <dbl>             | <dbl>                  \n -----------+-------+----------+-------------------+------------------------\n no surgery | 119   | 112.0    | 89.2209288779048  | 22.779071122095203     \n surgery    | 91    | 77.0     | 99.77907112209522 | -22.779071122095218    \n, p_value: 0.0006206285634971131, statistic: 11.713063682123133}\nTable: 5 rows x 5 cols\n day   | discharged | at_risk | without_surgery | expected          \n <dbl> | <int>      | <int>   | <int>           | <dbl>             \n ------+------------+---------+-----------------+-------------------\n 0.5   | 5          | 210     | 119             | 2.8333333333333335\n 1     | 7          | 204     | 113             | 3.877450980392157 \n 1.5   | 8          | 197     | 109             | 4.426395939086294 \n 2     | 14         | 188     | 104             | 7.74468085106383  \n 2.5   | 7          | 174     | 93              | 3.7413793103448274\n\nwithout surgery 89.2 discharges would be expected, 112 were seen\n{chi2: 0.04453950403830451, df: 1, groups: Table: 2 rows x 5 cols\n group | n     | observed | expected          | observed_minus_expected\n <str> | <int> | <dbl>    | <dbl>             | <dbl>                  \n ------+-------+----------+-------------------+------------------------\n men   | 112   | 100.0    | 98.58233858741708 | 1.4176614125829161     \n women | 98    | 89.0     | 90.41766141258293 | -1.4176614125829303    \n, p_value: 0.8328530592821638, statistic: 0.04453950403830451}\nTable: 2 rows x 6 cols\n group  | n     | events | median | lower | upper\n <str>  | <int> | <int>  | <dbl>  | <dbl> | <dbl>\n -------+-------+--------+--------+-------+------\n banana | 18    | 16     | 5.0    | 4.0   | 19.0 \n orange | 20    | 6      | nil    | 7.0   | nil  \n\n{chi2: 10.265481253991723, df: 1, groups: Table: 2 rows x 5 cols\n group  | n     | observed | expected           | observed_minus_expected\n <str>  | <int> | <dbl>    | <dbl>              | <dbl>                  \n -------+-------+----------+--------------------+------------------------\n banana | 18    | 16.0     | 8.89987319826716   | 7.10012680173284       \n orange | 20    | 6.0      | 13.100126801732836 | -7.100126801732836     \n, p_value: 0.0013554237585858802, statistic: 10.265481253991723}\nTable: 6 rows x 2 cols\n group      | censored           \n <str>      | <dbl>              \n -----------+--------------------\n no surgery | 0.05882352941176472\n surgery    | 0.15384615384615385\n men        | 0.1071428571428571 \n women      | 0.09183673469387754\n banana     | 0.11111111111111116\n orange     | 0.7                \n\nTable: 16 rows x 4 cols\n number               | computed              | printed | agrees\n <str>                | <dbl>                 | <str>   | <bool>\n ---------------------+-----------------------+---------+-------\n no surgery: expected | 89.2209288779048      | 89.2    | true  \n surgery: expected    | 99.77907112209522     | 99.8    | true  \n surgery: chi2        | 11.713063682123133    | 11.7    | true  \n surgery: p           | 0.0006206285634971131 | 6e-04   | true  \n women: expected      | 90.41766141258293     | 90.4    | true  \n men: expected        | 98.58233858741708     | 98.6    | true  \n sex: chi2            | 0.04453950403830451   | 0.0445  | true  \n sex: p               | 0.8328530592821638    | 0.8     | true  \n bananas: median      | 5.0                   | 5       | true  \n bananas: from        | 4.0                   | 4       | true  \n bananas: to          | 19.0                  | 19      | true  \n oranges: from        | 7.0                   | 7       | true  \n bananas: expected    | 8.89987319826716      | 8.9     | true  \n oranges: expected    | 13.100126801732836    | 13.1    | true  \n fruit: chi2          | 10.265481253991723    | 10.3    | true  \n fruit: p             | 0.0013554237585858802 | 0.001   | true  \n\n16 of 16 as printed in the course",
+      "tables": "7fd34f6c88133ada"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "66a1272a02b60665",
+      "seconds": 2.3,
+      "output": "Call:\nsurvdiff(formula = Surv(time, discharged) ~ operated, data = stays)\n\n                      N Observed Expected (O-E)^2/E (O-E)^2/V\noperated=no surgery 119      112     89.2      5.82      11.7\noperated=surgery     91       77     99.8      5.20      11.7\n\n Chisq= 11.7  on 1 degrees of freedom, p= 6e-04 \n  day discharged at_risk without_surgery\n1 0.5          5     210             119\n2 1.0          7     204             113\n3 1.5          8     197             109\n4 2.0         14     188             104\n5 2.5          7     174              93\n[1] 89.22093\nCall:\nsurvdiff(formula = Surv(time, discharged) ~ who, data = stays)\n\n            N Observed Expected (O-E)^2/E (O-E)^2/V\nwho=men   112      100     98.6    0.0204    0.0445\nwho=women  98       89     90.4    0.0222    0.0445\n\n Chisq= 0  on 1 degrees of freedom, p= 0.8 \n              group  n events median lower upper\nfruit=banana banana 18     16      5     4    19\nfruit=orange orange 20      6     NA     7    NA\nCall:\nsurvdiff(formula = Surv(time, gone_off) ~ fruit, data = bowl)\n\n              N Observed Expected (O-E)^2/E (O-E)^2/V\nfruit=banana 18       16      8.9      5.66      10.3\nfruit=orange 20        6     13.1      3.85      10.3\n\n Chisq= 10.3  on 1 degrees of freedom, p= 0.001 \nno surgery    surgery \n0.05882353 0.15384615 \n   banana    orange \n0.1111111 0.7000000",
+      "tables": "d66c4c9f6ba1eec0"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "137f0f1dcd52746c",
+      "seconds": 2.2,
+      "output": "{'test': 'surgery', 'chi2': np.float64(11.713063682123163), 'df': 1, 'p': np.float64(0.0006206285634970943)}\n                 group    n  observed   expected\n0  surgery: no surgery  119       112  89.220929\n1     surgery: surgery   91        77  99.779071\n{'test': 'sex', 'chi2': np.float64(0.044539504038305616), 'df': 1, 'p': np.float64(0.8328530592821621)}\n    group   n  events  median  lower  upper\n0  banana  18      16     5.0      4   19.0\n1  orange  20       6     NaN      7    NaN {'test': 'fruit', 'chi2': np.float64(10.265481253991723), 'df': 1, 'p': np.float64(0.001355423758585883)}\noperated\nno surgery    0.058824\nsurgery       0.153846\nName: event, dtype: float64 fruit\nbanana    0.111111\norange    0.700000\nName: event, dtype: float64",
+      "tables": "f1ddcb00d52648b6"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 5.762929471666089e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.519051039799228e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "n",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "observed",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "expected",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.1433802850433723e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "n",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "events",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "median",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "lower",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "upper",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.578152658376943e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.0797375216465907e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "n",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "observed",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "expected",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "n",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "events",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "median",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "lower",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "upper",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "surgery.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/surgery.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-surgery.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-surgery.svg"
+      }
+    },
+    "sex.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sex.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-sex.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-sex.svg"
+      }
+    },
+    "fruit.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fruit.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-fruit.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-fruit.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "b1b2f891aa6905eb"
+  },
+  "problems": []
+}

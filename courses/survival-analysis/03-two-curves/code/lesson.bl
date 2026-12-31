@@ -1,0 +1,78 @@
+# Do two curves differ? The log-rank test.
+
+let read = |file, event| read_csv(file) |> mutate("event", |r| r[event])
+# The curves of the groups in the column "group", with ranges, medians and what is counted below them.
+let curves = |rows, options, file| write_text(file, kaplan_meier(rows, {group: "group", interval: "log", median: true, title: "", xlabel: "days", width: 560, ...options}))
+let test_row = |what, t| {test: what, chi2: t.chi2, df: t.df, p: t.p_value}
+let group_rows = |what, t| t.groups |> map(|g| {group: what + ": " + str(g.group), n: g.n, observed: g.observed, expected: g.expected}) |> collect()
+
+# Does surgery make a difference?
+let stays = read("data/hospital_stays.csv", "discharged") |> mutate("operated", |r| if r.surgery == 1 then "surgery" else "no surgery") |> mutate("who", |r| if r.sex == 1 then "men" else "women")
+let surgery = log_rank_test("Surv(time, discharged) ~ operated", stays)
+println(surgery)
+curves(stays |> mutate("group", |r| r.operated), {ylabel: "probability of remaining in hospital"}, "surgery.svg")
+
+# Where does that number come from?
+let gone = stays |> filter(|r| r.discharged == 1)
+let days = sort(unique(gone["time"]))
+let shared = days |> map(|d| {
+    let there = stays |> filter(|r| r.time >= d)
+    let events = gone |> filter(|r| r.time == d) |> nrow()
+    let without = there |> filter(|r| r.surgery == 0) |> nrow()
+    {day: d, discharged: events, at_risk: nrow(there), without_surgery: without, expected: events * without / nrow(there)}
+}) |> collect() |> table()
+println(shared |> head(5))
+println(f"without surgery {sum(shared["expected"]):.1f} discharges would be expected, {surgery.groups["observed"][0]:.0f} were seen")
+
+# Does sex make a difference?
+let sex = log_rank_test("Surv(time, discharged) ~ who", stays)
+println(sex)
+curves(stays |> mutate("group", |r| r.who), {ylabel: "probability of remaining in hospital"}, "sex.svg")
+
+# Which fruit goes off first?
+let bowl = read("data/fruit_bowl.csv", "gone_off") |> arrange("fruit")
+curves(bowl, {group: "fruit", palette: ["#d18f00", "#c04a00"], ylabel: "still good"}, "fruit.svg")
+let medians = survival_median("Surv(time, gone_off) ~ fruit", bowl)
+println(medians)
+let fruit = log_rank_test("Surv(time, gone_off) ~ fruit", bowl)
+println(fruit)
+
+# May you trust the test?
+let lost = |rows, by| sort(unique(rows[by])) |> map(|g| {
+    let own = rows |> filter(|r| r[by] == g)
+    {group: g, censored: 1 - mean(own["event"])}
+}) |> collect()
+println(table(lost(stays, "operated") + lost(stays, "who") + lost(bowl, "fruit")))
+write_csv(table([test_row("surgery", surgery), test_row("sex", sex), test_row("fruit", fruit)]), "tests.csv")
+write_csv(table(group_rows("surgery", surgery) + group_rows("sex", sex) + group_rows("fruit", fruit)), "groups.csv")
+write_csv(medians, "medians.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["no surgery: expected", surgery.groups["expected"][0], "89.2"],
+    ["surgery: expected", surgery.groups["expected"][1], "99.8"],
+    ["surgery: chi2", surgery.chi2, "11.7"],
+    ["surgery: p", surgery.p_value, "6e-04"],
+    ["women: expected", sex.groups["expected"][1], "90.4"],
+    ["men: expected", sex.groups["expected"][0], "98.6"],
+    ["sex: chi2", sex.chi2, "0.0445"],
+    ["sex: p", sex.p_value, "0.8"],
+    ["bananas: median", medians["median"][0], "5"],
+    ["bananas: from", medians["lower"][0], "4"],
+    ["bananas: to", medians["upper"][0], "19"],
+    ["oranges: from", medians["lower"][1], "7"],
+    ["bananas: expected", fruit.groups["expected"][0], "8.9"],
+    ["oranges: expected", fruit.groups["expected"][1], "13.1"],
+    ["fruit: chi2", fruit.chi2, "10.3"],
+    ["fruit: p", fruit.p_value, "0.001"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

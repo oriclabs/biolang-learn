@@ -1,0 +1,126 @@
+# What does the model say, and what does it expect?
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The curves that a model expects, one for each new row, drawn from day 0.
+let expected = |formula, rows, new, names, labels, file| {
+    let steps = cox_curves(formula, rows, new, {times: sort(unique(rows["time"]))})
+    let start = names |> map(|n| {who: n, time: 0, survival: 1.0}) |> collect()
+    let all = start + (steps |> map(|s| {who: names[s.row - 1], time: s.time, survival: s.survival}) |> collect())
+    draw(table(all), {x: "time", y: "survival", color_by: "who", palette: ["#eb6834", "#1baf7a", "#2a78d6"], ...labels, layers: [{geom: "step"}, {geom: "hline", yintercept: 0.5, color: "#666666", linetype: "dashed"}]}, file)
+}
+
+# How do you read each hazard ratio?
+let stays = read_csv("data/hospital_stays.csv")
+let model = "Surv(time, discharged) ~ age * surgery + weekend_admission"
+let m = cox_ph(model, stays)
+let ratios = table({term: m.terms, hazard_ratio: m.hazard_ratios, percent: m.hazard_ratios |> map(|r| 100 * (r - 1)) |> collect()})
+println(ratios)
+
+# What does surgery do in a model with an interaction?
+let b = m.coefficients
+let at_ages = [0, 40, 60, 80] |> map(|a| {age: a, ratio: exp(b[1] + b[3] * a)}) |> collect() |> table()
+println(at_ages)
+
+# How good is the model as a whole?
+println(f"likelihood ratio {m.likelihood_ratio.chi2:.1f}, p = {m.likelihood_ratio.p_value:.2e}, concordance {m.concordance:.3f}")
+
+# How risky is a new patient compared with others?
+let new = table({age: [50, 70, 90], surgery: [1, 1, 0], weekend_admission: [1, 0, 1]})
+let risks = cox_predict(model, stays, new)
+println(risks)
+
+# How likely is it that they are still there?
+let later = cox_curves(model, stays, new, {times: [20, 40, 60, 100]})
+println(later |> select("row", "time", "survival"))
+let who = ["50, surgery", "70, surgery", "90, no surgery"]
+expected(model, stays, new, who, {legend_title: "patient", xlabel: "days", ylabel: "still in hospital"}, "patients.svg")
+
+# When do two new eggs hatch?
+let eggs = read_csv("data/chicks.csv")
+let hatching = "Surv(time, hatched) ~ temperature + mass + parent_experience"
+let hatch = cox_ph(hatching, eggs)
+println(table({term: hatch.terms, hazard_ratio: hatch.hazard_ratios, lower: hatch.hazard_ratio_lower, upper: hatch.hazard_ratio_upper, p: hatch.p_values}))
+let nest = table({temperature: [16, 12], mass: [56, 50], parent_experience: ["experienced", "first-time"]})
+let chicks = cox_predict(hatching, eggs, nest)
+println(chicks)
+expected(hatching, eggs, nest, ["experienced, 16 degrees", "first-time, 12 degrees"], {legend_title: "egg", xlabel: "days", ylabel: "not hatched"}, "eggs.svg")
+println(f"temperatures {min(eggs["temperature"])} to {max(eggs["temperature"])}, masses {min(eggs["mass"])} to {max(eggs["mass"])}")
+
+# Does the discount work better on laptops?
+let visits = read_csv("data/website_purchases.csv")
+let bought = cox_ph("Surv(time, purchased) ~ device * discount", visits)
+let c = bought.coefficients
+let offers = [{device: "desktop", ratio: exp(0 - c[1])}, {device: "mobile", ratio: exp(0 - c[1] - c[2])}] |> table()
+println(offers)
+write_csv(concat(ratios |> map(|r| {what: f"stay: {r.term}", ratio: r.hazard_ratio}) |> collect(), at_ages |> map(|r| {what: f"surgery at {r.age}", ratio: r.ratio}) |> collect(), offers |> map(|r| {what: f"discount, {r.device}", ratio: r.ratio}) |> collect()) |> table(), "ratios.csv")
+let expects = |name, p, names| p |> mutate("who", names) |> select("who", "risk", "median", "lower", "upper")
+write_csv(concat(expects("stay", risks, who), expects("eggs", chicks, ["egg 1", "egg 2"])), "expected.csv")
+write_csv(later |> filter(|r| r.time < 100) |> mutate("who", |r| f"{who[r.row - 1]}, day {r.time:.0f}") |> select("who", "survival", "lower", "upper"), "later.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["patient 1: risk", risks["risk"][0], "0.9961297"],
+    ["patient 2: risk", risks["risk"][1], "0.3999402"],
+    ["patient 3: risk", risks["risk"][2], "0.2004948"],
+    ["patient 1: day 20", later["survival"][0], "0.1224568"],
+    ["patient 1: day 40", later["survival"][1], "0.02206262"],
+    ["patient 1: day 60", later["survival"][2], "0.002844557"],
+    ["patient 2: day 20", later["survival"][4], "0.4303587"],
+    ["patient 2: day 40", later["survival"][5], "0.21626590"],
+    ["patient 2: day 60", later["survival"][6], "0.095017119"],
+    ["patient 3: day 20", later["survival"][8], "0.6552921"],
+    ["patient 3: day 40", later["survival"][9], "0.46411074"],
+    ["patient 3: day 60", later["survival"][10], "0.307298150"],
+    ["patient 1: median", risks["median"][0], "7.5"],
+    ["patient 1: from", risks["lower"][0], "6.0"],
+    ["patient 1: to", risks["upper"][0], "12"],
+    ["patient 2: median", risks["median"][1], "15.5"],
+    ["patient 2: from", risks["lower"][1], "13.0"],
+    ["patient 2: to", risks["upper"][1], "27"],
+    ["patient 3: median", risks["median"][2], "38.5"],
+    ["patient 3: from", risks["lower"][2], "20.5"],
+    ["weekend: percent", ratios["percent"][2], "-20.14"],
+    ["age: percent", ratios["percent"][0], "-4.88"],
+    ["interaction: percent", ratios["percent"][3], "-0.69"],
+    ["surgery: percent", ratios["percent"][1], "-5.11"],
+    ["eggs: temperature", hatch.coefficients[0], "-0.06268"],
+    ["eggs: temperature: hazard ratio", hatch.hazard_ratios[0], "0.93925"],
+    ["eggs: temperature: error", hatch.standard_errors[0], "0.10392"],
+    ["eggs: temperature: z", hatch.statistics[0], "-0.603"],
+    ["eggs: temperature: p", hatch.p_values[0], "0.54641"],
+    ["eggs: temperature: from", hatch.hazard_ratio_lower[0], "0.76617"],
+    ["eggs: temperature: to", hatch.hazard_ratio_upper[0], "1.1514"],
+    ["eggs: mass", hatch.coefficients[1], "-0.06876"],
+    ["eggs: mass: hazard ratio", hatch.hazard_ratios[1], "0.93355"],
+    ["eggs: mass: error", hatch.standard_errors[1], "0.08409"],
+    ["eggs: mass: z", hatch.statistics[1], "-0.818"],
+    ["eggs: mass: p", hatch.p_values[1], "0.41348"],
+    ["eggs: mass: from", hatch.hazard_ratio_lower[1], "0.79170"],
+    ["eggs: mass: to", hatch.hazard_ratio_upper[1], "1.1008"],
+    ["eggs: first-time", hatch.coefficients[2], "-1.85924"],
+    ["eggs: first-time: hazard ratio", hatch.hazard_ratios[2], "0.15579"],
+    ["eggs: first-time: error", hatch.standard_errors[2], "0.55621"],
+    ["eggs: first-time: z", hatch.statistics[2], "-3.343"],
+    ["eggs: first-time: p", hatch.p_values[2], "0.00083"],
+    ["eggs: first-time: from", hatch.hazard_ratio_lower[2], "0.05237"],
+    ["eggs: first-time: to", hatch.hazard_ratio_upper[2], "0.4634"],
+    ["eggs: concordance", hatch.concordance, "0.749"],
+    ["eggs: its error", hatch.concordance_error, "0.051"],
+    ["eggs: likelihood ratio", hatch.likelihood_ratio.chi2, "12.13"],
+    ["eggs: Wald", hatch.wald.chi2, "11.48"],
+    ["eggs: score", hatch.score.chi2, "13.86"],
+    ["egg 1: median", chicks["median"][0], "5"],
+    ["egg 1: from", chicks["lower"][0], "4"],
+    ["egg 2: median", chicks["median"][1], "15"],
+    ["egg 2: from", chicks["lower"][1], "9"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

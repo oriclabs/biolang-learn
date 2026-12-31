@@ -1,0 +1,331 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "7f83b299a08e9516",
+      "seconds": 0,
+      "output": "Table: 3 rows x 6 cols\n group    | n     | events | median | lower | upper\n <str>    | <int> | <int>  | <dbl>  | <dbl> | <dbl>\n ---------+-------+--------+--------+-------+------\n private  | 70    | 65     | 5.75   | 3.5   | 8.0  \n public   | 70    | 60     | 10.5   | 6.5   | 13.5 \n teaching | 70    | 64     | 9.5    | 7.0   | 14.5 \n\n{chi2: 7.918546747141876, df: 2, groups: Table: 3 rows x 5 cols\n group    | n     | observed | expected          | observed_minus_expected\n <str>    | <int> | <dbl>    | <dbl>             | <dbl>                  \n ---------+-------+----------+-------------------+------------------------\n private  | 70    | 65.0     | 48.58652454678319 | 16.41347545321681      \n public   | 70    | 60.0     | 66.84149611475958 | -6.841496114759579     \n teaching | 70    | 64.0     | 73.57197933845727 | -9.571979338457268     \n, p_value: 0.019076971088023684, statistic: 7.918546747141876}\nTable: 3 rows x 5 cols\n group_a | group_b  | chi2                | p_value              | p_adjusted         \n <str>   | <str>    | <dbl>               | <dbl>                | <dbl>              \n --------+----------+---------------------+----------------------+--------------------\n private | public   | 5.16972332954501    | 0.022983876180340986 | 0.04596775236068197\n private | teaching | 5.966129864737931   | 0.01458325288650327  | 0.04374975865950981\n public  | teaching | 0.05445308514249522 | 0.8154882004807125   | 0.8154882004807125 \n\n{chi2: 5.765636205230479, df: 2, groups: Table: 3 rows x 5 cols\n group  | n     | observed | expected          | observed_minus_expected\n <str>  | <int> | <dbl>    | <dbl>             | <dbl>                  \n -------+-------+----------+-------------------+------------------------\n apple  | 15    | 4.0      | 7.774898974898974 | -3.7748989748989743    \n banana | 20    | 11.0     | 6.658228858228857 | 4.341771141771143      \n orange | 17    | 6.0      | 6.566872166872167 | -0.5668721668721668    \n, p_value: 0.055976792005733654, statistic: 5.765636205230479}\nTable: 3 rows x 5 cols\n group_a | group_b | chi2               | p_value              | p_adjusted         \n <str>   | <str>   | <dbl>              | <dbl>                | <dbl>              \n --------+---------+--------------------+----------------------+--------------------\n apple   | banana  | 4.679360114212523  | 0.030527117517750998 | 0.09158135255325299\n apple   | orange  | 1.407973659713915  | 0.23539306868848364  | 0.23539306868848364\n banana  | orange  | 2.2921221440688635 | 0.13003202587674467  | 0.195048038815117  \n\nTable: 25 rows x 4 cols\n number               | computed             | printed | agrees\n <str>                | <dbl>                | <str>   | <bool>\n ---------------------+----------------------+---------+-------\n private: median      | 5.75                 | 5.75    | true  \n private: from        | 3.5                  | 3.5     | true  \n private: to          | 8.0                  | 8.0     | true  \n public: median       | 10.5                 | 10.50   | true  \n public: from         | 6.5                  | 6.5     | true  \n public: to           | 13.5                 | 13.5    | true  \n teaching: median     | 9.5                  | 9.50    | true  \n teaching: from       | 7.0                  | 7.0     | true  \n teaching: to         | 14.5                 | 14.5    | true  \n private: expected    | 48.58652454678319    | 48.6    | true  \n public: expected     | 66.84149611475958    | 66.8    | true  \n teaching: expected   | 73.57197933845727    | 73.6    | true  \n hospitals: chi2      | 7.918546747141876    | 7.9     | true  \n hospitals: p         | 0.019076971088023684 | 0.02    | true  \n private and public   | 0.04596775236068197  | 0.046   | true  \n private and teaching | 0.04374975865950981  | 0.044   | true  \n public and teaching  | 0.8154882004807125   | 0.815   | true  \n apples: expected     | 7.774898974898974    | 7.77    | true  \n bananas: expected    | 6.658228858228857    | 6.66    | true  \n oranges: expected    | 6.566872166872167    | 6.57    | true  \n # 5 more rows\n25 of 25 as printed in the course",
+      "tables": "4a82dcc4844b4e6d"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "752b196ece755e56",
+      "seconds": 2.1,
+      "output": "group  n events median lower upper\nhospital_type=private   private 70     65   5.75   3.5   8.0\nhospital_type=public     public 70     60  10.50   6.5  13.5\nhospital_type=teaching teaching 70     64   9.50   7.0  14.5\nCall:\nsurvdiff(formula = Surv(time, discharged) ~ hospital_type, data = stays)\n\n                        N Observed Expected (O-E)^2/E (O-E)^2/V\nhospital_type=private  70       65     48.6      5.54      7.88\nhospital_type=public   70       60     66.8      0.70      1.13\nhospital_type=teaching 70       64     73.6      1.25      2.15\n\n Chisq= 7.9  on 2 degrees of freedom, p= 0.02 \n                             pair       chi2          p p_adjusted\n1   hospitals: private and public 5.16972333 0.02298388 0.04596775\n2 hospitals: private and teaching 5.96612986 0.01458325 0.04374976\n3  hospitals: public and teaching 0.05445309 0.81548820 0.81548820\nCall:\nsurvdiff(formula = Surv(time, gone_off) ~ fruit, data = bowl)\n\n              N Observed Expected (O-E)^2/E (O-E)^2/V\nfruit=apple  15        4     7.77    1.8328    3.4910\nfruit=banana 20       11     6.66    2.8312    4.8750\nfruit=orange 17        6     6.57    0.0489    0.0761\n\n Chisq= 5.8  on 2 degrees of freedom, p= 0.06 \n                      pair     chi2          p p_adjusted\n1  fruit: apple and banana 4.679360 0.03052712 0.09158135\n2  fruit: apple and orange 1.407974 0.23539307 0.23539307\n3 fruit: banana and orange 2.292122 0.13003203 0.19504804",
+      "tables": "e35ac87319d6a3bd"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "028c0ceeb50ce6db",
+      "seconds": 2,
+      "output": "group   n  events  median  lower  upper\n0   private  70      65    5.75    3.5    8.0\n1    public  70      60   10.50    6.5   13.5\n2  teaching  70      64    9.50    7.0   14.5 {'test': 'hospitals', 'chi2': np.float64(7.918546747141864), 'df': 2, 'p': np.float64(0.019076971088023864)}\n                              pair      chi2         p  p_adjusted\n0    hospitals: private and public  5.169723  0.022984    0.045968\n1  hospitals: private and teaching  5.966130  0.014583    0.043750\n2   hospitals: public and teaching  0.054453  0.815488    0.815488\n{'test': 'fruit', 'chi2': np.float64(5.765636205230477), 'df': 2, 'p': np.float64(0.0559767920057338)}\n                       pair      chi2         p  p_adjusted\n0   fruit: apple and banana  4.679360  0.030527    0.091581\n1   fruit: apple and orange  1.407974  0.235393    0.235393\n2  fruit: banana and orange  2.292122  0.130032    0.195048",
+      "tables": "547f4cbc93dd6622"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "medians.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "events",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "median",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "lower",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "upper",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.5404690620167575e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 6.1834342476137064e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "n",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "observed",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "expected",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.410054571676966e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "chi2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.8898424526639453e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.44568529119467e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p_adjusted",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.44568529119467e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "medians.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "events",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "median",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "lower",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "upper",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.4581361738211828e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 9.457017084585638e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "n",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "observed",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "groups.csv",
+        "column": "expected",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "chi2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.154115779992585e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.9951269101570685e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p_adjusted",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.9951269101570685e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "types.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/types.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-types.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-types.svg"
+      }
+    },
+    "fruit.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fruit.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-fruit.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-fruit.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "eadabb7c7ed8345a"
+  },
+  "problems": []
+}

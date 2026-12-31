@@ -1,0 +1,333 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "d2b82fd6b5b260ad",
+      "seconds": 0,
+      "output": "Table: 6 rows x 9 cols\n group | time  | at_risk | events | censored | survival           | std_error            | lower              | upper             \n <str> | <dbl> | <int>   | <int>  | <int>    | <dbl>              | <dbl>                | <dbl>              | <dbl>             \n ------+-------+---------+--------+----------+--------------------+----------------------+--------------------+-------------------\n all   | 0.5   | 210     | 5      | 1        | 0.9761904761904762 | 0.010520417877244486 | 0.9557870806009108 | 0.9970294275225638\n all   | 1.0   | 204     | 7      | 0        | 0.9426937441643324 | 0.01606249910020638  | 0.9117317015472839 | 0.9747072453205465\n all   | 1.5   | 197     | 8      | 1        | 0.9044117647058824 | 0.020327919950752393 | 0.8654346060536287 | 0.9451443637876916\n all   | 2.0   | 188     | 14     | 0        | 0.8370619524405506 | 0.0255703729013179   | 0.7884157586725999 | 0.8887096744530575\n all   | 2.5   | 174     | 7      | 1        | 0.8033870463078847 | 0.027527744321939482 | 0.7512054593991394 | 0.8591933646110116\n all   | 3.0   | 166     | 6      | 0        | 0.7743489602967564 | 0.028973145207839026 | 0.7195948520257207 | 0.8332693190129092\n\nby hand: 0.9762, x 0.9657 = 0.9427, x 0.9594 = 0.9044\nTable: 1 rows x 6 cols\n group | n     | events | median | lower | upper\n <str> | <int> | <int>  | <dbl>  | <dbl> | <dbl>\n ------+-------+--------+--------+-------+------\n all   | 210   | 189    | 8.0    | 6.5   | 10.5 \n\nTable: 1 rows x 9 cols\n group | time  | at_risk | events | censored | survival           | std_error           | lower              | upper             \n <str> | <dbl> | <int>   | <int>  | <int>    | <dbl>              | <dbl>               | <dbl>              | <dbl>             \n ------+-------+---------+--------+----------+--------------------+---------------------+--------------------+-------------------\n all   | 10.0  | 87      | 1      | 0        | 0.4266305852147811 | 0.03456313129955173 | 0.3639926241430172 | 0.5000476497820219\n\nTable: 2 rows x 6 cols\n group      | n     | events | median | lower | upper\n <str>      | <int> | <int>  | <dbl>  | <dbl> | <dbl>\n -----------+-------+--------+--------+-------+------\n no surgery | 119   | 112    | 6.5    | 5.0   | 7.5  \n surgery    | 91    | 77     | 12.0   | 9.0   | 15.0 \n\nTable: 2 rows x 6 cols\n group | n     | events | median | lower | upper\n <str> | <int> | <int>  | <dbl>  | <dbl> | <dbl>\n ------+-------+--------+--------+-------+------\n men   | 112   | 100    | 7.5    | 6.5   | 11.0 \n women | 98    | 89     | 8.0    | 5.5   | 12.0 \n\nTable: 4 rows x 6 cols\n group             | n     | events | median | lower | upper\n <str>             | <int> | <int>  | <dbl>  | <dbl> | <dbl>\n ------------------+-------+--------+--------+-------+------\n men, no surgery   | 64    | 60     | 6.5    | 5.0   | 8.5  \n men, surgery      | 48    | 40     | 13.0   | 8.0   | 19.0 \n women, no surgery | 55    | 52     | 5.5    | 4.5   | 10.5 \n women, surgery    | 43    | 37     | 12.0   | 8.0   | 18.0 \n\nTable: 2 rows x 6 cols\n group | n     | events | median | lower | upper\n <str> | <int> | <int>  | <dbl>  | <dbl> | <nil>\n ------+-------+--------+--------+-------+------\n A     | 36    | 15     | 25.0   | 15.0  | nil  \n B     | 32    | 14     | 21.0   | 17.0  | nil  \n\nTable: 25 rows x 9 cols\n group | time  | at_risk | events | censored | survival            | std_error            | lower               | upper             \n <str> | <dbl> | <int>   | <int>  | <int>    | <dbl>               | <dbl>                | <dbl>               | <dbl>             \n ------+-------+---------+--------+----------+---------------------+----------------------+---------------------+-------------------\n A     | 1.0   | 36      | 2      | 1        | 0.9444444444444444  | 0.03817690394090426  | 0.872506424001868   | 1.0               \n A     | 2.0   | 33      | 1      | 0        | 0.9158249158249159  | 0.046526759702627776 | 0.8290271693480706  | 1.0               \n A     | 6.0   | 31      | 2      | 1        | 0.8567394373845988  | 0.059391577471972906 | 0.7478957815842756  | 0.9814234571763911\n A     | 7.0   | 28      | 1      | 0        | 0.8261416003351488  | 0.06467376083377556  | 0.7086290227499705  | 0.9631413925945489\n A     | 8.0   | 27      | 1      | 0        | 0.7955437632856989  | 0.06913867347492941  | 0.6709471719155443  | 0.9432782576545942\n A     | 10.0  | 25      | 1      | 2        | 0.7637220127542709  | 0.07333151287655211  | 0.6327091777705532  | 0.9218632086556412\n A     | 11.0  | 22      | 1      | 1        | 0.7290073758108949  | 0.07778229358683048  | 0.5914417515304299  | 0.8985698973930893\n A     | 15.0  | 17      | 2      | 1        | 0.6432418021860837  | 0.08919333236254567  | 0.49016779019477413 | 0.8441191452322648\n A     | 16.0  | 14      | 1      | 1        | 0.5972959591727921  | 0.09391368350582376  | 0.4388882572617425  | 0.8128776674728416\n A     | 17.0  | 12      | 1      | 3        | 0.5475212959083927  | 0.09839777660628204  | 0.38497041105806745 | 0.7787080795359831\n A     | 25.0  | 6       | 1      | 0        | 0.45626774659032726 | 0.11688899873631688  | 0.2761560845141018  | 0.753849972000108 \n A     | 33.0  | 3       | 1      | 0        | 0.3041784977268849  | 0.146605665276843    | 0.11826950820074274 | 0.7823196349336257\n B     | 1.0   | 32      | 1      | 0        | 0.96875             | 0.030757843257858637 | 0.9103031372799092  | 1.0               \n B     | 3.0   | 31      | 1      | 0        | 0.9375              | 0.042790824805091096 | 0.8572735398215574  | 1.0               \n B     | 6.0   | 25      | 2      | 2        | 0.8625              | 0.06432188342624927  | 0.7452119579383347  | 0.9982478703885175\n B     | 9.0   | 21      | 1      | 1        | 0.8214285714285714  | 0.07320650779989822  | 0.6897788928375561  | 0.9782046174006184\n B     | 10.0  | 19      | 1      | 1        | 0.7781954887218046  | 0.08112113425593621  | 0.6343913203486101  | 0.9545972639319622\n B     | 11.0  | 17      | 1      | 0        | 0.7324192835028749  | 0.08832561687911493  | 0.5782420699398663  | 0.9277049089538763\n B     | 16.0  | 12      | 1      | 1        | 0.6713843432109686  | 0.09985079166547026  | 0.5016228724240624  | 0.8985972552060235\n B     | 17.0  | 10      | 1      | 0        | 0.6042459088898717  | 0.11014834864726089  | 0.42271501996381466 | 0.8637334874956694\n # 5 more rows\nTable: 64 rows x 4 cols\n number            | computed           | printed | agrees\n <str>             | <dbl>              | <str>   | <bool>\n ------------------+--------------------+---------+-------\n all: patients     | 210                | 210     | true  \n all: discharged   | 189                | 189     | true  \n all: median       | 8.0                | 8       | true  \n all: from         | 6.5                | 6.5     | true  \n all: to           | 10.5               | 10.5    | true  \n women: patients   | 98                 | 98      | true  \n women: discharged | 89                 | 89      | true  \n women: median     | 8.0                | 8.0     | true  \n women: from       | 5.5                | 5.5     | true  \n women: to         | 12.0               | 12      | true  \n men: patients     | 112                | 112     | true  \n men: discharged   | 100                | 100     | true  \n men: median       | 7.5                | 7.5     | true  \n men: from         | 6.5                | 6.5     | true  \n men: to           | 11.0               | 11      | true  \n maker A: median   | 25.0               | 25      | true  \n maker A: from     | 15.0               | 15      | true  \n maker B: median   | 21.0               | 21      | true  \n maker B: from     | 17.0               | 17      | true  \n part A, week 1    | 0.9444444444444444 | 0.944   | true  \n # 44 more rows\n64 of 64 as printed in the course",
+      "tables": "3136d67f74e285b1"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "b7c50fc6c2159e5e",
+      "seconds": 3.3,
+      "output": "group time at_risk events censored  survival  std_error     lower     upper\n1   all  0.5     210      5        1 0.9761905 0.01052042 0.9557871 0.9970294\n2   all  1.0     204      7        0 0.9426937 0.01606250 0.9117317 0.9747072\n3   all  1.5     197      8        1 0.9044118 0.02032792 0.8654346 0.9451444\n4   all  2.0     188     14        0 0.8370620 0.02557037 0.7884158 0.8887097\n5   all  2.5     174      7        1 0.8033870 0.02752774 0.7512055 0.8591934\n6   all  3.0     166      6        0 0.7743490 0.02897315 0.7195949 0.8332693\n        group   n events median lower upper\nrecords   all 210    189      8   6.5  10.5\n                      group   n events median lower upper\ngroup=no surgery no surgery 119    112    6.5     5   7.5\ngroup=surgery       surgery  91     77   12.0     9  15.0\n            group   n events median lower upper\ngroup=men     men 112    100    7.5   6.5    11\ngroup=women women  98     89    8.0   5.5    12\nCall: survfit(formula = Surv(time, failed) ~ manufacturer, data = parts)\n\n                manufacturer=A \n time n.risk n.event survival std.err lower 95% CI upper 95% CI\n    1     36       2    0.944  0.0382        0.873        1.000\n    2     33       1    0.916  0.0465        0.829        1.000\n    6     31       2    0.857  0.0594        0.748        0.981\n    7     28       1    0.826  0.0647        0.709        0.963\n    8     27       1    0.796  0.0691        0.671        0.943\n   10     25       1    0.764  0.0733        0.633        0.922\n   11     22       1    0.729  0.0778        0.591        0.899\n   15     17       2    0.643  0.0892        0.490        0.844\n   16     14       1    0.597  0.0939        0.439        0.813\n   17     12       1    0.548  0.0984        0.385        0.779\n   25      6       1    0.456  0.1169        0.276        0.754\n   33      3       1    0.304  0.1466        0.118        0.782\n\n                manufacturer=B \n time n.risk n.event survival std.err lower 95% CI upper 95% CI\n    1     32       1    0.969  0.0308       0.9103        1.000\n    3     31       1    0.938  0.0428       0.8573        1.000\n    6     25       2    0.863  0.0643       0.7452        0.998\n    9     21       1    0.821  0.0732       0.6898        0.978\n   10     19       1    0.778  0.0811       0.6344        0.955\n   11     17       1    0.732  0.0883       0.5782        0.928\n   16     12       1    0.671  0.0999       0.5016        0.899\n   17     10       1    0.604  0.1101       0.4227        0.864\n   18      9       1    0.537  0.1166       0.3510        0.822\n   21      7       1    0.460  0.1226       0.2732        0.776\n   23      6       1    0.384  0.1239       0.2037        0.722\n   24      5       1    0.307  0.1205       0.1421        0.663\n   30      2       1    0.153  0.1241       0.0314        0.749",
+      "tables": "943b1e52a703fb08"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "f4111125a07d9ab2",
+      "seconds": 1.7,
+      "output": "group  time  at_risk  events  ...  survival  std_error     lower     upper\n0   all   0.5      210       5  ...  0.976190   0.010520  0.955787  0.997029\n1   all   1.0      204       7  ...  0.942694   0.016062  0.911732  0.974707\n2   all   1.5      197       8  ...  0.904412   0.020328  0.865435  0.945144\n3   all   2.0      188      14  ...  0.837062   0.025570  0.788416  0.888710\n4   all   2.5      174       7  ...  0.803387   0.027528  0.751205  0.859193\n5   all   3.0      166       6  ...  0.774349   0.028973  0.719595  0.833269\n\n[6 rows x 9 columns]\n  group    n  events  median  lower  upper\n0   all  210     189     8.0    6.5   10.5\n               group    n  events  median  lower  upper\n0                all  210     189     8.0    6.5   10.5\n0         no surgery  119     112     6.5    5.0    7.5\n1            surgery   91      77    12.0    9.0   15.0\n0                men  112     100     7.5    6.5   11.0\n1              women   98      89     8.0    5.5   12.0\n0    men, no surgery   64      60     6.5    5.0    8.5\n1       men, surgery   48      40    13.0    8.0   19.0\n2  women, no surgery   55      52     5.5    4.5   10.5\n3     women, surgery   43      37    12.0    8.0   18.0\n0                  A   36      15    25.0   15.0    NaN\n1                  B   32      14    21.0   17.0    NaN",
+      "tables": "880693f56f2dda7c"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "medians.csv",
+        "column": "n",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "events",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "median",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "lower",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "upper",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "at_risk",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "events",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "survival",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 3.4519616755379313e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "std_error",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 4.4741309828515685e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "lower",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 4.964130133176444e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "upper",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 2.3934831300550004e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "medians.csv",
+        "column": "n",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "events",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "median",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "lower",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "upper",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "at_risk",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "events",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "survival",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "std_error",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "lower",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "parts.csv",
+        "column": "upper",
+        "rows": 25,
+        "same": 25,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "stay.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/stay.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-stay.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-stay.svg"
+      }
+    },
+    "stay_counts.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/stay_counts.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-stay_counts.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-stay_counts.svg"
+      }
+    },
+    "surgery.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/surgery.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-surgery.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-surgery.svg"
+      }
+    },
+    "sex.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sex.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-sex.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-sex.svg"
+      }
+    },
+    "both.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/both.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-both.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-both.svg"
+      }
+    },
+    "parts.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parts.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parts.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-parts.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "2c77af63f13b573f"
+  },
+  "problems": []
+}

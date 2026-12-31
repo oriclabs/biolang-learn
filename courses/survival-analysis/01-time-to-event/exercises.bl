@@ -1,0 +1,14 @@
+let stays = read_csv("data/hospital_stays.csv")
+
+# 1. Which share of the patients is censored in each type of hospital?
+let shares = ["private", "public", "teaching"] |> map(|t| {
+    let own = stays |> filter(|r| r.hospital_type == t)
+    f"{t} {100 - 100 * mean(own["discharged"]):.0f} percent"
+}) |> collect()
+println(f"1. {join(shares, ", ")}")
+
+# 2. How many patients are known to have stayed longer than 30 days?
+println(f"2. {nrow(stays |> filter(|r| r.time > 30))}")
+
+# 3. For how many patients do we not know whether they stayed longer than 30 days?
+println(f"3. {nrow(stays |> filter(|r| r.time < 30 && r.discharged == 0))}")

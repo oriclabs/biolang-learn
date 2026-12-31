@@ -1,0 +1,249 @@
+{
+  "schema": 3,
+  "id": "survival-analysis-survival-curves",
+  "type": "lesson",
+  "title": "How many are still there? Kaplan-Meier curves",
+  "summary": "The curve of those still in hospital: how it is computed, how to read its median and its range, what to count below it, and how to draw one for each group.",
+  "category": "Statistics",
+  "tags": [
+    "Survival analysis",
+    "Kaplan-Meier",
+    "Median survival",
+    "Censoring"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "The lesson about time-to-event data"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "survival-analysis",
+    "title": "Survival analysis, with every number checked",
+    "order": 2
+  },
+  "source": {
+    "title": "Survival analysis: Kaplan-Meier survival curves",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-survival-analysis/materials/04-survival-curves.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/hospital_stays.csv",
+      "title": "Stays of 210 patients in hospital",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "bytes": 4789,
+      "sha256": "a4150a49eccb53ef9dc9032eb500cb782e3a452a5dfa846505695fe26145ee71"
+    },
+    {
+      "path": "data/parts.csv",
+      "title": "Weeks until 68 machine parts of two makers failed",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/parts.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/parts.csv",
+      "bytes": 477,
+      "sha256": "0e4f0f6037fe6cba9cfc026bc6bf852992a37652c560ea0eb6e3a8f727cabf56"
+    },
+    {
+      "path": "data/leaves.csv",
+      "title": "Days until the leaves of a branch fell",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/leaves.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/leaves.csv",
+      "bytes": 203,
+      "sha256": "46e6cf81ab2c3fb6c4711c3ecdcfceb533e476abf08ea27aa22f9873dbcc289a"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "survival and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the survival package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "pandas and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Survival curve",
+        "survival_curve(\"Surv(time, event) ~ group\", rows)",
+        "survfit(Surv(time, event) ~ group, rows)",
+        "steps_of() in the program"
+      ],
+      [
+        "Median with its range",
+        "survival_median(\"Surv(time, event) ~ group\", rows)",
+        "summary(survfit(…))$table",
+        "medians() in the program"
+      ],
+      [
+        "The chart",
+        "kaplan_meier(rows, {group: \"group\"})",
+        "ggsurvplot() of survminer, or curves() in the program",
+        "curves() in the program"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "medians.csv",
+      "rows": "groups",
+      "what": "Median times of all the groups",
+      "columns": [
+        "n",
+        "events",
+        "median",
+        "lower",
+        "upper"
+      ]
+    },
+    {
+      "file": "parts.csv",
+      "rows": "weeks",
+      "what": "The curves of the two makers, at each week with a failure",
+      "columns": [
+        "at_risk",
+        "events",
+        "survival",
+        "std_error",
+        "lower",
+        "upper"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "stay.svg",
+      "what": "Probability of remaining in hospital",
+      "step": "How is the curve computed?",
+      "references": {
+        "ggplot2": "stay.svg",
+        "pandas-scipy": "stay.svg"
+      }
+    },
+    {
+      "file": "stay_counts.svg",
+      "what": "The curve with its median and counts",
+      "step": "How many does each part of the curve rest on?",
+      "references": {
+        "ggplot2": "stay_counts.svg",
+        "pandas-scipy": "stay_counts.svg"
+      }
+    },
+    {
+      "file": "surgery.svg",
+      "what": "With and without surgery",
+      "step": "Do patients with surgery stay longer?",
+      "references": {
+        "ggplot2": "surgery.svg",
+        "pandas-scipy": "surgery.svg"
+      }
+    },
+    {
+      "file": "sex.svg",
+      "what": "Men and women",
+      "step": "Do men and women differ?",
+      "references": {
+        "ggplot2": "sex.svg",
+        "pandas-scipy": "sex.svg"
+      }
+    },
+    {
+      "file": "both.svg",
+      "what": "Four groups",
+      "step": "What about both at once?",
+      "references": {
+        "ggplot2": "both.svg",
+        "pandas-scipy": "both.svg"
+      }
+    },
+    {
+      "file": "parts.svg",
+      "what": "Parts of two makers",
+      "step": "Which maker's parts last longer?",
+      "references": {
+        "ggplot2": "parts.svg",
+        "pandas-scipy": "parts.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "group": "Group",
+    "n": "Number",
+    "events": "Events",
+    "median": "Median",
+    "lower": "From",
+    "upper": "To",
+    "step": "Maker and week",
+    "at_risk": "At risk",
+    "survival": "Survival",
+    "std_error": "Standard error",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "19",
+      "21",
+      "4 weeks",
+      "30"
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+# Three curves or more.
+
+let read = |file, event| read_csv(file) |> mutate("event", |r| r[event])
+# The curves of the groups in the column "group", with ranges, medians and what is counted below them.
+let curves = |rows, options, file| write_text(file, kaplan_meier(rows, {group: "group", interval: "log", median: true, title: "", xlabel: "days", width: 560, ...options}))
+let test_row = |what, t| {test: what, chi2: t.chi2, df: t.df, p: t.p_value}
+let group_rows = |what, t| t.groups |> map(|g| {group: what + ": " + str(g.group), n: g.n, observed: g.observed, expected: g.expected}) |> collect()
+
+# Does the type of hospital matter?
+let stays = read("data/hospital_stays.csv", "discharged") |> arrange("hospital_type")
+curves(stays, {group: "hospital_type", height: 480, ylabel: "probability of remaining in hospital"}, "types.svg")
+let types = survival_median("Surv(time, discharged) ~ hospital_type", stays)
+println(types)
+let test = log_rank_test("Surv(time, discharged) ~ hospital_type", stays)
+println(test)
+
+# Which of the types differ?
+let pairs = pairwise_log_rank("Surv(time, discharged) ~ hospital_type", stays, {method: "holm"})
+println(pairs)
+
+# And three kinds of fruit?
+let bowl = read("data/fruit_bowl_2.csv", "gone_off") |> arrange("fruit")
+curves(bowl, {group: "fruit", palette: ["#3c8c2e", "#d18f00", "#c04a00"], ylabel: "still good"}, "fruit.svg")
+let kinds = log_rank_test("Surv(time, gone_off) ~ fruit", bowl)
+println(kinds)
+
+# What if you had compared the pairs anyway?
+let forbidden = pairwise_log_rank("Surv(time, gone_off) ~ fruit", bowl)
+println(forbidden)
+let rows = |what, p| p |> map(|r| {pair: f"{what}: {r.group_a} and {r.group_b}", chi2: r.chi2, p: r.p_value, p_adjusted: r.p_adjusted}) |> collect()
+write_csv(types, "medians.csv")
+write_csv(table([test_row("hospitals", test), test_row("fruit", kinds)]), "tests.csv")
+write_csv(table(group_rows("hospitals", test) + group_rows("fruit", kinds)), "groups.csv")
+write_csv(concat(rows("hospitals", pairs), rows("fruit", forbidden)) |> table(), "pairs.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["private: median", types["median"][0], "5.75"],
+    ["private: from", types["lower"][0], "3.5"],
+    ["private: to", types["upper"][0], "8.0"],
+    ["public: median", types["median"][1], "10.50"],
+    ["public: from", types["lower"][1], "6.5"],
+    ["public: to", types["upper"][1], "13.5"],
+    ["teaching: median", types["median"][2], "9.50"],
+    ["teaching: from", types["lower"][2], "7.0"],
+    ["teaching: to", types["upper"][2], "14.5"],
+    ["private: expected", test.groups["expected"][0], "48.6"],
+    ["public: expected", test.groups["expected"][1], "66.8"],
+    ["teaching: expected", test.groups["expected"][2], "73.6"],
+    ["hospitals: chi2", test.chi2, "7.9"],
+    ["hospitals: p", test.p_value, "0.02"],
+    ["private and public", pairs["p_adjusted"][0], "0.046"],
+    ["private and teaching", pairs["p_adjusted"][1], "0.044"],
+    ["public and teaching", pairs["p_adjusted"][2], "0.815"],
+    ["apples: expected", kinds.groups["expected"][0], "7.77"],
+    ["bananas: expected", kinds.groups["expected"][1], "6.66"],
+    ["oranges: expected", kinds.groups["expected"][2], "6.57"],
+    ["fruit: chi2", kinds.chi2, "5.8"],
+    ["fruit: p", kinds.p_value, "0.06"],
+    ["apples and bananas", forbidden["p_adjusted"][0], "0.092"],
+    ["apples and oranges", forbidden["p_adjusted"][1], "0.235"],
+    ["bananas and oranges", forbidden["p_adjusted"][2], "0.195"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

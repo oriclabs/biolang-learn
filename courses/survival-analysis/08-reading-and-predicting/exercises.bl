@@ -1,0 +1,14 @@
+let stays = read_csv("data/hospital_stays.csv")
+let model = "Surv(time, discharged) ~ age + surgery + weekend_admission"
+
+# 1. How likely is a patient of 40, without surgery and admitted on a weekday, to be home after 10 days?
+let young = table({age: [40], surgery: [0], weekend_admission: [0]})
+println(f"1. {100 - 100 * cox_curves(model, stays, young, {times: [10]})["survival"][0]:.0f} percent")
+
+# 2. What is the median stay of the same patient with surgery?
+println(f"2. {cox_predict(model, stays, young |> mutate("surgery", [1]))["median"][0]} days")
+
+# 3. How far does the model without the interaction differ for the patient of 70 with surgery, on day 20?
+let old = table({age: [70], surgery: [1], weekend_admission: [0]})
+let both = [model, "Surv(time, discharged) ~ age * surgery + weekend_admission"] |> map(|f| cox_curves(f, stays, old, {times: [20]})["survival"][0]) |> collect()
+println(f"3. {both[0]:.2f} without the interaction, {both[1]:.2f} with it")

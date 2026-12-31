@@ -1,0 +1,10 @@
+# 1. Do the parts of the two makers in parts.csv differ?
+let parts = read_csv("data/parts.csv")
+let t = log_rank_test("Surv(time, failed) ~ manufacturer", parts)
+println(f"1. chi-square {t.chi2:.2f}, p = {t.p_value:.2f}: no evidence of a difference")
+
+# 2. Does it matter for the length of the stay whether a patient is admitted at a weekend?
+let stays = read_csv("data/hospital_stays.csv")
+let w = log_rank_test("Surv(time, discharged) ~ weekend_admission", stays)
+let m = survival_median("Surv(time, discharged) ~ weekend_admission", stays)["median"]
+println(f"2. medians {m[0]} days and {m[1]} days at a weekend, p = {w.p_value:.3f}")
