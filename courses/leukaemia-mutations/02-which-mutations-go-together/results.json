@@ -1,0 +1,223 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "21c5cdde4feb7012",
+      "seconds": 0.1,
+      "output": "{both: 4, neither: 176, odds_ratio: 55.23228867447145, one: 13, p: 0.00015415860179615587, pair: ASXL1 + RUNX1}\nTable: 10 rows x 8 cols\n pair          | both  | one   | neither | odds_ratio         | p                      | p_adjusted          | tends   \n <str>         | <int> | <int> | <int>   | <dbl>              | <dbl>                  | <dbl>               | <str>   \n --------------+-------+-------+---------+--------------------+------------------------+---------------------+---------\n ASXL1 + RUNX1 | 4     | 13    | 176     | 55.23228867447145  | 0.00015415860179615587 | 0.04030636388963162 | together\n IDH2 + RUNX1  | 7     | 22    | 164     | 9.590596919082447  | 0.00028099284198057433 | 0.04030636388963162 | together\n ASXL1 + IDH2  | 4     | 17    | 172     | 41.075597209540014 | 0.0004030636388963163  | 0.04030636388963162 | together\n FLT3 + NPM1   | 17    | 51    | 125     | 3.76316045015648   | 0.0009929836209499002  | 0.06271191237843335 | together\n DNMT3A + SMC3 | 6     | 43    | 144     | 20.188276302282297 | 0.001045198539640556   | 0.06271191237843335 | together\n DNMT3A + NPM1 | 16    | 49    | 128     | 3.7331400111569466 | 0.0014582860626249313  | 0.07291430313124657 | together\n DNMT3A + IDH1 | 10    | 46    | 137     | 4.46220079011506   | 0.0033807042859201482  | 0.14488732653943495 | together\n ASXL1 + TTN   | 2     | 7     | 184     | 28.460647633494357 | 0.007760765770687282   | 0.24317943307876916 | together\n PHF6 + RUNX1  | 3     | 16    | 174     | 12.967004708743081 | 0.008105981102625639   | 0.24317943307876916 | together\n RUNX1 + TTN   | 3     | 16    | 174     | 12.967004708743081 | 0.008105981102625639   | 0.24317943307876916 | together\n\n16 of 300 pairs have a p-value below 0.05, 3 after adjusting\nTable: 11 rows x 2 cols\n spot       | variants\n <str>      | <int>   \n -----------+---------\n NPM1 288   | 30      \n DNMT3A 882 | 27      \n IDH1 132   | 18      \n IDH2 140   | 17      \n FLT3 835   | 14      \n FLT3 599   | 10      \n U2AF1 34   | 7       \n NRAS 61    | 6       \n KIT 816    | 5       \n NRAS 13    | 5       \n RUNX1 174  | 5       \n\nTable: 5 rows x 4 cols\n number          | computed           | printed   | percent             \n <str>           | <dbl>              | <str>     | <dbl>               \n ----------------+--------------------+-----------+---------------------\n ASXL1 and RUNX1 | 55.23228867447145  | 55.215541 | 0.030331450472331767\n IDH2 and RUNX1  | 9.590596919082447  | 9.590877  | 0.002920284740948187\n ASXL1 and IDH2  | 41.075597209540014 | 41.077327 | 0.004211058962000358\n FLT3 and NPM1   | 3.76316045015648   | 3.763161  | 1.461e-5            \n DNMT3A and SMC3 | 20.188276302282297 | 20.177713 | 0.05235133576484419 \n\nTable: 20 rows x 4 cols\n number                   | computed               | printed      | agrees\n <str>                    | <dbl>                  | <str>        | <bool>\n -------------------------+------------------------+--------------+-------\n ASXL1 and RUNX1: p       | 0.00015415860179615587 | 0.0001541586 | true  \n ASXL1 and RUNX1: both    | 4                      | 4            | true  \n ASXL1 and RUNX1: neither | 176                    | 176          | true  \n IDH2 and RUNX1: p        | 0.00028099284198057433 | 0.0002809928 | true  \n IDH2 and RUNX1: both     | 7                      | 7            | true  \n IDH2 and RUNX1: neither  | 164                    | 164          | true  \n ASXL1 and IDH2: p        | 0.0004030636388963163  | 0.0004030636 | true  \n ASXL1 and IDH2: both     | 4                      | 4            | true  \n ASXL1 and IDH2: neither  | 172                    | 172          | true  \n FLT3 and NPM1: p         | 0.0009929836209499002  | 0.0009929836 | true  \n FLT3 and NPM1: both      | 17                     | 17           | true  \n FLT3 and NPM1: neither   | 125                    | 125          | true  \n DNMT3A and SMC3: p       | 0.001045198539640556   | 0.0010451985 | true  \n DNMT3A and SMC3: both    | 6                      | 6            | true  \n DNMT3A and SMC3: neither | 144                    | 144          | true  \n pairs tested             | 300                    | 300          | true  \n DNMT3A at 882            | 27                     | 27           | true  \n IDH1 at 132              | 18                     | 18           | true  \n IDH2 at 140              | 17                     | 17           | true  \n FLT3 at 835              | 14                     | 14           | true  \n\n20 of 20 as printed in the guide",
+      "tables": "edc138e65b4bf1a8"
+    },
+    "maftools": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.30.0",
+      "system": "win32 x64",
+      "inputs": "6ba856100e0cd89e",
+      "seconds": 5.9,
+      "output": "gene1 gene2       pValue oddsRatio  00 01 11 10        pAdj        Event\n1 ASXL1 RUNX1 0.0001541586  55.21554 176 12  4  1 0.003568486 Co_Occurence\n           pair event_ratio\n1 ASXL1 + RUNX1        4/13\n             pair both one neither odds_ratio            p p_adjusted    tends\n1   ASXL1 + RUNX1    4  13     176  55.215541 0.0001541586 0.04030636 together\n2    IDH2 + RUNX1    7  22     164   9.590877 0.0002809928 0.04030636 together\n3    ASXL1 + IDH2    4  17     172  41.077327 0.0004030636 0.04030636 together\n4     FLT3 + NPM1   17  51     125   3.763161 0.0009929836 0.06271191 together\n5   DNMT3A + SMC3    6  43     144  20.177713 0.0010451985 0.06271191 together\n6   DNMT3A + NPM1   16  49     128   3.733141 0.0014582861 0.07291430 together\n7   DNMT3A + IDH1   10  46     137   4.462201 0.0033807043 0.14488733 together\n8     ASXL1 + TTN    2   7     184  28.459418 0.0077607658 0.24317943 together\n9    PHF6 + RUNX1    3  16     174  12.967042 0.0081059811 0.24317943 together\n10    RUNX1 + TTN    3  16     174  12.967042 0.0081059811 0.24317943 together\n11    FLT3 + TP53    0  67     126   0.000000 0.0125113481 0.34121858    apart\n12 PTPN11 + STAG2    2  11     180  12.391225 0.0263964643 0.64092242 together\n13    IDH2 + NPM1    0  53     140   0.000000 0.0277733049 0.64092242    apart\n14    IDH2 + KRAS    3  22     168   5.832674 0.0382620610 0.81990131 together\n15     PHF6 + WT1    2  14     177   8.623360 0.0463612252 0.89866602 together\n16  NPM1 + PTPN11    4  34     155   4.230142 0.0479288542 0.89866602 together\n           spot variants\n875    NPM1 288       30\n394  DNMT3A 882       27\n626    IDH1 132       18\n627    IDH2 140       17\n511    FLT3 835       14\n505    FLT3 599       10\n1410   U2AF1 34        7\n882     NRAS 61        6\n696     KIT 816        5\n881     NRAS 13        5\n1118  RUNX1 174        5\n     HGNC refseq.ID protein.ID aa.length\n   <char>    <char>     <char>     <num>\n1: DNMT3A NM_022552  NP_072046       912\n2: DNMT3A NM_153759  NP_715640       723\n3: DNMT3A NM_175629  NP_783328       912\n[1] 55.23228867 55.21554059",
+      "tables": "c9597109fbce7cc3"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "7391c7ed96536b0a",
+      "seconds": 2.1,
+      "output": "{'pair': 'ASXL1 + RUNX1', 'both': 4, 'one': 13, 'neither': 176, 'odds_ratio': 55.23228867446842, 'p': np.float64(0.00015415860179615595)}\n               pair  both  one  ...         p  p_adjusted     tends\n216   ASXL1 + RUNX1     4   13  ...  0.000154    0.040306  together\n18     IDH2 + RUNX1     7   22  ...  0.000281    0.040306  together\n213    ASXL1 + IDH2     4   17  ...  0.000403    0.040306  together\n1       FLT3 + NPM1    17   51  ...  0.000993    0.062712  together\n106   DNMT3A + SMC3     6   43  ...  0.001045    0.062712  together\n2     DNMT3A + NPM1    16   49  ...  0.001458    0.072914  together\n7     DNMT3A + IDH1    10   46  ...  0.003381    0.144887  together\n229     ASXL1 + TTN     2    7  ...  0.007761    0.243179  together\n126    PHF6 + RUNX1     3   16  ...  0.008106    0.243179  together\n177     RUNX1 + TTN     3   16  ...  0.008106    0.243179  together\n21      FLT3 + TP53     0   67  ...  0.012511    0.341219     apart\n164  PTPN11 + STAG2     2   11  ...  0.026396    0.640922  together\n5       IDH2 + NPM1     0   53  ...  0.027773    0.640922     apart\n81      IDH2 + KRAS     3   22  ...  0.038262    0.819901  together\n130      PHF6 + WT1     2   14  ...  0.046361    0.898666  together\n57    NPM1 + PTPN11     4   34  ...  0.047929    0.898666  together\n\n[16 rows x 8 columns]\n          spot  variants\n0     NPM1 288        30\n1   DNMT3A 882        27\n2     IDH1 132        18\n3     IDH2 140        17\n4     FLT3 835        14\n5     FLT3 599        10\n6     U2AF1 34         7\n7      NRAS 61         6\n8      KIT 816         5\n9      NRAS 13         5\n10   RUNX1 174         5\n55.23228867446842",
+      "tables": "94f3385c617459a0"
+    }
+  },
+  "comparisons": {
+    "maftools": [
+      {
+        "table": "pairs.csv",
+        "column": "both",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "one",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "neither",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "odds_ratio",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0.000029249486044754273,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 1.1575407026494197e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p_adjusted",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 1.9522202056800048e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "tends",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "spots.csv",
+        "column": "variants",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "pairs.csv",
+        "column": "both",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "one",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "neither",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "odds_ratio",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 1.1668771175185881e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 9.067590346024012e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p_adjusted",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": 1.2050766340608866e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "tends",
+        "rows": 16,
+        "same": 16,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "spots.csv",
+        "column": "variants",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "pairs.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pairs.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-pairs.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-pairs.svg"
+      }
+    },
+    "dnmt3a.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dnmt3a.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-dnmt3a.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-dnmt3a.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "d51c52b956dfcd82"
+  },
+  "problems": []
+}

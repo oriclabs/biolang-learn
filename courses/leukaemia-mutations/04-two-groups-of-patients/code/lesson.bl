@@ -1,0 +1,169 @@
+# Two groups of patients: leukaemia at first and after it came back, and the types of leukaemia.
+
+# How many patients are in each group?
+let first = read_maf("data/APL_primary.maf.gz")
+let second = read_maf("data/APL_relapse.maf.gz")
+let names_1 = unique(first["Tumor_Sample_Barcode"])
+let names_2 = unique(second["Tumor_Sample_Barcode"])
+println(f"{len(names_1)} patients at first, {len(names_2)} after a relapse")
+
+# Which genes differ between the two groups?
+# The kinds of variants that change the protein.
+let changing = ["Frame_Shift_Del", "Frame_Shift_Ins", "In_Frame_Del", "In_Frame_Ins", "Missense_Mutation", "Nonsense_Mutation", "Nonstop_Mutation", "Splice_Site", "Translation_Start_Site"]
+let altering = |rows| rows |> filter(|r| contains(changing, r.Variant_Classification)) |> collect()
+# In how many patients each gene is changed.
+let count_genes = |rows| {
+    let counts = {}
+    for g in unique(rows["Hugo_Symbol"]) { counts[g] = len(unique((rows |> filter(|r| r.Hugo_Symbol == g) |> collect())["Tumor_Sample_Barcode"])) }
+    counts
+}
+let count_1 = count_genes(altering(first))
+let count_2 = count_genes(altering(second))
+let genes = unique(concat(keys(count_1), keys(count_2))) |> filter(|g| (count_1[g] ?? 0) >= 5 || (count_2[g] ?? 0) >= 5) |> collect()
+let test_gene = |g| {
+    let a = count_1[g] ?? 0
+    let b = count_2[g] ?? 0
+    let f = fisher_exact(a, len(names_1) - a, b, len(names_2) - b)
+    {gene: g, primary: a, relapse: b, odds_ratio: f.conditional_odds_ratio, lower: f.conditional_confidence_lower, upper: f.conditional_confidence_upper, p: f.p_value}
+}
+let tested = genes |> map(test_gene) |> collect() |> table() |> arrange("p")
+let compared = tested |> mutate("p_adjusted", p_adjust(tested["p"], "BH"))
+println(compared)
+write_csv(compared, "relapse.csv")
+# A ratio of 0 has no place on a logarithmic axis, so RARA is left out of the picture.
+write_text("relapse.svg", forest_plot(compared |> filter(|r| r.odds_ratio > 0), {label: "gene", estimate: "odds_ratio", lower: "lower", upper: "upper", scale: "log", title: ""}))
+let shares = compared |> flat_map(|r| [{gene: r.gene, group: "primary", percent: 100 * r.primary / len(names_1)}, {gene: r.gene, group: "relapse", percent: 100 * r.relapse / len(names_2)}]) |> table()
+save_svg(layered_plot(shares, {x: "gene", y: "percent", xlabel: "", ylabel: "percent of patients", x_levels: compared["gene"], fill_by: "group", palette: ["#2a78d6", "#eb6834"], width: 620, height: 340, layers: [{geom: "col", position: "dodge"}]}), "shares.svg")
+
+# Does a type of leukaemia have its own mutations?
+let everything = read_maf("data/tcga_laml.maf.gz")
+let maf = everything |> filter(|r| contains(changing, r.Variant_Classification)) |> collect()
+let patients = unique(everything["Tumor_Sample_Barcode"])
+let type_of = {}
+for r in read_tsv("data/tcga_laml_annot.tsv") { type_of[r.Tumor_Sample_Barcode] = r.FAB_classification }
+# The type of one patient is not known.
+let known = patients |> map(|p| type_of[p]) |> filter(|t| t != nil) |> collect()
+let types = sort(unique(known))
+let size = frequencies(known)
+println(size)
+let who = maf |> group_by("Hugo_Symbol") |> summarize(|gene, rows| {gene: gene, patients: unique(rows["Tumor_Sample_Barcode"])}) |> filter(|r| len(r.patients) > 5) |> collect()
+let test_type = |g, t| {
+    let inside = count_if(g.patients, |p| type_of[p] == t)
+    let outside = len(g.patients) - inside
+    let f = fisher_exact(inside, size[t] - inside, outside, len(patients) - size[t] - outside)
+    {what: f"{g.gene} {t}", gene: g.gene, type: t, inside: inside, outside: outside, odds_ratio: f.conditional_odds_ratio, p: f.p_value}
+}
+let tests = who |> flat_map(|g| types |> map(|t| test_type(g, t)) |> collect()) |> table() |> arrange("p")
+let by_type = tests |> mutate("p_adjusted", p_adjust(tests["p"], "BH"))
+let found = by_type |> filter(|r| r.p < 0.05) |> collect()
+println(f"{nrow(tests)} tests of {len(who)} genes")
+println(found |> select("gene", "type", "inside", "outside", "odds_ratio", "p", "p_adjusted"))
+write_csv(found |> select("what", "inside", "outside", "odds_ratio", "p", "p_adjusted"), "types.csv")
+let bars = found |> flat_map(|r| [{what: r.what, group: "in this type", percent: 100 * r.inside / size[r.type]}, {what: r.what, group: "in all others", percent: 100 * r.outside / (len(patients) - size[r.type])}]) |> table()
+save_svg(layered_plot(bars, {x: "what", y: "percent", xlabel: "", ylabel: "percent of patients", x_levels: found["what"], x_tick_angle: 45, x_tick_hjust: 1, fill_by: "group", palette: ["#b8b8b8", "#2a78d6"], width: 620, height: 360, layers: [{geom: "col", position: "dodge"}]}), "types.svg")
+let of = |gene| (compared |> filter(|r| r.gene == gene) |> collect())[0]
+let in_type = |what| (by_type |> filter(|r| r.what == what) |> collect())[0]
+
+# Why do the odds ratios differ a little?
+let close = table([
+    {number: "PML", computed: of("PML").odds_ratio, printed: "0.03537381"},
+    {number: "RUNX1", computed: of("RUNX1").odds_ratio, printed: "0.08740567"},
+    {number: "FLT3", computed: of("FLT3").odds_ratio, printed: "3.56086275"},
+    {number: "ARID1B", computed: of("ARID1B").odds_ratio, printed: "0.26480490"},
+    {number: "WT1", computed: of("WT1").odds_ratio, printed: "0.60619329"},
+    {number: "KRAS", computed: of("KRAS").odds_ratio, printed: "2.88486293"},
+    {number: "NRAS", computed: of("NRAS").odds_ratio, printed: "1.85209500"},
+    {number: "ARID1A", computed: of("ARID1A").odds_ratio, printed: "0.80869223"},
+    {number: "IDH1 in M1", computed: in_type("IDH1 M1").odds_ratio, printed: "6.670592"},
+    {number: "DNMT3A in M5", computed: in_type("DNMT3A M5").odds_ratio, printed: "3.941207"},
+    {number: "CEBPA in M2", computed: in_type("CEBPA M2").odds_ratio, printed: "4.463237"},
+    {number: "RUNX1 in M0", computed: in_type("RUNX1 M0").odds_ratio, printed: "5.216902"},
+    {number: "NPM1 in M5", computed: in_type("NPM1 M5").odds_ratio, printed: "3.293201"},
+    {number: "DNMT3A in M3", computed: in_type("DNMT3A M3").odds_ratio, printed: "0.133827"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+write_csv(close, "close.csv")
+
+# Are these the numbers of the maftools guide?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["primary: patients", len(names_1), "124"],
+    ["relapse: patients", len(names_2), "58"],
+    ["PML: primary", of("PML").primary, "1"],
+    ["PML: relapse", of("PML").relapse, "11"],
+    ["PML: p", of("PML").p, "1.529935e-05"],
+    ["PML: adjusted p", of("PML").p_adjusted, "0.0001376942"],
+    ["RARA: primary", of("RARA").primary, "0"],
+    ["RARA: relapse", of("RARA").relapse, "7"],
+    ["RARA: p", of("RARA").p, "2.574810e-04"],
+    ["RARA: adjusted p", of("RARA").p_adjusted, "0.0011586643"],
+    ["RUNX1: primary", of("RUNX1").primary, "1"],
+    ["RUNX1: relapse", of("RUNX1").relapse, "5"],
+    ["RUNX1: p", of("RUNX1").p, "1.310500e-02"],
+    ["RUNX1: adjusted p", of("RUNX1").p_adjusted, "0.0393149868"],
+    ["FLT3: primary", of("FLT3").primary, "26"],
+    ["FLT3: relapse", of("FLT3").relapse, "4"],
+    ["FLT3: p", of("FLT3").p, "1.812779e-02"],
+    ["FLT3: adjusted p", of("FLT3").p_adjusted, "0.0407875250"],
+    ["ARID1B: primary", of("ARID1B").primary, "5"],
+    ["ARID1B: relapse", of("ARID1B").relapse, "8"],
+    ["ARID1B: p", of("ARID1B").p, "2.758396e-02"],
+    ["ARID1B: adjusted p", of("ARID1B").p_adjusted, "0.0496511201"],
+    ["WT1: primary", of("WT1").primary, "20"],
+    ["WT1: relapse", of("WT1").relapse, "14"],
+    ["WT1: p", of("WT1").p, "2.229087e-01"],
+    ["WT1: adjusted p", of("WT1").p_adjusted, "0.3343630535"],
+    ["KRAS: primary", of("KRAS").primary, "6"],
+    ["KRAS: relapse", of("KRAS").relapse, "1"],
+    ["KRAS: p", of("KRAS").p, "4.334067e-01"],
+    ["KRAS: adjusted p", of("KRAS").p_adjusted, "0.4897762916"],
+    ["NRAS: primary", of("NRAS").primary, "15"],
+    ["NRAS: relapse", of("NRAS").relapse, "4"],
+    ["NRAS: p", of("NRAS").p, "4.353567e-01"],
+    ["NRAS: adjusted p", of("NRAS").p_adjusted, "0.4897762916"],
+    ["ARID1A: primary", of("ARID1A").primary, "7"],
+    ["ARID1A: relapse", of("ARID1A").relapse, "4"],
+    ["ARID1A: p", of("ARID1A").p, "7.457274e-01"],
+    ["ARID1A: adjusted p", of("ARID1A").p_adjusted, "0.7457273717"],
+    ["IDH1 in M1: with", in_type("IDH1 M1").inside, "11"],
+    ["IDH1 in M1: others", in_type("IDH1 M1").outside, "7"],
+    ["IDH1 in M1: p", in_type("IDH1 M1").p, "0.0002597371"],
+    ["IDH1 in M1: adjusted p", in_type("IDH1 M1").p_adjusted, "0.0308575"],
+    ["TP53 in M7: with", in_type("TP53 M7").inside, "3"],
+    ["TP53 in M7: others", in_type("TP53 M7").outside, "12"],
+    ["TP53 in M7: p", in_type("TP53 M7").p, "0.0003857187"],
+    ["TP53 in M7: adjusted p", in_type("TP53 M7").p_adjusted, "0.0308575"],
+    ["DNMT3A in M5: with", in_type("DNMT3A M5").inside, "10"],
+    ["DNMT3A in M5: others", in_type("DNMT3A M5").outside, "38"],
+    ["DNMT3A in M5: p", in_type("DNMT3A M5").p, "0.0089427384"],
+    ["DNMT3A in M5: adjusted p", in_type("DNMT3A M5").p_adjusted, "0.3757978"],
+    ["CEBPA in M2: with", in_type("CEBPA M2").inside, "7"],
+    ["CEBPA in M2: others", in_type("CEBPA M2").outside, "6"],
+    ["CEBPA in M2: p", in_type("CEBPA M2").p, "0.0117352110"],
+    ["CEBPA in M2: adjusted p", in_type("CEBPA M2").p_adjusted, "0.3757978"],
+    ["RUNX1 in M0: with", in_type("RUNX1 M0").inside, "5"],
+    ["RUNX1 in M0: others", in_type("RUNX1 M0").outside, "11"],
+    ["RUNX1 in M0: p", in_type("RUNX1 M0").p, "0.0117436825"],
+    ["RUNX1 in M0: adjusted p", in_type("RUNX1 M0").p_adjusted, "0.3757978"],
+    ["NPM1 in M5: with", in_type("NPM1 M5").inside, "7"],
+    ["NPM1 in M5: others", in_type("NPM1 M5").outside, "26"],
+    ["NPM1 in M5: p", in_type("NPM1 M5").p, "0.0248582372"],
+    ["NPM1 in M5: adjusted p", in_type("NPM1 M5").p_adjusted, "0.5880102"],
+    ["NPM1 in M3: with", in_type("NPM1 M3").inside, "0"],
+    ["NPM1 in M3: others", in_type("NPM1 M3").outside, "33"],
+    ["NPM1 in M3: p", in_type("NPM1 M3").p, "0.0278630823"],
+    ["NPM1 in M3: adjusted p", in_type("NPM1 M3").p_adjusted, "0.5880102"],
+    ["DNMT3A in M3: with", in_type("DNMT3A M3").inside, "1"],
+    ["DNMT3A in M3: others", in_type("DNMT3A M3").outside, "47"],
+    ["DNMT3A in M3: p", in_type("DNMT3A M3").p, "0.0294005111"],
+    ["DNMT3A in M3: adjusted p", in_type("DNMT3A M3").p_adjusted, "0.5880102"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the guide")

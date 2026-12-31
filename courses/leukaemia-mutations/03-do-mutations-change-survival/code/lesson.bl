@@ -1,0 +1,119 @@
+# Do mutations change survival? 182 patients with leukaemia who were followed.
+
+# The curves of the groups in the column "group", with ranges, medians and what is counted below them.
+let curves = |rows, options, file| write_text(file, kaplan_meier(rows, {group: "group", interval: "log", median: true, title: "", xlabel: "days", width: 560, ...options}))
+
+# Who was followed, and for how long?
+let everything = read_maf("data/tcga_laml.maf.gz")
+# The kinds of variants that change the protein.
+let changing = ["Frame_Shift_Del", "Frame_Shift_Ins", "In_Frame_Del", "In_Frame_Ins", "Missense_Mutation", "Nonsense_Mutation", "Nonstop_Mutation", "Splice_Site", "Translation_Start_Site"]
+let maf = everything |> filter(|r| contains(changing, r.Variant_Classification)) |> collect()
+let patients = unique(everything["Tumor_Sample_Barcode"])
+# The days of follow-up, and 1 for patients who died. A few have no time and are left out.
+let clinical = read_tsv("data/tcga_laml_annot.tsv")
+let followed = clinical |> filter(|r| contains(patients, r.Tumor_Sample_Barcode) && r.days_to_last_followup >= 0) |> map(|r| {patient: r.Tumor_Sample_Barcode, time: float(r.days_to_last_followup), event: r.Overall_Survival_Status}) |> collect() |> table()
+println(f"{nrow(followed)} of {len(patients)} patients have a time; {sum(followed["event"])} died")
+
+# Do patients with a changed DNMT3A live as long?
+# Genes by the number of patients who have them changed.
+let by_gene = maf |> group_by("Hugo_Symbol") |> summarize(|gene, rows| {gene: gene, variants: nrow(rows), patients: len(unique(rows["Tumor_Sample_Barcode"]))})
+let genes = by_gene |> mutate("order", |r| 0 - 1000 * r.patients - r.variants) |> arrange("order")
+let who = {}
+for r in by_gene { who[r.gene] = set((maf |> filter(|x| x.Hugo_Symbol == r.gene) |> collect())["Tumor_Sample_Barcode"]) }
+let split_by = |group| followed |> mutate("group", |r| if contains(group, r.patient) then "changed" else "unchanged") |> arrange("group")
+let compare = |group| {
+    let rows = split_by(group)
+    let m = survival_median("Surv(time, event) ~ group", rows)
+    let half = |g| (m |> filter(|r| r.group == g) |> collect())[0]
+    let cox = cox_ph("Surv(time, event) ~ x", rows |> mutate("x", |r| if r.group == "changed" then 1 else 0))
+    {changed: half("changed"), unchanged: half("unchanged"), p: log_rank_test("Surv(time, event) ~ group", rows).p_value, hazard_ratio: cox.hazard_ratios[0], lower: cox.hazard_ratio_lower[0], upper: cox.hazard_ratio_upper[0]}
+}
+let one = compare(who["DNMT3A"])
+println(f"median {one.changed.median} days with the change and {one.unchanged.median} without, p {one.p:.4f}, hazard ratio {one.hazard_ratio:.2f}")
+curves(split_by(who["DNMT3A"]), {}, "dnmt3a.svg")
+
+# What about two changes in the same patient?
+let top = (genes |> take(20))["gene"]
+let pair_row = |a, b| {
+    let both = intersection(who[a], who[b])
+    if len(both) < 5 then nil else {
+        let c = compare(both)
+        {pair: join(sort([a, b]), " + "), changed: c.changed.n, unchanged: c.unchanged.n, hazard_ratio: c.hazard_ratio, lower: c.lower, upper: c.upper, p: c.p}
+    }
+}
+let pairs = range(0, 20) |> flat_map(|i| range(0, i) |> map(|j| pair_row(top[j], top[i])) |> collect()) |> filter(|r| r != nil) |> collect() |> table() |> arrange("p")
+let adjusted = pairs |> mutate("p_adjusted", p_adjust(pairs["p"], "BH"))
+println(adjusted)
+write_csv(adjusted, "pairs.csv")
+write_text("pairs.svg", forest_plot(pairs, {label: "pair", estimate: "hazard_ratio", lower: "lower", upper: "upper", scale: "log", title: ""}))
+
+# How do patients with both FLT3 and DNMT3A fare?
+let both = intersection(who["FLT3"], who["DNMT3A"])
+let two = compare(both)
+println(f"median {two.changed.median} days with both and {two.unchanged.median} for the others")
+curves(split_by(both), {}, "both.svg")
+let row_of = |what, c, g| {group: f"{what}: {g}", n: c[g].n, events: c[g].events, median: c[g].median, lower: c[g].lower, upper: c[g].upper}
+let medians = table([row_of("DNMT3A", one, "changed"), row_of("DNMT3A", one, "unchanged"), row_of("both", two, "changed"), row_of("both", two, "unchanged")])
+println(medians)
+write_csv(medians, "medians.csv")
+
+# Is the median time of the guide the same?
+# The middle of all times, whether the patient died then or was only last seen then.
+let plain = |group, g| median((split_by(group) |> filter(|r| r.group == g) |> collect())["time"])
+println(f"DNMT3A: {plain(who["DNMT3A"], "changed")} and {plain(who["DNMT3A"], "unchanged")} days")
+let of = |pair| (pairs |> filter(|r| r.pair == pair) |> collect())[0]
+
+# Are these the numbers of the maftools guide?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["patients followed", nrow(followed), "182"],
+    ["DNMT3A changed: patients", one.changed.n, "45"],
+    ["DNMT3A changed: middle time", plain(who["DNMT3A"], "changed"), "245"],
+    ["DNMT3A not: patients", one.unchanged.n, "137"],
+    ["DNMT3A not: middle time", plain(who["DNMT3A"], "unchanged"), "396"],
+    ["both changed: middle time", plain(both, "changed"), "242.5"],
+    ["the others: middle time", plain(both, "unchanged"), "379.5"],
+    ["pairs", nrow(pairs), "11"],
+    ["DNMT3A + FLT3: p", of("DNMT3A + FLT3").p, "0.00104"],
+    ["DNMT3A + FLT3: hazard ratio", of("DNMT3A + FLT3").hazard_ratio, "2.51"],
+    ["DNMT3A + FLT3: patients", of("DNMT3A + FLT3").changed, "18"],
+    ["DNMT3A + SMC3: p", of("DNMT3A + SMC3").p, "0.0488"],
+    ["DNMT3A + SMC3: hazard ratio", of("DNMT3A + SMC3").hazard_ratio, "2.22"],
+    ["DNMT3A + SMC3: patients", of("DNMT3A + SMC3").changed, "6"],
+    ["DNMT3A + NPM1: p", of("DNMT3A + NPM1").p, "0.0719"],
+    ["DNMT3A + NPM1: hazard ratio", of("DNMT3A + NPM1").hazard_ratio, "1.72"],
+    ["DNMT3A + NPM1: patients", of("DNMT3A + NPM1").changed, "16"],
+    ["DNMT3A + TET2: p", of("DNMT3A + TET2").p, "0.196"],
+    ["DNMT3A + TET2: hazard ratio", of("DNMT3A + TET2").hazard_ratio, "1.78"],
+    ["DNMT3A + TET2: patients", of("DNMT3A + TET2").changed, "6"],
+    ["FLT3 + TET2: p", of("FLT3 + TET2").p, "0.207"],
+    ["FLT3 + TET2: hazard ratio", of("FLT3 + TET2").hazard_ratio, "1.86"],
+    ["FLT3 + TET2: patients", of("FLT3 + TET2").changed, "5"],
+    ["IDH1 + NPM1: p", of("IDH1 + NPM1").p, "0.219"],
+    ["IDH1 + NPM1: hazard ratio", of("IDH1 + NPM1").hazard_ratio, "0.495"],
+    ["IDH1 + NPM1: patients", of("IDH1 + NPM1").changed, "6"],
+    ["DNMT3A + IDH1: p", of("DNMT3A + IDH1").p, "0.293"],
+    ["DNMT3A + IDH1: hazard ratio", of("DNMT3A + IDH1").hazard_ratio, "1.50"],
+    ["DNMT3A + IDH1: patients", of("DNMT3A + IDH1").changed, "9"],
+    ["IDH2 + RUNX1: p", of("IDH2 + RUNX1").p, "0.318"],
+    ["IDH2 + RUNX1: hazard ratio", of("IDH2 + RUNX1").hazard_ratio, "1.58"],
+    ["IDH2 + RUNX1: patients", of("IDH2 + RUNX1").changed, "6"],
+    ["FLT3 + NPM1: p", of("FLT3 + NPM1").p, "0.536"],
+    ["FLT3 + NPM1: hazard ratio", of("FLT3 + NPM1").hazard_ratio, "1.21"],
+    ["FLT3 + NPM1: patients", of("FLT3 + NPM1").changed, "17"],
+    ["DNMT3A + IDH2: p", of("DNMT3A + IDH2").p, "0.680"],
+    ["DNMT3A + IDH2: hazard ratio", of("DNMT3A + IDH2").hazard_ratio, "0.747"],
+    ["DNMT3A + IDH2: patients", of("DNMT3A + IDH2").changed, "4"],
+    ["DNMT3A + NRAS: p", of("DNMT3A + NRAS").p, "0.992"],
+    ["DNMT3A + NRAS: hazard ratio", of("DNMT3A + NRAS").hazard_ratio, "0.986"],
+    ["DNMT3A + NRAS: patients", of("DNMT3A + NRAS").changed, "4"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the guide")

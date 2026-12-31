@@ -1,0 +1,101 @@
+# Which mutations go together? Pairs of genes in 193 patients with leukaemia.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# Are two genes changed together by chance?
+let everything = read_maf("data/tcga_laml.maf.gz")
+# The kinds of variants that change the protein.
+let changing = ["Frame_Shift_Del", "Frame_Shift_Ins", "In_Frame_Del", "In_Frame_Ins", "Missense_Mutation", "Nonsense_Mutation", "Nonstop_Mutation", "Splice_Site", "Translation_Start_Site"]
+let maf = everything |> filter(|r| contains(changing, r.Variant_Classification)) |> collect()
+let patients = unique(everything["Tumor_Sample_Barcode"])
+# Genes by the number of patients who have them changed.
+let by_gene = maf |> group_by("Hugo_Symbol") |> summarize(|gene, rows| {gene: gene, variants: nrow(rows), patients: len(unique(rows["Tumor_Sample_Barcode"]))})
+let genes = by_gene |> mutate("order", |r| 0 - 1000 * r.patients - r.variants) |> arrange("order")
+let top = (genes |> take(25))["gene"]
+# The patients in whom each gene is changed.
+let who = {}
+for g in top { who[g] = set((maf |> filter(|r| r.Hugo_Symbol == g) |> collect())["Tumor_Sample_Barcode"]) }
+let test_pair = |a, b| {
+    let both = len(intersection(who[a], who[b]))
+    let only_a = len(who[a]) - both
+    let only_b = len(who[b]) - both
+    let neither = len(patients) - both - only_a - only_b
+    let f = fisher_exact(both, only_a, only_b, neither)
+    {pair: join(sort([a, b]), " + "), both: both, one: only_a + only_b, neither: neither, odds_ratio: f.conditional_odds_ratio, p: f.p_value}
+}
+println(test_pair("ASXL1", "RUNX1"))
+
+# What about all pairs of 25 genes?
+let indices = range(0, 25) |> flat_map(|i| range(0, i) |> map(|j| [j, i]) |> collect()) |> collect()
+let pairs = indices |> map(|k| test_pair(top[k[0]], top[k[1]])) |> collect() |> table() |> arrange("p")
+let adjusted = pairs |> mutate("p_adjusted", p_adjust(pairs["p"], "BH")) |> mutate("tends", |r| if r.odds_ratio > 1 then "together" else "apart")
+println(adjusted |> take(10))
+let below = adjusted |> filter(|r| r.p < 0.05) |> collect()
+println(f"{nrow(below)} of {nrow(pairs)} pairs have a p-value below 0.05, {adjusted |> filter(|r| r.p_adjusted < 0.05) |> nrow()} after adjusting")
+write_csv(below |> select("pair", "both", "one", "neither", "odds_ratio", "p", "p_adjusted", "tends"), "pairs.csv")
+# Colour: how small the p-value is, red for together and blue for apart.
+let of_pair = {}
+for r in adjusted { of_pair[r.pair] = (if r.odds_ratio > 1 then 1 else -1) * min([4, 0 - log10(r.p)]) }
+let tiles = indices |> map(|k| {first: top[k[0]], second: top[k[1]], strength: of_pair[join(sort([top[k[0]], top[k[1]]]), " + ")]}) |> collect() |> table()
+draw(tiles, {x: "first", y: "second", xlabel: "", ylabel: "", x_levels: top, y_levels: reverse(top), x_tick_angle: 90, width: 620, height: 520, fill_by: "strength", fill_low: "#2a78d6", fill_mid: "#ffffff", fill_high: "#e34948", fill_midpoint: 0, legend_title: "-log10 p", layers: [{geom: "tile"}]}, "pairs.svg")
+
+# Do the changes hit the same place of the protein?
+# The first number of a change such as p.R882H is the place.
+let place = |change| {
+    let digits = regex_find(str(change ?? ""), r"[0-9]+")
+    if len(digits) == 0 then nil else int(digits[0])
+}
+let placed = maf |> mutate("place", |r| place(r.Protein_Change)) |> filter(|r| r.place != nil) |> collect()
+let spots = placed |> group_by(|r| f"{r.Hugo_Symbol} {r.place}") |> summarize(|spot, rows| {spot: spot, gene: rows[0].Hugo_Symbol, place: rows[0].place, variants: nrow(rows)})
+let hot = spots |> filter(|r| r.variants >= 5) |> mutate("order", |r| 0 - r.variants) |> arrange("spot") |> arrange("order")
+println(hot |> select("spot", "variants"))
+write_csv(hot |> select("spot", "variants"), "spots.csv")
+let protein = spots |> filter(|r| r.gene == "DNMT3A") |> mutate("position", |r| r.place) |> mutate("count", |r| r.variants) |> mutate("label", |r| if r.variants > 2 then f"{r.place}" else "") |> select("position", "count", "label") |> arrange("position")
+write_text("dnmt3a.svg", lollipop(protein, {title: "", length: 912}))
+let of = |a, b| (pairs |> filter(|r| r.pair == a + " + " + b) |> collect())[0]
+let at = |gene, place| (spots |> filter(|r| r.gene == gene && r.place == place) |> collect())[0].variants
+
+# Why do the odds ratios differ a little?
+let close = table([
+    {number: "ASXL1 and RUNX1", computed: of("ASXL1", "RUNX1").odds_ratio, printed: "55.215541"},
+    {number: "IDH2 and RUNX1", computed: of("IDH2", "RUNX1").odds_ratio, printed: "9.590877"},
+    {number: "ASXL1 and IDH2", computed: of("ASXL1", "IDH2").odds_ratio, printed: "41.077327"},
+    {number: "FLT3 and NPM1", computed: of("FLT3", "NPM1").odds_ratio, printed: "3.763161"},
+    {number: "DNMT3A and SMC3", computed: of("DNMT3A", "SMC3").odds_ratio, printed: "20.177713"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+write_csv(close, "close.csv")
+
+# Are these the numbers of the maftools guide?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["ASXL1 and RUNX1: p", of("ASXL1", "RUNX1").p, "0.0001541586"],
+    ["ASXL1 and RUNX1: both", of("ASXL1", "RUNX1").both, "4"],
+    ["ASXL1 and RUNX1: neither", of("ASXL1", "RUNX1").neither, "176"],
+    ["IDH2 and RUNX1: p", of("IDH2", "RUNX1").p, "0.0002809928"],
+    ["IDH2 and RUNX1: both", of("IDH2", "RUNX1").both, "7"],
+    ["IDH2 and RUNX1: neither", of("IDH2", "RUNX1").neither, "164"],
+    ["ASXL1 and IDH2: p", of("ASXL1", "IDH2").p, "0.0004030636"],
+    ["ASXL1 and IDH2: both", of("ASXL1", "IDH2").both, "4"],
+    ["ASXL1 and IDH2: neither", of("ASXL1", "IDH2").neither, "172"],
+    ["FLT3 and NPM1: p", of("FLT3", "NPM1").p, "0.0009929836"],
+    ["FLT3 and NPM1: both", of("FLT3", "NPM1").both, "17"],
+    ["FLT3 and NPM1: neither", of("FLT3", "NPM1").neither, "125"],
+    ["DNMT3A and SMC3: p", of("DNMT3A", "SMC3").p, "0.0010451985"],
+    ["DNMT3A and SMC3: both", of("DNMT3A", "SMC3").both, "6"],
+    ["DNMT3A and SMC3: neither", of("DNMT3A", "SMC3").neither, "144"],
+    ["pairs tested", nrow(pairs), "300"],
+    ["DNMT3A at 882", at("DNMT3A", 882), "27"],
+    ["IDH1 at 132", at("IDH1", 132), "18"],
+    ["IDH2 at 140", at("IDH2", 140), "17"],
+    ["FLT3 at 835", at("FLT3", 835), "14"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the guide")

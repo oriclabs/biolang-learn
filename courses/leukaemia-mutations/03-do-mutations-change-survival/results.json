@@ -1,0 +1,309 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "bab05032509f6d3f",
+      "seconds": 0.3,
+      "output": "182 of 193 patients have a time; 117 died\nmedian 275.0 days with the change and 577.0 without, p 0.0007, hazard ratio 1.98\nTable: 11 rows x 8 cols\n pair          | changed | unchanged | hazard_ratio        | lower               | upper              | p                     | p_adjusted          \n <str>         | <int>   | <int>     | <dbl>               | <dbl>               | <dbl>              | <dbl>                 | <dbl>               \n --------------+---------+-----------+---------------------+---------------------+--------------------+-----------------------+---------------------\n DNMT3A + FLT3 | 18      | 164       | 2.5078855645164366  | 1.4096037462094928  | 4.461885137310917  | 0.0010391496095857786 | 0.011430645705443564\n DNMT3A + SMC3 | 6       | 176       | 2.2182759065599282  | 0.9712723916988671  | 5.066290403886924  | 0.04880721363356275   | 0.263659938504174   \n DNMT3A + NPM1 | 16      | 166       | 1.718303332726366   | 0.9401779824608587  | 3.140433405524317  | 0.07190725595568383   | 0.263659938504174   \n DNMT3A + TET2 | 6       | 176       | 1.781148139994622   | 0.7248724352815265  | 4.3766165496059575 | 0.19609248535667123   | 0.40074903761792374 \n FLT3 + TET2   | 5       | 177       | 1.8631420115427462  | 0.6815808126601036  | 5.093010382184344  | 0.2066238174673487    | 0.40074903761792374 \n IDH1 + NPM1   | 6       | 176       | 0.49464274015305754 | 0.15681302815944118 | 1.560274954561512  | 0.21859038415523113   | 0.40074903761792374 \n DNMT3A + IDH1 | 9       | 173       | 1.5044914475130298  | 0.6994496926525103  | 3.2361076706689835 | 0.2928695631127354    | 0.4367082353899665  \n IDH2 + RUNX1  | 6       | 176       | 1.5759087352464207  | 0.6417158972089225  | 3.8700745183774483 | 0.3176059893745211    | 0.4367082353899665  \n FLT3 + NPM1   | 17      | 165       | 1.2111037555520219  | 0.6499896114027851  | 2.2566088457116633 | 0.5361365060832286    | 0.6552779518795017  \n DNMT3A + IDH2 | 4       | 178       | 0.7465692424825885  | 0.1842382992556486  | 3.0252430470367444 | 0.6800896816487163    | 0.7480986498135879  \n DNMT3A + NRAS | 4       | 178       | 0.9856363566274934  | 0.31277618736333196 | 3.1059878173443387 | 0.9918152126334401    | 0.9918152126334401  \n\nmedian 243.0 days with both and 489.0 for the others\nTable: 4 rows x 6 cols\n group             | n     | events | median | lower | upper\n <str>             | <int> | <int>  | <dbl>  | <dbl> | <dbl>\n ------------------+-------+--------+--------+-------+------\n DNMT3A: changed   | 45    | 35     | 275.0  | 242.0 | 458.0\n DNMT3A: unchanged | 137   | 82     | 577.0  | 424.0 | 822.0\n both: changed     | 18    | 14     | 243.0  | 212.0 | nil  \n both: unchanged   | 164   | 103    | 489.0  | 366.0 | 731.0\n\nDNMT3A: 245.0 and 396.0 days\nTable: 41 rows x 4 cols\n number                      | computed              | printed | agrees\n <str>                       | <dbl>                 | <str>   | <bool>\n ----------------------------+-----------------------+---------+-------\n patients followed           | 182                   | 182     | true  \n DNMT3A changed: patients    | 45                    | 45      | true  \n DNMT3A changed: middle time | 245.0                 | 245     | true  \n DNMT3A not: patients        | 137                   | 137     | true  \n DNMT3A not: middle time     | 396.0                 | 396     | true  \n both changed: middle time   | 242.5                 | 242.5   | true  \n the others: middle time     | 379.5                 | 379.5   | true  \n pairs                       | 11                    | 11      | true  \n DNMT3A + FLT3: p            | 0.0010391496095857786 | 0.00104 | true  \n DNMT3A + FLT3: hazard ratio | 2.5078855645164366    | 2.51    | true  \n DNMT3A + FLT3: patients     | 18                    | 18      | true  \n DNMT3A + SMC3: p            | 0.04880721363356275   | 0.0488  | true  \n DNMT3A + SMC3: hazard ratio | 2.2182759065599282    | 2.22    | true  \n DNMT3A + SMC3: patients     | 6                     | 6       | true  \n DNMT3A + NPM1: p            | 0.07190725595568383   | 0.0719  | true  \n DNMT3A + NPM1: hazard ratio | 1.718303332726366     | 1.72    | true  \n DNMT3A + NPM1: patients     | 16                    | 16      | true  \n DNMT3A + TET2: p            | 0.19609248535667123   | 0.196   | true  \n DNMT3A + TET2: hazard ratio | 1.781148139994622     | 1.78    | true  \n DNMT3A + TET2: patients     | 6                     | 6       | true  \n # 21 more rows\n41 of 41 as printed in the guide",
+      "tables": "7cab1729f6e16a6f"
+    },
+    "maftools": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.30.0",
+      "system": "win32 x64",
+      "inputs": "6b06a78f2238dac8",
+      "seconds": 5.3,
+      "output": "182 patients have a time; 117 died\n                            group   n events median lower upper\ngroup=changed     DNMT3A: changed  45     35    275   242   458\ngroup=unchanged DNMT3A: unchanged 137     82    577   424   822\nCall:\nsurvdiff(formula = Surv(time, event) ~ group, data = split_by(who$DNMT3A))\n\n                  N Observed Expected (O-E)^2/E (O-E)^2/V\ngroup=changed    45       35     21.2      8.97      11.5\ngroup=unchanged 137       82     95.8      1.99      11.5\n\n Chisq= 11.5  on 1 degrees of freedom, p= 7e-04 \n    Gene_combination P_value    hr    WT Mutant\n              <char>   <num> <num> <int>  <int>\n 1:      FLT3_DNMT3A 0.00104 2.510   164     18\n 2:      DNMT3A_SMC3 0.04880 2.220   176      6\n 3:      DNMT3A_NPM1 0.07190 1.720   166     16\n 4:      DNMT3A_TET2 0.19600 1.780   176      6\n 5:        FLT3_TET2 0.20700 1.860   177      5\n 6:        NPM1_IDH1 0.21900 0.495   176      6\n 7:      DNMT3A_IDH1 0.29300 1.500   173      9\n 8:       IDH2_RUNX1 0.31800 1.580   176      6\n 9:        FLT3_NPM1 0.53600 1.210   165     17\n10:      DNMT3A_IDH2 0.68000 0.747   178      4\n11:      DNMT3A_NRAS 0.99200 0.986   178      4\n            pair changed unchanged hazard_ratio     lower    upper          p\n1  DNMT3A + FLT3      18       164    2.5078856 1.4096037 4.461885 0.00103915\n9  DNMT3A + SMC3       6       176    2.2182759 0.9712724 5.066290 0.04880721\n4  DNMT3A + NPM1      16       166    1.7183033 0.9401780 3.140433 0.07190726\n7  DNMT3A + TET2       6       176    1.7811481 0.7248724 4.376617 0.19609249\n3    FLT3 + TET2       5       177    1.8631420 0.6815808 5.093010 0.20662382\n10   IDH1 + NPM1       6       176    0.4946427 0.1568130 1.560275 0.21859038\n6  DNMT3A + IDH1       9       173    1.5044914 0.6994497 3.236108 0.29286956\n11  IDH2 + RUNX1       6       176    1.5759087 0.6417159 3.870075 0.31760599\n2    FLT3 + NPM1      17       165    1.2111038 0.6499896 2.256609 0.53613651\n5  DNMT3A + IDH2       4       178    0.7465694 0.1842384 3.025243 0.68008968\n8  DNMT3A + NRAS       4       178    0.9856364 0.3127762 3.105988 0.99181521\n   p_adjusted\n1  0.01143065\n9  0.26365994\n4  0.26365994\n7  0.40074904\n3  0.40074904\n10 0.40074904\n6  0.43670824\n11 0.43670824\n2  0.65527795\n5  0.74809865\n8  0.99181521\n                          group   n events median lower upper\ngroup=changed     both: changed  18     14    243   212    NA\ngroup=unchanged both: unchanged 164    103    489   366   731\n  changed unchanged \n      245       396",
+      "tables": "6f1870da5a9cce6b"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "d12b99926b034b9a",
+      "seconds": 2.4,
+      "output": "182 patients have a time; 117 died\n               group    n  events  median  lower  upper\n0    DNMT3A: changed   45      35   275.0  242.0  458.0\n1  DNMT3A: unchanged  137      82   577.0  424.0  822.0\n             pair  changed  unchanged  ...     upper         p  p_adjusted\n0   DNMT3A + FLT3       18        164  ...  4.461885  0.001039    0.011431\n8   DNMT3A + SMC3        6        176  ...  5.066290  0.048807    0.263660\n3   DNMT3A + NPM1       16        166  ...  3.140433  0.071907    0.263660\n6   DNMT3A + TET2        6        176  ...  4.376617  0.196092    0.400749\n2     FLT3 + TET2        5        177  ...  5.093010  0.206624    0.400749\n9     IDH1 + NPM1        6        176  ...  1.560275  0.218590    0.400749\n5   DNMT3A + IDH1        9        173  ...  3.236108  0.292870    0.436708\n10   IDH2 + RUNX1        6        176  ...  3.870075  0.317606    0.436708\n1     FLT3 + NPM1       17        165  ...  2.256609  0.536137    0.655278\n4   DNMT3A + IDH2        4        178  ...  3.025243  0.680090    0.748099\n7   DNMT3A + NRAS        4        178  ...  3.105988  0.991815    0.991815\n\n[11 rows x 8 columns]\n             group    n  events  median  lower  upper\n0    both: changed   18      14   243.0  212.0    NaN\n1  both: unchanged  164     103   489.0  366.0  731.0\ngroup\nchanged      245.0\nunchanged    396.0\nName: time, dtype: float64",
+      "tables": "ef07ff1dc9bf1340"
+    }
+  },
+  "comparisons": {
+    "maftools": [
+      {
+        "table": "pairs.csv",
+        "column": "changed",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "unchanged",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "hazard_ratio",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 4.1639438396911495e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "lower",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 5.205761455361818e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "upper",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 2.0895128356142507e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 8.908484992907211e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p_adjusted",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 8.172590861632307e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "n",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "events",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "median",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "lower",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "upper",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "pairs.csv",
+        "column": "changed",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "unchanged",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "hazard_ratio",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 1.575986569557709e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "lower",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 1.9375293573971437e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "upper",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 7.339727799474696e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 2.539505634970505e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p_adjusted",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 2.4933328052437688e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "n",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "events",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "median",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "lower",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "medians.csv",
+        "column": "upper",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "dnmt3a.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dnmt3a.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-dnmt3a.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-dnmt3a.svg"
+      }
+    },
+    "pairs.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pairs.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-pairs.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-pairs.svg"
+      }
+    },
+    "both.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/both.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-both.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-both.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "1cf11b4d41703701"
+  },
+  "problems": []
+}

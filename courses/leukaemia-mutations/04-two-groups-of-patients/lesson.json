@@ -1,0 +1,251 @@
+{
+  "schema": 3,
+  "id": "leukaemia-mutations-two-groups-of-patients",
+  "type": "lesson",
+  "title": "Two groups of patients",
+  "summary": "Which genes are changed after a relapse and not before, and which belong to one type of leukaemia.",
+  "category": "Variants",
+  "tags": [
+    "Cancer",
+    "Fisher test",
+    "Relapse"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson Which mutations go together?"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "leukaemia-mutations",
+    "title": "Mutations in leukaemia with maftools",
+    "order": 4
+  },
+  "source": {
+    "title": "maftools : Summarize, Analyze and Visualize MAF Files",
+    "authors": "Anand Mayakonda",
+    "url": "https://bioconductor.org/packages/3.24/bioc/vignettes/maftools/inst/doc/maftools.html",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/PoisonAlien/maftools/blob/015a4cf8c69ba89a55a3fdcea911421509e9a198/LICENSE",
+    "changed": "The lesson follows a part of the guide: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the guide prints."
+  },
+  "datasets": [
+    {
+      "path": "data/APL_primary.maf.gz",
+      "title": "Mutations of 124 patients with acute promyelocytic leukaemia at first",
+      "url": "https://raw.githubusercontent.com/PoisonAlien/maftools/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata/APL_primary.maf.gz",
+      "page": "https://github.com/PoisonAlien/maftools/tree/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata",
+      "bytes": 5158,
+      "sha256": "2ccd3e96c518b4493ae140133c4f96a488409c7253e5c5f2a962e7d1e1b98ff9"
+    },
+    {
+      "path": "data/APL_relapse.maf.gz",
+      "title": "Mutations of 58 patients with acute promyelocytic leukaemia after a relapse",
+      "url": "https://raw.githubusercontent.com/PoisonAlien/maftools/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata/APL_relapse.maf.gz",
+      "page": "https://github.com/PoisonAlien/maftools/tree/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata",
+      "bytes": 3411,
+      "sha256": "760f8baac17f051c7023832f605045956e1d947734b32c7590443c54f8ff9378"
+    },
+    {
+      "path": "data/tcga_laml.maf.gz",
+      "title": "Mutations of 193 patients with acute myeloid leukaemia (TCGA), as maftools has them",
+      "url": "https://raw.githubusercontent.com/PoisonAlien/maftools/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata/tcga_laml.maf.gz",
+      "page": "https://github.com/PoisonAlien/maftools/tree/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata",
+      "bytes": 64020,
+      "sha256": "d102b071a052265b6f8ad7947bad1d58d3e3036fd17d6b274f7ea09a376cd6a0"
+    },
+    {
+      "path": "data/tcga_laml_annot.tsv",
+      "title": "Type of leukaemia, days of follow-up and outcome of the patients",
+      "url": "https://raw.githubusercontent.com/PoisonAlien/maftools/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata/tcga_laml_annot.tsv",
+      "page": "https://github.com/PoisonAlien/maftools/tree/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata",
+      "bytes": 4478,
+      "sha256": "7033030d52868e9a0f35ffd78f45a9d7a126c2edef90cf9e74e4f5d78990a710"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "maftools",
+      "name": "R",
+      "tool": "maftools and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the package of the guide",
+      "differences": [
+        {
+          "tables": [
+            "relapse.csv"
+          ],
+          "columns": [
+            "lower"
+          ],
+          "reason": "SEARCH",
+          "least": 0.7
+        }
+      ],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Compare two groups",
+        "fisher_exact(a, b, c, d)",
+        "mafCompare(m1, m2)",
+        "fisher_exact(table)"
+      ],
+      [
+        "One type against the others",
+        "fisher_exact(a, b, c, d)",
+        "clinicalEnrichment(maf, \"FAB_classification\")",
+        "fisher_exact(table)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "relapse.csv",
+      "rows": "genes",
+      "what": "Patients with a changed gene, at first and after a relapse",
+      "columns": [
+        "primary",
+        "relapse",
+        "odds_ratio",
+        "lower",
+        "upper",
+        "p",
+        "p_adjusted"
+      ]
+    },
+    {
+      "file": "types.csv",
+      "rows": "types",
+      "what": "Genes and types with a p-value below 0.05",
+      "columns": [
+        "inside",
+        "outside",
+        "odds_ratio",
+        "p",
+        "p_adjusted"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "close",
+      "what": "Odds ratios beside those the guide prints",
+      "columns": [
+        "computed",
+        "printed",
+        "percent"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the guide prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "relapse.svg",
+      "what": "Odds ratios of first patients against relapsed ones",
+      "step": "Which genes differ between the two groups?",
+      "references": {
+        "maftools": "relapse.svg",
+        "pandas-scipy": "relapse.svg"
+      }
+    },
+    {
+      "file": "shares.svg",
+      "what": "Percent of patients with each gene changed",
+      "step": "Which genes differ between the two groups?",
+      "references": {
+        "maftools": "shares.svg",
+        "pandas-scipy": "shares.svg"
+      }
+    },
+    {
+      "file": "types.svg",
+      "what": "Genes that belong to a type",
+      "step": "Does a type of leukaemia have its own mutations?",
+      "references": {
+        "maftools": "types.svg",
+        "pandas-scipy": "types.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "gene": "Gene",
+    "primary": "At first",
+    "relapse": "After relapse",
+    "odds_ratio": "Odds ratio",
+    "lower": "From",
+    "upper": "To",
+    "p": "p-value",
+    "p_adjusted": "Adjusted p-value",
+    "what": "Gene and type",
+    "inside": "In this type",
+    "outside": "In all others",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "percent": "Percent apart",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "17",
+      "0.012",
+      "45 of 124 and 19 of 58, p 0.74"
+    ]
+  },
+  "explained": [
+    "The lower ends of two ranges are found by a search that R ends early. SciPy gives the same values as BioLang."
+  ]
+}

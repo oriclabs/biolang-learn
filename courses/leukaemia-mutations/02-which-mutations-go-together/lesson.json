@@ -1,0 +1,200 @@
+{
+  "schema": 3,
+  "id": "leukaemia-mutations-which-mutations-go-together",
+  "type": "lesson",
+  "title": "Which mutations go together?",
+  "summary": "Fisher's exact test for 300 pairs of genes in 193 leukaemia patients, what adjusting leaves of them, and hot spots in proteins.",
+  "category": "Variants",
+  "tags": [
+    "Cancer",
+    "Fisher test",
+    "Mutations"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson What is in a mutation file?",
+    "Knowing what a p-value is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "leukaemia-mutations",
+    "title": "Mutations in leukaemia with maftools",
+    "order": 2
+  },
+  "source": {
+    "title": "maftools : Summarize, Analyze and Visualize MAF Files",
+    "authors": "Anand Mayakonda",
+    "url": "https://bioconductor.org/packages/3.24/bioc/vignettes/maftools/inst/doc/maftools.html",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/PoisonAlien/maftools/blob/015a4cf8c69ba89a55a3fdcea911421509e9a198/LICENSE",
+    "changed": "The lesson follows a part of the guide: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the guide prints."
+  },
+  "datasets": [
+    {
+      "path": "data/tcga_laml.maf.gz",
+      "title": "Mutations of 193 patients with acute myeloid leukaemia (TCGA), as maftools has them",
+      "url": "https://raw.githubusercontent.com/PoisonAlien/maftools/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata/tcga_laml.maf.gz",
+      "page": "https://github.com/PoisonAlien/maftools/tree/015a4cf8c69ba89a55a3fdcea911421509e9a198/inst/extdata",
+      "bytes": 64020,
+      "sha256": "d102b071a052265b6f8ad7947bad1d58d3e3036fd17d6b274f7ea09a376cd6a0"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "maftools",
+      "name": "R",
+      "tool": "maftools and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the package of the guide",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Test of a pair",
+        "fisher_exact(both, only_a, only_b, neither)",
+        "somaticInteractions(maf, top = 25)",
+        "fisher_exact(table)"
+      ],
+      [
+        "Mutations on a protein",
+        "lollipop(table, {length: 912})",
+        "lollipopPlot(maf, gene = \"DNMT3A\")",
+        "ax.stem(place, count)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "pairs.csv",
+      "rows": "pairs",
+      "what": "Pairs with a p-value below 0.05",
+      "columns": [
+        "both",
+        "one",
+        "neither",
+        "odds_ratio",
+        "p",
+        "p_adjusted",
+        "tends"
+      ]
+    },
+    {
+      "file": "spots.csv",
+      "rows": "spots",
+      "what": "Places hit in five or more variants",
+      "columns": [
+        "variants"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "close",
+      "what": "Odds ratios beside those the guide prints",
+      "columns": [
+        "computed",
+        "printed",
+        "percent"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the guide prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pairs.svg",
+      "what": "Pairs of genes: red together, blue apart",
+      "step": "What about all pairs of 25 genes?",
+      "references": {
+        "maftools": "pairs.svg",
+        "pandas-scipy": "pairs.svg"
+      }
+    },
+    {
+      "file": "dnmt3a.svg",
+      "what": "Changes along the protein DNMT3A",
+      "step": "Do the changes hit the same place of the protein?",
+      "references": {
+        "maftools": "dnmt3a.svg",
+        "pandas-scipy": "dnmt3a.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "pair": "Pair",
+    "both": "Both",
+    "one": "One only",
+    "neither": "Neither",
+    "odds_ratio": "Odds ratio",
+    "p": "p-value",
+    "p_adjusted": "Adjusted p-value",
+    "tends": "Occur",
+    "spot": "Gene and place",
+    "variants": "Variants",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "percent": "Percent apart",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "8",
+      "1 patient has both, p 0.700",
+      "at most 15"
+    ]
+  }
+}

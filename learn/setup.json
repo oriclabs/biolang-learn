@@ -65,6 +65,11 @@
     "install": "install.packages(c(\"BiocManager\", \"ggplot2\", \"gplots\", \"RSQLite\"))\nBiocManager::install(c(\"limma\", \"edgeR\"))",
     "check": "Rscript -e \"packageVersion('edgeR')\""
   },
+  "maftools": {
+    "needs": "R 4.6 or later and Bioconductor 3.24",
+    "install": "install.packages(c(\"BiocManager\", \"ggplot2\", \"patchwork\", \"R.utils\"))\nBiocManager::install(\"maftools\")",
+    "check": "Rscript -e \"packageVersion('maftools')\""
+  },
   "yeast-bioconductor": {
     "needs": "R 4.5 or later and Bioconductor 3.22",
     "install": "install.packages(c(\"BiocManager\", \"ggplot2\", \"gplots\"))\nBiocManager::install(c(\"limma\", \"edgeR\", \"DESeq2\"))",

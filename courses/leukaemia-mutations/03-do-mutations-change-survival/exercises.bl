@@ -1,0 +1,34 @@
+# The answers to the exercises.
+let everything = read_maf("data/tcga_laml.maf.gz")
+# The kinds of variants that change the protein.
+let changing = ["Frame_Shift_Del", "Frame_Shift_Ins", "In_Frame_Del", "In_Frame_Ins", "Missense_Mutation", "Nonsense_Mutation", "Nonstop_Mutation", "Splice_Site", "Translation_Start_Site"]
+let maf = everything |> filter(|r| contains(changing, r.Variant_Classification)) |> collect()
+let patients = unique(everything["Tumor_Sample_Barcode"])
+# The days of follow-up, and 1 for patients who died. A few have no time and are left out.
+let clinical = read_tsv("data/tcga_laml_annot.tsv")
+let followed = clinical |> filter(|r| contains(patients, r.Tumor_Sample_Barcode) && r.days_to_last_followup >= 0) |> map(|r| {patient: r.Tumor_Sample_Barcode, time: float(r.days_to_last_followup), event: r.Overall_Survival_Status}) |> collect() |> table()
+# Genes by the number of patients who have them changed.
+let by_gene = maf |> group_by("Hugo_Symbol") |> summarize(|gene, rows| {gene: gene, variants: nrow(rows), patients: len(unique(rows["Tumor_Sample_Barcode"]))})
+let genes = by_gene |> mutate("order", |r| 0 - 1000 * r.patients - r.variants) |> arrange("order")
+let who = {}
+for r in by_gene { who[r.gene] = set((maf |> filter(|x| x.Hugo_Symbol == r.gene) |> collect())["Tumor_Sample_Barcode"]) }
+let split_by = |group| followed |> mutate("group", |r| if contains(group, r.patient) then "changed" else "unchanged") |> arrange("group")
+let compare = |group| {
+    let rows = split_by(group)
+    let m = survival_median("Surv(time, event) ~ group", rows)
+    let half = |g| (m |> filter(|r| r.group == g) |> collect())[0]
+    let cox = cox_ph("Surv(time, event) ~ x", rows |> mutate("x", |r| if r.group == "changed" then 1 else 0))
+    {changed: half("changed"), unchanged: half("unchanged"), p: log_rank_test("Surv(time, event) ~ group", rows).p_value, hazard_ratio: cox.hazard_ratios[0], lower: cox.hazard_ratio_lower[0], upper: cox.hazard_ratio_upper[0]}
+}
+
+# 1. How do patients with a changed TP53 fare?
+let tp53 = compare(who["TP53"])
+println(f"1. median {tp53.changed.median} days against {tp53.unchanged.median}, hazard ratio {tp53.hazard_ratio:.1f}")
+
+# 2. And those with a changed FLT3, whatever else they have?
+let flt3 = compare(who["FLT3"])
+println(f"2. hazard ratio {flt3.hazard_ratio:.2f}, p {flt3.p:.2f}")
+
+# 3. Does the type of leukaemia matter? Compare M3 with all others.
+let m3 = compare(set((clinical |> filter(|r| r.FAB_classification == "M3") |> collect())["Tumor_Sample_Barcode"]))
+println(f"3. hazard ratio {m3.hazard_ratio:.2f}, p {m3.p:.4f}")

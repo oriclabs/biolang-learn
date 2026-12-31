@@ -1,0 +1,31 @@
+# The answers to the exercises.
+let everything = read_maf("data/tcga_laml.maf.gz")
+# The kinds of variants that change the protein.
+let changing = ["Frame_Shift_Del", "Frame_Shift_Ins", "In_Frame_Del", "In_Frame_Ins", "Missense_Mutation", "Nonsense_Mutation", "Nonstop_Mutation", "Splice_Site", "Translation_Start_Site"]
+let maf = everything |> filter(|r| contains(changing, r.Variant_Classification)) |> collect()
+let patients = unique(everything["Tumor_Sample_Barcode"])
+# Genes by the number of patients who have them changed.
+let by_gene = maf |> group_by("Hugo_Symbol") |> summarize(|gene, rows| {gene: gene, variants: nrow(rows), patients: len(unique(rows["Tumor_Sample_Barcode"]))})
+let genes = by_gene |> mutate("order", |r| 0 - 1000 * r.patients - r.variants) |> arrange("order")
+let top = (genes |> take(25))["gene"]
+# The patients in whom each gene is changed.
+let who = {}
+for g in top { who[g] = set((maf |> filter(|r| r.Hugo_Symbol == g) |> collect())["Tumor_Sample_Barcode"]) }
+let test_pair = |a, b| {
+    let both = len(intersection(who[a], who[b]))
+    let only_a = len(who[a]) - both
+    let only_b = len(who[b]) - both
+    let neither = len(patients) - both - only_a - only_b
+    let f = fisher_exact(both, only_a, only_b, neither)
+    {pair: join(sort([a, b]), " + "), both: both, one: only_a + only_b, neither: neither, odds_ratio: f.conditional_odds_ratio, p: f.p_value}
+}
+
+# 1. In how many patients are FLT3, NPM1 and DNMT3A all changed?
+println(f"1. {len(intersection(intersection(who["FLT3"], who["NPM1"]), who["DNMT3A"]))}")
+
+# 2. Do IDH1 and IDH2 occur together?
+let idh = test_pair("IDH1", "IDH2")
+println(f"2. {idh.both} patient has both, p {idh.p:.3f}")
+
+# 3. How many of 300 pairs would be below 0.05 if no two genes had anything to do with each other?
+println(f"3. at most {300 * 0.05:.0f}")

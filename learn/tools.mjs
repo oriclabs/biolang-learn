@@ -146,6 +146,7 @@ const how = {
   ggplot2: r(tool("RSCRIPT", "Rscript"), "ggplot2"),
   lme4: r(tool("RSCRIPT", "Rscript"), "lme4"),
   "edger-5": r(tool("EDGER5_RSCRIPT", tool("RSCRIPT", "Rscript")), "edgeR"),
+  maftools: r(tool("MAFTOOLS_RSCRIPT", tool("RSCRIPT", "Rscript")), "maftools"),
   "yeast-bioconductor": r(tool("RSCRIPT", "Rscript"), "limma"),
   dplyr: r(tool("RSCRIPT", "Rscript"), "dplyr"),
   "rio-dbi": r(tool("RSCRIPT", "Rscript"), "rio"),
