@@ -1,0 +1,18 @@
+let ladybirds = read_csv("data/CS5-Ladybird.csv")
+let aic = |formula| glm(formula, ladybirds, "gaussian").aic
+
+# 1. BIC punishes each parameter harder, by the logarithm of the number of values in place of 2. Does it choose the same model?
+let models = ["eggs ~ weight * male", "eggs ~ weight + male", "eggs ~ weight", "eggs ~ male", "eggs ~ 1"]
+let by_bic = models |> sort_by(|f| {
+    let parameters = len(glm(f, ladybirds, "gaussian").terms) + 1
+    aic(f) + parameters * (log(20) - 2)
+}) |> first()
+println(f"1. {by_bic}")
+
+# 2. What does the F-test say about the interaction?
+println(f"2. p = {anova("eggs ~ weight * male", ladybirds)["p_value"][2]:.2f}")
+
+# 3. A useless predictor lowers the AIC now and then. How often in 200 tries with random numbers?
+set_seed(1)
+let better = range(0, 200) |> count_if(|_| glm("eggs ~ weight + noise", ladybirds |> mutate("noise", |_| rnorm(1)[0]), "gaussian").aic < aic("eggs ~ weight"))
+println(f"3. in {better} of 200")

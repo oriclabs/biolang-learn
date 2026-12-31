@@ -1,0 +1,190 @@
+{
+  "schema": 3,
+  "id": "core-statistics-model-comparison",
+  "type": "lesson",
+  "title": "Which model is the best one? Backwards elimination by Akaike's criterion",
+  "summary": "Weigh the fit of a model against its size with the AIC, drop terms one at a time by hand, then let a short program do it.",
+  "category": "Statistics",
+  "tags": [
+    "AIC",
+    "Model selection",
+    "Linear regression"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "The lesson about several predictors"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "core-statistics",
+    "title": "Core statistics, with every number checked",
+    "order": 11
+  },
+  "source": {
+    "title": "Core statistics: Model comparisons",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/corestats/materials/cs5_practical_model-comparisons.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/CS5-Ladybird.csv",
+      "title": "Eggs of 20 ladybirds",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-Ladybird.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-Ladybird.csv",
+      "bytes": 375,
+      "sha256": "6b62cfa0a018c83eadf5ce94d45d1ab95b224db3222d24ae6257e722d6c9bcd4"
+    },
+    {
+      "path": "data/CS5-Trees.csv",
+      "title": "Girth, height and volume of 31 cherry trees",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-Trees.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-Trees.csv",
+      "bytes": 430,
+      "sha256": "f13a4f237ad52832039c1ae1164a59dffa07b62a3eaae0f28b9e944cfa2c798e"
+    },
+    {
+      "path": "data/CS5-pm2_5.csv",
+      "title": "PM2.5 in inner and outer London, with the weather",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-pm2_5.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-pm2_5.csv",
+      "bytes": 26937,
+      "sha256": "7eb63cecc18bf508ee93fc3c9589165fb0dd77dc5ab197762a3e4d07ba00b2ac"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "AIC of a linear model",
+        "glm(\"y ~ x\", rows, \"gaussian\").aic",
+        "AIC(model)",
+        "model.aic + 2"
+      ],
+      [
+        "Without any predictor",
+        "glm(\"y ~ 1\", rows, \"gaussian\")",
+        "lm(y ~ 1)",
+        "smf.ols(\"y ~ 1\", rows)"
+      ],
+      [
+        "Backwards elimination",
+        "a loop of a few lines, in the lesson",
+        "step(model)",
+        "a loop"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "models.csv",
+      "rows": "models",
+      "what": "Every model tried, in order",
+      "columns": [
+        "parameters",
+        "aic",
+        "step_aic"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "eggs_box.svg",
+      "what": "Eggs by the colour of the male",
+      "step": "What decides how many eggs a ladybird lays?",
+      "references": {
+        "ggplot2": "eggs_box.svg",
+        "pandas-statsmodels": "eggs_box.svg"
+      }
+    },
+    {
+      "file": "eggs_lines.svg",
+      "what": "Eggs against the weight of the female",
+      "step": "What decides how many eggs a ladybird lays?",
+      "references": {
+        "ggplot2": "eggs_lines.svg",
+        "pandas-statsmodels": "eggs_lines.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "model": "Model",
+    "parameters": "Coefficients",
+    "aic": "AIC",
+    "step_aic": "AIC as R's step() gives it",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "eggs ~ weight",
+      "p = 0.34",
+      "in 36 of 200"
+    ]
+  }
+}

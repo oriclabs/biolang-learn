@@ -1,0 +1,127 @@
+# Several predictors in one model: what each adds, and what the smaller models inside it are.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let dark = ["#1B9E77", "#D95F02", "#7570B3"]
+# The four pictures that tell whether a model may be trusted, as ggResidpanel's resid_panel() arranges them.
+let diagnose = |formula, rows, smooth, file| {
+    let d = lm_diagnostics(formula, rows)
+    let root = d.std_residual |> map(|r| sqrt(abs(r))) |> collect()
+    let q = normal_qq_data(d.residual)
+    let trend = |y| if smooth then {
+        let l = lowess(d.fitted, y)
+        [{geom: "line", data: table({x: l.x, y: l.y}), color: "red"}]
+    } else []
+    let panel = |points, title, xlabel, ylabel, layers| layered_plot(points, {x: "x", y: "y", title: title, xlabel: xlabel, ylabel: ylabel, layers: layers, format: "spec"})
+    let n = nrow(d)
+    save_svg(plot_grid([
+        panel(table({x: d.fitted, y: d.residual}), "Residual plot", "predicted values", "residuals", [{geom: "point"}, {geom: "hline", yintercept: 0, color: "blue"}] + trend(d.residual)),
+        panel(table({x: q.data["theoretical"], y: q.data["sample"]}), "Q-Q plot", "theoretical quantiles", "sample quantiles", [{geom: "point"}, {geom: "abline", intercept: q.line_intercept, slope: q.line_slope, color: "blue"}]),
+        panel(table({x: d.fitted, y: root}), "Location-scale plot", "predicted values", "root of |standardized residuals|", [{geom: "point"}] + trend(root)),
+        panel(table({x: range(1, n + 1), y: d.cook_distance, zero: range(0, n) |> map(|_| 0)}), "Cook's distance", "observation", "Cook's distance", [{geom: "segment", xend: "x", yend: "zero"}, {geom: "point"}])
+    ], {columns: 2, width: 640, height: 520, panel_labels: ["", "", "", ""]}), file)
+}
+let steps = |what, formula, rows| anova(formula, rows) |> mutate("term", |r| f"{what}: {r.term}")
+let of_model = |what, formula, rows| {
+    let m = lm(formula, rows)
+    range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.std_errors[i], t: m.t_values[i], p: m.p_values[i]}) |> collect()
+}
+# The dots of each group, with the fitted values of a model as lines.
+let lines = |rows, x, y, by, formula, file| {
+    let fits = rows |> mutate("fitted", lm_diagnostics(formula, rows)["fitted"]) |> arrange(x)
+    draw(rows, {x: x, y: y, color_by: by, palette: dark, layers: [{geom: "point"}, {geom: "line", data: fits, x: x, y: "fitted", group: by, linewidth: 1.5}]}, file)
+}
+
+# What moves with the dust in London's air?
+let air = read_csv("data/CS5-pm2_5.csv")
+draw(air, {x: "location", y: "pm2_5", layers: [{geom: "boxplot"}, {geom: "jitter", width: 0.1, alpha: 0.3}]}, "air_box.svg")
+draw(air, {x: "wind_m_s", y: "pm2_5", color_by: "location", palette: dark, layers: [{geom: "point"}]}, "air_wind.svg")
+let numbers = ["avg_temp", "pm2_5", "rain_mm", "wind_m_s"]
+let together = cor_matrix(matrix_from_table(air, numbers))
+println(together)
+
+# Which terms does the full model need?
+let full = of_model("full", "pm2_5 ~ avg_temp + location + rain_mm + wind_m_s + wind_m_s:location", air)
+println(table(full))
+let full_steps = steps("full", "pm2_5 ~ avg_temp + location + rain_mm + wind_m_s + wind_m_s:location", air)
+println(full_steps)
+
+# Without the rain
+let smaller = of_model("without rain", "pm2_5 ~ avg_temp + location + wind_m_s + location:wind_m_s", air)
+println(table(smaller))
+diagnose("pm2_5 ~ avg_temp + location + wind_m_s + location:wind_m_s", air, true, "air_diagnostics.svg")
+lines(air, "wind_m_s", "pm2_5", "location", "pm2_5 ~ location * wind_m_s", "air_lines.svg")
+
+# Which simple models are inside it?
+let added = of_model("added", "pm2_5 ~ avg_temp + location + wind_m_s", air)
+let wind = of_model("wind alone", "pm2_5 ~ wind_m_s", air)
+let place = of_model("location alone", "pm2_5 ~ location", air)
+let nothing = lm("pm2_5 ~ 1", air).coefficients[0]
+lines(air, "wind_m_s", "pm2_5", "location", "pm2_5 ~ location + wind_m_s", "air_parallel.svg")
+let at = |name| air |> filter(|r| r.location == name) |> map(|r| r.pm2_5) |> collect() |> mean()
+println(f"location alone: {place[0].estimate:.3f} for inner London, {place[0].estimate + place[1].estimate:.3f} for outer; the two means are {at("inner"):.3f} and {at("outer"):.3f}")
+println(f"no predictor at all: {nothing:.3f}, the mean of all days")
+
+# How much wood is in a tree?
+let trees = read_csv("data/CS5-Trees.csv")
+draw(trees, {x: "girth", y: "volume", layers: [{geom: "point"}]}, "trees_girth.svg")
+draw(trees, {x: "height", y: "volume", layers: [{geom: "point"}]}, "trees_height.svg")
+let wood = of_model("trees, full", "volume ~ height * girth", trees)
+let wood_added = of_model("trees, added", "volume ~ height + girth", trees)
+let wood_height = of_model("trees, height", "volume ~ height", trees)
+let wood_girth = of_model("trees, girth", "volume ~ girth", trees)
+diagnose("volume ~ height * girth", trees, true, "trees_diagnostics.svg")
+diagnose("volume ~ height + girth", trees, true, "trees_added_diagnostics.svg")
+let coefficients = table(full + smaller + added + wind + place + wood + wood_added + wood_height + wood_girth)
+write_csv(coefficients, "coefficients.csv")
+let wood_steps = steps("trees", "volume ~ height * girth", trees)
+write_csv(table([full_steps, wood_steps] |> flat_map(|a| a |> collect())), "anova.csv")
+println(coefficients |> filter(|c| starts_with(c.term, "trees")))
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["temperature and dust: r", together[0][1], "0.03349457"],
+    ["dust and rain: r", together[1][2], "-0.02184951"],
+    ["dust and wind: r", together[1][3], "-0.41733945"],
+    ["full: intercept", full[0].estimate, "18.182858"],
+    ["full: temperature", full[1].estimate, "0.010451"],
+    ["full: outer London", full[2].estimate, "-2.070843"],
+    ["full: rain", full[3].estimate, "-0.027880"],
+    ["full: wind", full[4].estimate, "-0.285450"],
+    ["full: wind in outer London", full[5].estimate, "-0.429455"],
+    ["full: F, temperature", full_steps["f_value"][0], "5.0422"],
+    ["full: p, temperature", full_steps["p_value"][0], "0.02504"],
+    ["full: F, location", full_steps["f_value"][1], "2940.5300"],
+    ["full: F, rain", full_steps["f_value"][2], "2.3644"],
+    ["full: p, rain", full_steps["p_value"][2], "0.12457"],
+    ["full: F, wind", full_steps["f_value"][3], "693.9481"],
+    ["full: p, wind", full_steps["p_value"][3], "8.928636e-108"],
+    ["full: p, wind and location", full_steps["p_value"][4], "1.567268e-27"],
+    ["without rain: intercept", smaller[0].estimate, "18.139300"],
+    ["without rain: temperature", smaller[1].estimate, "0.010312"],
+    ["without rain: wind in outer London", smaller[4].estimate, "-0.428800"],
+    ["added: intercept", added[0].estimate, "19.048672"],
+    ["added: outer London", added[2].estimate, "-4.053394"],
+    ["added: wind", added[3].estimate, "-0.498683"],
+    ["wind alone: slope", wind[1].estimate, "-0.528510"],
+    ["location alone: inner", place[0].estimate, "16.942926"],
+    ["location alone: outer", place[1].estimate, "-4.111570"],
+    ["no predictor: mean", nothing, "14.887141"],
+    ["trees, full: intercept", wood[0].estimate, "69.396316"],
+    ["trees, full: height", wood[1].estimate, "-1.297083"],
+    ["trees, full: girth", wood[2].estimate, "-5.855848"],
+    ["trees, full: both", wood[3].estimate, "0.134654"],
+    ["trees, added: height", wood_added[1].estimate, "0.339251"],
+    ["trees, added: girth", wood_added[2].estimate, "4.708161"],
+    ["trees, height: slope", wood_height[1].estimate, "1.543"],
+    ["trees, girth: slope", wood_girth[1].estimate, "5.066"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

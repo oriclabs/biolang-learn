@@ -1,0 +1,100 @@
+# How many samples are enough? Power for t-tests and for linear models.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let boxes = |rows, x, y, file| draw(rows, {x: x, y: y, layers: [{geom: "boxplot"}]}, file)
+let plans = []
+# Notes a plan: which effect, at which level and power, needs how many. For t-tests that is for each group.
+let plan = |what, effect, alpha, power, needed| {
+    println(f"{what}: effect {effect:.4f}, {needed:.2f} needed")
+    plans = plans + [{plan: what, effect: effect, alpha: alpha, power: power, needed: needed, rounded: ceil(needed)}]
+    needed
+}
+
+# How many people for a medium effect?
+let medium = plan("two groups, d = 0.5", 0.5, 0.05, 0.8, power_t_test(0.5, 0.05, 0.8).n_raw)
+
+# Which effect can 30 people in each group show?
+let visible = power_t_test(nil, 0.05, 0.8, {n: 30}).effect_size
+plan("two groups of 30, smallest effect", visible, 0.05, 0.8, 30.0)
+
+# How does power grow?
+let curves = [0.2, 0.5, 0.8] |> flat_map(|d| range(5, 101, 5) |> map(|n| {effect: str(d), n: n, power: power_t_test(d, 0.05, 0.8, {n: n}).power}) |> collect()) |> table()
+draw(curves, {x: "n", y: "power", color_by: "effect", palette: ["#1B9E77", "#D95F02", "#7570B3"], xlabel: "people in each group", layers: [{geom: "line"}, {geom: "point"}, {geom: "hline", yintercept: 0.8, color: "grey50"}]}, "curves.svg")
+
+# How many fish would have been enough?
+let fish = read_csv("data/CS1-twosample.csv")
+boxes(fish, "river", "length", "fish_box.svg")
+let lengths = |name| fish |> filter(|f| f.river == name) |> map(|f| f.length) |> collect()
+let test = ttest(lengths("Aripo"), lengths("Guanapo"), {variance: "pooled"})
+let enough_fish = plan("fish of two rivers, d = 0.94", 0.94, 0.05, 0.8, power_t_test(0.94, 0.05, 0.8).n_raw)
+
+# And for three groups or a line?
+let f_squared = |r| r / (1 - r)
+let lobsters = read_csv("data/CS2-lobsters.csv")
+boxes(lobsters, "diet", "weight", "lobsters_box.svg")
+let food = lm("weight ~ diet", lobsters).r_squared
+println(f"R squared {food:.4f}, f2 {f_squared(food):.4f}")
+let more_lobsters = plan("lobsters on three foods, f2 = 0.219", 0.219, 0.05, 0.8, power_f2_test(2, 0.219, {power: 0.8}).v_raw)
+
+# One sample, and pairs
+let caught = read_csv("data/CS1-onesample.csv")["length"]
+let one = abs(mean(caught) - 20) / stdev(caught)
+let one_sample = plan("fish against 20 mm", one, 0.05, 0.8, power_t_test(one, 0.05, 0.8, {type: "one_sample"}).n_raw)
+let one_strict = plan("the same, stricter", one, 0.01, 0.9, power_t_test(one, 0.01, 0.9, {type: "one_sample"}).n_raw)
+let pairs = power_t_test(nil, 0.05, 0.8, {type: "paired", n: 20}).effect_size
+plan("20 pairs, smallest effect", pairs, 0.05, 0.8, 20.0)
+let cortisol = read_csv("data/CS1-twopaired.csv")
+let level = |time| cortisol |> filter(|c| c.time == time) |> map(|c| c.cortisol) |> collect()
+let change = range(0, 20) |> map(|i| level("evening")[i] - level("morning")[i]) |> collect()
+let fall = mean(change) / stdev(change)
+let paired = plan("cortisol, pairs", abs(fall), 0.01, 0.8, power_t_test(abs(fall), 0.01, 0.8, {type: "paired"}).n_raw)
+
+# Mussels, seizures and a new drug
+let mussels = read_csv("data/CS6-shelllength.csv")
+boxes(mussels, "location", "length", "mussels_box.svg")
+let shell = lm("length ~ location", mussels)
+let shells = plan("mussels from five places", f_squared(shell.r_squared), 0.05, 0.8, power_f2_test(4, f_squared(shell.r_squared), {power: 0.8}).v_raw)
+let patients = read_csv("data/CS6-epilepsy1.csv")
+draw(patients, {x: "age", y: "seizure", layers: [{geom: "point"}]}, "epilepsy.svg")
+let age = lm("seizure ~ age", patients)
+let seizures = plan("seizures by age", f_squared(age.r_squared), 0.05, 0.9, power_f2_test(1, f_squared(age.r_squared), {power: 0.9}).v_raw)
+let drug = plan("a drug, sex and age, with interactions", 0.15, 0.05, 0.9, power_f2_test(6, 0.15, {power: 0.9}).v_raw)
+let all_plans = table(plans)
+write_csv(all_plans, "plans.csv")
+write_csv(curves |> filter(|c| c.n == 20 || c.n == 50 || c.n == 100) |> mutate("curve", |c| f"d = {c.effect}, n = {c.n}") |> select("curve", "power"), "curves.csv")
+println(all_plans)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+# R's pwr stops its search a little early: its 44.12292 for the lobsters is 44.12289 when the search goes on. Such
+# numbers are given here to the digits that hold.
+let printed = [
+    ["two groups, d = 0.5", medium, "63.76561"],
+    ["two groups of 30: smallest effect", visible, "0.7356"],
+    ["fish: t", test.statistic, "3.843267"],
+    ["fish: Cohen's d", test.effect_size, "0.942375"],
+    ["fish: needed", enough_fish, "18.776177"],
+    ["lobsters: R squared", food, "0.1797"],
+    ["lobsters: needed, v", more_lobsters, "44.1229"],
+    ["one sample: Cohen's d", one, "0.6590669150"],
+    ["one sample: needed", one_sample, "20.07483"],
+    ["one sample, stricter: needed", one_strict, "37.6297"],
+    ["20 pairs: smallest effect", pairs, "0.660442"],
+    ["cortisol: Cohen's d", fall, "-1.159018898796"],
+    ["cortisol: needed pairs", paired, "12.1063"],
+    ["mussels: R squared", shell.r_squared, "0.4559"],
+    ["mussels: F", shell.f_statistic, "7.121019"],
+    ["mussels: needed, v", shells, "14.6240"],
+    ["seizures: R squared", age.r_squared, "0.0009134027561"],
+    ["seizures: needed, v", seizures, "11493.013062"],
+    ["drug: needed, v", drug, "115.582568170"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

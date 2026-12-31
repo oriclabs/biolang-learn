@@ -1,0 +1,265 @@
+{
+  "schema": 3,
+  "id": "core-statistics-multiple-regression",
+  "type": "lesson",
+  "title": "Several predictors in one model: what each adds, and the small models hidden inside",
+  "summary": "Fine dust in London by place, wind, temperature and rain: fit them together, read the coefficients, and see that ANOVA, regression line and mean are the same model.",
+  "category": "Statistics",
+  "tags": [
+    "Linear regression",
+    "Multiple regression",
+    "Interaction",
+    "Coefficients"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "The lesson about a line for each group"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "core-statistics",
+    "title": "Core statistics, with every number checked",
+    "order": 10
+  },
+  "source": {
+    "title": "Core statistics: Multiple linear regression",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/corestats/materials/cs5_practical_multiple-linear-regression.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/CS5-pm2_5.csv",
+      "title": "PM2.5 in inner and outer London, with the weather",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-pm2_5.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-pm2_5.csv",
+      "bytes": 26937,
+      "sha256": "7eb63cecc18bf508ee93fc3c9589165fb0dd77dc5ab197762a3e4d07ba00b2ac"
+    },
+    {
+      "path": "data/CS5-Trees.csv",
+      "title": "Girth, height and volume of 31 cherry trees",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-Trees.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS5-Trees.csv",
+      "bytes": 430,
+      "sha256": "f13a4f237ad52832039c1ae1164a59dffa07b62a3eaae0f28b9e944cfa2c798e"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Several predictors",
+        "lm(\"y ~ a + b + a:b\", rows)",
+        "lm(y ~ a + b + a:b)",
+        "smf.ols(\"y ~ a + b + a:b\", rows)"
+      ],
+      [
+        "Test each term in turn",
+        "anova(\"y ~ a + b\", rows)",
+        "anova(model)",
+        "sm.stats.anova_lm(model)"
+      ],
+      [
+        "The mean as a model",
+        "lm(\"y ~ 1\", rows)",
+        "lm(y ~ 1)",
+        "smf.ols(\"y ~ 1\", rows)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "anova.csv",
+      "rows": "anova",
+      "what": "Analysis of variance of the two full models",
+      "columns": [
+        "df",
+        "sum_sq",
+        "mean_sq",
+        "f_value",
+        "p_value"
+      ]
+    },
+    {
+      "file": "coefficients.csv",
+      "rows": "coefficients",
+      "what": "Coefficients of all nine models",
+      "columns": [
+        "estimate",
+        "error",
+        "t",
+        "p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "air_box.svg",
+      "what": "Dust in inner and outer London",
+      "step": "What moves with the dust in London's air?",
+      "references": {
+        "ggplot2": "air_box.svg",
+        "pandas-statsmodels": "air_box.svg"
+      }
+    },
+    {
+      "file": "air_wind.svg",
+      "what": "Dust against wind",
+      "step": "What moves with the dust in London's air?",
+      "references": {
+        "ggplot2": "air_wind.svg",
+        "pandas-statsmodels": "air_wind.svg"
+      }
+    },
+    {
+      "file": "air_lines.svg",
+      "what": "A line for each place",
+      "step": "Without the rain",
+      "references": {
+        "ggplot2": "air_lines.svg",
+        "pandas-statsmodels": "air_lines.svg"
+      }
+    },
+    {
+      "file": "air_diagnostics.svg",
+      "what": "The four pictures for the model without rain",
+      "step": "Without the rain",
+      "references": {
+        "ggplot2": "air_diagnostics.svg",
+        "pandas-statsmodels": "air_diagnostics.svg"
+      }
+    },
+    {
+      "file": "air_parallel.svg",
+      "what": "The same without the interaction",
+      "step": "Which simple models are inside it?",
+      "references": {
+        "ggplot2": "air_parallel.svg",
+        "pandas-statsmodels": "air_parallel.svg"
+      }
+    },
+    {
+      "file": "trees_girth.svg",
+      "what": "Volume against girth",
+      "step": "How much wood is in a tree?",
+      "references": {
+        "ggplot2": "trees_girth.svg",
+        "pandas-statsmodels": "trees_girth.svg"
+      }
+    },
+    {
+      "file": "trees_height.svg",
+      "what": "Volume against height",
+      "step": "How much wood is in a tree?",
+      "references": {
+        "ggplot2": "trees_height.svg",
+        "pandas-statsmodels": "trees_height.svg"
+      }
+    },
+    {
+      "file": "trees_diagnostics.svg",
+      "what": "The four pictures with the interaction",
+      "step": "How much wood is in a tree?",
+      "references": {
+        "ggplot2": "trees_diagnostics.svg",
+        "pandas-statsmodels": "trees_diagnostics.svg"
+      }
+    },
+    {
+      "file": "trees_added_diagnostics.svg",
+      "what": "The four pictures without it",
+      "step": "How much wood is in a tree?",
+      "references": {
+        "ggplot2": "trees_added_diagnostics.svg",
+        "pandas-statsmodels": "trees_added_diagnostics.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "df": "Degrees of freedom",
+    "sum_sq": "Sum of squares",
+    "mean_sq": "Mean square",
+    "f_value": "F",
+    "p_value": "p-value",
+    "estimate": "Estimate",
+    "error": "Standard error",
+    "t": "t",
+    "p": "p-value",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "17.10 and 13.31",
+      "R squared grows: true; the adjusted one grows: false",
+      "R squared 0.978, against 0.976 with three terms"
+    ]
+  }
+}

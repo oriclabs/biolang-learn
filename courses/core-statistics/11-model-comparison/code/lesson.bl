@@ -1,0 +1,96 @@
+# Which model is the best one? Backwards elimination by Akaike's criterion.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let dark = ["#1B9E77", "#D95F02", "#7570B3"]
+# The dots of each group, with the fitted values of a model as lines.
+let lines = |rows, x, y, by, formula, file| {
+    let fits = rows |> mutate("fitted", lm_diagnostics(formula, rows)["fitted"]) |> arrange(x)
+    draw(rows, {x: x, y: y, color_by: by, palette: dark, layers: [{geom: "point"}, {geom: "line", data: fits, x: x, y: "fitted", group: by, linewidth: 1.5}]}, file)
+}
+# Akaike's criterion as R's AIC() gives it, and as its step() does, which leaves out a constant.
+let judge = |what, formula, rows| {
+    let fit = glm(formula, rows, "gaussian")
+    let n = nrow(rows)
+    let one = {model: f"{what}: {replace(formula, " ", "")}", parameters: len(fit.terms), aic: fit.aic, step_aic: fit.aic - n * (log(2 * pi()) + 1) - 2}
+    println(f"{one.model}   AIC {one.aic:.2f}")
+    one
+}
+
+# What decides how many eggs a ladybird lays?
+let ladybirds = read_csv("data/CS5-Ladybird.csv")
+draw(ladybirds, {x: "male", y: "eggs", layers: [{geom: "boxplot"}, {geom: "jitter", width: 0.05}]}, "eggs_box.svg")
+lines(ladybirds, "weight", "eggs", "male", "eggs ~ weight * male", "eggs_lines.svg")
+
+# May the interaction go?
+let crossed = judge("ladybirds", "eggs ~ weight * male", ladybirds)
+let added = judge("ladybirds", "eggs ~ weight + male", ladybirds)
+
+# May one of the two go?
+let male = judge("ladybirds", "eggs ~ male", ladybirds)
+let weight = judge("ladybirds", "eggs ~ weight", ladybirds)
+
+# May the last one go?
+let none = judge("ladybirds", "eggs ~ 1", ladybirds)
+let kept = lm("eggs ~ weight", ladybirds)
+println(f"eggs = {kept.intercept:.2f} + {kept.slope:.2f} x weight")
+
+# Can the program do it alone?
+# Drop the term whose loss lowers the criterion most, until no loss lowers it. An interaction goes before its parts.
+let eliminate = |what, outcome, terms, rows| {
+    let formula = |t| if len(t) == 0 then f"{outcome} ~ 1" else f"{outcome} ~ {join(t, " + ")}"
+    let seen = [judge(what, formula(terms), rows)]
+    let now = {terms: terms, aic: seen[0].aic}
+    let going = true
+    while going {
+        let may_go = now.terms |> filter(|t| contains(t, ":") || !any(now.terms, |other| contains(other, ":") && contains(split(other, ":"), t))) |> collect()
+        let tried = may_go |> map(|t| {
+            let rest = now.terms |> filter(|k| k != t) |> collect()
+            {terms: rest, result: judge(what, formula(rest), rows)}
+        }) |> collect()
+        seen = seen + (tried |> map(|t| t.result) |> collect())
+        let best = tried |> sort_by(|t| t.result.aic) |> first()
+        going = best.result.aic < now.aic
+        if going { now = {terms: best.terms, aic: best.result.aic} }
+        if len(now.terms) == 0 { going = false }
+    }
+    println(f"kept: {formula(now.terms)}")
+    seen
+}
+let trees = read_csv("data/CS5-Trees.csv")
+let wood = eliminate("trees", "volume", ["girth", "height", "girth:height"], trees)
+let air = read_csv("data/CS5-pm2_5.csv")
+let dust = eliminate("air", "pm2_5", ["avg_temp", "rain_mm", "wind_m_s", "location", "wind_m_s:location"], air)
+let models = table([crossed, added, male, weight, none] + wood + dust)
+write_csv(models, "models.csv")
+println(models)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["ladybirds: both and their interaction", crossed.aic, "100.0421"],
+    ["ladybirds: both", added.aic, "99.19573"],
+    ["ladybirds: male", male.aic, "118.7093"],
+    ["ladybirds: weight", weight.aic, "97.52601"],
+    ["ladybirds: nothing", none.aic, "117.2178"],
+    ["trees: start of step()", wood[0].step_aic, "65.495"],
+    ["trees: without the interaction", wood[1].step_aic, "86.936"],
+    ["trees: AIC in Python", wood[0].aic - 2, "153.469162409035"],
+    ["air: start of step()", dust[0].step_aic, "41.075"],
+    ["air: without temperature", dust[1].step_aic, "40.806"],
+    ["air: without rain", dust[2].step_aic, "39.412"],
+    ["air: without the interaction", dust[3].step_aic, "158.336"],
+    ["air, round 2: without temperature", dust[4].step_aic, "39.098"],
+    ["air, round 2: without the interaction", dust[5].step_aic, "156.385"],
+    ["air, round 3: without the interaction", dust[6].step_aic, "157.788"],
+    ["air: AIC in Python, all terms", dust[0].aic - 2, "2112.725435984824"],
+    ["air: AIC in Python, the end", dust[4].aic - 2, "2110.748543452394"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

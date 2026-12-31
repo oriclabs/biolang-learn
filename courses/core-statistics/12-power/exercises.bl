@@ -1,0 +1,10 @@
+# 1. How many people in each group does a small effect of 0.2 need, and a large one of 0.8?
+println(f"1. {power_t_test(0.2, 0.05, 0.8).n} and {power_t_test(0.8, 0.05, 0.8).n}")
+
+# 2. The 18 lobsters: how likely was the study to see an effect of this size? With 18 animals in 3 groups v is 15.
+println(f"2. {100 * power_f2_test(2, 0.219, {v: 15}).power:.0f}%")
+
+# 3. Draw 1000 pairs of samples of 64 whose true means are half a standard deviation apart. How often is p below 0.05?
+set_seed(1)
+let seen = range(0, 1000) |> count_if(|_| ttest(rnorm(64), rnorm(64) |> map(|x| x + 0.5) |> collect()).p_value < 0.05)
+println(f"3. in {seen} of 1000")
