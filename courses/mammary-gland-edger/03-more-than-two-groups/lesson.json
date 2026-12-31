@@ -1,0 +1,228 @@
+{
+  "schema": 3,
+  "id": "mammary-gland-edger-more-than-two-groups",
+  "type": "lesson",
+  "title": "More than two groups",
+  "summary": "A heat map of twelve samples, one test for three groups, and the question whether two kinds of cells react in the same way.",
+  "category": "RNA-seq",
+  "tags": [
+    "RNA-seq",
+    "edgeR",
+    "Contrasts"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson What changes when milk begins?"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "mammary-gland-edger",
+    "title": "From reads to pathways with edgeR",
+    "order": 3
+  },
+  "source": {
+    "title": "From reads to genes to pathways: differential expression analysis of RNA-Seq experiments using Rsubread and the edgeR quasi-likelihood pipeline",
+    "authors": "Yunshun Chen, Aaron T. L. Lun and Gordon K. Smyth",
+    "url": "https://bioconductor.org/packages/3.24/workflows/html/RnaSeqGeneEdgeRQL.html",
+    "licence": "Artistic-2.0",
+    "licenceUrl": "https://opensource.org/license/artistic-2-0",
+    "changed": "The lesson follows a part of the workflow: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the workflow prints."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE60450_Lactation-GenewiseCounts.txt.gz",
+      "title": "Reads of 27,179 mouse genes in twelve samples of the mammary gland (GEO GSE60450)",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE60450&format=file&file=GSE60450_Lactation-GenewiseCounts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE60450",
+      "bytes": 513592,
+      "sha256": "906b6ec4c33e95ca0ba454a3e0d07ad74e9cb7528ee38b89a9b122f5674a5f0d"
+    },
+    {
+      "path": "data/org.Mm.eg.sqlite",
+      "title": "The mouse gene database of org.Mm.eg.db 3.22.0: symbols and gene ontology terms",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Mm.eg.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Mm.eg.db.html",
+      "bytes": 398618624,
+      "sha256": "663501f1f2de03c1b2d4e30ad407607b65ec299242c9e0f4b3bced7e35c5b424",
+      "archive": {
+        "format": "tar.gz",
+        "sha256": "63eb3ea5b0da0a1650007eaf6c27aa7de4738e7b3ff03c94851fbbb9da52919a",
+        "bytes": 92817018,
+        "member": "org.Mm.eg.db/inst/extdata/org.Mm.eg.sqlite"
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "edger-5",
+      "name": "R",
+      "tool": "edgeR 5, limma and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the packages of the workflow",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Several comparisons in one test",
+        "nb_ql_test(counts, design, [contrast1, contrast2])",
+        "glmQLFTest(fit, contrast = cbind(contrast1, contrast2))"
+      ],
+      [
+        "Heat map",
+        "clustered_heatmap(table, {order: \"hierarchical\", scale: \"row\"})",
+        "coolmap(values)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "anywhere.csv",
+      "rows": "genes",
+      "what": "Genes that change among three groups",
+      "columns": [
+        "log2fc_1",
+        "log2fc_2",
+        "log2fc_3",
+        "log2_cpm",
+        "f",
+        "pvalue",
+        "padj"
+      ]
+    },
+    {
+      "file": "differently.csv",
+      "rows": "genes",
+      "what": "Genes that change differently in the two kinds of cells",
+      "columns": [
+        "log2fc",
+        "log2_cpm",
+        "f",
+        "pvalue",
+        "padj"
+      ]
+    },
+    {
+      "file": "numbers.csv",
+      "rows": "numbers",
+      "what": "How many genes",
+      "columns": [
+        "genes"
+      ]
+    },
+    {
+      "file": "heat.csv",
+      "rows": "genes",
+      "what": "log2 reads per million of the 30 genes",
+      "columns": [
+        "L.virgin-1",
+        "L.pregnant-1",
+        "L.lactating-1",
+        "B.virgin-1",
+        "B.pregnant-1",
+        "B.lactating-1"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "close",
+      "what": "Printed numbers that differ in the last digits",
+      "columns": [
+        "computed",
+        "printed",
+        "percent"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the workflow prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "heat.svg",
+      "what": "The 30 strongest genes in all samples",
+      "step": "What do the strongest genes do elsewhere?",
+      "references": {
+        "edger-5": "heat.png"
+      }
+    },
+    {
+      "file": "one.svg",
+      "what": "The gene that differs most in its reaction",
+      "step": "Do both cell types change in the same way?",
+      "references": {
+        "edger-5": "one.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "gene": "Gene",
+    "log2fc_1": "Pregnant over lactating",
+    "log2fc_2": "Virgin over lactating",
+    "log2fc_3": "Virgin over pregnant",
+    "log2_cpm": "log2 reads per million",
+    "f": "F",
+    "pvalue": "p-value",
+    "padj": "Adjusted p-value",
+    "log2fc": "log2 fold change",
+    "what": "What",
+    "genes": "Genes",
+    "L.virgin-1": "L.virgin-1",
+    "L.pregnant-1": "L.pregnant-1",
+    "L.lactating-1": "L.lactating-1",
+    "B.virgin-1": "B.virgin-1",
+    "B.pregnant-1": "B.pregnant-1",
+    "B.lactating-1": "B.lactating-1",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "percent": "Difference in percent",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "9086",
+      "12829",
+      "4851"
+    ]
+  }
+}

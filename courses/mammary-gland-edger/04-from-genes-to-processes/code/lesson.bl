@@ -1,0 +1,91 @@
+# From genes to processes: what do hundreds of changing genes have in common?
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The counts from GEO: a row for each gene, with its Entrez number and its length first.
+let raw = read_tsv("data/GSE60450_Lactation-GenewiseCounts.txt.gz")
+let files = colnames(raw) |> drop(2)
+let names = files |> map(|f| replace(slice(f, 0, 7), "-", ".")) |> collect()
+let group = ["B.virgin", "B.virgin", "B.pregnant", "B.pregnant", "B.lactating", "B.lactating", "L.virgin", "L.virgin", "L.pregnant", "L.pregnant", "L.lactating", "L.lactating"]
+# Genes with an official symbol, from Bioconductor's annotation of the mouse.
+let org = sqlite("data/org.Mm.eg.sqlite", {read_only: true})
+let symbol_of = {}
+for r in sql(org, "SELECT g.gene_id AS gene, i.symbol FROM genes g JOIN gene_info i ON g._id = i._id") { symbol_of[r.gene] = r.symbol }
+let ids = raw["EntrezGeneID"] |> map(|g| str(g)) |> collect()
+let known = range(0, len(ids)) |> filter(|i| (symbol_of[ids[i]] ?? "") != "") |> collect()
+let pick = |rows| {
+    let t = table({gene: rows |> map(|i| ids[i]) |> collect()})
+    for j in range(0, 12) {
+        let column = raw[files[j]]
+        t = mutate(t, names[j], rows |> map(|i| column[i]) |> collect())
+    }
+    t
+}
+let all = pick(known)
+let design = model_matrix(table({sample: names, group: group}), "~ 0 + group")
+let keep = filter_by_expr(all, {design: design})
+let y = pick(range(0, len(known)) |> filter(|i| keep[i]) |> map(|i| known[i]) |> collect())
+let tmm = tmm_factors(y)
+# The weights of the six groups, in the order of the design: B.lactating, B.pregnant, B.virgin, L.lactating, L.pregnant, L.virgin.
+let common = nb_dispersions(y, design, {norm_factors: tmm.factors}).common
+let options = {robust: true, norm_factors: tmm.factors, abundance_dispersion: common}
+let ranked = |test| test.results |> filter(|r| r.pvalue != nil) |> arrange("pvalue") |> mutate("symbol", |r| symbol_of[r.gene])
+
+# Which genes belong to which process?
+let kept = y["gene"]
+let is_kept = {}
+for g in kept { is_kept[g] = true }
+let sets = {}
+for part in ["bp", "cc", "mf"] {
+    for r in sql(org, f"SELECT a.go_id AS term, group_concat(DISTINCT g.gene_id) AS genes FROM go_{part}_all a JOIN genes g ON a._id = g._id GROUP BY a.go_id") {
+        let inside = split(r.genes, ",") |> filter(|g| has_key(is_kept, g)) |> collect()
+        if len(inside) > 0 { sets[r.term] = inside }
+    }
+}
+let title_of = {}
+for r in sql(sqlite("data/GO.sqlite", {read_only: true}), "SELECT go_id, term FROM go_term") { title_of[r.go_id] = r.term }
+let background = len(kept)
+println(f"{len(sets)} terms; {len(unique(values(sets) |> flat_map(|s| s)))} of the {background} genes have at least one")
+
+# Which processes slow down when milk begins?
+let strong = nb_ql_test(y, design, [1, -1, 0, 0, 0, 0], {...options, at_least: log2(1.5)}).results |> filter(|r| r.padj != nil && r.padj < 0.05)
+let up = strong |> filter(|r| r.log2fc > 0) |> map(|r| r.gene) |> collect()
+let down = strong |> filter(|r| r.log2fc < 0) |> map(|r| r.gene) |> collect()
+let in_down = enrich(down, sets, background) |> mutate("name", |r| title_of[r.term] ?? "") |> mutate("size", |r| len(sets[r.term]))
+let in_up = enrich(up, sets, background) |> mutate("name", |r| title_of[r.term] ?? "") |> mutate("size", |r| len(sets[r.term]))
+println("less in lactation")
+println(in_down |> take(10) |> select("term", "name", "size", "overlap", "p_value"))
+println("more in lactation")
+println(in_up |> take(10) |> select("term", "name", "size", "overlap", "p_value"))
+write_csv(in_down |> take(40) |> select("term", "name", "size", "overlap", "p_value"), "down.csv")
+write_csv(in_up |> take(40) |> select("term", "name", "size", "overlap", "p_value"), "up.csv")
+
+# What if no gene is certain on its own?
+let c2 = read_rdata("data/mouse_c2_v5p1.rda")["Mm.c2"]
+let signed = |test| test.results |> filter(|r| r.f != nil) |> mutate("stat", |r| if r.log2fc < 0 then 0 - sqrt(r.f) else sqrt(r.f))
+let cells = signed(nb_ql_test(y, design, [0, 0, 1, 0, 0, -1], options))
+let signatures = camera(cells, c2).results
+println(signatures |> take(12))
+write_csv(signatures |> take(40) |> select("term", "size", "direction", "p_value", "fdr"), "signatures.csv")
+
+# Where do the genes of a signature stand?
+let changes = cells |> select("gene", "log2fc")
+save_svg(barcode_plot(changes, c2["LIM_MAMMARY_STEM_CELL_UP"], {set2: c2["LIM_MAMMARY_STEM_CELL_DN"], stat_col: "log2fc", title: "LIM_MAMMARY_STEM_CELL", labels: ["L.virgin", "B.virgin"], quantiles: [-1, 1], xlabel: "log2 fold change"}), "stem-cells.svg")
+let cytokinesis = signed(nb_ql_test(y, design, [-1, 0, 1, 0, 0, 0], options)) |> select("gene", "log2fc")
+save_svg(barcode_plot(cytokinesis, sets["GO:0032465"], {stat_col: "log2fc", title: "GO:0032465", labels: ["B.lactating", "B.virgin"], quantiles: [-1, 1], xlabel: "log2 fold change"}), "cytokinesis.svg")
+
+# How far are the numbers from those of the workflow?
+let of = |term| (in_down |> filter(|r| r.term == term) |> collect())[0]
+let closeness = table([
+    {term: "GO:1903047", name: title_of["GO:1903047"], size: of("GO:1903047").size, size_printed: 728, down: of("GO:1903047").overlap, down_printed: 104, p: of("GO:1903047").p_value, p_printed: 9.47e-27},
+    {term: "GO:0000070", name: title_of["GO:0000070"], size: of("GO:0000070").size, size_printed: 184, down: of("GO:0000070").overlap, down_printed: 51, p: of("GO:0000070").p_value, p_printed: 1.03e-26},
+    {term: "GO:0007059", name: title_of["GO:0007059"], size: of("GO:0007059").size, size_printed: 393, down: of("GO:0007059").overlap, down_printed: 73, p: of("GO:0007059").p_value, p_printed: 7.68e-26},
+    {term: "GO:0022402", name: title_of["GO:0022402"], size: of("GO:0022402").size, size_printed: 1193, down: of("GO:0022402").overlap, down_printed: 137, p: of("GO:0022402").p_value, p_printed: 1.38e-25},
+    {term: "GO:0140014", name: title_of["GO:0140014"], size: of("GO:0140014").size, size_printed: 264, down: of("GO:0140014").overlap, down_printed: 59, p: of("GO:0140014").p_value, p_printed: 2.36e-25},
+    {term: "GO:0000280", name: title_of["GO:0000280"], size: of("GO:0000280").size, size_printed: 401, down: of("GO:0000280").overlap, down_printed: 73, p: of("GO:0000280").p_value, p_printed: 2.80e-25},
+    {term: "GO:0000819", name: title_of["GO:0000819"], size: of("GO:0000819").size, size_printed: 221, down: of("GO:0000819").overlap, down_printed: 53, p: of("GO:0000819").p_value, p_printed: 2.02e-24},
+    {term: "GO:0098813", name: title_of["GO:0098813"], size: of("GO:0098813").size, size_printed: 297, down: of("GO:0098813").overlap, down_printed: 60, p: of("GO:0098813").p_value, p_printed: 2.47e-23},
+    {term: "GO:0000278", name: title_of["GO:0000278"], size: of("GO:0000278").size, size_printed: 843, down: of("GO:0000278").overlap, down_printed: 106, p: of("GO:0000278").p_value, p_printed: 9.81e-23},
+    {term: "GO:0048285", name: title_of["GO:0048285"], size: of("GO:0048285").size, size_printed: 464, down: of("GO:0048285").overlap, down_printed: 73, p: of("GO:0048285").p_value, p_printed: 2.38e-21}
+])
+println(closeness)
+write_csv(closeness, "closeness.csv")

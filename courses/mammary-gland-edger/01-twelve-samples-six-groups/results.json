@@ -1,0 +1,170 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "8dfe483755d740aa",
+      "seconds": 0.3,
+      "output": "Table: 12 rows x 2 cols\n sample  | group      \n <str>   | <str>      \n --------+------------\n MCL1.DG | B.virgin   \n MCL1.DH | B.virgin   \n MCL1.DI | B.pregnant \n MCL1.DJ | B.pregnant \n MCL1.DK | B.lactating\n MCL1.DL | B.lactating\n MCL1.LA | L.virgin   \n MCL1.LB | L.virgin   \n MCL1.LC | L.pregnant \n MCL1.LD | L.pregnant \n MCL1.LE | L.lactating\n MCL1.LF | L.lactating\n\n27179 genes\n25849 genes with a symbol\n15665 genes kept, 10184 left out\nTable: 12 rows x 5 cols\n sample  | group       | all_reads | reads    | factor            \n <str>   | <str>       | <int>     | <int>    | <dbl>             \n --------+-------------+-----------+----------+-------------------\n MCL1.DG | B.virgin    | 23227641  | 23064696 | 1.2377191142873767\n MCL1.DH | B.virgin    | 21777891  | 21606688 | 1.21433735240398  \n MCL1.DI | B.pregnant  | 24100765  | 23899772 | 1.1261186081400338\n MCL1.DJ | B.pregnant  | 22665371  | 22473268 | 1.0698499134335262\n MCL1.DK | B.lactating | 21529331  | 21368942 | 1.03751264348685  \n MCL1.DL | B.lactating | 20015386  | 19872559 | 1.0879558037447505\n MCL1.LA | L.virgin    | 20392113  | 20186601 | 1.3706092836527553\n MCL1.LB | L.virgin    | 21708152  | 21482079 | 1.3678602469419552\n MCL1.LC | L.pregnant  | 22241607  | 22051964 | 1.00475959515299  \n MCL1.LD | L.pregnant  | 21988240  | 21818098 | 0.9227767703624031\n MCL1.LE | L.lactating | 24723827  | 24628916 | 0.5275658678615874\n MCL1.LF | L.lactating | 24657293  | 24571420 | 0.5335019405627138\n\nTable: 38 rows x 4 cols\n number                         | computed | printed  | agrees\n <str>                          | <dbl>    | <str>    | <bool>\n -------------------------------+----------+----------+-------\n genes                          | 27179    | 27179    | true  \n genes kept                     | 15665    | 15665    | true  \n MCL1.DG: reads                 | 23227641 | 23227641 | true  \n MCL1.DH: reads                 | 21777891 | 21777891 | true  \n MCL1.DI: reads                 | 24100765 | 24100765 | true  \n MCL1.DJ: reads                 | 22665371 | 22665371 | true  \n MCL1.DK: reads                 | 21529331 | 21529331 | true  \n MCL1.DL: reads                 | 20015386 | 20015386 | true  \n MCL1.LA: reads                 | 20392113 | 20392113 | true  \n MCL1.LB: reads                 | 21708152 | 21708152 | true  \n MCL1.LC: reads                 | 22241607 | 22241607 | true  \n MCL1.LD: reads                 | 21988240 | 21988240 | true  \n MCL1.LE: reads                 | 24723827 | 24723827 | true  \n MCL1.LF: reads                 | 24657293 | 24657293 | true  \n MCL1.DG: reads after filtering | 23064696 | 23064696 | true  \n MCL1.DH: reads after filtering | 21606688 | 21606688 | true  \n MCL1.DI: reads after filtering | 23899772 | 23899772 | true  \n MCL1.DJ: reads after filtering | 22473268 | 22473268 | true  \n MCL1.DK: reads after filtering | 21368942 | 21368942 | true  \n MCL1.DL: reads after filtering | 19872559 | 19872559 | true  \n # 18 more rows\n38 of 38 as printed in the workflow",
+      "tables": "166b3efe0b03c420"
+    },
+    "edger-5": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "5.0.1",
+      "system": "win32 x64",
+      "inputs": "c78f38d4ab257a7a",
+      "seconds": 2.8,
+      "output": "sample       group\n1  MCL1.DG    B.virgin\n2  MCL1.DH    B.virgin\n3  MCL1.DI  B.pregnant\n4  MCL1.DJ  B.pregnant\n5  MCL1.DK B.lactating\n6  MCL1.DL B.lactating\n7  MCL1.LA    L.virgin\n8  MCL1.LB    L.virgin\n9  MCL1.LC  L.pregnant\n10 MCL1.LD  L.pregnant\n11 MCL1.LE L.lactating\n12 MCL1.LF L.lactating\n[1] 27179    13\n[1] 25849\nkeep\nFALSE  TRUE \n10184 15665 \n                                   sample       group all_reads    reads\nMCL1.DG_BC2CTUACXX_ACTTGA_L002_R1 MCL1.DG    B.virgin  23227641 23064696\nMCL1.DH_BC2CTUACXX_CAGATC_L002_R1 MCL1.DH    B.virgin  21777891 21606688\nMCL1.DI_BC2CTUACXX_ACAGTG_L002_R1 MCL1.DI  B.pregnant  24100765 23899772\nMCL1.DJ_BC2CTUACXX_CGATGT_L002_R1 MCL1.DJ  B.pregnant  22665371 22473268\nMCL1.DK_BC2CTUACXX_TTAGGC_L002_R1 MCL1.DK B.lactating  21529331 21368942\nMCL1.DL_BC2CTUACXX_ATCACG_L002_R1 MCL1.DL B.lactating  20015386 19872559\nMCL1.LA_BC2CTUACXX_GATCAG_L001_R1 MCL1.LA    L.virgin  20392113 20186601\nMCL1.LB_BC2CTUACXX_TGACCA_L001_R1 MCL1.LB    L.virgin  21708152 21482079\nMCL1.LC_BC2CTUACXX_GCCAAT_L001_R1 MCL1.LC  L.pregnant  22241607 22051964\nMCL1.LD_BC2CTUACXX_GGCTAC_L001_R1 MCL1.LD  L.pregnant  21988240 21818098\nMCL1.LE_BC2CTUACXX_TAGCTT_L001_R1 MCL1.LE L.lactating  24723827 24628916\nMCL1.LF_BC2CTUACXX_CTTGTA_L001_R1 MCL1.LF L.lactating  24657293 24571420\n                                     factor\nMCL1.DG_BC2CTUACXX_ACTTGA_L002_R1 1.2377191\nMCL1.DH_BC2CTUACXX_CAGATC_L002_R1 1.2143374\nMCL1.DI_BC2CTUACXX_ACAGTG_L002_R1 1.1261186\nMCL1.DJ_BC2CTUACXX_CGATGT_L002_R1 1.0698499\nMCL1.DK_BC2CTUACXX_TTAGGC_L002_R1 1.0375126\nMCL1.DL_BC2CTUACXX_ATCACG_L002_R1 1.0879558\nMCL1.LA_BC2CTUACXX_GATCAG_L001_R1 1.3706093\nMCL1.LB_BC2CTUACXX_TGACCA_L001_R1 1.3678602\nMCL1.LC_BC2CTUACXX_GCCAAT_L001_R1 1.0047596\nMCL1.LD_BC2CTUACXX_GGCTAC_L001_R1 0.9227768\nMCL1.LE_BC2CTUACXX_TAGCTT_L001_R1 0.5275659\nMCL1.LF_BC2CTUACXX_CTTGTA_L001_R1 0.5335019",
+      "tables": "cf80cd050ae4c084"
+    }
+  },
+  "comparisons": {
+    "edger-5": [
+      {
+        "table": "samples.csv",
+        "column": "group",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "all_reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "factor",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 2.6909732874191822e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "group",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shares.csv",
+        "column": "percent",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 5.956666947136611e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "group",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "x",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 3.1656082258463563e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "places.csv",
+        "column": "y",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 5.4831844733165496e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "filter.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/filter.svg"
+      },
+      "edger-5": {
+        "state": "SAVED",
+        "file": "figures/edger-5-filter.svg"
+      }
+    },
+    "top-genes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/top-genes.svg"
+      },
+      "edger-5": {
+        "state": "SAVED",
+        "file": "figures/edger-5-top-genes.svg"
+      }
+    },
+    "map.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/map.svg"
+      },
+      "edger-5": {
+        "state": "SAVED",
+        "file": "figures/edger-5-map.svg"
+      }
+    },
+    "first.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/first.svg"
+      },
+      "edger-5": {
+        "state": "SAVED",
+        "file": "figures/edger-5-first.png"
+      }
+    },
+    "milk.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/milk.svg"
+      },
+      "edger-5": {
+        "state": "SAVED",
+        "file": "figures/edger-5-milk.png"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "6dd2f94e704fbbd2"
+  },
+  "problems": []
+}

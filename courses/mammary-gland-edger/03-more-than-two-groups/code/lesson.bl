@@ -1,0 +1,175 @@
+# More than two groups: a heat map, three groups in one test, and a difference of differences.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The counts from GEO: a row for each gene, with its Entrez number and its length first.
+let raw = read_tsv("data/GSE60450_Lactation-GenewiseCounts.txt.gz")
+let files = colnames(raw) |> drop(2)
+let names = files |> map(|f| replace(slice(f, 0, 7), "-", ".")) |> collect()
+let group = ["B.virgin", "B.virgin", "B.pregnant", "B.pregnant", "B.lactating", "B.lactating", "L.virgin", "L.virgin", "L.pregnant", "L.pregnant", "L.lactating", "L.lactating"]
+# Genes with an official symbol, from Bioconductor's annotation of the mouse.
+let org = sqlite("data/org.Mm.eg.sqlite", {read_only: true})
+let symbol_of = {}
+for r in sql(org, "SELECT g.gene_id AS gene, i.symbol FROM genes g JOIN gene_info i ON g._id = i._id") { symbol_of[r.gene] = r.symbol }
+let ids = raw["EntrezGeneID"] |> map(|g| str(g)) |> collect()
+let known = range(0, len(ids)) |> filter(|i| (symbol_of[ids[i]] ?? "") != "") |> collect()
+let pick = |rows| {
+    let t = table({gene: rows |> map(|i| ids[i]) |> collect()})
+    for j in range(0, 12) {
+        let column = raw[files[j]]
+        t = mutate(t, names[j], rows |> map(|i| column[i]) |> collect())
+    }
+    t
+}
+let all = pick(known)
+let design = model_matrix(table({sample: names, group: group}), "~ 0 + group")
+let keep = filter_by_expr(all, {design: design})
+let y = pick(range(0, len(known)) |> filter(|i| keep[i]) |> map(|i| known[i]) |> collect())
+let tmm = tmm_factors(y)
+# The weights of the six groups, in the order of the design: B.lactating, B.pregnant, B.virgin, L.lactating, L.pregnant, L.virgin.
+let common = nb_dispersions(y, design, {norm_factors: tmm.factors}).common
+let options = {robust: true, norm_factors: tmm.factors, abundance_dispersion: common}
+let ranked = |test| test.results |> filter(|r| r.pvalue != nil) |> arrange("pvalue") |> mutate("symbol", |r| symbol_of[r.gene])
+
+# What do the strongest genes do elsewhere?
+let strong = ranked(nb_ql_test(y, design, [1, -1, 0, 0, 0, 0], {...options, at_least: log2(1.5)}))
+let best = strong |> take(30) |> map(|r| r.gene) |> collect()
+let lcpm = cpm_matrix(y, {log: true, prior_count: 2, norm_factors: tmm.factors}) |> table()
+let labels = range(0, 12) |> map(|j| f"{group[j]}-{j % 2 + 1}") |> collect()
+let heat = range(0, nrow(y)) |> filter(|i| contains(best, y["gene"][i])) |> map(|i| {
+    let row = {gene: symbol_of[y["gene"][i]]}
+    for j in range(0, 12) { row[labels[j]] = lcpm[names[j]][i] }
+    row
+}) |> collect() |> table()
+save_svg(clustered_heatmap(heat, {order: "hierarchical", scale: "row", center: 0, title: "", width: 620, height: 640}), "heat.svg")
+write_csv(heat, "heat.csv")
+
+# Does a gene change anywhere among three groups?
+let three = [{"groupL.pregnant": 1, "groupL.lactating": -1}, {"groupL.virgin": 1, "groupL.lactating": -1}, {"groupL.virgin": 1, "groupL.pregnant": -1}]
+let anywhere = nb_ql_test(y, design, three, options)
+println(f"{anywhere.contrast_df} of the 3 comparisons say something of their own")
+let changing = ranked(anywhere)
+println(changing |> take(10))
+println(f"{changing["padj"] |> count_if(|p| p < 0.05)} genes")
+write_csv(changing |> take(100) |> select("gene", "log2fc_1", "log2fc_2", "log2fc_3", "log2_cpm", "f", "pvalue", "padj"), "anywhere.csv")
+
+# Do both cell types change in the same way?
+let differently = ranked(nb_ql_test(y, design, [-1, 1, 0, 1, -1, 0], options))
+println(differently |> take(10))
+println(f"{differently["padj"] |> count_if(|p| p < 0.05)} genes")
+write_csv(differently |> take(100) |> select("gene", "log2fc", "log2_cpm", "f", "pvalue", "padj"), "differently.csv")
+let first = lcpm[index_of(y["gene"], differently["gene"][0])]
+let one = range(0, 12) |> map(|j| {status: split(group[j], ".")[1], cells: if starts_with(group[j], "B") then "basal" else "luminal", value: first[names[j]]}) |> collect() |> table()
+draw(one, {x: "status", y: "value", ylabel: f"{differently["symbol"][0]}, log2 reads per million", color_by: "cells", x_levels: ["virgin", "pregnant", "lactating"], layers: [{geom: "point", size: 3}]}, "one.svg")
+write_csv(table([{what: "change among the three luminal groups", genes: changing["padj"] |> count_if(|p| p < 0.05)}, {what: "change differently in the two cell types", genes: differently["padj"] |> count_if(|p| p < 0.05)}]), "numbers.csv")
+let of = |rows, gene| (rows |> filter(|r| r.gene == gene) |> collect())[0]
+
+# Why do some digits differ from the workflow?
+let close = table([
+    {number: "Ptn, three groups: p-value", computed: of(changing, "19242").pvalue, printed: "9.76e-17"},
+    {number: "Ptn, three groups: adjusted p-value", computed: of(changing, "19242").padj, printed: "1.53e-12"},
+    {number: "Egf, three groups: p-value", computed: of(changing, "13645").pvalue, printed: "8.12e-15"},
+    {number: "Egf, three groups: adjusted p-value", computed: of(changing, "13645").padj, printed: "4.87e-11"},
+    {number: "Csn1s2b, three groups: p-value", computed: of(changing, "12992").pvalue, printed: "9.97e-15"},
+    {number: "Csn1s2b, three groups: adjusted p-value", computed: of(changing, "12992").padj, printed: "4.87e-11"},
+    {number: "Atp2b2, three groups: p-value", computed: of(changing, "11941").pvalue, printed: "1.24e-14"},
+    {number: "Atp2b2, three groups: adjusted p-value", computed: of(changing, "11941").padj, printed: "4.87e-11"},
+    {number: "Gsdmc, three groups: p-value", computed: of(changing, "83492").pvalue, printed: "2.14e-14"},
+    {number: "Gsdmc, three groups: adjusted p-value", computed: of(changing, "83492").padj, printed: "5.78e-11"},
+    {number: "Kcnk6, three groups: p-value", computed: of(changing, "52150").pvalue, printed: "2.56e-14"},
+    {number: "Kcnk6, three groups: adjusted p-value", computed: of(changing, "52150").padj, printed: "5.78e-11"},
+    {number: "Hp, three groups: p-value", computed: of(changing, "15439").pvalue, printed: "2.58e-14"},
+    {number: "Hp, three groups: adjusted p-value", computed: of(changing, "15439").padj, printed: "5.78e-11"},
+    {number: "Fgfr2, three groups: p-value", computed: of(changing, "14183").pvalue, printed: "3.18e-14"},
+    {number: "Fgfr2, three groups: adjusted p-value", computed: of(changing, "14183").padj, printed: "6.22e-11"},
+    {number: "Ly6d, three groups: p-value", computed: of(changing, "17068").pvalue, printed: "4.39e-14"},
+    {number: "Ly6d, three groups: adjusted p-value", computed: of(changing, "17068").padj, printed: "7.01e-11"},
+    {number: "Stc2, three groups: p-value", computed: of(changing, "20856").pvalue, printed: "4.78e-14"},
+    {number: "Stc2, three groups: adjusted p-value", computed: of(changing, "20856").padj, printed: "7.01e-11"},
+    {number: "Ppl, difference: p-value", computed: of(differently, "19041").pvalue, printed: "2.05e-11"},
+    {number: "Ppl, difference: adjusted p-value", computed: of(differently, "19041").padj, printed: "3.21e-07"},
+    {number: "Creb5, difference: p-value", computed: of(differently, "231991").pvalue, printed: "6.15e-11"},
+    {number: "Creb5, difference: adjusted p-value", computed: of(differently, "231991").padj, printed: "3.45e-07"},
+    {number: "Slc1a3, difference: p-value", computed: of(differently, "20512").pvalue, printed: "6.60e-11"},
+    {number: "Slc1a3, difference: adjusted p-value", computed: of(differently, "20512").padj, printed: "3.45e-07"},
+    {number: "Slc39a8, difference: p-value", computed: of(differently, "67547").pvalue, printed: "1.28e-10"},
+    {number: "Slc39a8, difference: adjusted p-value", computed: of(differently, "67547").padj, printed: "4.61e-07"},
+    {number: "BC006965, difference: p-value", computed: of(differently, "217294").pvalue, printed: "1.47e-10"},
+    {number: "BC006965, difference: adjusted p-value", computed: of(differently, "217294").padj, printed: "4.61e-07"},
+    {number: "Slc25a1, difference: p-value", computed: of(differently, "13358").pvalue, printed: "1.98e-10"},
+    {number: "Slc25a1, difference: adjusted p-value", computed: of(differently, "13358").padj, printed: "4.82e-07"},
+    {number: "Ggt1, difference: p-value", computed: of(differently, "14598").pvalue, printed: "2.15e-10"},
+    {number: "Ggt1, difference: adjusted p-value", computed: of(differently, "14598").padj, printed: "4.82e-07"},
+    {number: "Sardh, difference: p-value", computed: of(differently, "192166").pvalue, printed: "2.69e-10"},
+    {number: "Sardh, difference: adjusted p-value", computed: of(differently, "192166").padj, printed: "5.05e-07"},
+    {number: "Rbp1, difference: p-value", computed: of(differently, "19659").pvalue, printed: "2.90e-10"},
+    {number: "Rbp1, difference: adjusted p-value", computed: of(differently, "19659").padj, printed: "5.05e-07"},
+    {number: "St6gal1, difference: p-value", computed: of(differently, "20440").pvalue, printed: "5.13e-10"},
+    {number: "St6gal1, difference: adjusted p-value", computed: of(differently, "20440").padj, printed: "8.04e-07"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+println(f"the largest difference is {max(close["percent"]):.1f} percent")
+write_csv(close, "close.csv")
+
+# Are these the numbers of the workflow?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["Ptn: pregnant over lactating", of(changing, "19242").log2fc_1, "-1.54"],
+    ["Ptn: virgin over lactating", of(changing, "19242").log2fc_2, "7.26"],
+    ["Ptn: F", of(changing, "19242").f, "2437"],
+    ["Egf: pregnant over lactating", of(changing, "13645").log2fc_1, "-5.36"],
+    ["Egf: virgin over lactating", of(changing, "13645").log2fc_2, "-7.22"],
+    ["Egf: F", of(changing, "13645").f, "1198"],
+    ["Csn1s2b: pregnant over lactating", of(changing, "12992").log2fc_1, "-8.55"],
+    ["Csn1s2b: virgin over lactating", of(changing, "12992").log2fc_2, "-11.36"],
+    ["Csn1s2b: F", of(changing, "12992").f, "1147"],
+    ["Atp2b2: pregnant over lactating", of(changing, "11941").log2fc_1, "-7.37"],
+    ["Atp2b2: virgin over lactating", of(changing, "11941").log2fc_2, "-10.56"],
+    ["Atp2b2: F", of(changing, "11941").f, "1127"],
+    ["Gsdmc: pregnant over lactating", of(changing, "83492").log2fc_1, "-4.84"],
+    ["Gsdmc: virgin over lactating", of(changing, "83492").log2fc_2, "-11.35"],
+    ["Gsdmc: F", of(changing, "83492").f, "454"],
+    ["Kcnk6: pregnant over lactating", of(changing, "52150").log2fc_1, "-2.42"],
+    ["Kcnk6: virgin over lactating", of(changing, "52150").log2fc_2, "-7.00"],
+    ["Kcnk6: F", of(changing, "52150").f, "984"],
+    ["Hp: pregnant over lactating", of(changing, "15439").log2fc_1, "1.08"],
+    ["Hp: virgin over lactating", of(changing, "15439").log2fc_2, "5.42"],
+    ["Hp: F", of(changing, "15439").f, "994"],
+    ["Fgfr2: pregnant over lactating", of(changing, "14183").log2fc_1, "-1.15"],
+    ["Fgfr2: virgin over lactating", of(changing, "14183").log2fc_2, "3.95"],
+    ["Fgfr2: F", of(changing, "14183").f, "949"],
+    ["Ly6d: pregnant over lactating", of(changing, "17068").log2fc_1, "3.42"],
+    ["Ly6d: virgin over lactating", of(changing, "17068").log2fc_2, "9.24"],
+    ["Ly6d: F", of(changing, "17068").f, "872"],
+    ["Stc2: pregnant over lactating", of(changing, "20856").log2fc_1, "-1.81"],
+    ["Stc2: virgin over lactating", of(changing, "20856").log2fc_2, "3.20"],
+    ["Stc2: F", of(changing, "20856").f, "888"],
+    ["Ppl: difference of the changes", of(differently, "19041").log2fc, "-4.62"],
+    ["Ppl: F of the difference", of(differently, "19041").f, "513"],
+    ["Creb5: difference of the changes", of(differently, "231991").log2fc, "-5.61"],
+    ["Creb5: F of the difference", of(differently, "231991").f, "427"],
+    ["Slc1a3: difference of the changes", of(differently, "20512").log2fc, "5.03"],
+    ["Slc1a3: F of the difference", of(differently, "20512").f, "425"],
+    ["Slc39a8: difference of the changes", of(differently, "67547").log2fc, "6.19"],
+    ["Slc39a8: F of the difference", of(differently, "67547").f, "378"],
+    ["BC006965: difference of the changes", of(differently, "217294").log2fc, "-3.88"],
+    ["BC006965: F of the difference", of(differently, "217294").f, "369"],
+    ["Slc25a1: difference of the changes", of(differently, "13358").log2fc, "3.47"],
+    ["Slc25a1: F of the difference", of(differently, "13358").f, "351"],
+    ["Ggt1: difference of the changes", of(differently, "14598").log2fc, "3.18"],
+    ["Ggt1: F of the difference", of(differently, "14598").f, "346"],
+    ["Sardh: difference of the changes", of(differently, "192166").log2fc, "2.92"],
+    ["Sardh: F of the difference", of(differently, "192166").f, "334"],
+    ["Rbp1: difference of the changes", of(differently, "19659").log2fc, "-4.39"],
+    ["Rbp1: F of the difference", of(differently, "19659").f, "329"],
+    ["St6gal1: difference of the changes", of(differently, "20440").log2fc, "3.35"],
+    ["St6gal1: F of the difference", of(differently, "20440").f, "299"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the workflow")

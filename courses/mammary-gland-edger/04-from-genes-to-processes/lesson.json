@@ -1,0 +1,230 @@
+{
+  "schema": 3,
+  "id": "mammary-gland-edger-from-genes-to-processes",
+  "type": "lesson",
+  "title": "From genes to processes",
+  "summary": "Gene ontology terms and published signatures behind hundreds of changing genes, with a test of lists, a test of rankings and barcode plots.",
+  "category": "RNA-seq",
+  "tags": [
+    "RNA-seq",
+    "Gene sets",
+    "Gene ontology"
+  ],
+  "level": "Intermediate",
+  "minutes": 50,
+  "needs": [
+    "The lesson What changes when milk begins?"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "mammary-gland-edger",
+    "title": "From reads to pathways with edgeR",
+    "order": 4
+  },
+  "source": {
+    "title": "From reads to genes to pathways: differential expression analysis of RNA-Seq experiments using Rsubread and the edgeR quasi-likelihood pipeline",
+    "authors": "Yunshun Chen, Aaron T. L. Lun and Gordon K. Smyth",
+    "url": "https://bioconductor.org/packages/3.24/workflows/html/RnaSeqGeneEdgeRQL.html",
+    "licence": "Artistic-2.0",
+    "licenceUrl": "https://opensource.org/license/artistic-2-0",
+    "changed": "The lesson follows a part of the workflow: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and the sizes of the gene sets are compared with those the workflow prints. The signatures are tested from the results of the test for each gene. The workflow's fry test and KEGG pathways are left out."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE60450_Lactation-GenewiseCounts.txt.gz",
+      "title": "Reads of 27,179 mouse genes in twelve samples of the mammary gland (GEO GSE60450)",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE60450&format=file&file=GSE60450_Lactation-GenewiseCounts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE60450",
+      "bytes": 513592,
+      "sha256": "906b6ec4c33e95ca0ba454a3e0d07ad74e9cb7528ee38b89a9b122f5674a5f0d"
+    },
+    {
+      "path": "data/org.Mm.eg.sqlite",
+      "title": "The mouse gene database of org.Mm.eg.db 3.22.0: symbols and gene ontology terms",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/org.Mm.eg.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/org.Mm.eg.db.html",
+      "bytes": 398618624,
+      "sha256": "663501f1f2de03c1b2d4e30ad407607b65ec299242c9e0f4b3bced7e35c5b424",
+      "archive": {
+        "format": "tar.gz",
+        "sha256": "63eb3ea5b0da0a1650007eaf6c27aa7de4738e7b3ff03c94851fbbb9da52919a",
+        "bytes": 92817018,
+        "member": "org.Mm.eg.db/inst/extdata/org.Mm.eg.sqlite"
+      }
+    },
+    {
+      "path": "data/GO.sqlite",
+      "title": "The names of the gene ontology terms, from GO.db 3.22.0",
+      "url": "https://bioconductor.org/packages/3.22/data/annotation/src/contrib/GO.db_3.22.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/data/annotation/html/GO.db.html",
+      "bytes": 73560064,
+      "sha256": "ccdb10199a59103c051dabe04f4f89445be1fb804d7b8889eed4f75b0a9b787b",
+      "archive": {
+        "format": "tar.gz",
+        "sha256": "aec6fae909caaa323fde5cba15aedfc8a63ddfa3b47b0381550834c162a03ed2",
+        "bytes": 25248437,
+        "member": "GO.db/inst/extdata/GO.sqlite"
+      }
+    },
+    {
+      "path": "data/mouse_c2_v5p1.rda",
+      "title": "MSigDB's c2 gene sets (v5.1) with mouse Entrez IDs, as WEHI made them, from the RNAseq123 package",
+      "url": "https://bioconductor.org/packages/3.22/workflows/src/contrib/RNAseq123_1.34.0.tar.gz",
+      "page": "https://bioconductor.org/packages/3.22/workflows/html/RNAseq123.html",
+      "bytes": 2201033,
+      "sha256": "846870c82255c72996a9b545f50cb5bc7733a5b1799d2f9810875d467b7be0fe",
+      "archive": {
+        "format": "tar.gz",
+        "sha256": "15441078de0f0a5107da0e93e12fbaf74e9238d5b9e44186b2cc6e9b529c4246",
+        "bytes": 7258911,
+        "member": "RNAseq123/inst/extdata/mouse_c2_v5p1.rda"
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "edger-5",
+      "name": "R",
+      "tool": "edgeR 5, limma and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the packages of the workflow",
+      "differences": [],
+      "without": [
+        "closeness.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Over-represented terms",
+        "enrich(genes, sets, background)",
+        "kegga(genes, gene.pathway = sets, universe = background)"
+      ],
+      [
+        "Sets in a ranking",
+        "camera(statistics, sets)",
+        "cameraPR(statistics, index)"
+      ],
+      [
+        "Barcode plot",
+        "barcode_plot(statistics, genes)",
+        "barcodeplot(statistics, index)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "down.csv",
+      "rows": "terms",
+      "what": "Processes of genes that are lower in lactation",
+      "columns": [
+        "name",
+        "size",
+        "overlap",
+        "p_value"
+      ]
+    },
+    {
+      "file": "up.csv",
+      "rows": "terms",
+      "what": "Processes of genes that are higher in lactation",
+      "columns": [
+        "name",
+        "size",
+        "overlap",
+        "p_value"
+      ]
+    },
+    {
+      "file": "signatures.csv",
+      "rows": "signatures",
+      "what": "Signatures of basal against luminal cells",
+      "columns": [
+        "size",
+        "direction",
+        "p_value",
+        "fdr"
+      ]
+    },
+    {
+      "file": "closeness.csv",
+      "rows": "terms",
+      "what": "Our numbers beside those of the workflow",
+      "columns": [
+        "name",
+        "size",
+        "size_printed",
+        "down",
+        "down_printed",
+        "p",
+        "p_printed"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "stem-cells.svg",
+      "what": "The stem cell signature in basal against luminal cells",
+      "step": "Where do the genes of a signature stand?",
+      "references": {
+        "edger-5": "stem-cells.svg"
+      }
+    },
+    {
+      "file": "cytokinesis.svg",
+      "what": "Genes of cytokinesis in virgin against lactating basal cells",
+      "step": "Where do the genes of a signature stand?",
+      "references": {
+        "edger-5": "cytokinesis.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "name": "Name",
+    "size": "Genes",
+    "overlap": "Found",
+    "p_value": "p-value",
+    "direction": "Direction",
+    "fdr": "Adjusted p-value",
+    "size_printed": "Genes, printed",
+    "down": "Lower",
+    "down_printed": "Lower, printed",
+    "p": "p-value",
+    "p_printed": "p-value, printed"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "736 of 4726",
+      "SCHMIDT_POR_TARGETS_IN_LIMB_BUD_UP, Up",
+      "123"
+    ]
+  }
+}

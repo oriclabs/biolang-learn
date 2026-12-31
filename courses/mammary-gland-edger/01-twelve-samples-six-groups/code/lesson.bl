@@ -1,0 +1,122 @@
+# Twelve samples, six groups: the counts of a published experiment, made ready for testing.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# What was measured?
+# The counts from GEO: a row for each gene, with its Entrez number and its length first.
+let raw = read_tsv("data/GSE60450_Lactation-GenewiseCounts.txt.gz")
+let files = colnames(raw) |> drop(2)
+let names = files |> map(|f| replace(slice(f, 0, 7), "-", ".")) |> collect()
+let group = ["B.virgin", "B.virgin", "B.pregnant", "B.pregnant", "B.lactating", "B.lactating", "L.virgin", "L.virgin", "L.pregnant", "L.pregnant", "L.lactating", "L.lactating"]
+println(table({sample: names, group: group}))
+println(f"{nrow(raw)} genes")
+
+# What are the genes called?
+# Genes with an official symbol, from Bioconductor's annotation of the mouse.
+let org = sqlite("data/org.Mm.eg.sqlite", {read_only: true})
+let symbol_of = {}
+for r in sql(org, "SELECT g.gene_id AS gene, i.symbol FROM genes g JOIN gene_info i ON g._id = i._id") { symbol_of[r.gene] = r.symbol }
+let ids = raw["EntrezGeneID"] |> map(|g| str(g)) |> collect()
+let known = range(0, len(ids)) |> filter(|i| (symbol_of[ids[i]] ?? "") != "") |> collect()
+let pick = |rows| {
+    let t = table({gene: rows |> map(|i| ids[i]) |> collect()})
+    for j in range(0, 12) {
+        let column = raw[files[j]]
+        t = mutate(t, names[j], rows |> map(|i| column[i]) |> collect())
+    }
+    t
+}
+let all = pick(known)
+println(f"{len(known)} genes with a symbol")
+
+# Which genes have enough reads?
+let design = model_matrix(table({sample: names, group: group}), "~ 0 + group")
+let keep = filter_by_expr(all, {design: design})
+let y = pick(range(0, len(known)) |> filter(|i| keep[i]) |> map(|i| known[i]) |> collect())
+let tmm = tmm_factors(y)
+println(f"{nrow(y)} genes kept, {nrow(all) - nrow(y)} left out")
+let values = cpm_matrix(all, {log: true, prior_count: 2}) |> table()
+let average = range(0, nrow(all)) |> map(|i| {average: mean(names |> map(|n| values[n][i])), kept: if keep[i] then "yes" else "no"}) |> collect() |> table()
+draw(average, {x: "average", xlabel: "average log2 reads per million", ylabel: "genes", fill_by: "kept", layers: [{geom: "histogram", binwidth: 0.5}]}, "filter.svg")
+
+# Do a few genes take most of the reads?
+let samples = table({sample: names, group: group, all_reads: files |> map(|f| sum(raw[f])) |> collect(), reads: names |> map(|n| sum(y[n])) |> collect(), factor: tmm.factors})
+println(samples)
+write_csv(samples, "samples.csv")
+let share = |n| 100 * sum(sort(y[n]) |> reverse() |> take(10)) / sum(y[n])
+let shares = table({sample: names, group: group, percent: names |> map(share) |> collect()})
+draw(shares, {x: "sample", y: "percent", ylabel: "percent of reads in ten genes", fill_by: "group", x_levels: names, x_tick_angle: 90, layers: [{geom: "col"}]}, "top-genes.svg")
+write_csv(shares, "shares.csv")
+
+# Which samples are alike?
+let lcpm = cpm_matrix(y, {log: true, prior_count: 2, norm_factors: tmm.factors})
+let map2 = cmdscale(leading_fc_distances(lcpm), 2).points
+let places = table({sample: names, group: group, x: range(0, 12) |> map(|i| map2[i][0]) |> collect(), y: range(0, 12) |> map(|i| map2[i][1]) |> collect()})
+draw(places, {x: "x", y: "y", xlabel: "leading log2 fold change, dimension 1", ylabel: "dimension 2", color_by: "group", layers: [{geom: "point", size: 3}]}, "map.svg")
+write_csv(places, "places.csv")
+
+# Does one sample look odd?
+let smooth = cpm_matrix(y, {log: true, prior_count: 3, norm_factors: tmm.factors}) |> table()
+let against_others = |name, file| {
+    let own = smooth[name]
+    let others = names |> filter(|n| n != name) |> map(|n| smooth[n]) |> collect()
+    let rows = range(0, nrow(y)) |> map(|i| {
+        let rest = mean(others |> map(|c| c[i]))
+        {mean: (own[i] + rest) / 2, difference: own[i] - rest}
+    }) |> collect() |> table()
+    draw(rows, {x: "mean", y: "difference", xlabel: "average log2 reads per million", ylabel: "sample minus the others", title: name, layers: [{geom: "point", size: 1, alpha: 0.4}, {geom: "hline", yintercept: 0, color: "red", linetype: "dashed"}]}, file)
+}
+against_others("MCL1.DG", "first.svg")
+against_others("MCL1.LE", "milk.svg")
+
+# Are these the numbers of the workflow?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["genes", nrow(raw), "27179"],
+    ["genes kept", nrow(y), "15665"],
+    ["MCL1.DG: reads", samples["all_reads"][0], "23227641"],
+    ["MCL1.DH: reads", samples["all_reads"][1], "21777891"],
+    ["MCL1.DI: reads", samples["all_reads"][2], "24100765"],
+    ["MCL1.DJ: reads", samples["all_reads"][3], "22665371"],
+    ["MCL1.DK: reads", samples["all_reads"][4], "21529331"],
+    ["MCL1.DL: reads", samples["all_reads"][5], "20015386"],
+    ["MCL1.LA: reads", samples["all_reads"][6], "20392113"],
+    ["MCL1.LB: reads", samples["all_reads"][7], "21708152"],
+    ["MCL1.LC: reads", samples["all_reads"][8], "22241607"],
+    ["MCL1.LD: reads", samples["all_reads"][9], "21988240"],
+    ["MCL1.LE: reads", samples["all_reads"][10], "24723827"],
+    ["MCL1.LF: reads", samples["all_reads"][11], "24657293"],
+    ["MCL1.DG: reads after filtering", samples["reads"][0], "23064696"],
+    ["MCL1.DH: reads after filtering", samples["reads"][1], "21606688"],
+    ["MCL1.DI: reads after filtering", samples["reads"][2], "23899772"],
+    ["MCL1.DJ: reads after filtering", samples["reads"][3], "22473268"],
+    ["MCL1.DK: reads after filtering", samples["reads"][4], "21368942"],
+    ["MCL1.DL: reads after filtering", samples["reads"][5], "19872559"],
+    ["MCL1.LA: reads after filtering", samples["reads"][6], "20186601"],
+    ["MCL1.LB: reads after filtering", samples["reads"][7], "21482079"],
+    ["MCL1.LC: reads after filtering", samples["reads"][8], "22051964"],
+    ["MCL1.LD: reads after filtering", samples["reads"][9], "21818098"],
+    ["MCL1.LE: reads after filtering", samples["reads"][10], "24628916"],
+    ["MCL1.LF: reads after filtering", samples["reads"][11], "24571420"],
+    ["MCL1.DG: TMM factor", samples["factor"][0], "1.238"],
+    ["MCL1.DH: TMM factor", samples["factor"][1], "1.214"],
+    ["MCL1.DI: TMM factor", samples["factor"][2], "1.126"],
+    ["MCL1.DJ: TMM factor", samples["factor"][3], "1.070"],
+    ["MCL1.DK: TMM factor", samples["factor"][4], "1.038"],
+    ["MCL1.DL: TMM factor", samples["factor"][5], "1.088"],
+    ["MCL1.LA: TMM factor", samples["factor"][6], "1.371"],
+    ["MCL1.LB: TMM factor", samples["factor"][7], "1.368"],
+    ["MCL1.LC: TMM factor", samples["factor"][8], "1.005"],
+    ["MCL1.LD: TMM factor", samples["factor"][9], "0.923"],
+    ["MCL1.LE: TMM factor", samples["factor"][10], "0.528"],
+    ["MCL1.LF: TMM factor", samples["factor"][11], "0.534"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the workflow")
