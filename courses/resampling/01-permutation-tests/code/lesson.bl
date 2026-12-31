@@ -1,0 +1,121 @@
+# Permutation tests: is a difference larger than chance would make it?
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# Look at the two groups
+let mice = read_csv("data/mice_weight.csv")
+draw(mice, {x: "diet", y: "weight", xlabel: "diet", ylabel: "weight (g)", layers: [{geom: "boxplot"}, {geom: "jitter", jitter_width: 0.1}]}, "mice.svg")
+let diets = ["control", "highfat"]
+let weights = diets |> map(|d| mice |> filter(|m| m.diet == d) |> map(|m| m.weight) |> collect()) |> collect()
+
+# How large is the difference?
+let iqr = |x| quantile(x, 0.75) - quantile(x, 0.25)
+let means = weights |> map(mean) |> collect()
+let spreads = weights |> map(iqr) |> collect()
+let [heavier, wider] = [means[1] - means[0], spreads[1] - spreads[0]]
+write_csv(table({diet: diets, mice: [12, 12], mean: means, iqr: spreads}), "groups.csv")
+println(f"high fat minus control: {heavier:.3f} g")
+
+# Shuffle the labels
+# Mix all 24 values, call the first 12 control and the rest treated, and measure the difference again.
+set_seed(2602)
+let shuffled = |values, measure, times| range(0, times) |> map(|_| {
+    let mixed = sample(values, 24)
+    measure(slice(mixed, 12)) - measure(slice(mixed, 0, 12))
+}) |> collect()
+# Differences that are equal in theory may differ in the last digit, hence the small margin.
+let as_far = |found, seen| count_if(found, |d| abs(d) >= abs(seen) - 0.000000001)
+let by_mean = shuffled(mice["weight"], mean, 1000)
+println(as_far(by_mean, heavier), "of 1000 shuffles are at least as far from 0")
+draw(table({difference: by_mean}), {x: "difference", xlabel: "difference of the means after a shuffle (g)", ylabel: "shuffles", layers: [{geom: "histogram", binwidth: 0.25}, {geom: "vline", xintercept: heavier, color: "#0000ff", linewidth: 3}]}, "shuffles.svg")
+
+# Go through every split
+# Whole hundredths of a gram, sorted: sums are then exact, and the quartiles of 12 values are at known places.
+let cents = mice["weight"] |> map(|w| int(round(w * 100))) |> collect() |> sort()
+# Four times the interquartile range is 3 * x9 + x10 - x3 - 3 * x4.
+let part = [0, 0, -1, -3, 0, 0, 0, 0, 3, 1, 0, 0]
+let sums = []
+let ranges = []
+fn choose_from(taken, next, sum, range4) {
+    if taken == 12 {
+        sums = push(sums, sum)
+        ranges = push(ranges, range4)
+        return nil
+    }
+    for i in range(next, 13 + taken) {
+        choose_from(taken + 1, i + 1, sum + cents[i], range4 + part[taken] * cents[i])
+    }
+}
+choose_from(0, 0, 0, 0)
+let splits = len(sums)
+let all = sum(cents)
+let far = count_if(sums, |s| abs(2 * s - all) >= round(1200 * heavier))
+let farther = count_if(sums, |s| abs(2 * s - all) > round(1200 * heavier))
+println(f"{far} of {splits} splits, p = {far / splits:.4f}")
+
+# Compare something other than the mean
+let by_range = shuffled(mice["weight"], iqr, 1000)
+println(as_far(by_range, wider), "of 1000 shuffles are at least as far from 0")
+# The other half of a split is found at the same place from the end of the list.
+let gaps = zip(ranges, reverse(ranges)) |> map(|p| abs(p[0] - p[1])) |> collect()
+let range_far = count_if(gaps, |g| g >= round(400 * wider))
+let range_farther = count_if(gaps, |g| g > round(400 * wider))
+println(f"p = {range_far / splits:.4f}")
+
+# Choose a measure that fits the data
+let rats = read_csv("data/rats_wheel.csv")
+draw(rats, {x: "group", y: "time", xlabel: "group", ylabel: "time on the wheel (s)", layers: [{geom: "boxplot"}, {geom: "jitter", jitter_width: 0.1, jitter_height: 0}]}, "rats.svg")
+let times = ["control", "treatment"] |> map(|g| rats |> filter(|r| r.group == g) |> map(|r| r.time) |> collect()) |> collect()
+let stayed = times |> map(|t| count_if(t, |x| x == 300)) |> collect()
+let fewer = (stayed[1] - stayed[0]) / 12
+write_csv(table({group: ["control", "treatment"], rats: [12, 12], stayed: stayed, share: stayed |> map(|s| s / 12) |> collect(), median: times |> map(median) |> collect()}), "rats.csv")
+let share = |t| count_if(t, |x| x == 300) / len(t)
+let by_share = shuffled(rats["time"], share, 1000)
+println(as_far(by_share, fewer), "of 1000 shuffles are at least as far from 0")
+
+# Ties count
+# 19 rats stayed. In how many splits do k of them fall into the first group?
+fn choose(n, k) { if k == 0 then 1 else choose(n - 1, k - 1) * n / k }
+let ways = range(7, 13) |> map(|k| {first: k, second: 19 - k, difference: (19 - 2 * k) / 12, splits: choose(19, k) * choose(5, 12 - k)}) |> collect() |> table()
+println(ways)
+write_csv(ways, "ways.csv")
+draw(ways, {x: "difference", y: "splits", xlabel: "difference of the shares", ylabel: "splits", layers: [{geom: "col"}, {geom: "vline", xintercept: fewer, color: "#0000ff", linewidth: 3}, {geom: "vline", xintercept: 0 - fewer, color: "#0000ff", linewidth: 3}]}, "ways.svg")
+let rat_far = sum(ways |> filter(|w| abs(w.difference) >= abs(fewer) - 0.000000001) |> map(|w| w.splits) |> collect())
+let rat_farther = sum(ways |> filter(|w| abs(w.difference) > abs(fewer) + 0.000000001) |> map(|w| w.splits) |> collect())
+let exact = [{measure: "mean weight", observed: heavier, at_least: far, larger: farther}, {measure: "range of weights", observed: wider, at_least: range_far, larger: range_farther}, {measure: "share of rats", observed: fewer, at_least: rat_far, larger: rat_farther}]
+    |> map(|r| {...r, splits: splits, p: r.at_least / splits}) |> collect() |> table()
+println(exact)
+write_csv(exact, "exact.csv")
+println(f"Fisher's test: p = {fisher_exact(stayed[0], stayed[1], 12 - stayed[0], 12 - stayed[1]).p_value:.4f}")
+write_csv(table({measure: exact["measure"], shuffles: [1000, 1000, 1000], p: [as_far(by_mean, heavier), as_far(by_range, wider), as_far(by_share, fewer)] |> map(|n| (n + 1) / 1001) |> collect()}), "shuffled.csv")
+
+# How many shuffles are enough?
+let p = far / splits
+let precision = [100, 1000, 10000, 100000] |> map(|n| {shuffles: n, error: 100 * sqrt(p * (1 - p) / n)}) |> collect() |> table()
+println(precision)
+write_csv(precision, "precision.csv")
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["mean weight, control", means[0], "23.8"],
+    ["mean weight, high fat", means[1], "26.8"],
+    ["difference of the means", heavier, "3.020833"],
+    ["interquartile range, control", spreads[0], "5.0375"],
+    ["interquartile range, high fat", spreads[1], "5.4875"],
+    ["difference of the ranges", wider, "0.45"],
+    ["control rats that stayed", stayed[0], "12"],
+    ["treated rats that stayed", stayed[1], "7"],
+    ["share of control rats", stayed[0] / 12, "1"],
+    ["share of treated rats", stayed[1] / 12, "0.583333"],
+    ["difference of the shares", fewer, "-0.4166667"],
+    ["pairs out of 24", choose(24, 2), "276"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

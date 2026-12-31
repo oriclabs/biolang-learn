@@ -1,0 +1,25 @@
+# 1. How often is the median of the high-fat mice at least as far from that of the controls, over all splits?
+let mice = read_csv("data/mice_weight.csv")
+let cents = mice["weight"] |> map(|w| int(round(w * 100))) |> collect() |> sort()
+let middles = []
+# Twice the median of 12 sorted values is the sixth plus the seventh.
+fn choose_from(taken, next, middle) {
+    if taken == 12 {
+        middles = push(middles, middle)
+        return nil
+    }
+    for i in range(next, 13 + taken) {
+        choose_from(taken + 1, i + 1, if taken == 5 || taken == 6 then middle + cents[i] else middle)
+    }
+}
+choose_from(0, 0, 0)
+let of_group = |d| mice |> filter(|m| m.diet == d) |> map(|m| m.weight) |> collect()
+let seen = round(200 * abs(median(of_group("highfat")) - median(of_group("control"))))
+let far = count_if(zip(middles, reverse(middles)) |> collect(), |p| abs(p[0] - p[1]) >= seen)
+println(f"1. {far / len(middles):.3f}")
+
+# 2. What p-value does Welch's t-test give for the weights?
+println(f"2. {ttest(of_group("highfat"), of_group("control")).p_value:.4f}")
+
+# 3. With three animals in each of two groups, what is the smallest p-value a two-sided test can give?
+println(f"3. {2 / 20:.1f}")

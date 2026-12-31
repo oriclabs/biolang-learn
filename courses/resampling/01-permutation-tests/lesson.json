@@ -1,0 +1,295 @@
+{
+  "schema": 3,
+  "id": "resampling-permutation-tests",
+  "type": "lesson",
+  "title": "Permutation tests",
+  "summary": "Shuffle the labels of two groups to see what chance can do, for means, spreads and shares, then count every split for the exact answer.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Permutation test",
+    "Two groups"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "resampling",
+    "title": "Resampling",
+    "order": 1
+  },
+  "source": {
+    "title": "Resampling techniques: Single permutation tests",
+    "authors": "Cambridge Informatics Training",
+    "url": "https://cambiotraining.github.io/stats-resampling/materials/resampling-practical-permutation-single.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, measures and questions in the same order. The exact counts over all splits, the step on ties and the exercises are ours, as are the text and all the code. The numbers printed in the course that do not depend on random shuffles are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/mice_weight.csv",
+      "title": "Weights of 24 mice on two diets",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-resampling/c2d57da7ded3fbb8f0836022c59d70ce6f30d2cc/materials/data/mice_weight.csv",
+      "page": "https://github.com/cambiotraining/stats-resampling/tree/c2d57da7ded3fbb8f0836022c59d70ce6f30d2cc/materials/data",
+      "bytes": 367,
+      "sha256": "ce97cc9a3a649a9622788ac7911ab46f7fafdfc867c04142bde09140540afc73"
+    },
+    {
+      "path": "data/rats_wheel.csv",
+      "title": "Time of 24 rats on a turning wheel",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-resampling/c2d57da7ded3fbb8f0836022c59d70ce6f30d2cc/materials/data/rats_wheel.csv",
+      "page": "https://github.com/cambiotraining/stats-resampling/tree/c2d57da7ded3fbb8f0836022c59d70ce6f30d2cc/materials/data",
+      "bytes": 397,
+      "sha256": "efe304b9e02a04828cbbfe672dce316f711102f31dc857e25dc0c3692f96cb10"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [
+        {
+          "tables": [
+            "shuffled.csv"
+          ],
+          "columns": [
+            "p"
+          ],
+          "reason": "RANDOM",
+          "least": 0
+        }
+      ],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the course",
+      "differences": [
+        {
+          "tables": [
+            "shuffled.csv"
+          ],
+          "columns": [
+            "p"
+          ],
+          "reason": "RANDOM",
+          "least": 0
+        }
+      ],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "explained": [
+    "Random shuffles differ from run to run and between languages. The exact counts over all splits agree to the last digit."
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Shuffle",
+        "sample(x, len(x))",
+        "sample(x)",
+        "rng.permuted(x)"
+      ],
+      [
+        "Interquartile range",
+        "quantile(x, 0.75) - quantile(x, 0.25)",
+        "IQR(x)",
+        "stats.iqr(x)"
+      ],
+      [
+        "Every split into two halves",
+        "a function that calls itself",
+        "combn(x, 12)",
+        "itertools.combinations(x, 12)"
+      ],
+      [
+        "Fisher's exact test",
+        "fisher_exact(a, b, c, d)",
+        "fisher.test(m)",
+        "stats.fisher_exact(m)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "groups.csv",
+      "rows": "groups",
+      "what": "The two groups of mice",
+      "columns": [
+        "mice",
+        "mean",
+        "iqr"
+      ]
+    },
+    {
+      "file": "exact.csv",
+      "rows": "measures",
+      "what": "Every split counted",
+      "columns": [
+        "observed",
+        "at_least",
+        "larger",
+        "splits",
+        "p"
+      ]
+    },
+    {
+      "file": "shuffled.csv",
+      "rows": "measures",
+      "what": "The same from 1,000 random shuffles",
+      "columns": [
+        "shuffles",
+        "p"
+      ]
+    },
+    {
+      "file": "rats.csv",
+      "rows": "groups",
+      "what": "The two groups of rats",
+      "columns": [
+        "rats",
+        "stayed",
+        "share",
+        "median"
+      ]
+    },
+    {
+      "file": "ways.csv",
+      "rows": "rows",
+      "what": "Splits of the 19 rats that stayed",
+      "columns": [
+        "second",
+        "difference",
+        "splits"
+      ]
+    },
+    {
+      "file": "precision.csv",
+      "rows": "rows",
+      "what": "Uncertainty of a p-value near 0.05",
+      "columns": [
+        "error"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "mice.svg",
+      "what": "Weights of the mice",
+      "step": "Look at the two groups",
+      "references": {
+        "ggplot2": "mice.svg",
+        "pandas-scipy": "mice.svg"
+      }
+    },
+    {
+      "file": "shuffles.svg",
+      "what": "Differences after 1,000 shuffles",
+      "step": "Shuffle the labels",
+      "references": {
+        "ggplot2": "shuffles.svg",
+        "pandas-scipy": "shuffles.svg"
+      }
+    },
+    {
+      "file": "rats.svg",
+      "what": "Time of the rats on the wheel",
+      "step": "Choose a measure that fits the data",
+      "references": {
+        "ggplot2": "rats.svg",
+        "pandas-scipy": "rats.svg"
+      }
+    },
+    {
+      "file": "ways.svg",
+      "what": "Splits for each difference of the shares",
+      "step": "Ties count",
+      "references": {
+        "ggplot2": "ways.svg",
+        "pandas-scipy": "ways.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "diet": "Diet",
+    "mice": "Mice",
+    "mean": "Mean (g)",
+    "iqr": "Interquartile range (g)",
+    "measure": "Measure",
+    "observed": "Seen",
+    "at_least": "Splits at least as far",
+    "larger": "Splits farther",
+    "splits": "Splits",
+    "p": "p-value",
+    "shuffles": "Shuffles",
+    "group": "Group",
+    "rats": "Rats",
+    "stayed": "Stayed",
+    "share": "Share",
+    "median": "Median (s)",
+    "first": "Stayed, first group",
+    "second": "Stayed, second group",
+    "difference": "Difference of the shares",
+    "error": "Standard error (points)",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0.244",
+      "0.0530",
+      "0.1"
+    ]
+  }
+}
