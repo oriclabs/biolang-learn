@@ -1,0 +1,207 @@
+{
+  "schema": 3,
+  "id": "high-dimensional-k-means",
+  "type": "lesson",
+  "title": "K-means",
+  "summary": "Groups of 3,005 brain cells, and three ways to tell whether the groups are to be trusted.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Clustering",
+    "Single cell"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson Principal components"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "high-dimensional",
+    "title": "High-dimensional statistics",
+    "order": 6
+  },
+  "source": {
+    "title": "High dimensional statistics with R",
+    "authors": "Alan O'Callaghan, Gail Robertson, Megan Llewellyn, Hannes Becher, Alison Meynert, Catalina Vallejos and Ailith Ewing",
+    "url": "https://carpentries-incubator.github.io/high-dimensional-stats-r/06-k-means.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows a chapter of the course: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/scrnaseq.rds",
+      "title": "Activity of 9,715 genes in 3,005 cells of the brain of mice",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/scrnaseq.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 31585028,
+      "sha256": "f19eada57a749188257eb3b7afe53250018c17f7298ece3f7ca2b348bca2cf22"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "high-dimensional",
+      "name": "R",
+      "tool": "the packages of the course and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [
+        {
+          "tables": [
+            "stable.csv"
+          ],
+          "columns": [
+            "together"
+          ],
+          "reason": "RANDOM",
+          "least": 0.0
+        }
+      ],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "K-means",
+        "kmeans(table, 4, {starts: 30})",
+        "kmeans(table, 4, nstart = 30)"
+      ],
+      [
+        "Silhouette widths",
+        "silhouette(table, groups)",
+        "silhouette(groups, dist(table))"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "sizes.csv",
+      "rows": "groups",
+      "what": "Cells in each group",
+      "columns": [
+        "cells"
+      ]
+    },
+    {
+      "file": "widths.csv",
+      "rows": "groups",
+      "what": "Mean silhouette width of each group",
+      "columns": [
+        "width"
+      ]
+    },
+    {
+      "file": "numbers.csv",
+      "rows": "cuts",
+      "what": "Quality of two to seven groups",
+      "columns": [
+        "within",
+        "width"
+      ]
+    },
+    {
+      "file": "stable.csv",
+      "rows": "groups",
+      "what": "Share of pairs of cells that stay together in 50 draws",
+      "columns": [
+        "together"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "four.svg",
+      "what": "Four groups of cells",
+      "step": "Which cells are alike?",
+      "references": {
+        "high-dimensional": "four.png"
+      }
+    },
+    {
+      "file": "five.svg",
+      "what": "Five groups of cells",
+      "step": "What if we ask for five groups?",
+      "references": {
+        "high-dimensional": "five.png"
+      }
+    },
+    {
+      "file": "widths.svg",
+      "what": "Silhouette width of each cell",
+      "step": "Does each cell lie well in its group?",
+      "references": {
+        "high-dimensional": "widths.svg"
+      }
+    },
+    {
+      "file": "numbers.svg",
+      "what": "Two measures for two to seven groups",
+      "step": "Which number of groups is best?",
+      "references": {
+        "high-dimensional": "numbers.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "cluster": "Group",
+    "cells": "Cells",
+    "width": "Mean silhouette width",
+    "groups": "Groups",
+    "within": "Sum of squares within groups",
+    "together": "Stay together",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0.64",
+      "24",
+      "0"
+    ]
+  },
+  "explained": [
+    "The cells drawn 50 times are random and differ between the programs. The shares differ by less than 0.02."
+  ]
+}

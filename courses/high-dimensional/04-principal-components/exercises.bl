@@ -1,0 +1,14 @@
+# The answers to the exercises.
+let patients = read_rds("data/prostate.rds")
+let names = ["lcavol", "lweight", "lbph", "lcp", "lpsa"]
+
+# 1. How much would the first component explain without scaling?
+let raw = pca(matrix_from_table(patients, names), 5)
+println(f"1. {100 * raw.explained_variance_ratio[0]:.1f} percent")
+
+# 2. Which variable would then weigh most in it?
+let first = raw.loadings |> map(|l| abs(l[0])) |> collect()
+println(f"2. {names[index_of(first, max(first))]}")
+
+# 3. What do the variances of all five scaled components add up to?
+println("3. 5, the number of variables")

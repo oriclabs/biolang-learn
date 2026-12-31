@@ -1,0 +1,206 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "182f0040f7e07bba",
+      "seconds": 0.2,
+      "output": "Table: 5 rows x 2 cols\n variable | variance           \n <str>    | <dbl>              \n ---------+--------------------\n lcavol   | 1.3891566030610092 \n lweight  | 0.24664201484042694\n lbph     | 2.1048398658931666 \n lcp      | 1.9551020025500863 \n lpsa     | 1.3324756168386613 \n\nTable: 5 rows x 3 cols\n component | variance            | percent           \n <str>     | <dbl>               | <dbl>             \n ----------+---------------------+-------------------\n PC1       | 2.4488355088550624  | 48.97671017710128 \n PC2       | 1.3653170507460521  | 27.30634101492106 \n PC3       | 0.5554705390107617  | 11.109410780215242\n PC4       | 0.40487016077538573 | 8.09740321550772  \n PC5       | 0.22550674061273687 | 4.510134812254741 \n\nTable: 5 rows x 6 cols\n variable | PC1                 | PC2                  | PC3                  | PC4                  | PC5                \n <str>    | <dbl>               | <dbl>                | <dbl>                | <dbl>                | <dbl>              \n ---------+---------------------+----------------------+----------------------+----------------------+--------------------\n lcavol   | 0.5616465045169109  | -0.23664270225929396 | 0.01486043378401256  | -0.227085024994615   | 0.7594504555020695 \n lweight  | 0.2985222536970848  | 0.6017415115358419   | -0.6632019822219442  | 0.32126852972973724  | 0.07577123414826155\n lbph     | 0.16812778721480048 | 0.6963846648327953   | 0.6931375322110651   | -0.04517285999289081 | 0.06558368632813821\n lcp      | 0.49622028900514537 | -0.3109235688932071  | 0.2630922698989648   | 0.7239466644310901   | -0.2525384003767943\n lpsa     | 0.5665122593178842  | -0.01680231098409476 | -0.10141556707133222 | -0.5648712800343538  | -0.5911149314102047\n\n22215 genes, 91 women with breast cancer\nthe first two components explain 42.7 percent, twenty explain 75.5\nTable: 2 rows x 4 cols\n receptor | women | PC1                | PC2               \n <str>    | <int> | <dbl>              | <dbl>             \n ---------+-------+--------------------+-------------------\n no       | 28    | -25.41090282735611 | -17.17775685751129\n yes      | 63    | 11.29373458993605  | 7.634558603338364 \n\nTable: 10 rows x 2 cols\n gene        | loading              \n <str>       | <dbl>                \n ------------+----------------------\n 214464_at   | 0.04383102413851434  \n 215281_x_at | -0.03752947025945696 \n 208900_s_at | 0.033775437507646625 \n 213872_at   | -0.031955166741244274\n 203424_s_at | 0.031640686077163735 \n 215092_s_at | 0.03114076879086861  \n 203763_at   | -0.03016681056838187 \n 205809_s_at | 0.02939802026248517  \n 216614_at   | -0.029284540699880034\n 201821_s_at | -0.027969608752899403\n\nTable: 87 rows x 4 cols\n number        | computed            | printed    | agrees\n <str>         | <dbl>               | <str>      | <bool>\n --------------+---------------------+------------+-------\n PC1: percent  | 48.97671017710128   | 48.9767    | true  \n PC2: percent  | 27.30634101492106   | 27.3063    | true  \n PC3: percent  | 11.109410780215242  | 11.1094    | true  \n PC4: percent  | 8.09740321550772    | 8.0974     | true  \n PC5: percent  | 4.510134812254741   | 4.5101     | true  \n PC1: variance | 2.4488355088550624  | 2.4488355  | true  \n PC2: variance | 1.3653170507460521  | 1.3653171  | true  \n PC3: variance | 0.5554705390107617  | 0.5554705  | true  \n PC4: variance | 0.40487016077538573 | 0.4048702  | true  \n PC5: variance | 0.22550674061273687 | 0.2255067  | true  \n lcavol: PC1   | 0.5616465045169109  | 0.5616465  | true  \n lcavol: PC2   | 0.23664270225929396 | 0.23664270 | true  \n lcavol: PC3   | 0.01486043378401256 | 0.01486043 | true  \n lcavol: PC4   | 0.227085024994615   | 0.22708502 | true  \n lcavol: PC5   | 0.7594504555020695  | 0.75945046 | true  \n lweight: PC1  | 0.2985222536970848  | 0.2985223  | true  \n lweight: PC2  | 0.6017415115358419  | 0.60174151 | true  \n lweight: PC3  | 0.6632019822219442  | 0.66320198 | true  \n lweight: PC4  | 0.32126852972973724 | 0.32126853 | true  \n lweight: PC5  | 0.07577123414826155 | 0.07577123 | true  \n # 67 more rows\n87 of 87 as printed in the course",
+      "tables": "11e71b7416b2ffce"
+    },
+    "high-dimensional": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "5.0",
+      "system": "win32 x64",
+      "inputs": "4b293007e47d9911",
+      "seconds": 5,
+      "output": "variable variance\n   lcavol 1.389157\n  lweight 0.246642\n     lbph 2.104840\n      lcp 1.955102\n     lpsa 1.332476\n component  variance   percent\n       PC1 2.4488355 48.976710\n       PC2 1.3653171 27.306341\n       PC3 0.5554705 11.109411\n       PC4 0.4048702  8.097403\n       PC5 0.2255067  4.510135\n              PC1         PC2         PC3         PC4         PC5\nlcavol  0.5616465 -0.23664270  0.01486043 -0.22708502  0.75945046\nlweight 0.2985223  0.60174151 -0.66320198  0.32126853  0.07577123\nlbph    0.1681278  0.69638466  0.69313753 -0.04517286  0.06558369\nlcp     0.4962203 -0.31092357  0.26309227  0.72394666 -0.25253840\nlpsa    0.5665123 -0.01680231 -0.10141557 -0.56487128 -0.59111493\n[1] 22215    91\n   component    percent\n1          1 33.0064148\n2          2  9.7154022\n3          3  4.9280277\n4          4  4.3099360\n5          5  3.1845890\n6          6  2.6001090\n7          7  2.3628910\n8          8  1.8395722\n9          9  1.8182759\n10        10  1.6421816\n11        11  1.5218857\n12        12  1.1278062\n13        13  1.0718574\n14        14  1.0581067\n15        15  1.0211850\n16        16  0.9133415\n17        17  0.8872088\n18        18  0.8528065\n19        19  0.8183776\n20        20  0.7710680\n receptor women       PC1        PC2\n       no    28 -25.41090 -17.177757\n      yes    63  11.29373   7.634559\n  214464_at 215281_x_at 208900_s_at   213872_at 203424_s_at 215092_s_at \n 0.04383102 -0.03752947  0.03377544 -0.03195517  0.03164069  0.03114077 \n  203763_at 205809_s_at   216614_at 201821_s_at \n-0.03016681  0.02939802 -0.02928454 -0.02796961",
+      "tables": "cd6b239d6884bd9d"
+    }
+  },
+  "comparisons": {
+    "high-dimensional": [
+      {
+        "table": "spreads.csv",
+        "column": "variance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 9.998439091223546e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "variance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 6.8554263328453e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "components.csv",
+        "column": "percent",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.3162418559062976e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC1",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 7.438125706713419e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC2",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.1885338109555457e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC3",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 8.43979965699117e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC4",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.9308885541415227e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "PC5",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.1269108245767352e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "percent",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 7.730082885850678e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "receptor.csv",
+        "column": "women",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "receptor.csv",
+        "column": "PC1",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.3369389031292637e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "receptor.csv",
+        "column": "PC2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.0358901086901517e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "strong.csv",
+        "column": "loading",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 4.4846211750686e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "scree.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/scree.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-scree.svg"
+      }
+    },
+    "patients.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/patients.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-patients.svg"
+      }
+    },
+    "scree-genes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/scree-genes.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-scree-genes.svg"
+      }
+    },
+    "grade.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/grade.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-grade.svg"
+      }
+    },
+    "receptor.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/receptor.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-receptor.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "eaf3923f9f6e85fc"
+  },
+  "problems": []
+}

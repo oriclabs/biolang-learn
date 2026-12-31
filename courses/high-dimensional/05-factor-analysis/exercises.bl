@@ -1,0 +1,16 @@
+# The answers to the exercises.
+let patients = read_rds("data/prostate.rds") |> select("lcavol", "lweight", "lbph", "lcp", "lpsa")
+let two = factor_analysis(patients, 2)
+
+# 1. Which variable is explained worst by two factors?
+println(f"1. {(two.loadings |> arrange("communality"))[0].variable}")
+
+# 2. Do the own shares change without rotation?
+let plain = factor_analysis(patients, 2, {rotation: "none"})
+let apart = range(0, 5) |> map(|i| abs(plain.loadings.uniqueness[i] - two.loadings.uniqueness[i])) |> collect()
+println(f"2. {if max(apart) < 0.000001 then "no" else "yes"}")
+
+# 3. How many factors can be told from six variables at most?
+let six = read_rds("data/prostate.rds") |> select("lcavol", "lweight", "age", "lbph", "lcp", "lpsa")
+let possible = [1, 2, 3, 4] |> filter(|k| try { factor_analysis(six, k).df >= 0 } catch e { false }) |> collect()
+println(f"3. {max(possible)}")

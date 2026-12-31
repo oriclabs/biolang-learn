@@ -1,0 +1,122 @@
+# Trees of likeness: hierarchical clustering, where to cut, and what "alike" means.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# Which samples are alike?
+let study = read_rds("data/methylation.rds")
+# 5,000 sites in rows, 37 samples in columns.
+let sites = study.assays.data.listData[0]
+let samples = study.colData.listData |> table()
+let age = samples["Age"]
+let by_sample = transpose(sites)
+let tree = cluster_tree(by_sample)
+println(tree.merges |> tail(4))
+let cut = |k| cut_tree(tree, {groups: k}).cluster |> collect()
+# A row of the tree's joins: where its two sides stand, and at which height they meet.
+let limbs = |tree| {
+    let place = {}
+    for i in range(0, len(tree.order)) { place[tree.order[i]] = i + 1 }
+    let at = []
+    let height = []
+    let rows = []
+    for m in tree.merges |> collect() {
+        let x = |k| if k < 0 then place[tree.items[0 - k - 1]] else at[k - 1]
+        let y = |k| if k < 0 then 0 else height[k - 1]
+        rows = concat(rows, [{x: x(m.left), y: y(m.left), xend: x(m.left), yend: m.height}, {x: x(m.right), y: y(m.right), xend: x(m.right), yend: m.height}, {x: x(m.left), y: m.height, xend: x(m.right), yend: m.height}])
+        at = push(at, (x(m.left) + x(m.right)) / 2)
+        height = push(height, m.height)
+    }
+    rows |> table()
+}
+draw(limbs(tree), {x: "x", y: "y", xlabel: "samples", ylabel: "height", width: 640, layers: [{geom: "segment", xend: "xend", yend: "yend"}, {geom: "hline", yintercept: 50, linetype: "dashed", color: "#e34948"}, {geom: "hline", yintercept: 45, linetype: "dashed", color: "#2a78d6"}]}, "tree.svg")
+let joins = tree.merges |> mutate("step", range(1, 37) |> collect()) |> select("step", "height", "size")
+write_csv(joins, "joins.csv")
+
+# Where do we cut?
+let members = table({sample: tree.items, four: cut(4), five: cut(5), nine: cut(9)})
+println(count_by(members, "four") |> table())
+println(count_by(members, "five") |> table())
+write_csv(members, "members.csv")
+let two_sites = table({first: row(sites, index_of(study.NAMES, "cg01644850")), second: row(sites, index_of(study.NAMES, "cg01656216")), cluster: cut(4) |> map(|g| str(g)) |> collect()})
+draw(two_sites, {x: "first", y: "second", color_by: "cluster", xlabel: "cg01644850", ylabel: "cg01656216", palette: ["#2a78d6", "#1baf7a", "#eda100", "#e34948"], width: 560, height: 400, layers: [{geom: "point"}]}, "two-sites.svg")
+
+# What are the groups?
+# The kind of cell in each sample, from the record of the data at GEO, GSE110554.
+let kinds = split("Neu NK Neu Bcell NK NK CD4T Bcell Neu CD8T CD8T Mono CD4T CD4T Mono CD8T Neu Mono CD8T Mono CD8T Bcell Mono CD8T CD4T Bcell CD4T Neu Bcell NK Mono NK Bcell CD4T Neu CD4T NK", " ")
+let who = unique(kinds) |> sort() |> flat_map(|k| [4, 5] |> map(|n| {
+    let own = range(0, 37) |> filter(|i| kinds[i] == k) |> map(|i| cut(n)[i]) |> collect()
+    {kind: f"{k}, {n} groups", samples: len(own), groups: join(unique(own) |> sort() |> map(|g| str(g)) |> collect(), " and ")}
+}) |> collect()) |> collect() |> table()
+println(who)
+write_csv(who, "who.csv")
+
+# Does it matter how groups are joined?
+let shapes = read_rds("data/cres.rds")
+let ways = ["complete", "single", "ward.D", "ward.D2", "average", "mcquitty", "median", "centroid"]
+let panels = ways |> map(|way| {
+    let own = cluster_tree(shapes, {linkage: way})
+    {way: way, cluster: cut_tree(own, {groups: 2}).cluster |> collect(), top: own.merges.height[nrow(shapes) - 2]}
+}) |> collect()
+let dots = panels |> flat_map(|p| range(0, nrow(shapes)) |> map(|i| {x: row(shapes, i)[0], y: row(shapes, i)[1], way: p.way, cluster: str(p.cluster[i])}) |> collect()) |> collect() |> table()
+draw(dots, {x: "x", y: "y", color_by: "cluster", facet_by: "way", facet_levels: ways, facet_columns: 4, palette: ["#2a78d6", "#e34948"], width: 860, height: 460, xlabel: "", ylabel: "", layers: [{geom: "point", size: 0.8}]}, "ways.svg")
+let halves = panels |> map(|p| {way: p.way, first: count_if(p.cluster, |g| g == 1), second: count_if(p.cluster, |g| g == 2), top: p.top}) |> collect() |> table()
+println(halves)
+write_csv(halves, "ways.csv")
+
+# What does alike mean?
+# Sample c is sample a with 5 added everywhere.
+let example = matrix([
+    [1.1626853, -0.5859245, 1.7854650, -1.3325937, -0.4465668, 0.5696061],
+    [-0.02013537, -0.15038222, -0.62812676, 1.32322085, -1.52135057, -0.43742787],
+    [6.162685, 4.414076, 6.785465, 3.667406, 4.553433, 5.569606]
+])
+let near = |how| {
+    let t = cluster_tree(example, {distance: how})
+    let first = t.merges[0]
+    {distance: how, joined_first: join(sort([["a", "b", "c"][0 - first.left - 1], ["a", "b", "c"][0 - first.right - 1]]), " and "), height: first.height, last: t.merges[1].height}
+}
+let alike = ["euclidean", "pearson"] |> map(near) |> collect() |> table()
+println(alike)
+write_csv(alike, "alike.csv")
+let lines = range(0, 3) |> flat_map(|s| range(0, 6) |> map(|i| {feature: i + 1, value: row(example, s)[i], sample: ["a", "b", "c"][s]}) |> collect()) |> collect() |> table()
+draw(lines, {x: "feature", y: "value", color_by: "sample", palette: ["#e34948", "#2a78d6", "#1baf7a"], width: 560, layers: [{geom: "line"}]}, "samples.svg")
+
+# How good is a cut?
+let quality = range(2, 11) |> map(|k| {groups: k, dunn: dunn_index(by_sample, cut(k)), width: mean(silhouette(by_sample, cut(k)).width)}) |> collect() |> table()
+println(quality)
+write_csv(quality, "quality.csv")
+draw(quality, {x: "groups", y: "dunn", ylabel: "Dunn index", layers: [{geom: "line"}, {geom: "point"}]}, "dunn.svg")
+let heights = range(10, 71) |> map(|h| {height: h, groups: cut_tree(tree, {height: h}).cluster}) |> filter(|r| len(unique(r.groups)) > 1 && len(unique(r.groups)) < 37) |> map(|r| {height: r.height, dunn: dunn_index(by_sample, r.groups)}) |> collect() |> table()
+draw(heights, {x: "height", y: "dunn", ylabel: "Dunn index", layers: [{geom: "line"}, {geom: "point"}]}, "dunn-heights.svg")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["nine groups: of 37 samples in the printed group", count_if(range(0, 37) |> collect(), |i| str(cut(9)[i]) == split("1 2 1 3 2 2 4 3 1 4 4 5 4 4 6 7 1 5 4 5 4 3 5 7 4 8 4 1 8 9 5 2 8 4 1 4 2", " ")[i]), "37"],
+    ["five groups: of the 36 printed samples", count_if(range(0, 36) |> collect(), |i| str(cut(5)[i]) == split("1 2 1 3 2 2 4 3 1 4 4 5 4 4 5 4 1 5 4 5 4 3 5 4 4 3 4 1 3 2 5 2 3 4 1 4", " ")[i]), "36"],
+    ["four groups: samples in group 1", count_if(cut(4), |g| g == 1), "12"],
+    ["four groups: samples in group 2", count_if(cut(4), |g| g == 2), "6"],
+    ["four groups: samples in group 3", count_if(cut(4), |g| g == 3), "6"],
+    ["four groups: samples in group 4", count_if(cut(4), |g| g == 4), "13"],
+    ["five groups: samples in group 1", count_if(cut(5), |g| g == 1), "6"],
+    ["five groups: samples in group 2", count_if(cut(5), |g| g == 2), "6"],
+    ["five groups: samples in group 3", count_if(cut(5), |g| g == 3), "6"],
+    ["five groups: samples in group 4", count_if(cut(5), |g| g == 4), "13"],
+    ["five groups: samples in group 5", count_if(cut(5), |g| g == 5), "6"],
+    ["groups at height 20", len(unique(cut_tree(tree, {height: 20}).cluster)), "36"],
+    ["groups at height 30", len(unique(cut_tree(tree, {height: 30}).cluster)), "14"],
+    ["Dunn, height 50", dunn_index(by_sample, cut_tree(tree, {height: 50}).cluster), "0.8823501"],
+    ["Dunn, height 20", dunn_index(by_sample, cut_tree(tree, {height: 20}).cluster), "1.61789"],
+    ["Dunn, height 30", dunn_index(by_sample, cut_tree(tree, {height: 30}).cluster), "0.8181846"],
+    ["Dunn, 5 groups", dunn_index(by_sample, cut(5)), "0.8441528"],
+    ["Dunn, 10 groups", dunn_index(by_sample, cut(10)), "0.7967132"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

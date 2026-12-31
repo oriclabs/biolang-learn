@@ -1,0 +1,20 @@
+# The answers to the exercises.
+let study = read_rds("data/methylation.rds")
+# 5,000 sites in rows, 37 samples in columns.
+let sites = study.assays.data.listData[0]
+let samples = study.colData.listData |> table()
+let age = samples["Age"]
+let by_sample = transpose(sites)
+
+# 1. How many samples are in the larger of two groups?
+let two = cut_tree(cluster_tree(by_sample), {groups: 2}).cluster
+println(f"1. {max(values(frequencies(two)))}")
+
+# 2. And when groups are joined by their nearest members?
+let near = cut_tree(cluster_tree(by_sample, {linkage: "single"}), {groups: 2}).cluster
+println(f"2. {max(values(frequencies(near)))}")
+
+# 3. Do the four groups differ in age?
+let four = cut_tree(cluster_tree(by_sample), {groups: 4}).cluster
+let ages = [1, 2, 3, 4] |> map(|g| range(0, 37) |> filter(|i| four[i] == g) |> map(|i| age[i]) |> collect()) |> collect()
+println(f"3. p {kruskal_wallis(ages).p_value:.2f}")

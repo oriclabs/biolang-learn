@@ -1,0 +1,253 @@
+{
+  "schema": 3,
+  "id": "high-dimensional-regression-with-a-penalty",
+  "type": "lesson",
+  "title": "Regression with a penalty",
+  "summary": "Telling the age of a donor from thousands of sites of the DNA with ridge, lasso and elastic net, and choosing the penalty by cross-validation.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Regression",
+    "Prediction",
+    "Methylation"
+  ],
+  "level": "Intermediate",
+  "minutes": 50,
+  "needs": [
+    "The lesson More columns than rows"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "high-dimensional",
+    "title": "High-dimensional statistics",
+    "order": 3
+  },
+  "source": {
+    "title": "High dimensional statistics with R",
+    "authors": "Alan O'Callaghan, Gail Robertson, Megan Llewellyn, Hannes Becher, Alison Meynert, Catalina Vallejos and Ailith Ewing",
+    "url": "https://carpentries-incubator.github.io/high-dimensional-stats-r/03-regression-regularisation.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows a chapter of the course: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours. Most coefficients the course prints come from a search that ends early, and we show them beside ours."
+  },
+  "datasets": [
+    {
+      "path": "data/methylation.rds",
+      "title": "Methylation of 5,000 sites in 37 samples of blood cells",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/methylation.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 1487521,
+      "sha256": "5380c2c22d6535a2a76b263e2802a386da3938d7e909335e2e846c7bcbce606b"
+    },
+    {
+      "path": "data/coefHorvath.rds",
+      "title": "The sites of a known clock of age",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/coefHorvath.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 41044,
+      "sha256": "209ae0478def4c587537d6c0e19828a8b7218f42d12ffa41dc2db4db489ae0c1"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "high-dimensional",
+      "name": "R",
+      "tool": "the packages of the course and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [
+        {
+          "tables": [
+            "sites.csv"
+          ],
+          "columns": [
+            "coefficient"
+          ],
+          "reason": "SEARCH",
+          "least": 0.9
+        }
+      ],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "The lasso",
+        "elastic_net(x, y)",
+        "glmnet(x, y)"
+      ],
+      [
+        "Ridge",
+        "elastic_net(x, y, {alpha: 0})",
+        "glmnet(x, y, alpha = 0)"
+      ],
+      [
+        "Cross-validation",
+        "elastic_net(x, y, {folds: folds})",
+        "cv.glmnet(x, y, foldid = folds)"
+      ],
+      [
+        "Coefficients",
+        "elastic_net_coefficients(model, {lambda: 1})",
+        "coef(model, s = 1)"
+      ],
+      [
+        "Predict",
+        "elastic_net_predict(model, new)",
+        "predict(model, new)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "errors.csv",
+      "rows": "models",
+      "what": "Mean squared error of the predicted age",
+      "columns": [
+        "error"
+      ]
+    },
+    {
+      "file": "guesses.csv",
+      "rows": "samples",
+      "what": "Ages that ridge predicts for the 12 samples kept aside",
+      "columns": [
+        "age",
+        "said"
+      ]
+    },
+    {
+      "file": "penalties.csv",
+      "rows": "models",
+      "what": "Penalties chosen by cross-validation",
+      "columns": [
+        "lambda",
+        "sites"
+      ]
+    },
+    {
+      "file": "sites.csv",
+      "rows": "terms",
+      "what": "Coefficients of the lasso with the least error",
+      "columns": [
+        "coefficient"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "numbers",
+      "what": "Numbers that depend on when the search ends",
+      "columns": [
+        "computed",
+        "printed"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "guesses.svg",
+      "what": "Predicted and true age of 12 new samples",
+      "step": "What does a penalty do?",
+      "references": {
+        "high-dimensional": "guesses.svg"
+      }
+    },
+    {
+      "file": "ridge.svg",
+      "what": "Coefficients of ridge as the penalty grows",
+      "step": "What does a penalty do?",
+      "references": {
+        "high-dimensional": "ridge.svg"
+      }
+    },
+    {
+      "file": "lasso.svg",
+      "what": "Coefficients of the lasso as the penalty grows",
+      "step": "Can the model choose the sites itself?",
+      "references": {
+        "high-dimensional": "lasso.svg"
+      }
+    },
+    {
+      "file": "cv.svg",
+      "what": "Error of the lasso for each penalty",
+      "step": "How large should the penalty be?",
+      "references": {
+        "high-dimensional": "cv.svg"
+      }
+    },
+    {
+      "file": "elastic.svg",
+      "what": "Coefficients of the lasso and the elastic net",
+      "step": "Is there something between the two?",
+      "references": {
+        "high-dimensional": "elastic.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "model": "Model",
+    "error": "Mean squared error",
+    "sample": "Sample",
+    "age": "Age",
+    "said": "Predicted",
+    "lambda": "Lambda",
+    "sites": "Sites",
+    "term": "Term",
+    "coefficient": "Coefficient",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "cg08446924",
+      "5000",
+      "96 percent"
+    ]
+  },
+  "explained": [
+    "Both programs look for the coefficients in small steps until nothing changes. One very small coefficient of the 33 differs in the fourth digit."
+  ]
+}

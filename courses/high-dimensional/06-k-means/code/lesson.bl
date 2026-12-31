@@ -1,0 +1,105 @@
+# K-means: groups of cells, and how to tell a good number of groups.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# Which cells are alike?
+let study = read_rds("data/scrnaseq.rds")
+let counts = study.assays.data.listData.logcounts
+# The 500 genes that differ most between cells, and the first two principal components of them.
+let spread = range(0, nrow(counts)) |> map(|i| variance(row(counts, i))) |> collect()
+let lively = range(0, nrow(counts)) |> collect() |> sort_by(|i| 0 - spread[i]) |> take(500)
+let parts = pca(transpose(matrix(lively |> map(|i| row(counts, i)) |> collect())), 2)
+# The sign of a component means nothing: the first cell gets numbers above zero.
+let side_1 = if parts.scores[0][0] < 0 then -1 else 1
+let side_2 = if parts.scores[0][1] < 0 then -1 else 1
+let places = table({PC1: parts.scores |> map(|s| side_1 * s[0]) |> collect(), PC2: parts.scores |> map(|s| side_2 * s[1]) |> collect()})
+# Groups in order of size, the largest first.
+let by_size = |groups| {
+    let sizes = groups |> frequencies()
+    let order = keys(sizes) |> map(|k| {k: k, n: 0 - sizes[k]}) |> collect() |> table() |> arrange("n")
+    let rank = {}
+    for i in range(0, nrow(order)) { rank[order.k[i]] = i + 1 }
+    groups |> map(|g| rank[str(g)]) |> collect()
+}
+let cluster = |k| by_size(kmeans(places, k, {starts: 30, seed: 1}).clusters)
+println(f"{ncol(counts)} cells, {nrow(counts)} genes")
+let four = cluster(4)
+let sizes = |groups, k| range(1, k + 1) |> map(|g| {cluster: f"{g} of {k}", cells: count_if(groups, |x| x == g)}) |> collect()
+let show = |groups, file| draw(places |> mutate("cluster", groups |> map(|g| str(g)) |> collect()), {x: "PC1", y: "PC2", color_by: "cluster", palette: ["#2a78d6", "#1baf7a", "#eda100", "#e34948", "#4a3aa7"], width: 560, height: 400, layers: [{geom: "point"}]}, file)
+show(four, "four.svg")
+
+# What if we ask for five groups?
+let five = cluster(5)
+show(five, "five.svg")
+let all_sizes = concat(sizes(four, 4), sizes(five, 5)) |> table()
+println(all_sizes)
+write_csv(all_sizes, "sizes.csv")
+
+# Does each cell lie well in its group?
+let four_widths = silhouette(places, four)
+let five_widths = silhouette(places, five)
+println(f"mean width: {mean(four_widths.width):.4f} for four groups, {mean(five_widths.width):.4f} for five")
+let ranked = |widths| {
+    let sorted = widths |> mutate("low", |r| 0 - r.width) |> arrange("low") |> arrange("cluster")
+    sorted |> mutate("cell", range(1, nrow(sorted) + 1) |> collect()) |> mutate("cluster", |r| str(r.cluster))
+}
+let widths = concat(ranked(four_widths) |> mutate("groups", |r| "four groups"), ranked(five_widths) |> mutate("groups", |r| "five groups"))
+draw(widths, {x: "cell", y: "width", fill_by: "cluster", facet_by: "groups", facet_levels: ["four groups", "five groups"], palette: ["#2a78d6", "#1baf7a", "#eda100", "#e34948", "#4a3aa7"], xlabel: "cells, by group", ylabel: "silhouette width", width: 760, height: 340, layers: [{geom: "area"}]}, "widths.svg")
+let of_group = |widths, k| range(1, k + 1) |> map(|g| {cluster: f"{g} of {k}", width: mean((widths |> filter(|r| r.cluster == g) |> collect()).width)}) |> collect()
+let mean_widths = concat(of_group(four_widths, 4), of_group(five_widths, 5)) |> table()
+println(mean_widths)
+write_csv(mean_widths, "widths.csv")
+
+# Which number of groups is best?
+let numbers = [2, 3, 4, 5, 6, 7] |> map(|k| {
+    let fit = kmeans(places, k, {starts: 100, seed: 1})
+    {groups: k, within: fit.inertia, width: mean(silhouette(places, fit.clusters).width)}
+}) |> collect() |> table()
+println(numbers)
+write_csv(numbers, "numbers.csv")
+save_svg(plot_grid([
+    layered_plot(numbers, {x: "groups", y: "width", ylabel: "mean silhouette width", layers: [{geom: "line"}, {geom: "point"}], format: "spec"}),
+    layered_plot(numbers, {x: "groups", y: "within", ylabel: "sum of squares within groups", layers: [{geom: "line"}, {geom: "point"}], format: "spec"})
+], {columns: 2, width: 800, height: 340}), "numbers.svg")
+
+# Would other cells give the same groups?
+# Cells are drawn again with replacement, 50 times, and grouped anew.
+set_seed(1)
+let cells = nrow(places)
+let together = |k, groups| {
+    let same = range(0, k) |> map(|i| 0.0) |> collect()
+    for turn in range(0, 50) {
+        let drawn = range(0, cells) |> map(|i| random_int(0, cells - 1)) |> collect()
+        let centres = kmeans(drawn |> map(|i| places[i]) |> collect() |> table(), k, {starts: 10, seed: turn}).centroids |> collect()
+        # Every cell goes to the nearest new centre.
+        let anew = places |> map(|p| {
+            let far = centres |> map(|c| (p.PC1 - c.dim_1) ** 2 + (p.PC2 - c.dim_2) ** 2) |> collect()
+            index_of(far, min(far))
+        }) |> collect()
+        for g in range(1, k + 1) {
+            let own = range(0, cells) |> filter(|i| groups[i] == g) |> map(|i| anew[i]) |> collect()
+            let parts = values(frequencies(own))
+            same[g - 1] = same[g - 1] + sum(parts |> map(|n| n * (n - 1)) |> collect()) / (len(own) * (len(own) - 1)) / 50
+        }
+    }
+    range(0, k) |> map(|g| {cluster: f"{g + 1} of {k}", together: same[g]}) |> collect()
+}
+let stable = concat(together(4, four), together(5, five)) |> table()
+println(stable)
+write_csv(stable, "stable.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["mean silhouette of four groups", mean(four_widths.width), "0.7065662"],
+    ["mean silhouette of five groups", mean(five_widths.width), "0.5849979"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

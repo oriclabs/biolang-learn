@@ -1,0 +1,234 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "70edd12673ddac84",
+      "seconds": 0.2,
+      "output": "Table: 4 rows x 4 cols\n left  | right | height            | size \n <int> | <int> | <dbl>             | <int>\n ------+-------+-------------------+------\n 22    | 31    | 47.12194686137096 | 12   \n 30    | 32    | 60.48273229029951 | 19   \n 29    | 34    | 68.3342573285768  | 25   \n 33    | 35    | 84.24606663902124 | 37   \n\nTable: 4 rows x 2 cols\n key   | count\n <str> | <int>\n ------+------\n 4     | 13   \n 1     | 12   \n 2     | 6    \n 3     | 6    \n\nTable: 5 rows x 2 cols\n key   | count\n <str> | <int>\n ------+------\n 4     | 13   \n 1     | 6    \n 2     | 6    \n 3     | 6    \n 5     | 6    \n\nTable: 12 rows x 3 cols\n kind            | samples | groups\n <str>           | <int>   | <str> \n ----------------+---------+-------\n Bcell, 4 groups | 6       | 3     \n Bcell, 5 groups | 6       | 3     \n CD4T, 4 groups  | 7       | 4     \n CD4T, 5 groups  | 7       | 4     \n CD8T, 4 groups  | 6       | 4     \n CD8T, 5 groups  | 6       | 4     \n Mono, 4 groups  | 6       | 1     \n Mono, 5 groups  | 6       | 5     \n NK, 4 groups    | 6       | 2     \n NK, 5 groups    | 6       | 2     \n Neu, 4 groups   | 6       | 1     \n Neu, 5 groups   | 6       | 1     \n\nTable: 8 rows x 4 cols\n way      | first | second | top                \n <str>    | <int> | <int>  | <dbl>              \n ---------+-------+--------+--------------------\n complete | 194   | 204    | 1.4992926805870368 \n single   | 211   | 187    | 0.14590252498404424\n ward.D   | 211   | 187    | 80.21034449510097  \n ward.D2  | 129   | 269    | 9.643362174275795  \n average  | 211   | 187    | 0.7856250198526358 \n mcquitty | 166   | 232    | 1.0010726606603795 \n median   | 318   | 80     | 0.7223146376041134 \n centroid | 199   | 199    | 0.4309716415752102 \n\nTable: 2 rows x 4 cols\n distance  | joined_first | height            | last              \n <str>     | <str>        | <dbl>             | <dbl>             \n ----------+--------------+-------------------+-------------------\n euclidean | a and b      | 4.078825258817521 | 13.874636741511543\n pearson   | a and c      | 3.242e-14         | 1.385048903598327 \n\nTable: 9 rows x 3 cols\n groups | dunn               | width              \n <int>  | <dbl>              | <dbl>              \n -------+--------------------+--------------------\n 2      | 0.7958609743952682 | 0.36609410443941315\n 3      | 0.8038337496448819 | 0.3767744774764308 \n 4      | 0.8823500642327404 | 0.4058771015095635 \n 5      | 0.8441528445728032 | 0.3667476021587119 \n 6      | 0.7711681202730118 | 0.2962518331795517 \n 7      | 0.7846311577194168 | 0.2798366881941128 \n 8      | 0.8270269956746016 | 0.24903403109040073\n 9      | 0.8385123471093635 | 0.19961681172579873\n 10     | 0.7967132170634146 | 0.17782436877440488\n\nTable: 18 rows x 4 cols\n number                                   | computed           | printed   | agrees\n <str>                                    | <dbl>              | <str>     | <bool>\n -----------------------------------------+--------------------+-----------+-------\n nine groups: of 37 samples in the print~ | 37                 | 37        | true  \n five groups: of the 36 printed samples   | 36                 | 36        | true  \n four groups: samples in group 1          | 12                 | 12        | true  \n four groups: samples in group 2          | 6                  | 6         | true  \n four groups: samples in group 3          | 6                  | 6         | true  \n four groups: samples in group 4          | 13                 | 13        | true  \n five groups: samples in group 1          | 6                  | 6         | true  \n five groups: samples in group 2          | 6                  | 6         | true  \n five groups: samples in group 3          | 6                  | 6         | true  \n five groups: samples in group 4          | 13                 | 13        | true  \n five groups: samples in group 5          | 6                  | 6         | true  \n groups at height 20                      | 36                 | 36        | true  \n groups at height 30                      | 14                 | 14        | true  \n Dunn, height 50                          | 0.8823500642327404 | 0.8823501 | true  \n Dunn, height 20                          | 1.6178899666713704 | 1.61789   | true  \n Dunn, height 30                          | 0.818184626240547  | 0.8181846 | true  \n Dunn, 5 groups                           | 0.8441528445728032 | 0.8441528 | true  \n Dunn, 10 groups                          | 0.7967132170634146 | 0.7967132 | true  \n\n18 of 18 as printed in the course",
+      "tables": "4a78585d16b513bc"
+    },
+    "high-dimensional": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "5.0",
+      "system": "win32 x64",
+      "inputs": "ac1f73f844dbd7df",
+      "seconds": 4.5,
+      "output": "step   height size\n33   33 47.12195   12\n34   34 60.48273   19\n35   35 68.33426   25\n36   36 84.24607   37\n\n 1  2  3  4 \n12  6  6 13 \n\n 1  2  3  4  5 \n 6  6  6 13  6 \n            kind samples groups\n Bcell, 4 groups       6      3\n Bcell, 5 groups       6      3\n  CD4T, 4 groups       7      4\n  CD4T, 5 groups       7      4\n  CD8T, 4 groups       6      4\n  CD8T, 5 groups       6      4\n  Mono, 4 groups       6      1\n  Mono, 5 groups       6      5\n   Neu, 4 groups       6      1\n   Neu, 5 groups       6      1\n    NK, 4 groups       6      2\n    NK, 5 groups       6      2\n      way first second        top\n complete   194    204  1.4992927\n   single   211    187  0.1459025\n   ward.D   211    187 80.2103445\n  ward.D2   129    269  9.6433622\n  average   211    187  0.7856250\n mcquitty   166    232  1.0010727\n   median   318     80  0.7223146\n centroid   199    199  0.4309716\n  distance joined_first       height      last\n euclidean      a and b 4.078825e+00 13.874637\n   pearson      a and c 3.241851e-14  1.385049\n groups      dunn     width\n      2 0.7958610 0.3660941\n      3 0.8038337 0.3767745\n      4 0.8823501 0.4058771\n      5 0.8441528 0.3667476\n      6 0.7711681 0.2962518\n      7 0.7846312 0.2798367\n      8 0.8270270 0.2490340\n      9 0.8385123 0.1996168\n     10 0.7967132 0.1778244",
+      "tables": "485a9e6995ffd458"
+    }
+  },
+  "comparisons": {
+    "high-dimensional": [
+      {
+        "table": "joins.csv",
+        "column": "height",
+        "rows": 36,
+        "same": 36,
+        "share": 1,
+        "typical": 1.1616293088329969e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "joins.csv",
+        "column": "size",
+        "rows": 36,
+        "same": 36,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "members.csv",
+        "column": "four",
+        "rows": 37,
+        "same": 37,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "members.csv",
+        "column": "five",
+        "rows": 37,
+        "same": 37,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "members.csv",
+        "column": "nine",
+        "rows": 37,
+        "same": 37,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "who.csv",
+        "column": "samples",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "who.csv",
+        "column": "groups",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "first",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "second",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ways.csv",
+        "column": "top",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.526154075615184e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "joined_first",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "height",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 9.733462133699992e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "alike.csv",
+        "column": "last",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.072697681378107e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "dunn",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.829923368967641e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "width",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 7.934792480498721e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "tree.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tree.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-tree.svg"
+      }
+    },
+    "two-sites.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/two-sites.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-two-sites.svg"
+      }
+    },
+    "ways.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ways.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-ways.png"
+      }
+    },
+    "samples.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/samples.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-samples.svg"
+      }
+    },
+    "dunn.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dunn.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-dunn.svg"
+      }
+    },
+    "dunn-heights.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dunn-heights.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-dunn-heights.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "e95b6fc485f2d76e"
+  },
+  "problems": []
+}

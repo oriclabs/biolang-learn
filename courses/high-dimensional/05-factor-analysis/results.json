@@ -1,0 +1,139 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "286b030eb2ed3013",
+      "seconds": 0,
+      "output": "Table: 5 rows x 4 cols\n variable | factor1             | communality          | uniqueness         \n <str>    | <dbl>               | <dbl>                | <dbl>              \n ---------+---------------------+----------------------+--------------------\n lcavol   | 0.92260516999676    | 0.8512002997043555   | 0.14879970029564443\n lweight  | 0.2534381610688217  | 0.06423090149010124  | 0.9357690985098988 \n lbph     | 0.07818202105386082 | 0.006112428417387794 | 0.9938875715826122 \n lcp      | 0.7178219395877358  | 0.5152683369503226   | 0.4847316630496774 \n lpsa     | 0.7985523889307756  | 0.6376859178682946   | 0.36231408213170535\n\nchi-square 29.81 on 5 degrees of freedom, p 1.61e-05\nTable: 5 rows x 5 cols\n variable | factor1                | factor2              | communality         | uniqueness         \n <str>    | <dbl>                  | <dbl>                | <dbl>               | <dbl>              \n ---------+------------------------+----------------------+---------------------+--------------------\n lcavol   | 0.9362076472148176     | 0.05381312199730719  | 0.8793806108023992  | 0.12061938919760079\n lweight  | 0.16374577000513754    | 0.7425783162291378   | 0.5782352329290257  | 0.4217647670709744 \n lbph     | -0.0027996433353517382 | 0.5863933463912603   | 0.34386499469312637 | 0.6561350053068736 \n lcp      | 0.722485836267374      | -0.01941873331843376 | 0.5223628708121252  | 0.4776371291878748 \n lpsa     | 0.7669002129516127     | 0.3084491807129856   | 0.6832768337075159  | 0.31672316629248404\n\nTable: 2 rows x 4 cols\n factor  | sum_of_squares     | proportion          | cumulative        \n <str>   | <dbl>              | <dbl>               | <dbl>             \n --------+--------------------+---------------------+-------------------\n factor1 | 2.0134269941330802 | 0.402685398826616   | 0.402685398826616 \n factor2 | 0.9936935488109436 | 0.19873870976218871 | 0.6014241085888048\n\nchi-square 0.02 on 1 degree of freedom, p 0.878\nfactor_analysis(): 3 factors cannot be told from 5 variables; ask for fewer\nTable: 10 rows x 3 cols\n pair               | observed              | explained            \n <str>              | <dbl>                 | <dbl>                \n -------------------+-----------------------+----------------------\n lcavol and lweight | 0.1941282864906819    | 0.193260499601682    \n lcavol and lbph    | 0.027349703247583613  | 0.028934609187731802 \n lweight and lbph   | 0.43493463584045805   | 0.4349845540575047   \n lcavol and lcp     | 0.6753104839849481    | 0.6753517822528101   \n lweight and lcp    | 0.10023779539702209   | 0.10388406928650168  \n lbph and lcp       | -0.006999430950936907 | -0.013409718669667815\n lcavol and lpsa    | 0.7344603229957423    | 0.7345764574076493   \n lweight and lpsa   | 0.35412038980038646   | 0.35462433914297165  \n lbph and lpsa      | 0.179809409567647     | 0.1787255001998604   \n lcp and lpsa       | 0.5488131691193376    | 0.5480848493054182   \n\nTable: 12 rows x 4 cols\n number             | computed            | printed   | apart                 \n <str>              | <dbl>               | <str>     | <dbl>                 \n -------------------+---------------------+-----------+-----------------------\n lcp: explained     | 0.5223628708121252  | 0.5223639 | 1.029e-6              \n lbph: explained    | 0.34386499469312637 | 0.3438669 | 1.905e-6              \n lpsa: explained    | 0.6832768337075159  | 0.6832788 | 1.966e-6              \n lcavol: explained  | 0.8793806108023992  | 0.8793780 | 2.611e-6              \n lweight: explained | 0.5782352329290257  | 0.5782317 | 3.533e-6              \n lcavol: factor 1   | 0.9362076472148176  | 0.936     | 0.00020764721481758563\n lbph: factor 2     | 0.5863933463912603  | 0.586     | 0.00039334639126031856\n lcp: factor 1      | 0.722485836267374   | 0.722     | 0.00048583626737397356\n lweight: factor 2  | 0.7425783162291378  | 0.742     | 0.000578316229137843  \n lpsa: factor 1     | 0.7669002129516127  | 0.768     | 0.001099787048387313  \n lweight: factor 1  | 0.16374577000513754 | 0.165     | 0.0012542299948624658 \n lpsa: factor 2     | 0.3084491807129856  | 0.307     | 0.0014491807129856094 \n\nTable: 16 rows x 4 cols\n number                          | computed             | printed  | agrees\n <str>                           | <dbl>                | <str>    | <bool>\n --------------------------------+----------------------+----------+-------\n one factor, lcavol: loading     | 0.92260516999676     | 0.923    | true  \n one factor, lcavol: own share   | 0.14879970029564443  | 0.149    | true  \n one factor, lweight: loading    | 0.2534381610688217   | 0.253    | true  \n one factor, lweight: own share  | 0.9357690985098988   | 0.936    | true  \n one factor, lcp: loading        | 0.7178219395877358   | 0.718    | true  \n one factor, lcp: own share      | 0.4847316630496774   | 0.485    | true  \n one factor, lpsa: loading       | 0.7985523889307756   | 0.799    | true  \n one factor, lpsa: own share     | 0.36231408213170535  | 0.362    | true  \n one factor: chi-square          | 29.810924995636253   | 29.81    | true  \n one factor: degrees of freedom  | 5                    | 5        | true  \n one factor: p                   | 1.607e-5             | 1.61e-05 | true  \n two factors: chi-square         | 0.023495270236659725 | 0.02     | true  \n two factors: degrees of freedom | 1                    | 1        | true  \n two factors: p                  | 0.8781761553841461   | 0.878    | true  \n one factor: proportion          | 0.4148995768854621   | 0.415    | true  \n two factors: cumulative         | 0.6014241085888048   | 0.601    | true  \n\n16 of 16 as printed in the course",
+      "tables": "9fb876418698ba9b"
+    },
+    "high-dimensional": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "5.0",
+      "system": "win32 x64",
+      "inputs": "0fc717aa0f342e89",
+      "seconds": 0.8,
+      "output": "Call:\nfactanal(x = patients, factors = 1)\n\nUniquenesses:\n lcavol lweight    lbph     lcp    lpsa \n  0.149   0.936   0.994   0.485   0.362 \n\nLoadings:\n        Factor1\nlcavol  0.923  \nlweight 0.253  \nlbph           \nlcp     0.718  \nlpsa    0.799  \n\n               Factor1\nSS loadings      2.074\nProportion Var   0.415\n\nTest of the hypothesis that 1 factor is sufficient.\nThe chi square statistic is 29.81 on 5 degrees of freedom.\nThe p-value is 1.61e-05 \n\nCall:\nfactanal(x = patients, factors = 2, rotation = \"none\", control = list(opt = list(factr = 10,     pgtol = 1e-12)))\n\nUniquenesses:\n lcavol lweight    lbph     lcp    lpsa \n  0.121   0.422   0.656   0.478   0.317 \n\nLoadings:\n        Factor1 Factor2\nlcavol   0.936         \nlweight  0.164   0.743 \nlbph             0.586 \nlcp      0.722         \nlpsa     0.767   0.308 \n\n               Factor1 Factor2\nSS loadings      2.013   0.994\nProportion Var   0.403   0.199\nCumulative Var   0.403   0.601\n\nTest of the hypothesis that 2 factors are sufficient.\nThe chi square statistic is 0.02 on 1 degree of freedom.\nThe p-value is 0.878 \n  factors        chi2 df            p cumulative\n1       1 29.81092501  5 1.606772e-05  0.4148994\n2       2  0.02349527  1 8.781762e-01  0.6014241\n[1] \"Error in factanal(patients, 3) : 3 factors are too many for 5 variables\\n\"\nattr(,\"class\")\n[1] \"try-error\"\nattr(,\"condition\")\n<simpleError in factanal(patients, 3): 3 factors are too many for 5 variables>\n                 pair     observed   explained\n1  lcavol and lweight  0.194128286  0.19326050\n2     lcavol and lbph  0.027349703  0.02893461\n3      lcavol and lcp  0.675310484  0.67535178\n4     lcavol and lpsa  0.734460323  0.73457646\n5    lweight and lbph  0.434934636  0.43498456\n6     lweight and lcp  0.100237795  0.10388407\n7    lweight and lpsa  0.354120390  0.35462434\n8        lbph and lcp -0.006999431 -0.01340972\n9       lbph and lpsa  0.179809410  0.17872550\n10       lcp and lpsa  0.548813169  0.54808485",
+      "tables": "255ffb374eafc92f"
+    }
+  },
+  "comparisons": {
+    "high-dimensional": [
+      {
+        "table": "loadings.csv",
+        "column": "factor1",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.3618715387088685e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "factor2",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 8.034198491518428e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "communality",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 7.863502579259201e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "loadings.csv",
+        "column": "uniqueness",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.51527279223627e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.513464160959154e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 7.444559464997989e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "cumulative",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.832958429828481e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "observed",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 5.074200506742456e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "explained",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 5.588780608802848e-9,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "loadings.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/loadings.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-loadings.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "25880c5024e6a59f"
+  },
+  "problems": []
+}

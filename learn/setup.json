@@ -70,6 +70,11 @@
     "install": "install.packages(c(\"BiocManager\", \"ggplot2\", \"patchwork\", \"R.utils\"))\nBiocManager::install(\"maftools\")",
     "check": "Rscript -e \"packageVersion('maftools')\""
   },
+  "high-dimensional": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"ggplot2\", \"glmnet\", \"cluster\"))\nBiocManager::install(c(\"limma\", \"SummarizedExperiment\"))",
+    "check": "Rscript -e \"packageVersion('glmnet')\""
+  },
   "yeast-bioconductor": {
     "needs": "R 4.5 or later and Bioconductor 3.22",
     "install": "install.packages(c(\"BiocManager\", \"ggplot2\", \"gplots\"))\nBiocManager::install(c(\"limma\", \"edgeR\", \"DESeq2\"))",

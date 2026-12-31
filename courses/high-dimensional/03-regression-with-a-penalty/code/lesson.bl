@@ -1,0 +1,132 @@
+# Regression with a penalty: telling the age of a person from thousands of sites of the DNA.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# Why does ordinary regression fail?
+let study = read_rds("data/methylation.rds")
+# 5,000 sites in rows, 37 samples in columns.
+let sites = study.assays.data.listData[0]
+let samples = study.colData.listData |> table()
+let age = samples["Age"]
+let by_sample = transpose(sites)
+# Twenty sites of a known clock of age, and 25 samples drawn at random by the course.
+let panel = [
+    "cg16241714", "cg14424579", "cg22736354", "cg02479575", "cg00864867", "cg25505610", "cg06493994",
+    "cg04528819", "cg26297688", "cg20692569", "cg04084157", "cg22920873", "cg10281002", "cg21378206",
+    "cg26005082", "cg12946225", "cg25771195", "cg26845300", "cg06144905", "cg27377450"
+]
+let drawn = [37, 1, 25, 10, 18, 26, 17, 15, 24, 7, 4, 35, 5, 14, 20, 33, 30, 3, 9, 27, 32, 21, 13, 31, 22]
+let names = study.NAMES
+let clock = {}
+for p in panel { clock[p] = row(sites, index_of(names, p)) }
+let clock_table = table(clock)
+let inside = drawn |> map(|i| i - 1) |> collect()
+let outside = range(0, 37) |> filter(|i| !contains(inside, i)) |> collect()
+let pick = |t, rows| rows |> map(|i| t[i]) |> collect() |> table()
+let known = pick(clock_table, inside)
+let new = pick(clock_table, outside)
+let known_age = inside |> map(|i| age[i]) |> collect()
+let new_age = outside |> map(|i| age[i]) |> collect()
+let mean_square = |truth, said| mean(range(0, len(truth)) |> map(|i| (truth[i] - said[i]) ** 2) |> collect())
+let ordinary = lm("age ~ " + join(panel, " + "), known |> mutate("age", known_age))
+let formula = "age ~ " + join(panel, " + ")
+let error_fit = mean_square(known_age, lm_predict(formula, known |> mutate("age", known_age), known).fit)
+let said = lm_predict(formula, known |> mutate("age", known_age), new).fit
+let error_new = mean_square(new_age, said)
+println(f"mean squared error: {error_fit:.2f} for the 25 samples of the fit, {error_new:.1f} for 12 new ones")
+
+# What does a penalty do?
+let ridge = elastic_net(known, known_age, {alpha: 0})
+draw(ridge.coefficients |> mutate("log_lambda", |r| log(r.lambda)), {x: "log_lambda", y: "coefficient", xlabel: "log of lambda", layers: [
+    {geom: "hline", yintercept: 0, linetype: "dashed"}, {geom: "line", group: "term"}
+]}, "ridge.svg")
+let errors = ridge.path |> map(|r| {lambda: r.lambda, error: mean_square(new_age, elastic_net_predict(ridge, new, {lambda: r.lambda}))}) |> collect() |> table()
+let best = (errors |> arrange("error"))[0]
+println(f"ridge with lambda {best.lambda:.2f}: mean squared error {best.error:.1f} for the new samples")
+let guesses = range(0, 12) |> flat_map(|i| [{age: new_age[i], said: said[i], model: "ordinary"}, {age: new_age[i], said: elastic_net_predict(ridge, new, {lambda: best.lambda})[i], model: "ridge"}]) |> collect() |> table() |> arrange("model")
+draw(guesses, {x: "age", y: "said", facet_by: "model", xlabel: "age", ylabel: "predicted age", width: 640, height: 340, layers: [{geom: "point"}, {geom: "abline", intercept: 0, slope: 1, linetype: "dashed"}]}, "guesses.svg")
+write_csv(guesses |> mutate("sample", |r| f"{index_of(new_age, r.age)} {r.model}") |> filter(|r| r.model == "ridge") |> collect() |> table() |> mutate("sample", outside |> map(|i| i + 1) |> collect()) |> select("sample", "age", "said"), "guesses.csv")
+write_csv(table([{model: "ordinary, samples of the fit", error: error_fit}, {model: "ordinary, new samples", error: error_new}, {model: "ridge, new samples", error: best.error}]), "errors.csv")
+
+# Can the model choose the sites itself?
+let lasso = elastic_net(by_sample, age)
+draw(lasso.coefficients |> mutate("log_lambda", |r| log(r.lambda)), {x: "log_lambda", y: "coefficient", xlabel: "log of lambda", layers: [{geom: "line", group: "term"}]}, "lasso.svg")
+println(lasso.path |> filter(|r| contains([0, 1, 4, 17, 43], r.terms)) |> collect() |> take(8))
+
+# How large should the penalty be?
+# Ten folds: samples 1, 11, 21 and 31 are in the first, and so on.
+let folds = range(0, 37) |> map(|i| i % 10 + 1) |> collect()
+let checked = elastic_net(by_sample, age, {folds: folds})
+println(f"least error at lambda {checked.lambda_min:.3f}, the simplest model as good at {checked.lambda_1se:.3f}")
+let cv = checked.cv |> mutate("log_lambda", |r| log(r.lambda)) |> mutate("low", |r| r.error - r.std_error) |> mutate("high", |r| r.error + r.std_error)
+draw(cv, {x: "log_lambda", y: "error", xlabel: "log of lambda", ylabel: "mean squared error", layers: [
+    {geom: "errorbar", ymin: "low", ymax: "high", color: "#999999"}, {geom: "point", color: "#e34948"},
+    {geom: "vline", xintercept: log(checked.lambda_min), linetype: "dashed"}, {geom: "vline", xintercept: log(checked.lambda_1se), linetype: "dashed"}
+]}, "cv.svg")
+let chosen = elastic_net_coefficients(checked, {lambda: "min"})
+println(chosen |> mutate("order", |r| 0 - abs(r.coefficient)) |> arrange("order") |> select("term", "coefficient") |> take(8))
+write_csv(chosen, "sites.csv")
+
+# Is there something between the two?
+let half = elastic_net(by_sample, age, {alpha: 0.5, folds: folds})
+let of = |t, name| {
+    let r = t |> filter(|r| r.term == name) |> collect()
+    if len(r) == 0 then 0.0 else r[0].coefficient
+}
+let half_sites = elastic_net_coefficients(half, {lambda: "min"})
+let all_names = unique(concat(chosen["term"] |> collect(), half_sites["term"] |> collect())) |> filter(|n| n != "(Intercept)") |> collect()
+let two = all_names |> map(|n| {site: n, lasso: of(chosen, n), elastic: of(half_sites, n)}) |> collect() |> table()
+draw(two, {x: "lasso", y: "elastic", ylabel: "elastic net", layers: [{geom: "point"}, {geom: "abline", intercept: 0, slope: 1, linetype: "dashed"}]}, "elastic.svg")
+write_csv(table([
+    {model: "lasso, least error", lambda: checked.lambda_min, sites: nrow(chosen) - 1},
+    {model: "lasso, simplest", lambda: checked.lambda_1se, sites: nrow(elastic_net_coefficients(checked, {lambda: "1se"})) - 1},
+    {model: "elastic net, least error", lambda: half.lambda_min, sites: nrow(half_sites) - 1},
+    {model: "elastic net, simplest", lambda: half.lambda_1se, sites: nrow(elastic_net_coefficients(half, {lambda: "1se"})) - 1}
+]), "penalties.csv")
+
+# Can smoking be told?
+let smokes = samples["smoker"] |> map(|s| if s == "Yes" then 1 else 0) |> collect()
+let yes_no = elastic_net(by_sample, smokes, {family: "binomial", folds: range(0, 37) |> map(|i| i % 5 + 1) |> collect()})
+let none_left = elastic_net_coefficients(yes_no)
+println(none_left)
+
+# How near are the coefficients that the course prints?
+# Its coefficients belong to the smallest penalty of the path.
+let their = elastic_net_coefficients(lasso, {lambda: min(lasso.path["lambda"])})
+let close = table([
+    {number: "ridge, 12 new samples", computed: best.error, printed: "46.76802"},
+    {number: "sites in the lasso", computed: nrow(their) - 1, printed: "44"},
+    {number: "intercept", computed: their.coefficient[0], printed: "-8.4133296328"},
+    {number: "cg22736354", computed: of(their, "cg22736354"), printed: "12.0507794749"},
+    {number: "cg24969251", computed: of(their, "cg24969251"), printed: "8.3024629942"},
+    {number: "cg03762081", computed: of(their, "cg03762081"), printed: "-6.5228858163"},
+    {number: "cg22449114", computed: of(their, "cg22449114"), printed: "6.4255580409"},
+    {number: "cg17962089", computed: of(their, "cg17962089"), printed: "6.3065284096"},
+    {number: "cg19761273", computed: of(their, "cg19761273"), printed: "-5.2538055304"},
+    {number: "cg24771684", computed: of(their, "cg24771684"), printed: "4.5743800395"},
+    {number: "cg12851161", computed: of(their, "cg12851161"), printed: "-3.3033355652"},
+    {number: "cg13131095", computed: of(their, "cg13131095"), printed: "2.8860222552"},
+    {number: "cg04080666", computed: of(their, "cg04080666"), printed: "2.4889065761"},
+    {number: "cg06717750", computed: of(their, "cg06717750"), printed: "2.3401693309"},
+    {number: "cg17410295", computed: of(their, "cg17410295"), printed: "-2.3008028295"}
+])
+println(close)
+write_csv(close, "close.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["ordinary model, 25 samples of the fit", error_fit, "1.319628"],
+    ["ordinary model, 12 new samples", error_new, "223.3571"],
+    ["smoking: the intercept", none_left.coefficient[0], "-1.455287"],
+    ["smokers", sum(smokes), "7"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

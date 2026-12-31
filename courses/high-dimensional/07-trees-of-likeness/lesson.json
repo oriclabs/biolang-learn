@@ -1,0 +1,269 @@
+{
+  "schema": 3,
+  "id": "high-dimensional-trees-of-likeness",
+  "type": "lesson",
+  "title": "Trees of likeness",
+  "summary": "A tree of 37 blood samples finds the kinds of cells without being told, and shows what linkage and distance change.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Clustering",
+    "Methylation"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson K-means"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "high-dimensional",
+    "title": "High-dimensional statistics",
+    "order": 7
+  },
+  "source": {
+    "title": "High dimensional statistics with R",
+    "authors": "Alan O'Callaghan, Gail Robertson, Megan Llewellyn, Hannes Becher, Alison Meynert, Catalina Vallejos and Ailith Ewing",
+    "url": "https://carpentries-incubator.github.io/high-dimensional-stats-r/07-hierarchical.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows a chapter of the course: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the course prints. The step about the kinds of cells is ours."
+  },
+  "datasets": [
+    {
+      "path": "data/methylation.rds",
+      "title": "Methylation of 5,000 sites in 37 samples of blood cells",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/methylation.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 1487521,
+      "sha256": "5380c2c22d6535a2a76b263e2802a386da3938d7e909335e2e846c7bcbce606b"
+    },
+    {
+      "path": "data/cres.rds",
+      "title": "398 points in the shape of two crescents",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/cres.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 4475,
+      "sha256": "a0a072f5a1a0aa80556f62dce3fab18aad74f46fba9f68339a3380621fda9df1"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "high-dimensional",
+      "name": "R",
+      "tool": "the packages of the course and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Build a tree",
+        "cluster_tree(matrix)",
+        "hclust(dist(matrix))"
+      ],
+      [
+        "Cut it",
+        "cut_tree(tree, {groups: 4})",
+        "cutree(tree, k = 4)"
+      ],
+      [
+        "Another linkage",
+        "{linkage: \"average\"}",
+        "hclust(d, \"average\")"
+      ],
+      [
+        "By correlation",
+        "{distance: \"pearson\"}",
+        "as.dist(1 - cor(t(matrix)))"
+      ],
+      [
+        "Dunn index",
+        "dunn_index(matrix, groups)",
+        "dunn(clusters = groups, Data = matrix)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "joins.csv",
+      "rows": "joins",
+      "what": "Height and size of each join",
+      "columns": [
+        "height",
+        "size"
+      ]
+    },
+    {
+      "file": "members.csv",
+      "rows": "samples",
+      "what": "Group of each sample",
+      "columns": [
+        "four",
+        "five",
+        "nine"
+      ]
+    },
+    {
+      "file": "who.csv",
+      "rows": "kinds",
+      "what": "Groups that hold each kind of cell",
+      "columns": [
+        "samples",
+        "groups"
+      ]
+    },
+    {
+      "file": "ways.csv",
+      "rows": "ways",
+      "what": "Two crescents cut into two groups",
+      "columns": [
+        "first",
+        "second",
+        "top"
+      ]
+    },
+    {
+      "file": "alike.csv",
+      "rows": "distances",
+      "what": "Which two of three samples are joined first",
+      "columns": [
+        "joined_first",
+        "height",
+        "last"
+      ]
+    },
+    {
+      "file": "quality.csv",
+      "rows": "cuts",
+      "what": "Quality of two to ten groups",
+      "columns": [
+        "dunn",
+        "width"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "tree.svg",
+      "what": "The tree of 37 samples with two cuts",
+      "step": "Which samples are alike?",
+      "references": {
+        "high-dimensional": "tree.svg"
+      }
+    },
+    {
+      "file": "two-sites.svg",
+      "what": "Four groups at two of the sites",
+      "step": "Where do we cut?",
+      "references": {
+        "high-dimensional": "two-sites.svg"
+      }
+    },
+    {
+      "file": "ways.svg",
+      "what": "Two crescents cut into two groups in eight ways",
+      "step": "Does it matter how groups are joined?",
+      "references": {
+        "high-dimensional": "ways.png"
+      }
+    },
+    {
+      "file": "samples.svg",
+      "what": "Three samples",
+      "step": "What does alike mean?",
+      "references": {
+        "high-dimensional": "samples.svg"
+      }
+    },
+    {
+      "file": "dunn.svg",
+      "what": "Dunn index for two to ten groups",
+      "step": "How good is a cut?",
+      "references": {
+        "high-dimensional": "dunn.svg"
+      }
+    },
+    {
+      "file": "dunn-heights.svg",
+      "what": "Dunn index for each height",
+      "step": "How good is a cut?",
+      "references": {
+        "high-dimensional": "dunn-heights.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "step": "Join",
+    "height": "Height",
+    "size": "Samples",
+    "sample": "Sample",
+    "four": "Of four",
+    "five": "Of five",
+    "nine": "Of nine",
+    "kind": "Kind of cell",
+    "samples": "Samples",
+    "groups": "Groups",
+    "way": "Linkage",
+    "first": "First group",
+    "second": "Second group",
+    "top": "Height of the last join",
+    "distance": "Distance",
+    "joined_first": "Joined first",
+    "last": "Height of the last join",
+    "dunn": "Dunn index",
+    "width": "Mean silhouette width",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "25",
+      "25",
+      "p 0.35"
+    ]
+  }
+}
