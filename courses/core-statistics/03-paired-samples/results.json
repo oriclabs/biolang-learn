@@ -1,0 +1,307 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "978f0d081aec179e",
+      "seconds": 0,
+      "output": "paired t = -5.183, df = 19, p = 0.0000529; change -116.1 nmol/l (-163.0 to -69.2)\nas if they were two groups of different women: t = -4.536, p = 0.0000587\nShapiro-Wilk of the changes: W = 0.92362, p = 0.1164\nV = 13.0, p = 0.000168\n16 of 1024 ways are as far from 0: p = 0.01562\nTable: 6 rows x 7 cols\n what              | n     | mean                | sd                 | min    | median | max  \n <str>             | <int> | <dbl>               | <dbl>              | <dbl>  | <dbl>  | <dbl>\n ------------------+-------+---------------------+--------------------+--------+--------+------\n cortisol, morning | 20    | 313.455             | 73.7678112301308   | 146.1  | 320.5  | 432.5\n cortisol, evening | 20    | 197.37              | 87.51098036366938  | 60.1   | 188.95 | 379.3\n its change        | 20    | -116.08500000000001 | 100.15798717394854 | -235.3 | -135.7 | 115.5\n hind leg (cm)     | 10    | 144.7               | 3.4009802508492557 | 140    | 144.0  | 150  \n foreleg (cm)      | 10    | 141.4               | 4.033195589934446  | 136    | 142.0  | 147  \n their difference  | 10    | 3.3                 | 3.0568684048294332 | -3     | 4.5    | 6    \n\nTable: 8 rows x 3 cols\n test                                    | statistic          | p                   \n <str>                                   | <dbl>              | <dbl>               \n ----------------------------------------+--------------------+---------------------\n cortisol: paired t-test                 | -5.183290089830782 | 5.288e-5            \n cortisol: Welch's t-test, pairs ignored | -4.535840233138044 | 5.874e-5            \n cortisol: Shapiro-Wilk of the changes   | 0.9236220542788924 | 0.11635513426493022 \n cortisol: Wilcoxon signed rank          | 13.0               | 0.0001678466796875  \n deer: Shapiro-Wilk of the differences   | 0.813655770865006  | 0.021234791045275862\n deer: Wilcoxon signed rank              | 51.0               | 0.018594369307366465\n deer: paired t-test                     | 3.413793103448276  | 0.007703223347263802\n deer: permutation test                  | 3.3                | 0.015625            \n\nTable: 14 rows x 4 cols\n number              | computed             | printed  | agrees\n <str>               | <dbl>                | <str>    | <bool>\n --------------------+----------------------+----------+-------\n cortisol: t         | -5.183290089830782   | -5.18329 | true  \n cortisol: p of t    | 5.288e-5             | 0.000053 | true  \n cortisol: lower end | -162.96038091542948  | -162.96  | true  \n cortisol: upper end | -69.2096190845705    | -69.21   | true  \n cortisol: V         | 13.0                 | 13       | true  \n cortisol: p of V    | 0.0001678466796875   | 0.000168 | true  \n cortisol: W         | 0.9236220542788924   | 0.92362  | true  \n cortisol: p of W    | 0.11635513426493022  | 0.1164   | true  \n deer: mean foreleg  | 141.4                | 141.4    | true  \n deer: SD foreleg    | 4.033195589934446    | 4.033196 | true  \n deer: mean hind leg | 144.7                | 144.7    | true  \n deer: SD hind leg   | 3.4009802508492557   | 3.400980 | true  \n deer: W             | 0.813655770865006    | 0.81366  | true  \n deer: p of W        | 0.021234791045275862 | 0.02123  | true  \n\n14 of 14 as printed in the course",
+      "tables": "07725bff67d6ad29"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "40e610d52be7c927",
+      "seconds": 1.4,
+      "output": "Paired t-test\n\ndata:  evening and morning\nt = -5.1833, df = 19, p-value = 5.288e-05\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n -162.96038  -69.20962\nsample estimates:\nmean difference \n       -116.085 \n\n\n\tShapiro-Wilk normality test\n\ndata:  change\nW = 0.92362, p-value = 0.1164\n\n\n\tWilcoxon signed rank exact test\n\ndata:  evening and morning\nV = 13, p-value = 0.0001678\nalternative hypothesis: true location shift is not equal to 0\n\n               what  n     mean         sd    min  median   max\n1 cortisol, morning 20  313.455  73.767811  146.1  320.50 432.5\n2 cortisol, evening 20  197.370  87.510980   60.1  188.95 379.3\n3        its change 20 -116.085 100.157987 -235.3 -135.70 115.5\n4     hind leg (cm) 10  144.700   3.400980  140.0  144.00 150.0\n5      foreleg (cm) 10  141.400   4.033196  136.0  142.00 147.0\n6  their difference 10    3.300   3.056868   -3.0    4.50   6.0\n                                     test  statistic            p\n1                 cortisol: paired t-test -5.1832901 5.288037e-05\n2 cortisol: Welch's t-test, pairs ignored -4.5358402 5.873564e-05\n3   cortisol: Shapiro-Wilk of the changes  0.9236221 1.163551e-01\n4          cortisol: Wilcoxon signed rank 13.0000000 1.678467e-04\n5   deer: Shapiro-Wilk of the differences  0.8136558 2.123479e-02\n6              deer: Wilcoxon signed rank 51.0000000 1.859437e-02\n7                     deer: paired t-test  3.4137931 7.703223e-03\n8                  deer: permutation test  3.3000000 1.562500e-02",
+      "tables": "0d02af2c56b9da1a"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "8d631704d1bd5905",
+      "seconds": 2.3,
+      "output": "TtestResult(statistic=np.float64(-5.183290089830781), pvalue=np.float64(5.28803728695536e-05), df=np.int64(19)) ConfidenceInterval(low=np.float64(-162.96038091542945), high=np.float64(-69.20961908457053))\nShapiroResult(statistic=np.float64(0.9236220542788925), pvalue=np.float64(0.11635513426493144))\n(np.float64(13.0), np.float64(0.0001678466796875))\n                what   n     mean          sd    min  median    max\n0  cortisol, morning  20  313.455   73.767811  146.1  320.50  432.5\n1  cortisol, evening  20  197.370   87.510980   60.1  188.95  379.3\n2         its change  20 -116.085  100.157987 -235.3 -135.70  115.5\n3      hind leg (cm)  10  144.700    3.400980  140.0  144.00  150.0\n4       foreleg (cm)  10  141.400    4.033196  136.0  142.00  147.0\n5   their difference  10    3.300    3.056868   -3.0    4.50    6.0\n                                      test  statistic         p\n0                  cortisol: paired t-test  -5.183290  0.000053\n1  cortisol: Welch's t-test, pairs ignored  -4.535840  0.000059\n2    cortisol: Shapiro-Wilk of the changes   0.923622  0.116355\n3           cortisol: Wilcoxon signed rank  13.000000  0.000168\n4    deer: Shapiro-Wilk of the differences   0.813656  0.021235\n5               deer: Wilcoxon signed rank  51.000000  0.018594\n6                      deer: paired t-test   3.413793  0.007703\n7                   deer: permutation test   3.300000  0.015625",
+      "tables": "b98bddfc6445c4d1"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.0169310736566996e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "min",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "max",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "statistic",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.140625380639971e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 4.166098120077253e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "min",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "max",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "statistic",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 4.166098120077253e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "cortisol_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cortisol_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-cortisol_box.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-cortisol_box.svg"
+      }
+    },
+    "change_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/change_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-change_box.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-change_box.svg"
+      }
+    },
+    "pairs.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pairs.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-pairs.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-pairs.svg"
+      }
+    },
+    "change_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/change_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-change_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-change_qq.svg"
+      }
+    },
+    "deer_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/deer_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-deer_box.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-deer_box.svg"
+      }
+    },
+    "deer_change.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/deer_change.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-deer_change.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-deer_change.svg"
+      }
+    },
+    "deer_pairs.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/deer_pairs.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-deer_pairs.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-deer_pairs.svg"
+      }
+    },
+    "deer_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/deer_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-deer_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-deer_qq.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "cad09d98a2515c31"
+  },
+  "problems": []
+}

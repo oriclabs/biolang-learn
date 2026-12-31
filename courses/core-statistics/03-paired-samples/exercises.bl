@@ -1,0 +1,15 @@
+let deer = read_csv("data/CS1-deer.csv")
+let legs = |name| deer |> filter(|r| r.leg == name) |> map(|r| r.length) |> collect()
+let hind = legs("hindleg")
+let fore = legs("foreleg")
+
+# 1. Forget that the legs belong to the same deer. What does Welch's test say then?
+println(f"1. p = {ttest(hind, fore).p_value:.3f}, against {ttest_paired(hind, fore).p_value:.3f} with the pairs")
+
+# 2. How many deer have a longer front leg?
+println(f"2. {range(0, 10) |> count_if(|i| fore[i] > hind[i])}")
+
+# 3. How closely do morning and evening cortisol go together? A correlation near 0 says: not at all.
+let cortisol = read_csv("data/CS1-twopaired.csv")
+let at = |time| cortisol |> filter(|r| r.time == time) |> map(|r| r.cortisol) |> collect()
+println(f"3. {cor(at("morning"), at("evening")):.2f}, and for the legs {cor(hind, fore):.2f}")
