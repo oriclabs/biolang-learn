@@ -1,0 +1,87 @@
+# May you believe the model? Checking a Cox model.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# Points with a smooth trend through them.
+let scatter = |x, y, labels, zero, file| {
+    let l = lowess(x, y)
+    let level = if zero then [{geom: "hline", yintercept: 0, color: "red", linetype: "dashed"}] else []
+    draw(table({x: x, y: y}), {x: "x", y: "y", ...labels, layers: [{geom: "point"}] + level + [{geom: "line", data: table({x: l.x, y: l.y}), color: "blue"}]}, file)
+}
+# log(-log(survival)) against the logarithm of time: parallel steps speak for proportional hazards.
+let loglog = |formula, rows, name, file| {
+    let steps = survival_curve(formula, rows) |> filter(|s| s.survival > 0 && s.survival < 1) |> mutate(name, |s| str(s.group)) |> mutate("height", |s| log(0 - log(s.survival)))
+    draw(steps, {x: "time", y: "height", color_by: name, x_scale: "log10", ylabel: "log(-log(survival))", layers: [{geom: "step"}]}, file)
+}
+let stays = read_csv("data/hospital_stays.csv")
+let model = "Surv(time, discharged) ~ age"
+
+# How often does the model get the order right?
+let age = cox_ph(model, stays)
+let first = stays |> head(40) |> mutate("score", |r| r.age * age.coefficients[0])
+let count = range(0, 40) |> flat_map(|i| range(0, 40) |> filter(|j| first[i].discharged == 1 && first[i].time < first[j].time) |> map(|j| {right: first[i].score > first[j].score, same: first[i].score == first[j].score}) |> collect()) |> table()
+println(f"in 40 patients: {nrow(count)} pairs with a known order, {nrow(count |> filter(|p| p.right))} right, {nrow(count |> filter(|p| p.same))} undecided")
+println(f"in all: concordance {age.concordance:.4f}, error {age.concordance_error:.4f}")
+
+# Is the effect of age a straight line?
+let alone = cox_diagnostics("Surv(time, discharged) ~ 1", stays)
+scatter(stays["age"], alone["martingale"], {xlabel: "age", ylabel: "martingale residual without predictors"}, false, "linear_age.svg")
+
+# Do the curves of the groups keep their distance?
+loglog("Surv(time, discharged) ~ surgery", stays, "surgery", "parallel_surgery.svg")
+loglog("Surv(time, discharged) ~ age", stays |> filter(|r| r.age % 5 == 0), "age", "parallel_age.svg")
+
+# Does the effect of age change with time?
+let residuals = cox_schoenfeld(model, stays)
+scatter(residuals["time"], residuals["age"], {xlabel: "days", ylabel: "Schoenfeld residual of age"}, true, "steady_age.svg")
+
+# Is there a test for that?
+let tested = cox_zph(model, stays)
+println(tested)
+let operated = cox_zph("Surv(time, discharged) ~ surgery", stays)
+println(operated)
+
+# Which model of the lung cancer patients is best?
+let lung = read_csv("data/lung.csv") |> mutate("dead", |r| r.status - 1) |> mutate("weight_loss", |r| r["wt.loss"])
+let models = [{model: "age", formula: "Surv(time, dead) ~ age"}, {model: "weight", formula: "Surv(time, dead) ~ weight_loss"}, {model: "both", formula: "Surv(time, dead) ~ age + weight_loss"}]
+let judged = models |> map(|m| {
+    let c = cox_ph(m.formula, lung)
+    let z = cox_zph(m.formula, lung) |> filter(|r| r.term == "GLOBAL")
+    {model: m.model, n: c.rows_used, concordance: c.concordance, concordance_error: c.concordance_error, likelihood_ratio: c.likelihood_ratio.chi2, p: c.likelihood_ratio.p_value, zph: z["chi2"][0], zph_p: z["p_value"][0]}
+}) |> collect() |> table()
+println(judged)
+
+# What do its residuals say?
+let weighed = lung |> filter(|r| r.weight_loss != nil)
+scatter(lung["age"], cox_diagnostics("Surv(time, dead) ~ 1", lung)["martingale"], {xlabel: "age", ylabel: "martingale residual without predictors"}, false, "linear_lung_age.svg")
+scatter(weighed["weight_loss"], cox_diagnostics("Surv(time, dead) ~ 1", weighed)["martingale"], {xlabel: "weight loss", ylabel: "martingale residual without predictors"}, false, "linear_lung_weight.svg")
+let both = cox_schoenfeld("Surv(time, dead) ~ age + weight_loss", lung)
+scatter(both["time"], both["age"], {xlabel: "days", ylabel: "Schoenfeld residual of age"}, true, "steady_lung_age.svg")
+scatter(both["time"], both["weight_loss"], {xlabel: "days", ylabel: "Schoenfeld residual of the weight loss"}, true, "steady_lung_weight.svg")
+write_csv(judged |> select("model", "n", "concordance", "concordance_error", "likelihood_ratio", "p"), "models.csv")
+let named = |what, z| z |> map(|r| {term: f"{what}: {r.term}", chi2: r.chi2, df: r.df, p: r.p_value}) |> collect()
+write_csv(concat(named("stay", tested |> head(1)), named("stay", operated |> head(1)), named("lung", cox_zph(models[2].formula, lung))) |> table(), "proportional.csv")
+write_csv(table([{what: "stay: age", mean: mean(residuals["age"]), largest: max(residuals["age"])}, {what: "lung: age", mean: mean(both["age"]), largest: max(both["age"])}, {what: "lung: weight loss", mean: mean(both["weight_loss"]), largest: max(both["weight_loss"])}]), "residuals.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["age: concordance", age.concordance, "0.68007539"],
+    ["age: its error", age.concordance_error, "0.02131155"],
+    ["age: chi2 of cox.zph", tested["chi2"][0], "0.921"],
+    ["age: p of cox.zph", tested["p_value"][0], "0.34"],
+    ["lung, age: concordance", judged["concordance"][0], "0.55023983"],
+    ["lung, age: its error", judged["concordance_error"][0], "0.02514211"],
+    ["lung, weight: concordance", judged["concordance"][1], "0.52509731"],
+    ["lung, weight: its error", judged["concordance_error"][1], "0.02657628"],
+    ["lung, both: concordance", judged["concordance"][2], "0.56300471"],
+    ["lung, both: its error", judged["concordance_error"][2], "0.02636256"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

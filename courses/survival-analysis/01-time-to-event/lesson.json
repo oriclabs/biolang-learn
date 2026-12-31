@@ -1,0 +1,170 @@
+{
+  "schema": 3,
+  "id": "survival-analysis-time-to-event",
+  "type": "lesson",
+  "title": "How long until it happens? Time-to-event data",
+  "summary": "Hospital stays of 210 patients: what a time to an event is, what it means that somebody is censored, and why the censored must not be left out.",
+  "category": "Statistics",
+  "tags": [
+    "Survival analysis",
+    "Censoring",
+    "Time to event"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "The Core statistics lessons, or knowing what a median and a histogram are"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "survival-analysis",
+    "title": "Survival analysis, with every number checked",
+    "order": 1
+  },
+  "source": {
+    "title": "Survival analysis: Survival (time-to-event) data",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-survival-analysis/materials/03-survival-data.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/hospital_stays.csv",
+      "title": "Stays of 210 patients in hospital",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "bytes": 4789,
+      "sha256": "a4150a49eccb53ef9dc9032eb500cb782e3a452a5dfa846505695fe26145ee71"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "survival and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the survival package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "pandas and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Median time with censoring",
+        "survival_median(\"Surv(time, event) ~ 1\", rows)",
+        "survfit(Surv(time, event) ~ 1, rows)",
+        "no function in pandas: medians() in the program"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "summary.csv",
+      "rows": "facts",
+      "what": "The data in seven numbers",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "ways.csv",
+      "rows": "ways",
+      "what": "The typical stay, computed in three ways",
+      "columns": [
+        "median",
+        "mean"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "stays.svg",
+      "what": "How long patients stayed",
+      "step": "What does such data look like?",
+      "references": {
+        "ggplot2": "stays.svg",
+        "pandas-scipy": "stays.svg"
+      }
+    },
+    {
+      "file": "followed.svg",
+      "what": "How long the first 20 patients were followed",
+      "step": "Who left without the event?",
+      "references": {
+        "ggplot2": "followed.svg",
+        "pandas-scipy": "followed.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "what": "What",
+    "value": "Value",
+    "way": "Way",
+    "median": "Median",
+    "mean": "Mean",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "private 7 percent, public 14 percent, teaching 9 percent",
+      "26",
+      "12"
+    ]
+  }
+}

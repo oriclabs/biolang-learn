@@ -1,0 +1,14 @@
+# 1. leaves.csv holds the days until the leaves of a branch fell. How many are still on it on day 10?
+let leaves = read_csv("data/leaves.csv")
+println(f"1. {nrow(leaves |> filter(|r| r.days >= 10))}")
+
+# 2. How many have fallen by day 20?
+println(f"2. {nrow(leaves |> filter(|r| r.days <= 20 && r.fallen == 1))}")
+
+# 3. How much longer does half of the parts of maker A last than half of those of maker B?
+let parts = read_csv("data/parts.csv")
+let m = survival_median("Surv(time, failed) ~ manufacturer", parts)["median"]
+println(f"3. {m[0] - m[1]:.0f} weeks")
+
+# 4. How many parts were taken out of the study by week 20 without a failure?
+println(f"4. {nrow(parts |> filter(|r| r.time <= 20 && r.failed == 0))}")

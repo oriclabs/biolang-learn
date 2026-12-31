@@ -1,0 +1,137 @@
+# What changes the risk? Cox regression.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let of_model = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], hazard_ratio: m.hazard_ratios[i], error: m.standard_errors[i], z: m.statistics[i], p: m.p_values[i], lower: m.hazard_ratio_lower[i], upper: m.hazard_ratio_upper[i]}) |> collect()
+let whole = |what, m| {model: what, n: m.rows_used, events: m.events, concordance: m.concordance, concordance_error: m.concordance_error, likelihood_ratio: m.likelihood_ratio.chi2, p: m.likelihood_ratio.p_value, wald: m.wald.chi2, score: m.score.chi2}
+# The curves that a model expects, one for each new row, drawn from day 0.
+let expected = |formula, rows, new, names, labels, file| {
+    let steps = cox_curves(formula, rows, new, {times: sort(unique(rows["time"]))})
+    let start = names |> map(|n| {who: n, time: 0, survival: 1.0}) |> collect()
+    let all = start + (steps |> map(|s| {who: names[s.row - 1], time: s.time, survival: s.survival}) |> collect())
+    draw(table(all), {x: "time", y: "survival", color_by: "who", palette: ["#eb6834", "#1baf7a", "#2a78d6"], ...labels, layers: [{geom: "step"}, {geom: "hline", yintercept: 0.5, color: "#666666", linetype: "dashed"}]}, file)
+}
+
+# What is a hazard?
+let days = range(0, 101) |> map(|i| i / 5) |> collect()
+let shapes = [{shape: "constant", hazard: |t| 0.1, total: |t| 0.1 * t}, {shape: "falling", hazard: |t| 0.4 / (1 + t), total: |t| 0.4 * log(1 + t)}, {shape: "rising", hazard: |t| 0.02 * t, total: |t| 0.01 * t * t}]
+let drawn = shapes |> flat_map(|s| days |> map(|t| {shape: s.shape, time: t, hazard: s.hazard(t), survival: exp(0 - s.total(t))}) |> collect()) |> table()
+let side = |y| layered_plot(drawn, {x: "time", y: y, color_by: "shape", layers: [{geom: "line"}], format: "spec"})
+save_svg(plot_grid([side("hazard"), side("survival")], {columns: 2, width: 820, height: 320, panel_labels: ["", ""]}), "hazards.svg")
+
+# Does age change the length of the stay?
+let stays = read_csv("data/hospital_stays.csv")
+let model = "Surv(time, discharged) ~ age"
+let age = cox_ph(model, stays)
+println(table(of_model("stay", age)))
+
+# How do you read a hazard ratio?
+let ratio = age.hazard_ratios[0]
+println(f"one year older: {100 * (ratio - 1):.2f} percent, ten years older: {100 * (ratio ** 10 - 1):.0f} percent, ten years younger: {100 * (ratio ** -10 - 1):.0f} percent")
+
+# Is the model better than none?
+println(table([whole("stay: age", age)]))
+
+# How do you draw a curve for a number?
+let ages = [0.25, 0.5, 0.75] |> map(|q| quantile(stays["age"], q)) |> collect()
+println(ages)
+expected(model, stays, table({age: ages}), ages |> map(|a| f"{a:.0f}") |> collect(), {legend_title: "age", xlabel: "days", ylabel: "still in hospital"}, "ages.svg")
+let after = cox_curves(model, stays, table({age: ages}), {times: [10, 20]})
+println(after)
+
+# Do age and lost weight matter in lung cancer?
+let lung = read_csv("data/lung.csv") |> mutate("dead", |r| r.status - 1) |> mutate("weight_loss", |r| r["wt.loss"])
+let lung_age = cox_ph("Surv(time, dead) ~ age", lung)
+let lung_weight = cox_ph("Surv(time, dead) ~ weight_loss", lung)
+let lung_both = cox_ph("Surv(time, dead) ~ age + weight_loss", lung)
+println(table([whole("lung: age", lung_age), whole("lung: weight", lung_weight), whole("lung: both", lung_both)]))
+println(f"five years older: {lung_age.hazard_ratios[0] ** 5:.3f} times the hazard, five pounds lost: {lung_weight.hazard_ratios[0] ** 5:.3f} times")
+
+# Is this the log-rank test again?
+let surgery = cox_ph("Surv(time, discharged) ~ surgery", stays)
+println(f"log-rank test {log_rank_test("Surv(time, discharged) ~ surgery", stays).chi2:.2f}, score test of Cox's model {surgery.score.chi2:.2f}")
+write_csv(concat(of_model("stay", age), of_model("lung, alone", lung_age), of_model("lung, alone", lung_weight), of_model("lung, both", lung_both), of_model("stay", surgery)) |> table(), "coefficients.csv")
+write_csv(table([whole("stay: age", age), whole("lung: age", lung_age), whole("lung: weight", lung_weight), whole("lung: both", lung_both), whole("stay: surgery", surgery)]), "models.csv")
+write_csv(after |> mutate("who", |r| f"age {ages[r.row - 1]:.0f}, day {r.time:.0f}") |> select("who", "survival"), "expected.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["age", age.coefficients[0], "-0.053128"],
+    ["age: hazard ratio", age.hazard_ratios[0], "0.948259"],
+    ["age: error", age.standard_errors[0], "0.006116"],
+    ["age: z", age.statistics[0], "-8.686"],
+    ["age: from", age.hazard_ratio_lower[0], "0.937"],
+    ["age: to", age.hazard_ratio_upper[0], "0.9597"],
+    ["age: concordance", age.concordance, "0.68"],
+    ["age: its error", age.concordance_error, "0.021"],
+    ["age: likelihood ratio", age.likelihood_ratio.chi2, "73.28"],
+    ["age: Wald", age.wald.chi2, "75.45"],
+    ["age: score", age.score.chi2, "78.37"],
+    ["lung, age", lung_age.coefficients[0], "0.018720"],
+    ["lung, age: hazard ratio", lung_age.hazard_ratios[0], "1.018897"],
+    ["lung, age: error", lung_age.standard_errors[0], "0.009199"],
+    ["lung, age: z", lung_age.statistics[0], "2.035"],
+    ["lung, age: p", lung_age.p_values[0], "0.0419"],
+    ["lung, age: from", lung_age.hazard_ratio_lower[0], "1.001"],
+    ["lung, age: to", lung_age.hazard_ratio_upper[0], "1.037"],
+    ["lung, age: concordance", lung_age.concordance, "0.55"],
+    ["lung, age: its error", lung_age.concordance_error, "0.025"],
+    ["lung, age: likelihood ratio", lung_age.likelihood_ratio.chi2, "4.24"],
+    ["lung, age: Wald", lung_age.wald.chi2, "4.14"],
+    ["lung, age: score", lung_age.score.chi2, "4.15"],
+    ["lung, five years, from the rounded ratio", round(lung_age.hazard_ratios[0], 6) ** 5, "1.098124"],
+    ["lung, weight", lung_weight.coefficients[0], "0.001319"],
+    ["lung, weight: hazard ratio", lung_weight.hazard_ratios[0], "1.001320"],
+    ["lung, weight: error", lung_weight.standard_errors[0], "0.006079"],
+    ["lung, weight: z", lung_weight.statistics[0], "0.217"],
+    ["lung, weight: p", lung_weight.p_values[0], "0.828"],
+    ["lung, weight: from", lung_weight.hazard_ratio_lower[0], "0.9895"],
+    ["lung, weight: to", lung_weight.hazard_ratio_upper[0], "1.013"],
+    ["lung, weight: concordance", lung_weight.concordance, "0.525"],
+    ["lung, weight: its error", lung_weight.concordance_error, "0.027"],
+    ["lung, weight: likelihood ratio", lung_weight.likelihood_ratio.chi2, "0.05"],
+    ["lung, weight: Wald", lung_weight.wald.chi2, "0.05"],
+    ["lung, weight: score", lung_weight.score.chi2, "0.05"],
+    ["lung, weight: patients", lung_weight.rows_used, "214"],
+    ["lung, five pounds, from the rounded ratio", round(lung_weight.hazard_ratios[0], 6) ** 5, "1.006617"],
+    ["lung, both: age", lung_both.coefficients[0], "0.021697"],
+    ["lung, both: age: hazard ratio", lung_both.hazard_ratios[0], "1.021934"],
+    ["lung, both: age: error", lung_both.standard_errors[0], "0.009627"],
+    ["lung, both: age: z", lung_both.statistics[0], "2.254"],
+    ["lung, both: age: p", lung_both.p_values[0], "0.0242"],
+    ["lung, both: age: from", lung_both.hazard_ratio_lower[0], "1.0028"],
+    ["lung, both: age: to", lung_both.hazard_ratio_upper[0], "1.041"],
+    ["lung, both: weight", lung_both.coefficients[1], "0.001339"],
+    ["lung, both: weight: hazard ratio", lung_both.hazard_ratios[1], "1.001340"],
+    ["lung, both: weight: error", lung_both.standard_errors[1], "0.006239"],
+    ["lung, both: weight: z", lung_both.statistics[1], "0.215"],
+    ["lung, both: weight: p", lung_both.p_values[1], "0.8301"],
+    ["lung, both: weight: from", lung_both.hazard_ratio_lower[1], "0.9892"],
+    ["lung, both: weight: to", lung_both.hazard_ratio_upper[1], "1.014"],
+    ["lung, both: concordance", lung_both.concordance, "0.563"],
+    ["lung, both: its error", lung_both.concordance_error, "0.026"],
+    ["lung, both: likelihood ratio", lung_both.likelihood_ratio.chi2, "5.27"],
+    ["lung, both: Wald", lung_both.wald.chi2, "5.12"],
+    ["lung, both: score", lung_both.score.chi2, "5.14"],
+    ["surgery", surgery.coefficients[0], "-0.5097"],
+    ["surgery: hazard ratio", surgery.hazard_ratios[0], "0.6006"],
+    ["surgery: error", surgery.standard_errors[0], "0.1497"],
+    ["surgery: z", surgery.statistics[0], "-3.404"],
+    ["surgery: p", surgery.p_values[0], "0.000663"],
+    ["surgery: from", surgery.hazard_ratio_lower[0], "0.4479"],
+    ["surgery: to", surgery.hazard_ratio_upper[0], "0.8055"],
+    ["surgery: concordance", surgery.concordance, "0.569"],
+    ["surgery: its error", surgery.concordance_error, "0.02"],
+    ["surgery: likelihood ratio", surgery.likelihood_ratio.chi2, "11.83"],
+    ["surgery: Wald", surgery.wald.chi2, "11.59"],
+    ["surgery: score", surgery.score.chi2, "11.83"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

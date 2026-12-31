@@ -1,0 +1,210 @@
+{
+  "schema": 3,
+  "id": "survival-analysis-reading-and-predicting",
+  "type": "lesson",
+  "title": "What does the model say, and what does it expect?",
+  "summary": "Hazard ratios in plain words, also with an interaction, and predictions for new patients and eggs: their risk, their survival at given days, and their median time.",
+  "category": "Statistics",
+  "tags": [
+    "Survival analysis",
+    "Cox regression",
+    "Prediction",
+    "Interaction"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lesson about several predictors in one Cox model"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "survival-analysis",
+    "title": "Survival analysis, with every number checked",
+    "order": 8
+  },
+  "source": {
+    "title": "Survival analysis: Interpreting a multivariate Cox model",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-survival-analysis/materials/10-interpreting-multivariate-cox.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/hospital_stays.csv",
+      "title": "Stays of 210 patients in hospital",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/hospital_stays.csv",
+      "bytes": 4789,
+      "sha256": "a4150a49eccb53ef9dc9032eb500cb782e3a452a5dfa846505695fe26145ee71"
+    },
+    {
+      "path": "data/website_purchases.csv",
+      "title": "Visits of 89 people to a shop on the web",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/website_purchases.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/website_purchases.csv",
+      "bytes": 1726,
+      "sha256": "34305398299df12bf2a1d46319ce71a499ae5bc173a9b0a588485dbb1ae91507"
+    },
+    {
+      "path": "data/chicks.csv",
+      "title": "29 penguin eggs and when they hatched",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-survival-analysis/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/chicks.csv",
+      "page": "https://github.com/cambiotraining/stats-survival-analysis/blob/a43143d7406d6d31040dfb04965f38a0f35bbf1b/materials/data/chicks.csv",
+      "bytes": 731,
+      "sha256": "1109e6df2e88b7e2b9452042006bd89dde2c7882895dfa112274c429a81b953e"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "survival and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the survival package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "expected.csv",
+        "later.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Risk and median time",
+        "cox_predict(\"Surv(time, event) ~ x\", rows, new)",
+        "predict(model, new, type = \"risk\"), survfit(model, new)",
+        "compared(), curve_of() in the program"
+      ],
+      [
+        "Survival at given times",
+        "cox_curves(\"Surv(time, event) ~ x\", rows, new, {times: [20, 40]})",
+        "summary(survfit(model, new), times = c(20, 40))",
+        "curve_of() in the program"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "ratios.csv",
+      "rows": "ratios",
+      "what": "Hazard ratios and their combinations",
+      "columns": [
+        "ratio"
+      ]
+    },
+    {
+      "file": "expected.csv",
+      "rows": "expected",
+      "what": "Risk and median time of new patients and eggs",
+      "columns": [
+        "risk",
+        "median",
+        "lower",
+        "upper"
+      ]
+    },
+    {
+      "file": "later.csv",
+      "rows": "later",
+      "what": "Expected probability of remaining in hospital",
+      "columns": [
+        "survival",
+        "lower",
+        "upper"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "patients.svg",
+      "what": "Expected curves of three new patients",
+      "step": "How likely is it that they are still there?",
+      "references": {
+        "ggplot2": "patients.svg",
+        "pandas-statsmodels": "patients.svg"
+      }
+    },
+    {
+      "file": "eggs.svg",
+      "what": "Expected curves of two new eggs",
+      "step": "When do two new eggs hatch?",
+      "references": {
+        "ggplot2": "eggs.svg",
+        "pandas-statsmodels": "eggs.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "what": "What",
+    "ratio": "Hazard ratio",
+    "who": "Who",
+    "risk": "Risk",
+    "median": "Median",
+    "lower": "From",
+    "upper": "To",
+    "survival": "Survival",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "95 percent",
+      "4.5 days",
+      "0.41 without the interaction, 0.43 with it"
+    ]
+  }
+}

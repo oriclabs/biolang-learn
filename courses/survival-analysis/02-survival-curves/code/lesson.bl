@@ -1,0 +1,129 @@
+# How many are still there? Kaplan-Meier curves.
+
+let read = |file, event| read_csv(file) |> mutate("event", |r| r[event])
+# The curves of the groups in the column "group", with ranges, medians and what is counted below them.
+let curves = |rows, options, file| write_text(file, kaplan_meier(rows, {group: "group", interval: "log", median: true, title: "", xlabel: "days", width: 560, ...options}))
+
+# How is the curve computed?
+let stays = read("data/hospital_stays.csv", "discharged")
+let steps = survival_curve("Surv(time, discharged) ~ 1", stays)
+println(steps |> head(6))
+let share = steps |> head(3) |> map(|s| 1 - s.events / s.at_risk) |> collect()
+println(f"by hand: {share[0]:.4f}, x {share[1]:.4f} = {share[0] * share[1]:.4f}, x {share[2]:.4f} = {share[0] * share[1] * share[2]:.4f}")
+curves(stays, {group: nil, median: false, risk_table: false, ylabel: "probability of remaining in hospital"}, "stay.svg")
+
+# When has half of them gone?
+let whole = survival_median("Surv(time, discharged) ~ 1", stays)
+println(whole)
+
+# How many does each part of the curve rest on?
+curves(stays, {group: nil, cumulative_events: true, height: 480, ylabel: "probability of remaining in hospital"}, "stay_counts.svg")
+println(steps |> filter(|s| s.time == 10))
+
+# Do patients with surgery stay longer?
+let by_surgery = stays |> mutate("group", |r| if r.surgery == 1 then "surgery" else "no surgery")
+curves(by_surgery, {cumulative_events: true, p_label: "", height: 520, ylabel: "probability of remaining in hospital"}, "surgery.svg")
+let surgery = survival_median("Surv(time, discharged) ~ group", by_surgery)
+println(surgery)
+
+# Do men and women differ?
+let by_sex = stays |> mutate("group", |r| if r.sex == 1 then "men" else "women")
+curves(by_sex, {p_label: "", ylabel: "probability of remaining in hospital"}, "sex.svg")
+let sexes = survival_median("Surv(time, discharged) ~ group", by_sex)
+println(sexes)
+
+# What about both at once?
+let by_both = by_surgery |> mutate("group", |r| if r.sex == 1 then f"men, {r.group}" else f"women, {r.group}")
+curves(by_both, {p_label: "", height: 500, ylabel: "probability of remaining in hospital"}, "both.svg")
+let both = survival_median("Surv(time, discharged) ~ group", by_both)
+println(both)
+
+# Which maker's parts last longer?
+let parts = read("data/parts.csv", "failed") |> mutate("group", |r| r.manufacturer)
+curves(parts, {p_label: "", xlabel: "weeks", ylabel: "still working"}, "parts.svg")
+let makers = survival_median("Surv(time, failed) ~ manufacturer", parts)
+println(makers)
+let fails = survival_curve("Surv(time, failed) ~ manufacturer", parts) |> filter(|s| s.events > 0)
+println(fails)
+let steps_a = fails |> filter(|s| s.group == "A")
+let steps_b = fails |> filter(|s| s.group == "B")
+write_csv(concat(whole, surgery, sexes, both, makers), "medians.csv")
+write_csv(fails |> mutate("step", |s| f"{s.group}, week {s.time:.0f}") |> select("step", "at_risk", "events", "survival", "std_error", "lower", "upper"), "parts.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["all: patients", whole["n"][0], "210"],
+    ["all: discharged", whole["events"][0], "189"],
+    ["all: median", whole["median"][0], "8"],
+    ["all: from", whole["lower"][0], "6.5"],
+    ["all: to", whole["upper"][0], "10.5"],
+    ["women: patients", sexes["n"][1], "98"],
+    ["women: discharged", sexes["events"][1], "89"],
+    ["women: median", sexes["median"][1], "8.0"],
+    ["women: from", sexes["lower"][1], "5.5"],
+    ["women: to", sexes["upper"][1], "12"],
+    ["men: patients", sexes["n"][0], "112"],
+    ["men: discharged", sexes["events"][0], "100"],
+    ["men: median", sexes["median"][0], "7.5"],
+    ["men: from", sexes["lower"][0], "6.5"],
+    ["men: to", sexes["upper"][0], "11"],
+    ["maker A: median", makers["median"][0], "25"],
+    ["maker A: from", makers["lower"][0], "15"],
+    ["maker B: median", makers["median"][1], "21"],
+    ["maker B: from", makers["lower"][1], "17"],
+    ["part A, week 1", steps_a["survival"][0], "0.944"],
+    ["part A, week 2", steps_a["survival"][1], "0.916"],
+    ["part A, week 6", steps_a["survival"][2], "0.857"],
+    ["part A, week 7", steps_a["survival"][3], "0.826"],
+    ["part A, week 8", steps_a["survival"][4], "0.796"],
+    ["part A, week 10", steps_a["survival"][5], "0.764"],
+    ["part A, week 11", steps_a["survival"][6], "0.729"],
+    ["part A, week 15", steps_a["survival"][7], "0.643"],
+    ["part A, week 16", steps_a["survival"][8], "0.597"],
+    ["part A, week 17", steps_a["survival"][9], "0.548"],
+    ["part A, week 25", steps_a["survival"][10], "0.456"],
+    ["part A, week 33", steps_a["survival"][11], "0.304"],
+    ["part A, week 1: error", steps_a["std_error"][0], "0.0382"],
+    ["part A, week 2: error", steps_a["std_error"][1], "0.0465"],
+    ["part A, week 6: error", steps_a["std_error"][2], "0.0594"],
+    ["part A, week 7: error", steps_a["std_error"][3], "0.0647"],
+    ["part A, week 8: error", steps_a["std_error"][4], "0.0691"],
+    ["part A, week 10: error", steps_a["std_error"][5], "0.0733"],
+    ["part A, week 11: error", steps_a["std_error"][6], "0.0778"],
+    ["part A, week 15: error", steps_a["std_error"][7], "0.0892"],
+    ["part A, week 16: error", steps_a["std_error"][8], "0.0939"],
+    ["part A, week 17: error", steps_a["std_error"][9], "0.0984"],
+    ["part A, week 25: error", steps_a["std_error"][10], "0.1169"],
+    ["part A, week 33: error", steps_a["std_error"][11], "0.1466"],
+    ["part A, week 6: from", steps_a["lower"][2], "0.748"],
+    ["part A, week 10: from", steps_a["lower"][5], "0.633"],
+    ["part A, week 16: from", steps_a["lower"][8], "0.439"],
+    ["part A, week 33: from", steps_a["lower"][11], "0.118"],
+    ["part B, week 1", steps_b["survival"][0], "0.969"],
+    ["part B, week 3", steps_b["survival"][1], "0.938"],
+    ["part B, week 6", steps_b["survival"][2], "0.863"],
+    ["part B, week 9", steps_b["survival"][3], "0.821"],
+    ["part B, week 10", steps_b["survival"][4], "0.778"],
+    ["part B, week 11", steps_b["survival"][5], "0.732"],
+    ["part B, week 16", steps_b["survival"][6], "0.671"],
+    ["part B, week 17", steps_b["survival"][7], "0.604"],
+    ["part B, week 18", steps_b["survival"][8], "0.537"],
+    ["part B, week 21", steps_b["survival"][9], "0.460"],
+    ["part B, week 23", steps_b["survival"][10], "0.384"],
+    ["part B, week 24", steps_b["survival"][11], "0.307"],
+    ["part B, week 30", steps_b["survival"][12], "0.153"],
+    ["part B, week 6: to", steps_b["upper"][2], "0.998"],
+    ["part B, week 11: to", steps_b["upper"][5], "0.928"],
+    ["part B, week 18: to", steps_b["upper"][8], "0.822"],
+    ["part B, week 24: to", steps_b["upper"][11], "0.663"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

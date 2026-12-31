@@ -1,0 +1,11 @@
+let stays = read_csv("data/hospital_stays.csv")
+
+# 1. Does the effect of a weekend admission change with time?
+let z = cox_zph("Surv(time, discharged) ~ weekend_admission", stays)[0]
+println(f"1. chi-square {z.chi2:.2f}, p = {z.p_value:.2f}: no sign of it")
+
+# 2. What concordance does a model have that knows nothing? Give every patient a random number as the only predictor.
+set_seed(1)
+let blind = stays |> mutate("luck", rnorm(nrow(stays)))
+let c = cox_ph("Surv(time, discharged) ~ luck", blind)
+println(f"2. {if abs(c.concordance - 0.5) < 0.06 then "about 0.5, the value of guessing" else "something else"}")

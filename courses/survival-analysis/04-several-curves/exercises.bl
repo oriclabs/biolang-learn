@@ -1,0 +1,10 @@
+let stays = read_csv("data/hospital_stays.csv")
+
+# 1. Make four groups of patients by sex and surgery. Do their curves differ?
+let four = stays |> mutate("group", |r| f"{if r.sex == 1 then "men" else "women"}, {if r.surgery == 1 then "surgery" else "no surgery"}")
+let t = log_rank_test("Surv(time, discharged) ~ group", four)
+println(f"1. chi-square {t.chi2:.1f} on {t.df} degrees of freedom, p = {t.p_value:.4f}")
+
+# 2. Which pairs differ after Holm's correction?
+let pairs = pairwise_log_rank("Surv(time, discharged) ~ group", four, {method: "holm"}) |> filter(|r| r.p_adjusted < 0.05)
+println(f"2. {if nrow(pairs) == 0 then "none" else join(pairs |> map(|r| r.group_a + " against " + r.group_b) |> collect(), "; ")}")

@@ -1,0 +1,316 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "96e6feafb7d2ee9a",
+      "seconds": 0,
+      "output": "in 40 patients: 609 pairs with a known order, 376 right, 11 undecided\nin all: concordance 0.6801, error 0.0213\nTable: 2 rows x 4 cols\n term   | chi2               | df    | p_value           \n <str>  | <dbl>              | <int> | <dbl>             \n -------+--------------------+-------+-------------------\n age    | 0.9208156330269588 | 1     | 0.3372609047736861\n GLOBAL | 0.9208156330269588 | 1     | 0.3372609047736861\n\nTable: 2 rows x 4 cols\n term    | chi2              | df    | p_value           \n <str>   | <dbl>             | <int> | <dbl>             \n --------+-------------------+-------+-------------------\n surgery | 0.405263872120457 | 1     | 0.5243832185607143\n GLOBAL  | 0.405263872120457 | 1     | 0.5243832185607143\n\nTable: 3 rows x 8 cols\n model  | n     | concordance        | concordance_error    | likelihood_ratio     | p                   | zph                 | zph_p             \n <str>  | <int> | <dbl>              | <dbl>                | <dbl>                | <dbl>               | <dbl>               | <dbl>             \n -------+-------+--------------------+----------------------+----------------------+---------------------+---------------------+-------------------\n age    | 228   | 0.5502398321175177 | 0.02514211159433291  | 4.240898365321755    | 0.03946128102606749 | 0.346119300107181   | 0.5563181638082353\n weight | 214   | 0.525097310172544  | 0.026576284745933265 | 0.046727971313885064 | 0.8288579372143708  | 0.04615811340801623 | 0.8298886399824505\n both   | 214   | 0.5630047057456573 | 0.026362561069467712 | 5.273020489808005    | 0.07161073794909767 | 0.7209149597477349  | 0.6973572261898322\n\nTable: 10 rows x 4 cols\n number                    | computed             | printed    | agrees\n <str>                     | <dbl>                | <str>      | <bool>\n --------------------------+----------------------+------------+-------\n age: concordance          | 0.6800753930856605   | 0.68007539 | true  \n age: its error            | 0.021311548105624852 | 0.02131155 | true  \n age: chi2 of cox.zph      | 0.9208156330269588   | 0.921      | true  \n age: p of cox.zph         | 0.3372609047736861   | 0.34       | true  \n lung, age: concordance    | 0.5502398321175177   | 0.55023983 | true  \n lung, age: its error      | 0.02514211159433291  | 0.02514211 | true  \n lung, weight: concordance | 0.525097310172544    | 0.52509731 | true  \n lung, weight: its error   | 0.026576284745933265 | 0.02657628 | true  \n lung, both: concordance   | 0.5630047057456573   | 0.56300471 | true  \n lung, both: its error     | 0.026362561069467712 | 0.02636256 | true  \n\n10 of 10 as printed in the course",
+      "tables": "adbff8ae196315d9"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "81669edaec8a5984",
+      "seconds": 1.9,
+      "output": "C      se(C) \n0.68007539 0.02131155 \n       chisq df    p\nage    0.921  1 0.34\nGLOBAL 0.921  1 0.34\n        chisq df    p\nsurgery 0.405  1 0.52\nGLOBAL  0.405  1 0.52\n    model   n concordance concordance_error likelihood_ratio          p\nC     age 228   0.5502398        0.02514211       4.24089837 0.03946128\nC1 weight 214   0.5250973        0.02657628       0.04672797 0.82885794\nC2   both 214   0.5630047        0.02636256       5.27302049 0.07161074",
+      "tables": "bf1e7dab306a43bc"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "8953aa2787916c57",
+      "seconds": 2.3,
+      "output": "{'model': 'age', 'n': 210, 'concordance': np.float64(0.6800753930856605), 'concordance_error': np.float64(0.021311548105624856), 'likelihood_ratio': np.float64(73.2836425739149), 'p': np.float64(1.1229470359124386e-17)}\nstatsmodels has none; see the R program\n    model    n  concordance  concordance_error  likelihood_ratio         p\n0     age  228     0.550240           0.025142          4.240898  0.039461\n1  weight  214     0.525097           0.026576          0.046728  0.828858\n2    both  214     0.563005           0.026363          5.273020  0.071611",
+      "tables": "fda934e1fbfb8ebb"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "models.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 5.915881412508355e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance_error",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 5.264203189987969e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "likelihood_ratio",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.0722901416477655e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 2.688602220506422e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "proportional.csv",
+        "column": "chi2",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.6306134488605931e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "proportional.csv",
+        "column": "df",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "proportional.csv",
+        "column": "p",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.8329461053610863e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "mean",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0.0000634458155619652,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "largest",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.802785198638555e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "models.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "concordance_error",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 5.264203189987966e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "likelihood_ratio",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.753015495767179e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 4.942611727451282e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "mean",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.000049807798134,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "largest",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.4509493676533688e-12,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "linear_age.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/linear_age.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-linear_age.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-linear_age.svg"
+      }
+    },
+    "parallel_surgery.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parallel_surgery.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parallel_surgery.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-parallel_surgery.svg"
+      }
+    },
+    "parallel_age.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/parallel_age.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-parallel_age.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-parallel_age.svg"
+      }
+    },
+    "steady_age.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/steady_age.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-steady_age.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-steady_age.svg"
+      }
+    },
+    "linear_lung_age.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/linear_lung_age.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-linear_lung_age.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-linear_lung_age.svg"
+      }
+    },
+    "linear_lung_weight.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/linear_lung_weight.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-linear_lung_weight.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-linear_lung_weight.svg"
+      }
+    },
+    "steady_lung_age.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/steady_lung_age.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-steady_lung_age.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-steady_lung_age.svg"
+      }
+    },
+    "steady_lung_weight.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/steady_lung_weight.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-steady_lung_weight.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-steady_lung_weight.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "c857410dc1c7c311"
+  },
+  "problems": []
+}

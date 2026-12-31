@@ -1,0 +1,56 @@
+# How long until it happens? Time-to-event data.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# What does such data look like?
+let stays = read_csv("data/hospital_stays.csv")
+println(stays |> head(6))
+draw(stays, {x: "time", xlabel: "days in hospital", ylabel: "patients", layers: [{geom: "histogram", bins: 20}]}, "stays.svg")
+
+# Who left without the event?
+let first = stays |> head(20) |> mutate("patient", range(1, 21)) |> mutate("seen", |r| if r.discharged == 1 then "discharged" else "censored") |> mutate("start", |_| 0)
+draw(first, {x: "time", y: "patient", color_by: "seen", palette: ["#eb6834", "#2a78d6"], xlabel: "days followed", layers: [{geom: "segment", xend: "start", yend: "patient"}, {geom: "point"}]}, "followed.svg")
+let censored = stays |> filter(|r| r.discharged == 0)
+let at_end = censored |> filter(|r| r.time == max(stays["time"])) |> nrow()
+println(f"{nrow(stays)} patients, {nrow(censored)} censored, {at_end} of them on day {max(stays["time"])}, when the study ended")
+
+# Why not leave them out?
+let kept = stays |> filter(|r| r.discharged == 1)
+let known = survival_median("Surv(time, discharged) ~ 1", stays)
+let naive = |what, times| {way: what, median: median(times), mean: mean(times)}
+let ways = [naive("only the discharged", kept["time"]), naive("censored as if discharged", stays["time"]), {way: "Kaplan-Meier", median: known["median"][0], mean: nil}] |> table()
+println(ways)
+let half_seen = stays |> mutate("discharged", |r| if r.time > 5 then 0 else r.discharged) |> mutate("time", |r| min(r.time, 5))
+println(survival_curve("Surv(time, discharged) ~ 1", half_seen) |> tail(1))
+
+# Which columns does an analysis need?
+let summary = [
+    {what: "patients", value: nrow(stays)}, {what: "discharged", value: sum(stays["discharged"])}, {what: "censored", value: nrow(censored)}, {what: "censored at the end", value: at_end},
+    {what: "shortest time", value: min(stays["time"])}, {what: "longest time", value: max(stays["time"])}, {what: "median age", value: median(stays["age"])}
+] |> table()
+println(summary)
+println(count_by(stays, "hospital_type"))
+write_csv(summary, "summary.csv")
+write_csv(ways, "ways.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["patients", nrow(stays), "210"],
+    ["discharged", sum(stays["discharged"]), "189"],
+    ["time of patient 1", stays["time"][0], "10.5"],
+    ["time of patient 5", stays["time"][4], "60.5"],
+    ["patient 5 discharged", stays["discharged"][4], "0"],
+    ["time of patient 18", stays["time"][17], "23"],
+    ["age of patient 18", stays["age"][17], "66"],
+    ["columns", ncol(stays), "7"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

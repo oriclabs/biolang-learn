@@ -1,0 +1,15 @@
+let stays = read_csv("data/hospital_stays.csv")
+
+# 1. Add the type of hospital to the three predictors. Does the model get better?
+let three = cox_ph("Surv(time, discharged) ~ age + surgery + weekend_admission", stays)
+let five = cox_ph("Surv(time, discharged) ~ age + surgery + weekend_admission + hospital_type", stays)
+let gain = 2 * (five.log_likelihood - three.log_likelihood)
+println(f"1. chi-square {gain:.1f} on 2 degrees of freedom, p = {pchisq(gain, 2, {tail: "upper"}):.0e}")
+
+# 2. Does the order of the predictors in the formula matter?
+let turned = cox_ph("Surv(time, discharged) ~ weekend_admission + surgery + age", stays)
+println(f"2. {if abs(turned.coefficients[2] - three.coefficients[0]) < 1e-9 then "no, age keeps its coefficient" else "yes"}")
+
+# 3. Is the effect of a weekend admission still visible for patients without surgery?
+let w = cox_ph("Surv(time, discharged) ~ age + weekend_admission", stays |> filter(|r| r.surgery == 0))
+println(f"3. hazard ratio {w.hazard_ratios[1]:.2f}, p = {w.p_values[1]:.2f}")

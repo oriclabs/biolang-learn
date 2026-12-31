@@ -1,0 +1,160 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "00829034b1e4376d",
+      "seconds": 0,
+      "output": "Table: 4 rows x 3 cols\n term              | hazard_ratio       | percent            \n <str>             | <dbl>              | <dbl>              \n ------------------+--------------------+--------------------\n age               | 0.9512376509733692 | -4.876234902663079 \n surgery           | 0.9489030809921436 | -5.10969190078564  \n weekend_admission | 0.7985872359826709 | -20.14127640173291 \n age:surgery       | 0.9931413061329855 | -0.6858693867014543\n\nTable: 4 rows x 2 cols\n age   | ratio             \n <int> | <dbl>             \n ------+-------------------\n 0     | 0.9489030809921436\n 40    | 0.7205492391785552\n 60    | 0.6278914474505752\n 80    | 0.5471488252919829\n\nlikelihood ratio 85.4, p = 1.24e-17, concordance 0.695\nTable: 3 rows x 5 cols\n link                   | risk                | median | lower | upper\n <dbl>                  | <dbl>               | <dbl>  | <dbl> | <dbl>\n -----------------------+---------------------+--------+-------+------\n -0.0038777920865303017 | 0.9961297168400485  | 7.5    | 6.0   | 12.0 \n -0.9164402165481058    | 0.39994021059933055 | 15.5   | 13.0  | 27.0 \n -1.606967109754648     | 0.20049477152558656 | 38.5   | 20.5  | nil  \n\nTable: 12 rows x 3 cols\n row   | time  | survival             \n <int> | <dbl> | <dbl>                \n ------+-------+----------------------\n 1     | 20.0  | 0.12245682023396115  \n 1     | 40.0  | 0.02206261618513084  \n 1     | 60.0  | 0.0028445565748549373\n 1     | 100.0 | nil                  \n 2     | 20.0  | 0.43035865419130365  \n 2     | 40.0  | 0.2162659021031769   \n 2     | 60.0  | 0.09501711875849668  \n 2     | 100.0 | nil                  \n 3     | 20.0  | 0.6552920614098805   \n 3     | 40.0  | 0.46411074356141385  \n 3     | 60.0  | 0.3072981501661357   \n 3     | 100.0 | nil                  \n\nTable: 3 rows x 5 cols\n term                        | hazard_ratio        | lower               | upper              | p                    \n <str>                       | <dbl>               | <dbl>               | <dbl>              | <dbl>                \n ----------------------------+---------------------+---------------------+--------------------+----------------------\n temperature                 | 0.9392470317264607  | 0.7661714740664273  | 1.1514197754254702 | 0.5464118465897749   \n mass                        | 0.9335466573074467  | 0.7917028816652895  | 1.1008035736042172 | 0.4134773555052239   \n parent_experiencefirst-time | 0.15579052482522834 | 0.05237180896482041 | 0.4634303856416986 | 0.0008296059207367248\n\nTable: 2 rows x 5 cols\n link                | risk               | median | lower | upper\n <dbl>               | <dbl>              | <dbl>  | <dbl> | <nil>\n --------------------+--------------------+--------+-------+------\n -0.6809657479949601 | 0.5061279641979944 | 5.0    | 4.0   | nil  \n -1.8769156752760934 | 0.153061469738809  | 15.0   | 9.0   | nil  \n\ntemperatures 8.5 to 16.4, masses 45 to 56\nTable: 2 rows x 2 cols\n device  | ratio             \n <str>   | <dbl>             \n --------+-------------------\n desktop | 1.0307749528181909\n mobile  | 2.249463939128029 \n\nTable: 54 rows x 4 cols\n number            | computed              | printed     | agrees\n <str>             | <dbl>                 | <str>       | <bool>\n ------------------+-----------------------+-------------+-------\n patient 1: risk   | 0.9961297168400485    | 0.9961297   | true  \n patient 2: risk   | 0.39994021059933055   | 0.3999402   | true  \n patient 3: risk   | 0.20049477152558656   | 0.2004948   | true  \n patient 1: day 20 | 0.12245682023396115   | 0.1224568   | true  \n patient 1: day 40 | 0.02206261618513084   | 0.02206262  | true  \n patient 1: day 60 | 0.0028445565748549373 | 0.002844557 | true  \n patient 2: day 20 | 0.43035865419130365   | 0.4303587   | true  \n patient 2: day 40 | 0.2162659021031769    | 0.21626590  | true  \n patient 2: day 60 | 0.09501711875849668   | 0.095017119 | true  \n patient 3: day 20 | 0.6552920614098805    | 0.6552921   | true  \n patient 3: day 40 | 0.46411074356141385   | 0.46411074  | true  \n patient 3: day 60 | 0.3072981501661357    | 0.307298150 | true  \n patient 1: median | 7.5                   | 7.5         | true  \n patient 1: from   | 6.0                   | 6.0         | true  \n patient 1: to     | 12.0                  | 12          | true  \n patient 2: median | 15.5                  | 15.5        | true  \n patient 2: from   | 13.0                  | 13.0        | true  \n patient 2: to     | 27.0                  | 27          | true  \n patient 3: median | 38.5                  | 38.5        | true  \n patient 3: from   | 20.5                  | 20.5        | true  \n # 34 more rows\n54 of 54 as printed in the course",
+      "tables": "b65c6a500d0f397e"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "fec07e80b316cbd3",
+      "seconds": 1.5,
+      "output": "age           surgery weekend_admission       age:surgery \n       -4.8762349        -5.1096919       -20.1412764        -0.6858694 \n[1] 0.9489031 0.7205492 0.6278914 0.5471488\n        test           df       pvalue \n8.540659e+01 4.000000e+00 1.243680e-17 \n         C      se(C) \n0.69517881 0.02157771 \n             who      risk median lower upper\n1    50, surgery 0.9961297    7.5   6.0    12\n2    70, surgery 0.3999402   15.5  13.0    27\n3 90, no surgery 0.2004948   38.5  20.5    NA\n                     who    survival        lower      upper\n1    50, surgery, day 20 0.122456820 0.0565486691 0.26518171\n2    50, surgery, day 40 0.022062616 0.0046739976 0.10414191\n3    50, surgery, day 60 0.002844557 0.0001929116 0.04194409\n4    70, surgery, day 20 0.430358654 0.3220828830 0.57503388\n5    70, surgery, day 40 0.216265902 0.1266603524 0.36926267\n6    70, surgery, day 60 0.095017119 0.0394579777 0.22880678\n7 90, no surgery, day 20 0.655292061 0.5124148568 0.83800788\n8 90, no surgery, day 40 0.464110744 0.3000989246 0.71775926\n9 90, no surgery, day 60 0.307298150 0.1532926252 0.61602542\nCall:\ncoxph(formula = Surv(time, hatched) ~ temperature + mass + parent_experience, \n    data = eggs)\n\n  n= 29, number of events= 23 \n\n                                coef exp(coef) se(coef)      z Pr(>|z|)    \ntemperature                 -0.06268   0.93925  0.10392 -0.603  0.54641    \nmass                        -0.06876   0.93355  0.08409 -0.818  0.41348    \nparent_experiencefirst-time -1.85924   0.15579  0.55621 -3.343  0.00083 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n                            exp(coef) exp(-coef) lower .95 upper .95\ntemperature                    0.9392      1.065   0.76617    1.1514\nmass                           0.9335      1.071   0.79170    1.1008\nparent_experiencefirst-time    0.1558      6.419   0.05237    0.4634\n\nConcordance= 0.749  (se = 0.051 )\nLikelihood ratio test= 12.13  on 3 df,   p=0.007\nWald test            = 11.48  on 3 df,   p=0.009\nScore (logrank) test = 13.86  on 3 df,   p=0.003\n\n    who      risk median lower upper\n1 egg 1 0.5061280      5     4    NA\n2 egg 2 0.1530615     15     9    NA\n     temperature mass\n[1,]         8.5   45\n[2,]        16.4   56\n[1] 1.030775 2.249464",
+      "tables": "b4ca8a4a73caad1e"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "c19f63a1946d62a2",
+      "seconds": 2.2,
+      "output": "[ -4.8762349   -5.1096919  -20.1412764   -0.68586939]\n[0.94890308 0.72054924 0.62789145 0.54714883]\n85.40659023051512 1.2436803003431023e-17 (np.float64(0.6951788105748723), np.float64(0.021577705907779493))\n[0.99612972 0.39994021 0.20049477]\n50, surgery [np.float64(0.12245682024567285), np.float64(0.022062616189697563), np.float64(0.0028445565758729928)] half are home after 7.5\n70, surgery [np.float64(0.4303586541789098), np.float64(0.21626590209475663), np.float64(0.09501711875432581)] half are home after 15.5\n90, no surgery [np.float64(0.6552920613970182), np.float64(0.46411074354797965), np.float64(0.30729815015492024)] half are home after 38.5\n                                   Results: PHReg\n=====================================================================================\nModel:                             PH Reg               Sample size:               29\nDependent variable:                time                 Num. events:               23\nTies:                              Efron                                             \n-------------------------------------------------------------------------------------\n                                 log HR log HR SE   HR      t    P>|t|  [0.025 0.975]\n-------------------------------------------------------------------------------------\nparent_experience[T.first-time] -1.8592    0.5562 0.1558 -3.3427 0.0008 0.0524 0.4634\ntemperature                     -0.0627    0.1039 0.9392 -0.6031 0.5464 0.7662 1.1514\nmass                            -0.0688    0.0841 0.9335 -0.8178 0.4135 0.7917 1.1008\n=====================================================================================\nConfidence intervals are for the hazard ratios\n['parent_experience[T.first-time]', 'temperature', 'mass']\nhalf have hatched after 5.0 days\nhalf have hatched after 15.0 days\n     temperature  mass\nmin          8.5    45\nmax         16.4    56\n[1.03077495 2.24946394]",
+      "tables": "29078aa16454b68d"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "ratios.csv",
+        "column": "ratio",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.2377236867823125e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "expected.csv",
+        "column": "risk",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.387986247946201e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "expected.csv",
+        "column": "median",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "expected.csv",
+        "column": "lower",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "expected.csv",
+        "column": "upper",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "later.csv",
+        "column": "survival",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.511758652495306e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "later.csv",
+        "column": "lower",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.331425058204502e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "later.csv",
+        "column": "upper",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.9872540400721316e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "ratios.csv",
+        "column": "ratio",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 5.079664236441414e-12,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "patients.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/patients.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-patients.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-patients.svg"
+      }
+    },
+    "eggs.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/eggs.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-eggs.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-eggs.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "fb9d6c0ad5001d05"
+  },
+  "problems": []
+}
