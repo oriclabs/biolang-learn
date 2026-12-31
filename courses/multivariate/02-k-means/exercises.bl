@@ -1,0 +1,30 @@
+# Each column with mean 0 and standard deviation 1.
+let standard = |t, columns| {
+    let scaled = columns |> map(|c| {
+        let [m, s] = [mean(t[c]), stdev(t[c])]
+        t[c] |> map(|x| (x - m) / s) |> collect()
+    }) |> collect()
+    range(0, nrow(t)) |> map(|i| scaled |> map(|c| c[i]) |> collect()) |> collect()
+}
+
+let penguins = read_csv("data/penguins.csv") |> filter(|p| p.bill_depth_mm != nil && p.bill_length_mm != nil)
+let within = |rows, columns, k| kmeans(matrix_from_table(rows, columns), k, {starts: 100, seed: 42})
+# Of how many penguins does the cluster hold mostly another species?
+let wrong = |groups| {
+    let rows = range(0, nrow(penguins)) |> map(|i| {cluster: str(groups[i]), species: penguins["species"][i]}) |> collect()
+    sum(unique(groups) |> map(|g| {
+        let own = rows |> filter(|r| r.cluster == str(g)) |> map(|r| r.species) |> collect()
+        len(own) - max(values(frequencies(own)))
+    }) |> collect())
+}
+
+# 1. How many penguins are in a cluster of mostly another species?
+let bills = standard(penguins, ["bill_depth_mm", "bill_length_mm"])
+println(f"1. {wrong(kmeans(matrix(bills), 3, {starts: 100, seed: 42}).clusters)}")
+
+# 2. How many are it if the measurements are not standardised?
+println(f"2. {wrong(within(penguins, ["bill_depth_mm", "bill_length_mm"], 3).clusters)}")
+
+# 3. And with all four measurements, standardised?
+let all_four = standard(penguins, ["bill_depth_mm", "bill_length_mm", "flipper_length_mm", "body_mass_g"])
+println(f"3. {wrong(kmeans(matrix(all_four), 3, {starts: 100, seed: 42}).clusters)}")

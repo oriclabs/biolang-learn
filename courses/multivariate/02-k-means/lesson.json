@@ -1,0 +1,286 @@
+{
+  "schema": 3,
+  "id": "multivariate-k-means",
+  "type": "lesson",
+  "title": "K-means clustering",
+  "summary": "Find groups of penguins and finches by their beaks, choose their number, and see where the method goes wrong.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Clustering",
+    "Plots"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lesson Principal components"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "multivariate",
+    "title": "Many measurements at once",
+    "order": 2
+  },
+  "source": {
+    "title": "Multivariate analysis: K-means clustering",
+    "authors": "Cambridge Informatics Training",
+    "url": "https://cambiotraining.github.io/stats-mva/materials/mva-kmeans.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter with its exercise: the same data and analyses in the same order. The comparisons with the true species and the exercises are ours, as are the text and all the code. The numbers printed in the course are compared with ours."
+  },
+  "datasets": [
+    {
+      "path": "data/penguins.csv",
+      "title": "Measurements of 344 penguins",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mva/bc9a161a025727941a086f9da52c9e99ab515bd1/materials/data/penguins.csv",
+      "page": "https://github.com/cambiotraining/stats-mva/tree/bc9a161a025727941a086f9da52c9e99ab515bd1/materials/data",
+      "bytes": 15587,
+      "sha256": "f06704fb21bdeb75d6795bc75c5097822788916680f5c6a93335733c0b770e78"
+    },
+    {
+      "path": "data/finch_beaks.csv",
+      "title": "Beaks of 651 finches",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mva/bc9a161a025727941a086f9da52c9e99ab515bd1/materials/data/finch_beaks.csv",
+      "page": "https://github.com/cambiotraining/stats-mva/tree/bc9a161a025727941a086f9da52c9e99ab515bd1/materials/data",
+      "bytes": 17740,
+      "sha256": "7ce3cf44e0cf3fdb1a5d8517a9a1de119693b87c9d6ed783ceaa694c0904b9a7"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R, cluster and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "numpy, pandas, scikit-learn and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us, with the methods of the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "K-means",
+        "kmeans(t, k, {starts: 100})",
+        "kmeans(t, k, nstart = 100)",
+        "KMeans(k, n_init=100).fit(t)"
+      ],
+      [
+        "Silhouette",
+        "silhouette(m, groups).width",
+        "silhouette(groups, dist(m))",
+        "silhouette_score(m, groups)"
+      ],
+      [
+        "Put tables under each other",
+        "concat(a, b)",
+        "rbind(a, b)",
+        "pd.concat([a, b])"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "clusters.csv",
+      "rows": "clusters",
+      "what": "Three clusters of penguins",
+      "columns": [
+        "depth",
+        "length",
+        "size",
+        "within"
+      ]
+    },
+    {
+      "file": "species.csv",
+      "rows": "species",
+      "what": "Species in each cluster",
+      "columns": [
+        "cluster_1",
+        "cluster_2",
+        "cluster_3"
+      ]
+    },
+    {
+      "file": "numbers.csv",
+      "rows": "rows",
+      "what": "One to six clusters of penguins",
+      "columns": [
+        "within",
+        "explained",
+        "silhouette"
+      ]
+    },
+    {
+      "file": "finch-clusters.csv",
+      "rows": "clusters",
+      "what": "Two clusters of finches",
+      "columns": [
+        "depth",
+        "length",
+        "size",
+        "within"
+      ]
+    },
+    {
+      "file": "finch-species.csv",
+      "rows": "species",
+      "what": "Species of the finches in each cluster",
+      "columns": [
+        "cluster_1",
+        "cluster_2"
+      ]
+    },
+    {
+      "file": "finch-numbers.csv",
+      "rows": "rows",
+      "what": "One to six clusters of finches",
+      "columns": [
+        "within",
+        "explained",
+        "silhouette"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "species.svg",
+      "what": "Bills of three species",
+      "step": "Look at the penguins",
+      "references": {
+        "ggplot2": "species.svg",
+        "pandas-scipy": "species.svg"
+      }
+    },
+    {
+      "file": "clusters.svg",
+      "what": "Three clusters and their centres",
+      "step": "Make three clusters",
+      "references": {
+        "ggplot2": "clusters.svg",
+        "pandas-scipy": "clusters.svg"
+      }
+    },
+    {
+      "file": "tries.svg",
+      "what": "One to six clusters",
+      "step": "How many clusters are there?",
+      "references": {
+        "ggplot2": "tries.svg",
+        "pandas-scipy": "tries.svg"
+      }
+    },
+    {
+      "file": "elbow.svg",
+      "what": "Sum of squares for one to six clusters",
+      "step": "How many clusters are there?",
+      "references": {
+        "ggplot2": "elbow.svg",
+        "pandas-scipy": "elbow.svg"
+      }
+    },
+    {
+      "file": "finches.svg",
+      "what": "Beaks of two species of finches",
+      "step": "Two clusters of finches",
+      "references": {
+        "ggplot2": "finches.svg",
+        "pandas-scipy": "finches.svg"
+      }
+    },
+    {
+      "file": "finch-clusters.svg",
+      "what": "Two clusters of finches",
+      "step": "Two clusters of finches",
+      "references": {
+        "ggplot2": "finch-clusters.svg",
+        "pandas-scipy": "finch-clusters.svg"
+      }
+    },
+    {
+      "file": "finch-elbow.svg",
+      "what": "Sum of squares for one to six clusters of finches",
+      "step": "Did it work this time?",
+      "references": {
+        "ggplot2": "finch-elbow.svg",
+        "pandas-scipy": "finch-elbow.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "cluster": "Cluster",
+    "depth": "Depth",
+    "length": "Length",
+    "size": "Size",
+    "within": "Sum of squares",
+    "species": "Species",
+    "cluster_1": "Cluster 1",
+    "cluster_2": "Cluster 2",
+    "cluster_3": "Cluster 3",
+    "k": "Clusters",
+    "explained": "Explained (%)",
+    "silhouette": "Silhouette",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "25",
+      "79",
+      "29"
+    ]
+  }
+}

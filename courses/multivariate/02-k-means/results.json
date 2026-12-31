@@ -1,0 +1,491 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "c16e3007c0e7c1ba",
+      "seconds": 0.4,
+      "output": "Table: 3 rows x 5 cols\n cluster | depth               | length              | size  | within           \n <int>   | <dbl>               | <dbl>               | <int> | <dbl>            \n --------+---------------------+---------------------+-------+------------------\n 1       | 0.559572305519209   | -0.9431819484365275 | 153   | 87.9860783931927 \n 2       | -1.0937700402633475 | 0.590314270155354   | 125   | 59.35481361932662\n 3       | 0.7985420670074934  | 1.101836786583899   | 64    | 39.03380599745759\n\nTable: 3 rows x 4 cols\n species   | cluster_1 | cluster_2 | cluster_3\n <str>     | <int>     | <int>     | <int>    \n ----------+-----------+-----------+----------\n Adelie    | 147       | 0         | 4        \n Gentoo    | 1         | 116       | 6        \n Chinstrap | 5         | 9         | 54       \n\nTable: 6 rows x 4 cols\n k     | within             | explained         | silhouette         \n <int> | <dbl>              | <dbl>             | <dbl>              \n ------+--------------------+-------------------+--------------------\n 1     | 681.9999999999991  | 0                 | nil                \n 2     | 339.18975245687676 | 50.26543219107379 | 0.47649546402507814\n 3     | 186.3746980099769  | 72.67233167009137 | 0.5245496573626626 \n 4     | 147.29537954360777 | 78.4024370170663  | 0.43876032145489824\n 5     | 113.71063200502763 | 83.32688680278187 | 0.4001347394632472 \n 6     | 94.10840481281588  | 86.20111366380999 | 0.41529558429458974\n\nTable: 2 rows x 5 cols\n cluster | depth               | length              | size  | within           \n <int>   | <dbl>               | <dbl>               | <int> | <dbl>            \n --------+---------------------+---------------------+-------+------------------\n 1       | 0.6182700999674233  | 0.675930224424757   | 339   | 486.0192037123043\n 2       | -0.6717742432338366 | -0.7344241861538232 | 312   | 220.426707085935 \n\nTable: 2 rows x 3 cols\n species  | cluster_1 | cluster_2\n <str>    | <int>     | <int>    \n ---------+-----------+----------\n fortis   | 147       | 290      \n scandens | 192       | 22       \n\nTable: 6 rows x 4 cols\n k     | within             | explained         | silhouette         \n <int> | <dbl>              | <dbl>             | <dbl>              \n ------+--------------------+-------------------+--------------------\n 1     | 1300.0000000000005 | 0                 | nil                \n 2     | 706.4459107982393  | 45.6580068616739  | 0.40885470808344393\n 3     | 389.369858774086   | 70.0484724019934  | 0.4889646935726729 \n 4     | 286.77688156868874 | 77.94023987933163 | 0.4777422009808129 \n 5     | 207.14532665263516 | 84.06574410364345 | 0.4383748687046828 \n 6     | 174.0814996958538  | 86.60911540801123 | 0.41197809060360113\n\nTable: 20 rows x 4 cols\n number                                   | computed            | printed | agrees\n <str>                                    | <dbl>               | <str>   | <bool>\n -----------------------------------------+---------------------+---------+-------\n penguins, cluster of 153: depth          | 0.559572305519209   | 0.560   | true  \n penguins, cluster of 153: length         | -0.9431819484365275 | -0.943  | true  \n penguins, cluster of 153: size           | 153                 | 153     | true  \n penguins, cluster of 153: sum of squares | 87.9860783931927    | 88.0    | true  \n penguins, cluster of 125: depth          | -1.0937700402633475 | -1.09   | true  \n penguins, cluster of 125: length         | 0.590314270155354   | 0.590   | true  \n penguins, cluster of 125: size           | 125                 | 125     | true  \n penguins, cluster of 125: sum of squares | 59.35481361932662   | 59.4    | true  \n penguins, cluster of 64: depth           | 0.7985420670074934  | 0.799   | true  \n penguins, cluster of 64: length          | 1.101836786583899   | 1.10    | true  \n penguins, cluster of 64: size            | 64                  | 64      | true  \n penguins, cluster of 64: sum of squares  | 39.03380599745759   | 39.0    | true  \n finches, cluster of 339: depth           | 0.6182700999674233  | 0.618   | true  \n finches, cluster of 339: length          | 0.675930224424757   | 0.676   | true  \n finches, cluster of 339: size            | 339                 | 339     | true  \n finches, cluster of 339: sum of squares  | 486.0192037123043   | 486     | true  \n finches, cluster of 312: depth           | -0.6717742432338366 | -0.672  | true  \n finches, cluster of 312: length          | -0.7344241861538232 | -0.734  | true  \n finches, cluster of 312: size            | 312                 | 312     | true  \n finches, cluster of 312: sum of squares  | 220.426707085935    | 220     | true  \n\n20 of 20 as printed in the course",
+      "tables": "9781340fb3a6d085"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "f7ebd31bf649530e",
+      "seconds": 3,
+      "output": "",
+      "tables": "85dfc9d79e5bcde7"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "06c9aa142cdffa5c",
+      "seconds": 31.8,
+      "output": "",
+      "tables": "4324053749495927"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "clusters.csv",
+        "column": "depth",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 6.95156254438589e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "length",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 4.708415068653619e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "size",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "within",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.591331649950995e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "species.csv",
+        "column": "cluster_1",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "species.csv",
+        "column": "cluster_2",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "species.csv",
+        "column": "cluster_3",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "numbers.csv",
+        "column": "within",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.703435873173654e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "numbers.csv",
+        "column": "explained",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.4108689909023625e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "numbers.csv",
+        "column": "silhouette",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.060726644304277e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-clusters.csv",
+        "column": "depth",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.0774155418646184e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-clusters.csv",
+        "column": "length",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.0581842644746934e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-clusters.csv",
+        "column": "size",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-clusters.csv",
+        "column": "within",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 4.5128825050964505e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-species.csv",
+        "column": "cluster_1",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-species.csv",
+        "column": "cluster_2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-numbers.csv",
+        "column": "within",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1428667972209937e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-numbers.csv",
+        "column": "explained",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.204017930592734e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-numbers.csv",
+        "column": "silhouette",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.3238956540700183e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "clusters.csv",
+        "column": "depth",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "length",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "size",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "clusters.csv",
+        "column": "within",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6151253669582195e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "species.csv",
+        "column": "cluster_1",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "species.csv",
+        "column": "cluster_2",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "species.csv",
+        "column": "cluster_3",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "numbers.csv",
+        "column": "within",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.6758589682934145e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "numbers.csv",
+        "column": "explained",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "numbers.csv",
+        "column": "silhouette",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-clusters.csv",
+        "column": "depth",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.305345615159887e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-clusters.csv",
+        "column": "length",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.6425112896379203e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-clusters.csv",
+        "column": "size",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-clusters.csv",
+        "column": "within",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.157580005824538e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-species.csv",
+        "column": "cluster_1",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-species.csv",
+        "column": "cluster_2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-numbers.csv",
+        "column": "within",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.9642957653957816e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-numbers.csv",
+        "column": "explained",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.0287172907424603e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "finch-numbers.csv",
+        "column": "silhouette",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.3444084943143169e-11,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "species.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/species.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-species.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-species.svg"
+      }
+    },
+    "clusters.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clusters.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-clusters.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-clusters.svg"
+      }
+    },
+    "tries.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tries.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-tries.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-tries.svg"
+      }
+    },
+    "elbow.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/elbow.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-elbow.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-elbow.svg"
+      }
+    },
+    "finches.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/finches.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-finches.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-finches.svg"
+      }
+    },
+    "finch-clusters.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/finch-clusters.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-finch-clusters.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-finch-clusters.svg"
+      }
+    },
+    "finch-elbow.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/finch-elbow.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-finch-elbow.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-finch-elbow.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "f6bddde0277c9270"
+  },
+  "problems": []
+}
