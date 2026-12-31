@@ -1,0 +1,71 @@
+# What changed between two alleles, once the letters they share at both ends are gone?
+fn change(base, allele) {
+  let shortest = min([len(base), len(allele)])
+  let tail = 0
+  while tail < shortest && base[len(base) - 1 - tail] == allele[len(allele) - 1 - tail] { tail = tail + 1 }
+  let head = 0
+  while head < shortest - tail && base[head] == allele[head] { head = head + 1 }
+  {gone: len(base) - head - tail, new: len(allele) - head - tail}
+}
+
+fn kind_of(changes) {
+  let longer_or_shorter = changes |> filter(|c| c.gone != c.new)
+  if len(longer_or_shorter) == 0 { return "single bases" }
+  if all(longer_or_shorter, |c| c.gone == 0) { return "insertions" }
+  if all(longer_or_shorter, |c| c.new == 0) { return "deletions" }
+  "mixed"
+}
+
+# What is in the file?
+let first = bcftools("view", "data/hg001.vcf.gz", {H: true}).lines |> take(3) |> collect()
+for line in first { println(split(line, "\t") |> take(5) |> join("\t")) }
+# Many variants have the same letters. Each combination is counted once, and then looked at once.
+let counts = bcftools("query", "data/hg001.vcf.gz", {f: "%REF\t[%TGT]\n"}).lines |> frequencies()
+println(f"{len(keys(counts))} combinations of letters")
+
+# How many variants of each kind are there?
+let names = ["variants", "single bases", "insertions", "deletions", "mixed", "single bases with different copies", "single bases with equal copies", "transitions", "transversions", "phased genotypes"]
+let n = {}
+for name in names { n[name] = 0 }
+let lengths = {}
+for key in keys(counts) {
+  let times = counts[key]
+  let [base, genotype] = split(key, "\t")
+  let phased = contains(genotype, "|")
+  let alleles = split(genotype, if phased then "|" else "/")
+  let others = alleles |> filter(|a| a != base)
+  let changes = others |> map(|a| change(base, a))
+  let kind = kind_of(changes)
+  n["variants"] = n["variants"] + times
+  n[kind] = n[kind] + times
+  if phased { n["phased genotypes"] = n["phased genotypes"] + times }
+  if kind == "single bases" {
+    let copies = if alleles[0] == alleles[1] then "equal" else "different"
+    n[f"single bases with {copies} copies"] = n[f"single bases with {copies} copies"] + times
+    for a in others {
+      let what = if contains("AGA CTC", base + a) then "transitions" else "transversions"
+      n[what] = n[what] + times
+    }
+  }
+  if kind == "insertions" || kind == "deletions" {
+    let c = changes |> filter(|c| c.gone != c.new)
+    let length = str(c[0].new - c[0].gone)
+    lengths[length] = (lengths[length] ?? 0) + times
+  }
+}
+let answers = table({question: names, value: names |> map(|name| n[name])})
+println(answers)
+write_csv(answers, "answers.csv")
+
+# How long are the insertions and deletions?
+let sizes = range(-12, 13) |> filter(|k| k != 0) |> map(|k| {length: k, variants: lengths[str(k)] ?? 0}) |> table()
+write_csv(sizes, "lengths.csv")
+let bars = mutate(sizes, "thousands", |row| row.variants / 1000)
+let picture = layered_plot(bars, {
+  x: "length", y: "thousands", layers: [{geom: "col"}],
+  title: "Insertions and deletions of HG001",
+  xlabel: "Bases lost (left) or gained (right)", ylabel: "Thousands of variants", width: 700, height: 420
+})
+save_svg(picture, "lengths.svg")
+let one = (lengths["1"] + lengths["-1"]) / (n["insertions"] + n["deletions"])
+println(f"{one * 100:.1f} % of them are one base long")

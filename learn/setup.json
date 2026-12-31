@@ -358,6 +358,11 @@
     "install": "install.packages(c(\"dplyr\", \"rafalib\"))",
     "check": "Rscript -e \"packageVersion('rafalib')\""
   },
+  "numpy-scipy": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install numpy scipy",
+    "check": "python -c \"import scipy; print(scipy.__version__)\""
+  },
   "pandas-scipy": {
     "needs": "Python 3.11 or later",
     "install": "pip install pandas scipy matplotlib",

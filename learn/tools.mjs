@@ -172,6 +172,7 @@ const how = {
   "containers-r": r(tool("RSCRIPT", "Rscript"), "dplyr"),
   "containers-pandas": python(tool("PYTHON", "python"), "pandas"),
   "pandas-excel": python(tool("PYTHON", "python"), "openpyxl"),
+  "numpy-scipy": python(tool("PYTHON", "python"), "scipy"),
   "pandas-scipy": python(tool("PYTHON", "python"), "scipy"),
   "pandas-scipy-rdata": python(tool("PYTHON", "python"), "rdata"),
   "pandas-statsmodels": python(tool("PYTHON", "python"), "statsmodels"),

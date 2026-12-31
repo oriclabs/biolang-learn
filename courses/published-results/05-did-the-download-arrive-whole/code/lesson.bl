@@ -1,0 +1,47 @@
+mkdir("out")
+let files = ["data/reads_1.fastq.gz", "data/reads_2.fastq.gz"]
+
+# What does the archive say?
+let lines = read_lines("data/archive.tsv") |> map(|line| split(line, "\t")) |> collect()
+let said = {}
+for i in range(0, len(lines[0])) { said[lines[0][i]] = lines[1][i] }
+println(f"{said.run_accession}: {said.read_count} pairs of reads, {said.base_count} bases")
+
+# Is every file complete?
+let sizes = split(said.fastq_bytes, ";")
+let sums = split(said.fastq_md5, ";")
+for i in range(0, 2) {
+  let size = if file_size(files[i]) == int(sizes[i]) then "right" else "wrong"
+  let sum = if verify_checksum(files[i], sums[i]) then "right" else "wrong"
+  println(f"{files[i]}: size {size}, checksum {sum}")
+}
+# The first file with the checksum of the second one, as if two names had been swapped
+println(f"swapped: checksum {if verify_checksum(files[0], sums[1]) then \"right\" else \"wrong\"}")
+
+# Do the reads add up?
+samtools("import", {"1": files[0], "2": files[1], u: true, o: "out/run.bam"})
+let stats = {}
+let lengths = []
+for line in samtools("stats", "out/run.bam").lines {
+  let part = split(line, "\t")
+  if part[0] == "SN" { stats[part[1]] = part[2] }
+  if part[0] == "RL" { lengths = push(lengths, {length: int(part[1]), reads: int(part[2])}) }
+}
+let answers = table([
+  {question: "pairs of reads", published: int(said.read_count), computed: int(stats["1st fragments:"])},
+  {question: "second reads", published: int(said.read_count), computed: int(stats["last fragments:"])},
+  {question: "bases", published: int(said.base_count), computed: int(stats["total length:"])}
+])
+println(answers)
+write_csv(answers, "answers.csv")
+
+# How long are the reads?
+write_csv(table(lengths), "lengths.csv")
+let whole = lengths |> filter(|r| r.length == 251) |> map(|r| r.reads)
+println(f"{len(lengths)} different lengths, from {lengths[0].length} to {lengths[len(lengths) - 1].length} bases; {whole[0]} reads have 251")
+let picture = layered_plot(table(lengths), {
+  x: "length", y: "reads", layers: [{geom: "line"}],
+  title: "Length of the reads of DRR015090",
+  xlabel: "Bases", ylabel: "Reads", width: 700, height: 420
+})
+save_svg(picture, "lengths.svg")

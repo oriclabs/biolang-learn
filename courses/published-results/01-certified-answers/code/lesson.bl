@@ -1,0 +1,71 @@
+# The rows of a NIST file as lists of numbers: the data start in line 61
+fn numbers(name) {
+  read_lines(f"data/{name}.dat")
+    |> drop(60)
+    |> filter(|line| trim(line) != "")
+    |> map(|line| regex_find(line, r"[^ ]+") |> map(|x| float(x)))
+}
+fn column(rows, k) { rows |> map(|r| r[k]) }
+
+# How do you test a program that computes?
+let y = column(numbers("NumAcc4"), 0)
+let n = len(y)
+println(f"{n} values: {y[0]}, {y[1]}, {y[2]}, …")
+
+# Can a mean and a spread go wrong?
+let m = mean(y)
+let short_way = (sum(y |> map(|v| v ** 2)) - n * m ** 2) / (n - 1)
+println(f"variance by the short formula {short_way}, by variance() {variance(y)}")
+
+# Do nine groups differ when the first thirteen digits are the same?
+let cells = numbers("SmLs09")
+let groups = range(1, 10) |> map(|g| column(cells |> filter(|r| r[0] == g), 1))
+let test = anova(groups)
+println(f"F = {test.f_statistic:.2f} with {test.df_between} and {test.df_within} degrees of freedom")
+
+# What if the columns say almost the same?
+let work = numbers("Longley")
+let economy = {y: column(work, 0)}
+for k in range(1, 7) { economy[f"x{k}"] = column(work, k) }
+let jobs = lm("y ~ x1 + x2 + x3 + x4 + x5 + x6", table(economy))
+println(f"effect of prices {jobs.coefficients[1]:.2f}, standard error {jobs.std_errors[1]:.2f}")
+
+# How far does a curve of the tenth degree go?
+let filip = numbers("Filip")
+let powers = {y: column(filip, 0)}
+for k in range(1, 11) { powers[f"x{k}"] = column(filip, 1) |> map(|x| x ** k) }
+let tenth = lm("y ~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10", table(powers))
+let curve_at = |x| sum(range(0, 11) |> map(|k| tenth.coefficients[k] * x ** k))
+let measured = filip |> map(|r| {x: r[1], y: r[0]}) |> table()
+let line = range(0, 201) |> map(|k| -8.8 + k * 0.0283) |> map(|x| {x: x, y: curve_at(x)}) |> table()
+let figure = layered_plot(measured, {
+  x: "x", y: "y",
+  layers: [{geom: "line", data: line, color: "#c44e52"}, {geom: "point"}],
+  title: "Filip.dat and its curve of the tenth degree",
+  xlabel: "x", ylabel: "y", width: 640, height: 400
+})
+save_svg(figure, "filip.svg")
+
+# What if there is no formula for the answer?
+let misra = numbers("Misra1a")
+let model = |x, b| b[0] * (1 - exp(-b[1] * x))
+let fit = nls(column(misra, 1), column(misra, 0), model, [500.0, 0.0001])
+println(f"b1 = {fit.params[0]}, b2 = {fit.params[1]}, after {fit.iterations} steps")
+
+# How many digits are right?
+let found = [
+  ["mean", mean(y), 10000000.2],
+  ["standard deviation", stdev(y), 0.1],
+  ["F of the groups", test.f_statistic, 2001.0],
+  ["R squared of the groups", test.eta_squared, 0.470712773465067],
+  ["effect of prices", jobs.coefficients[1], 15.0618722713733],
+  ["its standard error", jobs.std_errors[1], 84.9149257747669],
+  ["tenth power of the curve", tenth.coefficients[10], -0.402962525080404e-4],
+  ["most that is taken up", fit.params[0], 238.94212918],
+  ["how fast it is taken up", fit.params[1], 5.5015643181e-4]
+]
+fn digits(value, certified) {
+  if value == certified then 15.0 else min([15.0, -log10(abs(value - certified) / abs(certified))])
+}
+println(found |> map(|r| {question: r[0], value: r[1], certified: r[2], digits: round(digits(r[1], r[2]), 1)}) |> table())
+write_csv(found |> map(|r| {question: r[0], value: r[1]}) |> table(), "answers.csv")

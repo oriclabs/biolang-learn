@@ -1,0 +1,48 @@
+let region = "22:36000000-37000000"
+let groups = ["AFR", "AMR", "EAS", "EUR", "SAS"]
+mkdir("out")
+
+# Who are the 2,504 people?
+let people = read_lines("data/people.panel") |> drop(1) |> map(|line| split(line, "\t")) |> collect()
+for g in groups {
+  let own = people |> filter(|p| p[2] == g) |> map(|p| p[0])
+  println(f"{g}: {len(own)} people")
+  write_text(f"out/{g}.txt", join(own, "\n") + "\n")
+}
+
+# Do the genotypes give the published frequencies?
+let rows = []
+let found = {}
+for g in groups {
+  # Keeps the people of one group, and counts their alleles again.
+  bcftools("view", "data/chr22.vcf.gz", {r: region, S: f"out/{g}.txt", O: "b", o: f"out/{g}.bcf"})
+  let sites = bcftools("query", f"out/{g}.bcf", {f: f"%POS\t%AC\t%AN\t%{g}_AF\n"}).lines |> map(|l| split(l, "\t")) |> collect()
+  let same = 0
+  let present = 0
+  for s in sites {
+    let all_copies = int(s[2])
+    let ours = split(s[1], ",") |> map(|n| int(n) / all_copies)
+    let published = split(s[3], ",") |> map(|x| float(x))
+    # The file gives four digits, so half of the last one is the most that can differ.
+    if all(range(0, len(ours)), |i| abs(ours[i] - published[i]) < 0.0000501) { same = same + 1 }
+    if any(ours, |x| x > 0) { present = present + 1 }
+    if s[0] == "36661906" { found[g] = {computed: ours[0], published: published[0]} }
+  }
+  rows = push(rows, {group: g, variants: len(sites), same: same, present: present})
+}
+let answers = table(rows)
+println(answers)
+write_csv(answers, "answers.csv")
+
+# Where does one variant of a gene occur?
+let gene = groups |> map(|g| {group: g, computed: round(found[g].computed, 4), published: found[g].published}) |> table()
+println(gene)
+write_csv(gene, "apol1.csv")
+
+# Which group has the most variants?
+let picture = layered_plot(answers, {
+  x: "group", y: "present", layers: [{geom: "col"}],
+  title: "Variants found in each group, 1 million bases of chromosome 22",
+  xlabel: "", ylabel: "Variants", width: 700, height: 420
+})
+save_svg(picture, "groups.svg")

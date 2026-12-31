@@ -1,0 +1,9 @@
+# 1. What percentage of the reads are duplicates?
+println(f"1. {203740 / 3245545 * 100:.1f}")
+
+# 2. How often was each base of chromosome 20 read on average? It has 63,025,520 bases.
+println(f"2. {298922501 / 63025520:.1f}")
+
+# 3. How many reads are mapped with a quality of 0, because they fit in several places equally well?
+let sure = int(trim(samtools("view", "data/reads.bam", {c: true, F: 4, q: 1}).text))
+println(f"3. {3227627 - sure}")

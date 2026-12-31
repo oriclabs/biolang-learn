@@ -1,0 +1,111 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "d77ff8419b8f4f88",
+      "seconds": 2.1,
+      "output": "DRR015090: 1108049 pairs of reads, 120536715 bases\ndata/reads_1.fastq.gz: size right, checksum right\ndata/reads_2.fastq.gz: size right, checksum right\nswapped: checksum wrong\nTable: 3 rows x 3 cols\n question       | published | computed \n <str>          | <int>     | <int>    \n ---------------+-----------+----------\n pairs of reads | 1108049   | 1108049  \n second reads   | 1108049   | 1108049  \n bases          | 120536715 | 120536715\n\n217 different lengths, from 35 to 251 bases; 19944 reads have 251",
+      "tables": "a6cd6b310c4602dd"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "14d6352cfbba8a03",
+      "seconds": 5,
+      "output": "DRR015090: 1108049 pairs of reads, 120536715 bases\ndata/reads_1.fastq.gz: size right, checksum right\ndata/reads_2.fastq.gz: size right, checksum right\nquestion,published,computed\npairs of reads,1108049,1108049\nsecond reads,1108049,1108049\nbases,120536715,120536715\nlength,reads\n35,152092\n36,72001\n37,80824",
+      "tables": "a6cd6b310c4602dd"
+    },
+    "originals": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.25",
+      "system": "win32 x64",
+      "inputs": "d80887c5681432ad",
+      "seconds": 12,
+      "output": "DRR015090: 1108049 pairs of reads, 120536715 bases\ndata/reads_1.fastq.gz: size right, checksum right\ndata/reads_2.fastq.gz: size right, checksum right\nquestion,published,computed\npairs of reads,1108049,1108049\nsecond reads,1108049,1108049\nbases,120536715,120536715\nlength,reads\n35,152092\n36,72001\n37,80824",
+      "tables": "a6cd6b310c4602dd"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "answers.csv",
+        "column": "published",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "computed",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "lengths.csv",
+        "column": "reads",
+        "rows": 217,
+        "same": 217,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "originals": [
+      {
+        "table": "answers.csv",
+        "column": "published",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "answers.csv",
+        "column": "computed",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "lengths.csv",
+        "column": "reads",
+        "rows": 217,
+        "same": 217,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "lengths.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lengths.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "36fa3b1fbbddab83"
+  },
+  "problems": []
+}

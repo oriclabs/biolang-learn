@@ -1,0 +1,166 @@
+{
+  "schema": 3,
+  "id": "published-numbers-that-came-with-a-bam-file",
+  "type": "lesson",
+  "title": "Are the numbers that came with a BAM file right?",
+  "summary": "Eight numbers that the 1000 Genomes Project published with a BAM file, computed again from 3.2 million reads.",
+  "category": "Reads and quality",
+  "tags": [
+    "1000 Genomes",
+    "BAM",
+    "SAMtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "What aligned reads are"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "published-results",
+    "title": "Check against published results",
+    "order": 4
+  },
+  "source": {
+    "title": "1000 Genomes Project, reads of NA12878 on chromosome 20",
+    "authors": "The 1000 Genomes Project Consortium",
+    "url": "https://www.internationalgenome.org/data-portal/sample/NA12878",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/oriclabs/biolang/blob/main/LICENSE",
+    "changed": "The text and the programs are ours, under BioLang's MIT licence. The reads and the numbers are the project's, which gives them for free use with citation."
+  },
+  "datasets": [
+    {
+      "path": "data/reads.bam",
+      "title": "Aligned reads of NA12878 on chromosome 20",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/data/NA12878/alignment/NA12878.chrom20.ILLUMINA.bwa.CEU.low_coverage.20121211.bam",
+      "page": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/data/NA12878/alignment/",
+      "bytes": 311550121,
+      "sha256": "dfc164c34dd94e1c46ea94cad915489171ae8913da200ca4e5cae03a554f1996"
+    },
+    {
+      "path": "data/reads.bas",
+      "title": "The project's table of numbers",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/data/NA12878/alignment/NA12878.chrom20.ILLUMINA.bwa.CEU.low_coverage.20121211.bam.bas",
+      "page": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/data/NA12878/alignment/",
+      "bytes": 599,
+      "sha256": "654f25cc2083bec8b8babcf77831925d5df4f6954f0c830ccc932c71b802e63f"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original program",
+      "tool": "SAMtools 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with SAMtools",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Numbers of a file",
+        "samtools(\"stats\", \"a.bam\")",
+        "biotoolx samtools stats a.bam",
+        "samtools stats a.bam"
+      ],
+      [
+        "Count some reads",
+        "samtools(\"view\", \"a.bam\", {c: true, f: 1, F: 4})",
+        "biotoolx samtools view -c -f 1 -F 4 a.bam",
+        "samtools view -c -f 1 -F 4 a.bam"
+      ],
+      [
+        "Bases on a region",
+        "samtools(\"bedcov\", \"a.bed\", \"a.bam\", {j: true})",
+        "biotoolx samtools bedcov -j a.bed a.bam",
+        "samtools bedcov -j a.bed a.bam"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "questions",
+      "what": "Published and computed numbers",
+      "columns": [
+        "published",
+        "computed"
+      ]
+    },
+    {
+      "file": "mapped.csv",
+      "rows": "meanings",
+      "what": "Three meanings of mapped bases",
+      "columns": [
+        "bases"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pieces.svg",
+      "what": "Number of pairs of reads for each length of the piece of DNA between them",
+      "step": "How long were the pieces of DNA?"
+    }
+  ],
+  "columns": {
+    "question": "Question",
+    "published": "Published",
+    "computed": "Computed",
+    "meaning": "Meaning",
+    "bases": "Bases"
+  },
+  "checks": [
+    {
+      "what": "Length of the middle piece",
+      "pattern": "Half of the pieces are (\\d+) bases"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "6.3",
+      "4.7",
+      "34517"
+    ]
+  }
+}

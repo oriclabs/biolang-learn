@@ -1,0 +1,60 @@
+mkdir("out")
+
+# What did the project write down?
+let lines = read_lines("data/reads.bas") |> take(2) |> map(|line| split(line, "\t")) |> collect()
+let said = {}
+for i in range(0, len(lines[0])) { said[lines[0][i]] = lines[1][i] }
+println(f"{said[\"sample\"]}: {said[\"#_total_reads\"]} reads, {said[\"#_total_bases\"]} bases")
+
+# Do the reads give the same numbers?
+let stats = {}
+let sizes = []
+for line in samtools("stats", "data/reads.bam").lines {
+  let part = split(line, "\t")
+  if part[0] == "SN" { stats[part[1]] = part[2] }
+  if part[0] == "IS" { sizes = push(sizes, {size: int(part[1]), pairs: int(part[2])}) }
+}
+samtools("index", "data/reads.bam", {o: "out/reads.bam.bai"})
+write_text("out/chr20.bed", "20\t0\t63025520\n")
+# The depth of all places together: each base of a read that lies on a base of the genome.
+let on_genome = samtools("bedcov", "out/chr20.bed", "data/reads.bam", "out/reads.bam.bai", {j: true, g: "0x700", X: true}).text
+let paired = samtools("view", "data/reads.bam", {c: true, f: 1, F: 4}).text
+let checks = [
+  ["reads", "#_total_reads", stats["raw total sequences:"]],
+  ["mapped reads", "#_mapped_reads", stats["reads mapped:"]],
+  ["mapped reads from pairs", "#_mapped_reads_paired_in_sequencing", trim(paired)],
+  ["properly paired reads", "#_mapped_reads_properly_paired", stats["reads properly paired:"]],
+  ["duplicate reads", "#_duplicate_reads", stats["reads duplicated:"]],
+  ["bases", "#_total_bases", stats["total length:"]],
+  ["bases of duplicate reads", "#_duplicate_bases", stats["bases duplicated:"]],
+  ["mapped bases", "#_mapped_bases", split(trim(on_genome), "\t")[3]]
+]
+let answers = checks |> map(|c| {question: c[0], published: int(said[c[1]]), computed: int(c[2])}) |> table()
+println(answers)
+write_csv(answers, "answers.csv")
+
+# What is a mapped base?
+let kinds = table([
+  {meaning: "all bases of mapped reads", bases: int(stats["bases mapped:"])},
+  {meaning: "bases that the aligner used", bases: int(stats["bases mapped (cigar):"])},
+  {meaning: "bases on a base of the genome", bases: int(split(trim(on_genome), "\t")[3])}
+])
+println(kinds)
+write_csv(kinds, "mapped.csv")
+
+# How long were the pieces of DNA?
+let total = sum(sizes |> map(|s| s.pairs))
+let seen = 0
+let median = 0
+for s in sizes {
+  if seen * 2 < total { median = s.size }
+  seen = seen + s.pairs
+}
+println(f"Half of the pieces are {median} bases long or shorter; the project gives {said[\"median_insert_size\"]}.")
+println(f"The mean is {stats[\"insert size average:\"]}; the project gives {said[\"mean_insert_size\"]}.")
+let picture = layered_plot(sizes |> filter(|s| s.size > 0 && s.size <= 600) |> table(), {
+  x: "size", y: "pairs", layers: [{geom: "line"}],
+  title: "Length of the pieces of DNA, NA12878, chromosome 20",
+  xlabel: "Bases from end to end", ylabel: "Pairs of reads", width: 700, height: 420
+})
+save_svg(picture, "pieces.svg")

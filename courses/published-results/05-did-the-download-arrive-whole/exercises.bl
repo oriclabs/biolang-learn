@@ -1,0 +1,9 @@
+# 1. How many bases does a read have on average?
+println(f"1. {120536715 / (2 * 1108049):.1f}")
+
+# 2. The genome has about 29.4 million bases. How often was each one read?
+println(f"2. {120536715 / 29400000:.1f}")
+
+# 3. How many reads of the first file have at least 200 bases?
+let long = fastq("data/reads_1.fastq.gz") |> filter(|r| len(r.seq) >= 200) |> count()
+println(f"3. {long}")

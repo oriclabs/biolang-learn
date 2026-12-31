@@ -1,0 +1,171 @@
+{
+  "schema": 3,
+  "id": "published-frequencies-in-five-groups",
+  "type": "lesson",
+  "title": "Do the genotypes give the published frequencies?",
+  "summary": "Count the alleles of 2,504 people again, and compare with the frequencies that the 1000 Genomes Project published for five parts of the world.",
+  "category": "Variants",
+  "tags": [
+    "1000 Genomes",
+    "Allele frequency",
+    "BCFtools",
+    "BioToolX"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "How many variants does a benchmark hold?"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "published-results",
+    "title": "Check against published results",
+    "order": 3
+  },
+  "source": {
+    "title": "1000 Genomes Project, phase 3, chromosome 22",
+    "authors": "The 1000 Genomes Project Consortium",
+    "url": "https://www.internationalgenome.org/data-portal/data-collection/phase-3",
+    "licence": "MIT",
+    "licenceUrl": "https://github.com/oriclabs/biolang/blob/main/LICENSE",
+    "changed": "The text and the programs are ours, under BioLang's MIT licence. The genotypes and frequencies are the project's, which gives them for free use with citation."
+  },
+  "datasets": [
+    {
+      "path": "data/chr22.vcf.gz",
+      "title": "Genotypes of 2,504 people on chromosome 22",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr22.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz",
+      "page": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/",
+      "bytes": 205612353,
+      "sha256": "a90c16c4ff2b3196476d506ae13cb3047fae8670163c7c932c4b0239aef3daf5"
+    },
+    {
+      "path": "data/chr22.vcf.gz.tbi",
+      "title": "Index of the genotypes",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr22.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz.tbi",
+      "page": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/",
+      "bytes": 36251,
+      "sha256": "27de6b77af65d300bb968e8e372439deb949389e4395eb0dd251f9ba7d73bbed"
+    },
+    {
+      "path": "data/people.panel",
+      "title": "Population and group of each person",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20130502.ALL.panel",
+      "page": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/",
+      "bytes": 55156,
+      "sha256": "b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "biotoolx",
+      "name": "BioToolX",
+      "tool": "BioToolX",
+      "file": "reference/biotoolx.sh",
+      "run": "bash biotoolx.sh",
+      "made": "Written by us",
+      "untimed": "Not timed here",
+      "differences": []
+    },
+    {
+      "id": "originals",
+      "name": "Original program",
+      "tool": "BCFtools 1.25",
+      "file": "reference/original.sh",
+      "run": "bash original.sh",
+      "made": "The same commands with BCFtools",
+      "untimed": "Not timed here",
+      "differences": []
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "BioToolX",
+      "Original"
+    ],
+    "rows": [
+      [
+        "Some people of one region",
+        "bcftools(\"view\", \"a.vcf.gz\", {r: region, S: \"list.txt\"})",
+        "biotoolx bcftools view -r region -S list.txt a.vcf.gz",
+        "bcftools view -r region -S list.txt a.vcf.gz"
+      ],
+      [
+        "Copies with the allele, and all copies",
+        "bcftools(\"query\", \"a.bcf\", {f: \"%AC\\t%AN\\n\"})",
+        "biotoolx bcftools query -f '%AC\\t%AN\\n' a.bcf",
+        "bcftools query -f '%AC\\t%AN\\n' a.bcf"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "answers.csv",
+      "rows": "groups",
+      "what": "Variants with the published frequency, and variants present, in each group",
+      "columns": [
+        "variants",
+        "same",
+        "present"
+      ]
+    },
+    {
+      "file": "apol1.csv",
+      "rows": "groups",
+      "what": "Frequency of the APOL1 variant at base 36,661,906",
+      "columns": [
+        "computed",
+        "published"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "groups.svg",
+      "what": "Number of variants found in each of the five groups",
+      "step": "Which group has the most variants?"
+    }
+  ],
+  "columns": {
+    "group": "Group",
+    "variants": "Variants compared",
+    "same": "Same frequency",
+    "present": "Found in the group",
+    "computed": "Counted here",
+    "published": "Published"
+  },
+  "checks": [
+    {
+      "what": "People in the African group",
+      "pattern": "AFR: (\\d+) people"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "1006",
+      "26",
+      "0.2587"
+    ]
+  }
+}
