@@ -1,0 +1,262 @@
+{
+  "schema": 3,
+  "id": "core-statistics-lines-in-groups",
+  "type": "lesson",
+  "title": "One line for each group: different height, different slope, or the same?",
+  "summary": "A number and a grouping in one linear model: test the slopes, then the heights, find the equation of each line, and see what a logarithm repairs.",
+  "category": "Statistics",
+  "tags": [
+    "Linear regression",
+    "Interaction",
+    "Coefficients",
+    "Log transform"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lessons about linear regression and two-way ANOVA"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "core-statistics",
+    "title": "Core statistics, with every number checked",
+    "order": 9
+  },
+  "source": {
+    "title": "Core statistics: Linear regression with grouped data",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/corestats/materials/cs4_practical_linear-regression-grouped-data.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/CS4-treelight.csv",
+      "title": "Light by depth under two kinds of tree",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS4-treelight.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS4-treelight.csv",
+      "bytes": 621,
+      "sha256": "f13e39dc77551002f4b9bc17405d3df11a4b3719ea9fa6665179ab44666616c6"
+    },
+    {
+      "path": "data/CS4-clover.csv",
+      "title": "Clover yield by yarrow density on three farms",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS4-clover.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS4-clover.csv",
+      "bytes": 353,
+      "sha256": "00caebc9cdb3a68e8654bf488b727b82c3d14f3dbd6339696dc64b7cc424665d"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Lines with their own slopes",
+        "lm(\"y ~ x * group\", rows)",
+        "lm(y ~ x * group)",
+        "smf.ols(\"y ~ x * group\", rows)"
+      ],
+      [
+        "Parallel lines",
+        "lm(\"y ~ x + group\", rows)",
+        "lm(y ~ x + group)",
+        "smf.ols(\"y ~ x + group\", rows)"
+      ],
+      [
+        "Fitted values and residuals",
+        "lm_diagnostics(\"y ~ x + group\", rows)",
+        "broom::augment(model)",
+        "model.fittedvalues, model.resid"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "anova.csv",
+      "rows": "anova",
+      "what": "The three tables of the analysis of variance",
+      "columns": [
+        "df",
+        "sum_sq",
+        "mean_sq",
+        "f_value",
+        "p_value"
+      ]
+    },
+    {
+      "file": "coefficients.csv",
+      "rows": "coefficients",
+      "what": "Coefficients of the two models of the light",
+      "columns": [
+        "estimate",
+        "error",
+        "t",
+        "p"
+      ]
+    },
+    {
+      "file": "fitted.csv",
+      "rows": "fitted",
+      "what": "Fitted values of the first ten places, parallel lines",
+      "columns": [
+        "light",
+        "fitted",
+        "residual"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "trees.svg",
+      "what": "Light against depth",
+      "step": "How dark is it under the trees?",
+      "references": {
+        "ggplot2": "trees.svg",
+        "pandas-statsmodels": "trees.svg"
+      }
+    },
+    {
+      "file": "trees_lines.svg",
+      "what": "A line for each kind of tree",
+      "step": "How dark is it under the trees?",
+      "references": {
+        "ggplot2": "trees_lines.svg",
+        "pandas-statsmodels": "trees_lines.svg"
+      }
+    },
+    {
+      "file": "trees_parallel.svg",
+      "what": "The same with parallel lines",
+      "step": "Which two lines describe the trees?",
+      "references": {
+        "ggplot2": "trees_parallel.svg",
+        "pandas-statsmodels": "trees_parallel.svg"
+      }
+    },
+    {
+      "file": "trees_diagnostics.svg",
+      "what": "The four pictures for the parallel lines",
+      "step": "May the model be trusted?",
+      "references": {
+        "ggplot2": "trees_diagnostics.svg",
+        "pandas-statsmodels": "trees_diagnostics.svg"
+      }
+    },
+    {
+      "file": "clover_lines.svg",
+      "what": "Clover against yarrow on three farms",
+      "step": "Does yarrow drive out clover?",
+      "references": {
+        "ggplot2": "clover_lines.svg",
+        "pandas-statsmodels": "clover_lines.svg"
+      }
+    },
+    {
+      "file": "clover_diagnostics.svg",
+      "what": "The four pictures for the yield",
+      "step": "Does yarrow drive out clover?",
+      "references": {
+        "ggplot2": "clover_diagnostics.svg",
+        "pandas-statsmodels": "clover_diagnostics.svg"
+      }
+    },
+    {
+      "file": "clover_log_diagnostics.svg",
+      "what": "The same for the logarithm of the yield",
+      "step": "Does yarrow drive out clover?",
+      "references": {
+        "ggplot2": "clover_log_diagnostics.svg",
+        "pandas-statsmodels": "clover_log_diagnostics.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "df": "Degrees of freedom",
+    "sum_sq": "Sum of squares",
+    "mean_sq": "Mean square",
+    "f_value": "F",
+    "p_value": "p-value",
+    "estimate": "Estimate",
+    "error": "Standard error",
+    "t": "t",
+    "p": "p-value",
+    "id": "Place",
+    "species": "Trees",
+    "light": "Light (lux)",
+    "fitted": "Fitted",
+    "residual": "Residual",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "6651 and 3538 lux",
+      "0.352 and 0.935",
+      "farm B, yarrow 320, yield 1.8: 3.9 standard deviations from its line"
+    ]
+  }
+}

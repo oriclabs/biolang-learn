@@ -1,0 +1,111 @@
+# Two groupings at once: does the effect of one depend on the other?
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let dark = ["#1B9E77", "#D95F02", "#7570B3"]
+# The four pictures that tell whether a model may be trusted, as ggResidpanel's resid_panel() arranges them.
+let diagnose = |formula, rows, smooth, file| {
+    let d = lm_diagnostics(formula, rows)
+    let root = d.std_residual |> map(|r| sqrt(abs(r))) |> collect()
+    let q = normal_qq_data(d.residual)
+    let trend = |y| if smooth then {
+        let l = lowess(d.fitted, y)
+        [{geom: "line", data: table({x: l.x, y: l.y}), color: "red"}]
+    } else []
+    let panel = |points, title, xlabel, ylabel, layers| layered_plot(points, {x: "x", y: "y", title: title, xlabel: xlabel, ylabel: ylabel, layers: layers, format: "spec"})
+    let n = nrow(d)
+    save_svg(plot_grid([
+        panel(table({x: d.fitted, y: d.residual}), "Residual plot", "predicted values", "residuals", [{geom: "point"}, {geom: "hline", yintercept: 0, color: "blue"}] + trend(d.residual)),
+        panel(table({x: q.data["theoretical"], y: q.data["sample"]}), "Q-Q plot", "theoretical quantiles", "sample quantiles", [{geom: "point"}, {geom: "abline", intercept: q.line_intercept, slope: q.line_slope, color: "blue"}]),
+        panel(table({x: d.fitted, y: root}), "Location-scale plot", "predicted values", "root of |standardized residuals|", [{geom: "point"}] + trend(root)),
+        panel(table({x: range(1, n + 1), y: d.cook_distance, zero: range(0, n) |> map(|_| 0)}), "Cook's distance", "observation", "Cook's distance", [{geom: "segment", xend: "x", yend: "zero"}, {geom: "point"}])
+    ], {columns: 2, width: 640, height: 520, panel_labels: ["", "", "", ""]}), file)
+}
+let steps = |what, formula, rows| anova(formula, rows) |> mutate("term", |r| f"{what}: {replace(replace(r.term, "factor(", ""), ")", "")}")
+# The mean of each combination, as dots joined by lines: one line for each level of `by`.
+let meet = |rows, x, y, by, file| {
+    let cells = rows |> map(|r| {x: str(r[x]), y: r[y], by: str(r[by])}) |> collect()
+    let means = unique(cells |> map(|c| f"{c.x}|{c.by}") |> collect()) |> map(|key| {
+        let own = cells |> filter(|c| f"{c.x}|{c.by}" == key) |> collect()
+        {x: own[0].x, by: own[0].by, y: mean(own |> map(|c| c.y) |> collect())}
+    }) |> collect() |> sort_by(|m| m.x) |> table()
+    draw(means, {x: "x", y: "y", color_by: "by", palette: dark, xlabel: x, ylabel: y, legend_title: by, layers: [{geom: "point", size: 3}, {geom: "line", group: "by"}]}, file)
+}
+let boxes = |rows, x, y, file| draw(rows, {x: x, y: y, layers: [{geom: "boxplot"}]}, file)
+
+# Who gained weight?
+let exercise = read_csv("data/CS4-exercise.csv")
+boxes(exercise, "sex", "weight", "sex_box.svg")
+boxes(exercise, "exercise", "weight", "exercise_box.svg")
+draw(exercise, {x: "sex", y: "weight", fill_by: "exercise", palette: dark, layers: [{geom: "boxplot"}]}, "both_box.svg")
+
+# Do the lines run side by side?
+meet(exercise, "sex", "weight", "exercise", "sex_lines.svg")
+meet(exercise, "exercise", "weight", "sex", "exercise_lines.svg")
+
+# May the model be trusted?
+diagnose("weight ~ sex * exercise", exercise, false, "exercise_diagnostics.svg")
+
+# What does the table say?
+let weights = steps("exercise", "weight ~ sex * exercise", exercise)
+println(weights)
+let other_order = anova_two_way(exercise["weight"], exercise["sex"], exercise["exercise"], {type: 2, names: ["sex", "exercise"]}).table
+println(other_order)
+
+# How do plants answer to auxin?
+let auxin = read_csv("data/CS4-auxin.csv")
+boxes(auxin, "genotype", "plant_height", "auxin_box.svg")
+meet(auxin, "concentration", "plant_height", "genotype", "auxin_lines.svg")
+diagnose("plant_height ~ concentration * genotype", auxin, false, "auxin_diagnostics.svg")
+let heights = steps("auxin", "plant_height ~ concentration * genotype", auxin)
+println(heights)
+
+# What do tulips need, water or light?
+let tulips = read_csv("data/CS4-tulip.csv")
+meet(tulips, "shade", "blooms", "water", "tulip_lines.svg")
+diagnose("blooms ~ factor(water) * factor(shade)", tulips, false, "tulip_diagnostics.svg")
+let blooms = steps("tulips", "blooms ~ factor(water) * factor(shade)", tulips)
+println(blooms)
+write_csv(table([weights, heights, blooms] |> flat_map(|a| a |> collect())), "anova.csv")
+let means = exercise |> group_by("sex") |> summarize(|sex, own| {
+    sex: sex, control: mean(own |> filter(|r| r.exercise == "control") |> map(|r| r.weight) |> collect()), exercise: mean(own |> filter(|r| r.exercise != "control") |> map(|r| r.weight) |> collect())
+}) |> arrange("sex") |> mutate("loss", |r| r.control - r.exercise)
+write_csv(means, "means.csv")
+println(means)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["exercise: sum of squares, sex", weights["sum_sq"][0], "4510.1"],
+    ["exercise: F, sex", weights["f_value"][0], "366.911"],
+    ["exercise: sum of squares, exercise", weights["sum_sq"][1], "1311.970522"],
+    ["exercise: F, exercise", weights["f_value"][1], "106.733448"],
+    ["exercise: sum of squares, both", weights["sum_sq"][2], "404.434414"],
+    ["exercise: F, both", weights["f_value"][2], "32.902172"],
+    ["exercise: p, both", weights["p_value"][2], "4.889216e-08"],
+    ["exercise: sum of squares, rest", weights["sum_sq"][3], "1917.556353"],
+    ["exercise, type 2: sum of squares, sex", other_order["sum_sq"][0], "4636.450232"],
+    ["exercise, type 2: F, sex", other_order["f"][0], "377.191645"],
+    ["auxin: sum of squares, concentration", heights["sum_sq"][0], "4708.2"],
+    ["auxin: F, concentration", heights["f_value"][0], "316.333"],
+    ["auxin: F, genotype", heights["f_value"][1], "11.266"],
+    ["auxin: p, genotype", heights["p_value"][1], "0.0009033"],
+    ["auxin: sum of squares, both", heights["sum_sq"][2], "1034.894263"],
+    ["auxin: F, both", heights["f_value"][2], "69.531546"],
+    ["auxin: sum of squares, rest", heights["sum_sq"][3], "2001.872330"],
+    ["tulips: sum of squares, water", blooms["sum_sq"][0], "103626"],
+    ["tulips: F, water", blooms["f_value"][0], "22.0542"],
+    ["tulips: p, water", blooms["p_value"][0], "1.442e-05"],
+    ["tulips: F, shade", blooms["f_value"][1], "7.7417"],
+    ["tulips: p, shade", blooms["p_value"][1], "0.00375"],
+    ["tulips: F, both", blooms["f_value"][2], "4.3691"],
+    ["tulips: p, both", blooms["p_value"][2], "0.01211"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

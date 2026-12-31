@@ -1,0 +1,365 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "80d0b1b741ccaf96",
+      "seconds": 0.1,
+      "output": "Table: 4 rows x 6 cols\n term                 | df    | sum_sq             | mean_sq            | f_value            | p_value          \n <str>                | <int> | <dbl>              | <dbl>              | <dbl>              | <dbl>            \n ---------------------+-------+--------------------+--------------------+--------------------+------------------\n light: depth         | 1     | 30812909.521305427 | 30812909.521305427 | 107.81544187528004 | 2.861e-9         \n light: species       | 1     | 51029542.51092845  | 51029542.51092845  | 178.5541437008721  | 4.128e-11        \n light: depth:species | 1     | 218138.18813867867 | 218138.18813867867 | 0.7632731056371925 | 0.393214798630772\n light: Residuals     | 19    | 5430068.928178591  | 285793.10148308374 | nil                | nil              \n\nTable: 4 rows x 5 cols\n term                                 | estimate           | error              | t                   | p                    \n <str>                                | <dbl>              | <dbl>              | <dbl>               | <dbl>                \n -------------------------------------+--------------------+--------------------+---------------------+----------------------\n light, crossed: (Intercept)          | 7798.5655182161745 | 298.62281002026475 | 26.115103255799376  | 2.377e-16            \n light, crossed: depth                | -221.1256353634542 | 61.80188834104957  | -3.577975387146542  | 0.0020064905099298615\n light, crossed: speciesConifer       | -2784.58332760079  | 442.2742012067777  | -6.2960564283488605 | 4.816e-6             \n light, crossed: depth:speciesConifer | -71.03574648269961 | 81.3086908604248   | -0.8736550266765478 | 0.3932147986307707   \n\nconifers alone: 5014.0 -292.2 x depth\nTable: 3 rows x 5 cols\n term                         | estimate           | error              | t                   | p        \n <str>                        | <dbl>              | <dbl>              | <dbl>               | <dbl>    \n -----------------------------+--------------------+--------------------+---------------------+----------\n light, added: (Intercept)    | 7962.031622057013  | 231.35640532719637 | 34.414571797987136  | 2.832e-19\n light, added: depth          | -262.165554984061  | 39.921617391049324 | -6.567007353836323  | 2.129e-6 \n light, added: speciesConifer | -3113.026479183139 | 231.5859918871048  | -13.442205436590912 | 1.785e-11\n\nTable: 4 rows x 6 cols\n term                | df    | sum_sq             | mean_sq            | f_value              | p_value           \n <str>               | <int> | <dbl>              | <dbl>              | <dbl>                | <dbl>             \n --------------------+-------+--------------------+--------------------+----------------------+-------------------\n clover: yarrow      | 1     | 8538.315646584204  | 8538.315646584204  | 28.314323580324587   | 1.847e-5          \n clover: farm        | 2     | 3.8089177082938477 | 1.9044588541469238 | 0.006315468585809725 | 0.9937060829105697\n clover: yarrow:farm | 2     | 374.71874875179583 | 187.35937437589791 | 0.6213115292837202   | 0.5456587388341956\n clover: Residuals   | 24    | 7237.311353622376  | 301.55463973426566 | nil                  | nil               \n\nTable: 4 rows x 6 cols\n term                     | df    | sum_sq              | mean_sq             | f_value             | p_value            \n <str>                    | <int> | <dbl>               | <dbl>               | <dbl>               | <dbl>              \n -------------------------+-------+---------------------+---------------------+---------------------+--------------------\n clover, log: yarrow      | 1     | 10.681497702390464  | 10.681497702390464  | 27.323342593439715  | 2.34e-5            \n clover, log: farm        | 2     | 0.08622151270568779 | 0.04311075635284389 | 0.11027760320797023 | 0.8960366419610802 \n clover, log: yarrow:farm | 2     | 0.8397149145950493  | 0.41985745729752466 | 1.0739981850656952  | 0.35749824033900723\n clover, log: Residuals   | 24    | 9.382305403546114   | 0.39092939181442143 | nil                 | nil                \n\nTable: 27 rows x 4 cols\n number                         | computed            | printed       | agrees\n <str>                          | <dbl>               | <str>         | <bool>\n -------------------------------+---------------------+---------------+-------\n light: sum of squares, depth   | 30812909.521305427  | 30812910      | true  \n light: F, depth                | 107.81544187528004  | 107.8154      | true  \n light: p, depth                | 2.861e-9            | 2.861e-09     | true  \n light: sum of squares, species | 51029542.51092845   | 51029543      | true  \n light: F, species              | 178.5541437008721   | 178.5541      | true  \n light: F, both                 | 0.7632731056371925  | 0.7633        | true  \n light: p, both                 | 0.393214798630772   | 0.3932        | true  \n crossed: intercept             | 7798.5655182161745  | 7798.5655     | true  \n crossed: depth                 | -221.1256353634542  | -221.1256     | true  \n crossed: conifers              | -2784.58332760079   | -2784.5833    | true  \n crossed: depth for conifers    | -71.03574648269961  | -71.0357      | true  \n conifers alone: intercept      | 5013.982190615385   | 5014.0        | true  \n conifers alone: slope          | -292.16138184615386 | -292.2        | true  \n added: intercept               | 7962.031622057013   | 7962.0316     | true  \n added: depth                   | -262.165554984061   | -262.1656     | true  \n added: conifers                | -3113.026479183139  | -3113.0265    | true  \n added: standard error, depth   | 39.921617391049324  | 39.922        | true  \n added: first fitted value      | 4586.839587889813   | 4586.83958789 | true  \n added: last fitted value       | 6532.705016283912   | 6532.70501628 | true  \n clover: sum of squares, yarrow | 8538.315646584204   | 8538.3        | true  \n # 7 more rows\n27 of 27 as printed in the course",
+      "tables": "53bd58f1b9864ba6"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "a375e92c0c62c86e",
+      "seconds": 2.6,
+      "output": "Analysis of Variance Table\n\nResponse: light\n              Df   Sum Sq  Mean Sq  F value    Pr(>F)    \ndepth          1 30812910 30812910 107.8154 2.861e-09 ***\nspecies        1 51029543 51029543 178.5541 4.128e-11 ***\ndepth:species  1   218138   218138   0.7633    0.3932    \nResiduals     19  5430069   285793                       \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCall:\nlm(formula = light ~ depth * species, data = trees)\n\nResiduals:\n   Min     1Q Median     3Q    Max \n-819.9 -366.6 -161.3  377.1 1014.1 \n\nCoefficients:\n                     Estimate Std. Error t value Pr(>|t|)    \n(Intercept)           7798.57     298.62  26.115 2.38e-16 ***\ndepth                 -221.13      61.80  -3.578  0.00201 ** \nspeciesConifer       -2784.58     442.27  -6.296 4.82e-06 ***\ndepth:speciesConifer   -71.04      81.31  -0.874  0.39321    \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nResidual standard error: 534.6 on 19 degrees of freedom\nMultiple R-squared:  0.9379,\tAdjusted R-squared:  0.9281 \nF-statistic: 95.71 on 3 and 19 DF,  p-value: 1.195e-11\n\n(Intercept)       depth \n  5013.9822   -292.1614 \n\nCall:\nlm(formula = light ~ depth + species, data = trees)\n\nResiduals:\n   Min     1Q Median     3Q    Max \n-842.4 -351.3 -216.3  318.1 1091.2 \n\nCoefficients:\n               Estimate Std. Error t value Pr(>|t|)    \n(Intercept)     7962.03     231.36  34.415  < 2e-16 ***\ndepth           -262.17      39.92  -6.567 2.13e-06 ***\nspeciesConifer -3113.03     231.59 -13.442 1.78e-11 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nResidual standard error: 531.4 on 20 degrees of freedom\nMultiple R-squared:  0.9354,\tAdjusted R-squared:  0.929 \nF-statistic: 144.9 on 2 and 20 DF,  p-value: 1.257e-12\n\nAnalysis of Variance Table\n\nResponse: yield\n            Df Sum Sq Mean Sq F value    Pr(>F)    \nyarrow       1 8538.3  8538.3 28.3143 1.847e-05 ***\nfarm         2    3.8     1.9  0.0063    0.9937    \nyarrow:farm  2  374.7   187.4  0.6213    0.5457    \nResiduals   24 7237.3   301.6                      \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\nAnalysis of Variance Table\n\nResponse: log(yield)\n            Df  Sum Sq Mean Sq F value   Pr(>F)    \nyarrow       1 10.6815 10.6815 27.3233 2.34e-05 ***\nfarm         2  0.0862  0.0431  0.1103   0.8960    \nyarrow:farm  2  0.8397  0.4199  1.0740   0.3575    \nResiduals   24  9.3823  0.3909                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1",
+      "tables": "92ff232f2c7977ca"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "87b462e041e5bf28",
+      "seconds": 3.6,
+      "output": "term    df  ...     f_value       p_value\n0          light: depth   1.0  ...  107.815442  2.861164e-09\n1        light: species   1.0  ...  178.554144  4.128329e-11\n2  light: depth:species   1.0  ...    0.763273  3.932148e-01\n3      light: Residuals  19.0  ...         NaN           NaN\n\n[4 rows x 6 columns]\nIntercept    5013.982191\ndepth        -292.161382\ndtype: float64\n                            OLS Regression Results                            \n==============================================================================\nDep. Variable:                  light   R-squared:                       0.935\nModel:                            OLS   Adj. R-squared:                  0.929\nMethod:                 Least Squares   F-statistic:                     144.9\nDate:                Fri, 01 Jan 2027   Prob (F-statistic):           1.26e-12\nTime:                        03:14:41   Log-Likelihood:                -175.37\nNo. Observations:                  23   AIC:                             356.7\nDf Residuals:                      20   BIC:                             360.1\nDf Model:                           2                                         \nCovariance Type:            nonrobust                                         \n======================================================================================\n                         coef    std err          t      P>|t|      [0.025      0.975]\n--------------------------------------------------------------------------------------\nIntercept           7962.0316    231.356     34.415      0.000    7479.431    8444.633\nspecies[T.Conifer] -3113.0265    231.586    -13.442      0.000   -3596.106   -2629.947\ndepth               -262.1656     39.922     -6.567      0.000    -345.441    -178.891\n==============================================================================\nOmnibus:                        2.068   Durbin-Watson:                   2.272\nProb(Omnibus):                  0.356   Jarque-Bera (JB):                1.677\nSkew:                           0.633   Prob(JB):                        0.432\nKurtosis:                       2.618   Cond. No.                         13.9\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n                       term    df  ...     f_value       p_value\n0              light: depth   1.0  ...  107.815442  2.861164e-09\n1            light: species   1.0  ...  178.554144  4.128329e-11\n2      light: depth:species   1.0  ...    0.763273  3.932148e-01\n3          light: Residuals  19.0  ...         NaN           NaN\n0            clover: yarrow   1.0  ...   28.314324  1.847058e-05\n1              clover: farm   2.0  ...    0.006315  9.937061e-01\n2       clover: yarrow:farm   2.0  ...    0.621312  5.456587e-01\n3         clover: Residuals  24.0  ...         NaN           NaN\n0       clover, log: yarrow   1.0  ...   27.323343  2.340364e-05\n1         clover, log: farm   2.0  ...    0.110278  8.960366e-01\n2  clover, log: yarrow:farm   2.0  ...    1.073998  3.574982e-01\n3    clover, log: Residuals  24.0  ...         NaN           NaN\n\n[12 rows x 6 columns]",
+      "tables": "a55e6b173c1e4bc0"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 2.058145309609259e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 2.6477181847577443e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 3.011377900281613e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 3.4160876594234246e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 6.997399967841496e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 1.149710396936446e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 1.081988640297492e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 1.049965140069008e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "light",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "fitted",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 8.286561040148147e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "residual",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 3.187202326607978e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 5.679915851158059e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 5.679915851158059e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 4.363666228086157e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 4.94104062171471e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 6.853738429674493e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 5.339533682716532e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 1.3652920380334121e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 7.781004299061893e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "light",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "fitted",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.009506860192249e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fitted.csv",
+        "column": "residual",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 9.791413762691243e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "trees.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/trees.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-trees.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-trees.svg"
+      }
+    },
+    "trees_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/trees_lines.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-trees_lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-trees_lines.svg"
+      }
+    },
+    "trees_parallel.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/trees_parallel.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-trees_parallel.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-trees_parallel.svg"
+      }
+    },
+    "trees_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/trees_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-trees_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-trees_diagnostics.svg"
+      }
+    },
+    "clover_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clover_lines.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-clover_lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-clover_lines.svg"
+      }
+    },
+    "clover_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clover_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-clover_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-clover_diagnostics.svg"
+      }
+    },
+    "clover_log_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/clover_log_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-clover_log_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-clover_log_diagnostics.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "47c18e892646d2f9"
+  },
+  "problems": []
+}
