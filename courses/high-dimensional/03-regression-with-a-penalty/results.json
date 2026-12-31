@@ -1,0 +1,149 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "e9ac11871b1d681c",
+      "seconds": 1.1,
+      "output": "mean squared error: 1.32 for the 25 samples of the fit, 223.4 for 12 new ones\nridge with lambda 4.98: mean squared error 46.8 for the new samples\nTable: 7 rows x 4 cols\n lambda             | terms | explained            | intercept         \n <dbl>              | <int> | <dbl>                | <dbl>             \n -------------------+-------+----------------------+-------------------\n 7.647848136005525  | 0     | 0.0                  | 32.5945945945946  \n 7.300241635008158  | 1     | 0.045077988910257716 | 32.21915335047622 \n 5.2713650634459945 | 4     | 0.32013641931663694  | 41.557863874411595\n 2.281848098509896  | 17    | 0.8162785032893274   | 42.07354601639955 \n 2.1781345807693624 | 17    | 0.8307828715105373   | 41.97862340551791 \n 2.079135002475166  | 17    | 0.8439987116346891   | 41.888015173798564\n 1.9846351078042677 | 17    | 0.8560404929465929   | 41.80152522605007 \n\nleast error at lambda 0.323, the simplest model as good at 1.808\nTable: 8 rows x 2 cols\n term        | coefficient        \n <str>       | <dbl>              \n ------------+--------------------\n cg22736354  | 11.912175819326842 \n cg24969251  | 7.782931377950406  \n cg17962089  | 6.840882090114651  \n cg03762081  | -6.638810739882442 \n cg22449114  | 6.257288220013096  \n cg19761273  | -4.780845332075842 \n cg24771684  | 4.142348113088521  \n (Intercept) | -2.6386660184929056\n\nTable: 1 rows x 2 cols\n term        | coefficient        \n <str>       | <dbl>              \n ------------+--------------------\n (Intercept) | -1.4552872326068422\n\nTable: 15 rows x 3 cols\n number                | computed            | printed      \n <str>                 | <dbl>               | <str>        \n ----------------------+---------------------+--------------\n ridge, 12 new samples | 46.792399156756986  | 46.76802     \n sites in the lasso    | 35                  | 44           \n intercept             | -8.973542686563235  | -8.4133296328\n cg22736354            | 12.482264389264506  | 12.0507794749\n cg24969251            | 8.8616740873849     | 8.3024629942 \n cg03762081            | -6.725399961751927  | -6.5228858163\n cg22449114            | 6.52773716908476    | 6.4255580409 \n cg17962089            | 6.062580089305268   | 6.3065284096 \n cg19761273            | -5.441551285414491  | -5.2538055304\n cg24771684            | 4.498544582717107   | 4.5743800395 \n cg12851161            | -3.1691890533875133 | -3.3033355652\n cg13131095            | 3.2106174962383482  | 2.8860222552 \n cg04080666            | 1.9199633671062328  | 2.4889065761 \n cg06717750            | 2.6541709635004875  | 2.3401693309 \n cg17410295            | -2.3256667064533385 | -2.3008028295\n\nTable: 4 rows x 4 cols\n number                                | computed            | printed   | agrees\n <str>                                 | <dbl>               | <str>     | <bool>\n --------------------------------------+---------------------+-----------+-------\n ordinary model, 25 samples of the fit | 1.3196283062108827  | 1.319628  | true  \n ordinary model, 12 new samples        | 223.35707873625205  | 223.3571  | true  \n smoking: the intercept                | -1.4552872326068422 | -1.455287 | true  \n smokers                               | 7                   | 7         | true  \n\n4 of 4 as printed in the course",
+      "tables": "95fcbb24c6a48f71"
+    },
+    "high-dimensional": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "5.0",
+      "system": "win32 x64",
+      "inputs": "94a77321719b5c12",
+      "seconds": 5.3,
+      "output": "[1]   1.319628 223.357079\n                s80 \n 4.984452 46.792397 \n[1] 0.3234461 1.8083256\n                     model    lambda sites\n1       lasso, least error 0.3234461    32\n2          lasso, simplest 1.8083256    19\n3 elastic net, least error 0.2672966    52\n4    elastic net, simplest 2.3795150    39\n                   term coefficient\n(Intercept) (Intercept)   -1.455287\n            search sites      goal\n1 glmnet's own end    44 2.8791664\n2        finer end    35 2.8783570",
+      "tables": "d528b2f371467b45"
+    }
+  },
+  "comparisons": {
+    "high-dimensional": [
+      {
+        "table": "errors.csv",
+        "column": "error",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.3615520610583801e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "guesses.csv",
+        "column": "age",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "guesses.csv",
+        "column": "said",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 1.181344632676417e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "penalties.csv",
+        "column": "lambda",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.775730891604333e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "penalties.csv",
+        "column": "sites",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "sites.csv",
+        "column": "coefficient",
+        "rows": 33,
+        "same": 32,
+        "share": 0.9696969696969697,
+        "typical": 0.000044609590966472765,
+        "worst": {
+          "row": "cg23878422",
+          "ours": 0.11221789714157515,
+          "theirs": 0.112090130730618
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      }
+    ]
+  },
+  "figures": {
+    "guesses.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/guesses.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-guesses.svg"
+      }
+    },
+    "ridge.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ridge.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-ridge.svg"
+      }
+    },
+    "lasso.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lasso.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-lasso.svg"
+      }
+    },
+    "cv.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cv.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-cv.svg"
+      }
+    },
+    "elastic.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/elastic.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-elastic.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "87975b2a27c7aead"
+  },
+  "problems": []
+}

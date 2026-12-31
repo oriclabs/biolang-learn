@@ -1,0 +1,205 @@
+{
+  "schema": 3,
+  "id": "high-dimensional-more-columns-than-rows",
+  "type": "lesson",
+  "title": "More columns than rows",
+  "summary": "Why like measurements disturb each other, and why a model with as many columns as samples explains everything and nothing.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Regression",
+    "High-dimensional data"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "Knowing what a correlation and a straight-line fit are"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "high-dimensional",
+    "title": "High-dimensional statistics",
+    "order": 1
+  },
+  "source": {
+    "title": "High dimensional statistics with R",
+    "authors": "Alan O'Callaghan, Gail Robertson, Megan Llewellyn, Hannes Becher, Alison Meynert, Catalina Vallejos and Ailith Ewing",
+    "url": "https://carpentries-incubator.github.io/high-dimensional-stats-r/01-introduction-to-high-dimensional-data.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows a chapter of the course: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/prostate.rds",
+      "title": "Measurements of 97 men before an operation for prostate cancer",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/prostate.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 3115,
+      "sha256": "b696fafb4827d1befbea6e7aa333d819540295f1477ee8b589c8490d8c2bda94"
+    },
+    {
+      "path": "data/methylation.rds",
+      "title": "Methylation of 5,000 sites in 37 samples of blood cells",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/methylation.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 1487521,
+      "sha256": "5380c2c22d6535a2a76b263e2802a386da3938d7e909335e2e846c7bcbce606b"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "high-dimensional",
+      "name": "R",
+      "tool": "the packages of the course and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Correlations",
+        "cor_matrix(matrix)",
+        "cor(table)"
+      ],
+      [
+        "Fit a line",
+        "lm(\"y ~ a + b\", table)",
+        "lm(y ~ a + b)"
+      ],
+      [
+        "Pairs of plots",
+        "plot(table, {type: \"pairs\"})",
+        "pairs(table)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "correlations.csv",
+      "rows": "variables",
+      "what": "Correlation of each pair of measurements",
+      "columns": [
+        "lcavol",
+        "lweight",
+        "age",
+        "lbph",
+        "svi",
+        "lcp",
+        "gleason",
+        "pgg45",
+        "lpsa"
+      ]
+    },
+    {
+      "file": "models.csv",
+      "rows": "terms",
+      "what": "Two like measurements, alone and together",
+      "columns": [
+        "estimate",
+        "std_error",
+        "t",
+        "p"
+      ]
+    },
+    {
+      "file": "share.csv",
+      "rows": "models",
+      "what": "R squared of age as sites are added",
+      "columns": [
+        "r_squared",
+        "adjusted"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pairs.svg",
+      "what": "Seven measurements, each against each",
+      "step": "Which measurements go together?",
+      "references": {
+        "high-dimensional": "pairs.png"
+      }
+    },
+    {
+      "file": "share.svg",
+      "what": "R squared of age as sites are added",
+      "step": "What if there are more columns than samples?",
+      "references": {
+        "high-dimensional": "share.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "variable": "Measurement",
+    "lcavol": "lcavol",
+    "lweight": "lweight",
+    "age": "age",
+    "lbph": "lbph",
+    "svi": "svi",
+    "lcp": "lcp",
+    "gleason": "gleason",
+    "pgg45": "pgg45",
+    "lpsa": "lpsa",
+    "term": "Term",
+    "estimate": "Slope",
+    "std_error": "Standard error",
+    "t": "t",
+    "p": "p-value",
+    "sites": "Sites",
+    "r_squared": "R squared",
+    "adjusted": "Adjusted R squared",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "lpsa, r = 0.73",
+      "8.5 percent",
+      "36, one fewer than there are samples"
+    ]
+  }
+}

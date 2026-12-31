@@ -1,0 +1,13 @@
+# The answers to the exercises.
+let patients = read_rds("data/prostate.rds")
+
+# 1. Which measurement goes most closely with lcavol?
+let names = colnames(patients) |> filter(|n| n != "lcavol") |> collect()
+let by = names |> map(|n| {name: n, r: cor(patients["lcavol"], patients[n]), order: 0 - abs(cor(patients["lcavol"], patients[n]))}) |> collect() |> table() |> arrange("order")
+println(f"1. {by[0].name}, r = {by[0].r:.2f}")
+
+# 2. How much of the age do gleason and pgg45 explain together?
+println(f"2. {100 * lm("age ~ gleason + pgg45", patients).r_squared:.1f} percent")
+
+# 3. With 37 samples, how many sites fit any age perfectly?
+println("3. 36, one fewer than there are samples")

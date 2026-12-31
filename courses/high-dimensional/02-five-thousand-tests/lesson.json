@@ -1,0 +1,221 @@
+{
+  "schema": 3,
+  "id": "high-dimensional-five-thousand-tests",
+  "type": "lesson",
+  "title": "Five thousand tests at once",
+  "summary": "Which sites of the DNA change with age, what chance alone gives, and what the kind of blood cell has to do with it.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Many tests",
+    "Methylation"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson More columns than rows"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "high-dimensional",
+    "title": "High-dimensional statistics",
+    "order": 2
+  },
+  "source": {
+    "title": "High dimensional statistics with R",
+    "authors": "Alan O'Callaghan, Gail Robertson, Megan Llewellyn, Hannes Becher, Alison Meynert, Catalina Vallejos and Ailith Ewing",
+    "url": "https://carpentries-incubator.github.io/high-dimensional-stats-r/02-high-dimensional-regression.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows a chapter of the course: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the course prints. The step about the kind of cell is ours."
+  },
+  "datasets": [
+    {
+      "path": "data/methylation.rds",
+      "title": "Methylation of 5,000 sites in 37 samples of blood cells",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/methylation.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 1487521,
+      "sha256": "5380c2c22d6535a2a76b263e2802a386da3938d7e909335e2e846c7bcbce606b"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "high-dimensional",
+      "name": "R",
+      "tool": "the packages of the course and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Test all sites",
+        "gene_lm_test(gene_lm_fit(sites, design), \"x\")",
+        "eBayes(lmFit(sites, design))"
+      ],
+      [
+        "Adjust p-values",
+        "p_adjust(p, \"BH\")",
+        "p.adjust(p, \"BH\")"
+      ],
+      [
+        "A design",
+        "model_matrix(info, \"~ age + kind\")",
+        "model.matrix(~ age + kind)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "top.csv",
+      "rows": "sites",
+      "what": "The 20 sites with the smallest p-values for age",
+      "columns": [
+        "log2fc",
+        "mean",
+        "stat",
+        "pvalue",
+        "padj"
+      ]
+    },
+    {
+      "file": "found.csv",
+      "rows": "questions",
+      "what": "Sites below 0.05",
+      "columns": [
+        "raw",
+        "bonferroni",
+        "bh"
+      ]
+    },
+    {
+      "file": "kinds.csv",
+      "rows": "kinds",
+      "what": "Samples and mean age of each kind of cell",
+      "columns": [
+        "samples",
+        "age"
+      ]
+    },
+    {
+      "file": "compared.csv",
+      "rows": "questions",
+      "what": "Sites below 0.05 when the kind of cell is known",
+      "columns": [
+        "raw",
+        "bonferroni",
+        "bh"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "site.svg",
+      "what": "The first site and age",
+      "step": "Does one site change with age?",
+      "references": {
+        "high-dimensional": "site.svg"
+      }
+    },
+    {
+      "file": "age.svg",
+      "what": "All sites and age",
+      "step": "What about all sites?",
+      "references": {
+        "high-dimensional": "age.png"
+      }
+    },
+    {
+      "file": "smoking.svg",
+      "what": "All sites and smoking",
+      "step": "Do smokers differ?",
+      "references": {
+        "high-dimensional": "smoking.png"
+      }
+    },
+    {
+      "file": "chance.svg",
+      "what": "All sites and the ages of others",
+      "step": "What does chance alone give?",
+      "references": {
+        "high-dimensional": "chance.png"
+      }
+    },
+    {
+      "file": "adjusted.svg",
+      "what": "What each method makes of a p-value",
+      "step": "Which p-values can we believe?",
+      "references": {
+        "high-dimensional": "adjusted.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "site": "Site",
+    "log2fc": "Change in a year",
+    "mean": "Mean",
+    "stat": "t",
+    "pvalue": "p-value",
+    "padj": "Adjusted p-value",
+    "tested": "Tested",
+    "raw": "Not adjusted",
+    "bonferroni": "Bonferroni",
+    "bh": "Benjamini-Hochberg",
+    "kind": "Kind of cell",
+    "samples": "Samples",
+    "age": "Mean age",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "12 of 44",
+      "250",
+      "0.78"
+    ]
+  }
+}

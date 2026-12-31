@@ -1,0 +1,183 @@
+{
+  "schema": 3,
+  "id": "high-dimensional-factor-analysis",
+  "type": "lesson",
+  "title": "Factor analysis",
+  "summary": "Two hidden causes behind five measurements of prostate cancer, and a test of whether two are enough.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Factor analysis"
+  ],
+  "level": "Intermediate",
+  "minutes": 30,
+  "needs": [
+    "The lesson Principal components"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "high-dimensional",
+    "title": "High-dimensional statistics",
+    "order": 5
+  },
+  "source": {
+    "title": "High dimensional statistics with R",
+    "authors": "Alan O'Callaghan, Gail Robertson, Megan Llewellyn, Hannes Becher, Alison Meynert, Catalina Vallejos and Ailith Ewing",
+    "url": "https://carpentries-incubator.github.io/high-dimensional-stats-r/05-factor-analysis.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows a chapter of the course: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and the numbers are compared with those the course prints. The loadings of two factors come from a search that ends earlier there, and we show both."
+  },
+  "datasets": [
+    {
+      "path": "data/prostate.rds",
+      "title": "Measurements of 97 men before an operation for prostate cancer",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/prostate.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 3115,
+      "sha256": "b696fafb4827d1befbea6e7aa333d819540295f1477ee8b589c8490d8c2bda94"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "high-dimensional",
+      "name": "R",
+      "tool": "the packages of the course and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Factor analysis",
+        "factor_analysis(table, 2)",
+        "factanal(table, 2)"
+      ],
+      [
+        "Without turning",
+        "{rotation: \"none\"}",
+        "rotation = \"none\""
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "loadings.csv",
+      "rows": "variables",
+      "what": "Loadings of two factors",
+      "columns": [
+        "factor1",
+        "factor2",
+        "communality",
+        "uniqueness"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "models",
+      "what": "Are so many factors enough?",
+      "columns": [
+        "chi2",
+        "df",
+        "p",
+        "cumulative"
+      ]
+    },
+    {
+      "file": "pairs.csv",
+      "rows": "pairs",
+      "what": "Correlations and what two factors make of them",
+      "columns": [
+        "observed",
+        "explained"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "numbers",
+      "what": "Numbers that depend on when the search ends",
+      "columns": [
+        "computed",
+        "printed"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "loadings.svg",
+      "what": "Loadings of the five measurements",
+      "step": "What do the factors stand for?",
+      "references": {
+        "high-dimensional": "loadings.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "variable": "Measurement",
+    "factor1": "Factor 1",
+    "factor2": "Factor 2",
+    "communality": "Explained",
+    "uniqueness": "Not explained",
+    "factors": "Factors",
+    "chi2": "Chi-square",
+    "df": "Degrees of freedom",
+    "p": "p-value",
+    "cumulative": "Share of the variance",
+    "pair": "Pair",
+    "observed": "Observed",
+    "explained": "Explained",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "lbph",
+      "no",
+      "3"
+    ]
+  }
+}

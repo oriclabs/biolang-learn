@@ -1,0 +1,85 @@
+# Factor analysis: a few hidden causes behind many measurements.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# Is one hidden factor enough?
+let patients = read_rds("data/prostate.rds") |> select("lcavol", "lweight", "lbph", "lcp", "lpsa")
+let one = factor_analysis(patients, 1)
+println(one.loadings)
+println(f"chi-square {one.chi2:.2f} on {one.df} degrees of freedom, p {one.p_value:.2e}")
+
+# Are two enough?
+let two = factor_analysis(patients, 2)
+println(two.loadings)
+println(two.factors)
+println(f"chi-square {two.chi2:.2f} on {two.df} degree of freedom, p {two.p_value:.3f}")
+write_csv(two.loadings, "loadings.csv")
+let tests = table([
+    {factors: 1, chi2: one.chi2, df: one.df, p: one.p_value, cumulative: one.factors.cumulative[0]},
+    {factors: 2, chi2: two.chi2, df: two.df, p: two.p_value, cumulative: two.factors.cumulative[1]}
+])
+write_csv(tests, "tests.csv")
+println(try { factor_analysis(patients, 3) } catch e { e })
+
+# What do the factors stand for?
+draw(two.loadings, {x: "factor1", y: "factor2", xlabel: "Factor 1", ylabel: "Factor 2", height: 400, layers: [
+    {geom: "hline", yintercept: 0, color: "#999999"}, {geom: "vline", xintercept: 0, color: "#999999"}, {geom: "point"}, {geom: "text", label: "variable", nudge: [0, 0.06], color: "#2a78d6"}
+]}, "loadings.svg")
+
+# How well do two factors explain the correlations?
+let names = two.loadings.variable
+let r = cor_matrix(matrix_from_table(patients, names))
+let pairs = range(0, 5) |> flat_map(|i| range(0, i) |> map(|j| {
+    let a = two.loadings[i]
+    let b = two.loadings[j]
+    {pair: f"{names[j]} and {names[i]}", observed: row(r, i)[j], explained: a.factor1 * b.factor1 + a.factor2 * b.factor2}
+}) |> collect()) |> collect() |> table()
+println(pairs)
+write_csv(pairs, "pairs.csv")
+let of = |f, name| (f.loadings |> filter(|r| r.variable == name) |> collect())[0]
+let close = table([
+    {number: "lcavol: explained", computed: of(two, "lcavol").communality, printed: "0.8793780"},
+    {number: "lcavol: factor 1", computed: of(two, "lcavol").factor1, printed: "0.936"},
+    {number: "lweight: explained", computed: of(two, "lweight").communality, printed: "0.5782317"},
+    {number: "lweight: factor 1", computed: of(two, "lweight").factor1, printed: "0.165"},
+    {number: "lweight: factor 2", computed: of(two, "lweight").factor2, printed: "0.742"},
+    {number: "lbph: explained", computed: of(two, "lbph").communality, printed: "0.3438669"},
+    {number: "lbph: factor 2", computed: of(two, "lbph").factor2, printed: "0.586"},
+    {number: "lcp: explained", computed: of(two, "lcp").communality, printed: "0.5223639"},
+    {number: "lcp: factor 1", computed: of(two, "lcp").factor1, printed: "0.722"},
+    {number: "lpsa: explained", computed: of(two, "lpsa").communality, printed: "0.6832788"},
+    {number: "lpsa: factor 1", computed: of(two, "lpsa").factor1, printed: "0.768"},
+    {number: "lpsa: factor 2", computed: of(two, "lpsa").factor2, printed: "0.307"}
+])
+println(close |> mutate("apart", |r| abs(r.computed - float(r.printed))) |> arrange("apart"))
+write_csv(close, "close.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["one factor, lcavol: loading", of(one, "lcavol").factor1, "0.923"],
+    ["one factor, lcavol: own share", of(one, "lcavol").uniqueness, "0.149"],
+    ["one factor, lweight: loading", of(one, "lweight").factor1, "0.253"],
+    ["one factor, lweight: own share", of(one, "lweight").uniqueness, "0.936"],
+    ["one factor, lcp: loading", of(one, "lcp").factor1, "0.718"],
+    ["one factor, lcp: own share", of(one, "lcp").uniqueness, "0.485"],
+    ["one factor, lpsa: loading", of(one, "lpsa").factor1, "0.799"],
+    ["one factor, lpsa: own share", of(one, "lpsa").uniqueness, "0.362"],
+    ["one factor: chi-square", one.chi2, "29.81"],
+    ["one factor: degrees of freedom", one.df, "5"],
+    ["one factor: p", one.p_value, "1.61e-05"],
+    ["two factors: chi-square", two.chi2, "0.02"],
+    ["two factors: degrees of freedom", two.df, "1"],
+    ["two factors: p", two.p_value, "0.878"],
+    ["one factor: proportion", one.factors.proportion[0], "0.415"],
+    ["two factors: cumulative", two.factors.cumulative[1], "0.601"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

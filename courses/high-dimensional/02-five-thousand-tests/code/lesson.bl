@@ -1,0 +1,122 @@
+# Five thousand tests at once: which sites of the DNA change with age?
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# Does one site change with age?
+let study = read_rds("data/methylation.rds")
+# 5,000 sites in rows, 37 samples in columns.
+let sites = study.assays.data.listData[0]
+let samples = study.colData.listData |> table()
+let age = samples["Age"]
+let first_site = table({age: age, level: row(sites, 0)})
+let one = lm("level ~ age", first_site)
+println(f"{study.NAMES[0]}: {one.coefficients[1]:.5f} for each year, t {one.t_values[1]:.3f}, p {one.p_values[1]:.3f}")
+draw(first_site, {x: "age", y: "level", layers: [{geom: "point"}, {geom: "abline", intercept: one.coefficients[0], slope: one.coefficients[1]}]}, "site.svg")
+
+# What about all sites?
+let test_all = |values| {
+    let info = table({x: values})
+    gene_lm_test(gene_lm_fit(sites, model_matrix(info, "~ x")), "x").results
+}
+let by_age = test_all(age)
+let top = by_age |> arrange("pvalue")
+println(top |> take(6))
+write_csv(top |> take(20) |> mutate("site", |r| r.gene) |> select("site", "log2fc", "mean", "stat", "pvalue", "padj"), "top.csv")
+let volcano = |results, file| draw(results |> mutate("height", |r| 0 - log10(r.pvalue)), {x: "log2fc", y: "height", xlabel: "change for each unit", ylabel: "-log10 p", layers: [
+    {geom: "point", alpha: 0.4}, {geom: "hline", yintercept: 0 - log10(0.05), linetype: "dashed", color: "#e34948"}
+]}, file)
+volcano(by_age, "age.svg")
+
+# Do smokers differ?
+let smokes = samples["smoker"] |> map(|s| if s == "Yes" then 1 else 0) |> collect()
+println(f"{sum(smokes)} smokers of {len(smokes)}")
+let by_smoking = test_all(smokes)
+volcano(by_smoking, "smoking.svg")
+
+# What does chance alone give?
+# Each sample gets the age of the one 11 places further on.
+let shuffled = range(0, 37) |> map(|i| age[(i + 11) % 37]) |> collect()
+let by_chance = test_all(shuffled)
+volcano(by_chance, "chance.svg")
+
+# Which p-values can we believe?
+let count = |p| count_if(p, |x| x < 0.05)
+let found = [["age", by_age], ["smoking", by_smoking], ["shuffled age", by_chance]] |> map(|k| {
+    let p = k[1]["pvalue"] |> collect()
+    {tested: k[0], raw: count(p), bonferroni: count(p_adjust(p, "bonferroni")), bh: count(p_adjust(p, "BH"))}
+}) |> collect() |> table()
+println(found)
+write_csv(found, "found.csv")
+let raw = top["pvalue"] |> collect()
+let both = ["Bonferroni", "Benjamini-Hochberg"] |> map(|n| table({p: raw, adjusted: p_adjust(raw, if n == "Bonferroni" then "bonferroni" else "BH")}) |> mutate("method", |r| n)) |> collect()
+let adjusted = concat(both[0], both[1])
+draw(adjusted, {x: "p", y: "adjusted", x_scale: "log10", y_scale: "log10", color_by: "method", xlabel: "p-value", ylabel: "adjusted p-value", palette: ["#e34948", "#2a78d6"], width: 600, layers: [
+    {geom: "line", group: "method"}, {geom: "hline", yintercept: 0.05, linetype: "dashed"}
+]}, "adjusted.svg")
+
+# Could it be the kind of cell?
+# The kind of cell in each sample, from the record of the data at GEO, GSE110554.
+let kinds = split("Neu NK Neu Bcell NK NK CD4T Bcell Neu CD8T CD8T Mono CD4T CD4T Mono CD8T Neu Mono CD8T Mono CD8T Bcell Mono CD8T CD4T Bcell CD4T Neu Bcell NK Mono NK Bcell CD4T Neu CD4T NK", " ")
+let kind_info = table({age: age, kind: kinds})
+let of_kind = unique(kinds) |> sort() |> map(|k| {kind: k, samples: count_if(kinds, |x| x == k), age: mean((kind_info |> filter(|r| r.kind == k) |> collect()).age)}) |> collect() |> table()
+println(of_kind)
+write_csv(of_kind, "kinds.csv")
+let differ = range(0, nrow(sites)) |> map(|i| anova(unique(kinds) |> map(|k| range(0, 37) |> filter(|j| kinds[j] == k) |> map(|j| row(sites, i)[j]) |> collect()) |> collect()).p_value) |> collect()
+let same_kind = gene_lm_test(gene_lm_fit(sites, model_matrix(kind_info, "~ age + kind")), "age").results
+let p_kind = same_kind["pvalue"] |> collect()
+let compared = table([
+    {tested: "kind of cell", raw: count(differ), bonferroni: count(p_adjust(differ, "bonferroni")), bh: count(p_adjust(differ, "BH"))},
+    {tested: "age, within a kind", raw: count(p_kind), bonferroni: count(p_adjust(p_kind, "bonferroni")), bh: count(p_adjust(p_kind, "BH"))}
+])
+println(compared)
+write_csv(compared, "compared.csv")
+let first = |t, name| (t |> take(20) |> filter(|r| r.gene == name) |> collect())[0]
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["intercept of the first site", one.coefficients[0], "0.902334"],
+    ["slope of the first site", one.coefficients[1], "0.008911"],
+    ["its error", one.std_errors[1], "0.0100"],
+    ["its t", one.t_values[1], "0.888"],
+    ["its p", one.p_values[1], "0.381"],
+    ["cg08446924: slope", first(top, "cg08446924").log2fc, "-0.02571353"],
+    ["cg08446924: mean", first(top, "cg08446924").mean, "-0.4185868"],
+    ["cg08446924: t", first(top, "cg08446924").stat, "-6.039068"],
+    ["cg08446924: p", first(top, "cg08446924").pvalue, "5.595675e-07"],
+    ["cg08446924: adjusted p", first(top, "cg08446924").padj, "0.002797837"],
+    ["cg06493994: slope", first(top, "cg06493994").log2fc, "0.01550941"],
+    ["cg06493994: mean", first(top, "cg06493994").mean, "-2.1057877"],
+    ["cg06493994: t", first(top, "cg06493994").stat, "5.593988"],
+    ["cg06493994: p", first(top, "cg06493994").pvalue, "2.239813e-06"],
+    ["cg06493994: adjusted p", first(top, "cg06493994").padj, "0.005599533"],
+    ["cg17661642: slope", first(top, "cg17661642").log2fc, "0.02266668"],
+    ["cg17661642: mean", first(top, "cg17661642").mean, "-2.0527722"],
+    ["cg17661642: t", first(top, "cg17661642").stat, "5.358739"],
+    ["cg17661642: p", first(top, "cg17661642").pvalue, "4.658336e-06"],
+    ["cg17661642: adjusted p", first(top, "cg17661642").padj, "0.006048733"],
+    ["cg05168977: slope", first(top, "cg05168977").log2fc, "0.02276336"],
+    ["cg05168977: mean", first(top, "cg05168977").mean, "-2.2918472"],
+    ["cg05168977: t", first(top, "cg05168977").stat, "5.346500"],
+    ["cg05168977: p", first(top, "cg05168977").pvalue, "4.838987e-06"],
+    ["cg05168977: adjusted p", first(top, "cg05168977").padj, "0.006048733"],
+    ["cg24549277: slope", first(top, "cg24549277").log2fc, "0.01975577"],
+    ["cg24549277: mean", first(top, "cg24549277").mean, "-1.7466088"],
+    ["cg24549277: t", first(top, "cg24549277").stat, "4.939242"],
+    ["cg24549277: p", first(top, "cg24549277").pvalue, "1.708355e-05"],
+    ["cg24549277: adjusted p", first(top, "cg24549277").padj, "0.011508818"],
+    ["cg04436528: slope", first(top, "cg04436528").log2fc, "-0.01943612"],
+    ["cg04436528: mean", first(top, "cg04436528").mean, "0.7033503"],
+    ["cg04436528: t", first(top, "cg04436528").stat, "-4.917179"],
+    ["cg04436528: p", first(top, "cg04436528").pvalue, "1.828563e-05"],
+    ["cg04436528: adjusted p", first(top, "cg04436528").padj, "0.011508818"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

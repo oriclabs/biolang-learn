@@ -1,0 +1,87 @@
+# More columns than rows: what changes when we measure many things in few samples.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# Which measurements go together?
+let patients = read_rds("data/prostate.rds")
+println(patients |> take(3))
+let names = colnames(patients)
+let together = cor_matrix(matrix_from_table(patients, names))
+let between = |a, b| row(together, index_of(names, a))[index_of(names, b)]
+let correlations = names |> map(|a| {
+    let r = {variable: a}
+    for b in names { r[b] = between(a, b) }
+    r
+}) |> collect() |> table()
+println(correlations)
+write_csv(correlations, "correlations.csv")
+save_svg(plot(patients |> select("lcavol", "lweight", "age", "lcp", "gleason", "pgg45", "lpsa"), {type: "pairs", width: 760, height: 760, title: ""}), "pairs.svg")
+
+# Which of two like measurements counts?
+let fits = ["age ~ gleason", "age ~ pgg45", "age ~ gleason + pgg45"] |> map(|f| lm(f, patients)) |> collect()
+let titles = ["alone", "alone", "both"]
+let models = range(0, 3) |> flat_map(|k| range(1, len(fits[k].terms)) |> map(|i| {
+    term: f"{fits[k].terms[i]}, {titles[k]}", estimate: fits[k].coefficients[i], std_error: fits[k].std_errors[i], t: fits[k].t_values[i], p: fits[k].p_values[i]
+}) |> collect()) |> collect() |> table()
+println(models)
+write_csv(models, "models.csv")
+
+# What if there are more columns than samples?
+let study = read_rds("data/methylation.rds")
+# 5,000 sites in rows, 37 samples in columns.
+let sites = study.assays.data.listData[0]
+let samples = study.colData.listData |> table()
+let age = samples["Age"]
+println(f"{ncol(sites)} samples, {nrow(sites)} sites")
+let columns = range(0, 36) |> map(|i| f"site{i + 1}") |> collect()
+let wide = {age: age}
+for i in range(0, 36) { wide[columns[i]] = row(sites, i) }
+let wide_table = table(wide)
+let share = [1, 5, 10, 15, 20, 25, 30, 35] |> map(|k| {
+    let m = lm("age ~ " + join(columns |> take(k), " + "), wide_table)
+    {sites: k, r_squared: m.r_squared, adjusted: m.adj_r_squared}
+}) |> collect() |> table()
+println(share)
+write_csv(share, "share.csv")
+draw(share, {x: "sites", y: "r_squared", xlabel: "sites in the model", ylabel: "R squared of age", layers: [{geom: "line"}, {geom: "point"}]}, "share.svg")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["lcavol and lpsa", between("lcavol", "lpsa"), "0.7344603"],
+    ["lcavol and lcp", between("lcavol", "lcp"), "0.6753105"],
+    ["svi and lcp", between("svi", "lcp"), "0.67311118"],
+    ["lweight and lbph", between("lweight", "lbph"), "0.434934636"],
+    ["gleason and pgg45", between("gleason", "pgg45"), "0.75"],
+    ["age and lpsa", between("age", "lpsa"), "0.1695928"],
+    ["lcavol and gleason", between("lcavol", "gleason"), "0.432417056"],
+    ["lcp and pgg45", between("lcp", "pgg45"), "0.631528245"],
+    ["lweight and gleason", between("lweight", "gleason"), "-0.001275658"],
+    ["gleason alone", fits[0].coefficients[1], "2.772"],
+    ["gleason alone: error", fits[0].std_errors[1], "1.019"],
+    ["gleason alone: t", fits[0].t_values[1], "2.721"],
+    ["gleason alone: p", fits[0].p_values[1], "0.00774"],
+    ["pgg45 alone", fits[1].coefficients[1], "0.07289"],
+    ["pgg45 alone: error", fits[1].std_errors[1], "0.02603"],
+    ["pgg45 alone: t", fits[1].t_values[1], "2.80"],
+    ["pgg45 alone: p", fits[1].p_values[1], "0.00619"],
+    ["gleason, both", fits[2].coefficients[1], "1.45363"],
+    ["gleason, both: error", fits[2].std_errors[1], "1.54299"],
+    ["gleason, both: t", fits[2].t_values[1], "0.942"],
+    ["gleason, both: p", fits[2].p_values[1], "0.349"],
+    ["pgg45, both", fits[2].coefficients[2], "0.04490"],
+    ["pgg45, both: error", fits[2].std_errors[2], "0.03951"],
+    ["pgg45, both: t", fits[2].t_values[2], "1.137"],
+    ["pgg45, both: p", fits[2].p_values[2], "0.259"],
+    ["sites", nrow(sites), "5000"],
+    ["samples", ncol(sites), "37"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

@@ -1,0 +1,248 @@
+{
+  "schema": 3,
+  "id": "high-dimensional-principal-components",
+  "type": "lesson",
+  "title": "Principal components",
+  "summary": "Five measurements and then 22,215 genes seen as a few new columns, and what the picture of 91 tumours does and does not say.",
+  "category": "Statistics",
+  "tags": [
+    "Statistics",
+    "Principal components",
+    "Gene expression"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson More columns than rows"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "high-dimensional",
+    "title": "High-dimensional statistics",
+    "order": 4
+  },
+  "source": {
+    "title": "High dimensional statistics with R",
+    "authors": "Alan O'Callaghan, Gail Robertson, Megan Llewellyn, Hannes Becher, Alison Meynert, Catalina Vallejos and Ailith Ewing",
+    "url": "https://carpentries-incubator.github.io/high-dimensional-stats-r/04-principal-component-analysis.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows a chapter of the course: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/prostate.rds",
+      "title": "Measurements of 97 men before an operation for prostate cancer",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/prostate.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 3115,
+      "sha256": "b696fafb4827d1befbea6e7aa333d819540295f1477ee8b589c8490d8c2bda94"
+    },
+    {
+      "path": "data/cancer_expression.rds",
+      "title": "Activity of 22,215 genes in the tumours of 91 women",
+      "url": "https://raw.githubusercontent.com/carpentries-incubator/high-dimensional-stats-r/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data/cancer_expression.rds",
+      "page": "https://github.com/carpentries-incubator/high-dimensional-stats-r/tree/8133cb1ccc5231d5a2f855620795cf14e70630df/episodes/data",
+      "bytes": 13277275,
+      "sha256": "9b4570dbaa5d01fff6e00782a4db645e8bc2f90f22f2e725f3bad8bbe0145b24"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "high-dimensional",
+      "name": "R",
+      "tool": "the packages of the course and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the methods of the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Principal components",
+        "pca(matrix, 5)",
+        "prcomp(matrix, scale. = TRUE)"
+      ],
+      [
+        "Scores",
+        "p.scores",
+        "p$x"
+      ],
+      [
+        "Loadings",
+        "p.loadings",
+        "p$rotation"
+      ],
+      [
+        "Share of variance",
+        "p.explained_variance_ratio",
+        "p$sdev^2 / sum(p$sdev^2)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "spreads.csv",
+      "rows": "variables",
+      "what": "Variance of each measurement",
+      "columns": [
+        "variance"
+      ]
+    },
+    {
+      "file": "components.csv",
+      "rows": "components",
+      "what": "Variance of the five components",
+      "columns": [
+        "variance",
+        "percent"
+      ]
+    },
+    {
+      "file": "loadings.csv",
+      "rows": "variables",
+      "what": "Loadings of the five measurements",
+      "columns": [
+        "PC1",
+        "PC2",
+        "PC3",
+        "PC4",
+        "PC5"
+      ]
+    },
+    {
+      "file": "genes.csv",
+      "rows": "components",
+      "what": "Share of the variance of the genes",
+      "columns": [
+        "percent"
+      ]
+    },
+    {
+      "file": "receptor.csv",
+      "rows": "groups",
+      "what": "Mean scores without and with the receptor",
+      "columns": [
+        "women",
+        "PC1",
+        "PC2"
+      ]
+    },
+    {
+      "file": "strong.csv",
+      "rows": "genes",
+      "what": "Genes with the largest loadings on the first component",
+      "columns": [
+        "loading"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "scree.svg",
+      "what": "Variance explained by each of five components",
+      "step": "How much does each component explain?",
+      "references": {
+        "high-dimensional": "scree.svg"
+      }
+    },
+    {
+      "file": "patients.svg",
+      "what": "Scores of the patients and loadings of the measurements",
+      "step": "What are the components made of?",
+      "references": {
+        "high-dimensional": "patients.svg"
+      }
+    },
+    {
+      "file": "scree-genes.svg",
+      "what": "Variance explained by the first 20 components of the genes",
+      "step": "What about thousands of genes?",
+      "references": {
+        "high-dimensional": "scree-genes.svg"
+      }
+    },
+    {
+      "file": "grade.svg",
+      "what": "Tumours by grade",
+      "step": "Do the components know the disease?",
+      "references": {
+        "high-dimensional": "grade.svg"
+      }
+    },
+    {
+      "file": "receptor.svg",
+      "what": "Tumours by receptor",
+      "step": "Do the components know the disease?",
+      "references": {
+        "high-dimensional": "receptor.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "variable": "Measurement",
+    "variance": "Variance",
+    "component": "Component",
+    "percent": "Percent of the variance",
+    "PC1": "PC1",
+    "PC2": "PC2",
+    "PC3": "PC3",
+    "PC4": "PC4",
+    "PC5": "PC5",
+    "receptor": "Receptor",
+    "women": "Women",
+    "gene": "Gene",
+    "loading": "Loading",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "51.6 percent",
+      "lcp",
+      "5, the number of variables"
+    ]
+  }
+}

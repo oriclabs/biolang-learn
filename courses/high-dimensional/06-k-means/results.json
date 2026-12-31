@@ -1,0 +1,130 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "1b1be771f5dff3c2",
+      "seconds": 3,
+      "output": "3005 cells, 9715 genes\nTable: 9 rows x 2 cols\n cluster | cells\n <str>   | <int>\n --------+------\n 1 of 4  | 1582 \n 2 of 4  | 705  \n 3 of 4  | 511  \n 4 of 4  | 207  \n 1 of 5  | 1214 \n 2 of 5  | 703  \n 3 of 5  | 482  \n 4 of 5  | 401  \n 5 of 5  | 205  \n\nmean width: 0.7066 for four groups, 0.5850 for five\nTable: 9 rows x 2 cols\n cluster | width              \n <str>   | <dbl>              \n --------+--------------------\n 1 of 4  | 0.7637667295392132 \n 2 of 4  | 0.6696162551764612 \n 3 of 4  | 0.6823231808357446 \n 4 of 4  | 0.4551005308552784 \n 1 of 5  | 0.6124198785409414 \n 2 of 5  | 0.6680347089037877 \n 3 of 5  | 0.674042403952342  \n 4 of 5  | 0.323232419703566  \n 5 of 5  | 0.44052649051954834\n\nTable: 6 rows x 3 cols\n groups | within             | width              \n <int>  | <dbl>              | <dbl>              \n -------+--------------------+--------------------\n 2      | 616376.2663469808  | 0.6372780670437275 \n 3      | 201258.3361998061  | 0.7267277503305806 \n 4      | 130613.88303946    | 0.7065661834690677 \n 5      | 102584.07634900346 | 0.5849979043163833 \n 6      | 85535.4177783429   | 0.5302274462190867 \n 7      | 68739.9171941329   | 0.48740465841263564\n\nTable: 9 rows x 2 cols\n cluster | together          \n <str>   | <dbl>             \n --------+-------------------\n 1 of 4  | 0.9994944069549035\n 2 of 4  | 0.9955486782720829\n 3 of 4  | 0.999295499021527 \n 4 of 4  | 0.9779878992542569\n 1 of 5  | 0.9564308133604786\n 2 of 5  | 0.99807597070755  \n 3 of 5  | 0.982384900061249 \n 4 of 5  | 0.9118653366583542\n 5 of 5  | 0.9733648971783836\n\nTable: 2 rows x 4 cols\n number                         | computed           | printed   | agrees\n <str>                          | <dbl>              | <str>     | <bool>\n -------------------------------+--------------------+-----------+-------\n mean silhouette of four groups | 0.7065661834690677 | 0.7065662 | true  \n mean silhouette of five groups | 0.5849979043163833 | 0.5849979 | true  \n\n2 of 2 as printed in the course",
+      "tables": "99b6d3c3218b8bbe"
+    },
+    "high-dimensional": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "5.0",
+      "system": "win32 x64",
+      "inputs": "29945cbea7fce024",
+      "seconds": 8.2,
+      "output": "[1] 9715 3005\n cluster cells\n  1 of 4  1582\n  2 of 4   705\n  3 of 4   511\n  4 of 4   207\n  1 of 5  1214\n  2 of 5   703\n  3 of 5   482\n  4 of 5   401\n  5 of 5   205\n[1] 0.7065662 0.5849979\n cluster     width\n  1 of 4 0.7637667\n  2 of 4 0.6696163\n  3 of 4 0.6823232\n  4 of 4 0.4551005\n  1 of 5 0.6124199\n  2 of 5 0.6680347\n  3 of 5 0.6740424\n  4 of 5 0.3232324\n  5 of 5 0.4405265\n groups    within     width\n      2 616376.27 0.6372781\n      3 201258.34 0.7267278\n      4 130613.88 0.7065662\n      5 102584.08 0.5849979\n      6  85535.42 0.5302274\n      7  68739.92 0.4874047\n cluster  together\n  1 of 4 0.9994944\n  2 of 4 0.9942466\n  3 of 4 0.9993738\n  4 of 4 0.9765977\n  1 of 5 0.9435592\n  2 of 5 0.9970524\n  3 of 5 0.9877356\n  4 of 5 0.9210022\n  5 of 5 0.9668360",
+      "tables": "2da622fe642e0af8"
+    }
+  },
+  "comparisons": {
+    "high-dimensional": [
+      {
+        "table": "sizes.csv",
+        "column": "cells",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "widths.csv",
+        "column": "width",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 5.438538477572962e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "numbers.csv",
+        "column": "within",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.3382794978251057e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "numbers.csv",
+        "column": "width",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.968531208207907e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "stable.csv",
+        "column": "together",
+        "rows": 9,
+        "same": 2,
+        "share": 0.2222222222222222,
+        "typical": 0.0014214681982466035,
+        "worst": {
+          "row": "1 of 5",
+          "ours": 0.9564308133604786,
+          "theirs": 0.94355924491811
+        },
+        "state": "DIFFERENT",
+        "reason": "RANDOM"
+      }
+    ]
+  },
+  "figures": {
+    "four.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/four.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-four.png"
+      }
+    },
+    "five.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/five.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-five.png"
+      }
+    },
+    "widths.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/widths.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-widths.svg"
+      }
+    },
+    "numbers.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/numbers.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-numbers.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "4ca668b743b6fbe8"
+  },
+  "problems": []
+}

@@ -1,0 +1,29 @@
+# The answers to the exercises.
+let study = read_rds("data/scrnaseq.rds")
+let counts = study.assays.data.listData.logcounts
+# The 500 genes that differ most between cells, and the first two principal components of them.
+let spread = range(0, nrow(counts)) |> map(|i| variance(row(counts, i))) |> collect()
+let lively = range(0, nrow(counts)) |> collect() |> sort_by(|i| 0 - spread[i]) |> take(500)
+let parts = pca(transpose(matrix(lively |> map(|i| row(counts, i)) |> collect())), 2)
+# The sign of a component means nothing: the first cell gets numbers above zero.
+let side_1 = if parts.scores[0][0] < 0 then -1 else 1
+let side_2 = if parts.scores[0][1] < 0 then -1 else 1
+let places = table({PC1: parts.scores |> map(|s| side_1 * s[0]) |> collect(), PC2: parts.scores |> map(|s| side_2 * s[1]) |> collect()})
+# Groups in order of size, the largest first.
+let by_size = |groups| {
+    let sizes = groups |> frequencies()
+    let order = keys(sizes) |> map(|k| {k: k, n: 0 - sizes[k]}) |> collect() |> table() |> arrange("n")
+    let rank = {}
+    for i in range(0, nrow(order)) { rank[order.k[i]] = i + 1 }
+    groups |> map(|g| rank[str(g)]) |> collect()
+}
+let cluster = |k| by_size(kmeans(places, k, {starts: 30, seed: 1}).clusters)
+
+# 1. What is the mean silhouette width of two groups?
+println(f"1. {mean(silhouette(places, cluster(2)).width):.2f}")
+
+# 2. How many cells of the five groups have a width below 0?
+println(f"2. {count_if(silhouette(places, cluster(5)).width, |w| w < 0)}")
+
+# 3. What does the sum of squares become when every cell is its own group?
+println("3. 0")

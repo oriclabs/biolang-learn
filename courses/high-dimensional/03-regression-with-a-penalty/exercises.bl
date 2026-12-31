@@ -1,0 +1,17 @@
+# The answers to the exercises.
+let study = read_rds("data/methylation.rds")
+# 5,000 sites in rows, 37 samples in columns.
+let sites = study.assays.data.listData[0]
+let samples = study.colData.listData |> table()
+let age = samples["Age"]
+let by_sample = transpose(sites)
+let model = elastic_net(by_sample, age)
+
+# 1. Which site enters the lasso first?
+println(f"1. {model.coefficients[0].term}")
+
+# 2. How many sites does ridge keep?
+println(f"2. {elastic_net(by_sample, age, {alpha: 0, lambda: 100}).path[0].terms}")
+
+# 3. How much of the variance of age does the lasso explain at lambda 1?
+println(f"3. {100 * elastic_net(by_sample, age, {lambda: 1}).path[0].explained:.0f} percent")

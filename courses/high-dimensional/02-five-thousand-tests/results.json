@@ -1,0 +1,217 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "3fbda9701c95d0e4",
+      "seconds": 0.2,
+      "output": "cg00075967: 0.00891 for each year, t 0.888, p 0.381\nTable: 6 rows x 7 cols\n gene       | mean                 | log2fc                | se                   | stat               | pvalue   | padj                \n <str>      | <dbl>                | <dbl>                 | <dbl>                | <dbl>              | <dbl>    | <dbl>               \n -----------+----------------------+-----------------------+----------------------+--------------------+----------+---------------------\n cg08446924 | -0.41858680080860156 | -0.025713526356630323 | 0.004257863145053554 | -6.039068302724161 | 5.596e-7 | 0.002797837384724463\n cg06493994 | -2.1057877476768816  | 0.01550940965011794   | 0.002772513902756895 | 5.593988053475909  | 2.24e-6  | 0.005599532878451264\n cg17661642 | -2.0527722395940384  | 0.022666681947526378  | 0.004229853811420408 | 5.3587388496329105 | 4.658e-6 | 0.006048733134701441\n cg05168977 | -2.2918472311761606  | 0.022763360392307815  | 0.004257618822568828 | 5.346500318826939  | 4.839e-6 | 0.006048733134701441\n cg24549277 | -1.7466088271527795  | 0.019755766405068067  | 0.003999756348492945 | 4.939242464734578  | 1.708e-5 | 0.011508817993746739\n cg04436528 | 0.7033503255999108   | -0.019436121879330557 | 0.003952697344645285 | -4.917179380217575 | 1.829e-5 | 0.011508817993746739\n\n7 smokers of 37\nTable: 3 rows x 4 cols\n tested       | raw   | bonferroni | bh   \n <str>        | <int> | <int>      | <int>\n -------------+-------+------------+------\n age          | 826   | 4          | 44   \n smoking      | 71    | 0          | 0    \n shuffled age | 316   | 0          | 0    \n\nTable: 6 rows x 3 cols\n kind  | samples | age               \n <str> | <int>   | <dbl>             \n ------+---------+-------------------\n Bcell | 6       | 40.5              \n CD4T  | 7       | 30.142857142857142\n CD8T  | 6       | 33.666666666666664\n Mono  | 6       | 33.333333333333336\n NK    | 6       | 31.5              \n Neu   | 6       | 26.833333333333336\n\nTable: 2 rows x 4 cols\n tested             | raw   | bonferroni | bh   \n <str>              | <int> | <int>      | <int>\n -------------------+-------+------------+------\n kind of cell       | 3291  | 1748       | 3118 \n age, within a kind | 1204  | 12         | 365  \n\nTable: 35 rows x 4 cols\n number                      | computed              | printed      | agrees\n <str>                       | <dbl>                 | <str>        | <bool>\n ----------------------------+-----------------------+--------------+-------\n intercept of the first site | 0.9023342017733956    | 0.902334     | true  \n slope of the first site     | 0.008910615171632764  | 0.008911     | true  \n its error                   | 0.010032784183409357  | 0.0100       | true  \n its t                       | 0.8881497906002743    | 0.888        | true  \n its p                       | 0.3805233963486624    | 0.381        | true  \n cg08446924: slope           | -0.025713526356630323 | -0.02571353  | true  \n cg08446924: mean            | -0.41858680080860156  | -0.4185868   | true  \n cg08446924: t               | -6.039068302724161    | -6.039068    | true  \n cg08446924: p               | 5.596e-7              | 5.595675e-07 | true  \n cg08446924: adjusted p      | 0.002797837384724463  | 0.002797837  | true  \n cg06493994: slope           | 0.01550940965011794   | 0.01550941   | true  \n cg06493994: mean            | -2.1057877476768816   | -2.1057877   | true  \n cg06493994: t               | 5.593988053475909     | 5.593988     | true  \n cg06493994: p               | 2.24e-6               | 2.239813e-06 | true  \n cg06493994: adjusted p      | 0.005599532878451264  | 0.005599533  | true  \n cg17661642: slope           | 0.022666681947526378  | 0.02266668   | true  \n cg17661642: mean            | -2.0527722395940384   | -2.0527722   | true  \n cg17661642: t               | 5.3587388496329105    | 5.358739     | true  \n cg17661642: p               | 4.658e-6              | 4.658336e-06 | true  \n cg17661642: adjusted p      | 0.006048733134701441  | 0.006048733  | true  \n # 15 more rows\n35 of 35 as printed in the course",
+      "tables": "93b3a0dd1bcd724d"
+    },
+    "high-dimensional": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "5.0",
+      "system": "win32 x64",
+      "inputs": "20f57a6b067f5c13",
+      "seconds": 8.7,
+      "output": "Estimate Std. Error   t value   Pr(>|t|)\n(Intercept) 0.902334202 0.34429786 2.6207953 0.01289143\nage         0.008910615 0.01003278 0.8881498 0.38052340\n                 logFC    AveExpr         t      P.Value   adj.P.Val        B\ncg08446924 -0.02571353 -0.4185868 -6.039068 5.595675e-07 0.002797837 5.131574\ncg06493994  0.01550941 -2.1057877  5.593988 2.239813e-06 0.005599533 3.747986\ncg17661642  0.02266668 -2.0527722  5.358739 4.658336e-06 0.006048733 3.019698\ncg05168977  0.02276336 -2.2918472  5.346500 4.838987e-06 0.006048733 2.981904\ncg24549277  0.01975577 -1.7466088  4.939242 1.708355e-05 0.011508818 1.731821\ncg04436528 -0.01943612  0.7033503 -4.917179 1.828563e-05 0.011508818 1.664608\n       tested raw bonferroni bh\n          age 826          4 44\n      smoking  71          0  0\n shuffled age 316          0  0\n  kind samples      age\n Bcell       6 40.50000\n  CD4T       7 30.14286\n  CD8T       6 33.66667\n  Mono       6 33.33333\n   Neu       6 26.83333\n    NK       6 31.50000\n             tested  raw bonferroni   bh\n       kind of cell 3291       1748 3118\n age, within a kind 1204         12  365",
+      "tables": "c641990faf92050f"
+    }
+  },
+  "comparisons": {
+    "high-dimensional": [
+      {
+        "table": "top.csv",
+        "column": "log2fc",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 1.2060430679908174e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "top.csv",
+        "column": "mean",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 8.435593004850269e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top.csv",
+        "column": "stat",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 5.849711697907888e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top.csv",
+        "column": "pvalue",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 9.079175797286946e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "top.csv",
+        "column": "padj",
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "typical": 5.018846120922898e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "top.csv",
+        "column": "list",
+        "ours": 20,
+        "theirs": 20,
+        "shared": 20,
+        "rows": 20,
+        "same": 20,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "found.csv",
+        "column": "raw",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "found.csv",
+        "column": "bonferroni",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "found.csv",
+        "column": "bh",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kinds.csv",
+        "column": "samples",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kinds.csv",
+        "column": "age",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.0658141036401502e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "compared.csv",
+        "column": "raw",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "compared.csv",
+        "column": "bonferroni",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "compared.csv",
+        "column": "bh",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "site.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/site.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-site.svg"
+      }
+    },
+    "age.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/age.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-age.png"
+      }
+    },
+    "smoking.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/smoking.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-smoking.png"
+      }
+    },
+    "chance.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/chance.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-chance.png"
+      }
+    },
+    "adjusted.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/adjusted.svg"
+      },
+      "high-dimensional": {
+        "state": "SAVED",
+        "file": "figures/high-dimensional-adjusted.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "d787986445cb3dd7"
+  },
+  "problems": []
+}
