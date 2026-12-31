@@ -1,0 +1,102 @@
+# What is in a mutation file? 193 patients with acute myeloid leukaemia.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+
+# What does the file hold?
+let everything = read_maf("data/tcga_laml.maf.gz")
+# The kinds of variants that change the protein.
+let changing = ["Frame_Shift_Del", "Frame_Shift_Ins", "In_Frame_Del", "In_Frame_Ins", "Missense_Mutation", "Nonsense_Mutation", "Nonstop_Mutation", "Splice_Site", "Translation_Start_Site"]
+let maf = everything |> filter(|r| contains(changing, r.Variant_Classification)) |> collect()
+let patients = unique(everything["Tumor_Sample_Barcode"])
+println(f"{nrow(everything)} variants of {len(patients)} patients")
+println(maf |> select("Hugo_Symbol", "Chromosome", "Start_Position", "Variant_Classification", "Protein_Change") |> take(5))
+println(f"{nrow(maf)} change a protein, {nrow(everything) - nrow(maf)} do not")
+
+# Which kinds of changes are there?
+let of_patient = |rows| patients |> map(|p| rows[p] ?? 0) |> collect()
+let kind_row = |name, rows| {
+    let counts = of_patient(frequencies(rows["Tumor_Sample_Barcode"]))
+    {kind: name, variants: nrow(rows), mean: mean(counts), median: median(counts)}
+}
+let found = sort(unique(maf["Variant_Classification"]))
+let kinds = (found |> map(|k| kind_row(k, maf |> filter(|r| r.Variant_Classification == k) |> collect())) |> collect()) + [kind_row("total", maf)] |> table()
+println(kinds)
+write_csv(kinds, "kinds.csv")
+draw(kinds |> filter(|r| r.kind != "total") |> arrange("variants"), {x: "kind", y: "variants", xlabel: "", x_levels: (kinds |> filter(|r| r.kind != "total") |> arrange("variants"))["kind"], flip: true, layers: [{geom: "col", fill: "#2a78d6"}]}, "kinds.svg")
+
+# How many does each patient have?
+let burden = frequencies(maf["Tumor_Sample_Barcode"])
+let samples = patients |> map(|p| {patient: p, variants: burden[p] ?? 0}) |> table() |> mutate("order", |r| 0 - r.variants) |> arrange("order")
+write_csv(samples |> arrange("patient") |> select("patient", "variants"), "samples.csv")
+let numbered = samples |> mutate("rank", range(1, len(patients) + 1) |> collect())
+draw(numbered, {x: "rank", y: "variants", xlabel: "patients, from most to fewest", layers: [{geom: "col", fill: "#2a78d6"}, {geom: "hline", yintercept: median(samples["variants"]), linetype: "dashed"}]}, "patients.svg")
+
+# Which genes are changed most often?
+# Genes by the number of patients who have them changed.
+let by_gene = maf |> group_by("Hugo_Symbol") |> summarize(|gene, rows| {gene: gene, variants: nrow(rows), patients: len(unique(rows["Tumor_Sample_Barcode"]))})
+let genes = by_gene |> mutate("order", |r| 0 - 1000 * r.patients - r.variants) |> arrange("order")
+let top = genes |> take(10) |> mutate("percent", |r| 100 * r.patients / len(patients)) |> select("gene", "variants", "patients", "percent")
+println(top)
+write_csv(top, "genes.csv")
+# One mark for each gene and patient; more than one variant in a gene is "several".
+let marks = maf |> filter(|r| contains(top["gene"], r.Hugo_Symbol)) |> group_by(|r| r.Hugo_Symbol + " " + r.Tumor_Sample_Barcode) |> summarize(|key, rows| {gene: rows[0].Hugo_Symbol, sample: rows[0].Tumor_Sample_Barcode, type: if nrow(rows) > 1 then "several" else replace(rows[0].Variant_Classification, "_", " ")})
+let changed = unique(marks["sample"])
+println(f"{len(changed)} of {len(patients)} patients have one of the ten genes changed")
+# The other patients belong to the picture too: a row without a kind.
+let others = patients |> filter(|p| !contains(changed, p)) |> map(|p| {gene: top["gene"][0], sample: p, type: ""}) |> collect() |> table()
+write_text("genes.svg", oncoprint(concat(marks |> select("gene", "sample", "type"), others), {title: "", width: 900, height: 380}))
+
+# Which bases are exchanged?
+let other = {A: "T", C: "G", G: "C", T: "A"}
+# A change is written from the side of the C or the T.
+let exchange = |r| if r.Reference_Allele == "C" || r.Reference_Allele == "T" then r.Reference_Allele + ">" + r.Tumor_Seq_Allele2 else other[r.Reference_Allele] + ">" + other[r.Tumor_Seq_Allele2]
+let single = everything |> filter(|r| r.Variant_Type == "SNP") |> mutate("change", exchange)
+let shares = single |> group_by("Tumor_Sample_Barcode") |> summarize(|patient, rows| {patient: patient, all: nrow(rows), changes: frequencies(rows["change"])})
+let long = ["C>A", "C>G", "C>T", "T>A", "T>C", "T>G"] |> flat_map(|c| shares |> map(|r| {change: c, variants: r.changes[c] ?? 0, percent: 100 * (r.changes[c] ?? 0) / r.all}) |> collect()) |> table()
+let changes = long |> group_by("change") |> summarize(|change, rows| {change: change, variants: sum(rows["variants"]), percent: mean(rows["percent"])})
+println(changes)
+write_csv(changes, "changes.csv")
+draw(long, {x: "change", y: "percent", xlabel: "", ylabel: "percent of a patient's changes", layers: [{geom: "boxplot"}]}, "changes.svg")
+
+# Which cells carry the change?
+let shown = maf |> filter(|r| contains(top["gene"], r.Hugo_Symbol) && r.i_TumorVAF_WU != "NA") |> mutate("gene", |r| r.Hugo_Symbol) |> mutate("vaf", |r| float(r.i_TumorVAF_WU))
+let middle = shown |> group_by("gene") |> summarize(|gene, rows| {gene: gene, variants: nrow(rows), median: median(rows["vaf"])}) |> arrange("gene")
+println(middle)
+write_csv(middle, "vaf.csv")
+draw(shown, {x: "gene", y: "vaf", xlabel: "", ylabel: "percent of reads with the variant", x_levels: top["gene"], x_tick_angle: 45, x_tick_hjust: 1, layers: [{geom: "boxplot"}, {geom: "hline", yintercept: 50, linetype: "dashed"}]}, "vaf.svg")
+let of = |name| (kinds |> filter(|r| r.kind == name) |> collect())[0]
+
+# Are these the numbers of the maftools guide?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["silent variants", nrow(everything) - nrow(maf), "475"],
+    ["patients", len(patients), "193"],
+    ["genes", nrow(genes), "1241"],
+    ["Frame_Shift_Del", of("Frame_Shift_Del").variants, "52"],
+    ["Frame_Shift_Del: mean", of("Frame_Shift_Del").mean, "0.269"],
+    ["Frame_Shift_Ins", of("Frame_Shift_Ins").variants, "91"],
+    ["Frame_Shift_Ins: mean", of("Frame_Shift_Ins").mean, "0.472"],
+    ["In_Frame_Del", of("In_Frame_Del").variants, "10"],
+    ["In_Frame_Del: mean", of("In_Frame_Del").mean, "0.052"],
+    ["In_Frame_Ins", of("In_Frame_Ins").variants, "42"],
+    ["In_Frame_Ins: mean", of("In_Frame_Ins").mean, "0.218"],
+    ["Missense_Mutation", of("Missense_Mutation").variants, "1342"],
+    ["Missense_Mutation: mean", of("Missense_Mutation").mean, "6.953"],
+    ["Nonsense_Mutation", of("Nonsense_Mutation").variants, "103"],
+    ["Nonsense_Mutation: mean", of("Nonsense_Mutation").mean, "0.534"],
+    ["Splice_Site", of("Splice_Site").variants, "92"],
+    ["Splice_Site: mean", of("Splice_Site").mean, "0.477"],
+    ["total", of("total").variants, "1732"],
+    ["total: mean", of("total").mean, "8.974"],
+    ["Missense_Mutation: median", of("Missense_Mutation").median, "7"],
+    ["total: median", of("total").median, "9"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the guide")

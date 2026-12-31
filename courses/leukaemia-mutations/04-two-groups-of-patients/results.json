@@ -1,0 +1,315 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "47783fd51e121a66",
+      "seconds": 0.1,
+      "output": "124 patients at first, 58 after a relapse\nTable: 9 rows x 8 cols\n gene   | primary | relapse | odds_ratio          | lower                 | upper              | p                     | p_adjusted           \n <str>  | <int>   | <int>   | <dbl>               | <dbl>                 | <dbl>              | <dbl>                 | <dbl>                \n -------+---------+---------+---------------------+-----------------------+--------------------+-----------------------+----------------------\n PML    | 1       | 11      | 0.03537579761713905 | 0.0008007996165959561 | 0.2552941208056162 | 1.53e-5               | 0.0001376941638296682\n RARA   | 0       | 7       | 0.0                 | 0.0                   | 0.3006128814208035 | 0.0002574809503214564 | 0.0011586642764465538\n RUNX1  | 1       | 5       | 0.08739306526958472 | 0.001807867006848954  | 0.8076262376949399 | 0.013104995596332136  | 0.039314986788996406 \n FLT3   | 26      | 4       | 3.5609635711110488  | 1.1490118035682582    | 14.775014652030766 | 0.01812778888188999   | 0.04078752498425248  \n ARID1B | 5       | 8       | 0.2648045511633536  | 0.06482650596388305   | 0.9698808466377257 | 0.0275839556343037    | 0.04965112014174666  \n WT1    | 20      | 14      | 0.6061654825914995  | 0.2634469336558217    | 1.4222999074301537 | 0.22290870236469992   | 0.33436305354704987  \n KRAS   | 6       | 1       | 2.884869308920842   | 0.3376700681061531    | 135.61644504197474 | 0.4334067120706955    | 0.4897762916134499   \n NRAS   | 15      | 4       | 1.8520977963649967  | 0.553885746843693     | 8.037331471934642  | 0.4353567036563999    | 0.4897762916134499   \n ARID1A | 7       | 4       | 0.8086715930023938  | 0.19570712793784478   | 3.929896313170412  | 0.7457273717327214    | 0.7457273717327214   \n\n{M0: 19, M1: 44, M2: 44, M3: 21, M4: 39, M5: 19, M6: 3, M7: 3}\n160 tests of 20 genes\nTable: 8 rows x 7 cols\n gene   | type  | inside | outside | odds_ratio          | p                      | p_adjusted         \n <str>  | <str> | <int>  | <int>   | <dbl>               | <dbl>                  | <dbl>              \n -------+-------+--------+---------+---------------------+------------------------+--------------------\n IDH1   | M1    | 11     | 7       | 6.670572973907782   | 0.00025973711688364595 | 0.03085749938963191\n TP53   | M7    | 3      | 12      | inf                 | 0.0003857187423703989  | 0.03085749938963191\n DNMT3A | M5    | 10     | 38      | 3.9412065271890833  | 0.00894273842782668    | 0.3757978393068956 \n CEBPA  | M2    | 7      | 6       | 4.463235729218959   | 0.011735210979867444   | 0.3757978393068956 \n RUNX1  | M0    | 5      | 11      | 5.216955472309585   | 0.011743682478340487   | 0.3757978393068956 \n NPM1   | M5    | 7      | 26      | 3.2931965821580023  | 0.024858237190891808   | 0.5880102226495271 \n NPM1   | M3    | 0      | 33      | 0.0                 | 0.027863082253954105   | 0.5880102226495271 \n DNMT3A | M3    | 1      | 47      | 0.13383375486749044 | 0.029400511132476354   | 0.5880102226495271 \n\nTable: 14 rows x 4 cols\n number       | computed            | printed    | percent               \n <str>        | <dbl>               | <str>      | <dbl>                 \n -------------+---------------------+------------+-----------------------\n PML          | 0.03537579761713905 | 0.03537381 | 0.005618894710668343  \n RUNX1        | 0.08739306526958472 | 0.08740567 | 0.014420952800064946  \n FLT3         | 3.5609635711110488  | 3.56086275 | 0.002831367511957339  \n ARID1B       | 0.2648045511633536  | 0.26480490 | 0.00013173345598804787\n WT1          | 0.6061654825914995  | 0.60619329 | 0.00458721812980345   \n KRAS         | 2.884869308920842   | 2.88486293 | 0.00022111694719662012\n NRAS         | 1.8520977963649967  | 1.85209500 | 0.00015098388563838938\n ARID1A       | 0.8086715930023938  | 0.80869223 | 0.0025518975996896565 \n IDH1 in M1   | 6.670572973907782   | 6.670592   | 0.00028522344370784936\n DNMT3A in M5 | 3.9412065271890833  | 3.941207   | 1.2e-5                \n CEBPA in M2  | 4.463235729218959   | 4.463237   | 2.847e-5              \n RUNX1 in M0  | 5.216955472309585   | 5.216902   | 0.0010249820599383952 \n NPM1 in M5   | 3.2931965821580023  | 3.293201   | 0.00013415039038511267\n DNMT3A in M3 | 0.13383375486749044 | 0.133827   | 0.005047462388341195  \n\nTable: 70 rows x 4 cols\n number            | computed              | printed      | agrees\n <str>             | <dbl>                 | <str>        | <bool>\n ------------------+-----------------------+--------------+-------\n primary: patients | 124                   | 124          | true  \n relapse: patients | 58                    | 58           | true  \n PML: primary      | 1                     | 1            | true  \n PML: relapse      | 11                    | 11           | true  \n PML: p            | 1.53e-5               | 1.529935e-05 | true  \n PML: adjusted p   | 0.0001376941638296682 | 0.0001376942 | true  \n RARA: primary     | 0                     | 0            | true  \n RARA: relapse     | 7                     | 7            | true  \n RARA: p           | 0.0002574809503214564 | 2.574810e-04 | true  \n RARA: adjusted p  | 0.0011586642764465538 | 0.0011586643 | true  \n RUNX1: primary    | 1                     | 1            | true  \n RUNX1: relapse    | 5                     | 5            | true  \n RUNX1: p          | 0.013104995596332136  | 1.310500e-02 | true  \n RUNX1: adjusted p | 0.039314986788996406  | 0.0393149868 | true  \n FLT3: primary     | 26                    | 26           | true  \n FLT3: relapse     | 4                     | 4            | true  \n FLT3: p           | 0.01812778888188999   | 1.812779e-02 | true  \n FLT3: adjusted p  | 0.04078752498425248   | 0.0407875250 | true  \n ARID1B: primary   | 5                     | 5            | true  \n ARID1B: relapse   | 8                     | 8            | true  \n # 50 more rows\n70 of 70 as printed in the guide",
+      "tables": "426eb0bd884344d2"
+    },
+    "maftools": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.30.0",
+      "system": "win32 x64",
+      "inputs": "73f1c9f277aff090",
+      "seconds": 11.2,
+      "output": "Cohort SampleSize\n    <char>      <num>\n1: primary        124\n2: relapse         58\n    gene primary relapse odds_ratio       lower       upper            p\n1    PML       1      11 0.03537381 0.000806034   0.2552937 1.529935e-05\n2   RARA       0       7 0.00000000 0.000000000   0.3006159 2.574810e-04\n3  RUNX1       1       5 0.08740567 0.001813280   0.8076265 1.310500e-02\n4   FLT3      26       4 3.56086275 1.149009169  14.7701728 1.812779e-02\n5 ARID1B       5       8 0.26480490 0.064804160   0.9698686 2.758396e-02\n6    WT1      20      14 0.60619329 0.263440988   1.4223101 2.229087e-01\n7   KRAS       6       1 2.88486293 0.337679367 135.5393108 4.334067e-01\n8   NRAS      15       4 1.85209500 0.553883512   8.0373994 4.353567e-01\n9 ARID1A       7       4 0.80869223 0.195710173   3.9297309 7.457274e-01\n    p_adjusted\n1 0.0001376942\n2 0.0011586643\n3 0.0393149868\n4 0.0407875250\n5 0.0496511201\n6 0.3343630535\n7 0.4897762916\n8 0.4897762916\n9 0.7457273717\n\nM0 M1 M2 M3 M4 M5 M6 M7 \n19 44 44 21 39 19  3  3 \n       what inside outside odds_ratio            p p_adjusted\n1   IDH1 M1     11       7   6.670592 0.0002597371  0.0308575\n2   TP53 M7      3      12        Inf 0.0003857187  0.0308575\n3 DNMT3A M5     10      38   3.941207 0.0089427384  0.3757978\n4  CEBPA M2      7       6   4.463237 0.0117352110  0.3757978\n5  RUNX1 M0      5      11   5.216902 0.0117436825  0.3757978\n6   NPM1 M5      7      26   3.293201 0.0248582372  0.5880102\n7   NPM1 M3      0      33   0.000000 0.0278630823  0.5880102\n8 DNMT3A M3      1      47   0.133827 0.0294005111  0.5880102",
+      "tables": "d1f57aab8e442b10"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "a9d71c0798070e56",
+      "seconds": 2.5,
+      "output": "124 patients at first, 58 after a relapse\n     gene  primary  relapse  ...       upper         p  p_adjusted\n5     PML        1       11  ...    0.255294  0.000015    0.000138\n6    RARA        0        7  ...    0.300613  0.000257    0.001159\n7   RUNX1        1        5  ...    0.807626  0.013105    0.039315\n2    FLT3       26        4  ...   14.775015  0.018128    0.040788\n1  ARID1B        5        8  ...    0.969881  0.027584    0.049651\n8     WT1       20       14  ...    1.422300  0.222909    0.334363\n3    KRAS        6        1  ...  135.616445  0.433407    0.489776\n4    NRAS       15        4  ...    8.037331  0.435357    0.489776\n0  ARID1A        7        4  ...    3.929896  0.745727    0.745727\n\n[9 rows x 8 columns]\n160 tests\n          what  inside  outside  ...  in this type  in all others  p_adjusted\n25     IDH1 M1      11        7  ...     25.000000       4.697987    0.030857\n135    TP53 M7       3       12  ...    100.000000       6.315789    0.030857\n13   DNMT3A M5      10       38  ...     52.631579      21.839080    0.375798\n2     CEBPA M2       7        6  ...     15.909091       4.026846    0.375798\n88    RUNX1 M0       5       11  ...     26.315789       6.321839    0.375798\n61     NPM1 M5       7       26  ...     36.842105      14.942529    0.588010\n59     NPM1 M3       0       33  ...      0.000000      19.186047    0.588010\n11   DNMT3A M3       1       47  ...      4.761905      27.325581    0.588010\n\n[8 rows x 8 columns]\n0.03537579761713975",
+      "tables": "df90e7805b77ffbc"
+    }
+  },
+  "comparisons": {
+    "maftools": [
+      {
+        "table": "relapse.csv",
+        "column": "primary",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "relapse",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "odds_ratio",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0.00002551909892683517,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "lower",
+        "rows": 9,
+        "same": 7,
+        "share": 0.7777777777777778,
+        "typical": 0.000022568854991814813,
+        "worst": {
+          "row": "PML",
+          "ours": 0.0008007996165959561,
+          "theirs": 0.000806034035043662
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "upper",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0.00000992926560096332,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "p",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 7.44389348379098e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "p_adjusted",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 7.44389348379098e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "inside",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "outside",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "odds_ratio",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.0000013178166168630222,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "p",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.5340825257141706e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "p_adjusted",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 3.3730344524799815e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "relapse.csv",
+        "column": "primary",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "relapse",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "odds_ratio",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 4.578877618858686e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "lower",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 6.740180476304653e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "upper",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.1790414454808119e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "p",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 5.123238721065592e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "relapse.csv",
+        "column": "p_adjusted",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 3.742938121163403e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "inside",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "outside",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "odds_ratio",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 6.6574372484513e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "p",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.432586131199952e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "types.csv",
+        "column": "p_adjusted",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 7.87041372245329e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "relapse.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/relapse.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-relapse.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-relapse.svg"
+      }
+    },
+    "shares.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/shares.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-shares.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-shares.svg"
+      }
+    },
+    "types.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/types.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-types.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-types.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "64fa91075caf65cc"
+  },
+  "problems": []
+}

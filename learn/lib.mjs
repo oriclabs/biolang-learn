@@ -80,7 +80,8 @@ export function proofInputs(folder, facts) {
  * DESeq2 references DESEQ2_RSCRIPT and PYDESEQ2_PYTHON, for single cells SINGLECELL_RSCRIPT, SCANPY_PYTHON and SCVI_PYTHON); "./name" is a program in the lesson's folder.
  */
 const TOOLS = { bl: ["BIOLANG_CLI"], python: ["PYTHON"], Rscript: ["RSCRIPT"], dart: ["DART"] };
-const OWN_TOOLS = { bioconductor: { Rscript: ["DESEQ2_RSCRIPT", "RSCRIPT"] }, pydeseq2: { python: ["PYDESEQ2_PYTHON"] },
+const OWN_TOOLS = { "edger-5": { Rscript: ["EDGER5_RSCRIPT", "RSCRIPT"] }, maftools: { Rscript: ["MAFTOOLS_RSCRIPT", "RSCRIPT"] },
+  bioconductor: { Rscript: ["DESEQ2_RSCRIPT", "RSCRIPT"] }, pydeseq2: { python: ["PYDESEQ2_PYTHON"] },
   singlecell: { Rscript: ["SINGLECELL_RSCRIPT", "RSCRIPT"] }, scanpy: { python: ["SCANPY_PYTHON", "PYTHON"] },
   scvi: { python: ["SCVI_PYTHON", "PYTHON"] },
   // Scripts for a shell: on Windows, "bash" alone may be another system's, and the original tools need Linux.

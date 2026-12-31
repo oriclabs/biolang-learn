@@ -1,0 +1,16 @@
+# The answers to the exercises.
+let first = read_maf("data/APL_primary.maf.gz")
+let second = read_maf("data/APL_relapse.maf.gz")
+let names_1 = unique(first["Tumor_Sample_Barcode"])
+let names_2 = unique(second["Tumor_Sample_Barcode"])
+
+# 1. How many of the 58 patients after a relapse have PML or RARA changed?
+let changed = |genes| len(unique((second |> filter(|r| contains(genes, r.Hugo_Symbol)) |> collect())["Tumor_Sample_Barcode"]))
+println(f"1. {changed(["PML", "RARA"])}")
+
+# 2. What would the p-value of PML be with half as many patients in each group, and half as many changes?
+println(f"2. {fisher_exact(1, 61, 5, 24).p_value:.3f}")
+
+# 3. The files also hold a kind named ITD, a piece of FLT3 that is there twice. Does it differ between the groups?
+let itd = |rows| len(unique((rows |> filter(|r| r.Hugo_Symbol == "FLT3_ITD") |> collect())["Tumor_Sample_Barcode"]))
+println(f"3. {itd(first)} of 124 and {itd(second)} of 58, p {fisher_exact(itd(first), 124 - itd(first), itd(second), 58 - itd(second)).p_value:.2f}")

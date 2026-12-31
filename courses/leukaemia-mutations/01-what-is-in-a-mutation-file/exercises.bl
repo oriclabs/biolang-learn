@@ -1,0 +1,17 @@
+# The answers to the exercises.
+let everything = read_maf("data/tcga_laml.maf.gz")
+# The kinds of variants that change the protein.
+let changing = ["Frame_Shift_Del", "Frame_Shift_Ins", "In_Frame_Del", "In_Frame_Ins", "Missense_Mutation", "Nonsense_Mutation", "Nonstop_Mutation", "Splice_Site", "Translation_Start_Site"]
+let maf = everything |> filter(|r| contains(changing, r.Variant_Classification)) |> collect()
+let patients = unique(everything["Tumor_Sample_Barcode"])
+
+# 1. In how many patients is TP53 changed?
+println(f"1. {len(unique((maf |> filter(|r| r.Hugo_Symbol == "TP53") |> collect())["Tumor_Sample_Barcode"]))}")
+
+# 2. Which patient has the most changes of a protein?
+let most = count_by(maf, "Tumor_Sample_Barcode") |> table() |> mutate("order", |r| 0 - r.count) |> arrange("order")
+println(f"2. {most[0].key}, {most[0].count}")
+
+# 3. How many genes are changed in one patient only?
+let by_gene = maf |> group_by("Hugo_Symbol") |> summarize(|gene, rows| {gene: gene, patients: len(unique(rows["Tumor_Sample_Barcode"]))})
+println(f"3. {by_gene |> filter(|r| r.patients == 1) |> nrow()}")

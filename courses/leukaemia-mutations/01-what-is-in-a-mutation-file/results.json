@@ -1,0 +1,315 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "66e22958c71b5c98",
+      "seconds": 0.1,
+      "output": "2207 variants of 193 patients\nTable: 5 rows x 5 cols\n Hugo_Symbol | Chromosome | Start_Position | Variant_Classification | Protein_Change\n <str>       | <str>      | <int>          | <str>                  | <str>         \n ------------+------------+----------------+------------------------+---------------\n ABCA10      | 17         | 67170917       | Splice_Site            | p.K960R       \n ABCA4       | 1          | 94490594       | Missense_Mutation      | p.R1517H      \n ABCB11      | 2          | 169780250      | Missense_Mutation      | p.A1283V      \n ABCC3       | 17         | 48760974       | Missense_Mutation      | p.P1271S      \n ABCF1       | 6          | 30554429       | Missense_Mutation      | p.G658S       \n\n1732 change a protein, 475 do not\nTable: 8 rows x 4 cols\n kind              | variants | mean                | median\n <str>             | <int>    | <dbl>               | <dbl> \n ------------------+----------+---------------------+-------\n Frame_Shift_Del   | 52       | 0.2694300518134715  | 0.0   \n Frame_Shift_Ins   | 91       | 0.47150259067357514 | 0.0   \n In_Frame_Del      | 10       | 0.05181347150259067 | 0.0   \n In_Frame_Ins      | 42       | 0.21761658031088082 | 0.0   \n Missense_Mutation | 1342     | 6.953367875647668   | 7.0   \n Nonsense_Mutation | 103      | 0.533678756476684   | 0.0   \n Splice_Site       | 92       | 0.4766839378238342  | 0.0   \n total             | 1732     | 8.974093264248705   | 9.0   \n\nTable: 10 rows x 4 cols\n gene   | variants | patients | percent           \n <str>  | <int>    | <int>    | <dbl>             \n -------+----------+----------+-------------------\n FLT3   | 52       | 52       | 26.94300518134715 \n DNMT3A | 54       | 48       | 24.870466321243523\n NPM1   | 34       | 33       | 17.098445595854923\n IDH2   | 20       | 20       | 10.362694300518134\n IDH1   | 18       | 18       | 9.32642487046632  \n TET2   | 27       | 17       | 8.808290155440414 \n RUNX1  | 19       | 16       | 8.290155440414507 \n TP53   | 19       | 15       | 7.772020725388601 \n NRAS   | 15       | 15       | 7.772020725388601 \n CEBPA  | 19       | 13       | 6.7357512953367875\n\n141 of 193 patients have one of the ten genes changed\nTable: 6 rows x 3 cols\n change | variants | percent           \n <str>  | <int>    | <dbl>             \n -------+----------+-------------------\n C>A    | 235      | 11.662249924769506\n C>G    | 139      | 6.090630301288182 \n C>T    | 1235     | 62.045588385979016\n T>A    | 89       | 4.670167120861532 \n T>C    | 236      | 12.340501837775497\n T>G    | 68       | 3.19086242932627  \n\nTable: 10 rows x 3 cols\n gene   | variants | median            \n <str>  | <int>    | <dbl>             \n -------+----------+-------------------\n CEBPA  | 17       | 25.93             \n DNMT3A | 54       | 44.120000000000005\n FLT3   | 17       | 36.36             \n IDH1   | 18       | 41.355000000000004\n IDH2   | 20       | 42.405            \n NPM1   | 2        | 26.19             \n NRAS   | 15       | 26.85             \n RUNX1  | 17       | 39.69             \n TET2   | 27       | 38.98             \n TP53   | 17       | 45.2              \n\nTable: 21 rows x 4 cols\n number                    | computed            | printed | agrees\n <str>                     | <dbl>               | <str>   | <bool>\n --------------------------+---------------------+---------+-------\n silent variants           | 475                 | 475     | true  \n patients                  | 193                 | 193     | true  \n genes                     | 1241                | 1241    | true  \n Frame_Shift_Del           | 52                  | 52      | true  \n Frame_Shift_Del: mean     | 0.2694300518134715  | 0.269   | true  \n Frame_Shift_Ins           | 91                  | 91      | true  \n Frame_Shift_Ins: mean     | 0.47150259067357514 | 0.472   | true  \n In_Frame_Del              | 10                  | 10      | true  \n In_Frame_Del: mean        | 0.05181347150259067 | 0.052   | true  \n In_Frame_Ins              | 42                  | 42      | true  \n In_Frame_Ins: mean        | 0.21761658031088082 | 0.218   | true  \n Missense_Mutation         | 1342                | 1342    | true  \n Missense_Mutation: mean   | 6.953367875647668   | 6.953   | true  \n Nonsense_Mutation         | 103                 | 103     | true  \n Nonsense_Mutation: mean   | 0.533678756476684   | 0.534   | true  \n Splice_Site               | 92                  | 92      | true  \n Splice_Site: mean         | 0.4766839378238342  | 0.477   | true  \n total                     | 1732                | 1732    | true  \n total: mean               | 8.974093264248705   | 8.974   | true  \n Missense_Mutation: median | 7.0                 | 7       | true  \n # 1 more rows\n21 of 21 as printed in the guide",
+      "tables": "6e4cc16652c065dc"
+    },
+    "maftools": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.30.0",
+      "system": "win32 x64",
+      "inputs": "eb8d8a63ee4c2d68",
+      "seconds": 5,
+      "output": "An object of class  MAF \n                   ID          summary  Mean Median\n               <char>           <char> <num>  <num>\n 1:        NCBI_Build               37    NA     NA\n 2:            Center genome.wustl.edu    NA     NA\n 3:           Samples              193    NA     NA\n 4:            nGenes             1241    NA     NA\n 5:   Frame_Shift_Del               52 0.269      0\n 6:   Frame_Shift_Ins               91 0.472      0\n 7:      In_Frame_Del               10 0.052      0\n 8:      In_Frame_Ins               42 0.218      0\n 9: Missense_Mutation             1342 6.953      7\n10: Nonsense_Mutation              103 0.534      0\n11:       Splice_Site               92 0.477      0\n12:             total             1732 8.974      9\n              kind variants       mean median\n   Frame_Shift_Del       52 0.26943005      0\n   Frame_Shift_Ins       91 0.47150259      0\n      In_Frame_Del       10 0.05181347      0\n      In_Frame_Ins       42 0.21761658      0\n Missense_Mutation     1342 6.95336788      7\n Nonsense_Mutation      103 0.53367876      0\n       Splice_Site       92 0.47668394      0\n             total     1732 8.97409326      9\n     gene variants patients   percent\n1    FLT3       52       52 26.943005\n2  DNMT3A       54       48 24.870466\n3    NPM1       34       33 17.098446\n4    IDH2       20       20 10.362694\n5    IDH1       18       18  9.326425\n6    TET2       27       17  8.808290\n7   RUNX1       19       16  8.290155\n8    TP53       19       15  7.772021\n9    NRAS       15       15  7.772021\n10  CEBPA       19       13  6.735751\n change variants   percent\n    C>A      235 11.662250\n    C>G      139  6.090630\n    C>T     1235 62.045588\n    T>A       89  4.670167\n    T>C      236 12.340502\n    T>G       68  3.190862\n     gene variants median\n1   CEBPA       17 25.930\n2  DNMT3A       54 44.120\n3    FLT3       17 36.360\n4    IDH1       18 41.355\n5    IDH2       20 42.405\n6    NPM1        2 26.190\n7    NRAS       15 26.850\n8   RUNX1       17 39.690\n9    TET2       27 38.980\n10   TP53       17 45.200",
+      "tables": "c1be8fa5c947016f"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "30e641d6180a4b84",
+      "seconds": 1.5,
+      "output": "2207 variants of 193 patients; 1732 change a protein\n                kind  variants      mean  median\n0    Frame_Shift_Del        52  0.269430     0.0\n1    Frame_Shift_Ins        91  0.471503     0.0\n2       In_Frame_Del        10  0.051813     0.0\n3       In_Frame_Ins        42  0.217617     0.0\n4  Missense_Mutation      1342  6.953368     7.0\n5  Nonsense_Mutation       103  0.533679     0.0\n6        Splice_Site        92  0.476684     0.0\n7              total      1732  8.974093     9.0\n        gene  variants  patients    percent\n415     FLT3        52        52  26.943005\n328   DNMT3A        54        48  24.870466\n735     NPM1        34        33  17.098446\n517     IDH2        20        20  10.362694\n516     IDH1        18        18   9.326425\n1088    TET2        27        17   8.808290\n936    RUNX1        19        16   8.290155\n1116    TP53        19        15   7.772021\n739     NRAS        15        15   7.772021\n223    CEBPA        19        13   6.735751\n  change  variants    percent\n0    C>A       235  11.662250\n1    C>G       139   6.090630\n2    C>T      1235  62.045588\n3    T>A        89   4.670167\n4    T>C       236  12.340502\n5    T>G        68   3.190862\n     gene  variants  median\n0   CEBPA        17  25.930\n1  DNMT3A        54  44.120\n2    FLT3        17  36.360\n3    IDH1        18  41.355\n4    IDH2        20  42.405\n5    NPM1         2  26.190\n6    NRAS        15  26.850\n7   RUNX1        17  39.690\n8    TET2        27  38.980\n9    TP53        17  45.200",
+      "tables": "96529461b545fec5"
+    }
+  },
+  "comparisons": {
+    "maftools": [
+      {
+        "table": "kinds.csv",
+        "column": "variants",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kinds.csv",
+        "column": "mean",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.356826093816378e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "kinds.csv",
+        "column": "median",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "variants",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "patients",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "percent",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 4.2854608750531026e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "changes.csv",
+        "column": "variants",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "changes.csv",
+        "column": "percent",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.916540245472701e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vaf.csv",
+        "column": "variants",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vaf.csv",
+        "column": "median",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 193,
+        "same": 193,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "kinds.csv",
+        "column": "variants",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kinds.csv",
+        "column": "mean",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "kinds.csv",
+        "column": "median",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "variants",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "patients",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "genes.csv",
+        "column": "percent",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "changes.csv",
+        "column": "variants",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "changes.csv",
+        "column": "percent",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vaf.csv",
+        "column": "variants",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vaf.csv",
+        "column": "median",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 193,
+        "same": 193,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "kinds.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/kinds.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-kinds.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-kinds.svg"
+      }
+    },
+    "patients.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/patients.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-patients.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-patients.svg"
+      }
+    },
+    "genes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/genes.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-genes.svg"
+      }
+    },
+    "changes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/changes.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-changes.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-changes.svg"
+      }
+    },
+    "vaf.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/vaf.svg"
+      },
+      "maftools": {
+        "state": "SAVED",
+        "file": "figures/maftools-vaf.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-vaf.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "0198df19ef216c86"
+  },
+  "problems": []
+}
