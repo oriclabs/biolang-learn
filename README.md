@@ -89,6 +89,9 @@ The runner exits with 1 when anything fails or differs without a reason. What it
      `"pairs": true` the page sets each step's pieces, the parts between blank lines, beside the same
      pieces of the other program, line for line; the check then wants every program to cut each step into
      as many pieces as BioLang.
+     `"sameFiles"` names two references and the files both must write alike, byte for byte, as BioToolX and the
+     original do; the page shows the checksums and how to compare them. `"show"` names the two programs the page
+     opens with.
    - `ATTRIBUTION.md`: the source, its authors and licence, and what was changed.
 3. Run it with `learn/run.mjs ... --all`, then `node learn/check.mjs`. Commit the programs, `results.json`
    and `figures/`, never data.

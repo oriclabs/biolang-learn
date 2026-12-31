@@ -57,7 +57,13 @@ function attempt(p, extra = {}) {
     }
     const kept = Object.fromEntries((p.gives ?? []).map((f) => [f, read(work, f)]));
     const figures = programs(facts).includes(p) ? drawn(p, work) : {};
-    return { figures, run: { state: "RAN", date: today, version: how[p.id].version(work).trim().split(/\s+/).at(-1), ...(env.BIOLANG_BUILD && facts.implementations.includes(p) && { build: env.BIOLANG_BUILD }), system, inputs: inputs(folder, facts, p), seconds, output, tables: sums.digest("hex").slice(0, 16) }, tables, kept };
+    const files = {};
+    if (facts.sameFiles?.between.includes(p.id)) for (const f of facts.sameFiles.files) {
+      if (!existsSync(join(work, f.file))) throw new Error(`it did not write ${f.file}`);
+      const bytes = readFileSync(join(work, f.file));
+      files[f.file] = { sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length, lines: bytes.reduce((n, b) => n + (b === 10), 0) };
+    }
+    return { figures, files, run: { state: "RAN", date: today, version: how[p.id].version(work).trim().split(/\s+/).at(-1), ...(env.BIOLANG_BUILD && facts.implementations.includes(p) && { build: env.BIOLANG_BUILD }), system, inputs: inputs(folder, facts, p), seconds, output, tables: sums.digest("hex").slice(0, 16) }, tables, kept };
   } catch (error) {
     const missing = error instanceof Missing;
     return { run: { state: missing ? "NOT_RUN" : "ERROR", date: today, why: missing ? error.message : (error.message.length > 2000 ? `${error.message.slice(0, 300)}\n...\n${error.message.slice(-1700)}` : error.message) } };
@@ -149,7 +155,7 @@ if (ours.run.state !== "RAN") {
 }
 problems.push(...printed(ours.run, ours.tables).map((w) => `biolang: ${w}`));
 say("biolang", `ran in ${ours.run.seconds} s`);
-const results = { schema: 2, runs: { biolang: ours.run }, comparisons: {}, figures: {}, proof: null, exercises: null };
+const results = { schema: 2, runs: { biolang: ours.run }, comparisons: {}, figures: {}, ...(facts.sameFiles && { files: {} }), proof: null, exercises: null };
 // BioLang's figures are shown for every SDK that draws the same.
 for (const f of facts.figures ?? []) results.figures[f.file] = { biolang: { state: "SAVED", file: keep(f.file, ours.figures[f.file].bytes) } };
 
@@ -167,12 +173,14 @@ for (const p of programs(facts).slice(1)) {
       problems.push(...earlier);
       results.comparisons[p.id] = before.comparisons[p.id];
       if (p.gives) results.proof = before.proof;
+      if (before.files?.[p.id]) results.files[p.id] = before.files[p.id];
       for (const f of facts.figures ?? []) if (before.figures?.[f.file]?.[p.id]) results.figures[f.file][p.id] = before.figures[f.file][p.id];
     }
     continue;
   }
   const theirs = attempt(p);
   results.runs[p.id] = theirs.run;
+  if (theirs.run.state === "RAN" && facts.sameFiles?.between.includes(p.id)) results.files[p.id] = theirs.files;
   if (theirs.run.state !== "RAN") {
     say(p.id, `${theirs.run.state} ${theirs.run.why}`);
     if (theirs.run.state === "ERROR" || asked) problems.push(`${p.id}: ${theirs.run.state}`);
@@ -212,6 +220,16 @@ for (const p of programs(facts).slice(1)) {
       say("proof", `${same.rows.filter((x) => x.state === "MATCH").length} of ${same.rows.length} comparisons match`);
       problems.push(...same.errors.map((e) => `proof: ${e}`));
     }
+  }
+}
+
+// Files that two programs must write alike.
+if (facts.sameFiles) {
+  const [a, b] = facts.sameFiles.between.map((id) => results.files[id]);
+  const same = facts.sameFiles.files.filter((f) => a?.[f.file] && a[f.file].sha256 === b?.[f.file]?.sha256).length;
+  if (a && b) {
+    say("same files", `${same} of ${facts.sameFiles.files.length} the same in every byte`);
+    for (const f of facts.sameFiles.files) if (a[f.file].sha256 !== b[f.file].sha256) problems.push(`${facts.sameFiles.between[1]}: ${f.file} is not the file of ${facts.sameFiles.between[0]}`);
   }
 }
 

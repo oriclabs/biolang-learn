@@ -1,0 +1,232 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "2e654b78e52b5c49",
+      "seconds": 0.7,
+      "output": "Table: 5 rows x 4 cols\n chrom | overlap_start | overlap_end | name    \n <str> | <int>         | <int>       | <str>   \n ------+---------------+-------------+---------\n chr1  | 29320         | 29370       | CpG:_116\n chr1  | 135124        | 135563      | CpG:_30 \n chr1  | 327790        | 328229      | CpG:_29 \n chr1  | 327790        | 328229      | CpG:_29 \n chr1  | 327790        | 328229      | CpG:_29 \n\nTable: 5 rows x 6 cols\n name     | start  | end    | b_name                           | b_start | b_end \n <str>    | <int>  | <int>  | <str>                            | <int>   | <int> \n ---------+--------+--------+----------------------------------+---------+-------\n CpG:_116 | 28735  | 29810  | NR_024540_exon_10_0_chr1_29321_r | 29320   | 29370 \n CpG:_30  | 135124 | 135563 | NR_039983_exon_0_0_chr1_134773_r | 134772  | 139696\n CpG:_29  | 327790 | 328229 | NR_028322_exon_2_0_chr1_324439_f | 324438  | 328581\n CpG:_29  | 327790 | 328229 | NR_028325_exon_2_0_chr1_324439_f | 324438  | 328581\n CpG:_29  | 327790 | 328229 | NR_028327_exon_3_0_chr1_327036_f | 327035  | 328581\n\nTable: 10 rows x 3 cols\n name     | b_name                           | overlap_length\n <str>    | <str>                            | <int>         \n ---------+----------------------------------+---------------\n CpG:_116 | NR_024540_exon_10_0_chr1_29321_r | 50            \n CpG:_30  | NR_039983_exon_0_0_chr1_134773_r | 439           \n CpG:_29  | NR_028322_exon_2_0_chr1_324439_f | 439           \n CpG:_29  | NR_028325_exon_2_0_chr1_324439_f | 439           \n CpG:_29  | NR_028327_exon_3_0_chr1_327036_f | 439           \n CpG:_60  | NR_033908_exon_6_0_chr1_713664_r | 84            \n CpG:_115 | NR_024321_exon_0_0_chr1_761586_r | 486           \n CpG:_115 | NR_015368_exon_0_0_chr1_762971_f | 185           \n CpG:_115 | NR_047519_exon_0_0_chr1_762971_f | 185           \n CpG:_115 | NR_047520_exon_0_0_chr1_762971_f | 185           \n\nTable: 10 rows x 5 cols\n chrom | start  | end    | name     | exons\n <str> | <int>  | <int>  | <str>    | <int>\n ------+--------+--------+----------+------\n chr1  | 28735  | 29810  | CpG:_116 | 1    \n chr1  | 135124 | 135563 | CpG:_30  | 1    \n chr1  | 327790 | 328229 | CpG:_29  | 3    \n chr1  | 437151 | 438164 | CpG:_84  | 0    \n chr1  | 449273 | 450544 | CpG:_99  | 0    \n chr1  | 533219 | 534114 | CpG:_94  | 0    \n chr1  | 544738 | 546649 | CpG:_171 | 0    \n chr1  | 713984 | 714547 | CpG:_60  | 1    \n chr1  | 762416 | 763445 | CpG:_115 | 10   \n chr1  | 788863 | 789211 | CpG:_28  | 9    \n\nTable: 10 rows x 4 cols\n chrom | start  | end    | name    \n <str> | <int>  | <int>  | <str>   \n ------+--------+--------+---------\n chr1  | 437151 | 438164 | CpG:_84 \n chr1  | 449273 | 450544 | CpG:_99 \n chr1  | 533219 | 534114 | CpG:_94 \n chr1  | 544738 | 546649 | CpG:_171\n chr1  | 801975 | 802338 | CpG:_24 \n chr1  | 805198 | 805628 | CpG:_50 \n chr1  | 839694 | 840619 | CpG:_83 \n chr1  | 844299 | 845883 | CpG:_153\n chr1  | 912869 | 913153 | CpG:_28 \n chr1  | 919726 | 919927 | CpG:_15 \n\nTable: 10 rows x 3 cols\n name    | b_name                           | overlap_length\n <str>   | <str>                            | <int>         \n --------+----------------------------------+---------------\n CpG:_30 | NR_039983_exon_0_0_chr1_134773_r | 439           \n CpG:_29 | NR_028322_exon_2_0_chr1_324439_f | 439           \n CpG:_29 | NR_028325_exon_2_0_chr1_324439_f | 439           \n CpG:_29 | NR_028327_exon_3_0_chr1_327036_f | 439           \n CpG:_28 | NR_047519_exon_5_0_chr1_788771_f | 348           \n CpG:_28 | NR_047521_exon_4_0_chr1_788771_f | 348           \n CpG:_28 | NR_047523_exon_3_0_chr1_788771_f | 348           \n CpG:_28 | NR_047524_exon_3_0_chr1_788771_f | 348           \n CpG:_28 | NR_047525_exon_4_0_chr1_788771_f | 348           \n CpG:_28 | NR_047520_exon_6_0_chr1_788859_f | 348           \n\nSNPs in a chromatin state: 14897\ncpg 45500\ngwas 3439\nchromhmm 492271\nTable: 8 rows x 3 cols\n question       | lines  | bases    \n <str>          | <int>  | <int>    \n ---------------+--------+----------\n parts          | 45500  | 12471828 \n with_exon      | 18845  | 16424957 \n without_exon   | 9846   | 5417785  \n half           | 12669  | 5770276  \n snps_in_states | 14897  | 14892    \n exons_cpg      | 45500  | 12471828 \n exons_gwas     | 3439   | 3434     \n exons_chromhmm | 492271 | 135512488",
+      "tables": "b3b286fa9adfc845"
+    },
+    "biotoolx": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.1.0",
+      "system": "win32 x64",
+      "inputs": "3dd8c3b316950fb6",
+      "seconds": 5.4,
+      "output": "chr1\t29320\t29370\tCpG:_116\nchr1\t135124\t135563\tCpG:_30\nchr1\t327790\t328229\tCpG:_29\nchr1\t327790\t328229\tCpG:_29\nchr1\t327790\t328229\tCpG:_29\nchr1\t28735\t29810\tCpG:_116\tchr1\t29320\t29370\tNR_024540_exon_10_0_chr1_29321_r\t0\t-\nchr1\t135124\t135563\tCpG:_30\tchr1\t134772\t139696\tNR_039983_exon_0_0_chr1_134773_r\t0\t-\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028322_exon_2_0_chr1_324439_f\t0\t+\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028325_exon_2_0_chr1_324439_f\t0\t+\nchr1\t327790\t328229\tCpG:_29\tchr1\t327035\t328581\tNR_028327_exon_3_0_chr1_327036_f\t0\t+\nchr1\t28735\t29810\tCpG:_116\tchr1\t29320\t29370\tNR_024540_exon_10_0_chr1_29321_r\t0\t-\t50\nchr1\t135124\t135563\tCpG:_30\tchr1\t134772\t139696\tNR_039983_exon_0_0_chr1_134773_r\t0\t-\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028322_exon_2_0_chr1_324439_f\t0\t+\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028325_exon_2_0_chr1_324439_f\t0\t+\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t327035\t328581\tNR_028327_exon_3_0_chr1_327036_f\t0\t+\t439\nchr1\t713984\t714547\tCpG:_60\tchr1\t713663\t714068\tNR_033908_exon_6_0_chr1_713664_r\t0\t-\t84\nchr1\t762416\t763445\tCpG:_115\tchr1\t761585\t762902\tNR_024321_exon_0_0_chr1_761586_r\t0\t-\t486\nchr1\t762416\t763445\tCpG:_115\tchr1\t762970\t763155\tNR_015368_exon_0_0_chr1_762971_f\t0\t+\t185\nchr1\t762416\t763445\tCpG:_115\tchr1\t762970\t763155\tNR_047519_exon_0_0_chr1_762971_f\t0\t+\t185\nchr1\t762416\t763445\tCpG:_115\tchr1\t762970\t763155\tNR_047520_exon_0_0_chr1_762971_f\t0\t+\t185\nchr1\t28735\t29810\tCpG:_116\t1\nchr1\t135124\t135563\tCpG:_30\t1\nchr1\t327790\t328229\tCpG:_29\t3\nchr1\t437151\t438164\tCpG:_84\t0\nchr1\t449273\t450544\tCpG:_99\t0\nchr1\t533219\t534114\tCpG:_94\t0\nchr1\t544738\t546649\tCpG:_171\t0\nchr1\t713984\t714547\tCpG:_60\t1\nchr1\t762416\t763445\tCpG:_115\t10\nchr1\t788863\t789211\tCpG:_28\t9\nchr1\t437151\t438164\tCpG:_84\nchr1\t449273\t450544\tCpG:_99\nchr1\t533219\t534114\tCpG:_94\nchr1\t544738\t546649\tCpG:_171\nchr1\t801975\t802338\tCpG:_24\nchr1\t805198\t805628\tCpG:_50\nchr1\t839694\t840619\tCpG:_83\nchr1\t844299\t845883\tCpG:_153\nchr1\t912869\t913153\tCpG:_28\nchr1\t919726\t919927\tCpG:_15\nchr1\t135124\t135563\tCpG:_30\tchr1\t134772\t139696\tNR_039983_exon_0_0_chr1_134773_r\t0\t-\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028322_exon_2_0_chr1_324439_f\t0\t+\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028325_exon_2_0_chr1_324439_f\t0\t+\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t327035\t328581\tNR_028327_exon_3_0_chr1_327036_f\t0\t+\t439\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047519_exon_5_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047521_exon_4_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047523_exon_3_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047524_exon_3_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047525_exon_4_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788858\t794826\tNR_047520_exon_6_0_chr1_788859_f\t0\t+\t348\n14897\nchr1\t27632676\t27635124\tNM_001276252_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27633213\t27635013\t5_Strong_Enhancer\nchr1\t27632676\t27635124\tNM_001276252_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27635013\t27635413\t7_Weak_Enhancer\nchr1\t27632676\t27635124\tNM_015023_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27632613\t27632813\t6_Weak_Enhancer\nchr1\t27632676\t27635124\tNM_015023_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27632813\t27633213\t7_Weak_Enhancer\nchr1\t27632676\t27635124\tNM_015023_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27633213\t27635013\t5_Strong_Enhancer\nchr1\t27632676\t27635124\tNM_015023_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27635013\t27635413\t7_Weak_Enhancer\nchr1\t27648635\t27648882\tNM_032125_exon_0_0_chr1_27648636_f\t0\t+\tcpg\tchr1\t27648453\t27649006\tCpG:_63\nchr1\t27648635\t27648882\tNM_032125_exon_0_0_chr1_27648636_f\t0\t+\tchromhmm\tchr1\t27648613\t27649413\t1_Active_Promoter\nchr1\t27648635\t27648882\tNR_037576_exon_0_0_chr1_27648636_f\t0\t+\tcpg\tchr1\t27648453\t27649006\tCpG:_63\nchr1\t27648635\t27648882\tNR_037576_exon_0_0_chr1_27648636_f\t0\t+\tchromhmm\tchr1\t27648613\t27649413\t1_Active_Promoter\nquestion,lines,bases\nparts,45500,12471828\nwith_exon,18845,16424957\nwithout_exon,9846,5417785\nhalf,12669,5770276\nsnps_in_states,14897,14892\nexons_cpg,45500,12471828\nexons_gwas,3439,3434\nexons_chromhmm,492271,135512488",
+      "tables": "b3b286fa9adfc845"
+    },
+    "bedtools": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.31.1",
+      "system": "win32 x64",
+      "inputs": "1a3f331bd0f067bd",
+      "seconds": 37,
+      "output": "chr1\t29320\t29370\tCpG:_116\nchr1\t135124\t135563\tCpG:_30\nchr1\t327790\t328229\tCpG:_29\nchr1\t327790\t328229\tCpG:_29\nchr1\t327790\t328229\tCpG:_29\nchr1\t28735\t29810\tCpG:_116\tchr1\t29320\t29370\tNR_024540_exon_10_0_chr1_29321_r\t0\t-\nchr1\t135124\t135563\tCpG:_30\tchr1\t134772\t139696\tNR_039983_exon_0_0_chr1_134773_r\t0\t-\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028322_exon_2_0_chr1_324439_f\t0\t+\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028325_exon_2_0_chr1_324439_f\t0\t+\nchr1\t327790\t328229\tCpG:_29\tchr1\t327035\t328581\tNR_028327_exon_3_0_chr1_327036_f\t0\t+\nchr1\t28735\t29810\tCpG:_116\tchr1\t29320\t29370\tNR_024540_exon_10_0_chr1_29321_r\t0\t-\t50\nchr1\t135124\t135563\tCpG:_30\tchr1\t134772\t139696\tNR_039983_exon_0_0_chr1_134773_r\t0\t-\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028322_exon_2_0_chr1_324439_f\t0\t+\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028325_exon_2_0_chr1_324439_f\t0\t+\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t327035\t328581\tNR_028327_exon_3_0_chr1_327036_f\t0\t+\t439\nchr1\t713984\t714547\tCpG:_60\tchr1\t713663\t714068\tNR_033908_exon_6_0_chr1_713664_r\t0\t-\t84\nchr1\t762416\t763445\tCpG:_115\tchr1\t761585\t762902\tNR_024321_exon_0_0_chr1_761586_r\t0\t-\t486\nchr1\t762416\t763445\tCpG:_115\tchr1\t762970\t763155\tNR_015368_exon_0_0_chr1_762971_f\t0\t+\t185\nchr1\t762416\t763445\tCpG:_115\tchr1\t762970\t763155\tNR_047519_exon_0_0_chr1_762971_f\t0\t+\t185\nchr1\t762416\t763445\tCpG:_115\tchr1\t762970\t763155\tNR_047520_exon_0_0_chr1_762971_f\t0\t+\t185\nchr1\t28735\t29810\tCpG:_116\t1\nchr1\t135124\t135563\tCpG:_30\t1\nchr1\t327790\t328229\tCpG:_29\t3\nchr1\t437151\t438164\tCpG:_84\t0\nchr1\t449273\t450544\tCpG:_99\t0\nchr1\t533219\t534114\tCpG:_94\t0\nchr1\t544738\t546649\tCpG:_171\t0\nchr1\t713984\t714547\tCpG:_60\t1\nchr1\t762416\t763445\tCpG:_115\t10\nchr1\t788863\t789211\tCpG:_28\t9\nchr1\t437151\t438164\tCpG:_84\nchr1\t449273\t450544\tCpG:_99\nchr1\t533219\t534114\tCpG:_94\nchr1\t544738\t546649\tCpG:_171\nchr1\t801975\t802338\tCpG:_24\nchr1\t805198\t805628\tCpG:_50\nchr1\t839694\t840619\tCpG:_83\nchr1\t844299\t845883\tCpG:_153\nchr1\t912869\t913153\tCpG:_28\nchr1\t919726\t919927\tCpG:_15\nchr1\t135124\t135563\tCpG:_30\tchr1\t134772\t139696\tNR_039983_exon_0_0_chr1_134773_r\t0\t-\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028322_exon_2_0_chr1_324439_f\t0\t+\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t324438\t328581\tNR_028325_exon_2_0_chr1_324439_f\t0\t+\t439\nchr1\t327790\t328229\tCpG:_29\tchr1\t327035\t328581\tNR_028327_exon_3_0_chr1_327036_f\t0\t+\t439\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047519_exon_5_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047521_exon_4_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047523_exon_3_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047524_exon_3_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788770\t794826\tNR_047525_exon_4_0_chr1_788771_f\t0\t+\t348\nchr1\t788863\t789211\tCpG:_28\tchr1\t788858\t794826\tNR_047520_exon_6_0_chr1_788859_f\t0\t+\t348\n14897\nchr1\t27632676\t27635124\tNM_001276252_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27633213\t27635013\t5_Strong_Enhancer\nchr1\t27632676\t27635124\tNM_001276252_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27635013\t27635413\t7_Weak_Enhancer\nchr1\t27632676\t27635124\tNM_015023_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27632613\t27632813\t6_Weak_Enhancer\nchr1\t27632676\t27635124\tNM_015023_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27632813\t27633213\t7_Weak_Enhancer\nchr1\t27632676\t27635124\tNM_015023_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27633213\t27635013\t5_Strong_Enhancer\nchr1\t27632676\t27635124\tNM_015023_exon_15_0_chr1_27632677_f\t0\t+\tchromhmm\tchr1\t27635013\t27635413\t7_Weak_Enhancer\nchr1\t27648635\t27648882\tNM_032125_exon_0_0_chr1_27648636_f\t0\t+\tcpg\tchr1\t27648453\t27649006\tCpG:_63\nchr1\t27648635\t27648882\tNM_032125_exon_0_0_chr1_27648636_f\t0\t+\tchromhmm\tchr1\t27648613\t27649413\t1_Active_Promoter\nchr1\t27648635\t27648882\tNR_037576_exon_0_0_chr1_27648636_f\t0\t+\tcpg\tchr1\t27648453\t27649006\tCpG:_63\nchr1\t27648635\t27648882\tNR_037576_exon_0_0_chr1_27648636_f\t0\t+\tchromhmm\tchr1\t27648613\t27649413\t1_Active_Promoter\nquestion,lines,bases\nparts,45500,12471828\nwith_exon,18845,16424957\nwithout_exon,9846,5417785\nhalf,12669,5770276\nsnps_in_states,14897,14892\nexons_cpg,45500,12471828\nexons_gwas,3439,3434\nexons_chromhmm,492271,135512488",
+      "tables": "b3b286fa9adfc845"
+    },
+    "genomicranges": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.62.1",
+      "system": "win32 x64",
+      "inputs": "332d038ed515ef22",
+      "seconds": 8,
+      "output": "GRanges object with 5 ranges and 2 metadata columns:\n      seqnames        ranges strand |        name       hit\n         <Rle>     <IRanges>  <Rle> | <character> <logical>\n  [1]     chr1   29321-29370      * |    CpG:_116      TRUE\n  [2]     chr1 135125-135563      * |     CpG:_30      TRUE\n  [3]     chr1 327791-328229      * |     CpG:_29      TRUE\n  [4]     chr1 327791-328229      * |     CpG:_29      TRUE\n  [5]     chr1 327791-328229      * |     CpG:_29      TRUE\n  -------\n  seqinfo: 69 sequences from an unspecified genome; no seqlengths\n    island                             exon\n1 CpG:_116 NR_024540_exon_10_0_chr1_29321_r\n2  CpG:_30 NR_039983_exon_0_0_chr1_134773_r\n3  CpG:_29 NR_028322_exon_2_0_chr1_324439_f\n4  CpG:_29 NR_028325_exon_2_0_chr1_324439_f\n5  CpG:_29 NR_028327_exon_3_0_chr1_327036_f\n     island                             exon bases\n1  CpG:_116 NR_024540_exon_10_0_chr1_29321_r    50\n2   CpG:_30 NR_039983_exon_0_0_chr1_134773_r   439\n3   CpG:_29 NR_028322_exon_2_0_chr1_324439_f   439\n4   CpG:_29 NR_028325_exon_2_0_chr1_324439_f   439\n5   CpG:_29 NR_028327_exon_3_0_chr1_327036_f   439\n6   CpG:_60 NR_033908_exon_6_0_chr1_713664_r    84\n7  CpG:_115 NR_024321_exon_0_0_chr1_761586_r   486\n8  CpG:_115 NR_015368_exon_0_0_chr1_762971_f   185\n9  CpG:_115 NR_047519_exon_0_0_chr1_762971_f   185\n10 CpG:_115 NR_047520_exon_0_0_chr1_762971_f   185\nGRanges object with 10 ranges and 2 metadata columns:\n       seqnames        ranges strand |        name     exons\n          <Rle>     <IRanges>  <Rle> | <character> <integer>\n   [1]     chr1   28736-29810      * |    CpG:_116         1\n   [2]     chr1 135125-135563      * |     CpG:_30         1\n   [3]     chr1 327791-328229      * |     CpG:_29         3\n   [4]     chr1 437152-438164      * |     CpG:_84         0\n   [5]     chr1 449274-450544      * |     CpG:_99         0\n   [6]     chr1 533220-534114      * |     CpG:_94         0\n   [7]     chr1 544739-546649      * |    CpG:_171         0\n   [8]     chr1 713985-714547      * |     CpG:_60         1\n   [9]     chr1 762417-763445      * |    CpG:_115        10\n  [10]     chr1 788864-789211      * |     CpG:_28         9\n  -------\n  seqinfo: 69 sequences from an unspecified genome; no seqlengths\nGRanges object with 10 ranges and 2 metadata columns:\n       seqnames        ranges strand |        name     exons\n          <Rle>     <IRanges>  <Rle> | <character> <integer>\n   [1]     chr1 437152-438164      * |     CpG:_84         0\n   [2]     chr1 449274-450544      * |     CpG:_99         0\n   [3]     chr1 533220-534114      * |     CpG:_94         0\n   [4]     chr1 544739-546649      * |    CpG:_171         0\n   [5]     chr1 801976-802338      * |     CpG:_24         0\n   [6]     chr1 805199-805628      * |     CpG:_50         0\n   [7]     chr1 839695-840619      * |     CpG:_83         0\n   [8]     chr1 844300-845883      * |    CpG:_153         0\n   [9]     chr1 912870-913153      * |     CpG:_28         0\n  [10]     chr1 919727-919927      * |     CpG:_15         0\n  -------\n  seqinfo: 69 sequences from an unspecified genome; no seqlengths\n    island                             exon bases\n2  CpG:_30 NR_039983_exon_0_0_chr1_134773_r   439\n3  CpG:_29 NR_028322_exon_2_0_chr1_324439_f   439\n4  CpG:_29 NR_028325_exon_2_0_chr1_324439_f   439\n5  CpG:_29 NR_028327_exon_3_0_chr1_327036_f   439\n17 CpG:_28 NR_047519_exon_5_0_chr1_788771_f   348\n18 CpG:_28 NR_047521_exon_4_0_chr1_788771_f   348\n19 CpG:_28 NR_047523_exon_3_0_chr1_788771_f   348\n20 CpG:_28 NR_047524_exon_3_0_chr1_788771_f   348\n21 CpG:_28 NR_047525_exon_4_0_chr1_788771_f   348\n22 CpG:_28 NR_047520_exon_6_0_chr1_788859_f   348\nSNPs in a chromatin state: 14897 \ncpg 45500 \ngwas 3439 \nchromhmm 492271 \n        question  lines     bases\n1          parts  45500  12471828\n2      with_exon  18845  16424957\n3   without_exon   9846   5417785\n4           half  12669   5770276\n5 snps_in_states  14897     14892\n6      exons_cpg  45500  12471828\n7     exons_gwas   3439      3434\n8 exons_chromhmm 492271 135512488",
+      "tables": "b3b286fa9adfc845"
+    },
+    "bioframe": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.8.0",
+      "system": "win32 x64",
+      "inputs": "4a67da58ef5d3c1a",
+      "seconds": 3.7,
+      "output": "chrom  overlap_start  overlap_end      name\n0  chr16         103475       103632   CpG:_76\n1  chr16         103828       104058   CpG:_76\n2  chr16         111117       111279  CpG:_164\n3  chr16         111382       111457  CpG:_164\n4  chr16         111582       111694  CpG:_164\n       name   start     end                          name_exon  start_exon  end_exon\n0   CpG:_76  103424  104190  NM_016310_exon_2_0_chr16_103476_r      103475    103632\n1   CpG:_76  103424  104190  NM_024571_exon_0_0_chr16_103829_f      103828    104058\n2  CpG:_164  110995  113162  NM_022450_exon_7_0_chr16_111118_r      111117    111279\n3  CpG:_164  110995  113162  NM_022450_exon_8_0_chr16_111383_r      111382    111457\n4  CpG:_164  110995  113162  NM_022450_exon_9_0_chr16_111583_r      111582    111694\n       name                           name_exon  bases\n0   CpG:_76   NM_016310_exon_2_0_chr16_103476_r    157\n1   CpG:_76   NM_024571_exon_0_0_chr16_103829_f    230\n2  CpG:_164   NM_022450_exon_7_0_chr16_111118_r    162\n3  CpG:_164   NM_022450_exon_8_0_chr16_111383_r     75\n4  CpG:_164   NM_022450_exon_9_0_chr16_111583_r    112\n5  CpG:_164  NM_022450_exon_10_0_chr16_111796_r    255\n6  CpG:_164  NM_022450_exon_11_0_chr16_112536_r    158\n7  CpG:_164  NM_022450_exon_12_0_chr16_112773_r    123\n8  CpG:_164  NM_022450_exon_13_0_chr16_112971_r    192\n9   CpG:_68  NM_022450_exon_17_0_chr16_122511_r    119\n  chrom   start     end      name  count\n0  chr1   28735   29810  CpG:_116      1\n1  chr1  135124  135563   CpG:_30      1\n2  chr1  327790  328229   CpG:_29      3\n3  chr1  437151  438164   CpG:_84      0\n4  chr1  449273  450544   CpG:_99      0\n5  chr1  533219  534114   CpG:_94      0\n6  chr1  544738  546649  CpG:_171      0\n7  chr1  713984  714547   CpG:_60      1\n8  chr1  762416  763445  CpG:_115     10\n9  chr1  788863  789211   CpG:_28      9\n   chrom   start     end      name\n3   chr1  437151  438164   CpG:_84\n4   chr1  449273  450544   CpG:_99\n5   chr1  533219  534114   CpG:_94\n6   chr1  544738  546649  CpG:_171\n10  chr1  801975  802338   CpG:_24\n11  chr1  805198  805628   CpG:_50\n12  chr1  839694  840619   CpG:_83\n13  chr1  844299  845883  CpG:_153\n21  chr1  912869  913153   CpG:_28\n22  chr1  919726  919927   CpG:_15\n         name                             name_exon  bases\n48    CpG:_20     NM_001176_exon_5_0_chr16_332615_f    146\n53    CpG:_29     NM_003502_exon_6_0_chr16_354304_r    138\n54    CpG:_29     NM_181050_exon_5_0_chr16_354304_r    138\n55    CpG:_29     NM_006428_exon_4_0_chr16_419931_r    295\n59    CpG:_20     NM_021259_exon_7_0_chr16_426136_r    155\n70   CpG:_188     NM_014700_exon_0_0_chr16_475668_f   1053\n71    CpG:_16  NM_001142272_exon_1_0_chr16_532525_f    145\n72    CpG:_16     NM_014700_exon_3_0_chr16_532525_f    145\n87    CpG:_21  NM_001172666_exon_5_0_chr16_675956_f    166\n164   CpG:_21     NM_022493_exon_8_0_chr16_787186_r    142\nSNPs in a chromatin state: 14897\ncpg 45500\ngwas 3439\nchromhmm 492271\n         question   lines      bases\n0           parts   45500   12471828\n1       with_exon   18845   16424957\n2    without_exon    9846    5417785\n3            half   12669    5770276\n4  snps_in_states   14897      14892\n5       exons_cpg   45500   12471828\n6      exons_gwas    3439       3434\n7  exons_chromhmm  492271  135512488",
+      "tables": "b3b286fa9adfc845"
+    }
+  },
+  "comparisons": {
+    "biotoolx": [
+      {
+        "table": "overlaps.csv",
+        "column": "lines",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overlaps.csv",
+        "column": "bases",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "bedtools": [
+      {
+        "table": "overlaps.csv",
+        "column": "lines",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overlaps.csv",
+        "column": "bases",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "genomicranges": [
+      {
+        "table": "overlaps.csv",
+        "column": "lines",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overlaps.csv",
+        "column": "bases",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "bioframe": [
+      {
+        "table": "overlaps.csv",
+        "column": "lines",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overlaps.csv",
+        "column": "bases",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {},
+  "files": {
+    "biotoolx": {
+      "out/parts.bed": {
+        "sha256": "451bc3f31393db78601622037464202562e232e6cc143a55b53379c13e9ab1ba",
+        "bytes": 1469802,
+        "lines": 45500
+      },
+      "out/pairs.bed": {
+        "sha256": "6bc33c1b52f38502f76520ce98bda59b57b0faa1200a2ee78b57f4773a6ef39a",
+        "bytes": 4437847,
+        "lines": 45500
+      },
+      "out/shared.bed": {
+        "sha256": "ab9d4d51105afaf67d94956635f874a640daece17320c59aa314cf38a9980edd",
+        "bytes": 4612954,
+        "lines": 45500
+      },
+      "out/counts.bed": {
+        "sha256": "8302ae5ac1028c7109d393d5bd63de886913bfaa5adfdcfa984d2dd602661045",
+        "bytes": 979226,
+        "lines": 28691
+      },
+      "out/none.bed": {
+        "sha256": "180d3480ec8858aad76f89ab6dd937c4f3971c75cba55aee2737d31af48abad2",
+        "bytes": 314312,
+        "lines": 9846
+      },
+      "out/half.bed": {
+        "sha256": "d7a814edb2ae097801be679ab6c15459c8a88972394513d93d9f9896b235ce19",
+        "bytes": 1284640,
+        "lines": 12669
+      },
+      "out/states.bed": {
+        "sha256": "99b4b3bd354992389ce8f80fe424b6950400d8eb3a51c1d393a3d3555d9b8653",
+        "bytes": 506504,
+        "lines": 14897
+      },
+      "out/three.bed": {
+        "sha256": "bc3a28c973d1297f96124f50f162c63c6b073e0ccdb45f4f9d35e434e147b948",
+        "bytes": 61029542,
+        "lines": 541210
+      }
+    },
+    "bedtools": {
+      "out/parts.bed": {
+        "sha256": "451bc3f31393db78601622037464202562e232e6cc143a55b53379c13e9ab1ba",
+        "bytes": 1469802,
+        "lines": 45500
+      },
+      "out/pairs.bed": {
+        "sha256": "6bc33c1b52f38502f76520ce98bda59b57b0faa1200a2ee78b57f4773a6ef39a",
+        "bytes": 4437847,
+        "lines": 45500
+      },
+      "out/shared.bed": {
+        "sha256": "ab9d4d51105afaf67d94956635f874a640daece17320c59aa314cf38a9980edd",
+        "bytes": 4612954,
+        "lines": 45500
+      },
+      "out/counts.bed": {
+        "sha256": "8302ae5ac1028c7109d393d5bd63de886913bfaa5adfdcfa984d2dd602661045",
+        "bytes": 979226,
+        "lines": 28691
+      },
+      "out/none.bed": {
+        "sha256": "180d3480ec8858aad76f89ab6dd937c4f3971c75cba55aee2737d31af48abad2",
+        "bytes": 314312,
+        "lines": 9846
+      },
+      "out/half.bed": {
+        "sha256": "d7a814edb2ae097801be679ab6c15459c8a88972394513d93d9f9896b235ce19",
+        "bytes": 1284640,
+        "lines": 12669
+      },
+      "out/states.bed": {
+        "sha256": "99b4b3bd354992389ce8f80fe424b6950400d8eb3a51c1d393a3d3555d9b8653",
+        "bytes": 506504,
+        "lines": 14897
+      },
+      "out/three.bed": {
+        "sha256": "bc3a28c973d1297f96124f50f162c63c6b073e0ccdb45f4f9d35e434e147b948",
+        "bytes": 61029542,
+        "lines": 541210
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "0e02283a949162ef"
+  },
+  "problems": []
+}

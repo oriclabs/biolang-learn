@@ -23,7 +23,8 @@ if (choose) {
   // without changing the setting. Without either, a page opens in
   // JavaScript, which most readers know, or in BioLang where it has none. The language also goes
   // into the address and this page's links, so a link copied from here shows what the reader saw.
-  const first = has(choose, "javascript") ? "javascript" : choose.options[0].value;
+  // A lesson about two tools opens with those.
+  const first = choose.querySelector("[data-first]")?.value ?? (has(choose, "javascript") ? "javascript" : choose.options[0].value);
   const asked = new URLSearchParams(location.search).get("language");
   // A language the link asked for stays in the address, BioLang too, so a reload or a copied link shows it rather
   // than the setting, until the reader picks one.

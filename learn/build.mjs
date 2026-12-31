@@ -209,14 +209,14 @@ function lesson(course, name, where, checked) {
   const n = facts.names;
   body.push(`<h2>The same thing in other tools</h2><div class="scroll"><table><tr><th>What</th>${n.columns.map((c) => `<th>${html(c)}</th>`).join("")}</tr>${
     n.rows.map(([a, ...r]) => `<tr><td>${html(a)}</td>${r.map((c) => `<td>${/[(=]/.test(c) ? `<code>${html(c)}</code>` : html(c)}</td>`).join("")}</tr>`).join("")}</table></div>`);
-  body.push(`<h2 id="comparison">Comparison</h2>${comparison(facts, results)}<h3>Why they differ</h3><ul>${facts.explained.map((d) => `<li>${inline(d)}</li>`).join("")}</ul>`);
+  body.push(`<h2 id="comparison">Comparison</h2>${comparison(facts, results)}${sameFiles(facts, results)}${facts.explained.length || !facts.sameFiles ? `<h3>Why they differ</h3><ul>${facts.explained.map((d) => `<li>${inline(d)}</li>`).join("")}</ul>` : ""}`);
   body.push(`<h2 id="script">The whole script</h2><p>Each one runs from the folder of its language's download, under <a href="#files">Files</a>, which has the project file it needs, and the data once <code>get_data</code> has run.</p>${code(null)}`);
   const s = facts.source;
   body.push(`<h2>Source</h2><p>Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>${s.doi ? ", " : ""}${s.doi ? `<a href="https://doi.org/${s.doi}">doi:${s.doi}</a>` : ""}. ${html(s.changed)}</p>${facts.upstream ? `<p>The course's own pages, unchanged: ${facts.upstream.map((u) => `<a href="${u.url}">${html(u.title)}</a>`).join(", ")}.</p>` : ""}`);
   const choose = `<label class="choose">Show the code in <select id="language">${options(facts.implementations)}<optgroup label="Other tools">${
-    facts.references.map((i) => `<option value="${i.id}">${html(i.name)} (${html(i.tool)})</option>`).join("")}</optgroup></select></label>
+    facts.references.map((i) => `<option value="${i.id}"${facts.show?.[0] === i.id ? " data-first" : ""}>${both(i.name, i.tool)}</option>`).join("")}</optgroup></select></label>
 <label class="choose">beside it <select id="beside"><option value="">nothing</option>${
-    facts.references.map((i, n) => `<option value="${i.id}"${n === 0 ? " data-first" : ""}>${html(i.tool)} (${html(i.name)})</option>`).join("")}<optgroup label="BioLang in another language">${
+    facts.references.map((i, n) => `<option value="${i.id}"${(facts.show ? facts.show[1] === i.id : n === 0) ? " data-first" : ""}>${both(i.tool, i.name)}</option>`).join("")}<optgroup label="BioLang in another language">${
     options(facts.implementations)}</optgroup></select></label><button type="button" id="only-biolang" class="plain">BioLang only</button>`;
   let contents = `<li><a href="#files">Files</a></li>`;
   const text = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
@@ -267,6 +267,23 @@ const SYSTEM = { win32: "Windows", darwin: "macOS", linux: "Linux" };
 const STATE = { NOT_RUN: "Not run yet", ERROR: "Failed" };
 const REASON = { SEARCH: "stops its search at another point", METHOD: "uses another method", DEFAULTS: "has other settings", VERSION: "is another version", RANDOM: "draws other random numbers", REFERENCE: "has an error", DATA: "has other data" };
 
+/** A program and its tool, said once if one name holds the other. */
+const both = (a, b) => (a.startsWith(b) ? html(a) : b.startsWith(a) ? html(b) : `${html(a)} (${html(b)})`);
+
+/** Files that two programs must write alike, with the commands by which readers confirm it on their own computer. */
+function sameFiles(facts, { files }) {
+  if (!facts.sameFiles) return "";
+  const [one, other] = facts.sameFiles.between.map((id) => facts.references.find((p) => p.id === id));
+  const [a, b] = [one, other].map((p) => files?.[p.id]);
+  const list = facts.sameFiles.files, n = list.filter((f) => a?.[f.file] && a[f.file].sha256 === b?.[f.file]?.sha256).length;
+  const first = list[0].file, folders = [one, other].map((p) => p.id);
+  const script = `mkdir ${folders.join(" ")}\n${[one, other].map((p) => `bash ${base(p.file)} && mv out ${p.id}/`).join("\n")}\ndiff -r ${folders.map((f) => `${f}/out`).join(" ")} && echo the same`;
+  return `<h3>The same files, byte for byte</h3><p>${html(one.name)} and ${html(other.name)} write whole files here. ${a && b ? `<strong>${n} of ${list.length} are the same in every byte.</strong>` : "They have not been compared yet."}</p>
+<div class="scroll"><table><tr><th>File</th><th>Step</th><th>Lines</th><th>Size</th><th>SHA-256, ${html(one.name)}</th><th>${html(other.name)}</th></tr>${list.map((f) => { const x = a?.[f.file], y = b?.[f.file]; return `<tr><td><code>${html(f.file)}</code></td><td>${html(f.step)}</td><td>${x ? x.lines.toLocaleString("en-US") : ""}</td><td>${x ? size(x.bytes) : ""}</td><td><code>${x ? `${x.sha256.slice(0, 16)}…` : ""}</code></td><td>${x && y ? (x.sha256 === y.sha256 ? "the same" : "different") : STATE.NOT_RUN}</td></tr>`; }).join("")}</table></div>
+<h4>Check it yourself</h4><p>Run both scripts in the folder of the download and compare what they wrote:</p><pre><code>${html(script)}</code></pre>
+<p>For one file, <code>sha256sum ${html(first)}</code> gives the checksum of the table; in PowerShell, <code>Get-FileHash ${html(first)}</code>.</p>`;
+}
+
 /** The results of every tool, how close they are gene by gene, and each SDK. Nothing here is typed by hand. */
 function comparison(facts, { runs, comparisons, proof }) {
   const table = (head, rows) => `<div class="scroll"><table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
@@ -280,8 +297,8 @@ function comparison(facts, { runs, comparisons, proof }) {
   };
   const own = facts.implementations[0], sdks = facts.implementations.slice(1);
   const agree = (p) => ran(p.id) && comparisons[p.id]?.every((r) => r.state === "MATCH");
-  const tools = [...facts.references, own], title = (p) => (p === own ? (sdks.every(agree) ? "BioLang and all SDKs" : "BioLang") : html(p.tool));
-  const seconds = (p) => (ran(p.id) ? `${runs[p.id].seconds.toFixed(1)} s` : STATE[runs[p.id]?.state] ?? STATE.NOT_RUN);
+  const tools = [...facts.references, own], title = (p) => (p === own ? (sdks.length && sdks.every(agree) ? "BioLang and all SDKs" : "BioLang") : html(p.tool));
+  const seconds = (p) => (p.untimed && ran(p.id) ? html(p.untimed) : ran(p.id) ? `${runs[p.id].seconds.toFixed(1)} s` : STATE[runs[p.id]?.state] ?? STATE.NOT_RUN);
   const shown = facts.checks.filter((c) => !c.hidden);
   const results = table(["Result", ...tools.map(title)], [...shown.map((c) => [html(c.what), ...tools.map((p) => value(p, c))]), ["Time, with starting", ...tools.map(seconds)]]);
 

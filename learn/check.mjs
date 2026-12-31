@@ -62,6 +62,11 @@ export function review(folder, { strict = false } = {}) {
     }
     must(!p.differences.length || facts.explained?.length, "differences without an explanation in \"explained\"");
   }
+  for (const id of facts.show ?? []) must(facts.references.some((p) => p.id === id), `show names ${id}, which is no reference`);
+  if (facts.sameFiles) {
+    for (const id of facts.sameFiles.between) must(facts.references.some((p) => p.id === id), `sameFiles names ${id}, which is no reference`);
+    for (const f of facts.sameFiles.files) must(read(folder, "lesson.md").includes(`## Step: ${f.step}\n`) || read(folder, "lesson.md").includes(`## Step: ${f.step}\r\n`), `${f.file}: "${f.step}" is not a step of lesson.md`);
+  }
   if (there(facts.exercises.file)) must(facts.exercises.answers.length, "the exercises have no answers");
   if (facts.proof) there(facts.proof.file);
   // The page names each compared column, so each needs its words in "columns".
@@ -142,6 +147,14 @@ export function review(folder, { strict = false } = {}) {
     must(made.biolang?.file && there(made.biolang.file), `${f.file}: BioLang's figure is not kept: run learn/run.mjs again`);
     for (const p of facts.implementations.slice(1)) if (results.runs[p.id]?.state === "RAN") must(made[p.id]?.state === "SAME", `${p.id}: ${f.file} is not BioLang's figure`);
     for (const id of Object.keys(f.references ?? {})) if (results.runs[id]?.state === "RAN") must(made[id]?.file && there(made[id].file), `${id}: its ${f.references[id]} is not kept`);
+  }
+  if (facts.sameFiles) {
+    const [a, b] = facts.sameFiles.between;
+    for (const f of facts.sameFiles.files) {
+      const one = results.files?.[a]?.[f.file], other = results.files?.[b]?.[f.file];
+      if (!one || !other) unrun.push(`${f.file}: not compared yet between ${a} and ${b}`);
+      else must(one.sha256 === other.sha256, `${f.file}: ${a} and ${b} do not write the same`);
+    }
   }
   must(results.exercises?.state === "MATCH", "the exercises were not checked");
   must(results.exercises?.inputs === exerciseInputs(folder, facts), "the exercises or their answers changed since they were checked: run learn/run.mjs again");
