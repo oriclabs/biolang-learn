@@ -1,0 +1,109 @@
+# One straight line for each group: do they differ in height, in slope, or not at all?
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let dark = ["#1B9E77", "#D95F02", "#7570B3"]
+# The four pictures that tell whether a model may be trusted, as ggResidpanel's resid_panel() arranges them.
+let diagnose = |formula, rows, smooth, file| {
+    let d = lm_diagnostics(formula, rows)
+    let root = d.std_residual |> map(|r| sqrt(abs(r))) |> collect()
+    let q = normal_qq_data(d.residual)
+    let trend = |y| if smooth then {
+        let l = lowess(d.fitted, y)
+        [{geom: "line", data: table({x: l.x, y: l.y}), color: "red"}]
+    } else []
+    let panel = |points, title, xlabel, ylabel, layers| layered_plot(points, {x: "x", y: "y", title: title, xlabel: xlabel, ylabel: ylabel, layers: layers, format: "spec"})
+    let n = nrow(d)
+    save_svg(plot_grid([
+        panel(table({x: d.fitted, y: d.residual}), "Residual plot", "predicted values", "residuals", [{geom: "point"}, {geom: "hline", yintercept: 0, color: "blue"}] + trend(d.residual)),
+        panel(table({x: q.data["theoretical"], y: q.data["sample"]}), "Q-Q plot", "theoretical quantiles", "sample quantiles", [{geom: "point"}, {geom: "abline", intercept: q.line_intercept, slope: q.line_slope, color: "blue"}]),
+        panel(table({x: d.fitted, y: root}), "Location-scale plot", "predicted values", "root of |standardized residuals|", [{geom: "point"}] + trend(root)),
+        panel(table({x: range(1, n + 1), y: d.cook_distance, zero: range(0, n) |> map(|_| 0)}), "Cook's distance", "observation", "Cook's distance", [{geom: "segment", xend: "x", yend: "zero"}, {geom: "point"}])
+    ], {columns: 2, width: 640, height: 520, panel_labels: ["", "", "", ""]}), file)
+}
+let steps = |what, formula, rows| anova(formula, rows) |> mutate("term", |r| f"{what}: {r.term}")
+let of_model = |what, formula, rows| {
+    let m = lm(formula, rows)
+    range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.std_errors[i], t: m.t_values[i], p: m.p_values[i]}) |> collect()
+}
+# The dots of each group, with the fitted values of a model as lines.
+let lines = |rows, x, y, by, formula, file| {
+    let fits = rows |> mutate("fitted", lm_diagnostics(formula, rows)["fitted"]) |> arrange(x)
+    draw(rows, {x: x, y: y, color_by: by, palette: dark, layers: [{geom: "point"}, {geom: "line", data: fits, x: x, y: "fitted", group: by, linewidth: 1.5}]}, file)
+}
+
+# How dark is it under the trees?
+let trees = read_csv("data/CS4-treelight.csv")
+draw(trees, {x: "depth", y: "light", color_by: "species", palette: dark, xlabel: "Depth (m)", ylabel: "Light intensity (lux)", layers: [{geom: "point"}]}, "trees.svg")
+lines(trees, "depth", "light", "species", "light ~ depth * species", "trees_lines.svg")
+
+# Do the slopes differ?
+let light = steps("light", "light ~ depth * species", trees)
+println(light)
+let crossed = of_model("light, crossed", "light ~ depth * species", trees)
+println(table(crossed))
+
+# Which two lines describe the trees?
+let conifers = lm("light ~ depth", trees |> filter(|t| t.species == "Conifer"))
+println(f"conifers alone: {conifers.intercept:.1f} {conifers.slope:.1f} x depth")
+let added = of_model("light, added", "light ~ depth + species", trees)
+println(table(added))
+let fits = lm_diagnostics("light ~ depth + species", trees)
+write_csv(trees |> mutate("fitted", fits["fitted"]) |> mutate("residual", fits["residual"]) |> head(10) |> select("id", "species", "light", "fitted", "residual"), "fitted.csv")
+lines(trees, "depth", "light", "species", "light ~ depth + species", "trees_parallel.svg")
+
+# May the model be trusted?
+diagnose("light ~ depth + species", trees, true, "trees_diagnostics.svg")
+
+# Does yarrow drive out clover?
+let clover = read_csv("data/CS4-clover.csv")
+lines(clover, "yarrow", "yield", "farm", "yield ~ yarrow * farm", "clover_lines.svg")
+diagnose("yield ~ yarrow * farm", clover, true, "clover_diagnostics.svg")
+let yields = steps("clover", "yield ~ yarrow * farm", clover)
+let logs = clover |> mutate("log_yield", |r| log(r.yield))
+diagnose("log_yield ~ yarrow * farm", logs, true, "clover_log_diagnostics.svg")
+let log_yields = steps("clover, log", "log_yield ~ yarrow * farm", logs)
+write_csv(table([light, yields, log_yields] |> flat_map(|a| a |> collect())), "anova.csv")
+write_csv(table(crossed + added), "coefficients.csv")
+println(yields)
+println(log_yields)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["light: sum of squares, depth", light["sum_sq"][0], "30812910"],
+    ["light: F, depth", light["f_value"][0], "107.8154"],
+    ["light: p, depth", light["p_value"][0], "2.861e-09"],
+    ["light: sum of squares, species", light["sum_sq"][1], "51029543"],
+    ["light: F, species", light["f_value"][1], "178.5541"],
+    ["light: F, both", light["f_value"][2], "0.7633"],
+    ["light: p, both", light["p_value"][2], "0.3932"],
+    ["crossed: intercept", crossed[0].estimate, "7798.5655"],
+    ["crossed: depth", crossed[1].estimate, "-221.1256"],
+    ["crossed: conifers", crossed[2].estimate, "-2784.5833"],
+    ["crossed: depth for conifers", crossed[3].estimate, "-71.0357"],
+    ["conifers alone: intercept", conifers.intercept, "5014.0"],
+    ["conifers alone: slope", conifers.slope, "-292.2"],
+    ["added: intercept", added[0].estimate, "7962.0316"],
+    ["added: depth", added[1].estimate, "-262.1656"],
+    ["added: conifers", added[2].estimate, "-3113.0265"],
+    ["added: standard error, depth", added[1].error, "39.922"],
+    ["added: first fitted value", fits["fitted"][0], "4586.83958789"],
+    ["added: last fitted value", fits["fitted"][22], "6532.70501628"],
+    ["clover: sum of squares, yarrow", yields["sum_sq"][0], "8538.3"],
+    ["clover: F, yarrow", yields["f_value"][0], "28.3143"],
+    ["clover: p, yarrow", yields["p_value"][0], "1.847e-05"],
+    ["clover: F, farm", yields["f_value"][1], "0.0063"],
+    ["clover: F, both", yields["f_value"][2], "0.6213"],
+    ["clover, log: F, yarrow", log_yields["f_value"][0], "27.3233"],
+    ["clover, log: p, yarrow", log_yields["p_value"][0], "2.34e-05"],
+    ["clover, log: F, both", log_yields["f_value"][2], "1.0740"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

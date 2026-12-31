@@ -1,0 +1,133 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "9f93121dac0fc44b",
+      "seconds": 0,
+      "output": "ladybirds: eggs~weight*male   AIC 100.04\nladybirds: eggs~weight+male   AIC 99.20\nladybirds: eggs~male   AIC 118.71\nladybirds: eggs~weight   AIC 97.53\nladybirds: eggs~1   AIC 117.22\neggs = 4.32 + 1.87 x weight\ntrees: volume~girth+height+girth:height   AIC 155.47\ntrees: volume~girth+height   AIC 176.91\nkept: volume ~ girth + height + girth:height\nair: pm2_5~avg_temp+rain_mm+wind_m_s+location+wind_m_s:location   AIC 2114.73\nair: pm2_5~rain_mm+wind_m_s+location+wind_m_s:location   AIC 2114.46\nair: pm2_5~avg_temp+wind_m_s+location+wind_m_s:location   AIC 2113.06\nair: pm2_5~avg_temp+rain_mm+wind_m_s+location   AIC 2231.99\nair: pm2_5~wind_m_s+location+wind_m_s:location   AIC 2112.75\nair: pm2_5~avg_temp+wind_m_s+location   AIC 2230.04\nair: pm2_5~wind_m_s+location   AIC 2231.44\nkept: pm2_5 ~ wind_m_s + location + wind_m_s:location\nTable: 14 rows x 4 cols\n model                                    | parameters | aic                | step_aic          \n <str>                                    | <int>      | <dbl>              | <dbl>             \n -----------------------------------------+------------+--------------------+-------------------\n ladybirds: eggs~weight*male              | 4          | 100.04206256815984 | 41.28452123997293 \n ladybirds: eggs~weight+male              | 3          | 99.19572958073036  | 40.438188252543455\n ladybirds: eggs~male                     | 2          | 118.70926465644821 | 59.95172332826131 \n ladybirds: eggs~weight                   | 2          | 97.52601286248306  | 38.768471534296154\n ladybirds: eggs~1                        | 1          | 117.21783038624153 | 58.46028905805463 \n trees: volume~girth+height+girth:height  | 4          | 155.46916240903525 | 65.49497335034555 \n trees: volume~girth+height               | 3          | 176.9099729872703  | 86.93578392858059 \n air: pm2_5~avg_temp+rain_mm+wind_m_s+lo~ | 6          | 2114.7254359848243 | 41.07517750600209 \n air: pm2_5~rain_mm+wind_m_s+location+wi~ | 5          | 2114.456639492829  | 40.80638101400655 \n air: pm2_5~avg_temp+wind_m_s+location+w~ | 5          | 2113.0623063837206 | 39.41204790489837 \n air: pm2_5~avg_temp+rain_mm+wind_m_s+lo~ | 5          | 2231.9865962235162 | 158.336337744694  \n air: pm2_5~wind_m_s+location+wind_m_s:l~ | 4          | 2112.7485434523946 | 39.09828497357239 \n air: pm2_5~avg_temp+wind_m_s+location    | 4          | 2230.0355952158675 | 156.38533673704524\n air: pm2_5~wind_m_s+location             | 3          | 2231.4386313941054 | 157.78837291528316\n\nTable: 17 rows x 4 cols\n number                                | computed           | printed           | agrees\n <str>                                 | <dbl>              | <str>             | <bool>\n --------------------------------------+--------------------+-------------------+-------\n ladybirds: both and their interaction | 100.04206256815984 | 100.0421          | true  \n ladybirds: both                       | 99.19572958073036  | 99.19573          | true  \n ladybirds: male                       | 118.70926465644821 | 118.7093          | true  \n ladybirds: weight                     | 97.52601286248306  | 97.52601          | true  \n ladybirds: nothing                    | 117.21783038624153 | 117.2178          | true  \n trees: start of step()                | 65.49497335034555  | 65.495            | true  \n trees: without the interaction        | 86.93578392858059  | 86.936            | true  \n trees: AIC in Python                  | 153.46916240903525 | 153.469162409035  | true  \n air: start of step()                  | 41.07517750600209  | 41.075            | true  \n air: without temperature              | 40.80638101400655  | 40.806            | true  \n air: without rain                     | 39.41204790489837  | 39.412            | true  \n air: without the interaction          | 158.336337744694   | 158.336           | true  \n air, round 2: without temperature     | 39.09828497357239  | 39.098            | true  \n air, round 2: without the interaction | 156.38533673704524 | 156.385           | true  \n air, round 3: without the interaction | 157.78837291528316 | 157.788           | true  \n air: AIC in Python, all terms         | 2112.7254359848243 | 2112.725435984824 | true  \n air: AIC in Python, the end           | 2110.7485434523946 | 2110.748543452394 | true  \n\n17 of 17 as printed in the course",
+      "tables": "f718d31d43599259"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "45181dd6d5748faa",
+      "seconds": 1.2,
+      "output": "model parameters      aic step_aic\n1 ladybirds: eggs~weight*male          4 100.0421 41.28452\n                        model parameters      aic step_aic\n1 ladybirds: eggs~weight+male          3 99.19573 40.43819\n                 model parameters      aic step_aic\n1 ladybirds: eggs~male          2 118.7093 59.95172\n                   model parameters      aic step_aic\n1 ladybirds: eggs~weight          2 97.52601 38.76847\n              model parameters      aic step_aic\n1 ladybirds: eggs~1          1 117.2178 58.46029\n(Intercept)      weight \n   4.320244    1.872516 \nStart:  AIC=65.49\nvolume ~ girth * height\n\n               Df Sum of Sq    RSS    AIC\n<none>                      198.08 65.495\n- girth:height  1    223.84 421.92 86.936\n\nCall:\nlm(formula = volume ~ girth * height, data = trees)\n\nCoefficients:\n (Intercept)         girth        height  girth:height  \n     69.3963       -5.8558       -1.2971        0.1347  \n\nStart:  AIC=41.08\npm2_5 ~ avg_temp + rain_mm + wind_m_s * location\n\n                    Df Sum of Sq    RSS     AIC\n- rain_mm            1     0.351 760.01  39.412\n- avg_temp           1     1.804 761.47  40.806\n<none>                           759.66  41.075\n- wind_m_s:location  1   134.820 894.48 158.336\n\nStep:  AIC=39.41\npm2_5 ~ avg_temp + wind_m_s + location + wind_m_s:location\n\n                    Df Sum of Sq    RSS     AIC\n- avg_temp           1     1.758 761.77  39.098\n<none>                           760.01  39.412\n- wind_m_s:location  1   134.530 894.54 156.385\n\nStep:  AIC=39.1\npm2_5 ~ wind_m_s + location + wind_m_s:location\n\n                    Df Sum of Sq    RSS     AIC\n<none>                           761.77  39.098\n- wind_m_s:location  1    136.95 898.72 157.788\n\nCall:\nlm(formula = pm2_5 ~ wind_m_s + location + wind_m_s:location, \n    data = air)\n\nCoefficients:\n           (Intercept)                wind_m_s           locationouter  \n               18.2422                 -0.2851                 -2.0597  \nwind_m_s:locationouter  \n               -0.4318  \n\n                                    model parameters      aic step_aic\n1 trees: volume~girth+height+girth:height          4 155.4692 65.49497\n                       model parameters    aic step_aic\n1 trees: volume~girth+height          3 176.91 86.93578\n                                                            model parameters\n1 air: pm2_5~avg_temp+rain_mm+wind_m_s+location+wind_m_s:location          6\n       aic step_aic\n1 2114.725 41.07518\n                                                   model parameters      aic\n1 air: pm2_5~rain_mm+wind_m_s+location+wind_m_s:location          5 2114.457\n  step_aic\n1 40.80638\n                                                    model parameters      aic\n1 air: pm2_5~avg_temp+wind_m_s+location+wind_m_s:location          5 2113.062\n  step_aic\n1 39.41205\n                                          model parameters      aic step_aic\n1 air: pm2_5~avg_temp+rain_mm+wind_m_s+location          5 2231.987 158.3363\n                                           model parameters      aic step_aic\n1 air: pm2_5~wind_m_s+location+wind_m_s:location          4 2112.749 39.09828\n                                  model parameters      aic step_aic\n1 air: pm2_5~avg_temp+wind_m_s+location          4 2230.036 156.3853\n                         model parameters      aic step_aic\n1 air: pm2_5~wind_m_s+location          3 2231.439 157.7884\n                                                             model parameters\n1                                      ladybirds: eggs~weight*male          4\n2                                      ladybirds: eggs~weight+male          3\n3                                             ladybirds: eggs~male          2\n4                                           ladybirds: eggs~weight          2\n5                                                ladybirds: eggs~1          1\n6                          trees: volume~girth+height+girth:height          4\n7                                       trees: volume~girth+height          3\n8  air: pm2_5~avg_temp+rain_mm+wind_m_s+location+wind_m_s:location          6\n9           air: pm2_5~rain_mm+wind_m_s+location+wind_m_s:location          5\n10         air: pm2_5~avg_temp+wind_m_s+location+wind_m_s:location          5\n11                   air: pm2_5~avg_temp+rain_mm+wind_m_s+location          5\n12                  air: pm2_5~wind_m_s+location+wind_m_s:location          4\n13                           air: pm2_5~avg_temp+wind_m_s+location          4\n14                                    air: pm2_5~wind_m_s+location          3\n          aic  step_aic\n1   100.04206  41.28452\n2    99.19573  40.43819\n3   118.70926  59.95172\n4    97.52601  38.76847\n5   117.21783  58.46029\n6   155.46916  65.49497\n7   176.90997  86.93578\n8  2114.72544  41.07518\n9  2114.45664  40.80638\n10 2113.06231  39.41205\n11 2231.98660 158.33634\n12 2112.74854  39.09828\n13 2230.03560 156.38534\n14 2231.43863 157.78837",
+      "tables": "49e27f41a4f90807"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "a7963d1bd3f49cfd",
+      "seconds": 2.3,
+      "output": "{'model': 'ladybirds: eggs~weight*male', 'parameters': 4, 'aic': np.float64(100.04206256815984), 'step_aic': np.float64(41.28452123997293)}\n{'model': 'ladybirds: eggs~weight+male', 'parameters': 3, 'aic': np.float64(99.19572958073036), 'step_aic': np.float64(40.438188252543455)}\n{'model': 'ladybirds: eggs~male', 'parameters': 2, 'aic': np.float64(118.7092646564482), 'step_aic': np.float64(59.951723328261295)}\n{'model': 'ladybirds: eggs~weight', 'parameters': 2, 'aic': np.float64(97.52601286248304), 'step_aic': np.float64(38.76847153429614)}\n{'model': 'ladybirds: eggs~1', 'parameters': 1, 'aic': np.float64(117.21783038624153), 'step_aic': np.float64(58.46028905805463)}\nIntercept    4.320244\nweight       1.872516\ndtype: float64\n{'model': 'trees: volume~girth+height+girth:height', 'parameters': 4, 'aic': np.float64(155.46916240903528), 'step_aic': np.float64(65.49497335034557)}\n{'model': 'trees: volume~girth+height', 'parameters': 3, 'aic': np.float64(176.9099729872703), 'step_aic': np.float64(86.93578392858059)}\n{'model': 'air: pm2_5~avg_temp+rain_mm+wind_m_s+location+wind_m_s:location', 'parameters': 6, 'aic': np.float64(2114.725435984824), 'step_aic': np.float64(41.07517750600164)}\n{'model': 'air: pm2_5~rain_mm+wind_m_s+location+wind_m_s:location', 'parameters': 5, 'aic': np.float64(2114.456639492829), 'step_aic': np.float64(40.80638101400655)}\n{'model': 'air: pm2_5~avg_temp+wind_m_s+location+wind_m_s:location', 'parameters': 5, 'aic': np.float64(2113.06230638372), 'step_aic': np.float64(39.41204790489792)}\n{'model': 'air: pm2_5~avg_temp+rain_mm+wind_m_s+location', 'parameters': 5, 'aic': np.float64(2231.9865962235162), 'step_aic': np.float64(158.336337744694)}\n{'model': 'air: pm2_5~wind_m_s+location+wind_m_s:location', 'parameters': 4, 'aic': np.float64(2112.748543452394), 'step_aic': np.float64(39.098284973571936)}\n{'model': 'air: pm2_5~avg_temp+wind_m_s+location', 'parameters': 4, 'aic': np.float64(2230.0355952158666), 'step_aic': np.float64(156.38533673704433)}\n{'model': 'air: pm2_5~wind_m_s+location', 'parameters': 3, 'aic': np.float64(2231.438631394105), 'step_aic': np.float64(157.7883729152827)}",
+      "tables": "c69c475edcc5d24b"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "models.csv",
+        "column": "parameters",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "aic",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 1.6453126839433609e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "step_aic",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 1.0996710073517208e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "models.csv",
+        "column": "parameters",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "aic",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 1.4571347990243461e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "step_aic",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 3.66557002450574e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "eggs_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/eggs_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-eggs_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-eggs_box.svg"
+      }
+    },
+    "eggs_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/eggs_lines.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-eggs_lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-eggs_lines.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "65013cd453f246a6"
+  },
+  "problems": []
+}

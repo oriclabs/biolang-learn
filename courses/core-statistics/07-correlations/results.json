@@ -1,0 +1,225 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "8fe2c86780d2697b",
+      "seconds": 0,
+      "output": "Matrix: 4x4\n [1.0000, 0.8019, 0.0696, 0.5636]\n [0.8019, 1.0000, 0.2589, 0.6652]\n [0.0696, 0.2589, 1.0000, 0.4113]\n [0.5636, 0.6652, 0.4113, 1.0000]\n\nMatrix: 4x4\n [1.0000, 0.8173, 0.1067, 0.6794]\n [0.8173, 1.0000, 0.2752, 0.7144]\n [0.1067, 0.2752, 1.0000, 0.4381]\n [0.6794, 0.7144, 0.4381, 1.0000]\n\nTable: 6 rows x 3 cols\n pair                | r                   | rho                \n <str>               | <dbl>               | <dbl>              \n --------------------+---------------------+--------------------\n murder - assault    | 0.8018733117249404  | 0.817273513305793  \n murder - urban_pop  | 0.06957262173599346 | 0.10671634183453244\n murder - robbery    | 0.5635788329577193  | 0.6794265316383756 \n assault - urban_pop | 0.25887170195299936 | 0.27521329948905654\n assault - robbery   | 0.665241229700408   | 0.7143680558690357 \n urban_pop - robbery | 0.41134123562409924 | 0.4381067649665373 \n\nlowest:   life_exp - murder -0.781\nhighest:  illiteracy - murder 0.703\nnearest 0: population - area 0.023\nTable: 5 rows x 4 cols\n pair                    | r                    | rho                  | difference          \n <str>                   | <dbl>                | <dbl>                | <dbl>               \n ------------------------+----------------------+----------------------+---------------------\n illiteracy - area       | 0.0772611322709803   | -0.25037208240561526 | 0.32763321467659556 \n income - area           | 0.36331543803388794  | 0.05709483793517407  | 0.3062206000987139  \n population - hs_grad    | -0.09848974817400145 | -0.38336494925019726 | 0.2848752010761958  \n life_exp - area         | -0.10733193535375792 | 0.12750018041579278  | -0.2348321157695507 \n population - illiteracy | 0.10762237339473259  | 0.3130496066028165   | -0.20542723320808393\n\nTable: 18 rows x 4 cols\n number                                   | computed             | printed    | agrees\n <str>                                    | <dbl>                | <str>      | <bool>\n -----------------------------------------+----------------------+------------+-------\n murder and assault: r                    | 0.8018733117249404   | 0.8018733  | true  \n murder and urban_pop: r                  | 0.06957262173599346  | 0.06957262 | true  \n murder and robbery: r                    | 0.5635788329577193   | 0.5635788  | true  \n assault and urban_pop: r                 | 0.25887170195299936  | 0.2588717  | true  \n assault and robbery: r                   | 0.665241229700408    | 0.6652412  | true  \n urban_pop and robbery: r                 | 0.41134123562409924  | 0.4113412  | true  \n murder and assault: rho                  | 0.817273513305793    | 0.8172735  | true  \n murder and urban_pop: rho                | 0.10671634183453244  | 0.1067163  | true  \n murder and robbery: rho                  | 0.6794265316383756   | 0.6794265  | true  \n assault and urban_pop: rho               | 0.27521329948905654  | 0.2752133  | true  \n assault and robbery: rho                 | 0.7143680558690357   | 0.7143681  | true  \n urban_pop and robbery: rho               | 0.4381067649665373   | 0.4381068  | true  \n population and income: r                 | 0.2082275574792163   | 0.20822756 | true  \n illiteracy and murder: r, the highest    | 0.7029751986841699   | 0.7029752  | true  \n life_exp and murder: r, the lowest       | -0.7808457522271585  | -0.7808458 | true  \n population and area: r, the nearest to 0 | 0.022543837240776923 | 0.02254384 | true  \n population and illiteracy: r - rho       | -0.20542723320808393 | -0.205     | true  \n income and area: rho                     | 0.05709483793517407  | 0.057      | true  \n\n18 of 18 as printed in the course",
+      "tables": "8c32a8ccc13a01a6"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "c3fcf3ea562152e4",
+      "seconds": 1.5,
+      "output": "murder   assault  urban_pop   robbery\nmurder    1.00000000 0.8018733 0.06957262 0.5635788\nassault   0.80187331 1.0000000 0.25887170 0.6652412\nurban_pop 0.06957262 0.2588717 1.00000000 0.4113412\nrobbery   0.56357883 0.6652412 0.41134124 1.0000000\n             murder   assault urban_pop   robbery\nmurder    1.0000000 0.8172735 0.1067163 0.6794265\nassault   0.8172735 1.0000000 0.2752133 0.7143681\nurban_pop 0.1067163 0.2752133 1.0000000 0.4381068\nrobbery   0.6794265 0.7143681 0.4381068 1.0000000\n                  pair           r        rho\n19   life_exp - murder -0.78084575 -0.7802406\n15 illiteracy - murder  0.70297520  0.6723592\n7    population - area  0.02254384 -0.1206723\n                      pair           r         rho difference\n18       illiteracy - area  0.07726113 -0.25037208  0.3276332\n13           income - area  0.36331544  0.05709484  0.3062206\n5     population - hs_grad -0.09848975 -0.38336495  0.2848752\n22         life_exp - area -0.10733194  0.12750018 -0.2348321\n2  population - illiteracy  0.10762237  0.31304961 -0.2054272",
+      "tables": "82cfe7a4057d20ae"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "4be4fb8742075823",
+      "seconds": 1.4,
+      "output": "murder   assault  urban_pop   robbery\nmurder     1.000000  0.801873   0.069573  0.563579\nassault    0.801873  1.000000   0.258872  0.665241\nurban_pop  0.069573  0.258872   1.000000  0.411341\nrobbery    0.563579  0.665241   0.411341  1.000000\n             murder   assault  urban_pop   robbery\nmurder     1.000000  0.817274   0.106716  0.679427\nassault    0.817274  1.000000   0.275213  0.714368\nurban_pop  0.106716  0.275213   1.000000  0.438107\nrobbery    0.679427  0.714368   0.438107  1.000000\n                   pair         r       rho\n18    life_exp - murder -0.780846 -0.780241\n14  illiteracy - murder  0.702975  0.672359\n6     population - area  0.022544 -0.120672\n                       pair         r       rho  difference\n17        illiteracy - area  0.077261 -0.250372    0.327633\n12            income - area  0.363315  0.057095    0.306221\n4      population - hs_grad -0.098490 -0.383365    0.284875\n21          life_exp - area -0.107332  0.127500   -0.234832\n1   population - illiteracy  0.107622  0.313050   -0.205427",
+      "tables": "359bfec7ac7a2e23"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "arrests.csv",
+        "column": "r",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.398063352149429e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "arrests.csv",
+        "column": "rho",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.335345133907917e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "states.csv",
+        "column": "r",
+        "rows": 28,
+        "same": 28,
+        "share": 1,
+        "typical": 7.546403875947114e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "states.csv",
+        "column": "rho",
+        "rows": 28,
+        "same": 28,
+        "share": 1,
+        "typical": 7.587374169117683e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "states.csv",
+        "column": "difference",
+        "rows": 28,
+        "same": 28,
+        "share": 1,
+        "typical": 1.316261969315377e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "arrests.csv",
+        "column": "r",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.969951601621716e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "arrests.csv",
+        "column": "rho",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "states.csv",
+        "column": "r",
+        "rows": 28,
+        "same": 28,
+        "share": 1,
+        "typical": 1.0745266699557202e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "states.csv",
+        "column": "rho",
+        "rows": 28,
+        "same": 28,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "states.csv",
+        "column": "difference",
+        "rows": 28,
+        "same": 28,
+        "share": 1,
+        "typical": 7.331486465902875e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "murder_robbery.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/murder_robbery.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-murder_robbery.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-murder_robbery.svg"
+      }
+    },
+    "assault_urban.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/assault_urban.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-assault_urban.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-assault_urban.svg"
+      }
+    },
+    "every_pair.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/every_pair.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-every_pair.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-every_pair.svg"
+      }
+    },
+    "arrests_cor.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/arrests_cor.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-arrests_cor.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-arrests_cor.svg"
+      }
+    },
+    "states_cor.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/states_cor.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-states_cor.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-states_cor.svg"
+      }
+    },
+    "area_income.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/area_income.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-area_income.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-area_income.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "f5f99dc0cad46e88"
+  },
+  "problems": []
+}

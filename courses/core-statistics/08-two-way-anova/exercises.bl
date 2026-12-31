@@ -1,0 +1,14 @@
+let exercise = read_csv("data/CS4-exercise.csv")
+
+# 1. Leave the interaction out of the model. How much larger does the unexplained sum of squares get?
+let full = anova("weight ~ sex * exercise", exercise)
+let plain = anova("weight ~ sex + exercise", exercise)
+println(f"1. by {plain["sum_sq"][2] - full["sum_sq"][3]:.3f}, the sum of squares of sex:exercise")
+
+# 2. How many people are in each of the four groups?
+let sizes = exercise |> map(|r| f"{r.sex} {r.exercise}") |> frequencies()
+println("2. " + (keys(sizes) |> map(|k| f"{k}: {sizes[k]}") |> join(", ")))
+
+# 3. Does running change the weight of the men alone?
+let men = |what| exercise |> filter(|r| r.sex == "male" && r.exercise == what) |> map(|r| r.weight) |> collect()
+println(f"3. p = {ttest(men("control"), men("runner")).p_value:.5f}")

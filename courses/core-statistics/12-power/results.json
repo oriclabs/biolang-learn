@@ -1,0 +1,229 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "c845ea7ea2d59468",
+      "seconds": 0.1,
+      "output": "two groups, d = 0.5: effect 0.5000, 63.77 needed\ntwo groups of 30, smallest effect: effect 0.7356, 30.00 needed\nfish of two rivers, d = 0.94: effect 0.9400, 18.78 needed\nR squared 0.1797, f2 0.2191\nlobsters on three foods, f2 = 0.219: effect 0.2190, 44.12 needed\nfish against 20 mm: effect 0.6591, 20.07 needed\nthe same, stricter: effect 0.6591, 37.63 needed\n20 pairs, smallest effect: effect 0.6604, 20.00 needed\ncortisol, pairs: effect 1.1590, 12.11 needed\nmussels from five places: effect 0.8378, 14.62 needed\nseizures by age: effect 0.0009, 11493.01 needed\na drug, sex and age, with interactions: effect 0.1500, 115.58 needed\nTable: 11 rows x 6 cols\n plan                                   | effect                | alpha | power | needed             | rounded\n <str>                                  | <dbl>                 | <dbl> | <dbl> | <dbl>              | <int>  \n ---------------------------------------+-----------------------+-------+-------+--------------------+--------\n two groups, d = 0.5                    | 0.5                   | 0.05  | 0.8   | 63.76561019095226  | 64     \n two groups of 30, smallest effect      | 0.7356210695976682    | 0.05  | 0.8   | 30.0               | 30     \n fish of two rivers, d = 0.94           | 0.94                  | 0.05  | 0.8   | 18.776177317772238 | 19     \n lobsters on three foods, f2 = 0.219    | 0.219                 | 0.05  | 0.8   | 44.12289410102221  | 45     \n fish against 20 mm                     | 0.6590669150482817    | 0.05  | 0.8   | 20.074832876053442 | 21     \n the same, stricter                     | 0.6590669150482817    | 0.01  | 0.9   | 37.62974461502323  | 38     \n 20 pairs, smallest effect              | 0.6604416546230274    | 0.05  | 0.8   | 20.0               | 20     \n cortisol, pairs                        | 1.1590188987962624    | 0.01  | 0.8   | 12.106256890744728 | 13     \n mussels from five places               | 0.8377669966638172    | 0.05  | 0.8   | 14.623973169782662 | 15     \n seizures by age                        | 0.0009142378234744412 | 0.05  | 0.9   | 11493.013062499434 | 11494  \n a drug, sex and age, with interactions | 0.15                  | 0.05  | 0.9   | 115.58256817005957 | 116    \n\nTable: 19 rows x 4 cols\n number                            | computed              | printed         | agrees\n <str>                             | <dbl>                 | <str>           | <bool>\n ----------------------------------+-----------------------+-----------------+-------\n two groups, d = 0.5               | 63.76561019095226     | 63.76561        | true  \n two groups of 30: smallest effect | 0.7356210695976682    | 0.7356          | true  \n fish: t                           | 3.843266746172621     | 3.843267        | true  \n fish: Cohen's d                   | 0.9423748389254921    | 0.942375        | true  \n fish: needed                      | 18.776177317772238    | 18.776177       | true  \n lobsters: R squared               | 0.17972185387464967   | 0.1797          | true  \n lobsters: needed, v               | 44.12289410102221     | 44.1229         | true  \n one sample: Cohen's d             | 0.6590669150482817    | 0.6590669150    | true  \n one sample: needed                | 20.074832876053442    | 20.07483        | true  \n one sample, stricter: needed      | 37.62974461502323     | 37.6297         | true  \n 20 pairs: smallest effect         | 0.6604416546230274    | 0.660442        | true  \n cortisol: Cohen's d               | -1.1590188987962624   | -1.159018898796 | true  \n cortisol: needed pairs            | 12.106256890744728    | 12.1063         | true  \n mussels: R squared                | 0.45586137861037557   | 0.4559          | true  \n mussels: F                        | 7.121019471642447     | 7.121019        | true  \n mussels: needed, v                | 14.623973169782662    | 14.6240         | true  \n seizures: R squared               | 0.0009134027561267244 | 0.0009134027561 | true  \n seizures: needed, v               | 11493.013062499434    | 11493.013062    | true  \n drug: needed, v                   | 115.58256817005957    | 115.582568170   | true  \n\n19 of 19 as printed in the course",
+      "tables": "54324ae873424db1"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "c19353a979dc4e13",
+      "seconds": 1.4,
+      "output": "Two Sample t-test\n\ndata:  length by river\nt = 3.8433, df = 66, p-value = 0.0002754\nalternative hypothesis: true difference in means between group Aripo and group Guanapo is not equal to 0\n95 percent confidence interval:\n 0.9774482 3.0909868\nsample estimates:\n  mean in group Aripo mean in group Guanapo \n             20.33077              18.29655 \n\n\nCall:\nlm(formula = weight ~ diet, data = lobsters)\n\nResiduals:\n    Min      1Q  Median      3Q     Max \n-32.129 -16.155  -4.279  15.195  46.720 \n\nCoefficients:\n            Estimate Std. Error t value Pr(>|t|)    \n(Intercept)  114.433      8.915  12.836 1.71e-09 ***\ndietMussels   21.895     12.149   1.802   0.0916 .  \ndietPellets   14.047     13.223   1.062   0.3049    \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nResidual standard error: 21.84 on 15 degrees of freedom\nMultiple R-squared:  0.1797,\tAdjusted R-squared:  0.07035 \nF-statistic: 1.643 on 2 and 15 DF,  p-value: 0.2263\n\n                                     plan       effect alpha power      needed\n1                     two groups, d = 0.5 0.5000000000  0.05   0.8    63.76561\n2       two groups of 30, smallest effect 0.7356210696  0.05   0.8    30.00000\n3            fish of two rivers, d = 0.94 0.9400000000  0.05   0.8    18.77618\n4     lobsters on three foods, f2 = 0.219 0.2190000000  0.05   0.8    44.12289\n5                      fish against 20 mm 0.6590669150  0.05   0.8    20.07483\n6                      the same, stricter 0.6590669150  0.01   0.9    37.62974\n7               20 pairs, smallest effect 0.6604416546  0.05   0.8    20.00000\n8                         cortisol, pairs 1.1590188988  0.01   0.8    12.10626\n9                mussels from five places 0.8377669967  0.05   0.8    14.62397\n10                        seizures by age 0.0009142378  0.05   0.9 11493.01306\n11 a drug, sex and age, with interactions 0.1500000000  0.05   0.9   115.58257\n   rounded\n1       64\n2       30\n3       19\n4       45\n5       21\n6       38\n7       20\n8       13\n9       15\n10   11494\n11     116",
+      "tables": "440c2b4b91cd1615"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "df7f5e63ac3c5122",
+      "seconds": 2.7,
+      "output": "TtestResult(statistic=np.float64(3.8432667461726275), pvalue=np.float64(0.0002754402197633788), df=np.float64(66.0))\n0.17972185387465023\n                                      plan    effect  ...        needed  rounded\n0                      two groups, d = 0.5  0.500000  ...     63.765611       64\n1        two groups of 30, smallest effect  0.735620  ...     30.000000       30\n2             fish of two rivers, d = 0.94  0.940000  ...     18.776177       19\n3      lobsters on three foods, f2 = 0.219  0.219000  ...     44.122894       45\n4                       fish against 20 mm  0.659067  ...     20.074833       21\n5                       the same, stricter  0.659067  ...     37.629745       38\n6                20 pairs, smallest effect  0.660442  ...     20.000000       20\n7                          cortisol, pairs  1.159019  ...     12.106255       13\n8                 mussels from five places  0.837767  ...     14.623973       15\n9                          seizures by age  0.000914  ...  11493.013063    11494\n10  a drug, sex and age, with interactions  0.150000  ...    115.582568      116\n\n[11 rows x 6 columns]",
+      "tables": "826a41898edc4b24"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "plans.csv",
+        "column": "effect",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 3.369075276806525e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "alpha",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "power",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "needed",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 7.952791813718973e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "rounded",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "curves.csv",
+        "column": "power",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.4258098397806705e-13,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "plans.csv",
+        "column": "effect",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 1.6845376384032627e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "alpha",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "power",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "needed",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 5.936675800847497e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "plans.csv",
+        "column": "rounded",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "curves.csv",
+        "column": "power",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.1459543721929002e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "curves.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/curves.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-curves.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-curves.svg"
+      }
+    },
+    "fish_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fish_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-fish_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-fish_box.svg"
+      }
+    },
+    "lobsters_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lobsters_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-lobsters_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-lobsters_box.svg"
+      }
+    },
+    "mussels_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mussels_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-mussels_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-mussels_box.svg"
+      }
+    },
+    "epilepsy.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/epilepsy.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-epilepsy.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-epilepsy.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "896d7098a912939c"
+  },
+  "problems": []
+}

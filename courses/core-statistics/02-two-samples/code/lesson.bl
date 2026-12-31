@@ -1,0 +1,102 @@
+# Two independent groups: Student's t-test, the Mann-Whitney U test, and whether the spreads are equal.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# One Q-Q plot for each group, side by side; the lines go through the quartiles.
+let qq = |groups, by, file| {
+    let points = groups |> flat_map(|g| normal_qq_data(g[1]).data |> map(|p| {group: g[0], theoretical: p.theoretical, sample: p.sample}) |> collect()) |> table()
+    let ends = groups |> flat_map(|g| {
+        let q = normal_qq_data(g[1])
+        [min(q.data["theoretical"]), max(q.data["theoretical"])] |> map(|x| {group: g[0], theoretical: x, sample: q.line_intercept + q.line_slope * x}) |> collect()
+    }) |> table()
+    draw(points, {x: "theoretical", y: "sample", facet_by: "group", xlabel: "theoretical quantiles", ylabel: "sample quantiles", width: 600,
+        layers: [{geom: "point"}, {geom: "line", data: ends, color: "blue"}]}, file)
+}
+let group = |rows, column, name, value| rows |> filter(|r| r[column] == name) |> map(|r| r[value]) |> collect()
+let describe = |what, v| {what: what, n: len(v), mean: mean(v), sd: stdev(v), min: min(v), median: median(v), max: max(v)}
+let row = |test, statistic, p| {test: test, statistic: statistic, p: p}
+
+# How long are the fish in the two rivers?
+let rivers = read_csv("data/CS1-twosample.csv")
+let aripo = group(rivers, "river", "Aripo", "length")
+let guanapo = group(rivers, "river", "Guanapo", "length")
+let turtles = read_csv("data/CS1-turtle.csv")
+let females = group(turtles, "sex", "Female", "serum")
+let males = group(turtles, "sex", "Male", "serum")
+let summaries = table([describe("Aripo (mm)", aripo), describe("Guanapo (mm)", guanapo), describe("female turtles", females), describe("male turtles", males)])
+write_csv(summaries, "summary.csv")
+println(summaries)
+draw(rivers, {x: "river", y: "length", layers: [{geom: "boxplot"}]}, "rivers_box.svg")
+
+# Is each group normal?
+let normal_a = shapiro_wilk(aripo)
+let normal_g = shapiro_wilk(guanapo)
+println(f"Shapiro-Wilk: Aripo p = {normal_a.p_value:.4f}, Guanapo p = {normal_g.p_value:.4f}")
+qq([["Aripo", aripo], ["Guanapo", guanapo]], "river", "rivers_qq.svg")
+
+# Do the two groups spread equally?
+let bartlett = bartlett_test([aripo, guanapo])
+let levene = levene_test([aripo, guanapo])
+println(f"Bartlett p = {bartlett.p_value:.4f}; Levene p = {levene.p_value:.4f}")
+
+# Do the means differ?
+let student = ttest(aripo, guanapo, {variance: "pooled"})
+let welch = ttest(aripo, guanapo)
+println(f"Student: t = {student.statistic:.3f}, df = {student.df:.0f}, p = {student.p_value:.6f}, difference {student.mean_diff:.2f} mm ({student.confidence_lower:.2f} to {student.confidence_upper:.2f})")
+println(f"Welch:   t = {welch.statistic:.3f}, df = {welch.df:.1f}, p = {welch.p_value:.6f}")
+
+# And without a normal shape?
+let ranks = wilcoxon(aripo, guanapo)
+println(f"Mann-Whitney: U = {ranks.u_group_a}, p = {ranks.p_value:.6f}, medians {median(aripo)} and {median(guanapo)}")
+
+# Do male and female turtles differ?
+draw(turtles, {x: "sex", y: "serum", layers: [{geom: "boxplot"}]}, "turtles_box.svg")
+qq([["Female", females], ["Male", males]], "sex", "turtles_qq.svg")
+let sexes = ttest(females, males, {variance: "pooled"})
+let sex_ranks = wilcoxon(females, males)
+let normal_f = shapiro_wilk(females)
+let normal_m = shapiro_wilk(males)
+let sex_bartlett = bartlett_test([females, males])
+let sex_levene = levene_test([females, males])
+let tests = table([
+    row("rivers: Shapiro-Wilk, Aripo", normal_a.statistic, normal_a.p_value),
+    row("rivers: Shapiro-Wilk, Guanapo", normal_g.statistic, normal_g.p_value),
+    row("rivers: Bartlett", bartlett.statistic, bartlett.p_value),
+    row("rivers: Levene", levene.statistic, levene.p_value),
+    row("rivers: Student's t-test", student.statistic, student.p_value),
+    row("rivers: Welch's t-test", welch.statistic, welch.p_value),
+    row("rivers: Mann-Whitney", ranks.u_group_a, ranks.p_value),
+    row("turtles: Shapiro-Wilk, female", normal_f.statistic, normal_f.p_value),
+    row("turtles: Shapiro-Wilk, male", normal_m.statistic, normal_m.p_value),
+    row("turtles: Bartlett", sex_bartlett.statistic, sex_bartlett.p_value),
+    row("turtles: Levene", sex_levene.statistic, sex_levene.p_value),
+    row("turtles: Student's t-test", sexes.statistic, sexes.p_value),
+    row("turtles: Mann-Whitney", sex_ranks.u_group_a, sex_ranks.p_value)
+])
+write_csv(tests, "tests.csv")
+println(tests)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["Aripo: mean", mean(aripo), "20.330769"], ["Aripo: SD", stdev(aripo), "1.780620"],
+    ["Aripo: W", normal_a.statistic, "0.93596"], ["Aripo: p of W", normal_a.p_value, "0.02802"],
+    ["rivers: Bartlett's K-squared", bartlett.statistic, "4.4734"], ["rivers: p of Bartlett's test", bartlett.p_value, "0.03443"],
+    ["rivers: Levene's W", levene.statistic, "1.773184"], ["rivers: p of Levene's test", levene.p_value, "0.187569"],
+    ["rivers: t", student.statistic, "3.843267"], ["rivers: p of t", student.p_value, "0.000275"],
+    ["rivers: lower end", student.confidence_lower, "0.98"], ["rivers: upper end", student.confidence_upper, "3.09"],
+    ["rivers: Cohen's d", student.effect_size, "0.942375"],
+    ["rivers: U", ranks.u_group_a, "841"], ["rivers: p of U", ranks.p_value, "0.000646"],
+    ["turtles: W, female", normal_f.statistic, "0.84178"], ["turtles: W, male", normal_m.statistic, "0.94392"],
+    ["turtles: Bartlett's K-squared", sex_bartlett.statistic, "0.045377"], ["turtles: Levene's W", sex_levene.statistic, "0.243418"],
+    ["turtles: t", sexes.statistic, "0.626811"], ["turtles: p of t", sexes.p_value, "0.543573"],
+    ["turtles: U", sex_ranks.u_group_a, "26"], ["turtles: p of U", sex_ranks.p_value, "0.534"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

@@ -1,0 +1,11 @@
+# 1. Are the guppies shorter than 20 mm? The question has one direction now, so the test has one side:
+let lengths = read_csv("data/CS1-onesample.csv")["length"]
+println(f"1. p = {ttest_one(lengths, 20, {alternative: "less"}).p_value:.5f}")
+
+# 2. Leave out the shortest fish. Does the answer change?
+let without = lengths |> filter(|v| v > 11.2) |> collect()
+println(f"2. mean {mean(without):.2f}, p = {ttest_one(without, 20).p_value:.4f}, Shapiro-Wilk p = {shapiro_wilk(without).p_value:.3f}")
+
+# 3. Which claimed mean would these fish not reject, to the nearest 0.1 mm?
+let kept = range(160, 210) |> map(|m| m / 10) |> filter(|m| ttest_one(lengths, m).p_value >= 0.05) |> collect()
+println(f"3. from {kept[0]} to {kept[len(kept) - 1]} mm")

@@ -1,0 +1,106 @@
+# One sample against a claimed value: t-test, Wilcoxon signed rank test, and the checks that come before them.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# A Q-Q plot: the sorted values against those of a normal curve, with a line through the quartiles.
+let qq = |values, file, options| {
+    let q = normal_qq_data(values)
+    draw(q.data, {x: "theoretical", y: "sample", xlabel: "theoretical quantiles", ylabel: "sample quantiles", ...options,
+        layers: [{geom: "point"}, {geom: "abline", intercept: q.line_intercept, slope: q.line_slope, color: "blue"}]}, file)
+}
+let box = |values, label, file| draw(table({all: values |> map(|_| ""), y: values}), {x: "all", y: "y", xlabel: "", ylabel: label, width: 300, layers: [{geom: "boxplot"}]}, file)
+
+# Read and summarise the fish.
+let fish = read_csv("data/CS1-onesample.csv")
+let drug = read_csv("data/CS1-gastric_juices.csv")
+let lengths = fish["length"]
+let seconds = drug["dissolving_time"]
+let describe = |what, v| {what: what, n: len(v), mean: mean(v), sd: stdev(v), min: min(v), q1: quantile(v, 0.25), median: median(v), q3: quantile(v, 0.75), max: max(v)}
+let summaries = table([describe("guppies (mm)", lengths), describe("drug (s)", seconds)])
+write_csv(summaries, "summary.csv")
+println(summaries)
+draw(fish, {x: "river", y: "length", layers: [{geom: "boxplot"}]}, "fish_box.svg")
+
+# Are the data normal enough?
+draw(fish, {x: "length", layers: [{geom: "histogram", bins: 15}]}, "fish_hist.svg")
+qq(lengths, "fish_qq.svg", {})
+let normal_fish = shapiro_wilk(lengths)
+println(f"Shapiro-Wilk: W = {normal_fish.statistic:.4f}, p = {normal_fish.p_value:.4f}")
+
+# What do other shapes look like?
+# 200 values of each shape, from a small generator that gives the same ones in every language.
+let shares = |seed| {
+    let state = seed
+    range(0, 200) |> map(|_| {
+        state = state * 16807 % 2147483647
+        state / 2147483647
+    }) |> collect()
+}
+let shapes = [
+    ["normal", shares(1984) |> map(|u| qnorm(u))],
+    ["uniform", shares(1985) |> map(|u| 2 * u - 1)],
+    ["t", shares(1986) |> map(|u| qt(u, 5))],
+    ["exponential", shares(1987) |> map(|u| -log(1 - u))]
+]
+let looks = shapes |> map(|s| {
+    let test = shapiro_wilk(s[1])
+    draw(table({x: s[1]}), {x: "x", xlabel: "sampled value", layers: [{geom: "histogram", bins: 20}]}, f"{s[0]}_hist.svg")
+    qq(s[1], f"{s[0]}_qq.svg", {})
+    {shape: s[0], mean: mean(s[1]), sd: stdev(s[1]), W: test.statistic, p: test.p_value}
+}) |> table()
+write_csv(looks, "shapes.csv")
+println(looks)
+
+# Is the mean 20 mm?
+let river = range(0, 201) |> map(|i| {x: 5 + i * 0.15, y: dnorm(5 + i * 0.15, 20, 5)}) |> table()
+draw(river, {x: "x", y: "y", xlabel: "length (mm)", ylabel: "probability density", layers: [
+    {geom: "area", fill: "#BFBFBF"},
+    {geom: "vline", xintercept: 20, color: "#c44101"},
+    {geom: "point", data: table({x: lengths, y: lengths |> map(|_| 0)})}
+]}, "claim.svg")
+let t_fish = ttest_one(lengths, 20)
+println(f"t = {t_fish.statistic:.3f}, df = {t_fish.df:.0f}, p = {t_fish.p_value:.5f}; 95% interval of the mean {20 + t_fish.confidence_lower:.2f} to {20 + t_fish.confidence_upper:.2f}")
+
+# What if the data are not normal?
+let middle = median(lengths)
+draw(fish, {x: "length", layers: [{geom: "histogram", bins: 10}, {geom: "vline", xintercept: middle, color: "red"}]}, "fish_median.svg")
+box(lengths, "length", "fish_symmetry.svg")
+let against = |values, claimed| wilcoxon_paired(values, values |> map(|_| claimed), {continuity: true})
+let v_fish = against(lengths, 20)
+println(f"V = {v_fish.statistic}, p = {v_fish.p_value:.6f}, median {middle}")
+
+# Does the drug need 45 seconds?
+draw(drug, {x: "dissolving_time", layers: [{geom: "histogram", bins: 4}]}, "drug_hist.svg")
+box(seconds, "dissolving_time", "drug_box.svg")
+qq(seconds, "drug_qq.svg", {})
+let normal_drug = shapiro_wilk(seconds)
+let t_drug = ttest_one(seconds, 45)
+let v_drug = wilcoxon_paired(seconds, seconds |> map(|_| 45), {method: "exact"})
+let tests = table([
+    {test: "guppies: Shapiro-Wilk", statistic: normal_fish.statistic, p: normal_fish.p_value},
+    {test: "guppies: t-test against 20", statistic: t_fish.statistic, p: t_fish.p_value},
+    {test: "guppies: Wilcoxon against 20", statistic: v_fish.statistic, p: v_fish.p_value},
+    {test: "drug: Shapiro-Wilk", statistic: normal_drug.statistic, p: normal_drug.p_value},
+    {test: "drug: t-test against 45", statistic: t_drug.statistic, p: t_drug.p_value},
+    {test: "drug: Wilcoxon against 45", statistic: v_drug.statistic, p: v_drug.p_value}
+])
+write_csv(tests, "tests.csv")
+println(tests)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["mean length", mean(lengths), "18.296552"], ["SD of the lengths", stdev(lengths), "2.584636"], ["median length", middle, "18.8"],
+    ["guppies: W", normal_fish.statistic, "0.94938"], ["guppies: p of W", normal_fish.p_value, "0.1764"],
+    ["guppies: t", t_fish.statistic, "-3.549"], ["guppies: p of t", t_fish.p_value, "0.00139"],
+    ["guppies: V", v_fish.statistic, "67.5"], ["guppies: p of V", v_fish.p_value, "0.00122"],
+    ["drug: p of W", normal_drug.p_value, "0.964"], ["drug: p of t", t_drug.p_value, "0.725"], ["drug: p of V", v_drug.p_value, "0.641"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

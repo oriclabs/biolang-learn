@@ -1,0 +1,349 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "3f67e905aea95616",
+      "seconds": 0.1,
+      "output": "Table: 4 rows x 6 cols\n term                   | df    | sum_sq             | mean_sq            | f_value            | p_value  \n <str>                  | <int> | <dbl>              | <dbl>              | <dbl>              | <dbl>    \n -----------------------+-------+--------------------+--------------------+--------------------+----------\n exercise: sex          | 1     | 4510.0837575473415 | 4510.0837575473415 | 366.911285285408   | 8.068e-43\n exercise: exercise     | 1     | 1311.9705215966164 | 1311.9705215966164 | 106.73344802744026 | 2.177e-19\n exercise: sex:exercise | 1     | 404.43441353884145 | 404.43441353884145 | 32.90217176939621  | 4.889e-8 \n exercise: Residuals    | 156   | 1917.556353247896  | 12.29202790543523  | nil                | nil      \n\nTable: 4 rows x 7 cols\n term         | sum_sq             | df    | mean_sq            | f                  | p_value   | partial_eta_squared\n <str>        | <dbl>              | <dbl> | <dbl>              | <dbl>              | <dbl>     | <dbl>              \n -------------+--------------------+-------+--------------------+--------------------+-----------+--------------------\n sex          | 4636.450232072017  | 1.0   | 4636.450232072017  | 377.19164549096837 | 1.76e-43  | 0.7074222724244795 \n exercise     | 1311.970521596616  | 1.0   | 1311.970521596616  | 106.7334480274402  | 2.177e-19 | 0.40624232974056973\n sex:exercise | 404.4344135388426  | 1.0   | 404.4344135388426  | 32.9021717693963   | 4.889e-8  | 0.1741757199571102 \n residual     | 1917.5563532478961 | 156.0 | 12.292027905435232 | nil                | nil       | nil                \n\nTable: 4 rows x 6 cols\n term                          | df    | sum_sq             | mean_sq           | f_value            | p_value              \n <str>                         | <int> | <dbl>              | <dbl>             | <dbl>              | <dbl>                \n ------------------------------+-------+--------------------+-------------------+--------------------+----------------------\n auxin: concentration          | 2     | 4708.234064722162  | 2354.117032361081 | 316.3326013644213  | 2.229e-71            \n auxin: genotype               | 1     | 83.8395602683031   | 83.8395602683031  | 11.265874139792388 | 0.0009033240759709748\n auxin: concentration:genotype | 2     | 1034.8942633280014 | 517.4471316640007 | 69.53154621359754  | 4.559e-25            \n auxin: Residuals              | 269   | 2001.8723298633574 | 7.441904571982741 | nil                | nil                  \n\nTable: 4 rows x 6 cols\n term                | df    | sum_sq             | mean_sq            | f_value           | p_value              \n <str>               | <int> | <dbl>              | <dbl>              | <dbl>             | <dbl>                \n --------------------+-------+--------------------+--------------------+-------------------+----------------------\n tulips: water       | 2     | 103625.7869851851  | 51812.89349259255  | 22.05419973583226 | 1.442e-5             \n tulips: shade       | 2     | 36375.93680740743  | 18187.968403703715 | 7.741723361225414 | 0.0037495671207500554\n tulips: water:shade | 4     | 41058.139437037025 | 10264.534859259256 | 4.369107508228246 | 0.01210821282736101  \n tulips: Residuals   | 18    | 42288.18520000001  | 2349.3436222222226 | nil               | nil                  \n\nTable: 2 rows x 4 cols\n sex    | control           | exercise          | loss              \n <str>  | <dbl>             | <dbl>             | <dbl>             \n -------+-------------------+-------------------+-------------------\n female | 74.34998061436312 | 65.30533122144793 | 9.04464939291519  \n male   | 82.06788589128537 | 79.39443638858052 | 2.6734495027048553\n\nTable: 24 rows x 4 cols\n number                                | computed              | printed      | agrees\n <str>                                 | <dbl>                 | <str>        | <bool>\n --------------------------------------+-----------------------+--------------+-------\n exercise: sum of squares, sex         | 4510.0837575473415    | 4510.1       | true  \n exercise: F, sex                      | 366.911285285408      | 366.911      | true  \n exercise: sum of squares, exercise    | 1311.9705215966164    | 1311.970522  | true  \n exercise: F, exercise                 | 106.73344802744026    | 106.733448   | true  \n exercise: sum of squares, both        | 404.43441353884145    | 404.434414   | true  \n exercise: F, both                     | 32.90217176939621     | 32.902172    | true  \n exercise: p, both                     | 4.889e-8              | 4.889216e-08 | true  \n exercise: sum of squares, rest        | 1917.556353247896     | 1917.556353  | true  \n exercise, type 2: sum of squares, sex | 4636.450232072017     | 4636.450232  | true  \n exercise, type 2: F, sex              | 377.19164549096837    | 377.191645   | true  \n auxin: sum of squares, concentration  | 4708.234064722162     | 4708.2       | true  \n auxin: F, concentration               | 316.3326013644213     | 316.333      | true  \n auxin: F, genotype                    | 11.265874139792388    | 11.266       | true  \n auxin: p, genotype                    | 0.0009033240759709748 | 0.0009033    | true  \n auxin: sum of squares, both           | 1034.8942633280014    | 1034.894263  | true  \n auxin: F, both                        | 69.53154621359754     | 69.531546    | true  \n auxin: sum of squares, rest           | 2001.8723298633574    | 2001.872330  | true  \n tulips: sum of squares, water         | 103625.7869851851     | 103626       | true  \n tulips: F, water                      | 22.05419973583226     | 22.0542      | true  \n tulips: p, water                      | 1.442e-5              | 1.442e-05    | true  \n # 4 more rows\n24 of 24 as printed in the course",
+      "tables": "b7bb73ebc4eba2a6"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "3e67c8554d2a6bb2",
+      "seconds": 3.2,
+      "output": "Analysis of Variance Table\n\nResponse: weight\n              Df Sum Sq Mean Sq F value    Pr(>F)    \nsex            1 4510.1  4510.1 366.911 < 2.2e-16 ***\nexercise       1 1312.0  1312.0 106.733 < 2.2e-16 ***\nsex:exercise   1  404.4   404.4  32.902 4.889e-08 ***\nResiduals    156 1917.6    12.3                      \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\nAnalysis of Variance Table\n\nResponse: weight\n              Df Sum Sq Mean Sq F value    Pr(>F)    \nexercise       1 1185.6  1185.6  96.453 < 2.2e-16 ***\nsex            1 4636.5  4636.5 377.192 < 2.2e-16 ***\nexercise:sex   1  404.4   404.4  32.902 4.889e-08 ***\nResiduals    156 1917.6    12.3                      \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\nAnalysis of Variance Table\n\nResponse: plant_height\n                        Df Sum Sq Mean Sq F value    Pr(>F)    \nconcentration            2 4708.2 2354.12 316.333 < 2.2e-16 ***\ngenotype                 1   83.8   83.84  11.266 0.0009033 ***\nconcentration:genotype   2 1034.9  517.45  69.531 < 2.2e-16 ***\nResiduals              269 2001.9    7.44                      \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\nAnalysis of Variance Table\n\nResponse: blooms\n                            Df Sum Sq Mean Sq F value    Pr(>F)    \nfactor(water)                2 103626   51813 22.0542 1.442e-05 ***\nfactor(shade)                2  36376   18188  7.7417   0.00375 ** \nfactor(water):factor(shade)  4  41058   10265  4.3691   0.01211 *  \nResiduals                   18  42288    2349                      \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n          sex  control exercise     loss\nfemale female 74.34998 65.30533 9.044649\nmale     male 82.06789 79.39444 2.673450",
+      "tables": "dfa2f056ee676c8a"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "44dd573eaf012da1",
+      "seconds": 4.1,
+      "output": "term     df  ...     f_value       p_value\n0           exercise: sex    1.0  ...  366.911285  8.068406e-43\n1      exercise: exercise    1.0  ...  106.733448  2.177106e-19\n2  exercise: sex:exercise    1.0  ...   32.902172  4.889216e-08\n3     exercise: Residuals  156.0  ...         NaN           NaN\n\n[4 rows x 6 columns]\n                   sum_sq     df           F        PR(>F)\nsex           4636.450232    1.0  377.191645  1.760076e-43\nexercise      1311.970522    1.0  106.733448  2.177106e-19\nsex:exercise   404.434414    1.0   32.902172  4.889216e-08\nResidual      1917.556353  156.0         NaN           NaN\n                            term     df  ...     f_value       p_value\n0           auxin: concentration    2.0  ...  316.332601  2.228884e-71\n1                auxin: genotype    1.0  ...   11.265874  9.033241e-04\n2  auxin: concentration:genotype    2.0  ...   69.531546  4.558874e-25\n3               auxin: Residuals  269.0  ...         NaN           NaN\n\n[4 rows x 6 columns]\n                  term    df         sum_sq       mean_sq    f_value   p_value\n0        tulips: water   2.0  103625.786985  51812.893493  22.054200  0.000014\n1        tulips: shade   2.0   36375.936807  18187.968404   7.741723  0.003750\n2  tulips: water:shade   4.0   41058.139437  10264.534859   4.369108  0.012108\n3    tulips: Residuals  18.0   42288.185200   2349.343622        NaN       NaN\n      sex    control   exercise      loss\n0  female  74.349981  65.305331  9.044649\n1    male  82.067886  79.394436  2.673450",
+      "tables": "28272496a89c42bb"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 2.134344657483489e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 3.654310416982035e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 2.3965812929408338e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 6.109201785659261e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "control",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 3.463195027108898e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "exercise",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 4.352126985471838e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "loss",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.8272203396429644e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 2.108256009797323e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 2.108256009797323e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 3.593902026893731e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 1.2050370516310947e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "control",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "exercise",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.1760634927359185e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "means.csv",
+        "column": "loss",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.5711891194293922e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "sex_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sex_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-sex_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-sex_box.svg"
+      }
+    },
+    "exercise_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/exercise_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-exercise_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-exercise_box.svg"
+      }
+    },
+    "both_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/both_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-both_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-both_box.svg"
+      }
+    },
+    "sex_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sex_lines.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-sex_lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-sex_lines.svg"
+      }
+    },
+    "exercise_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/exercise_lines.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-exercise_lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-exercise_lines.svg"
+      }
+    },
+    "exercise_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/exercise_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-exercise_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-exercise_diagnostics.svg"
+      }
+    },
+    "auxin_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/auxin_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-auxin_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-auxin_box.svg"
+      }
+    },
+    "auxin_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/auxin_lines.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-auxin_lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-auxin_lines.svg"
+      }
+    },
+    "auxin_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/auxin_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-auxin_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-auxin_diagnostics.svg"
+      }
+    },
+    "tulip_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tulip_lines.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-tulip_lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-tulip_lines.svg"
+      }
+    },
+    "tulip_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tulip_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-tulip_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-tulip_diagnostics.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "3b24ea9c86bede19"
+  },
+  "problems": []
+}

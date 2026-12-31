@@ -1,0 +1,92 @@
+# Two measurements of the same people: the paired t-test and the Wilcoxon signed rank test.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let qq = |values, file| {
+    let q = normal_qq_data(values)
+    draw(q.data, {x: "theoretical", y: "sample", xlabel: "theoretical quantiles", ylabel: "sample quantiles",
+        layers: [{geom: "point"}, {geom: "abline", intercept: q.line_intercept, slope: q.line_slope, color: "blue"}]}, file)
+}
+let box = |values, label, file| draw(table({all: values |> map(|_| ""), y: values}), {x: "all", y: "y", xlabel: "", ylabel: label, width: 300, layers: [{geom: "boxplot"}]}, file)
+let group = |rows, column, name, value| rows |> filter(|r| r[column] == name) |> map(|r| r[value]) |> collect()
+let describe = |what, v| {what: what, n: len(v), mean: mean(v), sd: stdev(v), min: min(v), median: median(v), max: max(v)}
+let row = |test, statistic, p| {test: test, statistic: statistic, p: p}
+
+# How does cortisol change over the day?
+let cortisol = read_csv("data/CS1-twopaired.csv")
+draw(cortisol, {x: "time", y: "cortisol", ylabel: "Cortisol level (nmol/l)", layers: [{geom: "boxplot"}, {geom: "jitter", width: 0.05}]}, "cortisol_box.svg")
+
+# What changes in each woman?
+let morning = group(cortisol, "time", "morning", "cortisol")
+let evening = group(cortisol, "time", "evening", "cortisol")
+let change = range(0, len(morning)) |> map(|i| evening[i] - morning[i]) |> collect()
+box(change, "Change in cortisol (nmol/l)", "change_box.svg")
+draw(cortisol, {x: "time", y: "cortisol", group: "patient_id", layers: [{geom: "point"}, {geom: "line"}]}, "pairs.svg")
+
+# Does the mean change?
+let paired = ttest_paired(evening, morning)
+println(f"paired t = {paired.statistic:.3f}, df = {paired.df:.0f}, p = {paired.p_value:.7f}; change {paired.mean_diff:.1f} nmol/l ({paired.confidence_lower:.1f} to {paired.confidence_upper:.1f})")
+let apart = ttest(evening, morning)
+println(f"as if they were two groups of different women: t = {apart.statistic:.3f}, p = {apart.p_value:.7f}")
+
+# May the test be used here?
+let normal = shapiro_wilk(change)
+println(f"Shapiro-Wilk of the changes: W = {normal.statistic:.5f}, p = {normal.p_value:.4f}")
+qq(change, "change_qq.svg")
+
+# What do the ranks say?
+let ranks = wilcoxon_paired(evening, morning, {method: "exact"})
+println(f"V = {ranks.v_statistic}, p = {ranks.p_value:.6f}")
+
+# Are the front and hind legs of deer equally long?
+let deer = read_csv("data/CS1-deer.csv")
+let hind = group(deer, "leg", "hindleg", "length")
+let fore = group(deer, "leg", "foreleg", "length")
+let extra = range(0, len(hind)) |> map(|i| hind[i] - fore[i]) |> collect()
+draw(deer, {x: "leg", y: "length", layers: [{geom: "boxplot"}]}, "deer_box.svg")
+box(extra, "leg_diff", "deer_change.svg")
+draw(deer, {x: "leg", y: "length", group: "id", layers: [{geom: "point"}, {geom: "line"}]}, "deer_pairs.svg")
+let normal_deer = shapiro_wilk(extra)
+qq(extra, "deer_qq.svg")
+let deer_ranks = wilcoxon_paired(hind, fore, {continuity: true})
+let deer_paired = ttest_paired(hind, fore)
+# If the legs did not differ, each difference could as well have the other sign: 2^10 ways, all of them tried.
+let observed = abs(sum(extra))
+let as_far = range(0, 1024) |> count_if(|k| abs(range(0, 10) |> map(|i| if floor(k / 2 ** i) % 2 == 0 then extra[i] else -extra[i]) |> sum()) >= observed)
+println(f"{as_far} of 1024 ways are as far from 0: p = {as_far / 1024:.5f}")
+let summaries = table([describe("cortisol, morning", morning), describe("cortisol, evening", evening), describe("its change", change),
+    describe("hind leg (cm)", hind), describe("foreleg (cm)", fore), describe("their difference", extra)])
+write_csv(summaries, "summary.csv")
+println(summaries)
+let tests = table([
+    row("cortisol: paired t-test", paired.statistic, paired.p_value),
+    row("cortisol: Welch's t-test, pairs ignored", apart.statistic, apart.p_value),
+    row("cortisol: Shapiro-Wilk of the changes", normal.statistic, normal.p_value),
+    row("cortisol: Wilcoxon signed rank", ranks.v_statistic, ranks.p_value),
+    row("deer: Shapiro-Wilk of the differences", normal_deer.statistic, normal_deer.p_value),
+    row("deer: Wilcoxon signed rank", deer_ranks.v_statistic, deer_ranks.p_value),
+    row("deer: paired t-test", deer_paired.statistic, deer_paired.p_value),
+    row("deer: permutation test", mean(extra), as_far / 1024)
+])
+write_csv(tests, "tests.csv")
+println(tests)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["cortisol: t", paired.statistic, "-5.18329"], ["cortisol: p of t", paired.p_value, "0.000053"],
+    ["cortisol: lower end", paired.confidence_lower, "-162.96"], ["cortisol: upper end", paired.confidence_upper, "-69.21"],
+    ["cortisol: V", ranks.v_statistic, "13"], ["cortisol: p of V", ranks.p_value, "0.000168"],
+    ["cortisol: W", normal.statistic, "0.92362"], ["cortisol: p of W", normal.p_value, "0.1164"],
+    ["deer: mean foreleg", mean(fore), "141.4"], ["deer: SD foreleg", stdev(fore), "4.033196"],
+    ["deer: mean hind leg", mean(hind), "144.7"], ["deer: SD hind leg", stdev(hind), "3.400980"],
+    ["deer: W", normal_deer.statistic, "0.81366"], ["deer: p of W", normal_deer.p_value, "0.02123"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

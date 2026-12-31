@@ -1,0 +1,339 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "8ec1523397023d66",
+      "seconds": 0.1,
+      "output": "Matrix: 4x4\n [1.0000, 0.0335, 0.0315, -0.0111]\n [0.0335, 1.0000, -0.0218, -0.4173]\n [0.0315, -0.0218, 1.0000, 0.0488]\n [-0.0111, -0.4173, 0.0488, 1.0000]\n\nTable: 6 rows x 5 cols\n term                         | estimate             | error                | t                   | p                  \n <str>                        | <dbl>                | <dbl>                | <dbl>               | <dbl>              \n -----------------------------+----------------------+----------------------+---------------------+--------------------\n full: (Intercept)            | 18.182858220261984   | 0.17199167560047943  | 105.71940855148748  | 0.0                \n full: avg_temp               | 0.01045131117673731  | 0.007971339925309465 | 1.3111109643629413  | 0.19023595460442533\n full: locationouter          | -2.070842868706182   | 0.19064306610182782  | -10.862408536799794 | 1.442e-25          \n full: rain_mm                | -0.02788037361041481 | 0.048229105344250074 | -0.5780819157106496 | 0.5633885699438548 \n full: wind_m_s               | -0.2854502602967855  | 0.026667684609151577 | -10.703976159926057 | 6.362e-25          \n full: locationouter:wind_m_s | -0.42945488613936333 | 0.03788618851657132  | -11.335394320585214 | 1.567e-27          \n\nTable: 6 rows x 6 cols\n term                    | df    | sum_sq             | mean_sq            | f_value            | p_value            \n <str>                   | <int> | <dbl>              | <dbl>              | <dbl>              | <dbl>              \n ------------------------+-------+--------------------+--------------------+--------------------+--------------------\n full: avg_temp          | 1     | 5.290538594475947  | 5.290538594475947  | 5.042176844109058  | 0.0250383286222357 \n full: location          | 1     | 3085.3712978639614 | 3085.3712978639614 | 2940.53004921125   | 3.718e-257         \n full: rain_mm           | 1     | 2.4808125739234583 | 2.4808125739234583 | 2.3643520392937414 | 0.12457234476347967\n full: wind_m_s          | 1     | 728.129799301888   | 728.129799301888   | 693.948101499375   | 8.929e-108         \n full: location:wind_m_s | 1     | 134.8202344624749  | 134.8202344624749  | 128.49116440315487 | 1.567e-27          \n full: Residuals         | 724   | 759.6619596703973  | 1.049256850373477  | nil                | nil                \n\nTable: 5 rows x 5 cols\n term                                 | estimate             | error                | t                   | p                  \n <str>                                | <dbl>                | <dbl>                | <dbl>               | <dbl>              \n -------------------------------------+----------------------+----------------------+---------------------+--------------------\n without rain: (Intercept)            | 18.139299900700266   | 0.1545367315513791   | 117.37856572092352  | 0.0                \n without rain: avg_temp               | 0.010312205985590442 | 0.007964047582561546 | 1.2948448485127757  | 0.19578596387688774\n without rain: locationouter          | -2.0738023641241963  | 0.19048678496369106  | -10.886856873139449 | 1.139e-25          \n without rain: wind_m_s               | -0.2863132505114958  | 0.026613638022351133 | -10.758140253919407 | 3.816e-25          \n without rain: locationouter:wind_m_s | -0.42879994424411827 | 0.03785185156872982  | -11.328374345585742 | 1.667e-27          \n\nlocation alone: 16.943 for inner London, 12.831 for outer; the two means are 16.943 and 12.831\nno predictor at all: 14.887, the mean of all days\nTable: 11 rows x 5 cols\n term                       | estimate            | error                | t                   | p                     \n <str>                      | <dbl>               | <dbl>                | <dbl>               | <dbl>                 \n ---------------------------+---------------------+----------------------+---------------------+-----------------------\n trees, full: (Intercept)   | 69.39631555930742   | 23.835754549234196   | 2.9114377485287966  | 0.00713066642545116   \n trees, full: height        | -1.2970833716650116 | 0.3098428794398807   | -4.186261675626748  | 0.00026993378906688353\n trees, full: girth         | -5.855847929654003  | 1.9213358882993787   | -3.0478002130263424 | 0.00510869561592274   \n trees, full: height:girth  | 0.13465439436420132 | 0.024377313246521704 | 5.523758627641813   | 7.484e-6              \n trees, added: (Intercept)  | -57.98765891838087  | 8.638225865302411    | -6.712913024340191  | 2.75e-7               \n trees, added: height       | 0.33925123424470055 | 0.13015118070017492  | 2.606593596920359   | 0.014490974525064582  \n trees, added: girth        | 4.7081605030175115  | 0.26426460942098795  | 17.816084088343267  | 8.223e-17             \n trees, height: (Intercept) | -87.12361353885271  | 29.273122093543808   | -2.976232369763792  | 0.005834668887914972  \n trees, height: height      | 1.5433497536945813  | 0.38386926703939045  | 4.020508767471118   | 0.0003783823479184877 \n trees, girth: (Intercept)  | -36.94345912457856  | 3.365144948207498    | -10.978266818568134 | 7.621e-12             \n trees, girth: girth        | 5.065856422843766   | 0.24737695007958033  | 20.47828797797894   | 8.644e-19             \n\nTable: 35 rows x 4 cols\n number                             | computed             | printed       | agrees\n <str>                              | <dbl>                | <str>         | <bool>\n -----------------------------------+----------------------+---------------+-------\n temperature and dust: r            | 0.033494565082770225 | 0.03349457    | true  \n dust and rain: r                   | -0.02184950755477141 | -0.02184951   | true  \n dust and wind: r                   | -0.4173394515486215  | -0.41733945   | true  \n full: intercept                    | 18.182858220261984   | 18.182858     | true  \n full: temperature                  | 0.01045131117673731  | 0.010451      | true  \n full: outer London                 | -2.070842868706182   | -2.070843     | true  \n full: rain                         | -0.02788037361041481 | -0.027880     | true  \n full: wind                         | -0.2854502602967855  | -0.285450     | true  \n full: wind in outer London         | -0.42945488613936333 | -0.429455     | true  \n full: F, temperature               | 5.042176844109058    | 5.0422        | true  \n full: p, temperature               | 0.0250383286222357   | 0.02504       | true  \n full: F, location                  | 2940.53004921125     | 2940.5300     | true  \n full: F, rain                      | 2.3643520392937414   | 2.3644        | true  \n full: p, rain                      | 0.12457234476347967  | 0.12457       | true  \n full: F, wind                      | 693.948101499375     | 693.9481      | true  \n full: p, wind                      | 8.929e-108           | 8.928636e-108 | true  \n full: p, wind and location         | 1.567e-27            | 1.567268e-27  | true  \n without rain: intercept            | 18.139299900700266   | 18.139300     | true  \n without rain: temperature          | 0.010312205985590442 | 0.010312      | true  \n without rain: wind in outer London | -0.42879994424411827 | -0.428800     | true  \n # 15 more rows\n35 of 35 as printed in the course",
+      "tables": "714ecd82e61864ae"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "a3706a88c0a483cf",
+      "seconds": 3,
+      "output": "avg_temp       pm2_5     rain_mm    wind_m_s\navg_temp  1.00000000  0.03349457  0.03149221 -0.01107855\npm2_5     0.03349457  1.00000000 -0.02184951 -0.41733945\nrain_mm   0.03149221 -0.02184951  1.00000000  0.04882097\nwind_m_s -0.01107855 -0.41733945  0.04882097  1.00000000\n\nCall:\nlm(formula = pm2_5 ~ avg_temp + location + rain_mm + wind_m_s + \n    wind_m_s:location, data = air)\n\nResiduals:\n    Min      1Q  Median      3Q     Max \n-3.1247 -0.6800  0.0212  0.6520  3.2281 \n\nCoefficients:\n                        Estimate Std. Error t value Pr(>|t|)    \n(Intercept)            18.182858   0.171992 105.719   <2e-16 ***\navg_temp                0.010451   0.007971   1.311    0.190    \nlocationouter          -2.070843   0.190643 -10.862   <2e-16 ***\nrain_mm                -0.027880   0.048229  -0.578    0.563    \nwind_m_s               -0.285450   0.026668 -10.704   <2e-16 ***\nlocationouter:wind_m_s -0.429455   0.037886 -11.335   <2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nResidual standard error: 1.024 on 724 degrees of freedom\nMultiple R-squared:  0.8389,\tAdjusted R-squared:  0.8378 \nF-statistic: 754.1 on 5 and 724 DF,  p-value: < 2.2e-16\n\nAnalysis of Variance Table\n\nResponse: pm2_5\n                   Df  Sum Sq Mean Sq   F value  Pr(>F)    \navg_temp            1    5.29    5.29    5.0422 0.02504 *  \nlocation            1 3085.37 3085.37 2940.5300 < 2e-16 ***\nrain_mm             1    2.48    2.48    2.3644 0.12457    \nwind_m_s            1  728.13  728.13  693.9481 < 2e-16 ***\nlocation:wind_m_s   1  134.82  134.82  128.4912 < 2e-16 ***\nResiduals         724  759.66    1.05                      \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nCall:\nlm(formula = pm2_5 ~ avg_temp + location + wind_m_s + location:wind_m_s, \n    data = air)\n\nResiduals:\n    Min      1Q  Median      3Q     Max \n-3.1268 -0.6716  0.0221  0.6549  3.1986 \n\nCoefficients:\n                        Estimate Std. Error t value Pr(>|t|)    \n(Intercept)            18.139300   0.154537 117.379   <2e-16 ***\navg_temp                0.010312   0.007964   1.295    0.196    \nlocationouter          -2.073802   0.190487 -10.887   <2e-16 ***\nwind_m_s               -0.286313   0.026614 -10.758   <2e-16 ***\nlocationouter:wind_m_s -0.428800   0.037852 -11.328   <2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nResidual standard error: 1.024 on 725 degrees of freedom\nMultiple R-squared:  0.8388,\tAdjusted R-squared:  0.8379 \nF-statistic: 943.4 on 4 and 725 DF,  p-value: < 2.2e-16\n\n   inner    outer \n16.94293 12.83136 \n(Intercept) \n   14.88714 \n                                                        term     estimate\n(Intercept)                                full: (Intercept)  18.18285822\navg_temp                                      full: avg_temp   0.01045131\nlocationouter                            full: locationouter  -2.07084287\nrain_mm                                        full: rain_mm  -0.02788037\nwind_m_s                                      full: wind_m_s  -0.28545026\nlocationouter:wind_m_s          full: locationouter:wind_m_s  -0.42945489\n(Intercept)1                       without rain: (Intercept)  18.13929990\navg_temp1                             without rain: avg_temp   0.01031221\nlocationouter1                   without rain: locationouter  -2.07380236\nwind_m_s1                             without rain: wind_m_s  -0.28631325\nlocationouter:wind_m_s1 without rain: locationouter:wind_m_s  -0.42879994\n(Intercept)2                              added: (Intercept)  19.04867199\navg_temp2                                    added: avg_temp   0.01587248\nlocationouter2                          added: locationouter  -4.05339353\nwind_m_s2                                    added: wind_m_s  -0.49868299\n(Intercept)3                         wind alone: (Intercept)  17.32670813\nwind_m_s3                               wind alone: wind_m_s  -0.52851023\n(Intercept)4                     location alone: (Intercept)  16.94292603\nlocationouter3                 location alone: locationouter  -4.11156986\n(Intercept)5                        trees, full: (Intercept)  69.39631556\nheight                                   trees, full: height  -1.29708337\ngirth                                     trees, full: girth  -5.85584793\nheight:girth                       trees, full: height:girth   0.13465439\n(Intercept)6                       trees, added: (Intercept) -57.98765892\nheight1                                 trees, added: height   0.33925123\ngirth1                                   trees, added: girth   4.70816050\n(Intercept)7                      trees, height: (Intercept) -87.12361354\nheight2                                trees, height: height   1.54334975\n(Intercept)8                       trees, girth: (Intercept) -36.94345912\ngirth2                                   trees, girth: girth   5.06585642\n                               error           t             p\n(Intercept)              0.171991676 105.7194086  0.000000e+00\navg_temp                 0.007971340   1.3111110  1.902360e-01\nlocationouter            0.190643066 -10.8624085  1.441933e-25\nrain_mm                  0.048229105  -0.5780819  5.633886e-01\nwind_m_s                 0.026667685 -10.7039762  6.362309e-25\nlocationouter:wind_m_s   0.037886189 -11.3353943  1.567268e-27\n(Intercept)1             0.154536732 117.3785657  0.000000e+00\navg_temp1                0.007964048   1.2948448  1.957860e-01\nlocationouter1           0.190486785 -10.8868569  1.138822e-25\nwind_m_s1                0.026613638 -10.7581403  3.816450e-25\nlocationouter:wind_m_s1  0.037851852 -11.3283743  1.666977e-27\n(Intercept)2             0.143164545 133.0543957  0.000000e+00\navg_temp2                0.008617836   1.8418171  6.590962e-02\nlocationouter2           0.082202537 -49.3098352 6.140990e-234\nwind_m_s2                0.020480074 -24.3496671  3.361573e-96\n(Intercept)3             0.214685557  80.7073767  0.000000e+00\nwind_m_s3                0.042652355 -12.3911150  3.937616e-32\n(Intercept)4             0.078335819 216.2858102  0.000000e+00\nlocationouter3           0.110783577 -37.1135322 4.824998e-170\n(Intercept)5            23.835754549   2.9114377  7.130666e-03\nheight                   0.309842879  -4.1862617  2.699338e-04\ngirth                    1.921335888  -3.0478002  5.108696e-03\nheight:girth             0.024377313   5.5237586  7.484103e-06\n(Intercept)6             8.638225865  -6.7129130  2.749507e-07\nheight1                  0.130151181   2.6065936  1.449097e-02\ngirth1                   0.264264609  17.8160841  8.223304e-17\n(Intercept)7            29.273122094  -2.9762324  5.834669e-03\nheight2                  0.383869267   4.0205088  3.783823e-04\n(Intercept)8             3.365144948 -10.9782668  7.621449e-12\ngirth2                   0.247376950  20.4782880  8.644334e-19",
+      "tables": "da95c061136054b4"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "8f51a184279cf408",
+      "seconds": 3.6,
+      "output": "avg_temp     pm2_5   rain_mm  wind_m_s\navg_temp  1.000000  0.033495  0.031492 -0.011079\npm2_5     0.033495  1.000000 -0.021850 -0.417339\nrain_mm   0.031492 -0.021850  1.000000  0.048821\nwind_m_s -0.011079 -0.417339  0.048821  1.000000\n                      term     df  ...      f_value        p_value\n0           full: avg_temp    1.0  ...     5.042177   2.503833e-02\n1           full: location    1.0  ...  2940.530049  3.718013e-257\n2            full: rain_mm    1.0  ...     2.364352   1.245723e-01\n3           full: wind_m_s    1.0  ...   693.948101  8.928636e-108\n4  full: location:wind_m_s    1.0  ...   128.491164   1.567268e-27\n5          full: Residuals  724.0  ...          NaN            NaN\n\n[6 rows x 6 columns]\nIntercept                     18.139300\nlocation[T.outer]             -2.073802\navg_temp                       0.010312\nwind_m_s                      -0.286313\nlocation[T.outer]:wind_m_s    -0.428800\ndtype: float64\nlocation\ninner    16.942926\nouter    12.831356\nName: pm2_5, dtype: float64 Intercept    14.887141\ndtype: float64\n                                   term   estimate  ...           t              p\n0                     full: (Intercept)  18.182858  ...  105.719409   0.000000e+00\n2                        full: avg_temp   0.010451  ...    1.311111   1.902360e-01\n1                   full: locationouter  -2.070843  ...  -10.862409   1.441933e-25\n3                         full: rain_mm  -0.027880  ...   -0.578082   5.633886e-01\n4                        full: wind_m_s  -0.285450  ...  -10.703976   6.362309e-25\n5          full: locationouter:wind_m_s  -0.429455  ...  -11.335394   1.567268e-27\n0             without rain: (Intercept)  18.139300  ...  117.378566   0.000000e+00\n2                without rain: avg_temp   0.010312  ...    1.294845   1.957860e-01\n1           without rain: locationouter  -2.073802  ...  -10.886857   1.138822e-25\n3                without rain: wind_m_s  -0.286313  ...  -10.758140   3.816450e-25\n4  without rain: locationouter:wind_m_s  -0.428800  ...  -11.328374   1.666977e-27\n0                    added: (Intercept)  19.048672  ...  133.054396   0.000000e+00\n2                       added: avg_temp   0.015872  ...    1.841817   6.590962e-02\n1                  added: locationouter  -4.053394  ...  -49.309835  6.140990e-234\n3                       added: wind_m_s  -0.498683  ...  -24.349667   3.361573e-96\n0               wind alone: (Intercept)  17.326708  ...   80.707377   0.000000e+00\n1                  wind alone: wind_m_s  -0.528510  ...  -12.391115   3.937616e-32\n0           location alone: (Intercept)  16.942926  ...  216.285810   0.000000e+00\n1         location alone: locationouter  -4.111570  ...  -37.113532  4.824998e-170\n0              trees, full: (Intercept)  69.396316  ...    2.911438   7.130666e-03\n1                   trees, full: height  -1.297083  ...   -4.186262   2.699338e-04\n2                    trees, full: girth  -5.855848  ...   -3.047800   5.108696e-03\n3             trees, full: height:girth   0.134654  ...    5.523759   7.484103e-06\n0             trees, added: (Intercept) -57.987659  ...   -6.712913   2.749507e-07\n1                  trees, added: height   0.339251  ...    2.606594   1.449097e-02\n2                   trees, added: girth   4.708161  ...   17.816084   8.223304e-17\n0            trees, height: (Intercept) -87.123614  ...   -2.976232   5.834669e-03\n1                 trees, height: height   1.543350  ...    4.020509   3.783823e-04\n0             trees, girth: (Intercept) -36.943459  ...  -10.978267   7.621449e-12\n1                   trees, girth: girth   5.065856  ...   20.478288   8.644334e-19\n\n[30 rows x 5 columns]",
+      "tables": "cbcafcef2b7d3d99"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 4.059520409130356e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 4.059520409130356e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.1067986964880054e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.6354166705234622e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 1.7502186214925153e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 9.106950610680683e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 3.606537536617154e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 5.887290978694204e-14,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.5297427683956157e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.5297427683956157e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 3.760329066680969e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.0359785057095673e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "estimate",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 2.9308211358444795e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "error",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 8.742520050696247e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "t",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 1.971121642391583e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "coefficients.csv",
+        "column": "p",
+        "rows": 30,
+        "same": 30,
+        "share": 1,
+        "typical": 2.0484397669481845e-14,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "air_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/air_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-air_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-air_box.svg"
+      }
+    },
+    "air_wind.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/air_wind.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-air_wind.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-air_wind.svg"
+      }
+    },
+    "air_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/air_lines.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-air_lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-air_lines.svg"
+      }
+    },
+    "air_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/air_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-air_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-air_diagnostics.svg"
+      }
+    },
+    "air_parallel.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/air_parallel.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-air_parallel.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-air_parallel.svg"
+      }
+    },
+    "trees_girth.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/trees_girth.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-trees_girth.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-trees_girth.svg"
+      }
+    },
+    "trees_height.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/trees_height.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-trees_height.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-trees_height.svg"
+      }
+    },
+    "trees_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/trees_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-trees_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-trees_diagnostics.svg"
+      }
+    },
+    "trees_added_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/trees_added_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-trees_added_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-trees_added_diagnostics.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "6a5ef4a0b90da5da"
+  },
+  "problems": []
+}

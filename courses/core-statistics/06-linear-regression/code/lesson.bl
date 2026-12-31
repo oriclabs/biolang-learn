@@ -1,0 +1,94 @@
+# A straight line through the dots: simple linear regression, and when not to use it.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The four pictures that tell whether a model may be trusted, as ggResidpanel's resid_panel() arranges them.
+let diagnose = |formula, rows, smooth, file| {
+    let d = lm_diagnostics(formula, rows)
+    let root = d.std_residual |> map(|r| sqrt(abs(r))) |> collect()
+    let q = normal_qq_data(d.residual)
+    let trend = |y| if smooth then {
+        let l = lowess(d.fitted, y)
+        [{geom: "line", data: table({x: l.x, y: l.y}), color: "red"}]
+    } else []
+    let panel = |points, title, xlabel, ylabel, layers| layered_plot(points, {x: "x", y: "y", title: title, xlabel: xlabel, ylabel: ylabel, layers: layers, format: "spec"})
+    let n = nrow(d)
+    save_svg(plot_grid([
+        panel(table({x: d.fitted, y: d.residual}), "Residual plot", "predicted values", "residuals", [{geom: "point"}, {geom: "hline", yintercept: 0, color: "blue"}] + trend(d.residual)),
+        panel(table({x: q.data["theoretical"], y: q.data["sample"]}), "Q-Q plot", "theoretical quantiles", "sample quantiles", [{geom: "point"}, {geom: "abline", intercept: q.line_intercept, slope: q.line_slope, color: "blue"}]),
+        panel(table({x: d.fitted, y: root}), "Location-scale plot", "predicted values", "root of |standardized residuals|", [{geom: "point"}] + trend(root)),
+        panel(table({x: range(1, n + 1), y: d.cook_distance, zero: range(0, n) |> map(|_| 0)}), "Cook's distance", "observation", "Cook's distance", [{geom: "segment", xend: "x", yend: "zero"}, {geom: "point"}])
+    ], {columns: 2, width: 640, height: 520, panel_labels: ["", "", "", ""]}), file)
+}
+let steps = |what, formula, rows| anova(formula, rows) |> mutate("term", |r| f"{what}: {r.term}")
+# The dots with the line of the model y ~ x, from the smallest x to the largest.
+let fitted = |rows, x, y, file| {
+    let m = lm(f"{y} ~ {x}", rows)
+    let ends = [min(rows[x]), max(rows[x])]
+    let line = table({x: ends, y: ends |> map(|e| m.intercept + m.slope * e)})
+    draw(rows, {x: x, y: y, layers: [{geom: "point"}, {geom: "line", data: line, x: "x", y: "y", color: "#3366FF", linewidth: 2.1}]}, file)
+}
+let of_model = |what, m| {model: what, intercept: m.intercept, slope: m.slope, error: m.std_error, r_squared: m.r_squared, adjusted: m.adj_r_squared}
+
+# Do assaults and murders go together?
+let arrests = read_csv("data/CS3-usarrests.csv")
+draw(arrests, {x: "assault", y: "murder", layers: [{geom: "point"}]}, "arrests.svg")
+
+# Does a straight line fit?
+diagnose("murder ~ assault", arrests, true, "arrests_diagnostics.svg")
+
+# What is the line, and is its slope real?
+let model = lm("murder ~ assault", arrests)
+let arrests_anova = steps("arrests", "murder ~ assault", arrests)
+println(f"murder = {model.intercept:.5f} + {model.slope:.5f} x assault, R squared {model.r_squared:.3f}")
+println(arrests_anova)
+let expected = lm_predict("murder ~ assault", arrests, table([{assault: 100}, {assault: 200}, {assault: 300}]), {interval: "prediction"})
+println(expected)
+fitted(arrests, "assault", "murder", "arrests_line.svg")
+
+# Do people live shorter where murder is common?
+let states = read_csv("data/CS3-statedata.csv")
+fitted(states, "murder", "life_exp", "life_line.svg")
+diagnose("life_exp ~ murder", states, true, "life_diagnostics.svg")
+let life = lm("life_exp ~ murder", states)
+let life_anova = steps("life expectancy", "life_exp ~ murder", states)
+println(life_anova)
+
+# Do cold states have more graduates?
+fitted(states, "frost", "hs_grad", "frost_line.svg")
+diagnose("hs_grad ~ frost", states, true, "frost_diagnostics.svg")
+let frost = lm("hs_grad ~ frost", states)
+let models = table([of_model("murder ~ assault", model), of_model("life_exp ~ murder", life), of_model("hs_grad ~ frost", frost)])
+write_csv(models, "models.csv")
+println(models)
+write_csv(table([arrests_anova, life_anova, steps("graduates", "hs_grad ~ frost", states)] |> flat_map(|a| a |> collect())), "anova.csv")
+let points = lm_diagnostics("murder ~ assault", arrests) |> mutate("state", arrests["state"]) |> arrange("cook_distance", "desc") |> head(5)
+write_csv(points |> select("state", "fitted", "residual", "leverage", "std_residual", "cook_distance"), "influence.csv")
+println(points)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["arrests: intercept", model.intercept, "0.63168"],
+    ["arrests: slope", model.slope, "0.04191"],
+    ["arrests: standard error of the slope", model.std_error, "0.005"],
+    ["arrests: t of the slope", model.t_values[1], "9.298"],
+    ["arrests: R squared", model.r_squared, "0.643"],
+    ["arrests: adjusted R squared", model.adj_r_squared, "0.636"],
+    ["arrests: sum of squares, assault", arrests_anova["sum_sq"][0], "597.703202"],
+    ["arrests: sum of squares, rest", arrests_anova["sum_sq"][1], "331.849598"],
+    ["arrests: F", arrests_anova["f_value"][0], "86.454086"],
+    ["arrests: p of F", arrests_anova["p_value"][0], "2.595761e-12"],
+    ["life expectancy: sum of squares, murder", life_anova["sum_sq"][0], "53.837675"],
+    ["life expectancy: sum of squares, rest", life_anova["sum_sq"][1], "34.461327"],
+    ["life expectancy: F", life_anova["f_value"][0], "74.988652"],
+    ["life expectancy: p of F", life_anova["p_value"][0], "2.260070e-11"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

@@ -1,0 +1,256 @@
+{
+  "schema": 3,
+  "id": "core-statistics-power",
+  "type": "lesson",
+  "title": "How many samples are enough?",
+  "summary": "Plan t-tests and linear models before you start: from Cohen's d and f² to the number of samples, and back to the smallest effect you can see.",
+  "category": "Statistics",
+  "tags": [
+    "Power",
+    "Sample size",
+    "Effect size",
+    "t-test",
+    "Linear regression"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lessons about t-tests and linear models"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "core-statistics",
+    "title": "Core statistics, with every number checked",
+    "order": 12
+  },
+  "source": {
+    "title": "Core statistics: Power analysis",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/corestats/materials/cs6_practical_power-analysis.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/CS1-twosample.csv",
+      "title": "Fish of two rivers",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-twosample.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-twosample.csv",
+      "bytes": 872,
+      "sha256": "c327044512d625075ad412305912882af99bcff3e44c33c3d5ec46c76612b576"
+    },
+    {
+      "path": "data/CS1-onesample.csv",
+      "title": "Fish of one river",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-onesample.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-onesample.csv",
+      "bytes": 495,
+      "sha256": "85e66d8afe187727546afb92f07a448d4e4dc9cae89cf8f28af6f880c80c18ba"
+    },
+    {
+      "path": "data/CS1-twopaired.csv",
+      "title": "Cortisol of patients, morning and evening",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-twopaired.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-twopaired.csv",
+      "bytes": 713,
+      "sha256": "6a499b6ee1c89537ae26b2507edb17691c92dc1e9a4bbac3f5fa6273dfb59b6b"
+    },
+    {
+      "path": "data/CS2-lobsters.csv",
+      "title": "Weight of lobsters on three foods",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-lobsters.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-lobsters.csv",
+      "bytes": 318,
+      "sha256": "dc36e7b7c0e55cacdbe29ba6a75b9234b78bf0622d2dd3a187a0e7b800f0b48b"
+    },
+    {
+      "path": "data/CS6-shelllength.csv",
+      "title": "Shells of mussels from five places",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS6-shelllength.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS6-shelllength.csv",
+      "bytes": 693,
+      "sha256": "d3cdb72ed13395a34f328951be122951654ce72e3c3794bbdd3651eeb87de39b"
+    },
+    {
+      "path": "data/CS6-epilepsy1.csv",
+      "title": "Seizures of patients by age",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS6-epilepsy1.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS6-epilepsy1.csv",
+      "bytes": 3477,
+      "sha256": "81fb593f4957baaab17a748dc64be5b2165ef88ce54f60cbac209ed68d284191"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "People for a t-test",
+        "power_t_test(d, 0.05, 0.8).n",
+        "power.t.test(delta = d, power = 0.8)",
+        "TTestIndPower().solve_power(d, power=0.8, alpha=0.05)"
+      ],
+      [
+        "Smallest visible effect",
+        "power_t_test(nil, 0.05, 0.8, {n: 30}).effect_size",
+        "power.t.test(n = 30, power = 0.8)",
+        "TTestIndPower().solve_power(nobs1=30, power=0.8, alpha=0.05)"
+      ],
+      [
+        "A linear model",
+        "power_f2_test(u, f2, {power: 0.8}).v",
+        "pwr::pwr.f2.test(u, f2 = f2, power = 0.8)",
+        "a search with scipy.stats.ncf"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "plans.csv",
+      "rows": "plans",
+      "what": "Every plan of the lesson",
+      "columns": [
+        "effect",
+        "alpha",
+        "power",
+        "needed",
+        "rounded"
+      ]
+    },
+    {
+      "file": "curves.csv",
+      "rows": "points",
+      "what": "Power at three sizes for three effects",
+      "columns": [
+        "power"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "curves.svg",
+      "what": "Power against the number in each group",
+      "step": "How does power grow?",
+      "references": {
+        "ggplot2": "curves.svg",
+        "pandas-statsmodels": "curves.svg"
+      }
+    },
+    {
+      "file": "fish_box.svg",
+      "what": "Length of the fish",
+      "step": "How many fish would have been enough?",
+      "references": {
+        "ggplot2": "fish_box.svg",
+        "pandas-statsmodels": "fish_box.svg"
+      }
+    },
+    {
+      "file": "lobsters_box.svg",
+      "what": "Weight of the lobsters",
+      "step": "And for three groups or a line?",
+      "references": {
+        "ggplot2": "lobsters_box.svg",
+        "pandas-statsmodels": "lobsters_box.svg"
+      }
+    },
+    {
+      "file": "mussels_box.svg",
+      "what": "Shells of mussels from five places",
+      "step": "Mussels, seizures and a new drug",
+      "references": {
+        "ggplot2": "mussels_box.svg",
+        "pandas-statsmodels": "mussels_box.svg"
+      }
+    },
+    {
+      "file": "epilepsy.svg",
+      "what": "Seizures against age",
+      "step": "Mussels, seizures and a new drug",
+      "references": {
+        "ggplot2": "epilepsy.svg",
+        "pandas-statsmodels": "epilepsy.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "plan": "Plan",
+    "effect": "Effect size",
+    "alpha": "Significance level",
+    "power": "Power",
+    "needed": "Needed (n, or v for f²)",
+    "rounded": "Rounded up",
+    "curve": "Effect and size",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "394 and 26",
+      "34%",
+      "in 818 of 1000"
+    ]
+  }
+}

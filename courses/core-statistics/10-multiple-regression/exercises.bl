@@ -1,0 +1,17 @@
+let air = read_csv("data/CS5-pm2_5.csv")
+
+# 1. What does the model without rain expect on a day of 10 degrees with wind of 4 m/s, in inner and outer London?
+let days = table([{avg_temp: 10, wind_m_s: 4, location: "inner"}, {avg_temp: 10, wind_m_s: 4, location: "outer"}])
+let expected = lm_predict("pm2_5 ~ avg_temp + location * wind_m_s", air, days)
+println(f"1. {expected["fit"][0]:.2f} and {expected["fit"][1]:.2f}")
+
+# 2. Add a column of dice to the model. Does R squared grow? Does the adjusted one?
+set_seed(1)
+let diced = air |> mutate("dice", |_| random_int(1, 6))
+let plain = lm("pm2_5 ~ location * wind_m_s", air)
+let with_dice = lm("pm2_5 ~ location * wind_m_s + dice", diced)
+println(f"2. R squared grows: {with_dice.r_squared > plain.r_squared}; the adjusted one grows: {with_dice.adj_r_squared > plain.adj_r_squared}")
+
+# 3. Wood grows with the square of the girth times the height, as in a cylinder. How well does that one number do?
+let trees = read_csv("data/CS5-Trees.csv") |> mutate("cylinder", |t| t.girth ** 2 * t.height)
+println(f"3. R squared {lm("volume ~ cylinder", trees).r_squared:.3f}, against {lm("volume ~ height * girth", trees).r_squared:.3f} with three terms")

@@ -1,0 +1,15 @@
+let birds = read_csv("data/CS2-oystercatcher-feeding.csv")
+let at = |site| birds |> filter(|r| r.site == site) |> map(|r| r.feeding) |> collect()
+
+# 1. With only two groups, an analysis of variance and Student's t-test are one test. What is F, and what is t squared?
+let f = anova([at("exposed"), at("partial")]).f_statistic
+let t = ttest(at("exposed"), at("partial"), {variance: "pooled"}).statistic
+println(f"1. F = {f:.3f}, t squared = {t ** 2:.3f}")
+
+# 2. Which share of all the variation in feeding does the shore explain?
+let a = anova("feeding ~ site", birds)
+println(f"2. {100 * a["sum_sq"][0] / sum(a["sum_sq"]):.0f}%")
+
+# 3. Twenty groups that do not differ at all: how likely is at least one p-value below 0.05 among their 190 pairs,
+# if the pairs were independent and nothing were corrected?
+println(f"3. {100 * (1 - 0.95 ** 190):.2f}%")

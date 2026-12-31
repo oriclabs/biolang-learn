@@ -1,0 +1,13 @@
+let trees = read_csv("data/CS4-treelight.csv")
+
+# 1. How much light does the model with parallel lines expect 5 m deep, under each kind of tree?
+let deep = lm_predict("light ~ depth + species", trees, table([{depth: 5, species: "Broadleaf"}, {depth: 5, species: "Conifer"}]))
+println(f"1. {deep["fit"][0]:.0f} and {deep["fit"][1]:.0f} lux")
+
+# 2. Leave the species out. How much of the variation does the depth alone explain, and how much both?
+println(f"2. {lm("light ~ depth", trees).r_squared:.3f} and {lm("light ~ depth + species", trees).r_squared:.3f}")
+
+# 3. In the logarithm of the yield one field of clover stands out. Which one?
+let clover = read_csv("data/CS4-clover.csv") |> mutate("log_yield", |r| log(r.yield))
+let far = lm_diagnostics("log_yield ~ yarrow * farm", clover) |> mutate("yield", clover["yield"]) |> mutate("yarrow", clover["yarrow"]) |> mutate("farm", clover["farm"]) |> collect() |> sort_by(|d| -abs(d.std_residual)) |> first()
+println(f"3. farm {far.farm}, yarrow {far.yarrow}, yield {far.yield}: {abs(far.std_residual):.1f} standard deviations from its line")

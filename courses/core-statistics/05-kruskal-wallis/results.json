@@ -1,0 +1,245 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "48efff8837a00f9a",
+      "seconds": 0,
+      "output": "Table: 3 rows x 5 cols\n familiarity | n     | median | mean               | sd                 \n <str>       | <int> | <dbl>  | <dbl>              | <dbl>              \n ------------+-------+--------+--------------------+--------------------\n high        | 7     | 0.3    | 0.3571428571428572 | 0.23704530408864083\n low         | 7     | 0.5    | 0.6285714285714286 | 0.31471831698777725\n none        | 7     | 1.2    | 1.2571428571428571 | 0.229906813420444  \n\nLevene: W = 0.114, p = 0.893\nKruskal-Wallis: H = 13.597, p = 0.001115\nTable: 3 rows x 2 cols\n familiarity | mean_rank         \n <str>       | <dbl>             \n ------------+-------------------\n high        | 5.428571428571429 \n low         | 10.071428571428571\n none        | 17.5              \n\nTable: 3 rows x 4 cols\n pair        | z                  | p                      | p_holm               \n <str>       | <dbl>              | <dbl>                  | <dbl>                \n ------------+--------------------+------------------------+----------------------\n low - high  | 1.4058203325361545 | 0.1597774828116102     | 0.1597774828116102   \n none - high | 3.655132864594002  | 0.00025704881956749846 | 0.0007711464587024954\n none - low  | 2.2493125320578478 | 0.02449261906154903    | 0.04898523812309806  \n\nTable: 4 rows x 3 cols\n test                     | statistic             | p                    \n <str>                    | <dbl>                 | <dbl>                \n -------------------------+-----------------------+----------------------\n monkeys: Levene          | 0.11392405063291139   | 0.8929639755384494   \n monkeys: Kruskal-Wallis  | 13.597155954719806    | 0.0011153600879642987\n lobsters: Levene         | 0.0027955765394431682 | 0.9972088468789411   \n lobsters: Kruskal-Wallis | 3.2564745196324143    | 0.19627525164073056  \n\nTable: 13 rows x 4 cols\n number                       | computed              | printed   | agrees\n <str>                        | <dbl>                 | <str>     | <bool>\n -----------------------------+-----------------------+-----------+-------\n monkeys: mean                | 0.7476190476190476    | 0.747619  | true  \n monkeys: SD                  | 0.4600207034678414    | 0.460021  | true  \n monkeys: Levene's W          | 0.11392405063291139   | 0.113924  | true  \n monkeys: p of Levene's test  | 0.8929639755384494    | 0.892964  | true  \n monkeys: H                   | 13.597155954719806    | 13.597156 | true  \n monkeys: p of H              | 0.0011153600879642987 | 0.001115  | true  \n monkeys: p of low - high     | 0.1597774828116102    | 0.159777  | true  \n monkeys: p of none - high    | 0.0007711464587024954 | 0.000257  | false \n monkeys: p of none - low     | 0.04898523812309806   | 0.024493  | false \n lobsters: Levene's W         | 0.0027955765394431682 | 0.002796  | true  \n lobsters: p of Levene's test | 0.9972088468789411    | 0.997209  | true  \n lobsters: H                  | 3.2564745196324143    | 3.256475  | true  \n lobsters: p of H             | 0.19627525164073056   | 0.196275  | true  \n\n11 of 13 as printed in the course",
+      "tables": "b7a2abd5646a5b88"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "144c30ff867f3ace",
+      "seconds": 1.1,
+      "output": "familiarity n median      mean        sd\nhigh        high 7    0.3 0.3571429 0.2370453\nlow          low 7    0.5 0.6285714 0.3147183\nnone        none 7    1.2 1.2571429 0.2299068\n$statistic\n[1] 0.1139241\n\n$p.value\n[1] 0.892964\n\n\n\tKruskal-Wallis rank sum test\n\ndata:  aggression by familiarity\nKruskal-Wallis chi-squared = 13.597, df = 2, p-value = 0.001115\n\n  familiarity mean_rank\n1        high  5.428571\n2         low 10.071429\n3        none 17.500000\n         pair        z            p       p_holm\n1  low - high 1.405820 0.1597774828 0.1597774828\n2 none - high 3.655133 0.0002570488 0.0007711465\n3  none - low 2.249313 0.0244926191 0.0489852381\n                      test    statistic          p\n1          monkeys: Levene  0.113924051 0.89296398\n2  monkeys: Kruskal-Wallis 13.597155955 0.00111536\n3         lobsters: Levene  0.002795577 0.99720885\n4 lobsters: Kruskal-Wallis  3.256474520 0.19627525",
+      "tables": "20be85e6ec85f6d6"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "8017c7f764aeb06e",
+      "seconds": 1.7,
+      "output": "familiarity  n  median      mean        sd\n0        high  7     0.3  0.357143  0.237045\n1         low  7     0.5  0.628571  0.314718\n2        none  7     1.2  1.257143  0.229907\nLeveneResult(statistic=np.float64(0.11392405063291149), pvalue=np.float64(0.8929639755384499))\nKruskalResult(statistic=np.float64(13.597155954719812), pvalue=np.float64(0.001115360087964297))\n  familiarity  mean_rank\n0        high   5.428571\n1         low  10.071429\n2        none  17.500000\n          pair         z         p    p_holm\n0   low - high  1.405820  0.159777  0.159777\n1  none - high  3.655133  0.000257  0.000771\n2   none - low  2.249313  0.024493  0.048985\n                       test  statistic         p\n0           monkeys: Levene   0.113924  0.892964\n1   monkeys: Kruskal-Wallis  13.597156  0.001115\n2          lobsters: Levene   0.002796  0.997209\n3  lobsters: Kruskal-Wallis   3.256475  0.196275",
+      "tables": "5b6bc694c34fecf9"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.065055611250991e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.025385055993338e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "mean_rank",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.636118141552862e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "z",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 9.871665309306183e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6871537077038453e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p_holm",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.8277498500124993e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "statistic",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 4.188539751151192e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.1664776434283244e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.7662639028127487e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "ranks.csv",
+        "column": "mean_rank",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "z",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.898047921166826e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p_holm",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.968345992321153e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "statistic",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.4548464257621855e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.555303524571101e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "monkeys_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/monkeys_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-monkeys_box.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-monkeys_box.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "5f4614f63d0dd6a2"
+  },
+  "problems": []
+}

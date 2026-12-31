@@ -1,0 +1,231 @@
+{
+  "schema": 3,
+  "id": "core-statistics-two-samples",
+  "type": "lesson",
+  "title": "Do two groups really differ?",
+  "summary": "Two separate groups of measurements: Student's and Welch's t-test, the Mann-Whitney U test, and what to do when two checks for equal spread disagree.",
+  "category": "Statistics",
+  "tags": [
+    "t-test",
+    "Mann-Whitney",
+    "Equal variance",
+    "Q-Q plot"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The first lesson, or what a p-value is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "core-statistics",
+    "title": "Core statistics, with every number checked",
+    "order": 2
+  },
+  "source": {
+    "title": "Core statistics: Two-sample data",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/corestats/materials/cs1_practical_two-samples.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/CS1-twosample.csv",
+      "title": "Lengths of guppies from two rivers",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-twosample.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-twosample.csv",
+      "bytes": 872,
+      "sha256": "c327044512d625075ad412305912882af99bcff3e44c33c3d5ec46c76612b576"
+    },
+    {
+      "path": "data/CS1-turtle.csv",
+      "title": "Cholesterol in the blood of 13 turtles",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-turtle.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS1-turtle.csv",
+      "bytes": 175,
+      "sha256": "f8c9e52e530f8d9ce147649a6dca36e7031b5517465d775257a50d43d46fc636"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Student's t-test",
+        "ttest(a, b, {variance: \"pooled\"})",
+        "t.test(a, b, var.equal = TRUE)",
+        "stats.ttest_ind(a, b)"
+      ],
+      [
+        "Welch's t-test",
+        "ttest(a, b)",
+        "t.test(a, b)",
+        "stats.ttest_ind(a, b, equal_var=False)"
+      ],
+      [
+        "Mann-Whitney U test",
+        "wilcoxon(a, b)",
+        "wilcox.test(a, b)",
+        "stats.mannwhitneyu(a, b)"
+      ],
+      [
+        "Bartlett's test",
+        "bartlett_test([a, b])",
+        "bartlett.test(list(a, b))",
+        "stats.bartlett(a, b)"
+      ],
+      [
+        "Levene's test",
+        "levene_test([a, b])",
+        "car::leveneTest(y ~ group)",
+        "stats.levene(a, b)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "summary.csv",
+      "rows": "groups",
+      "what": "The four groups in numbers",
+      "columns": [
+        "n",
+        "mean",
+        "sd",
+        "min",
+        "median",
+        "max"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "Every test of the lesson",
+      "columns": [
+        "statistic",
+        "p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "rivers_box.svg",
+      "what": "Lengths of the fish in the two rivers",
+      "step": "How long are the fish in the two rivers?",
+      "references": {
+        "ggplot2": "rivers_box.svg",
+        "pandas-scipy": "rivers_box.svg"
+      }
+    },
+    {
+      "file": "rivers_qq.svg",
+      "what": "Q-Q plot of each river",
+      "step": "Is each group normal?",
+      "references": {
+        "ggplot2": "rivers_qq.svg",
+        "pandas-scipy": "rivers_qq.svg"
+      }
+    },
+    {
+      "file": "turtles_box.svg",
+      "what": "Cholesterol of the turtles",
+      "step": "Do male and female turtles differ?",
+      "references": {
+        "ggplot2": "turtles_box.svg",
+        "pandas-scipy": "turtles_box.svg"
+      }
+    },
+    {
+      "file": "turtles_qq.svg",
+      "what": "Q-Q plot of each sex",
+      "step": "Do male and female turtles differ?",
+      "references": {
+        "ggplot2": "turtles_qq.svg",
+        "pandas-scipy": "turtles_qq.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "what": "What",
+    "n": "Values",
+    "mean": "Mean",
+    "sd": "SD",
+    "min": "Smallest",
+    "median": "Median",
+    "max": "Largest",
+    "test": "Test",
+    "statistic": "Statistic",
+    "p": "p-value",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "Shapiro-Wilk p = 0.34, t-test p = 0.00116",
+      "74.4%",
+      "t = 3.843, p = 0.000275: no"
+    ]
+  }
+}

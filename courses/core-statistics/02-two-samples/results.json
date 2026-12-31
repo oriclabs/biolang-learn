@@ -1,0 +1,251 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "7f89c23aad7d45f1",
+      "seconds": 0,
+      "output": "Table: 4 rows x 7 cols\n what           | n     | mean               | sd                 | min   | median | max  \n <str>          | <int> | <dbl>              | <dbl>              | <dbl> | <dbl>  | <dbl>\n ---------------+-------+--------------------+--------------------+-------+--------+------\n Aripo (mm)     | 39    | 20.33076923076923  | 1.7806199166159502 | 17.5  | 20.1   | 26.4 \n Guanapo (mm)   | 29    | 18.29655172413793  | 2.5846363047025025 | 11.2  | 18.8   | 23.3 \n female turtles | 6     | 225.66666666666669 | 3.8666091949751853 | 221.5 | 224.05 | 230.8\n male turtles   | 7     | 224.24285714285713 | 4.254745250054011  | 218.6 | 224.1  | 229.6\n\nShapiro-Wilk: Aripo p = 0.0280, Guanapo p = 0.1764\nBartlett p = 0.0344; Levene p = 0.1876\nStudent: t = 3.843, df = 66, p = 0.000275, difference 2.03 mm (0.98 to 3.09)\nWelch:   t = 3.644, df = 46.9, p = 0.000670\nMann-Whitney: U = 841.0, p = 0.000646, medians 20.1 and 18.8\nTable: 13 rows x 3 cols\n test                          | statistic           | p                     \n <str>                         | <dbl>               | <dbl>                 \n ------------------------------+---------------------+-----------------------\n rivers: Shapiro-Wilk, Aripo   | 0.9359580620348701  | 0.028022627499985776  \n rivers: Shapiro-Wilk, Guanapo | 0.9493842182692032  | 0.1764229422832898    \n rivers: Bartlett              | 4.473436651624002   | 0.034425683044683034  \n rivers: Levene                | 1.7731837331911677  | 0.1875694006880485    \n rivers: Student's t-test      | 3.843266746172621   | 0.00027544021976338534\n rivers: Welch's t-test        | 3.6438525717620673  | 0.0006697632019355115 \n rivers: Mann-Whitney          | 841.0               | 0.0006463668392349249 \n turtles: Shapiro-Wilk, female | 0.8417845286601561  | 0.1348693222700182    \n turtles: Shapiro-Wilk, male   | 0.9439236277192106  | 0.6742745257256353    \n turtles: Bartlett             | 0.0453770725135282  | 0.8313121829253809    \n turtles: Levene               | 0.24341796609304578 | 0.631450356895469     \n turtles: Student's t-test     | 0.6268108404512831  | 0.543572996867531     \n turtles: Mann-Whitney         | 26.0                | 0.5337995337995338    \n\nTable: 23 rows x 4 cols\n number                        | computed               | printed   | agrees\n <str>                         | <dbl>                  | <str>     | <bool>\n ------------------------------+------------------------+-----------+-------\n Aripo: mean                   | 20.33076923076923      | 20.330769 | true  \n Aripo: SD                     | 1.7806199166159502     | 1.780620  | true  \n Aripo: W                      | 0.9359580620348701     | 0.93596   | true  \n Aripo: p of W                 | 0.028022627499985776   | 0.02802   | true  \n rivers: Bartlett's K-squared  | 4.473436651624002      | 4.4734    | true  \n rivers: p of Bartlett's test  | 0.034425683044683034   | 0.03443   | true  \n rivers: Levene's W            | 1.7731837331911677     | 1.773184  | true  \n rivers: p of Levene's test    | 0.1875694006880485     | 0.187569  | true  \n rivers: t                     | 3.843266746172621      | 3.843267  | true  \n rivers: p of t                | 0.00027544021976338534 | 0.000275  | true  \n rivers: lower end             | 0.9774482105124194     | 0.98      | true  \n rivers: upper end             | 3.0909868027501815     | 3.09      | true  \n rivers: Cohen's d             | 0.9423748389254921     | 0.942375  | true  \n rivers: U                     | 841.0                  | 841       | true  \n rivers: p of U                | 0.0006463668392349249  | 0.000646  | true  \n turtles: W, female            | 0.8417845286601561     | 0.84178   | true  \n turtles: W, male              | 0.9439236277192106     | 0.94392   | true  \n turtles: Bartlett's K-squared | 0.0453770725135282     | 0.045377  | true  \n turtles: Levene's W           | 0.24341796609304578    | 0.243418  | true  \n turtles: t                    | 0.6268108404512831     | 0.626811  | true  \n # 3 more rows\n23 of 23 as printed in the course",
+      "tables": "8113120bbb3438c4"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "0fb936260d26677a",
+      "seconds": 1.2,
+      "output": "what  n      mean       sd   min median   max\n1     Aripo (mm) 39  20.33077 1.780620  17.5  20.10  26.4\n2   Guanapo (mm) 29  18.29655 2.584636  11.2  18.80  23.3\n3 female turtles  6 225.66667 3.866609 221.5 224.05 230.8\n4   male turtles  7 224.24286 4.254745 218.6 224.10 229.6\n\n\tBartlett test of homogeneity of variances\n\ndata:  length by river\nBartlett's K-squared = 4.4734, df = 1, p-value = 0.03443\n\n\n\tTwo Sample t-test\n\ndata:  length by river\nt = 3.8433, df = 66, p-value = 0.0002754\nalternative hypothesis: true difference in means between group Aripo and group Guanapo is not equal to 0\n95 percent confidence interval:\n 0.9774482 3.0909868\nsample estimates:\n  mean in group Aripo mean in group Guanapo \n             20.33077              18.29655 \n\n\n\tWilcoxon rank sum test with continuity correction\n\ndata:  length by river\nW = 841, p-value = 0.0006464\nalternative hypothesis: true location shift is not equal to 0\n\n                            test    statistic            p\n1    rivers: Shapiro-Wilk, Aripo   0.93595806 0.0280226275\n2  rivers: Shapiro-Wilk, Guanapo   0.94938422 0.1764229423\n3               rivers: Bartlett   4.47343665 0.0344256830\n4                 rivers: Levene   1.77318373 0.1875694007\n5       rivers: Student's t-test   3.84326675 0.0002754402\n6         rivers: Welch's t-test   3.64385257 0.0006697632\n7           rivers: Mann-Whitney 841.00000000 0.0006463668\n8  turtles: Shapiro-Wilk, female   0.84178453 0.1348693223\n9    turtles: Shapiro-Wilk, male   0.94392363 0.6742745257\n10             turtles: Bartlett   0.04537707 0.8313121829\n11               turtles: Levene   0.24341797 0.6314503569\n12     turtles: Student's t-test   0.62681084 0.5435729969\n13         turtles: Mann-Whitney  26.00000000 0.5337995338",
+      "tables": "2cbc2176a8785fa5"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "228d3a09b8077adc",
+      "seconds": 2.2,
+      "output": "what   n        mean        sd    min  median    max\n0      Aripo (mm)  39   20.330769  1.780620   17.5   20.10   26.4\n1    Guanapo (mm)  29   18.296552  2.584636   11.2   18.80   23.3\n2  female turtles   6  225.666667  3.866609  221.5  224.05  230.8\n3    male turtles   7  224.242857  4.254745  218.6  224.10  229.6\nBartlettResult(statistic=np.float64(4.4734366516240165), pvalue=np.float64(0.03442568304468286)) LeveneResult(statistic=np.float64(1.7731837331911642), pvalue=np.float64(0.1875694006880492))\nTtestResult(statistic=np.float64(3.8432667461726275), pvalue=np.float64(0.0002754402197633788), df=np.float64(66.0)) ConfidenceInterval(low=np.float64(0.9774482105124229), high=np.float64(3.090986802750185))\nMannwhitneyuResult(statistic=np.float64(841.0), pvalue=np.float64(0.0006463668392349246))\n                             test   statistic         p\n0     rivers: Shapiro-Wilk, Aripo    0.935958  0.028023\n1   rivers: Shapiro-Wilk, Guanapo    0.949384  0.176423\n2                rivers: Bartlett    4.473437  0.034426\n3                  rivers: Levene    1.773184  0.187569\n4        rivers: Student's t-test    3.843267  0.000275\n5          rivers: Welch's t-test    3.643853  0.000670\n6            rivers: Mann-Whitney  841.000000  0.000646\n7   turtles: Shapiro-Wilk, female    0.841785  0.134869\n8     turtles: Shapiro-Wilk, male    0.943924  0.674275\n9               turtles: Bartlett    0.045377  0.831312\n10                turtles: Levene    0.243418  0.631450\n11      turtles: Student's t-test    0.626811  0.543573\n12          turtles: Mann-Whitney   26.000000  0.533800",
+      "tables": "230c1e5e16bf68a2"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.5727109361318903e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.0309130357151234e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "min",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "max",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "statistic",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 1.7712249900238365e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 3.6764178055965606e-15,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 1.9417394776708354e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "min",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "max",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "statistic",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 4.744755431504765e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 5.039038655312116e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "rivers_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/rivers_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-rivers_box.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rivers_box.svg"
+      }
+    },
+    "rivers_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/rivers_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-rivers_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-rivers_qq.svg"
+      }
+    },
+    "turtles_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/turtles_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-turtles_box.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-turtles_box.svg"
+      }
+    },
+    "turtles_qq.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/turtles_qq.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-turtles_qq.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-turtles_qq.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "9c064a2353ab50c5"
+  },
+  "problems": []
+}
