@@ -1,0 +1,73 @@
+# Three groups or more by their ranks: the Kruskal-Wallis test, and Dunn's test for the pairs.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The values of a column for each group, the groups in alphabetical order.
+let groups = |rows, by, value| {
+    let names = sort(unique(rows[by]))
+    {names: names, values: names |> map(|n| rows |> filter(|r| r[by] == n) |> map(|r| r[value]) |> collect()) |> collect()}
+}
+let row = |test, statistic, p| {test: test, statistic: statistic, p: p}
+
+# How rough are monkeys to those they know?
+let monkeys = read_csv("data/CS2-spidermonkey.csv")
+let known = groups(monkeys, "familiarity", "aggression")
+let summary = range(0, 3) |> map(|i| {familiarity: known.names[i], n: len(known.values[i]), median: median(known.values[i]), mean: mean(known.values[i]), sd: stdev(known.values[i])}) |> table()
+write_csv(summary, "summary.csv")
+println(summary)
+draw(monkeys, {x: "familiarity", y: "aggression", layers: [{geom: "boxplot"}]}, "monkeys_box.svg")
+
+# What does the test assume?
+let levene = levene_test(known.values)
+println(f"Levene: W = {levene.statistic:.3f}, p = {levene.p_value:.3f}")
+
+# Does familiarity matter?
+let kruskal = kruskal_wallis(known.values)
+println(f"Kruskal-Wallis: H = {kruskal.h_statistic:.3f}, p = {kruskal.p_value:.6f}")
+let ranks = groups(rank_col(monkeys, "aggression", "average"), "familiarity", "aggression_rank")
+let mean_ranks = table({familiarity: ranks.names, mean_rank: ranks.values |> map(|v| mean(v)) |> collect()})
+write_csv(mean_ranks, "ranks.csv")
+println(mean_ranks)
+
+# Which groups differ?
+let dunn = dunn_test(known.values) |> map(|c| {pair: f"{known.names[c.group_b]} - {known.names[c.group_a]}", z: -c.z, p: c.p_value, p_holm: c.p_adjusted}) |> table()
+write_csv(dunn, "pairs.csv")
+println(dunn)
+
+# And the lobsters, by their ranks?
+let lobsters = read_csv("data/CS2-lobsters.csv")
+let foods = groups(lobsters, "diet", "weight")
+let foods_levene = levene_test(foods.values)
+let foods_kruskal = kruskal_wallis(foods.values)
+let tests = table([
+    row("monkeys: Levene", levene.statistic, levene.p_value), row("monkeys: Kruskal-Wallis", kruskal.h_statistic, kruskal.p_value),
+    row("lobsters: Levene", foods_levene.statistic, foods_levene.p_value), row("lobsters: Kruskal-Wallis", foods_kruskal.h_statistic, foods_kruskal.p_value)
+])
+write_csv(tests, "tests.csv")
+println(tests)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["monkeys: mean", mean(monkeys["aggression"]), "0.747619"],
+    ["monkeys: SD", stdev(monkeys["aggression"]), "0.460021"],
+    ["monkeys: Levene's W", levene.statistic, "0.113924"],
+    ["monkeys: p of Levene's test", levene.p_value, "0.892964"],
+    ["monkeys: H", kruskal.h_statistic, "13.597156"],
+    ["monkeys: p of H", kruskal.p_value, "0.001115"],
+    ["monkeys: p of low - high", dunn["p_holm"][0], "0.159777"],
+    ["monkeys: p of none - high", dunn["p_holm"][1], "0.000257"],
+    ["monkeys: p of none - low", dunn["p_holm"][2], "0.024493"],
+    ["lobsters: Levene's W", foods_levene.statistic, "0.002796"],
+    ["lobsters: p of Levene's test", foods_levene.p_value, "0.997209"],
+    ["lobsters: H", foods_kruskal.h_statistic, "3.256475"],
+    ["lobsters: p of H", foods_kruskal.p_value, "0.196275"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

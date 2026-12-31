@@ -1,0 +1,419 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "8337fa320de0ac8d",
+      "seconds": 0,
+      "output": "murder = 0.63168 + 0.04191 x assault, R squared 0.643\nTable: 2 rows x 6 cols\n term               | df    | sum_sq            | mean_sq           | f_value          | p_value  \n <str>              | <int> | <dbl>             | <dbl>             | <dbl>            | <dbl>    \n -------------------+-------+-------------------+-------------------+------------------+----------\n arrests: assault   | 1     | 597.7032015313898 | 597.7032015313898 | 86.4540858446164 | 2.596e-12\n arrests: Residuals | 48    | 331.8495984686102 | 6.913533301429379 | nil              | nil      \n\nTable: 3 rows x 4 cols\n fit                | std_error           | lower               | upper             \n <dbl>              | <dbl>               | <dbl>               | <dbl>             \n -------------------+---------------------+---------------------+-------------------\n 4.822545472240387  | 0.48988619009975676 | -0.5551120153106064 | 10.20020295979138 \n 9.013408287050465  | 0.39451199922811664 | 3.667549389518453   | 14.359267184582478\n 13.204271101860545 | 0.6910826310969729  | 7.73803278095311    | 18.67050942276798 \n\nTable: 2 rows x 6 cols\n term                       | df    | sum_sq            | mean_sq            | f_value           | p_value \n <str>                      | <int> | <dbl>             | <dbl>              | <dbl>             | <dbl>   \n ---------------------------+-------+-------------------+--------------------+-------------------+---------\n life expectancy: murder    | 1     | 53.83767533784806 | 53.83767533784806  | 74.98865152672377 | 2.26e-11\n life expectancy: Residuals | 48    | 34.46132666215194 | 0.7179443054614988 | nil               | nil     \n\nTable: 3 rows x 6 cols\n model             | intercept          | slope                | error                 | r_squared           | adjusted           \n <str>             | <dbl>              | <dbl>                | <dbl>                 | <dbl>               | <dbl>              \n ------------------+--------------------+----------------------+-----------------------+---------------------+--------------------\n murder ~ assault  | 0.6316826574303143 | 0.041908628148100764 | 0.0045072399935239685 | 0.6430008080567233  | 0.6355633248912385 \n life_exp ~ murder | 72.9735623286586   | -0.283947184692139   | 0.03278987756437382   | 0.6097200887711973  | 0.6015892572872639 \n hs_grad ~ frost   | 47.154643099215235 | 0.056991737514692366 | 0.020864724774378784  | 0.13452734946668754 | 0.11649666924724356\n\nTable: 5 rows x 6 cols\n fitted             | residual           | leverage             | std_residual        | cook_distance        | state      \n <dbl>              | <dbl>              | <dbl>                | <dbl>               | <dbl>                | <str>      \n -------------------+--------------------+----------------------+---------------------+----------------------+------------\n 12.95281933297194  | -4.85281933297194  | 0.06462977389763873  | -1.908324924967593  | 0.1258124862211827   | Arizona    \n 9.474403196679575  | 7.925596803320424  | 0.024758140385536708 | 3.052289890796873   | 0.11825710640645722  | Georgia    \n 11.486017347788412 | 4.61398265221159   | 0.04287980434019118  | 1.793670591742791   | 0.07206787134865655  | Mississippi\n 10.605936156678295 | -4.705936156678295 | 0.03328546369296606  | -1.8203163793450368 | 0.057045333114834854 | Delaware   \n 11.066931066307404 | 4.333068933692596  | 0.0379878389643044   | 1.6801779757849733  | 0.05573713042079489  | Louisiana  \n\nTable: 14 rows x 4 cols\n number                                  | computed              | printed      | agrees\n <str>                                   | <dbl>                 | <str>        | <bool>\n ----------------------------------------+-----------------------+--------------+-------\n arrests: intercept                      | 0.6316826574303143    | 0.63168      | true  \n arrests: slope                          | 0.041908628148100764  | 0.04191      | true  \n arrests: standard error of the slope    | 0.0045072399935239685 | 0.005        | true  \n arrests: t of the slope                 | 9.298068930945629     | 9.298        | true  \n arrests: R squared                      | 0.6430008080567233    | 0.643        | true  \n arrests: adjusted R squared             | 0.6355633248912385    | 0.636        | true  \n arrests: sum of squares, assault        | 597.7032015313898     | 597.703202   | true  \n arrests: sum of squares, rest           | 331.8495984686102     | 331.849598   | true  \n arrests: F                              | 86.4540858446164      | 86.454086    | true  \n arrests: p of F                         | 2.596e-12             | 2.595761e-12 | true  \n life expectancy: sum of squares, murder | 53.83767533784806     | 53.837675    | true  \n life expectancy: sum of squares, rest   | 34.46132666215194     | 34.461327    | true  \n life expectancy: F                      | 74.98865152672377     | 74.988652    | true  \n life expectancy: p of F                 | 2.26e-11              | 2.260070e-11 | true  \n\n14 of 14 as printed in the course",
+      "tables": "314a272a2d40c43a"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "fae99232213014f5",
+      "seconds": 2.4,
+      "output": "Call:\nlm(formula = murder ~ assault, data = arrests)\n\nResiduals:\n    Min      1Q  Median      3Q     Max \n-4.8528 -1.7456 -0.3979  1.3044  7.9256 \n\nCoefficients:\n            Estimate Std. Error t value Pr(>|t|)    \n(Intercept) 0.631683   0.854776   0.739    0.464    \nassault     0.041909   0.004507   9.298  2.6e-12 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nResidual standard error: 2.629 on 48 degrees of freedom\nMultiple R-squared:  0.643,\tAdjusted R-squared:  0.6356 \nF-statistic: 86.45 on 1 and 48 DF,  p-value: 2.596e-12\n\nAnalysis of Variance Table\n\nResponse: murder\n          Df Sum Sq Mean Sq F value    Pr(>F)    \nassault    1 597.70  597.70  86.454 2.596e-12 ***\nResiduals 48 331.85    6.91                      \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n        fit       lwr      upr\n1  4.822545 -0.555112 10.20020\n2  9.013408  3.667549 14.35927\n3 13.204271  7.738033 18.67051\nAnalysis of Variance Table\n\nResponse: life_exp\n          Df Sum Sq Mean Sq F value   Pr(>F)    \nmurder     1 53.838  53.838  74.989 2.26e-11 ***\nResiduals 48 34.461   0.718                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n              model  intercept       slope      error r_squared  adjusted\n1  murder ~ assault  0.6316827  0.04190863 0.00450724 0.6430008 0.6355633\n2 life_exp ~ murder 72.9735623 -0.28394718 0.03278988 0.6097201 0.6015893\n3   hs_grad ~ frost 47.1546431  0.05699174 0.02086472 0.1345273 0.1164967\n         state    fitted  residual   leverage std_residual cook_distance\n3      Arizona 12.952819 -4.852819 0.06462977    -1.908325    0.12581249\n10     Georgia  9.474403  7.925597 0.02475814     3.052290    0.11825711\n24 Mississippi 11.486017  4.613983 0.04287980     1.793671    0.07206787\n8     Delaware 10.605936 -4.705936 0.03328546    -1.820316    0.05704533\n18   Louisiana 11.066931  4.333069 0.03798784     1.680178    0.05573713",
+      "tables": "26657f988e3bfb2e"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "b74de11d58f6d7cf",
+      "seconds": 3,
+      "output": "OLS Regression Results                            \n==============================================================================\nDep. Variable:                 murder   R-squared:                       0.643\nModel:                            OLS   Adj. R-squared:                  0.636\nMethod:                 Least Squares   F-statistic:                     86.45\nDate:                Fri, 01 Jan 2027   Prob (F-statistic):           2.60e-12\nTime:                        03:04:50   Log-Likelihood:                -118.26\nNo. Observations:                  50   AIC:                             240.5\nDf Residuals:                      48   BIC:                             244.4\nDf Model:                           1                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P>|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nIntercept      0.6317      0.855      0.739      0.464      -1.087       2.350\nassault        0.0419      0.005      9.298      0.000       0.033       0.051\n==============================================================================\nOmnibus:                        4.799   Durbin-Watson:                   1.796\nProb(Omnibus):                  0.091   Jarque-Bera (JB):                3.673\nSkew:                           0.598   Prob(JB):                        0.159\nKurtosis:                       3.576   Cond. No.                         436.\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n                 term    df      sum_sq     mean_sq    f_value       p_value\n0    arrests: assault   1.0  597.703202  597.703202  86.454086  2.595761e-12\n1  arrests: Residuals  48.0  331.849598    6.913533        NaN           NaN\n        mean   mean_se  ...  obs_ci_lower  obs_ci_upper\n0   4.822545  0.489886  ...     -0.555112     10.200203\n1   9.013408  0.394512  ...      3.667549     14.359267\n2  13.204271  0.691083  ...      7.738033     18.670509\n\n[3 rows x 6 columns]\n                         term    df  ...    f_value       p_value\n0     life expectancy: murder   1.0  ...  74.988652  2.260070e-11\n1  life expectancy: Residuals  48.0  ...        NaN           NaN\n\n[2 rows x 6 columns]\n               model  intercept     slope     error  r_squared  adjusted\n0   murder ~ assault   0.631683  0.041909  0.004507   0.643001  0.635563\n1  life_exp ~ murder  72.973562 -0.283947  0.032790   0.609720  0.601589\n2    hs_grad ~ frost  47.154643  0.056992  0.020865   0.134527  0.116497\n          state     fitted  residual  leverage  std_residual  cook_distance\n2       Arizona  12.952819 -4.852819  0.064630     -1.908325       0.125812\n9       Georgia   9.474403  7.925597  0.024758      3.052290       0.118257\n23  Mississippi  11.486017  4.613983  0.042880      1.793671       0.072068\n7      Delaware  10.605936 -4.705936  0.033285     -1.820316       0.057045\n17    Louisiana  11.066931  4.333069  0.037988      1.680178       0.055737",
+      "tables": "ac4ddec8c77aac25"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "models.csv",
+        "column": "intercept",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.534175736046715e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "slope",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 6.08763147650867e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "error",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 6.348508520915917e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "r_squared",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 5.462619872978028e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "adjusted",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 6.987332221003437e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.851708620185039e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.965471637217622e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.5475514432555304e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 7.0019370991155695e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "fitted",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 5.624703115937046e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "residual",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 5.603227376694355e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "leverage",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 4.2945493913669676e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "std_residual",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.628980698348961e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "cook_distance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 9.731059177007758e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "models.csv",
+        "column": "intercept",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.9473976960586224e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "slope",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.305157771810408e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "error",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.3256580084046766e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "r_squared",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.726627728479023e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "models.csv",
+        "column": "adjusted",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.4936661105017183e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.6436477581450743e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.6436477581450743e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.0951028865110556e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.0848410116019378e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "fitted",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.749802077291363e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "residual",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 8.199070296749042e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "leverage",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.6532185526149127e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "std_residual",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 8.538692790505301e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "influence.csv",
+        "column": "cook_distance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.733089765702625e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "arrests.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/arrests.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-arrests.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-arrests.svg"
+      }
+    },
+    "arrests_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/arrests_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-arrests_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-arrests_diagnostics.svg"
+      }
+    },
+    "arrests_line.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/arrests_line.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-arrests_line.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-arrests_line.svg"
+      }
+    },
+    "life_line.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/life_line.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-life_line.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-life_line.svg"
+      }
+    },
+    "life_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/life_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-life_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-life_diagnostics.svg"
+      }
+    },
+    "frost_line.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/frost_line.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-frost_line.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-frost_line.svg"
+      }
+    },
+    "frost_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/frost_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-frost_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-frost_diagnostics.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "2575089b9aecd55b"
+  },
+  "problems": []
+}

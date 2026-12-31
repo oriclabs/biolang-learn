@@ -1,0 +1,391 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "9a89b2e7a755df52",
+      "seconds": 0.4,
+      "output": "Table: 3 rows x 5 cols\n site      | n     | mean               | sd                 | median            \n <str>     | <int> | <dbl>              | <dbl>              | <dbl>             \n ----------+-------+--------------------+--------------------+-------------------\n exposed   | 40    | 13.822898631763708 | 2.4419742950068395 | 13.946419906022786\n partial   | 40    | 17.08166554557266  | 2.6199057245246946 | 16.927683050063308\n sheltered | 40    | 23.3555032709771   | 2.419825250100261  | 23.166245757352613\n\nShapiro-Wilk of all 120 residuals: W = 0.99355, p = 0.8571\nBartlett: K-squared = 0.29598, p = 0.8624\nTable: 2 rows x 6 cols\n term             | df    | sum_sq             | mean_sq           | f_value            | p_value  \n <str>            | <int> | <dbl>              | <dbl>             | <dbl>              | <dbl>    \n -----------------+-------+--------------------+-------------------+--------------------+----------\n birds: site      | 2     | 1878.0153708106182 | 939.0076854053091 | 150.78244855646844 | 4.128e-33\n birds: Residuals | 117   | 728.6252494518739  | 6.227566234631401 | nil                | nil      \n\nTable: 3 rows x 5 cols\n pair                            | difference         | lower               | upper              | p                 \n <str>                           | <dbl>              | <dbl>               | <dbl>              | <dbl>             \n --------------------------------+--------------------+---------------------+--------------------+-------------------\n made-up data: sample2 - sample1 | 0.3037562777499999 | -0.3934981708605141 | 1.001010726360514  | 0.5498005322843331\n made-up data: sample3 - sample1 | 1.72335910345      | 1.0261046548394859  | 2.420613552060514  | 5.216e-7          \n made-up data: sample3 - sample2 | 1.4196028257000002 | 0.7223483770894862  | 2.1168572743105143 | 2.455e-5          \n\nTable: 2 rows x 6 cols\n term                | df    | sum_sq             | mean_sq           | f_value            | p_value            \n <str>               | <int> | <dbl>              | <dbl>             | <dbl>              | <dbl>              \n --------------------+-------+--------------------+-------------------+--------------------+--------------------\n lobsters: diet      | 2     | 1567.2293809523817 | 783.6146904761908 | 1.6432400526904893 | 0.22631250884773713\n lobsters: Residuals | 15    | 7153.075619047619  | 476.8717079365079 | nil                | nil                \n\nTable: 10 rows x 3 cols\n test                              | statistic           | p                  \n <str>                             | <dbl>               | <dbl>              \n ----------------------------------+---------------------+--------------------\n birds: Shapiro-Wilk, exposed      | 0.988586305664335   | 0.9530330247580219 \n birds: Shapiro-Wilk, partial      | 0.9879070327179387  | 0.9398294698283284 \n birds: Shapiro-Wilk, sheltered    | 0.975106449049568   | 0.5135507644907982 \n birds: Shapiro-Wilk, residuals    | 0.9935461475990012  | 0.8570702843860833 \n birds: Bartlett                   | 0.29598282418667615 | 0.8624385214517662 \n lobsters: Shapiro-Wilk, Flakes    | 0.8436775350406844  | 0.13979599879937193\n lobsters: Shapiro-Wilk, Mussels   | 0.9478360947815202  | 0.7099680398209534 \n lobsters: Shapiro-Wilk, Pellets   | 0.767059269399314   | 0.04249507178814671\n lobsters: Shapiro-Wilk, residuals | 0.9477870756454209  | 0.39136637293918375\n lobsters: Bartlett                | 0.7127327410454565  | 0.7002160347207751 \n\nTable: 29 rows x 4 cols\n number                          | computed            | printed      | agrees\n <str>                           | <dbl>               | <str>        | <bool>\n --------------------------------+---------------------+--------------+-------\n birds: mean, exposed            | 13.822898631763708  | 13.822899    | true  \n birds: mean, partial            | 17.08166554557266   | 17.081666    | true  \n birds: mean, sheltered          | 23.3555032709771    | 23.355503    | true  \n birds: SD, partial              | 2.6199057245246946  | 2.619906     | true  \n birds: W, exposed               | 0.988586305664335   | 0.98859      | true  \n birds: W, partial               | 0.9879070327179387  | 0.98791      | true  \n birds: W, sheltered             | 0.975106449049568   | 0.97511      | true  \n birds: W, residuals             | 0.9935461475990012  | 0.99355      | true  \n birds: p, residuals             | 0.8570702843860833  | 0.8571       | true  \n birds: Bartlett's K-squared     | 0.29598282418667615 | 0.29598      | true  \n birds: p of Bartlett's test     | 0.8624385214517662  | 0.8624       | true  \n birds: sum of squares, site     | 1878.0153708106182  | 1878.015371  | true  \n birds: sum of squares, rest     | 728.6252494518739   | 728.625249   | true  \n birds: F                        | 150.78244855646844  | 150.782449   | true  \n birds: p of F                   | 4.128e-33           | 4.128088e-33 | true  \n made-up data: F                 | 20.159922133051193  | 20.16        | true  \n made-up data: p of F            | 2.392e-7            | 2.392e-07    | true  \n made-up data: sample2 - sample1 | 0.3037562777499999  | 0.303756     | true  \n made-up data: its p             | 0.5498005322843331  | 0.549801     | true  \n made-up data: sample3 - sample1 | 1.72335910345       | 1.723359     | true  \n # 9 more rows\n29 of 29 as printed in the course",
+      "tables": "d62ed4e45f780c8e"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "7480977699ce7f0f",
+      "seconds": 1.8,
+      "output": "site  n     mean       sd   median\nexposed     exposed 40 13.82290 2.441974 13.94642\npartial     partial 40 17.08167 2.619906 16.92768\nsheltered sheltered 40 23.35550 2.419825 23.16625\n\n\tShapiro-Wilk normality test\n\ndata:  resid(lm_birds)\nW = 0.99355, p-value = 0.8571\n\n\n\tBartlett test of homogeneity of variances\n\ndata:  feeding by site\nBartlett's K-squared = 0.29598, df = 2, p-value = 0.8624\n\nAnalysis of Variance Table\n\nResponse: feeding\n           Df  Sum Sq Mean Sq F value    Pr(>F)    \nsite        2 1878.02  939.01  150.78 < 2.2e-16 ***\nResiduals 117  728.63    6.23                      \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n                                           pair difference      lower    upper\nsample2-sample1 made-up data: sample2 - sample1  0.3037563 -0.3934982 1.001011\nsample3-sample1 made-up data: sample3 - sample1  1.7233591  1.0261047 2.420614\nsample3-sample2 made-up data: sample3 - sample2  1.4196028  0.7223484 2.116857\n                           p\nsample2-sample1 5.498005e-01\nsample3-sample1 5.215864e-07\nsample3-sample2 2.455290e-05\nAnalysis of Variance Table\n\nResponse: weight\n          Df Sum Sq Mean Sq F value Pr(>F)\ndiet       2 1567.2  783.61  1.6432 0.2263\nResiduals 15 7153.1  476.87               \n                                         test statistic          p\nexposed.W        birds: Shapiro-Wilk, exposed 0.9885863 0.95303302\npartial.W        birds: Shapiro-Wilk, partial 0.9879070 0.93982947\nsheltered.W    birds: Shapiro-Wilk, sheltered 0.9751064 0.51355076\n1              birds: Shapiro-Wilk, residuals 0.9935461 0.85707028\n11                            birds: Bartlett 0.2959828 0.86243852\nFlakes.W       lobsters: Shapiro-Wilk, Flakes 0.8436775 0.13979600\nMussels.W     lobsters: Shapiro-Wilk, Mussels 0.9478361 0.70996804\nPellets.W     lobsters: Shapiro-Wilk, Pellets 0.7670593 0.04249507\n12          lobsters: Shapiro-Wilk, residuals 0.9477871 0.39136637\n13                         lobsters: Bartlett 0.7127327 0.70021603",
+      "tables": "f41d66392847962f"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "bb09cd6454af4018",
+      "seconds": 3.3,
+      "output": "site   n       mean        sd     median\n0    exposed  40  13.822899  2.441974  13.946420\n1    partial  40  17.081666  2.619906  16.927683\n2  sheltered  40  23.355503  2.419825  23.166246\nShapiroResult(statistic=np.float64(0.9935461475990012), pvalue=np.float64(0.8570702843860827))\nBartlettResult(statistic=np.float64(0.29598282418667615), pvalue=np.float64(0.862438521451766))\n               term     df       sum_sq     mean_sq     f_value       p_value\n0       birds: site    2.0  1878.015371  939.007685  150.782449  4.128088e-33\n1  birds: Residuals  117.0   728.625249    6.227566         NaN           NaN\n                              pair  difference  ...     upper             p\n0  made-up data: sample2 - sample1    0.303756  ...  1.001011  5.498005e-01\n1  made-up data: sample3 - sample1    1.723359  ...  2.420614  5.215751e-07\n2  made-up data: sample3 - sample2    1.419603  ...  2.116857  2.455289e-05\n\n[3 rows x 5 columns]\n                  term    df       sum_sq     mean_sq  f_value   p_value\n0       lobsters: diet   2.0  1567.229381  783.614690  1.64324  0.226313\n1  lobsters: Residuals  15.0  7153.075619  476.871708      NaN       NaN\n                                test  statistic         p\n0       birds: Shapiro-Wilk, exposed   0.988586  0.953033\n1       birds: Shapiro-Wilk, partial   0.987907  0.939829\n2     birds: Shapiro-Wilk, sheltered   0.975106  0.513551\n3     birds: Shapiro-Wilk, residuals   0.993546  0.857070\n4                    birds: Bartlett   0.295983  0.862439\n5     lobsters: Shapiro-Wilk, Flakes   0.843678  0.139796\n6    lobsters: Shapiro-Wilk, Mussels   0.947836  0.709968\n7    lobsters: Shapiro-Wilk, Pellets   0.767059  0.042495\n8  lobsters: Shapiro-Wilk, residuals   0.947787  0.391366\n9                 lobsters: Bartlett   0.712733  0.700216",
+      "tables": "6a4ea363767ce2cf"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 6.425413680305631e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 3.6704238029722406e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 6.134293343880156e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "checks.csv",
+        "column": "statistic",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 3.3714397848875536e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "checks.csv",
+        "column": "p",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.345647189073062e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 9.685700297334172e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.4508002351580479e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.053782730553748e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.028350425854793e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "difference",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.4144495489183658e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 7.469161671652693e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.45167925657273e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.077278645063438e-12,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "summary.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "mean",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.2850827360611262e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "sd",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "median",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "checks.csv",
+        "column": "statistic",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 1.1385659747274627e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "checks.csv",
+        "column": "p",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 2.6793541150226195e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "df",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "sum_sq",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.1205846299490635e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "mean_sq",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.9016004703160995e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "f_value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.5860390183146604e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "anova.csv",
+        "column": "p_value",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.2135380152665688e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "difference",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.654979685848341e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.886948614060935e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.7396576875210875e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "pairs.csv",
+        "column": "p",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 9.692734374154418e-15,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "birds_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-birds_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_box.svg"
+      }
+    },
+    "birds_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/birds_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-birds_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-birds_diagnostics.svg"
+      }
+    },
+    "tukey_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/tukey_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-tukey_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-tukey_box.svg"
+      }
+    },
+    "lobsters_box.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lobsters_box.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-lobsters_box.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-lobsters_box.svg"
+      }
+    },
+    "lobsters_diagnostics.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lobsters_diagnostics.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-lobsters_diagnostics.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-lobsters_diagnostics.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "d9c64d7dde94e3e7"
+  },
+  "problems": []
+}

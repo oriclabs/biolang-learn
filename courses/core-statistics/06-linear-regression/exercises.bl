@@ -1,0 +1,12 @@
+let arrests = read_csv("data/CS3-usarrests.csv")
+let model = lm("murder ~ assault", arrests)
+
+# 1. A state has 160 arrests for assault in 100,000 people. Which murder rate does the line expect?
+println(f"1. {model.intercept + model.slope * 160:.2f}")
+
+# 2. In a regression on one variable, F is the square of the slope's t. Is it so here?
+println(f"2. {model.t_values[1] ** 2:.3f} and {model.f_statistic:.3f}")
+
+# 3. Turn it round: assault as a line of murder. Is the slope 1 divided by the old slope?
+let turned = lm("assault ~ murder", arrests)
+println(f"3. {turned.slope:.2f}, and 1 / slope is {1 / model.slope:.2f}: the product of both slopes is R squared, {turned.slope * model.slope:.3f}")

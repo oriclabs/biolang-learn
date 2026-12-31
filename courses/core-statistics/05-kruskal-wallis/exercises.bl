@@ -1,0 +1,15 @@
+let monkeys = read_csv("data/CS2-spidermonkey.csv")
+let of_group = |rows, name| rows |> filter(|r| r.familiarity == name) |> map(|r| r.aggression) |> collect()
+let all = |rows| ["high", "low", "none"] |> map(|n| of_group(rows, n)) |> collect()
+
+# 1. Take the square of every rating. Ranks do not change, so what happens to H?
+let squared = monkeys |> mutate("aggression", |r| r.aggression ** 2)
+println(f"1. H = {kruskal_wallis(all(monkeys)).h_statistic:.3f} and {kruskal_wallis(all(squared)).h_statistic:.3f}")
+
+# 2. What would an analysis of variance have said?
+println(f"2. p = {anova(all(monkeys)).p_value:.6f}")
+
+# 3. With two groups, which test is this one the same as? Compare the p-values for high and low.
+let high = of_group(monkeys, "high")
+let low = of_group(monkeys, "low")
+println(f"3. {kruskal_wallis([high, low]).p_value:.4f} and {wilcoxon(high, low, {method: "normal", continuity: false}).p_value:.4f}, Mann-Whitney without its correction")

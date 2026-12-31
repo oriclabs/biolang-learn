@@ -1,0 +1,128 @@
+# Three groups or more: the analysis of variance, its checks, and Tukey's test for the pairs.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The values of a column for each group, the groups in alphabetical order.
+let groups = |rows, by, value| {
+    let names = sort(unique(rows[by]))
+    {names: names, values: names |> map(|n| rows |> filter(|r| r[by] == n) |> map(|r| r[value]) |> collect()) |> collect()}
+}
+# The four pictures that tell whether a model may be trusted, as ggResidpanel's resid_panel() arranges them.
+let diagnose = |formula, rows, smooth, file| {
+    let d = lm_diagnostics(formula, rows)
+    let root = d.std_residual |> map(|r| sqrt(abs(r))) |> collect()
+    let q = normal_qq_data(d.residual)
+    let trend = |y| if smooth then {
+        let l = lowess(d.fitted, y)
+        [{geom: "line", data: table({x: l.x, y: l.y}), color: "red"}]
+    } else []
+    let panel = |points, title, xlabel, ylabel, layers| layered_plot(points, {x: "x", y: "y", title: title, xlabel: xlabel, ylabel: ylabel, layers: layers, format: "spec"})
+    let n = nrow(d)
+    save_svg(plot_grid([
+        panel(table({x: d.fitted, y: d.residual}), "Residual plot", "predicted values", "residuals", [{geom: "point"}, {geom: "hline", yintercept: 0, color: "blue"}] + trend(d.residual)),
+        panel(table({x: q.data["theoretical"], y: q.data["sample"]}), "Q-Q plot", "theoretical quantiles", "sample quantiles", [{geom: "point"}, {geom: "abline", intercept: q.line_intercept, slope: q.line_slope, color: "blue"}]),
+        panel(table({x: d.fitted, y: root}), "Location-scale plot", "predicted values", "root of |standardized residuals|", [{geom: "point"}] + trend(root)),
+        panel(table({x: range(1, n + 1), y: d.cook_distance, zero: range(0, n) |> map(|_| 0)}), "Cook's distance", "observation", "Cook's distance", [{geom: "segment", xend: "x", yend: "zero"}, {geom: "point"}])
+    ], {columns: 2, width: 640, height: 520, panel_labels: ["", "", "", ""]}), file)
+}
+let row = |test, statistic, p| {test: test, statistic: statistic, p: p}
+let steps = |what, formula, rows| anova(formula, rows) |> mutate("term", |r| f"{what}: {r.term}")
+# Every pair of groups, the later one less the earlier one, as R gives them.
+let pairs = |what, g| tukey_hsd(g.values).comparisons |> map(|c| {
+    pair: f"{what}: {g.names[c.group_b]} - {g.names[c.group_a]}", difference: -c.mean_difference, lower: -c.confidence_upper, upper: -c.confidence_lower, p: c.p_adjusted
+}) |> collect()
+
+# How fast do the birds feed on three kinds of shore?
+let birds = read_csv("data/CS2-oystercatcher-feeding.csv")
+let shores = groups(birds, "site", "feeding")
+let summary = range(0, 3) |> map(|i| {site: shores.names[i], n: len(shores.values[i]), mean: mean(shores.values[i]), sd: stdev(shores.values[i]), median: median(shores.values[i])}) |> table()
+write_csv(summary, "summary.csv")
+println(summary)
+draw(birds, {x: "site", y: "feeding", layers: [{geom: "boxplot"}]}, "birds_box.svg")
+
+# Are the residuals normal?
+let each = shores.values |> map(|v| shapiro_wilk(v)) |> collect()
+let residuals = lm_diagnostics("feeding ~ site", birds).residual
+let whole = shapiro_wilk(residuals)
+println(f"Shapiro-Wilk of all 120 residuals: W = {whole.statistic:.5f}, p = {whole.p_value:.4f}")
+
+# Do the groups spread equally?
+let bartlett = bartlett_test(shores.values)
+println(f"Bartlett: K-squared = {bartlett.statistic:.5f}, p = {bartlett.p_value:.4f}")
+
+# What do four pictures say?
+diagnose("feeding ~ site", birds, false, "birds_diagnostics.svg")
+
+# Does the shore make a difference?
+let birds_anova = steps("birds", "feeding ~ site", birds)
+println(birds_anova)
+
+# Which groups differ?
+let made_up = read_csv("data/CS2-tukey.csv")
+draw(made_up, {x: "group", y: "response", layers: [{geom: "boxplot"}]}, "tukey_box.svg")
+let made_up_anova = steps("made-up data", "response ~ group", made_up)
+let made_up_pairs = pairs("made-up data", groups(made_up, "group", "response"))
+println(table(made_up_pairs))
+
+# Does the food change a lobster's weight?
+let lobsters = read_csv("data/CS2-lobsters.csv")
+let foods = groups(lobsters, "diet", "weight")
+draw(lobsters, {x: "diet", y: "weight", layers: [{geom: "boxplot"}]}, "lobsters_box.svg")
+diagnose("weight ~ diet", lobsters, false, "lobsters_diagnostics.svg")
+let foods_normal = foods.values |> map(|v| shapiro_wilk(v)) |> collect()
+let foods_whole = shapiro_wilk(lm_diagnostics("weight ~ diet", lobsters).residual)
+let foods_bartlett = bartlett_test(foods.values)
+let foods_anova = steps("lobsters", "weight ~ diet", lobsters)
+let anovas = table([birds_anova, made_up_anova, foods_anova] |> flat_map(|a| a |> collect()))
+write_csv(anovas, "anova.csv")
+println(foods_anova)
+write_csv(table(made_up_pairs + pairs("lobsters", foods)), "pairs.csv")
+let tests = table((range(0, 3) |> map(|i| row(f"birds: Shapiro-Wilk, {shores.names[i]}", each[i].statistic, each[i].p_value)) |> collect()) + [
+    row("birds: Shapiro-Wilk, residuals", whole.statistic, whole.p_value), row("birds: Bartlett", bartlett.statistic, bartlett.p_value)
+] + (range(0, 3) |> map(|i| row(f"lobsters: Shapiro-Wilk, {foods.names[i]}", foods_normal[i].statistic, foods_normal[i].p_value)) |> collect()) + [
+    row("lobsters: Shapiro-Wilk, residuals", foods_whole.statistic, foods_whole.p_value), row("lobsters: Bartlett", foods_bartlett.statistic, foods_bartlett.p_value)
+])
+write_csv(tests, "checks.csv")
+println(tests)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["birds: mean, exposed", summary["mean"][0], "13.822899"],
+    ["birds: mean, partial", summary["mean"][1], "17.081666"],
+    ["birds: mean, sheltered", summary["mean"][2], "23.355503"],
+    ["birds: SD, partial", summary["sd"][1], "2.619906"],
+    ["birds: W, exposed", each[0].statistic, "0.98859"],
+    ["birds: W, partial", each[1].statistic, "0.98791"],
+    ["birds: W, sheltered", each[2].statistic, "0.97511"],
+    ["birds: W, residuals", whole.statistic, "0.99355"],
+    ["birds: p, residuals", whole.p_value, "0.8571"],
+    ["birds: Bartlett's K-squared", bartlett.statistic, "0.29598"],
+    ["birds: p of Bartlett's test", bartlett.p_value, "0.8624"],
+    ["birds: sum of squares, site", birds_anova["sum_sq"][0], "1878.015371"],
+    ["birds: sum of squares, rest", birds_anova["sum_sq"][1], "728.625249"],
+    ["birds: F", birds_anova["f_value"][0], "150.782449"],
+    ["birds: p of F", birds_anova["p_value"][0], "4.128088e-33"],
+    ["made-up data: F", made_up_anova["f_value"][0], "20.16"],
+    ["made-up data: p of F", made_up_anova["p_value"][0], "2.392e-07"],
+    ["made-up data: sample2 - sample1", made_up_pairs[0].difference, "0.303756"],
+    ["made-up data: its p", made_up_pairs[0].p, "0.549801"],
+    ["made-up data: sample3 - sample1", made_up_pairs[1].difference, "1.723359"],
+    ["made-up data: sample3 - sample2", made_up_pairs[2].difference, "1.419603"],
+    ["made-up data: p of sample3 - sample2", made_up_pairs[2].p, "0.000025"],
+    ["lobsters: W, Flakes", foods_normal[0].statistic, "0.84368"],
+    ["lobsters: W, Mussels", foods_normal[1].statistic, "0.94784"],
+    ["lobsters: W, Pellets", foods_normal[2].statistic, "0.76706"],
+    ["lobsters: W, residuals", foods_whole.statistic, "0.94779"],
+    ["lobsters: Bartlett's K-squared", foods_bartlett.statistic, "0.71273"],
+    ["lobsters: F", foods_anova["f_value"][0], "1.6432"],
+    ["lobsters: p of F", foods_anova["p_value"][0], "0.2263"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

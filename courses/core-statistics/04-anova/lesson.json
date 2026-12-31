@@ -1,0 +1,265 @@
+{
+  "schema": 3,
+  "id": "core-statistics-anova",
+  "type": "lesson",
+  "title": "Three groups at once: is any of them different?",
+  "summary": "One-way ANOVA on real and made-up data: the checks and the four diagnostic pictures, how to read the table, and Tukey's test for the pairs.",
+  "category": "Statistics",
+  "tags": [
+    "ANOVA",
+    "Residuals",
+    "Tukey's test",
+    "Cook's distance"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "The lesson about two groups"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "core-statistics",
+    "title": "Core statistics, with every number checked",
+    "order": 4
+  },
+  "source": {
+    "title": "Core statistics: ANOVA",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/corestats/materials/cs2_practical_anova.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/CS2-oystercatcher-feeding.csv",
+      "title": "Feeding rates of 120 oystercatchers on three shores",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-oystercatcher-feeding.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-oystercatcher-feeding.csv",
+      "bytes": 3291,
+      "sha256": "3da9f067f23789d6e00e95367eb62a415eb84cca3cdf31b80ca19f7608445d71"
+    },
+    {
+      "path": "data/CS2-tukey.csv",
+      "title": "Three made-up samples",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-tukey.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-tukey.csv",
+      "bytes": 1292,
+      "sha256": "17da40e08a01cc196240140619b995d56996c70535bdd0ef134dd6e84fa0840b"
+    },
+    {
+      "path": "data/CS2-lobsters.csv",
+      "title": "Weights of 18 lobsters on three foods",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-lobsters.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-lobsters.csv",
+      "bytes": 318,
+      "sha256": "dc36e7b7c0e55cacdbe29ba6a75b9234b78bf0622d2dd3a187a0e7b800f0b48b"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Table of the analysis",
+        "anova(\"y ~ group\", rows)",
+        "anova(lm(y ~ group))",
+        "sm.stats.anova_lm(model)"
+      ],
+      [
+        "Residuals, leverage, Cook's distance",
+        "lm_diagnostics(\"y ~ group\", rows)",
+        "resid(m), hatvalues(m), cooks.distance(m)",
+        "model.get_influence()"
+      ],
+      [
+        "Tukey's test",
+        "tukey_hsd(groups)",
+        "TukeyHSD(aov(m))",
+        "stats.tukey_hsd(*groups)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "summary.csv",
+      "rows": "shores",
+      "what": "Feeding rates on each shore",
+      "columns": [
+        "n",
+        "mean",
+        "sd",
+        "median"
+      ]
+    },
+    {
+      "file": "checks.csv",
+      "rows": "checks",
+      "what": "The checks before the analysis",
+      "columns": [
+        "statistic",
+        "p"
+      ]
+    },
+    {
+      "file": "anova.csv",
+      "rows": "anova",
+      "what": "The three tables of the analysis of variance",
+      "columns": [
+        "df",
+        "sum_sq",
+        "mean_sq",
+        "f_value",
+        "p_value"
+      ]
+    },
+    {
+      "file": "pairs.csv",
+      "rows": "pairs",
+      "what": "Tukey's test for each pair",
+      "columns": [
+        "difference",
+        "lower",
+        "upper",
+        "p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "birds_box.svg",
+      "what": "Feeding rates on the three shores",
+      "step": "How fast do the birds feed on three kinds of shore?",
+      "references": {
+        "ggplot2": "birds_box.svg",
+        "pandas-statsmodels": "birds_box.svg"
+      }
+    },
+    {
+      "file": "birds_diagnostics.svg",
+      "what": "The four pictures for the oystercatchers",
+      "step": "What do four pictures say?",
+      "references": {
+        "ggplot2": "birds_diagnostics.svg",
+        "pandas-statsmodels": "birds_diagnostics.svg"
+      }
+    },
+    {
+      "file": "tukey_box.svg",
+      "what": "The made-up samples",
+      "step": "Which groups differ?",
+      "references": {
+        "ggplot2": "tukey_box.svg",
+        "pandas-statsmodels": "tukey_box.svg"
+      }
+    },
+    {
+      "file": "lobsters_box.svg",
+      "what": "Weights of the lobsters",
+      "step": "Does the food change a lobster's weight?",
+      "references": {
+        "ggplot2": "lobsters_box.svg",
+        "pandas-statsmodels": "lobsters_box.svg"
+      }
+    },
+    {
+      "file": "lobsters_diagnostics.svg",
+      "what": "The four pictures for the lobsters",
+      "step": "Does the food change a lobster's weight?",
+      "references": {
+        "ggplot2": "lobsters_diagnostics.svg",
+        "pandas-statsmodels": "lobsters_diagnostics.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "site": "Shore",
+    "n": "Values",
+    "mean": "Mean",
+    "sd": "SD",
+    "median": "Median",
+    "test": "Test",
+    "statistic": "Statistic",
+    "p": "p-value",
+    "term": "Term",
+    "df": "Degrees of freedom",
+    "sum_sq": "Sum of squares",
+    "mean_sq": "Mean square",
+    "f_value": "F",
+    "p_value": "p-value",
+    "pair": "Pair",
+    "difference": "Difference",
+    "lower": "Lower end",
+    "upper": "Upper end",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "F = 33.116, t squared = 33.116",
+      "72%",
+      "99.99%"
+    ]
+  }
+}

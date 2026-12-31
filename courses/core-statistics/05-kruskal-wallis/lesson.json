@@ -1,0 +1,209 @@
+{
+  "schema": 3,
+  "id": "core-statistics-kruskal-wallis",
+  "type": "lesson",
+  "title": "Three groups, and no normal curve",
+  "summary": "Ratings of aggression among monkeys, compared by their ranks: the Kruskal-Wallis test, and Dunn's test for the pairs.",
+  "category": "Statistics",
+  "tags": [
+    "Kruskal-Wallis",
+    "Dunn's test",
+    "Ranks"
+  ],
+  "level": "Beginner",
+  "minutes": 20,
+  "needs": [
+    "The lesson about the analysis of variance"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "core-statistics",
+    "title": "Core statistics, with every number checked",
+    "order": 5
+  },
+  "source": {
+    "title": "Core statistics: Kruskal-Wallis",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/corestats/materials/cs2_practical_kruskal-wallis.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/CS2-spidermonkey.csv",
+      "title": "Aggression of spider monkeys by familiarity",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-spidermonkey.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-spidermonkey.csv",
+      "bytes": 282,
+      "sha256": "9806e2e8ff96cd582227b54aa74e1fe94c231c255c49dc8fe644e898d23e2c4e"
+    },
+    {
+      "path": "data/CS2-lobsters.csv",
+      "title": "Weights of 18 lobsters on three foods",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-lobsters.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS2-lobsters.csv",
+      "bytes": 318,
+      "sha256": "dc36e7b7c0e55cacdbe29ba6a75b9234b78bf0622d2dd3a187a0e7b800f0b48b"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Kruskal-Wallis test",
+        "kruskal_wallis(groups)",
+        "kruskal.test(y ~ group)",
+        "stats.kruskal(*groups)"
+      ],
+      [
+        "Dunn's test",
+        "dunn_test(groups)",
+        "rstatix::dunn_test(rows, y ~ group)",
+        "(written out in the program)"
+      ],
+      [
+        "Ranks, ties sharing the mean",
+        "rank_col(rows, \"y\", \"average\")",
+        "rank(y)",
+        "y.rank()"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "summary.csv",
+      "rows": "groups",
+      "what": "Aggression by familiarity",
+      "columns": [
+        "n",
+        "median",
+        "mean",
+        "sd"
+      ]
+    },
+    {
+      "file": "ranks.csv",
+      "rows": "ranks",
+      "what": "The mean rank of each group",
+      "columns": [
+        "mean_rank"
+      ]
+    },
+    {
+      "file": "pairs.csv",
+      "rows": "pairs",
+      "what": "Dunn's test for each pair",
+      "columns": [
+        "z",
+        "p",
+        "p_holm"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "The tests of the lesson",
+      "columns": [
+        "statistic",
+        "p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "monkeys_box.svg",
+      "what": "Aggression by familiarity",
+      "step": "How rough are monkeys to those they know?",
+      "references": {
+        "ggplot2": "monkeys_box.svg",
+        "pandas-scipy": "monkeys_box.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "familiarity": "Familiarity",
+    "n": "Values",
+    "median": "Median",
+    "mean": "Mean",
+    "sd": "SD",
+    "mean_rank": "Mean rank",
+    "pair": "Pair",
+    "z": "z",
+    "p": "p-value",
+    "p_holm": "Adjusted p-value",
+    "test": "Test",
+    "statistic": "Statistic",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "H = 13.597 and 13.597",
+      "p = 0.000017",
+      "0.0619 and 0.0619, Mann-Whitney without its correction"
+    ]
+  }
+}

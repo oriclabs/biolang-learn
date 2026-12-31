@@ -1,0 +1,14 @@
+let states = read_csv("data/CS3-statedata.csv")
+
+# 1. Take the logarithm of the area before Pearson's r with income. Is it nearer to Spearman's 0.057 now?
+let area = states["area"] |> map(|a| log(a)) |> collect()
+println(f"1. {cor(area, states["income"]):.3f}, against {cor(states["area"], states["income"]):.3f} with the area itself")
+
+# 2. Without Alaska, what is Pearson's r of area and income?
+let rest = states |> filter(|s| s.state != "Alaska")
+println(f"2. {cor(rest["area"], rest["income"]):.3f}")
+
+# 3. Is the correlation of murder and assault more than chance, and how sure is its size?
+let arrests = read_csv("data/CS3-usarrests.csv")
+let test = cor_test(arrests["murder"], arrests["assault"])
+println(f"3. p = {test.p_value:.2e}, r between {test.conf_int[0]:.2f} and {test.conf_int[1]:.2f}")

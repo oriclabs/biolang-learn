@@ -1,0 +1,274 @@
+{
+  "schema": 3,
+  "id": "core-statistics-linear-regression",
+  "type": "lesson",
+  "title": "A straight line through the dots, and when not to draw one",
+  "summary": "Simple linear regression on numbers of the US states: slope, R squared, four diagnostic pictures, and an example where the line is wrong in spite of its small p-value.",
+  "category": "Statistics",
+  "tags": [
+    "Linear regression",
+    "R squared",
+    "Residuals",
+    "Cook's distance"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lesson about the analysis of variance"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "core-statistics",
+    "title": "Core statistics, with every number checked",
+    "order": 6
+  },
+  "source": {
+    "title": "Core statistics: Linear regression",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/corestats/materials/cs3_practical_linear-regression.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/CS3-usarrests.csv",
+      "title": "Arrests in the 50 US states in 1973",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS3-usarrests.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS3-usarrests.csv",
+      "bytes": 1335,
+      "sha256": "56dc6f41da539ab35b460bcf63dc2f8925d7c0f50e30bbcc93f6383bc7682b66"
+    },
+    {
+      "path": "data/CS3-statedata.csv",
+      "title": "Income, life expectancy and more of the US states",
+      "url": "https://raw.githubusercontent.com/cambiotraining/corestats/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS3-statedata.csv",
+      "page": "https://github.com/cambiotraining/corestats/blob/33b00f32e58b98b1123cb721f28874ef036577d0/materials/data/CS3-statedata.csv",
+      "bytes": 2507,
+      "sha256": "70f0787294ac9f78aa4b52a50c21f773eda7df9e70fad91258939a465eec8239"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Fit a line",
+        "lm(\"y ~ x\", rows)",
+        "lm(y ~ x, data = rows)",
+        "smf.ols(\"y ~ x\", rows).fit()"
+      ],
+      [
+        "Table of the analysis",
+        "anova(\"y ~ x\", rows)",
+        "anova(model)",
+        "sm.stats.anova_lm(model)"
+      ],
+      [
+        "Predict new rows",
+        "lm_predict(\"y ~ x\", rows, new, {interval: \"prediction\"})",
+        "predict(model, new, interval = \"prediction\")",
+        "model.get_prediction(new).summary_frame()"
+      ],
+      [
+        "Residuals, leverage, Cook's distance",
+        "lm_diagnostics(\"y ~ x\", rows)",
+        "broom::augment(model)",
+        "model.get_influence()"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "models.csv",
+      "rows": "models",
+      "what": "The three lines",
+      "columns": [
+        "intercept",
+        "slope",
+        "error",
+        "r_squared",
+        "adjusted"
+      ]
+    },
+    {
+      "file": "anova.csv",
+      "rows": "anova",
+      "what": "Their tables of the analysis of variance",
+      "columns": [
+        "df",
+        "sum_sq",
+        "mean_sq",
+        "f_value",
+        "p_value"
+      ]
+    },
+    {
+      "file": "influence.csv",
+      "rows": "influence",
+      "what": "The five states with the largest influence on the first line",
+      "columns": [
+        "fitted",
+        "residual",
+        "leverage",
+        "std_residual",
+        "cook_distance"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "arrests.svg",
+      "what": "Murders against assaults",
+      "step": "Do assaults and murders go together?",
+      "references": {
+        "ggplot2": "arrests.svg",
+        "pandas-statsmodels": "arrests.svg"
+      }
+    },
+    {
+      "file": "arrests_diagnostics.svg",
+      "what": "The four pictures for the first line",
+      "step": "Does a straight line fit?",
+      "references": {
+        "ggplot2": "arrests_diagnostics.svg",
+        "pandas-statsmodels": "arrests_diagnostics.svg"
+      }
+    },
+    {
+      "file": "arrests_line.svg",
+      "what": "The line",
+      "step": "What is the line, and is its slope real?",
+      "references": {
+        "ggplot2": "arrests_line.svg",
+        "pandas-statsmodels": "arrests_line.svg"
+      }
+    },
+    {
+      "file": "life_line.svg",
+      "what": "Life expectancy against murders",
+      "step": "Do people live shorter where murder is common?",
+      "references": {
+        "ggplot2": "life_line.svg",
+        "pandas-statsmodels": "life_line.svg"
+      }
+    },
+    {
+      "file": "life_diagnostics.svg",
+      "what": "The four pictures for life expectancy",
+      "step": "Do people live shorter where murder is common?",
+      "references": {
+        "ggplot2": "life_diagnostics.svg",
+        "pandas-statsmodels": "life_diagnostics.svg"
+      }
+    },
+    {
+      "file": "frost_line.svg",
+      "what": "Graduates against days of frost",
+      "step": "Do cold states have more graduates?",
+      "references": {
+        "ggplot2": "frost_line.svg",
+        "pandas-statsmodels": "frost_line.svg"
+      }
+    },
+    {
+      "file": "frost_diagnostics.svg",
+      "what": "The four pictures for the graduates",
+      "step": "Do cold states have more graduates?",
+      "references": {
+        "ggplot2": "frost_diagnostics.svg",
+        "pandas-statsmodels": "frost_diagnostics.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "model": "Model",
+    "intercept": "Intercept",
+    "slope": "Slope",
+    "error": "Standard error",
+    "r_squared": "R squared",
+    "adjusted": "Adjusted R squared",
+    "term": "Term",
+    "df": "Degrees of freedom",
+    "sum_sq": "Sum of squares",
+    "mean_sq": "Mean square",
+    "f_value": "F",
+    "p_value": "p-value",
+    "state": "State",
+    "fitted": "Fitted",
+    "residual": "Residual",
+    "leverage": "Leverage",
+    "std_residual": "Standardized residual",
+    "cook_distance": "Cook's distance",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "7.34",
+      "86.454 and 86.454",
+      "15.34, and 1 / slope is 23.86: the product of both slopes is R squared, 0.643"
+    ]
+  }
+}
