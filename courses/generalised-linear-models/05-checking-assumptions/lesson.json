@@ -1,0 +1,229 @@
+{
+  "schema": 3,
+  "id": "generalised-linear-models-glm-assumptions",
+  "type": "lesson",
+  "title": "Can you trust the model? Influence and collinearity",
+  "summary": "What a generalised linear model assumes, Cook's distance, variance inflation factors, and an experiment with seeds that scatters more than its model allows.",
+  "category": "Statistics",
+  "tags": [
+    "Model checking",
+    "Cook's distance",
+    "Collinearity",
+    "Overdispersion"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lesson about goodness of fit"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "generalised-linear-models",
+    "title": "Generalised linear models, with every number checked",
+    "order": 5
+  },
+  "source": {
+    "title": "Generalised linear models: Checking assumptions",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-glm/materials/glm-11-checking-assumptions.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/diabetes.csv",
+      "title": "Glucose, blood pressure and diabetes test of 728 people",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/diabetes.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/diabetes.csv",
+      "bytes": 7144,
+      "sha256": "52935a48e21823ed646cbad2a75beb1b1615bfff446edef16d171a5b421d83d6"
+    },
+    {
+      "path": "data/levers.csv",
+      "title": "Lever presses of 62 rats",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/levers.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/levers.csv",
+      "bytes": 1946,
+      "sha256": "18cdf2c8f075ac78ace016a316b1b581d81f105e3cd8ea98578c633644a6e7e9"
+    },
+    {
+      "path": "data/seeds.csv",
+      "title": "Germinated seeds in 48 trays",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/seeds.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/seeds.csv",
+      "bytes": 1067,
+      "sha256": "2a479b461badd8b4ef017501e88e079808a2349ce94ea3c84a7e8648ba2b176c"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Variance inflation",
+        "vif(\"y ~ a + b\", rows, {family: \"binomial\"})",
+        "car::vif(model)",
+        "from the covariance of the coefficients"
+      ],
+      [
+        "Pearson residuals",
+        "glm_diagnostics(\"y ~ x\", rows)[\"pearson\"]",
+        "residuals(model, \"pearson\")",
+        "model.resid_pearson"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "influence.csv",
+      "rows": "influence",
+      "what": "The most influential row of each model",
+      "columns": [
+        "largest",
+        "row"
+      ]
+    },
+    {
+      "file": "inflation.csv",
+      "rows": "inflation",
+      "what": "Variance inflation of each term",
+      "columns": [
+        "vif"
+      ]
+    },
+    {
+      "file": "seeds_models.csv",
+      "rows": "sowings",
+      "what": "The seeds with and without the greenhouse",
+      "columns": [
+        "deviance",
+        "df",
+        "aic",
+        "pearson",
+        "scatter",
+        "fit_p"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "diabetes_cook.svg",
+      "what": "Cook's distance, diabetes",
+      "step": "Does anybody pull the model over?",
+      "references": {
+        "ggplot2": "diabetes_cook.svg",
+        "pandas-statsmodels": "diabetes_cook.svg"
+      }
+    },
+    {
+      "file": "levers_cook.svg",
+      "what": "Cook's distance, levers",
+      "step": "Are the rats' levers sound?",
+      "references": {
+        "ggplot2": "levers_cook.svg",
+        "pandas-statsmodels": "levers_cook.svg"
+      }
+    },
+    {
+      "file": "seeds.svg",
+      "what": "Germination by watering, light and greenhouse",
+      "step": "Can the seeds be modelled?",
+      "references": {
+        "ggplot2": "seeds.svg",
+        "pandas-statsmodels": "seeds.svg"
+      }
+    },
+    {
+      "file": "seeds_cook.svg",
+      "what": "Cook's distance, seeds",
+      "step": "Can the seeds be modelled?",
+      "references": {
+        "ggplot2": "seeds_cook.svg",
+        "pandas-statsmodels": "seeds_cook.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "model": "Model",
+    "largest": "Largest distance",
+    "row": "Row",
+    "vif": "Inflation factor",
+    "deviance": "Deviance",
+    "df": "Degrees of freedom",
+    "aic": "AIC",
+    "pearson": "Pearson chi-square",
+    "scatter": "Pearson per degree of freedom",
+    "fit_p": "p-value of the fit",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "by a factor of 1.70",
+      "0.0033 becomes 0.092",
+      "row 518: glucose 189, blood pressure 110, result 0"
+    ]
+  }
+}

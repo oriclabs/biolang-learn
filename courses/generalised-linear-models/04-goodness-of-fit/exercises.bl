@@ -1,0 +1,15 @@
+let people = read_csv("data/diabetes.csv")
+
+# 1. Invent an outcome that has nothing to do with the glucose: every 20th person is ill. What does the test say of the fit?
+let noise = people |> mutate("ill", range(1, nrow(people) + 1) |> map(|i| if i % 20 == 0 then 1 else 0) |> collect())
+let m = glm("ill ~ glucose", noise)
+println(f"1. p = {pchisq(m.deviance, m.df_residual, {tail: "upper"}):.3f}, a perfect fit of a model that knows nothing")
+
+# 2. For the levers of the rats, 20 presses each, the same test has a meaning. What does it say?
+let press = glm("correct_presses ~ stress_type * sex + rat_age", read_csv("data/levers.csv"), {trials: "trials"})
+println(f"2. p = {pchisq(press.deviance, press.df_residual, {tail: "upper"}):.2f}")
+
+# 3. How far do the fitted probabilities of the ill and of the healthy lie apart? (Tjur's R squared)
+let fitted = glm_diagnostics("test_result ~ glucose + diastolic", people)["fitted"]
+let of = |result| range(0, nrow(people)) |> filter(|i| people["test_result"][i] == result) |> map(|i| fitted[i]) |> collect() |> mean()
+println(f"3. {of(1):.3f} against {of(0):.3f}: {of(1) - of(0):.3f}")

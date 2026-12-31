@@ -1,0 +1,120 @@
+# When the answer is yes or no: logistic regression.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let dark = ["#1B9E77", "#D95F02", "#7570B3"]
+# The coefficients of a model as rows, and the numbers that describe it as a whole.
+let of_model = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], z: m.statistics[i], p: m.p_values[i]}) |> collect()
+let whole = |what, m| {model: what, deviance: m.deviance, df: m.df_residual, null_deviance: m.null_deviance, aic: m.aic}
+# The four pictures that tell whether a model may be trusted, as ggResidpanel's resid_panel() arranges them.
+let diagnose = |formula, rows, smooth, file| {
+    let d = lm_diagnostics(formula, rows)
+    let root = d.std_residual |> map(|r| sqrt(abs(r))) |> collect()
+    let q = normal_qq_data(d.residual)
+    let trend = |y| if smooth then {
+        let l = lowess(d.fitted, y)
+        [{geom: "line", data: table({x: l.x, y: l.y}), color: "red"}]
+    } else []
+    let panel = |points, title, xlabel, ylabel, layers| layered_plot(points, {x: "x", y: "y", title: title, xlabel: xlabel, ylabel: ylabel, layers: layers, format: "spec"})
+    let n = nrow(d)
+    save_svg(plot_grid([
+        panel(table({x: d.fitted, y: d.residual}), "Residual plot", "predicted values", "residuals", [{geom: "point"}, {geom: "hline", yintercept: 0, color: "blue"}] + trend(d.residual)),
+        panel(table({x: q.data["theoretical"], y: q.data["sample"]}), "Q-Q plot", "theoretical quantiles", "sample quantiles", [{geom: "point"}, {geom: "abline", intercept: q.line_intercept, slope: q.line_slope, color: "blue"}]),
+        panel(table({x: d.fitted, y: root}), "Location-scale plot", "predicted values", "root of |standardized residuals|", [{geom: "point"}] + trend(root)),
+        panel(table({x: range(1, n + 1), y: d.cook_distance, zero: range(0, n) |> map(|_| 0)}), "Cook's distance", "observation", "Cook's distance", [{geom: "segment", xend: "x", yend: "zero"}, {geom: "point"}])
+    ], {columns: 2, width: 640, height: 520, panel_labels: ["", "", "", ""]}), file)
+}
+# The probability that belongs to a value of the linear predictor.
+let logistic = |x| 1 / (1 + exp(-x))
+
+# Which finches have a pointed beak?
+let finches = read_csv("data/finches_early.csv") |> mutate("beak", |f| if f.pointed_beak == 1 then "pointed" else "blunt")
+draw(finches, {x: "beak", y: "blength", ylabel: "beak length (mm)", layers: [{geom: "boxplot"}]}, "beak_box.svg")
+draw(finches, {x: "blength", y: "pointed_beak", xlabel: "beak length (mm)", layers: [{geom: "point"}]}, "beak_points.svg")
+
+# Why not a straight line?
+let line = lm("pointed_beak ~ blength", finches)
+let ends = [min(finches["blength"]), max(finches["blength"])]
+draw(finches, {x: "blength", y: "pointed_beak", xlabel: "beak length (mm)", layers: [{geom: "point"}, {geom: "line", data: table({blength: ends, pointed_beak: ends |> map(|x| line.intercept + line.slope * x) |> collect()}), color: "blue"}]}, "beak_line.svg")
+diagnose("pointed_beak ~ blength", finches, true, "beak_diagnostics.svg")
+
+# How does the logistic model do it?
+let beaks = glm("pointed_beak ~ blength", finches)
+println(table(of_model("beaks", beaks)))
+println(f"null deviance {beaks.null_deviance:.4f}, residual deviance {beaks.deviance:.4f}, AIC {beaks.aic:.3f}")
+
+# What do the coefficients say?
+let [intercept, slope] = beaks.coefficients
+println(f"15 mm: {logistic(intercept + slope * 15):.4f}, 10 mm: {logistic(intercept + slope * 10):.6f}")
+println(f"each mm multiplies the odds of a pointed beak by {beaks.odds_ratios[1]:.1f}; half and half at {-intercept / slope:.2f} mm")
+let fitted = finches |> mutate("fitted", glm_diagnostics("pointed_beak ~ blength", finches)["fitted"]) |> arrange("blength")
+draw(fitted, {x: "blength", y: "pointed_beak", xlabel: "beak length (mm)", ylabel: "probability", layers: [{geom: "point"}, {geom: "line", y: "fitted", color: "blue", linetype: "dashed"}, {geom: "point", y: "fitted", color: "blue", alpha: 0.5}]}, "beak_curve.svg")
+
+# Does one bird decide it all?
+let cook = |formula, rows, file| {
+    let d = glm_diagnostics(formula, rows)["cook_distance"]
+    let n = len(d)
+    draw(table({x: range(1, n + 1), y: d, zero: range(0, n) |> map(|_| 0)}), {x: "x", y: "y", xlabel: "observation", ylabel: "Cook's distance", layers: [{geom: "segment", xend: "x", yend: "zero"}, {geom: "point"}]}, file)
+    d
+}
+let cooks = cook("pointed_beak ~ blength", finches, "beak_cook.svg")
+println(f"largest Cook's distance {max(cooks):.3f}")
+
+# Who has diabetes?
+let people = read_csv("data/diabetes.csv") |> mutate("result", |p| if p.test_result == 1 then "positive" else "negative")
+draw(people, {x: "result", y: "glucose", layers: [{geom: "boxplot"}]}, "diabetes_box.svg")
+draw(people, {x: "glucose", y: "test_result", layers: [{geom: "point"}]}, "diabetes_points.svg")
+let sugar = glm("test_result ~ glucose", people)
+println(f"at a glucose of 150: {glm_predict("test_result ~ glucose", people, table({glucose: [150]}))["fit"][0]:.4f}")
+
+# Where do aphids sit?
+let roses = read_csv("data/aphids.csv") |> mutate("aphids", |r| if r.aphids_present == 1 then "present" else "absent")
+draw(roses, {x: "aphids", y: "buds", color_by: "cultivar", palette: dark, layers: [{geom: "jitter", width: 0.3, height: 0.2}]}, "aphids.svg")
+let both = glm("aphids_present ~ buds + cultivar", roses)
+let crossed = glm("aphids_present ~ buds * cultivar", roses)
+println(glm_predict("aphids_present ~ buds + cultivar", roses, table({buds: [8, 8], cultivar: ["harmonie", "mozart"]})))
+let coefficients = table([["beaks", beaks], ["diabetes", sugar], ["aphids", both], ["aphids, crossed", crossed]] |> flat_map(|m| of_model(m[0], m[1])))
+let models = table([whole("beaks", beaks), whole("diabetes", sugar), whole("aphids", both), whole("aphids, crossed", crossed)])
+write_csv(coefficients, "coefficients.csv")
+write_csv(models, "models.csv")
+println(models)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["beaks: intercept", intercept, "-43.4096"],
+    ["beaks: its error", beaks.standard_errors[0], "15.250"],
+    ["beaks: length", slope, "3.3866"],
+    ["beaks: its error, length", beaks.standard_errors[1], "1.193"],
+    ["beaks: z, length", beaks.statistics[1], "2.839"],
+    ["beaks: p, length", beaks.p_values[1], "0.00452"],
+    ["beaks: null deviance", beaks.null_deviance, "84.5476"],
+    ["beaks: deviance", beaks.deviance, "9.1879"],
+    ["beaks: AIC", beaks.aic, "13.188"],
+    ["15 mm, by the rounded coefficients", logistic(-43.41 + 3.39 * 15), "0.9994130595039192"],
+    ["10 mm, by the rounded coefficients", logistic(-43.41 + 3.39 * 10), "7.410155028945912e-05"],
+    ["diabetes: intercept", sugar.coefficients[0], "-5.611732"],
+    ["diabetes: glucose", sugar.coefficients[1], "0.039510"],
+    ["diabetes: its error", sugar.standard_errors[1], "0.003398"],
+    ["diabetes: deviance", sugar.deviance, "752.2"],
+    ["diabetes: AIC", sugar.aic, "756.2"],
+    ["150, by the rounded coefficients", logistic(-5.61 + 0.04 * 150), "0.5962826992967878"],
+    ["aphids: intercept", both.coefficients[0], "-2.0687"],
+    ["aphids: buds", both.coefficients[1], "0.2067"],
+    ["aphids: p, buds", both.p_values[1], "0.10149"],
+    ["aphids: mozart", both.coefficients[2], "1.9621"],
+    ["aphids: p, mozart", both.p_values[2], "0.00231"],
+    ["aphids: deviance", both.deviance, "60.666"],
+    ["aphids: AIC", both.aic, "66.666"],
+    ["aphids, crossed: buds and mozart", crossed.coefficients[3], "0.08758"],
+    ["aphids, crossed: p", crossed.p_values[3], "0.7327"],
+    ["aphids, crossed: AIC", crossed.aic, "68.548"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

@@ -1,0 +1,105 @@
+# Does a predictor matter? Tests by deviance.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# Two models, one inside the other: does the larger one lower the deviance by more than chance?
+let compare = |what, larger, smaller| {
+    let one = {test: what, chi2: smaller.deviance - larger.deviance, df: smaller.df_residual - larger.df_residual}
+    {...one, p: pchisq(one.chi2, one.df, {tail: "upper"})}
+}
+let deviances = |what, formula, rows, options| anova(formula, rows, options) |> mutate("term", |r| f"{what}: {r.term}")
+let curve = |rows, file, at| {
+    let steps = table({temp: range(25, 86)})
+    let fitted = steps |> mutate("share", glm_predict("damage ~ temp", rows, steps, {trials: "total"})["fit"])
+    let mark = if at == nil then [] else [{geom: "vline", xintercept: at, linetype: "dashed"}]
+    draw(rows, {x: "temp", y: "share", xlabel: "temperature (F)", ylabel: "share of damaged seals", layers: [{geom: "point"}, {geom: "line", data: fitted, color: "blue"}] + mark}, file)
+}
+
+# What is a deviance?
+let people = read_csv("data/diabetes.csv")
+let full = glm("test_result ~ glucose * diastolic", people)
+println(f"null deviance {full.null_deviance:.2f} on {full.df_residual + 3} df, residual deviance {full.deviance:.2f} on {full.df_residual} df")
+println(full.p_values)
+
+# Is the model better than none?
+let empty = glm("test_result ~ 1", people)
+let any_use = compare("diabetes: against no predictor", full, empty)
+println(any_use)
+
+# Which term does it need?
+let added = glm("test_result ~ glucose + diastolic", people)
+let interaction = compare("diabetes: the interaction", full, added)
+println(interaction)
+let one_by_one = deviances("diabetes", "test_result ~ glucose * diastolic", people, {family: "binomial"})
+println(one_by_one)
+
+# Did the temperature matter for the seals?
+let hits = {trials: "total"}
+let flights = read_csv("data/challenger.csv") |> mutate("total", |f| 6) |> mutate("share", |f| f.damage / 6)
+curve(flights, "seals.svg", nil)
+let seals = glm("damage ~ temp", flights, hits)
+let temperature = compare("seals: temperature", seals, glm("damage ~ 1", flights, hits))
+println(temperature)
+
+# And without the flight at 53 degrees?
+let warm = flights |> filter(|f| f.temp != 53)
+curve(warm, "seals_warm.svg", 53)
+let seals_warm = glm("damage ~ temp", warm, hits)
+let warm_temperature = compare("seals without 53 F: temperature", seals_warm, glm("damage ~ 1", warm, hits))
+println(warm_temperature)
+
+# What do the rats' levers depend on?
+let rats = read_csv("data/levers.csv")
+let presses = {family: "binomial", trials: "trials"}
+let press = glm("correct_presses ~ stress_type * sex + rat_age", rats, presses)
+let rats_any = compare("levers: against no predictor", press, glm("correct_presses ~ 1", rats, presses))
+let rats_age = compare("levers: age", press, glm("correct_presses ~ stress_type * sex", rats, presses))
+let rats_both = compare("levers: stress and sex together", press, glm("correct_presses ~ stress_type + sex + rat_age", rats, presses))
+let rats_steps = deviances("levers", "correct_presses ~ stress_type * sex + rat_age", rats, presses)
+println(rats_steps)
+let tests = table([any_use, interaction, temperature, warm_temperature, rats_any, rats_age, rats_both])
+write_csv(tests, "tests.csv")
+write_csv(table([one_by_one, rats_steps] |> flat_map(|a| a |> collect())), "deviance.csv")
+println(tests)
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["diabetes: null deviance", full.null_deviance, "936.60"],
+    ["diabetes: deviance", full.deviance, "748.01"],
+    ["diabetes: p, interaction by z", full.p_values[3], "0.42590"],
+    ["diabetes: chi2 against nothing", any_use.chi2, "188.5931483744"],
+    ["diabetes: its p", any_use.p, "1.2288700360e-40"],
+    ["diabetes: chi2, interaction", interaction.chi2, "0.62882013736"],
+    ["diabetes: p, interaction", interaction.p, "0.427788425768"],
+    ["diabetes: deviance of glucose", one_by_one["deviance"][1], "184.401"],
+    ["diabetes: deviance of diastolic", one_by_one["deviance"][2], "3.564"],
+    ["diabetes: p, diastolic", one_by_one["p_value"][2], "0.05905"],
+    ["seals: chi2", temperature.chi2, "21.9853810677"],
+    ["seals: p", temperature.p, "2.747351270353e-06"],
+    ["seals: log likelihood", seals.log_likelihood, "-14.837"],
+    ["seals without 53 F: intercept", seals_warm.coefficients[0], "5.68223"],
+    ["seals without 53 F: temperature", seals_warm.coefficients[1], "-0.12817"],
+    ["seals without 53 F: AIC", seals_warm.aic, "27.572"],
+    ["seals without 53 F: chi2", warm_temperature.chi2, "3.7421161935343"],
+    ["seals without 53 F: p", warm_temperature.p, "0.053057208274"],
+    ["levers: chi2 against nothing", rats_any.chi2, "60.3151935644"],
+    ["levers: its p", rats_any.p, "2.490497342947e-12"],
+    ["levers: chi2, age", rats_age.chi2, "17.8705812026"],
+    ["levers: p, age", rats_age.p, "2.364481283464e-05"],
+    ["levers: chi2, stress and sex", rats_both.chi2, "34.0283289937"],
+    ["levers: p, stress and sex", rats_both.p, "5.431548556703e-09"],
+    ["levers: deviance of stress", rats_steps["deviance"][1], "8.681"],
+    ["levers: p, stress", rats_steps["p_value"][1], "0.0032150"],
+    ["levers: deviance of sex", rats_steps["deviance"][2], "5.389"],
+    ["levers: deviance of age", rats_steps["deviance"][3], "12.216"],
+    ["levers: p, age by turn", rats_steps["p_value"][3], "0.0004738"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

@@ -1,0 +1,223 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "cd6bda98a1d5f52e",
+      "seconds": 0,
+      "output": "null deviance 936.60 on 727 df, residual deviance 748.01 on 724 df\n[0.0015212460692997948, 0.008943336656709853, 0.2440674020000968, 0.4259034475452218]\n{chi2: 188.59314837442923, df: 3, p: 0.00000000000000000000000000000000000000012288700360143178, test: diabetes: against no predictor}\n{chi2: 0.628820137359412, df: 1, p: 0.4277884257682155, test: diabetes: the interaction}\nTable: 4 rows x 6 cols\n term                        | df    | deviance           | df_residual | residual_deviance | p_value            \n <str>                       | <int> | <dbl>              | <int>       | <dbl>             | <dbl>              \n ----------------------------+-------+--------------------+-------------+-------------------+--------------------\n diabetes: Null              | nil   | nil                | 727         | 936.6000069814045 | nil                \n diabetes: glucose           | 1     | 184.40059450168383 | 726         | 752.1994124797206 | 5.305e-42          \n diabetes: diastolic         | 1     | 3.563733735385995  | 725         | 748.6356787443347 | 0.05905476532085939\n diabetes: glucose:diastolic | 1     | 0.628820137359412  | 724         | 748.0068586069752 | 0.4277884257682155 \n\n{chi2: 21.98538106770771, df: 1, p: 0.0000027473512703530546, test: seals: temperature}\n{chi2: 3.742116193534299, df: 1, p: 0.05305720827401577, test: seals without 53 F: temperature}\nTable: 5 rows x 6 cols\n term                    | df    | deviance           | df_residual | residual_deviance  | p_value              \n <str>                   | <int> | <dbl>              | <int>       | <dbl>              | <dbl>                \n ------------------------+-------+--------------------+-------------+--------------------+----------------------\n levers: Null            | nil   | nil                | 61          | 120.64634125241957 | nil                  \n levers: stress_type     | 1     | 8.681258139458265  | 60          | 111.96508311296131 | 0.0032149896839321845\n levers: sex             | 1     | 5.389488395835173  | 59          | 106.57559471712614 | 0.0202584095172139   \n levers: rat_age         | 1     | 12.216118035468682 | 58          | 94.35947668165745  | 0.0004737840975652437\n levers: stress_type:sex | 1     | 34.02832899366189  | 57          | 60.33114768799557  | 5.432e-9             \n\nTable: 7 rows x 4 cols\n test                            | chi2               | df    | p                  \n <str>                           | <dbl>              | <int> | <dbl>              \n --------------------------------+--------------------+-------+--------------------\n diabetes: against no predictor  | 188.59314837442923 | 3     | 1.229e-40          \n diabetes: the interaction       | 0.628820137359412  | 1     | 0.4277884257682155 \n seals: temperature              | 21.98538106770771  | 1     | 2.747e-6           \n seals without 53 F: temperature | 3.742116193534299  | 1     | 0.05305720827401577\n levers: against no predictor    | 60.31519356442401  | 4     | 2.49e-12           \n levers: age                     | 17.8705812026095   | 1     | 2.364e-5           \n levers: stress and sex together | 34.02832899366189  | 1     | 5.432e-9           \n\nTable: 29 rows x 4 cols\n number                          | computed             | printed            | agrees\n <str>                           | <dbl>                | <str>              | <bool>\n --------------------------------+----------------------+--------------------+-------\n diabetes: null deviance         | 936.6000069814045    | 936.60             | true  \n diabetes: deviance              | 748.0068586069752    | 748.01             | true  \n diabetes: p, interaction by z   | 0.4259034475452218   | 0.42590            | true  \n diabetes: chi2 against nothing  | 188.59314837442923   | 188.5931483744     | true  \n diabetes: its p                 | 1.229e-40            | 1.2288700360e-40   | true  \n diabetes: chi2, interaction     | 0.628820137359412    | 0.62882013736      | true  \n diabetes: p, interaction        | 0.4277884257682155   | 0.427788425768     | true  \n diabetes: deviance of glucose   | 184.40059450168383   | 184.401            | true  \n diabetes: deviance of diastolic | 3.563733735385995    | 3.564              | true  \n diabetes: p, diastolic          | 0.05905476532085939  | 0.05905            | true  \n seals: chi2                     | 21.98538106770771    | 21.9853810677      | true  \n seals: p                        | 2.747e-6             | 2.747351270353e-06 | true  \n seals: log likelihood           | -14.837393752220878  | -14.837            | true  \n seals without 53 F: intercept   | 5.6822263583297286   | 5.68223            | true  \n seals without 53 F: temperature | -0.12816924771315374 | -0.12817           | true  \n seals without 53 F: AIC         | 27.5723235560219     | 27.572             | true  \n seals without 53 F: chi2        | 3.742116193534299    | 3.7421161935343    | true  \n seals without 53 F: p           | 0.05305720827401577  | 0.053057208274     | true  \n levers: chi2 against nothing    | 60.31519356442401    | 60.3151935644      | true  \n levers: its p                   | 2.49e-12             | 2.490497342947e-12 | true  \n # 9 more rows\n29 of 29 as printed in the course",
+      "tables": "fc0c0e1570c9c8a2"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "f63f926daeb7bd4c",
+      "seconds": 1.1,
+      "output": "Call:\nglm(formula = test_result ~ glucose * diastolic, family = binomial, \n    data = people)\n\nCoefficients:\n                    Estimate Std. Error z value Pr(>|z|)   \n(Intercept)       -8.5710565  2.7032318  -3.171  0.00152 **\nglucose            0.0547050  0.0209256   2.614  0.00894 **\ndiastolic          0.0423651  0.0363681   1.165  0.24406   \nglucose:diastolic -0.0002221  0.0002790  -0.796  0.42590   \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n(Dispersion parameter for binomial family taken to be 1)\n\n    Null deviance: 936.60  on 727  degrees of freedom\nResidual deviance: 748.01  on 724  degrees of freedom\nAIC: 756.01\n\nNumber of Fisher Scoring iterations: 4\n\n                            test     chi2 df           p\n1 diabetes: against no predictor 188.5931  3 1.22887e-40\nAnalysis of Deviance Table\n\nModel: binomial, link: logit\n\nResponse: test_result\n\nTerms added sequentially (first to last)\n\n\n                  Df Deviance Resid. Df Resid. Dev Pr(>Chi)    \nNULL                                727     936.60             \nglucose            1  184.401       726     752.20  < 2e-16 ***\ndiastolic          1    3.564       725     748.64  0.05905 .  \nglucose:diastolic  1    0.629       724     748.01  0.42779    \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n                test     chi2 df            p\n1 seals: temperature 21.98538  1 2.747351e-06\n                             test     chi2 df          p\n1 seals without 53 F: temperature 3.742116  1 0.05305721\n                             test        chi2 df            p\n1  diabetes: against no predictor 188.5931484  3 1.228870e-40\n2       diabetes: the interaction   0.6288201  1 4.277884e-01\n3              seals: temperature  21.9853811  1 2.747351e-06\n4 seals without 53 F: temperature   3.7421162  1 5.305721e-02\n5    levers: against no predictor  60.3151936  4 2.490497e-12\n6                     levers: age  17.8705812  1 2.364481e-05\n7 levers: stress and sex together  34.0283290  1 5.431549e-09",
+      "tables": "67c6f31b3ce246c9"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "a28cb199e946d1d9",
+      "seconds": 2.9,
+      "output": "Generalized Linear Model Regression Results                  \n==============================================================================\nDep. Variable:            test_result   No. Observations:                  728\nModel:                            GLM   Df Residuals:                      724\nModel Family:                Binomial   Df Model:                            3\nLink Function:                  Logit   Scale:                          1.0000\nMethod:                          IRLS   Log-Likelihood:                -374.00\nDate:                Fri, 01 Jan 2027   Deviance:                       748.01\nTime:                        04:04:17   Pearson chi2:                     720.\nNo. Iterations:                     5   Pseudo R-squ. (CS):             0.2282\nCovariance Type:            nonrobust                                         \n=====================================================================================\n                        coef    std err          z      P>|z|      [0.025      0.975]\n-------------------------------------------------------------------------------------\nIntercept            -8.5711      2.703     -3.171      0.002     -13.869      -3.273\nglucose               0.0547      0.021      2.614      0.009       0.014       0.096\ndiastolic             0.0424      0.036      1.165      0.244      -0.029       0.114\nglucose:diastolic    -0.0002      0.000     -0.796      0.426      -0.001       0.000\n=====================================================================================\n                          term   df  ...  residual_deviance       p_value\n0               diabetes: Null  NaN  ...         936.600007           NaN\n1            diabetes: glucose  1.0  ...         752.199412  5.304623e-42\n2          diabetes: diastolic  1.0  ...         748.635679  5.905477e-02\n3  diabetes: glucose:diastolic  1.0  ...         748.006859  4.277884e-01\n\n[4 rows x 6 columns]\n                              test        chi2  df             p\n0   diabetes: against no predictor  188.593148   3  1.228870e-40\n1        diabetes: the interaction    0.628820   1  4.277884e-01\n2               seals: temperature   21.985381   1  2.747351e-06\n3  seals without 53 F: temperature    3.742116   1  5.305721e-02\n4     levers: against no predictor   60.315194   4  2.490497e-12\n5                      levers: age   17.870581   1  2.364481e-05\n6  levers: stress and sex together   34.028329   1  5.431549e-09",
+      "tables": "7d8a30f9bb35a8ae"
+    }
+  },
+  "comparisons": {
+    "ggplot2": [
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 5.102951120691241e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 1.7677091494696823e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "df",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "deviance",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.916929562524017e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "df_residual",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "residual_deviance",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.33340609103994e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "p_value",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 8.888372833681193e-14,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 2.3856282939124953e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 2.1350629421094152e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "df",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "deviance",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.6367724858974243e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "df_residual",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "residual_deviance",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 4.555760870720177e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "deviance.csv",
+        "column": "p_value",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 9.955132450883478e-14,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "seals.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/seals.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-seals.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-seals.svg"
+      }
+    },
+    "seals_warm.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/seals_warm.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-seals_warm.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-seals_warm.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "d8a9a00a0169c078"
+  },
+  "problems": []
+}

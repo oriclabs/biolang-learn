@@ -1,0 +1,14 @@
+let people = read_csv("data/diabetes.csv")
+
+# 1. Does the blood pressure add anything once the glucose is known, without the interaction?
+let glucose = glm("test_result ~ glucose", people)
+let both = glm("test_result ~ glucose + diastolic", people)
+println(f"1. p = {pchisq(glucose.deviance - both.deviance, 1, {tail: "upper"}):.3f}")
+
+# 2. The table asks for each term after the ones before it. What does it say of the blood pressure if that comes first?
+println(f"2. p = {anova("test_result ~ diastolic + glucose", people, {family: "binomial"})["p_value"][1]:.2e}")
+
+# 3. The z-test and the deviance answer the same question. For the 22 warmer flights, how far are they apart?
+let warm = read_csv("data/challenger.csv") |> filter(|f| f.temp != 53) |> mutate("total", |f| 6)
+let hits = {family: "binomial", trials: "total"}
+println(f"3. {glm("damage ~ temp", warm, hits).p_values[1]:.3f} and {anova("damage ~ temp", warm, hits)["p_value"][1]:.3f}")

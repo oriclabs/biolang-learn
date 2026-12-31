@@ -1,0 +1,272 @@
+{
+  "schema": 3,
+  "id": "generalised-linear-models-yes-or-no",
+  "type": "lesson",
+  "title": "When the answer is yes or no: logistic regression",
+  "summary": "Pointed or blunt beak, diabetes or not, aphids or none: why a straight line fails, how logistic regression works, and how to turn its coefficients into probabilities.",
+  "category": "Statistics",
+  "tags": [
+    "Logistic regression",
+    "GLM",
+    "Odds ratio",
+    "Probability"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "The Core statistics lessons about linear regression"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "generalised-linear-models",
+    "title": "Generalised linear models, with every number checked",
+    "order": 1
+  },
+  "source": {
+    "title": "Generalised linear models: Binary response",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-glm/materials/glm-07-binary-response.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/finches_early.csv",
+      "title": "Measurements of 61 finches",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/finches_early.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/finches_early.csv",
+      "bytes": 6068,
+      "sha256": "bc09cb5cce321f7b375b57a143b143af1b665878fe4bed413e8523f0498f2c3e"
+    },
+    {
+      "path": "data/diabetes.csv",
+      "title": "Glucose, blood pressure and diabetes test of 728 people",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/diabetes.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/diabetes.csv",
+      "bytes": 7144,
+      "sha256": "52935a48e21823ed646cbad2a75beb1b1615bfff446edef16d171a5b421d83d6"
+    },
+    {
+      "path": "data/aphids.csv",
+      "title": "Aphids on 54 roses of two cultivars",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/aphids.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/aphids.csv",
+      "bytes": 689,
+      "sha256": "76b73ddcb8f247d708e6ced2feac162a475c8d945dd2b90b2f1410d8f12f3d7c"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Logistic regression",
+        "glm(\"y ~ x\", rows)",
+        "glm(y ~ x, family = binomial)",
+        "smf.glm(\"y ~ x\", rows, family=sm.families.Binomial())"
+      ],
+      [
+        "Probability for a new value",
+        "glm_predict(\"y ~ x\", rows, new)[\"fit\"]",
+        "predict(model, new, type = \"response\")",
+        "model.predict(new)"
+      ],
+      [
+        "Cook's distance",
+        "glm_diagnostics(\"y ~ x\", rows)[\"cook_distance\"]",
+        "cooks.distance(model)",
+        "model.get_influence().cooks_distance"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "coefficients.csv",
+      "rows": "coefficients",
+      "what": "Coefficients of the four models",
+      "columns": [
+        "estimate",
+        "error",
+        "z",
+        "p"
+      ]
+    },
+    {
+      "file": "models.csv",
+      "rows": "models",
+      "what": "The four models as a whole",
+      "columns": [
+        "deviance",
+        "df",
+        "null_deviance",
+        "aic"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "beak_box.svg",
+      "what": "Beak length of blunt and pointed beaks",
+      "step": "Which finches have a pointed beak?",
+      "references": {
+        "ggplot2": "beak_box.svg",
+        "pandas-statsmodels": "beak_box.svg"
+      }
+    },
+    {
+      "file": "beak_points.svg",
+      "what": "The same as 0 and 1",
+      "step": "Which finches have a pointed beak?",
+      "references": {
+        "ggplot2": "beak_points.svg",
+        "pandas-statsmodels": "beak_points.svg"
+      }
+    },
+    {
+      "file": "beak_line.svg",
+      "what": "A straight line through 0 and 1",
+      "step": "Why not a straight line?",
+      "references": {
+        "ggplot2": "beak_line.svg",
+        "pandas-statsmodels": "beak_line.svg"
+      }
+    },
+    {
+      "file": "beak_diagnostics.svg",
+      "what": "The four pictures of the straight line",
+      "step": "Why not a straight line?",
+      "references": {
+        "ggplot2": "beak_diagnostics.svg",
+        "pandas-statsmodels": "beak_diagnostics.svg"
+      }
+    },
+    {
+      "file": "beak_curve.svg",
+      "what": "The probability of a pointed beak",
+      "step": "What do the coefficients say?",
+      "references": {
+        "ggplot2": "beak_curve.svg",
+        "pandas-statsmodels": "beak_curve.svg"
+      }
+    },
+    {
+      "file": "beak_cook.svg",
+      "what": "Cook's distance of each bird",
+      "step": "Does one bird decide it all?",
+      "references": {
+        "ggplot2": "beak_cook.svg",
+        "pandas-statsmodels": "beak_cook.svg"
+      }
+    },
+    {
+      "file": "diabetes_box.svg",
+      "what": "Glucose by test result",
+      "step": "Who has diabetes?",
+      "references": {
+        "ggplot2": "diabetes_box.svg",
+        "pandas-statsmodels": "diabetes_box.svg"
+      }
+    },
+    {
+      "file": "diabetes_points.svg",
+      "what": "Test result against glucose",
+      "step": "Who has diabetes?",
+      "references": {
+        "ggplot2": "diabetes_points.svg",
+        "pandas-statsmodels": "diabetes_points.svg"
+      }
+    },
+    {
+      "file": "aphids.svg",
+      "what": "Buds of roses with and without aphids",
+      "step": "Where do aphids sit?",
+      "references": {
+        "ggplot2": "aphids.svg",
+        "pandas-statsmodels": "aphids.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "estimate": "Estimate",
+    "error": "Standard error",
+    "z": "z",
+    "p": "p-value",
+    "model": "Model",
+    "deviance": "Deviance",
+    "df": "Degrees of freedom",
+    "null_deviance": "Null deviance",
+    "aic": "AIC",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "by 1.48",
+      "547, and 478 would be right by always saying negative",
+      "at 142"
+    ]
+  }
+}

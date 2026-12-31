@@ -1,0 +1,245 @@
+{
+  "schema": 3,
+  "id": "generalised-linear-models-proportions",
+  "type": "lesson",
+  "title": "So many out of so many: logistic regression for proportions",
+  "summary": "Damaged seals of the space shuttle, lever presses of rats and marked stem cells: give the model successes and trials, draw its curve and predict with an interval.",
+  "category": "Statistics",
+  "tags": [
+    "Logistic regression",
+    "GLM",
+    "Proportions",
+    "Prediction",
+    "Interaction"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lesson about yes and no"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "generalised-linear-models",
+    "title": "Generalised linear models, with every number checked",
+    "order": 2
+  },
+  "source": {
+    "title": "Generalised linear models: Proportional response",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-glm/materials/glm-08-proportional-response.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/challenger.csv",
+      "title": "Damaged seals and temperature on 23 flights",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/challenger.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/challenger.csv",
+      "bytes": 151,
+      "sha256": "691821932ba09580be6f07e0f9f28efe082f47999bbf578be5bddad83eca3f4e"
+    },
+    {
+      "path": "data/levers.csv",
+      "title": "Lever presses of 62 rats",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/levers.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/levers.csv",
+      "bytes": 1946,
+      "sha256": "18cdf2c8f075ac78ace016a316b1b581d81f105e3cd8ea98578c633644a6e7e9"
+    },
+    {
+      "path": "data/stemcells.csv",
+      "title": "Marked cells on 90 plates",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/stemcells.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/stemcells.csv",
+      "bytes": 4353,
+      "sha256": "f43dad530686608a3e8be833aa527d519ccb7d2c1300bb90cdd3dc5a71fb6829"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Successes among trials",
+        "glm(\"hits ~ x\", rows, {trials: \"total\"})",
+        "glm(cbind(hits, misses) ~ x, family = binomial)",
+        "smf.glm(\"hits + misses ~ x\", rows, family=sm.families.Binomial())"
+      ],
+      [
+        "Prediction with an interval",
+        "glm_predict(\"hits ~ x\", rows, new, {trials: \"total\"})",
+        "predict(model, new, se.fit = TRUE)",
+        "model.get_prediction(new)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "coefficients.csv",
+      "rows": "coefficients",
+      "what": "Coefficients of the three models",
+      "columns": [
+        "estimate",
+        "error",
+        "z",
+        "p"
+      ]
+    },
+    {
+      "file": "models.csv",
+      "rows": "models",
+      "what": "The three models as a whole",
+      "columns": [
+        "deviance",
+        "df",
+        "null_deviance",
+        "aic"
+      ]
+    },
+    {
+      "file": "predicted.csv",
+      "rows": "temperatures",
+      "what": "Expected share of damaged seals",
+      "columns": [
+        "fit",
+        "link",
+        "link_error"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "seals.svg",
+      "what": "Share of damaged seals against temperature",
+      "step": "When did the seals of the shuttle fail?",
+      "references": {
+        "ggplot2": "seals.svg",
+        "pandas-statsmodels": "seals.svg"
+      }
+    },
+    {
+      "file": "seals_curve.svg",
+      "what": "The curve of the model, with the day of the accident",
+      "step": "What was to be expected at 31 degrees?",
+      "references": {
+        "ggplot2": "seals_curve.svg",
+        "pandas-statsmodels": "seals_curve.svg"
+      }
+    },
+    {
+      "file": "levers.svg",
+      "what": "Correct presses by age, for controls and stressed rats",
+      "step": "Which rats press the right lever?",
+      "references": {
+        "ggplot2": "levers.svg",
+        "pandas-statsmodels": "levers.svg"
+      }
+    },
+    {
+      "file": "levers_curves.svg",
+      "what": "The curves of the four groups",
+      "step": "Which rats press the right lever?",
+      "references": {
+        "ggplot2": "levers_curves.svg",
+        "pandas-statsmodels": "levers_curves.svg"
+      }
+    },
+    {
+      "file": "stemcells.svg",
+      "what": "Share of marked cells against time",
+      "step": "What does the growth factor do to stem cells?",
+      "references": {
+        "ggplot2": "stemcells.svg",
+        "pandas-statsmodels": "stemcells.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "estimate": "Estimate",
+    "error": "Standard error",
+    "z": "z",
+    "p": "p-value",
+    "model": "Model",
+    "deviance": "Deviance",
+    "df": "Degrees of freedom",
+    "null_deviance": "Null deviance",
+    "aic": "AIC",
+    "temp": "Temperature (F)",
+    "fit": "Expected share",
+    "link": "Linear predictor",
+    "link_error": "Its standard error",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "at 53.9 F",
+      "0.85, from 0.0501 to 1.00",
+      "2.55 and 0.61"
+    ]
+  }
+}

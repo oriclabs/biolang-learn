@@ -1,0 +1,201 @@
+{
+  "schema": 3,
+  "id": "generalised-linear-models-does-it-matter",
+  "type": "lesson",
+  "title": "Does a predictor matter? Tests by deviance",
+  "summary": "What a deviance is, how to test a whole model and every term in turn, why 1 - p is not good enough for tiny p-values, and how much one shuttle flight matters.",
+  "category": "Statistics",
+  "tags": [
+    "Likelihood ratio test",
+    "Deviance",
+    "GLM",
+    "Logistic regression"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The lesson about proportions"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "generalised-linear-models",
+    "title": "Generalised linear models, with every number checked",
+    "order": 3
+  },
+  "source": {
+    "title": "Generalised linear models: Significance testing",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-glm/materials/glm-09-significance-testing.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/diabetes.csv",
+      "title": "Glucose, blood pressure and diabetes test of 728 people",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/diabetes.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/diabetes.csv",
+      "bytes": 7144,
+      "sha256": "52935a48e21823ed646cbad2a75beb1b1615bfff446edef16d171a5b421d83d6"
+    },
+    {
+      "path": "data/challenger.csv",
+      "title": "Damaged seals and temperature on 23 flights",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/challenger.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/challenger.csv",
+      "bytes": 151,
+      "sha256": "691821932ba09580be6f07e0f9f28efe082f47999bbf578be5bddad83eca3f4e"
+    },
+    {
+      "path": "data/levers.csv",
+      "title": "Lever presses of 62 rats",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/levers.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/levers.csv",
+      "bytes": 1946,
+      "sha256": "18cdf2c8f075ac78ace016a316b1b581d81f105e3cd8ea98578c633644a6e7e9"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Test each term in turn",
+        "anova(\"y ~ a * b\", rows, {family: \"binomial\"})",
+        "anova(model, test = \"Chisq\")",
+        "one model per term"
+      ],
+      [
+        "Upper tail of chi-square",
+        "pchisq(x, df, {tail: \"upper\"})",
+        "pchisq(x, df, lower.tail = FALSE)",
+        "stats.chi2.sf(x, df)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "Models compared, one inside the other",
+      "columns": [
+        "chi2",
+        "df",
+        "p"
+      ]
+    },
+    {
+      "file": "deviance.csv",
+      "rows": "deviance",
+      "what": "Each term after the ones above it",
+      "columns": [
+        "df",
+        "deviance",
+        "df_residual",
+        "residual_deviance",
+        "p_value"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "seals.svg",
+      "what": "All 23 flights",
+      "step": "Did the temperature matter for the seals?",
+      "references": {
+        "ggplot2": "seals.svg",
+        "pandas-statsmodels": "seals.svg"
+      }
+    },
+    {
+      "file": "seals_warm.svg",
+      "what": "Without the coldest flight",
+      "step": "And without the flight at 53 degrees?",
+      "references": {
+        "ggplot2": "seals_warm.svg",
+        "pandas-statsmodels": "seals_warm.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "test": "Test",
+    "chi2": "Chi-square",
+    "df": "Degrees of freedom",
+    "p": "p-value",
+    "deviance": "Deviance",
+    "df_residual": "Residual degrees of freedom",
+    "residual_deviance": "Residual deviance",
+    "p_value": "p-value",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "p = 0.059",
+      "p = 4.40e-06",
+      "0.056 and 0.053"
+    ]
+  }
+}

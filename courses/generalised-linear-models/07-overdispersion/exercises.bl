@@ -1,0 +1,17 @@
+let negative = {family: "negative_binomial"}
+
+# 1. The road deaths of the last lesson scattered too much. Fit them again. How much wider is the error of the yearly fall?
+let belts = read_csv("data/seatbelts.csv")
+let before = glm("casualties ~ year", belts, {family: "poisson"})
+let now = glm("casualties ~ year", belts, negative)
+println(f"1. {now.standard_errors[1] / before.standard_errors[1]:.1f} times, and p is still {now.p_values[1]:.0e}")
+
+# 2. By how much does the high dose cut the number of colonies, with its interval?
+let m = glm("colony_count ~ treatment + incubation_time", read_csv("data/bacteria.csv"), negative)
+println(f"2. to {100 * m.rate_ratios[1]:.0f} percent, from {100 * m.rate_ratio_lower[1]:.0f} to {100 * m.rate_ratio_upper[1]:.0f}")
+
+# 3. One island has no endemic plants, so it has no logarithm. Leave it out, or add 1 to every count: what does the exponent become?
+let plants = read_csv("data/galapagos.csv")
+let without = glm("species ~ x", plants |> filter(|p| p.endemics > 0) |> mutate("x", |p| log(p.endemics)), negative)
+let plus_one = glm("species ~ x", plants |> mutate("x", |p| log(p.endemics + 1)), negative)
+println(f"3. {without.coefficients[1]:.2f} without it, {plus_one.coefficients[1]:.2f} with 1 added")

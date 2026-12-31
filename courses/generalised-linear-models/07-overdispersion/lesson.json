@@ -1,0 +1,264 @@
+{
+  "schema": 3,
+  "id": "generalised-linear-models-overdispersion",
+  "type": "lesson",
+  "title": "When counts scatter too much: negative binomial regression",
+  "summary": "Parasites in fish, colonies in dishes and plants on the Galapagos: recognise overdispersion, fit a negative binomial model, test its terms and know when the shape is the problem.",
+  "category": "Statistics",
+  "tags": [
+    "Negative binomial",
+    "Overdispersion",
+    "GLM",
+    "Counts"
+  ],
+  "level": "Beginner",
+  "minutes": 40,
+  "needs": [
+    "The lesson about counts"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "generalised-linear-models",
+    "title": "Generalised linear models, with every number checked",
+    "order": 7
+  },
+  "source": {
+    "title": "Generalised linear models: Overdispersed count data",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-glm/materials/glm-13-overdispersed-count-data.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/parasites.csv",
+      "title": "Parasites in 64 fish of three lakes",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/parasites.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/parasites.csv",
+      "bytes": 667,
+      "sha256": "79f1c1b33c498919e93ed5bc9dc83e8e9d10892f876babceb3e3330e63043235"
+    },
+    {
+      "path": "data/bacteria.csv",
+      "title": "Colonies in 90 dishes with three treatments",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/bacteria.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/bacteria.csv",
+      "bytes": 1085,
+      "sha256": "6d9e1398bf6f199f122b7a8868669938e77d12c1f73d21ff74a32e97b9d25183"
+    },
+    {
+      "path": "data/galapagos.csv",
+      "title": "Plants on 30 Galapagos islands",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/galapagos.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/galapagos.csv",
+      "bytes": 647,
+      "sha256": "0722137739d6dd45256f8e60d277d36cad7fd05c9a568fc225505703866c0dca"
+    },
+    {
+      "path": "data/seatbelts.csv",
+      "title": "Monthly road deaths, for the exercises",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-glm/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/seatbelts.csv",
+      "page": "https://github.com/cambiotraining/stats-glm/blob/375c2a06754336fec6172b278de3a7f6e651a5d4/materials/data/seatbelts.csv",
+      "bytes": 9562,
+      "sha256": "522513b36bc0b1992226b271a8175e1e42a9c54b7c94d38bc0cb454967d0cfda"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "base R and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the functions that the course uses or their base R form",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Negative binomial regression",
+        "glm(\"y ~ x\", rows, {family: \"negative_binomial\"})",
+        "MASS::glm.nb(y ~ x)",
+        "sm.families.NegativeBinomial(alpha=1 / theta), with a search for theta"
+      ],
+      [
+        "Theta",
+        "model.theta",
+        "model$theta",
+        "1 / alpha"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "coefficients.csv",
+      "rows": "coefficients",
+      "what": "Coefficients of the models",
+      "columns": [
+        "estimate",
+        "error",
+        "z",
+        "p"
+      ]
+    },
+    {
+      "file": "models.csv",
+      "rows": "models",
+      "what": "The negative binomial models as a whole",
+      "columns": [
+        "theta",
+        "deviance",
+        "df",
+        "null_deviance",
+        "aic"
+      ]
+    },
+    {
+      "file": "deviance.csv",
+      "rows": "deviance",
+      "what": "Parasites: each term after the ones above it",
+      "columns": [
+        "df",
+        "deviance",
+        "df_residual",
+        "residual_deviance",
+        "p_value"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "parasites.svg",
+      "what": "Parasites against the length of the fish",
+      "step": "How many parasites does a fish have?",
+      "references": {
+        "ggplot2": "parasites.svg",
+        "pandas-statsmodels": "parasites.svg"
+      }
+    },
+    {
+      "file": "parasites_lakes.svg",
+      "what": "Parasites in the three lakes",
+      "step": "How many parasites does a fish have?",
+      "references": {
+        "ggplot2": "parasites_lakes.svg",
+        "pandas-statsmodels": "parasites_lakes.svg"
+      }
+    },
+    {
+      "file": "parasites_poisson.svg",
+      "what": "The curves of the Poisson model",
+      "step": "What does the negative binomial model change?",
+      "references": {
+        "ggplot2": "parasites_poisson.svg",
+        "pandas-statsmodels": "parasites_poisson.svg"
+      }
+    },
+    {
+      "file": "parasites_negative.svg",
+      "what": "The curves of the negative binomial model",
+      "step": "What does the negative binomial model change?",
+      "references": {
+        "ggplot2": "parasites_negative.svg",
+        "pandas-statsmodels": "parasites_negative.svg"
+      }
+    },
+    {
+      "file": "bacteria.svg",
+      "what": "Colonies by time and treatment",
+      "step": "Does the treatment stop the bacteria?",
+      "references": {
+        "ggplot2": "bacteria.svg",
+        "pandas-statsmodels": "bacteria.svg"
+      }
+    },
+    {
+      "file": "galapagos.svg",
+      "what": "Four models of the Galapagos plants",
+      "step": "Why does no model fit the Galapagos plants?",
+      "references": {
+        "ggplot2": "galapagos.svg",
+        "pandas-statsmodels": "galapagos.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "estimate": "Estimate",
+    "error": "Standard error",
+    "z": "z",
+    "p": "p-value",
+    "model": "Model",
+    "theta": "Theta",
+    "deviance": "Deviance",
+    "df": "Degrees of freedom",
+    "null_deviance": "Null deviance",
+    "aic": "AIC",
+    "df_residual": "Residual degrees of freedom",
+    "residual_deviance": "Residual deviance",
+    "p_value": "p-value",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "2.1 times, and p is still 2e-08",
+      "to 31 percent, from 22 to 45",
+      "1.33 without it, 0.95 with 1 added"
+    ]
+  }
+}

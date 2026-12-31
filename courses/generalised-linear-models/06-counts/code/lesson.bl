@@ -1,0 +1,89 @@
+# Counting things: Poisson regression.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The coefficients of a model as rows, and the numbers that describe it as a whole.
+let of_model = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], z: m.statistics[i], p: m.p_values[i]}) |> collect()
+let whole = |what, m| {model: what, deviance: m.deviance, df: m.df_residual, null_deviance: m.null_deviance, aic: m.aic}
+let poisson = {family: "poisson"}
+# How well a model of counts fits, and how much the counts scatter around it.
+let judge = |what, formula, rows| {
+    let m = glm(formula, rows, poisson)
+    let pearson = glm_diagnostics(formula, rows, poisson)["pearson"] |> map(|r| r * r) |> collect() |> sum()
+    {model: what, deviance: m.deviance, df: m.df_residual, fit_p: pchisq(m.deviance, m.df_residual, {tail: "upper"}), pearson: pearson, scatter: pearson / m.df_residual, chi2: m.null_deviance - m.deviance, p: pchisq(m.null_deviance - m.deviance, 1, {tail: "upper"})}
+}
+
+# Do larger islands have more species?
+let islands = read_csv("data/islands.csv")
+draw(islands, {x: "area", y: "species", layers: [{geom: "point"}]}, "islands.svg")
+
+# How does a model of counts work?
+let kinds = glm("species ~ area", islands, poisson)
+let [start, growth] = kinds.coefficients
+println(table(of_model("islands", kinds)))
+println(f"species = exp({start:.3f} + {growth:.4f} x area): each km2 multiplies the species by {exp(growth):.4f}")
+
+# What does the curve look like?
+let areas = table({area: range(10, 51)})
+let grown = areas |> mutate("species", glm_predict("species ~ area", islands, areas, poisson)["fit"])
+draw(islands, {x: "area", y: "species", layers: [{geom: "point"}, {geom: "line", data: grown, color: "blue"}]}, "islands_curve.svg")
+println(f"10 km2: {grown["species"][0]:.1f} species, 50 km2: {grown["species"][40]:.1f}")
+
+# Is the scatter that of a Poisson distribution?
+let fits_islands = judge("islands", "species ~ area", islands)
+println(fits_islands)
+let far = glm_diagnostics("species ~ area", islands, poisson)["cook_distance"]
+println(f"largest Cook's distance {max(far):.3f}")
+
+# Did the seat belt law save lives?
+let belts = read_csv("data/seatbelts.csv") |> mutate("belt_law", |b| if b.law == 1 then "after" else "before")
+draw(belts, {x: "belt_law", y: "casualties", x_levels: ["before", "after"], xlabel: "the seat belt law", layers: [{geom: "boxplot"}, {geom: "jitter", width: 0.2}]}, "belts_law.svg")
+let drop = glm("casualties ~ year", belts, poisson)
+println(table(of_model("belts", drop)))
+let years = table({year: range(1969, 1986)})
+let trend = years |> mutate("casualties", glm_predict("casualties ~ year", belts, years, poisson)["fit"])
+draw(belts, {x: "year", y: "casualties", layers: [{geom: "point"}, {geom: "line", data: trend, color: "blue"}]}, "belts_curve.svg")
+
+# Can you believe that model?
+let fits_belts = judge("belts", "casualties ~ year", belts)
+println(fits_belts)
+write_csv(table(of_model("islands", kinds) + of_model("belts", drop)), "coefficients.csv")
+write_csv(table([fits_islands, fits_belts]), "fit.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["islands: intercept", start, "4.24112904"],
+    ["islands: area", growth, "0.03561346"],
+    ["islands: its error", kinds.standard_errors[1], "0.001247"],
+    ["islands: null deviance", kinds.null_deviance, "856.899"],
+    ["islands: deviance", kinds.deviance, "30.437"],
+    ["islands: AIC", kinds.aic, "282.66"],
+    ["islands: 10 km2", grown["species"][0], "99.212463"],
+    ["islands: 14 km2", grown["species"][4], "114.401877"],
+    ["islands: deviance per degree of freedom", kinds.deviance / kinds.df_residual, "0.9223340414458"],
+    ["islands: p of the fit", fits_islands.fit_p, "0.5953470127463"],
+    ["islands: Pearson", fits_islands.pearson, "30.339"],
+    ["islands: Pearson per degree of freedom", fits_islands.scatter, "0.919"],
+    ["islands: chi2 against nothing", fits_islands.chi2, "826.46232915"],
+    ["islands: its p", fits_islands.p, "9.5233577e-182"],
+    ["belts: intercept", drop.coefficients[0], "37.168958"],
+    ["belts: year", drop.coefficients[1], "-0.016373"],
+    ["belts: null deviance", drop.null_deviance, "984.50"],
+    ["belts: deviance", drop.deviance, "850.41"],
+    ["belts: 1971", trend["casualties"][2], "133.991827"],
+    ["belts: Pearson", fits_belts.pearson, "861.667"],
+    ["belts: Pearson per degree of freedom", fits_belts.scatter, "4.535"],
+    ["belts: deviance per degree of freedom", drop.deviance / drop.df_residual, "4.4758511582"],
+    ["belts: p of the fit", fits_belts.fit_p, "3.12986971e-84"],
+    ["belts: chi2 against nothing", fits_belts.chi2, "134.0834016068"],
+    ["belts: its p", fits_belts.p, "5.23879167e-31"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

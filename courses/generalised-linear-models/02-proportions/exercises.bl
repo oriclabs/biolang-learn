@@ -1,0 +1,15 @@
+let flights = read_csv("data/challenger.csv") |> mutate("total", |f| 6)
+let seals = glm("damage ~ temp", flights, {trials: "total"})
+
+# 1. At which temperature does the model expect half of the seals to fail?
+println(f"1. at {-seals.coefficients[0] / seals.coefficients[1]:.1f} F")
+
+# 2. Leave out the flight at 53 degrees, the one with five damaged seals. What does the model expect at 31 now?
+let warm = flights |> filter(|f| f.temp != 53)
+let p = glm_predict("damage ~ temp", warm, table({temp: [31]}), {trials: "total"})[0]
+println(f"2. {p.fit:.2f}, from {p.lower:.4f} to {p.upper:.2f}")
+
+# 3. In rats, by how much does stress multiply the odds of a correct press, for females and for males?
+let press = glm("correct_presses ~ stress_type * sex + rat_age", read_csv("data/levers.csv"), {trials: "trials"})
+let b = press.coefficients
+println(f"3. {exp(b[1]):.2f} and {exp(b[1] + b[4]):.2f}")
