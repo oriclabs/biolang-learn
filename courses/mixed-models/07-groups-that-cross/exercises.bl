@@ -1,0 +1,15 @@
+# 1. By how much do the 24 plates differ, compared with the 6 samples? Give the two standard deviations.
+let plates = read_csv("data/Penicillin.csv")
+let sds = lmer("diameter ~ (1 | sample) + (1 | plate)", plates).variance_components["sd"]
+println(f"1. plates {sds[0]:.2f} mm, samples {sds[1]:.2f} mm")
+
+# 2. Take the interaction out of the pitch model. By how many hertz do people change their voice when they are polite?
+let voices = read_csv("data/politeness.csv") |> filter(|r| r.pitch != nil)
+let m = lmer("pitch ~ gender + context + (1 | sentence) + (1 | subject)", voices)
+println(f"2. by {m.coefficients[2]:.1f} Hz, with an error of {m.standard_errors[2]:.1f}")
+
+# 3. How much time does the word cost a person who is hindered most by a wrong colour?
+let words = read_csv("data/stroop.csv") |> mutate("item", |r| f"w{r.item}")
+let s = lmer("reaction_time ~ congruency + (1 | item) + (1 + congruency | subject)", words)
+let own = s.random_effects.subject |> mutate("cost", |r| s.coefficients[1] + r["congruencyincongruent"]) |> arrange("cost")
+println(f"3. person {own["level"][11]}: {own["cost"][11]:.0f} ms, and person {own["level"][0]} only {own["cost"][0]:.0f} ms")

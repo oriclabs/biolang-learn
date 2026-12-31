@@ -1,0 +1,125 @@
+# Counting fruits: mixed models for counts.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+let of = |m, term| (range(0, len(m.terms)) |> map(|i| {term: m.terms[i], estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i], p: m.p_values[i]}) |> filter(|r| r.term == term) |> collect())[0]
+let rows_of = |what, m| m.terms |> map(|t| {
+    let r = of(m, t)
+    {term: f"{what}: {t}", estimate: r.estimate, error: r.error, z: r.t}
+}) |> collect()
+let spread_of = |what, m| m.variance_components |> filter(|v| v.group != "Residual") |> map(|v| {term: f"{what}: {v.group}", variance: v.variance, sd: v.sd}) |> collect()
+
+# What is wrong with a straight line?
+let plants = read_csv("data/Arabidopsis.csv") |> mutate("fruits", |r| r["total.fruits"]) |> mutate("gen", |r| f"g{r.gen}")
+draw(plants, {x: "fruits", xlabel: "fruits of a plant", ylabel: "plants", layers: [{geom: "histogram", binwidth: 5}]}, "fruits.svg")
+let straight = lmer("fruits ~ nutrient + amd + (1 | popu) + (1 | gen)", plants)
+println(table(rows_of("straight", straight)))
+println(f"expected fruits run from {min(straight.fitted):.1f} to {max(straight.fitted):.1f}")
+
+# How does a model count?
+let counts = glmer("fruits ~ nutrient + amd + (1 | popu) + (1 | gen)", plants, "poisson")
+println(table(rows_of("Poisson", counts)))
+println(table(spread_of("Poisson", counts)))
+println(f"with nutrients (8 in place of 1): {exp(7 * counts.coefficients[1]):.2f} times as many; unclipped: {exp(counts.coefficients[2]):.2f} times")
+
+# Do the plants differ more than chance allows?
+# How much a count scatters around its expected value m: m for Poisson, more for the negative binomial.
+let scatter = |m, room| sum(range(0, nrow(plants)) |> map(|i| (plants["fruits"][i] - m.fitted[i]) ** 2 / room(m.fitted[i]))) / (nrow(plants) - m.df_model)
+let by_poisson = scatter(counts, |v| v)
+println(f"the scatter is {by_poisson:.1f} times what the Poisson distribution allows")
+
+# What if the counts may scatter more?
+let loose = glmer("fruits ~ nutrient + amd + (1 | popu) + (1 | gen)", plants, "negative_binomial")
+println(table(rows_of("negative binomial", loose)))
+println(table(spread_of("negative binomial", loose)))
+let size = loose.nb_theta
+let by_negative = scatter(loose, |v| v + v * v / size)
+println(f"size {size:.3f}; the scatter is {by_negative:.2f} times what is allowed; AIC {counts.aic:.0f} and {loose.aic:.0f}")
+
+# How many plants without fruit does each model expect?
+let seen = plants["fruits"] |> filter(|v| v == 0) |> count()
+let from_poisson = sum(counts.fitted |> map(|m| dpois(0, m)))
+let from_negative = sum(loose.fitted |> map(|m| dnbinom(0, size, size / (size + m))))
+let models = [{model: "observed", without_fruit: seen}, {model: "Poisson", without_fruit: from_poisson}, {model: "negative binomial", without_fruit: from_negative}]
+println(table(models))
+# The share of plants with so many fruits, by each model.
+let to = 60
+let expected = range(0, to + 1) |> flat_map(|k| [
+    {fruits: k, share: mean(counts.fitted |> map(|m| dpois(k, m)) |> collect()), model: "Poisson"},
+    {fruits: k, share: mean(loose.fitted |> map(|m| dnbinom(k, size, size / (size + m))) |> collect()), model: "negative binomial"}
+]) |> table()
+let found = range(0, to + 1) |> map(|k| {fruits: k, share: (plants["fruits"] |> filter(|v| v == k) |> count()) / nrow(plants)}) |> collect() |> table()
+draw(expected, {x: "fruits", y: "share", ylabel: "share of the plants", layers: [{geom: "col", data: found, fill: "#c9c8c2"}, {geom: "line", color_by: "model", linewidth: 3}]}, "expected.svg")
+write_csv(concat(rows_of("straight", straight), rows_of("Poisson", counts), rows_of("negative binomial", loose)) |> table(), "fixed.csv")
+write_csv(concat(spread_of("Poisson", counts), spread_of("negative binomial", loose)) |> table(), "spread.csv")
+write_csv(table([{model: "Poisson", aic: counts.aic, log_likelihood: counts.log_likelihood, scatter: by_poisson, size: nil}, {model: "negative binomial", aic: loose.aic, log_likelihood: loose.log_likelihood, scatter: by_negative, size: size}]), "fits.csv")
+write_csv(table(models), "without_fruit.csv")
+
+# Why are our errors larger than the course's?
+# Numbers of a fit that stopped a little before the best one: how far are they apart?
+let close = table([
+    {number: "intercept: error", computed: loose.standard_errors[0], printed: "0.20454"},
+    {number: "intercept: z", computed: loose.statistics[0], printed: "10.835"},
+    {number: "nutrient: error", computed: loose.standard_errors[1], printed: "0.01595"},
+    {number: "nutrient: z", computed: loose.statistics[1], printed: "11.016"},
+    {number: "unclipped: error", computed: loose.standard_errors[2], printed: "0.11144"},
+    {number: "unclipped: z", computed: loose.statistics[2], printed: "2.502"},
+    {number: "unclipped: p-value", computed: loose.p_values[2], printed: "0.0124"},
+    {number: "Poisson: intercept", computed: of(counts, "(Intercept)").estimate, printed: "2.321461"},
+    {number: "Poisson: intercept: error", computed: of(counts, "(Intercept)").error, printed: "0.178166"},
+    {number: "Poisson: nutrient: error", computed: of(counts, "nutrient").error, printed: "0.002493"},
+    {number: "Poisson: nutrient: z", computed: of(counts, "nutrient").t, printed: "68.508"},
+    {number: "Poisson: unclipped", computed: of(counts, "amdunclipped").estimate, printed: "0.139879"},
+    {number: "Poisson: unclipped: error", computed: of(counts, "amdunclipped").error, printed: "0.014719"},
+    {number: "Poisson: unclipped: z", computed: of(counts, "amdunclipped").t, printed: "9.503"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+println(f"the largest difference is {max(close["percent"]):.1f} percent")
+write_csv(close, "close.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["straight: intercept", of(straight, "(Intercept)").estimate, "8.697"],
+    ["straight: intercept: error", of(straight, "(Intercept)").error, "4.981"],
+    ["straight: intercept: t", of(straight, "(Intercept)").t, "1.746"],
+    ["straight: nutrient", of(straight, "nutrient").estimate, "4.578"],
+    ["straight: nutrient: error", of(straight, "nutrient").error, "0.407"],
+    ["straight: nutrient: t", of(straight, "nutrient").t, "11.248"],
+    ["straight: unclipped", of(straight, "amdunclipped").estimate, "4.540"],
+    ["straight: unclipped: error", of(straight, "amdunclipped").error, "2.847"],
+    ["straight: unclipped: t", of(straight, "amdunclipped").t, "1.595"],
+    ["straight: population: variance", straight.variance_components["variance"][1], "1.517e+02"],
+    ["straight: population: standard deviation", straight.variance_components["sd"][1], "1.232e+01"],
+    ["straight: residual: variance", straight.variance_components["variance"][2], "1.264e+03"],
+    ["straight: residual: standard deviation", straight.variance_components["sd"][2], "3.555e+01"],
+    ["straight: criterion", straight.reml_criterion, "6245.2"],
+    ["Poisson: intercept: z", of(counts, "(Intercept)").t, "13.030"],
+    ["Poisson: nutrient", of(counts, "nutrient").estimate, "0.170799"],
+    ["Poisson: genotype: variance", counts.variance_components["variance"][0], "0.06356"],
+    ["Poisson: genotype: standard deviation", counts.variance_components["sd"][0], "0.2521"],
+    ["Poisson: population: variance", counts.variance_components["variance"][1], "0.25746"],
+    ["Poisson: population: standard deviation", counts.variance_components["sd"][1], "0.5074"],
+    ["Poisson: AIC", counts.aic, "20985.0"],
+    ["Poisson: BIC", counts.bic, "21007.2"],
+    ["Poisson: log-likelihood", counts.log_likelihood, "-10487.5"],
+    ["negative binomial: size", loose.nb_theta, "0.536"],
+    ["negative binomial: intercept", loose.coefficients[0], "2.21630"],
+    ["negative binomial: nutrient", loose.coefficients[1], "0.17569"],
+    ["negative binomial: unclipped", loose.coefficients[2], "0.27879"],
+    ["negative binomial: genotype: variance", loose.variance_components["variance"][0], "0.0461"],
+    ["negative binomial: genotype: standard deviation", loose.variance_components["sd"][0], "0.2147"],
+    ["negative binomial: population: variance", loose.variance_components["variance"][1], "0.2466"],
+    ["negative binomial: population: standard deviation", loose.variance_components["sd"][1], "0.4966"],
+    ["negative binomial: AIC", loose.aic, "5051.1"],
+    ["negative binomial: BIC", loose.bic, "5077.8"],
+    ["negative binomial: log-likelihood", loose.log_likelihood, "-2519.6"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

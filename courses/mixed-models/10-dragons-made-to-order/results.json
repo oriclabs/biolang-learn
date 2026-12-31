@@ -1,0 +1,255 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "10c65f9dd4dd5823",
+      "seconds": 1.7,
+      "output": "1050 dragons in 35 caves\n[0.4400278998800987, -0.2836809659413074, 0.30366102325232536, 0.49994248103389527, -1.4815299810593565]\nTable: 6 rows x 3 cols\n what                             | wanted | made               \n <str>                            | <dbl>  | <dbl>              \n ---------------------------------+--------+--------------------\n sd of the heights                | 8      | 7.81426069826294   \n sd of the slopes                 | 0.8    | 0.7871182723381882 \n sd of the effect of scales       | 8      | 8.023100431585291  \n correlation of height and slope  | 0.8    | 0.79934810936636   \n correlation of height and scales | 0.4    | 0.39582379588669314\n correlation of slope and scales  | 0.6    | 0.5867662321128038 \n\nTable: 10 rows x 7 cols\n dragon | intelligence | wingspan | scales    | mountain | cave  | researcher\n <int>  | <int>        | <int>    | <str>     | <str>    | <str> | <str>     \n -------+--------------+----------+-----------+----------+-------+-----------\n 1      | 103          | 53       | chromatic | A        | c1    | LO        \n 2      | 75           | 14       | chromatic | A        | c1    | AP        \n 3      | 95           | 30       | chromatic | A        | c1    | CN        \n 4      | 141          | 93       | chromatic | A        | c1    | KH        \n 5      | 78           | 30       | chromatic | A        | c1    | RS        \n 6      | 120          | 53       | chromatic | A        | c1    | KH        \n 7      | 102          | 69       | chromatic | A        | c1    | AP        \n 8      | 102          | 75       | chromatic | A        | c1    | AP        \n 9      | 87           | 38       | chromatic | A        | c1    | AP        \n 10     | 104          | 40       | chromatic | A        | c1    | LO        \n\nTable: 9 rows x 3 cols\n what                       | put_in | found             \n <str>                      | <dbl>  | <dbl>             \n ---------------------------+--------+-------------------\n average                    | 70     | 78.54382411060243 \n wingspan                   | 0.5    | 0.6511611957203999\n metallic scales            | 12     | 7.399734257355348 \n sd of mountains            | 8      | 5.766517780941618 \n sd of slopes               | 0.8    | 0.4907807002304164\n sd of the effect of scales | 8      | 6.956506893226914 \n sd of caves                | 9      | 9.553622588884966 \n sd of researchers          | 10     | 10.276696911455021\n sd of dragons              | 10     | 9.788514192068014 \n\nthe effect of scales has an error of 4.5\nTable: 3 rows x 3 cols\n mountains | dragons | found\n <int>     | <int>   | <int>\n ----------+---------+------\n 4         | 80      | 15   \n 8         | 160     | 62   \n 16        | 320     | 94",
+      "tables": "3f84c57e3c207bbd"
+    },
+    "lme4": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.6",
+      "system": "win32 x64",
+      "inputs": "5e5e9180ed93162c",
+      "seconds": 11,
+      "output": "[1]  0.4400279 -0.2836810  0.3036610  0.4999425 -1.4815300\n                              what wanted      made\n1                sd of the heights    8.0 7.8142607\n2                 sd of the slopes    0.8 0.7871183\n3       sd of the effect of scales    8.0 8.0231004\n4  correlation of height and slope    0.8 0.7993481\n5 correlation of height and scales    0.4 0.3958238\n6  correlation of slope and scales    0.6 0.5867662\n   dragon intelligence wingspan    scales mountain cave researcher\n1       1          103       53 chromatic        A   c1         LO\n2       2           75       14 chromatic        A   c1         AP\n3       3           95       30 chromatic        A   c1         CN\n4       4          141       93 chromatic        A   c1         KH\n5       5           78       30 chromatic        A   c1         RS\n6       6          120       53 chromatic        A   c1         KH\n7       7          102       69 chromatic        A   c1         AP\n8       8          102       75 chromatic        A   c1         AP\n9       9           87       38 chromatic        A   c1         AP\n10     10          104       40 chromatic        A   c1         LO\nLinear mixed model fit by REML ['lmerMod']\nFormula: \nintelligence ~ wingspan + scales + (1 + wingspan + scales | mountain) +  \n    (1 | cave) + (1 | researcher)\n   Data: made\nControl: patient\n\nREML criterion at convergence: 7937.5\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-2.9648 -0.6519  0.0194  0.6395  3.1993 \n\nRandom effects:\n Groups     Name           Variance Std.Dev. Corr      \n cave       (Intercept)     91.2716  9.5536            \n researcher (Intercept)    105.6102 10.2767            \n mountain   (Intercept)     33.2531  5.7666            \n            wingspan         0.2409  0.4908  0.85      \n            scalesmetallic  48.3938  6.9566  0.63 0.90 \n Residual                   95.8150  9.7885            \nNumber of obs: 1050, groups:  cave, 35; researcher, 6; mountain, 5\n\nFixed effects:\n               Estimate Std. Error t value\n(Intercept)     78.5438     5.4771  14.340\nwingspan         0.6512     0.2198   2.962\nscalesmetallic   7.3997     4.5366   1.631\n\nCorrelation of Fixed Effects:\n            (Intr) wngspn\nwingspan     0.393       \nscalesmtllc -0.011  0.616\n                        what put_in      found\n1                    average   70.0 78.5438265\n2                   wingspan    0.5  0.6511612\n3            metallic scales   12.0  7.3997328\n4            sd of mountains    8.0  5.7665502\n5               sd of slopes    0.8  0.4907801\n6 sd of the effect of scales    8.0  6.9565642\n7                sd of caves    9.0  9.5536163\n8          sd of researchers   10.0 10.2766827\n9              sd of dragons   10.0  9.7885143\n  mountains dragons found\n1         4      80    15\n2         8     160    62\n3        16     320    94",
+      "tables": "f45a6dbbdd3c0904"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "88767858630cd39b",
+      "seconds": 2.7,
+      "output": "[np.float64(0.44002789988009927), np.float64(-0.2836809659413077), np.float64(0.3036610232523259), np.float64(0.49994248103389605), np.float64(-1.4815299810593594)]\n                               what  wanted      made\n0                 sd of the heights     8.0  7.814261\n1                  sd of the slopes     0.8  0.787118\n2        sd of the effect of scales     8.0  8.023100\n3   correlation of height and slope     0.8  0.799348\n4  correlation of height and scales     0.4  0.395824\n5   correlation of slope and scales     0.6  0.586766\n   dragon  intelligence  wingspan     scales mountain cave researcher\n0       1           103        53  chromatic        A   c1         LO\n1       2            75        14  chromatic        A   c1         AP\n2       3            95        30  chromatic        A   c1         CN\n3       4           141        93  chromatic        A   c1         KH\n4       5            78        30  chromatic        A   c1         RS\n5       6           120        53  chromatic        A   c1         KH\n6       7           102        69  chromatic        A   c1         AP\n7       8           102        75  chromatic        A   c1         AP\n8       9            87        38  chromatic        A   c1         AP\n9      10           104        40  chromatic        A   c1         LO\nstatsmodels has no direct way to fit crossed groups together with correlated slopes; see the R program",
+      "tables": "9d71fc5ddb598d75"
+    }
+  },
+  "comparisons": {
+    "lme4": [
+      {
+        "table": "recipe.csv",
+        "column": "wanted",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "recipe.csv",
+        "column": "made",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.7500584931189725e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "intelligence",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "wingspan",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "scales",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "mountain",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "cave",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "researcher",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "found.csv",
+        "column": "put_in",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "found.csv",
+        "column": "found",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 6.559202436016887e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "power.csv",
+        "column": "dragons",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "power.csv",
+        "column": "found",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "recipe.csv",
+        "column": "wanted",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "recipe.csv",
+        "column": "made",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.8889495484196745e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "intelligence",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "wingspan",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "scales",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "mountain",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "cave",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "dragons.csv",
+        "column": "researcher",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "dragons.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dragons.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-dragons.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-dragons.svg"
+      }
+    },
+    "power.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/power.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-power.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "8f7fd4721a36ef17"
+  },
+  "problems": []
+}

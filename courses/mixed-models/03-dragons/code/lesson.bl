@@ -1,0 +1,109 @@
+# From a question to a model: clever dragons and thirsty fields.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# What a fitted model says, as rows: its fixed effects, how much the groups differ, and how well it fits.
+let fixed_of = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i]}) |> collect()
+let spread_of = |what, m| m.variance_components |> map(|v| {term: f"{what}: {v.group}{if v.effect == "" || v.effect == "(Intercept)" then "" else "/" + v.effect}", variance: v.variance, sd: v.sd}) |> collect()
+let fit_row = |what, m| {model: what, n: m.n_obs, criterion: m.reml_criterion}
+
+# Which fields and varieties were there?
+let fields = read_csv("data/irrigation.csv")
+let harvest = lmer("yield ~ irrigation * variety + (1 | field)", fields)
+println(table(fixed_of("fields", harvest)))
+let seen = concat(fields |> mutate("which", |r| "observed"), fields |> mutate("yield", harvest.fitted) |> mutate("which", |r| "expected"))
+draw(seen, {x: "irrigation", y: "yield", color_by: "variety", shape_by: "which", layers: [{geom: "point", size: 3}]}, "harvest.svg")
+
+# Do dragons with long wings know more?
+let dragons = read_csv("data/dragons.csv")
+draw(dragons, {x: "wingspan", y: "intelligence", color_by: "scales", layers: [{geom: "point"}]}, "dragons.svg")
+draw(dragons, {x: "wingspan", y: "intelligence", color_by: "scales", facet_by: "mountain", facet_columns: 5, width: 760, height: 260, layers: [{geom: "point", size: 1.5}]}, "mountains.svg")
+
+# Which effects are fixed, and which are random?
+let model = lmer("intelligence ~ wingspan * scales + (1 + wingspan | mountain)", dragons)
+println(table(fixed_of("dragons", model)))
+println(table(spread_of("dragons", model)))
+println(model.random_effects.mountain)
+
+# What do its lines look like?
+let lines = dragons |> mutate("intelligence", model.fitted)
+draw(dragons, {x: "wingspan", y: "intelligence", color_by: "scales", facet_by: "mountain", facet_columns: 5, width: 760, height: 260, layers: [{geom: "point", size: 1.5}, {geom: "line", data: lines}]}, "lines.svg")
+
+# May everything be random?
+let much = lmer("intelligence ~ wingspan * scales + (1 + wingspan * scales | mountain)", dragons)
+println(table(spread_of("everything", much)))
+println(much.correlations)
+println(much.warnings)
+println(f"the criterion falls from {model.reml_criterion:.1f} to {much.reml_criterion:.1f} for 7 more numbers")
+
+# What if the group is only there to be counted?
+let solutions = read_csv("data/solutions.csv")
+let dissolve = lmer("dissolve ~ solute + (1 | solvent)", solutions)
+println(table(fixed_of("solutions", dissolve)))
+println(table(spread_of("solutions", dissolve)))
+draw(solutions, {x: "solvent", y: "dissolve", color_by: "solute", layers: [{geom: "jitter", jitter_width: 0.1, seed: 1}, {geom: "line", group: "solute", data: solutions |> mutate("dissolve", dissolve.fitted)}]}, "solutions.svg")
+write_csv(table(fixed_of("everything", much)), "everything_fixed.csv")
+write_csv(table(spread_of("everything", much)), "everything_spread.csv")
+write_csv(concat(fixed_of("fields", harvest), fixed_of("dragons", model), fixed_of("solutions", dissolve)) |> table(), "fixed.csv")
+write_csv(concat(spread_of("fields", harvest), spread_of("dragons", model), spread_of("solutions", dissolve)) |> table(), "spread.csv")
+write_csv(table([fit_row("fields", harvest), fit_row("dragons", model), fit_row("solutions", dissolve)]), "fits.csv")
+
+# Why do some digits differ from the course?
+println(f"criterion of the dragon model: {model.reml_criterion:.6f}, with everything random: {much.reml_criterion:.6f}")
+# Numbers of a fit that stopped a little before the best one: how far are they apart?
+let close = table([
+    {number: "dragons: intercept", computed: model.coefficients[0], printed: "89.29631"},
+    {number: "dragons: intercept: error", computed: model.standard_errors[0], printed: "3.68142"},
+    {number: "dragons: wingspan", computed: model.coefficients[1], printed: "1.00335"},
+    {number: "dragons: wingspan: error", computed: model.standard_errors[1], printed: "0.23616"},
+    {number: "dragons: metallic", computed: model.coefficients[2], printed: "15.59915"},
+    {number: "dragons: metallic: error", computed: model.standard_errors[2], printed: "4.80537"},
+    {number: "dragons: mountain: variance", computed: model.variance_components["variance"][0], printed: "8.8326"},
+    {number: "dragons: mountain: standard deviation", computed: model.variance_components["sd"][0], printed: "2.9720"},
+    {number: "dragons: slope: variance", computed: model.variance_components["variance"][1], printed: "0.2629"},
+    {number: "dragons: slope: standard deviation", computed: model.variance_components["sd"][1], printed: "0.5127"},
+    {number: "dragons: residual: variance", computed: model.variance_components["variance"][2], printed: "180.5975"},
+    {number: "dragons: residual: standard deviation", computed: model.variance_components["sd"][2], printed: "13.4387"},
+    {number: "everything: intercept", computed: much.coefficients[0], printed: "89.17171"},
+    {number: "everything: intercept: error", computed: much.standard_errors[0], printed: "6.18037"},
+    {number: "everything: wingspan", computed: much.coefficients[1], printed: "1.00296"},
+    {number: "everything: wingspan: error", computed: much.standard_errors[1], printed: "0.25146"},
+    {number: "everything: metallic", computed: much.coefficients[2], printed: "15.95696"},
+    {number: "everything: metallic: error", computed: much.standard_errors[2], printed: "7.61271"},
+    {number: "everything: both", computed: much.coefficients[3], printed: "-0.09477"},
+    {number: "everything: both: error", computed: much.standard_errors[3], printed: "0.12890"},
+    {number: "everything: mountain: variance", computed: much.variance_components["variance"][0], printed: "133.92915"},
+    {number: "everything: wingspan: variance", computed: much.variance_components["variance"][1], printed: "0.30078"},
+    {number: "everything: metallic: variance", computed: much.variance_components["variance"][2], printed: "178.54620"},
+    {number: "everything: interaction: variance", computed: much.variance_components["variance"][3], printed: "0.05269"},
+    {number: "everything: residual: variance", computed: much.variance_components["variance"][4], printed: "172.39135"}
+]) |> mutate("percent", |r| 100 * abs(r.computed / float(r.printed) - 1))
+println(close)
+println(f"the largest difference is {max(close["percent"]):.1f} percent")
+write_csv(close, "close.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["dragons: both", model.coefficients[3], "-0.09176"],
+    ["dragons: both: error", model.standard_errors[3], "0.07964"],
+    ["dragons: both: t", model.statistics[3], "-1.152"],
+    ["dragons: correlation", model.correlations["correlation"][0], "0.13"],
+    ["dragons: criterion", model.reml_criterion, "1628.3"],
+    ["everything: criterion", much.reml_criterion, "1623.5"],
+    ["fields: intercept", harvest.coefficients[0], "38.500"],
+    ["fields: intercept: error", harvest.standard_errors[0], "3.026"],
+    ["fields: intercept: t", harvest.statistics[0], "12.725"],
+    ["fields: field: variance", harvest.variance_components["variance"][0], "16.200"],
+    ["fields: field: standard deviation", harvest.variance_components["sd"][0], "4.025"],
+    ["fields: residual: variance", harvest.variance_components["variance"][1], "2.107"],
+    ["fields: residual: standard deviation", harvest.variance_components["sd"][1], "1.452"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

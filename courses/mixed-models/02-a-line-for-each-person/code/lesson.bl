@@ -1,0 +1,101 @@
+# A line for each person: random intercepts and random slopes.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# What a fitted model says, as rows: its fixed effects, how much the groups differ, and how well it fits.
+let fixed_of = |what, m| range(0, len(m.terms)) |> map(|i| {term: f"{what}: {m.terms[i]}", estimate: m.coefficients[i], error: m.standard_errors[i], t: m.statistics[i]}) |> collect()
+let spread_of = |what, m| m.variance_components |> map(|v| {term: f"{what}: {v.group}{if v.effect == "" || v.effect == "(Intercept)" then "" else "/" + v.effect}", variance: v.variance, sd: v.sd}) |> collect()
+let fit_row = |what, m| {model: what, n: m.n_obs, criterion: m.reml_criterion}
+
+# What do the measurements look like?
+let sleep = read_csv("data/sleepstudy.csv") |> mutate("Subject", |r| str(r.Subject))
+let overall = lm("Reaction ~ Days", sleep)
+draw(sleep, {x: "Days", y: "Reaction", layers: [{geom: "point"}, {geom: "abline", intercept: overall.intercept, slope: overall.slope, color: "#2a78d6"}]}, "sleep.svg")
+println(f"one line for all: {overall.intercept:.1f} ms and {overall.slope:.2f} ms more each day, error {overall.std_errors[1]:.2f}")
+
+# What if every person has a height of their own?
+let heights = lmer("Reaction ~ Days + (1 | Subject)", sleep)
+println(table(fixed_of("heights", heights)))
+println(table(spread_of("heights", heights)))
+# The lines of the given models, a panel for each person.
+let panels = |lines, file| draw(sleep, {x: "Days", y: "Reaction", facet_by: "Subject", facet_columns: 6, width: 760, height: 460, layers: [{geom: "point", size: 1.5}] + (lines |> map(|l| {geom: "line", data: sleep |> mutate("Reaction", l.values), color: l.color}) |> collect())}, file)
+let straight = {values: sleep["Days"] |> map(|d| overall.intercept + overall.slope * d) |> collect(), color: "black"}
+let blue = {values: heights.fitted, color: "#2a78d6"}
+panels([straight, blue], "heights.svg")
+
+# What if every person has a slope of their own, too?
+let slopes = lmer("Reaction ~ Days + (1 + Days | Subject)", sleep)
+println(table(fixed_of("both", slopes)))
+println(table(spread_of("both", slopes)))
+println(slopes.correlations)
+let red = {values: slopes.fitted, color: "#d03b3b"}
+panels([straight, blue, red], "slopes.svg")
+draw(sleep, {x: "Days", y: "Reaction", layers: [{geom: "point"}, {geom: "line", group: "Subject", data: sleep |> mutate("Reaction", slopes.fitted), color: "#d03b3b"}, {geom: "line", data: sleep |> mutate("Reaction", straight.values), linewidth: 3}]}, "together.svg")
+
+# And slopes without heights?
+let only = lmer("Reaction ~ Days + (0 + Days | Subject)", sleep)
+println(table(spread_of("slopes only", only)))
+draw(sleep, {x: "Days", y: "Reaction", layers: [{geom: "point"}, {geom: "line", group: "Subject", data: sleep |> mutate("Reaction", only.fitted), color: "#4a3aa7"}]}, "only.svg")
+
+# What is shrinkage?
+let effects = slopes.random_effects.Subject
+let persons = effects |> map(|e| {
+    let own = lm("Reaction ~ Days", sleep |> filter(|r| r.Subject == e.level))
+    {person: e.level, own_height: own.intercept, own_slope: own.slope, height: slopes.coefficients[0] + e["(Intercept)"], slope: slopes.coefficients[1] + e["Days"]}
+}) |> collect() |> table()
+println(persons)
+draw(persons, {x: "own_slope", y: "own_height", xlabel: "slope", ylabel: "height on day 0", layers: [{geom: "segment", xend: "slope", yend: "height", color: "#888888"}, {geom: "point", color: "#1baf7a", size: 3}, {geom: "point", x: "slope", y: "height", color: "#d03b3b", size: 3}]}, "shrinkage.svg")
+println(f"slopes run from {min(persons["own_slope"]):.1f} to {max(persons["own_slope"]):.1f} alone, from {min(persons["slope"]):.1f} to {max(persons["slope"]):.1f} in the model")
+write_csv(concat(fixed_of("heights", heights), fixed_of("both", slopes), fixed_of("slopes only", only)) |> table(), "fixed.csv")
+write_csv(concat(spread_of("heights", heights), spread_of("both", slopes), spread_of("slopes only", only)) |> table(), "spread.csv")
+write_csv(table([fit_row("heights", heights), fit_row("both", slopes), fit_row("slopes only", only)]), "fits.csv")
+write_csv(persons, "persons.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["heights: intercept", heights.coefficients[0], "251.4051"],
+    ["heights: intercept: error", heights.standard_errors[0], "9.7467"],
+    ["heights: intercept: t", heights.statistics[0], "25.79"],
+    ["heights: day", heights.coefficients[1], "10.4673"],
+    ["heights: day: error", heights.standard_errors[1], "0.8042"],
+    ["heights: day: t", heights.statistics[1], "13.02"],
+    ["heights: person: variance", heights.variance_components["variance"][0], "1378.2"],
+    ["heights: person: standard deviation", heights.variance_components["sd"][0], "37.12"],
+    ["heights: residual: variance", heights.variance_components["variance"][1], "960.5"],
+    ["heights: residual: standard deviation", heights.variance_components["sd"][1], "30.99"],
+    ["heights: criterion", heights.reml_criterion, "1786.5"],
+    ["both: intercept", slopes.coefficients[0], "251.405"],
+    ["both: intercept: error", slopes.standard_errors[0], "6.825"],
+    ["both: intercept: t", slopes.statistics[0], "36.838"],
+    ["both: day", slopes.coefficients[1], "10.467"],
+    ["both: day: error", slopes.standard_errors[1], "1.546"],
+    ["both: day: t", slopes.statistics[1], "6.771"],
+    ["both: person: variance", slopes.variance_components["variance"][0], "612.10"],
+    ["both: person: standard deviation", slopes.variance_components["sd"][0], "24.741"],
+    ["both: slope: variance", slopes.variance_components["variance"][1], "35.07"],
+    ["both: slope: standard deviation", slopes.variance_components["sd"][1], "5.922"],
+    ["both: residual: variance", slopes.variance_components["variance"][2], "654.94"],
+    ["both: residual: standard deviation", slopes.variance_components["sd"][2], "25.592"],
+    ["both: correlation", slopes.correlations["correlation"][0], "0.07"],
+    ["both: criterion", slopes.reml_criterion, "1743.6"],
+    ["slopes only: intercept", only.coefficients[0], "251.41"],
+    ["slopes only: intercept: error", only.standard_errors[0], "4.02"],
+    ["slopes only: intercept: t", only.statistics[0], "62.539"],
+    ["slopes only: day", only.coefficients[1], "10.47"],
+    ["slopes only: day: error", only.standard_errors[1], "1.87"],
+    ["slopes only: day: t", only.statistics[1], "5.599"],
+    ["slopes only: slope: variance", only.variance_components["variance"][0], "52.71"],
+    ["slopes only: slope: standard deviation", only.variance_components["sd"][0], "7.26"],
+    ["slopes only: residual: variance", only.variance_components["variance"][1], "842.03"],
+    ["slopes only: residual: standard deviation", only.variance_components["sd"][1], "29.02"],
+    ["slopes only: criterion", only.reml_criterion, "1766.5"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

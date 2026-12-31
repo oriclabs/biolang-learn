@@ -1,0 +1,292 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "9ffd103503ec90cf",
+      "seconds": 0.1,
+      "output": "Table: 8 rows x 4 cols\n term                           | estimate             | error              | t                  \n <str>                          | <dbl>                | <dbl>              | <dbl>              \n -------------------------------+----------------------+--------------------+--------------------\n fields: (Intercept)            | 38.500000000000014   | 3.0255167336423083 | 12.72509901264082  \n fields: irrigationi2           | 1.2000000000000668   | 4.2787267979036985 | 0.28045726139560717\n fields: irrigationi3           | 0.6999999999997808   | 4.2787267979036985 | 0.16360006914737718\n fields: irrigationi4           | 3.499999999999859    | 4.278726797903699  | 0.8180003457371089 \n fields: varietyv2              | 0.5999999999999946   | 1.4517229791797235 | 0.41330199260124445\n fields: irrigationi2:varietyv2 | -0.3999999999999917  | 2.053046325964639  | -0.1948324277641659\n fields: irrigationi3:varietyv2 | -0.19999999999998871 | 2.0530463259646385 | -0.0974162138820795\n fields: irrigationi4:varietyv2 | 1.2000000000000028   | 2.053046325964639  | 0.5844972832925112 \n\nTable: 4 rows x 4 cols\n term                             | estimate           | error               | t                  \n <str>                            | <dbl>              | <dbl>               | <dbl>              \n ---------------------------------+--------------------+---------------------+--------------------\n dragons: (Intercept)             | 89.296362674833    | 3.682798314677416   | 24.24687833676677  \n dragons: wingspan                | 1.0033472362126836 | 0.23609092644731303 | 4.249833957242718  \n dragons: scalesmetallic          | 15.598974364360762 | 4.805345833252128   | 3.246171015708936  \n dragons: wingspan:scalesmetallic | -0.091758565142676 | 0.07963793136673458 | -1.1521967430334874\n\nTable: 3 rows x 3 cols\n term                       | variance           | sd                \n <str>                      | <dbl>              | <dbl>             \n ---------------------------+--------------------+-------------------\n dragons: mountain          | 8.883461483346908  | 2.9805136274385506\n dragons: mountain/wingspan | 0.2626963093451603 | 0.5125390807979039\n dragons: Residual          | 180.59515509367026 | 13.438569681840038\n\nTable: 5 rows x 3 cols\n level | (Intercept)          | wingspan            \n <str> | <dbl>                | <dbl>               \n ------+----------------------+---------------------\n A     | -1.7839019219965209  | -0.45431834566690615\n B     | -0.13783709553123252 | -0.29510131518349964\n C     | 1.5114887030077337   | -0.30883924581566824\n D     | 1.5357475803132565   | 0.7421382273940885  \n E     | -1.1254972657936102  | 0.31612067927220533 \n\nTable: 5 rows x 3 cols\n term                                     | variance            | sd                 \n <str>                                    | <dbl>               | <dbl>              \n -----------------------------------------+---------------------+--------------------\n everything: mountain                     | 129.61170583041283  | 11.384713691191923 \n everything: mountain/wingspan            | 0.29987499224451064 | 0.5476084296689658 \n everything: mountain/scalesmetallic      | 171.88264562505583  | 13.110402191582676 \n everything: mountain/wingspan:scalesmet~ | 0.05083886549780342 | 0.22547475578832193\n everything: Residual                     | 172.49173687527647  | 13.133610961014357 \n\nTable: 6 rows x 5 cols\n group    | effect1        | effect2                 | covariance           | correlation         \n <str>    | <str>          | <str>                   | <dbl>                | <dbl>               \n ---------+----------------+-------------------------+----------------------+---------------------\n mountain | (Intercept)    | wingspan                | -1.5137075792301882  | -0.24280059539471371\n mountain | (Intercept)    | scalesmetallic          | -149.2568401307035   | -0.9999910544475205 \n mountain | (Intercept)    | wingspan:scalesmetallic | 2.5495587759213083   | 0.9932189337745065  \n mountain | wingspan       | scalesmetallic          | 1.7725973539168305   | 0.2469016299134684  \n mountain | wingspan       | wingspan:scalesmetallic | -0.04370092205137945 | -0.35393421669660247\n mountain | scalesmetallic | wingspan:scalesmetallic | -2.9374468410598706  | -0.9937017984857911 \n\n[The fit is singular: a variance is estimated as zero, or a correlation as ±1 (lme4's isSingular()). The random effects may be more than the data support; consider simplifying them.]\nthe criterion falls from 1628.3 to 1623.5 for 7 more numbers\nTable: 3 rows x 4 cols\n term                   | estimate            | error               | t                 \n <str>                  | <dbl>               | <dbl>               | <dbl>             \n -----------------------+---------------------+---------------------+-------------------\n solutions: (Intercept) | 27.50940281114172   | 0.33676358022309555 | 81.68758270391822 \n solutions: soluteB     | 4.31250527875392    | 0.3905619395441764  | 11.041796043380549\n solutions: soluteC     | -1.1576281399588335 | 0.3905619395441764  | -2.964006531998222\n\nTable: 2 rows x 3 cols\n term                | variance            | sd                \n <str>               | <dbl>               | <dbl>             \n --------------------+---------------------+-------------------\n solutions: solvent  | 0.22284236792653775 | 0.4720618263813944\n solutions: Residual | 1.8304635434461067  | 1.3529462455863155\n\ncriterion of the dragon model: 1628.281259, with everything random: 1623.458812\nTable: 25 rows x 4 cols\n number                                | computed             | printed  | percent               \n <str>                                 | <dbl>                | <str>    | <dbl>                 \n --------------------------------------+----------------------+----------+-----------------------\n dragons: intercept                    | 89.296362674833      | 89.29631 | 5.899e-5              \n dragons: intercept: error             | 3.682798314677416    | 3.68142  | 0.03743975632815033   \n dragons: wingspan                     | 1.0033472362126836   | 1.00335  | 0.00027545595419065094\n dragons: wingspan: error              | 0.23609092644731303  | 0.23616  | 0.029248624952138425  \n dragons: metallic                     | 15.598974364360762   | 15.59915 | 0.0011259308310918037 \n dragons: metallic: error              | 4.805345833252128    | 4.80537  | 0.0005029112820076342 \n dragons: mountain: variance           | 8.883461483346908    | 8.8326   | 0.57583818294622      \n dragons: mountain: standard deviation | 2.9805136274385506   | 2.9720   | 0.28646121933211255   \n dragons: slope: variance              | 0.2626963093451603   | 0.2629   | 0.07747837764918719   \n dragons: slope: standard deviation    | 0.5125390807979039   | 0.5127   | 0.03138662026451744   \n dragons: residual: variance           | 180.59515509367026   | 180.5975 | 0.0012984157198969726 \n dragons: residual: standard deviation | 13.438569681840038   | 13.4387  | 0.0009697229639948901 \n everything: intercept                 | 89.17258112084801    | 89.17171 | 0.000976902706040228  \n everything: intercept: error          | 6.110403945698458    | 6.18037  | 1.1320690234005726    \n everything: wingspan                  | 1.0029822041538663   | 1.00296  | 0.002213862354061291  \n everything: wingspan: error           | 0.25109859798193435  | 0.25146  | 0.14372147381916944   \n everything: metallic                  | 15.953239679387025   | 15.95696 | 0.023314720429057356  \n everything: metallic: error           | 7.525243452916105    | 7.61271  | 1.148954144895764     \n everything: both                      | -0.09475320704878322 | -0.09477 | 0.017719691059170373  \n everything: both: error               | 0.1274646374840654   | 0.12890  | 1.113547335868581     \n # 5 more rows\nthe largest difference is 3.7 percent\nTable: 13 rows x 4 cols\n number                               | computed            | printed  | agrees\n <str>                                | <dbl>               | <str>    | <bool>\n -------------------------------------+---------------------+----------+-------\n dragons: both                        | -0.091758565142676  | -0.09176 | true  \n dragons: both: error                 | 0.07963793136673458 | 0.07964  | true  \n dragons: both: t                     | -1.1521967430334874 | -1.152   | true  \n dragons: correlation                 | 0.1256737281876113  | 0.13     | true  \n dragons: criterion                   | 1628.2812589140842  | 1628.3   | true  \n everything: criterion                | 1623.458812022565   | 1623.5   | true  \n fields: intercept                    | 38.500000000000014  | 38.500   | true  \n fields: intercept: error             | 3.0255167336423083  | 3.026    | true  \n fields: intercept: t                 | 12.72509901264082   | 12.725   | true  \n fields: field: variance              | 16.200003402820826  | 16.200   | true  \n fields: field: standard deviation    | 4.024922782218415   | 4.025    | true  \n fields: residual: variance           | 2.10749960827845    | 2.107    | true  \n fields: residual: standard deviation | 1.4517229791797228  | 1.452    | true  \n\n13 of 13 as printed in the course",
+      "tables": "688ca4f2e73eefc8"
+    },
+    "lme4": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.6",
+      "system": "win32 x64",
+      "inputs": "e3e3287f29f80355",
+      "seconds": 2.9,
+      "output": "Linear mixed model fit by REML ['lmerMod']\nFormula: yield ~ irrigation * variety + (1 | field)\n   Data: fields\n\nREML criterion at convergence: 45.4\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-0.7448 -0.5509  0.0000  0.5509  0.7448 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n field    (Intercept) 16.200   4.025   \n Residual              2.107   1.452   \nNumber of obs: 16, groups:  field, 8\n\nFixed effects:\n                       Estimate Std. Error t value\n(Intercept)              38.500      3.026  12.725\nirrigationi2              1.200      4.279   0.280\nirrigationi3              0.700      4.279   0.164\nirrigationi4              3.500      4.279   0.818\nvarietyv2                 0.600      1.452   0.413\nirrigationi2:varietyv2   -0.400      2.053  -0.195\nirrigationi3:varietyv2   -0.200      2.053  -0.097\nirrigationi4:varietyv2    1.200      2.053   0.584\nLinear mixed model fit by REML ['lmerMod']\nFormula: intelligence ~ wingspan * scales + (1 + wingspan | mountain)\n   Data: dragons\nControl: patient\n\nREML criterion at convergence: 1628.3\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.58311 -0.66214  0.03751  0.69970  2.58968 \n\nRandom effects:\n Groups   Name        Variance Std.Dev. Corr \n mountain (Intercept)   8.8832  2.9805       \n          wingspan      0.2627  0.5125  0.13 \n Residual             180.5952 13.4386       \nNumber of obs: 200, groups:  mountain, 5\n\nFixed effects:\n                        Estimate Std. Error t value\n(Intercept)             89.29636    3.68279  24.247\nwingspan                 1.00335    0.23609   4.250\nscalesmetallic          15.59898    4.80535   3.246\nwingspan:scalesmetallic -0.09176    0.07964  -1.152\n\nCorrelation of Fixed Effects:\n            (Intr) wngspn sclsmt\nwingspan    -0.161              \nscalesmtllc -0.657  0.154       \nwngspn:scls  0.597 -0.166 -0.918\n$mountain\n  (Intercept)   wingspan\nA  -1.7838755 -0.4543187\nB  -0.1378428 -0.2951012\nC   1.5114456 -0.3088386\nD   1.5357360  0.7421384\nE  -1.1254633  0.3161202\n\nwith conditional variances for \"mountain\" \nLinear mixed model fit by REML ['lmerMod']\nFormula: intelligence ~ wingspan * scales + (1 + wingspan * scales | mountain)\n   Data: dragons\nControl: patient\n\nREML criterion at convergence: 1623.5\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.46186 -0.61106 -0.02164  0.67832  2.59565 \n\nRandom effects:\n Groups   Name                    Variance  Std.Dev. Corr              \n mountain (Intercept)             129.58238 11.3834                    \n          wingspan                  0.29987  0.5476  -0.24             \n          scalesmetallic          171.83692 13.1087  -1.00  0.25       \n          wingspan:scalesmetallic   0.05083  0.2254   0.99 -0.35 -0.99 \n Residual                         172.49234 13.1336                    \nNumber of obs: 200, groups:  mountain, 5\n\nFixed effects:\n                        Estimate Std. Error t value\n(Intercept)             89.17258    6.10993  14.595\nwingspan                 1.00298    0.25110   3.994\nscalesmetallic          15.95324    7.52464   2.120\nwingspan:scalesmetallic -0.09475    0.12745  -0.743\n\nCorrelation of Fixed Effects:\n            (Intr) wngspn sclsmt\nwingspan    -0.309              \nscalesmtllc -0.895  0.277       \nwngspn:scls  0.871 -0.367 -0.964\noptimizer (bobyqa) convergence code: 0 (OK)\nboundary (singular) fit: see help('isSingular')\n\nLinear mixed model fit by REML ['lmerMod']\nFormula: dissolve ~ solute + (1 | solvent)\n   Data: solutions\n\nREML criterion at convergence: 251.6\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.15409 -0.67424  0.00307  0.73230  2.23245 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n solvent  (Intercept) 0.2228   0.4721  \n Residual             1.8305   1.3529  \nNumber of obs: 72, groups:  solvent, 6\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept)  27.5094     0.3368  81.688\nsoluteB       4.3125     0.3906  11.042\nsoluteC      -1.1576     0.3906  -2.964\n\nCorrelation of Fixed Effects:\n        (Intr) solutB\nsoluteB -0.580       \nsoluteC -0.580  0.500\n      usual     patient \n1628.281263 1628.281259 \n Groups   Name        Variance  Corr  \n mountain (Intercept)   8.83263       \n          wingspan      0.26287 0.127 \n Residual             180.59749",
+      "tables": "1e3a2acb1bd1eef3"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "ef7113840f14be80",
+      "seconds": 2.5,
+      "output": "Mixed Linear Model Regression Results\n=========================================================================\nModel:                   MixedLM       Dependent Variable:       crop    \nNo. Observations:        16            Method:                   REML    \nNo. Groups:              8             Scale:                    2.1075  \nMin. group size:         2             Log-Likelihood:           -22.6975\nMax. group size:         2             Converged:                Yes     \nMean group size:         2.0                                             \n-------------------------------------------------------------------------\n                               Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n-------------------------------------------------------------------------\nIntercept                      38.500    3.026 12.725 0.000 32.570 44.430\nirrigation[T.i2]                1.200    4.279  0.280 0.779 -7.186  9.586\nirrigation[T.i3]                0.700    4.279  0.164 0.870 -7.686  9.086\nirrigation[T.i4]                3.500    4.279  0.818 0.413 -4.886 11.886\nvariety[T.v2]                   0.600    1.452  0.413 0.679 -2.245  3.445\nirrigation[T.i2]:variety[T.v2] -0.400    2.053 -0.195 0.846 -4.424  3.624\nirrigation[T.i3]:variety[T.v2] -0.200    2.053 -0.097 0.922 -4.224  3.824\nirrigation[T.i4]:variety[T.v2]  1.200    2.053  0.584 0.559 -2.824  5.224\nfield Var                      16.200   11.885                           \n=========================================================================\n\n                Mixed Linear Model Regression Results\n======================================================================\nModel:                MixedLM     Dependent Variable:     intelligence\nNo. Observations:     200         Method:                 REML        \nNo. Groups:           5           Scale:                  180.5952    \nMin. group size:      40          Log-Likelihood:         -814.1406   \nMax. group size:      40          Converged:              Yes         \nMean group size:      40.0                                            \n----------------------------------------------------------------------\n                            Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n----------------------------------------------------------------------\nIntercept                   89.296    3.698 24.149 0.000 82.049 96.544\nscales[T.metallic]          15.599    4.809  3.243 0.001  6.173 25.025\nwingspan                     1.003    0.236  4.250 0.000  0.541  1.466\nwingspan:scales[T.metallic] -0.092    0.080 -1.151 0.250 -0.248  0.064\nmountain Var                 8.885    2.134                           \nmountain x wingspan Cov      0.192    0.118                           \nwingspan Var                 0.263    0.014                           \n======================================================================\n\n   mountain  wingspan\nA -1.784215 -0.454314\nB -0.137935 -0.295099\nC  1.511550 -0.308840\nD  1.536108  0.742132\nE -1.125507  0.316121\nstatsmodels does not find the best fit of this model; see the R program\n         Mixed Linear Model Regression Results\n=======================================================\nModel:            MixedLM Dependent Variable: dissolve \nNo. Observations: 72      Method:             REML     \nNo. Groups:       6       Scale:              1.8305   \nMin. group size:  12      Log-Likelihood:     -125.7828\nMax. group size:  12      Converged:          Yes      \nMean group size:  12.0                                 \n-------------------------------------------------------\n             Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n-------------------------------------------------------\nIntercept    27.509    0.337 81.688 0.000 26.849 28.169\nsolute[T.B]   4.313    0.391 11.042 0.000  3.547  5.078\nsolute[T.C]  -1.158    0.391 -2.964 0.003 -1.923 -0.392\nsolvent Var   0.223    0.182                           \n=======================================================\n\ncriterion of the dragon model: 1628.281259",
+      "tables": "15041dba1d740c2c"
+    }
+  },
+  "comparisons": {
+    "lme4": [
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 1.8596235662472423e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 8.119466270594906e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 9.175746357922149e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 2.0738889022801667e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 1.0369445010430033e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "fits.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fits.csv",
+        "column": "criterion",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 8.586428886499855e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "everything_fixed.csv",
+        "column": "estimate",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.6668847885447275e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "everything_fixed.csv",
+        "column": "error",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0.00007822480719856908,
+        "state": "MATCH"
+      },
+      {
+        "table": "everything_fixed.csv",
+        "column": "t",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0.00007926123360572329,
+        "state": "MATCH"
+      },
+      {
+        "table": "everything_spread.csv",
+        "column": "variance",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0.00022624857659994752,
+        "state": "MATCH"
+      },
+      {
+        "table": "everything_spread.csv",
+        "column": "sd",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0.00011313068757444395,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 3.279950282094092e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0.0000039411490862570785,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 15,
+        "same": 15,
+        "share": 1,
+        "typical": 0.000003941149085796169,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0.00000890760648596805,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0.0000044538131611907775,
+        "state": "MATCH"
+      },
+      {
+        "table": "fits.csv",
+        "column": "n",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fits.csv",
+        "column": "criterion",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 7.2837230835633e-12,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "harvest.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/harvest.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-harvest.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-harvest.svg"
+      }
+    },
+    "dragons.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dragons.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-dragons.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-dragons.svg"
+      }
+    },
+    "mountains.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mountains.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-mountains.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-mountains.svg"
+      }
+    },
+    "lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lines.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-lines.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-lines.svg"
+      }
+    },
+    "solutions.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/solutions.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-solutions.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-solutions.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "c96842169f41f7f2"
+  },
+  "problems": []
+}

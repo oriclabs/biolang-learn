@@ -1,0 +1,17 @@
+let fields = read_csv("data/irrigation.csv")
+let fit = |terms| lmer(f"yield ~ {terms}", fields, {reml: false})
+let p_value = |large, small| {
+    let k = |m| round(m.aic / 2 + m.log_likelihood)
+    pchisq(2 * (large.log_likelihood - small.log_likelihood), k(large) - k(small), {tail: "upper"})
+}
+
+# 1. Is the whole model of the fields better than the average alone?
+let full = fit("irrigation * variety + (1 | field)")
+println(f"1. p = {p_value(full, glm("yield ~ 1", fields, "gaussian")):.3f}")
+
+# 2. Does either way of irrigation change the difference between the varieties?
+let added = fit("irrigation + variety + (1 | field)")
+println(f"2. p = {p_value(full, added):.2f} for the interaction")
+
+# 3. And irrigation and variety themselves?
+println(f"3. irrigation p = {p_value(added, fit("variety + (1 | field)")):.2f}, variety p = {p_value(added, fit("irrigation + (1 | field)")):.2f}")

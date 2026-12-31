@@ -1,0 +1,324 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "0d2b6d30bf86bca7",
+      "seconds": 0.1,
+      "output": "a doctor works in 1 hospital, a hospital has 6 doctors, a doctor gives 2 treatments\nTable: 2 rows x 4 cols\n term                     | estimate           | error              | t                \n <str>                    | <dbl>              | <dbl>              | <dbl>            \n -------------------------+--------------------+--------------------+------------------\n health: (Intercept)      | 26.615481777897383 | 0.5298655001540284 | 50.23063734128838\n health: treatmentsurgery | 6.23960645615797   | 0.5926495151697013 | 10.52832457708381\n\nTable: 3 rows x 3 cols\n term             | variance            | sd                 \n <str>            | <dbl>               | <dbl>              \n -----------------+---------------------+--------------------\n health: doctor   | 2.1416316194222462  | 1.4634314536124493 \n health: hospital | 0.16876501845314784 | 0.41081019760121323\n health: Residual | 26.34250858731616   | 5.132495356774925  \n\nTable: 5 rows x 3 cols\n term                              | variance           | sd                \n <str>                             | <dbl>              | <dbl>             \n ----------------------------------+--------------------+-------------------\n slopes: doctor                    | 7.8833821021773725 | 2.80773611690582  \n slopes: doctor/treatmentsurgery   | 7.313345987047266  | 2.704319875134461 \n slopes: hospital                  | 0.5076529749029044 | 0.7124977016825419\n slopes: hospital/treatmentsurgery | 3.557933897949     | 1.8862486309999007\n slopes: Residual                  | 23.57784898781405  | 4.855702728525919 \n\nin the second data set a doctor gives 1 treatment\nTable: 4 rows x 3 cols\n term                                   | variance          | sd                \n <str>                                  | <dbl>             | <dbl>             \n ---------------------------------------+-------------------+-------------------\n specialists: doctor                    | 6.318370593580405 | 2.51363692556829  \n specialists: hospital                  | 1.372206839873017 | 1.171412327010868 \n specialists: hospital/treatmentsurgery | 3.634838491471599 | 1.9065252401873938\n specialists: Residual                  | 24.41734564172748 | 4.9413910634281395\n\n[The fit is singular: a variance is estimated as zero, or a correlation as ±1 (lme4's isSingular()). The random effects may be more than the data support; consider simplifying them.]\nTable: 3 rows x 3 cols\n term            | variance            | sd                 \n <str>           | <dbl>               | <dbl>              \n ----------------+---------------------+--------------------\n wrong: batch    | 3.3638645722268152  | 1.8340841235414518 \n wrong: cask     | 0.14865810549068134 | 0.38556206438222285\n wrong: Residual | 7.306006454558392   | 2.7029625329549782 \n\nTable: 3 rows x 3 cols\n term               | variance           | sd                \n <str>              | <dbl>              | <dbl>             \n -------------------+--------------------+-------------------\n right: unique_cask | 8.433665707229054  | 2.9040774278984114\n right: batch       | 1.6573093907561862 | 1.2873652903337833\n right: Residual    | 0.6780000294140313 | 0.8234075718707178\n\nthe criteria of the three right ways: 246.99074585348637 246.99074585348637 246.99074585348637\nTable: 4 rows x 4 cols\n test                      | chi2               | df    | p                 \n <str>                     | <dbl>              | <int> | <dbl>             \n --------------------------+--------------------+-------+-------------------\n cake: without batches     | 184.2108459285921  | 1     | 5.836e-42         \n cake: without interaction | 10.53038306288795  | 10    | 0.3952548798930897\n cake: without temperature | 96.63650542998289  | 15    | 5.642e-14         \n cake: without recipe      | 11.060368662406972 | 12    | 0.5237522925264175\n\nTable: 18 rows x 4 cols\n term              | estimate             | error              | t                   \n <str>             | <dbl>                | <dbl>              | <dbl>               \n ------------------+----------------------+--------------------+---------------------\n cake: (Intercept) | 33.12222222222266    | 1.7368338645260135 | 19.07046085335387   \n cake: recipeB     | -1.4777777777781451  | 2.456254006801561  | -0.6016388263127762 \n cake: recipeC     | -1.5222222222226562  | 2.4562540068015615 | -0.6197332271041605 \n cake: t1          | 6.430329918219075    | 1.1682150845345685 | 5.504405826758348   \n cake: t2          | -0.7128451081042436  | 1.1682150845345662 | -0.6102002255759704 \n cake: t3          | -2.325510696599783   | 1.1682150845345658 | -1.9906528578393603 \n cake: t4          | -3.3512849940151503  | 1.1682150845345662 | -2.8687225823234006 \n cake: t5          | -0.15118578920368972 | 1.1682150845345713 | -0.1294160563454149 \n cake: recipeB:t1  | 0.45418687154703313  | 1.652105616317617  | 0.27491394439985717 \n cake: recipeC:t1  | 0.08765009801782028  | 1.652105616317617  | 0.053053568217499215\n cake: recipeB:t2  | -0.23276574958505766 | 1.652105616317615  | -0.14089035669757613\n cake: recipeC:t2  | 1.2147462556470252   | 1.652105616317615  | 0.7352715490154789  \n cake: recipeB:t3  | 2.693219652899748    | 1.652105616317615  | 1.6301740193237018  \n cake: recipeC:t3  | 2.638560213449752    | 1.6521056163176149 | 1.5970893067544012  \n cake: recipeB:t4  | 3.02371578407382     | 1.652105616317615  | 1.8302194207252875  \n cake: recipeC:t4  | 3.1371051259765883   | 1.652105616317615  | 1.898852649002486   \n cake: recipeB:t5  | -0.6635376303939766  | 1.6521056163176182 | -0.4016314839924926 \n cake: recipeC:t5  | -1.6252472339396753  | 1.6521056163176184 | -0.9837429386398384 \n\nTable: 2 rows x 4 cols\n term                | estimate          | error              | t                \n <str>               | <dbl>             | <dbl>              | <dbl>            \n --------------------+-------------------+--------------------+------------------\n fibres: (Intercept) | 5173.163672480602 | 155.44586051739117 | 33.27952031184409\n fibres: depth       | 1.719959414990247 | 0.2157543045401915 | 7.971842873104053\n\nTable: 3 rows x 3 cols\n term              | variance           | sd                \n <str>             | <dbl>              | <dbl>             \n ------------------+--------------------+-------------------\n fibres: cat:slice | 12929.669100720654 | 113.70870283632935\n fibres: cat       | 133475.60962493395 | 365.34313956188356\n fibres: Residual  | 21158.19529262456  | 145.45856899002052\n\nTable: 4 rows x 3 cols\n term                      | variance           | sd                \n <str>                     | <dbl>              | <dbl>             \n --------------------------+--------------------+-------------------\n fibres, slopes: cat:slice | 7541.686514083157  | 86.84288407280793 \n fibres, slopes: cat       | 114780.51004845282 | 338.7927243145177 \n fibres, slopes: cat/depth | 0.5938879957933644 | 0.7706412886637753\n fibres, slopes: Residual  | 21151.93430656128  | 145.43704585339074\n\ncriterion 3757.1, with a slope for each cat 3747.8\nTable: 14 rows x 4 cols\n number                                   | computed           | printed | percent              \n <str>                                    | <dbl>              | <str>   | <dbl>                \n -----------------------------------------+--------------------+---------+----------------------\n slopes: intercept: error                 | 0.7221465628979017 | 0.7223  | 0.021242849522129514 \n slopes: intercept: t                     | 36.85606654567756  | 36.849  | 0.01917703513680813  \n slopes: surgery: error                   | 1.1268257624830735 | 1.1270  | 0.015460294314684209 \n slopes: doctor: variance                 | 7.8833821021773725 | 7.8846  | 0.015446539109498225 \n slopes: doctor: standard deviation       | 2.80773611690582   | 2.8080  | 0.00939754608902943  \n slopes: doctor, surgery: variance        | 7.313345987047266  | 7.3157  | 0.0321775490073839   \n slopes: doctor, surgery: standard devia~ | 2.704319875134461  | 2.7047  | 0.014054233946059203 \n slopes: hospital: variance               | 0.5076529749029044 | 0.5085  | 0.16657327376510267  \n slopes: hospital: standard deviation     | 0.7124977016825419 | 0.7131  | 0.08446197131651845  \n slopes: hospital, surgery: variance      | 3.557933897949     | 3.5595  | 0.04399781011378279  \n slopes: hospital, surgery: standard dev~ | 1.8862486309999007 | 1.8867  | 0.02392372926799391  \n slopes: residual: variance               | 23.57784898781405  | 23.5775 | 0.00148017310592774  \n cake, without temperature: chi-square    | 96.63650542998289  | 96.636  | 0.0005230245280207768\n cake: AIC                                | 1719.0518652547744 | 1719.0  | 0.003017175961272933 \n\nthe largest difference is 0.2 percent\nTable: 125 rows x 4 cols\n number                               | computed            | printed | agrees\n <str>                                | <dbl>               | <str>   | <bool>\n -------------------------------------+---------------------+---------+-------\n health: intercept                    | 26.615481777897383  | 26.6155 | true  \n health: intercept: error             | 0.5298655001540284  | 0.5299  | true  \n health: intercept: t                 | 50.23063734128838   | 50.23   | true  \n health: surgery                      | 6.23960645615797    | 6.2396  | true  \n health: surgery: error               | 0.5926495151697013  | 0.5926  | true  \n health: surgery: t                   | 10.52832457708381   | 10.53   | true  \n health: doctor: variance             | 2.1416316194222462  | 2.1416  | true  \n health: doctor: standard deviation   | 1.4634314536124493  | 1.4634  | true  \n health: hospital: variance           | 0.16876501845314784 | 0.1688  | true  \n health: hospital: standard deviation | 0.41081019760121323 | 0.4108  | true  \n health: residual: variance           | 26.34250858731616   | 26.3425 | true  \n health: residual: standard deviation | 5.132495356774925   | 5.1325  | true  \n health: criterion                    | 1848.5450244204794  | 1848.5  | true  \n slopes: intercept                    | 26.61548177789739   | 26.6155 | true  \n slopes: surgery                      | 6.239606456157925   | 6.2396  | true  \n slopes: surgery: t                   | 5.537330316630609   | 5.537   | true  \n slopes: residual: standard deviation | 4.855702728525919   | 4.8557  | true  \n slopes: correlation, doctor          | -0.9605694945041311 | -0.96   | true  \n slopes: correlation, hospital        | -0.914003985034571  | -0.91   | true  \n slopes: criterion                    | 1834.132333996836   | 1834.1  | true  \n # 105 more rows\n125 of 125 as printed in the course",
+      "tables": "a35003257c46f61a"
+    },
+    "lme4": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.6",
+      "system": "win32 x64",
+      "inputs": "be03ea17deb4534c",
+      "seconds": 2.9,
+      "output": "[1] 1 6 2\nLinear mixed model fit by REML ['lmerMod']\nFormula: outcome ~ treatment + (1 | doctor) + (1 | hospital)\n   Data: health\nControl: patient\n\nREML criterion at convergence: 1848.5\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.56989 -0.66086  0.06162  0.67602  2.84690 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n doctor   (Intercept)  2.1416  1.4634  \n hospital (Intercept)  0.1688  0.4108  \n Residual             26.3425  5.1325  \nNumber of obs: 300, groups:  doctor, 30; hospital, 5\n\nFixed effects:\n                 Estimate Std. Error t value\n(Intercept)       26.6155     0.5299   50.23\ntreatmentsurgery   6.2396     0.5926   10.53\n\nCorrelation of Fixed Effects:\n            (Intr)\ntrtmntsrgry -0.559\nLinear mixed model fit by REML ['lmerMod']\nFormula: outcome ~ treatment + (1 + treatment | doctor) + (1 + treatment |  \n    hospital)\n   Data: health\nControl: patient\n\nREML criterion at convergence: 1834.1\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.38348 -0.60700 -0.02761  0.71953  2.88952 \n\nRandom effects:\n Groups   Name             Variance Std.Dev. Corr  \n doctor   (Intercept)       7.8834  2.8077         \n          treatmentsurgery  7.3134  2.7043   -0.96 \n hospital (Intercept)       0.5077  0.7125         \n          treatmentsurgery  3.5579  1.8862   -0.91 \n Residual                  23.5778  4.8557         \nNumber of obs: 300, groups:  doctor, 30; hospital, 5\n\nFixed effects:\n                 Estimate Std. Error t value\n(Intercept)       26.6155     0.7221  36.856\ntreatmentsurgery   6.2396     1.1268   5.537\n\nCorrelation of Fixed Effects:\n            (Intr)\ntrtmntsrgry -0.794\nLinear mixed model fit by REML ['lmerMod']\nFormula: outcome ~ treatment + (1 | doctor) + (1 + treatment | hospital)\n   Data: specialists\nControl: patient\n\nREML criterion at convergence: 1845.7\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.46342 -0.69900 -0.05043  0.69559  3.09601 \n\nRandom effects:\n Groups   Name             Variance Std.Dev. Corr  \n doctor   (Intercept)       6.318   2.514          \n hospital (Intercept)       1.372   1.171          \n          treatmentsurgery  3.635   1.907    -1.00 \n Residual                  24.417   4.941          \nNumber of obs: 300, groups:  doctor, 30; hospital, 5\n\nFixed effects:\n                 Estimate Std. Error t value\n(Intercept)       25.7019     0.9265  27.740\ntreatmentsurgery   4.5061     1.3766   3.273\n\nCorrelation of Fixed Effects:\n            (Intr)\ntrtmntsrgry -0.808\noptimizer (bobyqa) convergence code: 0 (OK)\nboundary (singular) fit: see help('isSingular')\n\nLinear mixed model fit by REML ['lmerMod']\nFormula: strength ~ 1 + (1 | batch) + (1 | cask)\n   Data: paste_rows\n\nREML criterion at convergence: 301.5\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-1.49025 -0.90096 -0.01247  0.62911  1.82246 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n batch    (Intercept) 3.3639   1.8341  \n cask     (Intercept) 0.1487   0.3856  \n Residual             7.3060   2.7030  \nNumber of obs: 60, groups:  batch, 10; cask, 3\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept)  60.0533     0.7125   84.28\nLinear mixed model fit by REML ['lmerMod']\nFormula: strength ~ 1 + (1 | batch) + (1 | unique_cask)\n   Data: paste_rows\n\nREML criterion at convergence: 247\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-1.4798 -0.5156  0.0095  0.4720  1.3897 \n\nRandom effects:\n Groups      Name        Variance Std.Dev.\n unique_cask (Intercept) 8.434    2.9041  \n batch       (Intercept) 1.657    1.2874  \n Residual                0.678    0.8234  \nNumber of obs: 60, groups:  unique_cask, 30; batch, 10\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept)  60.0533     0.6769   88.72\n[1] 246.9907 246.9907 246.9907\n                       test      chi2 df            p\n1     cake: without batches 184.21085  1 5.835514e-42\n2 cake: without interaction  10.53038 10 3.952549e-01\n3 cake: without temperature  96.63651 15 5.642290e-14\n4      cake: without recipe  11.06037 12 5.237523e-01\n    R_holds \n1719.051865 \n                                   term   estimate    error           t\n(Intercept)           cake: (Intercept) 33.1222222 1.736833 19.07046598\nrecipeB                   cake: recipeB -1.4777778 2.456253 -0.60163899\nrecipeC                   cake: recipeC -1.5222222 2.456253 -0.61973339\ntemperature.L                  cake: t1  6.4303299 1.168215  5.50440553\ntemperature.Q                  cake: t2 -0.7128451 1.168215 -0.61020019\ntemperature.C                  cake: t3 -2.3255107 1.168215 -1.99065275\ntemperature^4                  cake: t4 -3.3512850 1.168215 -2.86872243\ntemperature^5                  cake: t5 -0.1511858 1.168215 -0.12941605\nrecipeB:temperature.L  cake: recipeB:t1  0.4541869 1.652106  0.27491393\nrecipeC:temperature.L  cake: recipeC:t1  0.0876501 1.652106  0.05305357\nrecipeB:temperature.Q  cake: recipeB:t2 -0.2327657 1.652106 -0.14089035\nrecipeC:temperature.Q  cake: recipeC:t2  1.2147463 1.652106  0.73527151\nrecipeB:temperature.C  cake: recipeB:t3  2.6932197 1.652106  1.63017393\nrecipeC:temperature.C  cake: recipeC:t3  2.6385602 1.652106  1.59708922\nrecipeB:temperature^4  cake: recipeB:t4  3.0237158 1.652106  1.83021932\nrecipeC:temperature^4  cake: recipeC:t4  3.1371051 1.652106  1.89885255\nrecipeB:temperature^5  cake: recipeB:t5 -0.6635376 1.652106 -0.40163146\nrecipeC:temperature^5  cake: recipeC:t5 -1.6252472 1.652106 -0.98374289\nLinear mixed model fit by REML ['lmerMod']\nFormula: length ~ depth + (1 | slice:cat) + (1 | cat)\n   Data: fibres\nControl: patient\n\nREML criterion at convergence: 3757.1\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.70410 -0.62122  0.07591  0.60731  2.49624 \n\nRandom effects:\n Groups    Name        Variance Std.Dev.\n slice:cat (Intercept)  12930   113.7   \n cat       (Intercept) 133476   365.3   \n Residual               21158   145.5   \nNumber of obs: 287, groups:  slice:cat, 46; cat, 6\n\nFixed effects:\n             Estimate Std. Error t value\n(Intercept) 5173.1637   155.4459  33.280\ndepth          1.7200     0.2158   7.972\n\nCorrelation of Fixed Effects:\n      (Intr)\ndepth -0.254\nLinear mixed model fit by REML ['lmerMod']\nFormula: length ~ depth + (1 | slice:cat) + (1 + depth | cat)\n   Data: fibres\nControl: patient\n\nREML criterion at convergence: 3747.8\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.63473 -0.62676  0.05453  0.55426  2.48614 \n\nRandom effects:\n Groups    Name        Variance  Std.Dev. Corr \n slice:cat (Intercept) 7.542e+03  86.8437      \n cat       (Intercept) 1.148e+05 338.7716      \n           depth       5.939e-01   0.7706 0.01 \n Residual              2.115e+04 145.4371      \nNumber of obs: 287, groups:  slice:cat, 46; cat, 6\n\nFixed effects:\n             Estimate Std. Error t value\n(Intercept) 5184.1301   143.4032  36.151\ndepth          1.7006     0.3653   4.655\n\nCorrelation of Fixed Effects:\n      (Intr)\ndepth -0.111\n       usual      patient \n1834.1323347 1834.1323340",
+      "tables": "3444038c9498b90f"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "c0c047be769f900c",
+      "seconds": 3.3,
+      "output": "hospital     1\ntreatment    2\ndtype: int64 6\n             Mixed Linear Model Regression Results\n===============================================================\nModel:                MixedLM   Dependent Variable:   outcome  \nNo. Observations:     300       Method:               REML     \nNo. Groups:           5         Scale:                26.3425  \nMin. group size:      60        Log-Likelihood:       -924.2725\nMax. group size:      60        Converged:            Yes      \nMean group size:      60.0                                     \n---------------------------------------------------------------\n                     Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n---------------------------------------------------------------\nIntercept            26.615    0.530 50.229 0.000 25.577 27.654\ntreatment[T.surgery]  6.240    0.593 10.528 0.000  5.078  7.401\nhospital Var          0.169    0.140                           \ndoctor Var            2.142    0.275                           \n===============================================================\n\nstatsmodels has no random slope with a correlation at the second level; see the R program\n         Mixed Linear Model Regression Results\n=======================================================\nModel:            MixedLM Dependent Variable: strength \nNo. Observations: 60      Method:             REML     \nNo. Groups:       10      Scale:              0.6780   \nMin. group size:  6       Log-Likelihood:     -123.4954\nMax. group size:  6       Converged:          Yes      \nMean group size:  6.0                                  \n-------------------------------------------------------\n             Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n-------------------------------------------------------\nIntercept    60.053    0.677 88.722 0.000 58.727 61.380\nbatch Var     1.657    2.900                           \ncask Var      8.434    4.350                           \n=======================================================\n\n         Mixed Linear Model Regression Results\n=======================================================\nModel:            MixedLM Dependent Variable: strength \nNo. Observations: 60      Method:             REML     \nNo. Groups:       1       Scale:              7.3060   \nMin. group size:  60      Log-Likelihood:     -150.7355\nMax. group size:  60      Converged:          Yes      \nMean group size:  60.0                                 \n-------------------------------------------------------\n             Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n-------------------------------------------------------\nIntercept    60.053    0.713 84.282 0.000 58.657 61.450\nbatch Var     3.364    0.871                           \ncask Var      0.149    0.194                           \n=======================================================\n\n                        test        chi2  df             p\n0      cake: without batches  184.210846   1  5.835514e-42\n1  cake: without interaction   10.530383  10  3.952549e-01\n2  cake: without temperature   96.636505  15  5.642290e-14\n3       cake: without recipe   11.060369  12  5.237523e-01\n          Mixed Linear Model Regression Results\n=========================================================\nModel:              MixedLM Dependent Variable: angle    \nNo. Observations:   270     Method:             REML     \nNo. Groups:         45      Scale:              20.4709  \nMin. group size:    6       Log-Likelihood:     -819.3107\nMax. group size:    6       Converged:          Yes      \nMean group size:    6.0                                  \n---------------------------------------------------------\n               Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n---------------------------------------------------------\nIntercept      33.122    1.737 19.071 0.000 29.718 36.526\nrecipe[T.B]    -1.478    2.456 -0.602 0.547 -6.292  3.336\nrecipe[T.C]    -1.522    2.456 -0.620 0.535 -6.336  3.292\nt1              6.430    1.168  5.504 0.000  4.141  8.720\nrecipe[T.B]:t1  0.454    1.652  0.275 0.783 -2.784  3.692\nrecipe[T.C]:t1  0.088    1.652  0.053 0.958 -3.150  3.326\nt2             -0.713    1.168 -0.610 0.542 -3.003  1.577\nrecipe[T.B]:t2 -0.233    1.652 -0.141 0.888 -3.471  3.005\nrecipe[T.C]:t2  1.215    1.652  0.735 0.462 -2.023  4.453\nt3             -2.326    1.168 -1.991 0.047 -4.615 -0.036\nrecipe[T.B]:t3  2.693    1.652  1.630 0.103 -0.545  5.931\nrecipe[T.C]:t3  2.639    1.652  1.597 0.110 -0.600  5.877\nt4             -3.351    1.168 -2.869 0.004 -5.641 -1.062\nrecipe[T.B]:t4  3.024    1.652  1.830 0.067 -0.214  6.262\nrecipe[T.C]:t4  3.137    1.652  1.899 0.058 -0.101  6.375\nt5             -0.151    1.168 -0.129 0.897 -2.441  2.138\nrecipe[T.B]:t5 -0.664    1.652 -0.402 0.688 -3.902  2.575\nrecipe[T.C]:t5 -1.625    1.652 -0.984 0.325 -4.863  1.613\nbatch Var      41.837    2.391                           \n=========================================================\n\n           Mixed Linear Model Regression Results\n============================================================\nModel:              MixedLM  Dependent Variable:  length    \nNo. Observations:   287      Method:              REML      \nNo. Groups:         6        Scale:               21158.1758\nMin. group size:    43       Log-Likelihood:      -1878.5406\nMax. group size:    55       Converged:           Yes       \nMean group size:    47.8                                    \n------------------------------------------------------------\n            Coef.    Std.Err.   z    P>|z|  [0.025   0.975] \n------------------------------------------------------------\nIntercept   5173.164  155.453 33.278 0.000 4868.481 5477.846\ndepth          1.720    0.216  7.966 0.000    1.297    2.143\ncat Var   133479.066  595.892                               \nslice Var  12929.712   27.573                               \n============================================================\n\ncriterion of the hospital model: 1848.5450244, AIC of the cake model: 1719.051865",
+      "tables": "7bd3a27185930606"
+    }
+  },
+  "comparisons": {
+    "lme4": [
+      {
+        "table": "groups.csv",
+        "column": "levels",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 8.563644901855824e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 5.378280864664214e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 5.37828092046191e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 5.264977240218624e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 2.6324889485133645e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_fixed.csv",
+        "column": "estimate",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 9.244341511664527e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_fixed.csv",
+        "column": "error",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.7114069286218536e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_fixed.csv",
+        "column": "t",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.711406926143164e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_spread.csv",
+        "column": "variance",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 0.0000011564898437968951,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_spread.csv",
+        "column": "sd",
+        "rows": 13,
+        "same": 13,
+        "share": 1,
+        "typical": 5.78245089767691e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 5.365988181420909e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 4.353139709016458e-12,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "groups.csv",
+        "column": "levels",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 2.957965429729539e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 8.127945153014226e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 24,
+        "same": 24,
+        "share": 1,
+        "typical": 8.127945156034093e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 0.000003333627648848291,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 14,
+        "same": 14,
+        "share": 1,
+        "typical": 0.0000016668152135218167,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 7.254746429623497e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 3.8222201097219366e-10,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "health.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/health.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-health.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-health.svg"
+      }
+    },
+    "pastes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pastes.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-pastes.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-pastes.svg"
+      }
+    },
+    "cake.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cake.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-cake.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-cake.svg"
+      }
+    },
+    "fibres.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/fibres.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-fibres.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-fibres.svg"
+      }
+    },
+    "slopes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/slopes.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-slopes.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "b5341fadd5cda734"
+  },
+  "problems": []
+}

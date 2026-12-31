@@ -1,0 +1,13 @@
+let fields = read_csv("data/irrigation.csv")
+
+# 1. Which of the three columns can be a random effect, with at least five levels that stand for many others?
+let many = ["field", "irrigation", "variety"] |> filter(|c| len(unique(fields[c])) >= 5) |> collect()
+println(f"1. {join(many, ", ")}")
+
+# 2. Each field were cut into 10 plots, not 2. How many independent rows would the 80 be worth?
+let v = lmer("yield ~ irrigation * variety + (1 | field)", fields).variance_components["variance"]
+let alike = v[0] / (v[0] + v[1])
+println(f"2. {80 / (1 + 9 * alike):.1f}")
+
+# 3. How much would the rows be worth if fields did not differ at all?
+println(f"3. {80 / (1 + 9 * 0):.0f}")

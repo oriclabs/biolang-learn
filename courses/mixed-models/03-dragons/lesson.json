@@ -1,0 +1,268 @@
+{
+  "schema": 3,
+  "id": "mixed-models-dragons",
+  "type": "lesson",
+  "title": "From a question to a model",
+  "summary": "Fields, dragons and solutes: how a formula follows from the design of an experiment, what a singular fit says, and why two programs can differ in the last digits.",
+  "category": "Statistics",
+  "tags": [
+    "Mixed models",
+    "Model formula",
+    "Singular fit"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "The lesson A line for each person"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "mixed-models",
+    "title": "Mixed models, with every number checked",
+    "order": 3
+  },
+  "source": {
+    "title": "Mixed effects models: Fitting mixed models (irrigation, solutions and dragons)",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-mixed-effects-models/materials/05-fitting-mixed-models.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/irrigation.csv",
+      "title": "Yield of two varieties on eight fields",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/irrigation.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/irrigation.csv",
+      "bytes": 253,
+      "sha256": "05c1add9266cc8b839414cfbfd338436c3b4f46910661e5ddbf4c77d77333719"
+    },
+    {
+      "path": "data/dragons.csv",
+      "title": "Wingspan, scales and intelligence of 200 dragons",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/dragons.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/dragons.csv",
+      "bytes": 4427,
+      "sha256": "2ef19e504abf329e8fc5f5260052650cbe5a257bbe13153da51369484f5256d0"
+    },
+    {
+      "path": "data/solutions.csv",
+      "title": "How well three solutes dissolve",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/solutions.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/solutions.csv",
+      "bytes": 2059,
+      "sha256": "2dd9dc50264aeae1e5b28be3c65a5ee3d186191f4f304188cc354b694d0c051e"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "lme4",
+      "name": "R",
+      "tool": "lme4, lmerTest and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the lme4 package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "close.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "everything_fixed.csv",
+        "everything_spread.csv",
+        "close.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Fixed effects with an interaction",
+        "y ~ a * b",
+        "y ~ a * b",
+        "y ~ a * b"
+      ],
+      [
+        "A slope for each group",
+        "(1 + x | group)",
+        "(1 + x | group)",
+        "re_formula=\"1 + x\""
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "fixed.csv",
+      "rows": "effects",
+      "what": "Fixed effects",
+      "columns": [
+        "estimate",
+        "error",
+        "t"
+      ]
+    },
+    {
+      "file": "spread.csv",
+      "rows": "variances",
+      "what": "How much the groups differ",
+      "columns": [
+        "variance",
+        "sd"
+      ]
+    },
+    {
+      "file": "fits.csv",
+      "rows": "models",
+      "what": "The models as a whole",
+      "columns": [
+        "n",
+        "criterion"
+      ]
+    },
+    {
+      "file": "everything_fixed.csv",
+      "rows": "effects",
+      "what": "Everything random: fixed effects",
+      "columns": [
+        "estimate",
+        "error",
+        "t"
+      ]
+    },
+    {
+      "file": "everything_spread.csv",
+      "rows": "variances",
+      "what": "Everything random: how much the ranges differ",
+      "columns": [
+        "variance",
+        "sd"
+      ]
+    },
+    {
+      "file": "close.csv",
+      "rows": "close",
+      "what": "Printed numbers of a fit that stopped a little early",
+      "columns": [
+        "computed",
+        "printed",
+        "percent"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "harvest.svg",
+      "what": "Harvests, observed and expected",
+      "step": "Which fields and varieties were there?",
+      "references": {
+        "lme4": "harvest.svg",
+        "pandas-statsmodels": "harvest.svg"
+      }
+    },
+    {
+      "file": "dragons.svg",
+      "what": "Wingspan and intelligence",
+      "step": "Do dragons with long wings know more?",
+      "references": {
+        "lme4": "dragons.svg",
+        "pandas-statsmodels": "dragons.svg"
+      }
+    },
+    {
+      "file": "mountains.svg",
+      "what": "The same, a panel for each range",
+      "step": "Do dragons with long wings know more?",
+      "references": {
+        "lme4": "mountains.svg",
+        "pandas-statsmodels": "mountains.svg"
+      }
+    },
+    {
+      "file": "lines.svg",
+      "what": "The lines of the model",
+      "step": "What do its lines look like?",
+      "references": {
+        "lme4": "lines.svg",
+        "pandas-statsmodels": "lines.svg"
+      }
+    },
+    {
+      "file": "solutions.svg",
+      "what": "Three solutes in several solvents",
+      "step": "What if the group is only there to be counted?",
+      "references": {
+        "lme4": "solutions.svg",
+        "pandas-statsmodels": "solutions.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "term": "Term",
+    "estimate": "Coefficient",
+    "error": "Standard error",
+    "t": "t",
+    "variance": "Variance",
+    "sd": "Standard deviation",
+    "model": "Model",
+    "n": "Number",
+    "criterion": "REML criterion",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "percent": "Difference in percent",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "9.5 points",
+      "D, with 1.75 points for each unit",
+      "3 variances and 3 correlations, and the variance that is left"
+    ]
+  }
+}

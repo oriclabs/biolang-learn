@@ -1,0 +1,13 @@
+# 1. In the sleep study of lesson 2, is the correlation between heights and slopes needed?
+let sleep = read_csv("data/sleepstudy.csv") |> mutate("Subject", |r| str(r.Subject))
+let joined = lmer("Reaction ~ Days + (1 + Days | Subject)", sleep)
+let without = lmer("Reaction ~ Days + (1 + Days || Subject)", sleep)
+println(f"1. no: p = {pchisq(without.reml_criterion - joined.reml_criterion, 1, {tail: "upper"}):.2f}")
+
+# 2. Count the weeks from the middle of the training, week 5.5. What does the correlation become?
+let planks = read_csv("data/planking.csv") |> mutate("subject", |r| f"s{r.subject}") |> mutate("centred", |r| r.week - 5.5)
+let m = lmer("plank_time ~ centred + (1 + centred | subject)", planks)
+println(f"2. {m.correlations["correlation"][0]:.2f}")
+
+# 3. How many variances and correlations does a model with four random effects for one group have?
+println(f"3. 4 variances and {4 * 3 / 2:.0f} correlations")

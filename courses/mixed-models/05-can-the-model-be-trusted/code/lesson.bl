@@ -1,0 +1,122 @@
+# Can the model be trusted? Checking its assumptions.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# The pictures that tell whether a mixed model may be trusted.
+let points_of = |values| {
+    let q = normal_qq_data(values)
+    {points: table({x: q.data["theoretical"], y: q.data["sample"]}), intercept: q.line_intercept, slope: q.line_slope}
+}
+let panel = |points, title, xlabel, ylabel, layers| layered_plot(points, {x: "x", y: "y", title: title, xlabel: xlabel, ylabel: ylabel, layers: layers, format: "spec"})
+let smooth = |x, y| {
+    let l = lowess(x, y)
+    {geom: "line", data: table({x: l.x, y: l.y}), color: "#2a78d6"}
+}
+let qq_panel = |values, title| {
+    let q = points_of(values)
+    panel(q.points, title, "normal quantiles", "ours", [{geom: "abline", intercept: q.intercept, slope: q.slope, color: "#2a78d6"}, {geom: "point"}])
+}
+let diagnose = |m, file| {
+    let scaled = m.residuals |> map(|r| r / m.sigma) |> collect()
+    let root = scaled |> map(|r| sqrt(abs(r))) |> collect()
+    save_svg(plot_grid([
+        panel(table({x: m.fitted, y: m.residuals}), "Is a line right?", "fitted", "residual", [{geom: "point"}, {geom: "hline", yintercept: 0, linetype: "dashed"}, smooth(m.fitted, m.residuals)]),
+        panel(table({x: m.fitted, y: root}), "Is the scatter even?", "fitted", "root of |scaled residual|", [{geom: "point"}, smooth(m.fitted, root)]),
+        qq_panel(scaled, "Normal residuals?")
+    ], {columns: 3, width: 780, height: 280, panel_labels: ["", "", ""]}), file)
+    scaled
+}
+# The measurements (thick) beside 30 sets that the model makes up (thin).
+let imitations = |m, observed, groups, xlabel, file| {
+    let sets = range(0, 30) |> flat_map(|s| groups(m) |> map(|v| {set: s, value: v}) |> collect()) |> table()
+    draw(sets, {x: "value", xlabel: xlabel, ylabel: "density", layers: [{geom: "density", group: "set", color: "#9ec5f4"}, {geom: "density", data: table({value: observed}), color: "#0b6b3a", linewidth: 3}]}, file)
+}
+let five = |what, scaled| {model: what, min: min(scaled), q1: quantile(scaled, 0.25), median: median(scaled), q3: quantile(scaled, 0.75), max: max(scaled)}
+let shape = |what, values| {
+    let s = shapiro_wilk(values)
+    {what: what, W: s.statistic, p: s.p_value}
+}
+
+# Do the residuals look like noise?
+let sleep = read_csv("data/sleepstudy.csv") |> mutate("Subject", |r| str(r.Subject))
+let model = lmer("Reaction ~ Days + (1 + Days | Subject)", sleep)
+let scaled = diagnose(model, "sleep.svg")
+let odd = sleep |> mutate("scaled", scaled) |> filter(|r| abs(r.scaled) > 3)
+println(odd)
+
+# Are the people normal, too?
+let persons = model.random_effects.Subject
+save_svg(plot_grid([qq_panel(persons["(Intercept)"], "Heights of the persons"), qq_panel(persons["Days"], "Slopes of the persons")], {columns: 2, width: 560, height: 280, panel_labels: ["", ""]}), "persons.svg")
+let shapes = [shape("sleep: residuals", scaled), shape("sleep: heights of the persons", persons["(Intercept)"]), shape("sleep: slopes of the persons", persons["Days"])]
+println(table(shapes))
+
+# Could the model have made this data?
+set_seed(3)
+let base = sleep["Days"] |> map(|d| model.coefficients[0] + model.coefficients[1] * d) |> collect()
+let sds = model.variance_components["sd"]
+let r = model.correlations["correlation"][0]
+let made = |m| range(0, 18) |> flat_map(|p| {
+    let u = rnorm(1)[0]
+    let v = r * u + sqrt(1 - r * r) * rnorm(1)[0]
+    rnorm(10) |> enumerate() |> map(|e| base[10 * p + e[0]] + u * sds[0] + v * sds[1] * sleep["Days"][10 * p + e[0]] + e[1] * sds[2]) |> collect()
+}) |> collect()
+imitations(model, sleep["Reaction"], made, "Reaction", "imitations.svg")
+
+# Does one person decide the result?
+let left_out = persons["level"] |> map(|p| {
+    let m = lmer("Reaction ~ Days + (1 + Days | Subject)", sleep |> filter(|r| r.Subject != p))
+    {person: p, slope: m.coefficients[1], error: m.standard_errors[1], sd: m.sigma}
+}) |> collect() |> table()
+println(left_out |> arrange("slope"))
+draw(left_out, {x: "person", y: "slope", xlabel: "without this person", ylabel: "ms a day", width: 640, layers: [{geom: "hline", yintercept: model.coefficients[1], color: "#2a78d6"}, {geom: "point", size: 3}]}, "left-out.svg")
+
+# How do the dragons do?
+let dragons = read_csv("data/dragons.csv")
+let added = lmer("intelligence ~ wingspan + scales + (1 + wingspan | mountain)", dragons)
+let of_dragons = diagnose(added, "dragons.svg")
+
+# What does a bad fit look like?
+let plants = read_csv("data/Arabidopsis.csv") |> mutate("fruits", |r| r["total.fruits"]) |> mutate("gen", |r| f"g{r.gen}") |> mutate("rack", |r| f"r{r.rack}") |> mutate("nutrient", |r| f"n{r.nutrient}")
+let crowded = lmer("fruits ~ nutrient + rack + status + amd + reg + (1 | popu) + (1 | gen)", plants)
+println(crowded.warnings)
+let of_plants = diagnose(crowded, "plants.svg")
+let below = crowded.fitted |> filter(|v| v < 0) |> count()
+let none = plants["fruits"] |> filter(|v| v == 0) |> count()
+println(f"{none} of {nrow(plants)} plants have no fruit, and for {below} plants the model expects less than none")
+let shapes = shapes + [shape("dragons: residuals", of_dragons), shape("plants: residuals", of_plants)]
+let only_heights = lmer("Reaction ~ Days + (1 | Subject)", sleep)
+let only_slopes = lmer("Reaction ~ Days + (0 + Days | Subject)", sleep)
+let fives = [five("sleep: heights and slopes", scaled), five("sleep: heights", only_heights.residuals |> map(|r| r / only_heights.sigma) |> collect()), five("sleep: slopes", only_slopes.residuals |> map(|r| r / only_slopes.sigma) |> collect()), five("dragons", of_dragons), five("plants", of_plants)]
+println(table(fives))
+write_csv(table(shapes), "shapes.csv")
+write_csv(table(fives), "residuals.csv")
+write_csv(left_out, "left_out.csv")
+write_csv(table([{what: "plants without fruit", value: none}, {what: "plants expected to have less than none", value: below}]), "summary.csv")
+
+# Are these the numbers of the course?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["heights and slopes: smallest", fives[0].min, "-3.9536"],
+    ["heights and slopes: first quartile", fives[0].q1, "-0.4634"],
+    ["heights and slopes: median", fives[0].median, "0.0231"],
+    ["heights and slopes: third quartile", fives[0].q3, "0.4634"],
+    ["heights and slopes: largest", fives[0].max, "5.1793"],
+    ["heights: smallest", fives[1].min, "-3.2257"],
+    ["heights: first quartile", fives[1].q1, "-0.5529"],
+    ["heights: median", fives[1].median, "0.0109"],
+    ["heights: third quartile", fives[1].q3, "0.5188"],
+    ["heights: largest", fives[1].max, "4.2506"],
+    ["slopes: smallest", fives[2].min, "-3.5104"],
+    ["slopes: first quartile", fives[2].q1, "-0.5588"],
+    ["slopes: median", fives[2].median, "0.0541"],
+    ["slopes: third quartile", fives[2].q3, "0.6244"],
+    ["slopes: largest", fives[2].max, "4.6022"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the course")

@@ -1,0 +1,333 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "8849c62d2785789f",
+      "seconds": 0.1,
+      "output": "Table: 3 rows x 4 cols\n Reaction | Days  | Subject | scaled            \n <dbl>    | <int> | <str>   | <dbl>             \n ---------+-------+---------+-------------------\n 290.1486 | 7     | 308     | -3.953563564827734\n 454.1619 | 6     | 332     | 5.1792562398690425\n 253.8644 | 9     | 332     | -3.842488637880138\n\nTable: 3 rows x 3 cols\n what                          | W                  | p                 \n <str>                         | <dbl>              | <dbl>             \n ------------------------------+--------------------+-------------------\n sleep: residuals              | 0.9014604763077814 | 1.408e-9          \n sleep: heights of the persons | 0.9501734625574808 | 0.4277443521214031\n sleep: slopes of the persons  | 0.9758941252606619 | 0.898176549931949 \n\nTable: 18 rows x 4 cols\n person | slope              | error              | sd                \n <str>  | <dbl>              | <dbl>              | <dbl>             \n -------+--------------------+--------------------+-------------------\n 308    | 9.802732049911135  | 1.4803066973743977 | 23.64696436326316 \n 350    | 9.935713547237624  | 1.5395634652999974 | 25.662404140926476\n 337    | 9.963833725489975  | 1.5501605308724267 | 26.034555676485184\n 370    | 10.020882139037045 | 1.5696991831054177 | 25.67587073096124 \n 352    | 10.284976363635927 | 1.6281137197884668 | 25.596108014899045\n 349    | 10.289247914438187 | 1.6286459827761415 | 26.113526460591984\n 334    | 10.362235650623488 | 1.6357654881561985 | 25.857498986180328\n 369    | 10.415472834224243 | 1.6386347057792068 | 26.052304688120934\n 372    | 10.418416114081207 | 1.6387372374664546 | 26.191163121089993\n 332    | 10.520257611406906 | 1.6385929667049548 | 21.80202814429628 \n 371    | 10.542511907307977 | 1.6376137436884604 | 25.622053893273144\n 333    | 10.545241283421689 | 1.6374714479065102 | 26.159821096695566\n 351    | 10.704567629233035 | 1.6201253211939415 | 25.748820386729697\n 310    | 10.723308734402584 | 1.616912049959825  | 26.163680790665772\n 331    | 10.773242852050068 | 1.6071193818101674 | 25.713335628220204\n 330    | 10.906063208555308 | 1.5721179062047708 | 25.77255256641089 \n 309    | 10.94996245989308  | 1.5575774508498432 | 26.24564737306106 \n 335    | 11.252481247771886 | 1.4122844681265678 | 26.18849973752025 \n\n[The fit is singular: a variance is estimated as zero, or a correlation as ±1 (lme4's isSingular()). The random effects may be more than the data support; consider simplifying them.]\n126 of 625 plants have no fruit, and for 68 plants the model expects less than none\nTable: 5 rows x 6 cols\n model                     | min                 | q1                  | median                | q3                 | max               \n <str>                     | <dbl>               | <dbl>               | <dbl>                 | <dbl>              | <dbl>             \n --------------------------+---------------------+---------------------+-----------------------+--------------------+-------------------\n sleep: heights and slopes | -3.953563564827734  | -0.4633998374958917 | 0.02311712517807451   | 0.4633988850255897 | 5.1792562398690425\n sleep: heights            | -3.225670784523202  | -0.5528788320035848 | 0.010852074427098722  | 0.5187971315011177 | 4.250616268115452 \n sleep: slopes             | -3.5103807721090816 | -0.5588368096088595 | 0.054061460744256225  | 0.6243532158460912 | 4.602183766441245 \n dragons                   | -2.6543328402342428 | -0.6433856168590584 | -0.005538044097370439 | 0.7218001448626578 | 2.597287504068002 \n plants                    | -2.2405579485245193 | -0.6074859480555471 | -0.1574707526007062   | 0.4027522768203599 | 5.239009970477227 \n\nTable: 15 rows x 4 cols\n number                             | computed             | printed | agrees\n <str>                              | <dbl>                | <str>   | <bool>\n -----------------------------------+----------------------+---------+-------\n heights and slopes: smallest       | -3.953563564827734   | -3.9536 | true  \n heights and slopes: first quartile | -0.4633998374958917  | -0.4634 | true  \n heights and slopes: median         | 0.02311712517807451  | 0.0231  | true  \n heights and slopes: third quartile | 0.4633988850255897   | 0.4634  | true  \n heights and slopes: largest        | 5.1792562398690425   | 5.1793  | true  \n heights: smallest                  | -3.225670784523202   | -3.2257 | true  \n heights: first quartile            | -0.5528788320035848  | -0.5529 | true  \n heights: median                    | 0.010852074427098722 | 0.0109  | true  \n heights: third quartile            | 0.5187971315011177   | 0.5188  | true  \n heights: largest                   | 4.250616268115452    | 4.2506  | true  \n slopes: smallest                   | -3.5103807721090816  | -3.5104 | true  \n slopes: first quartile             | -0.5588368096088595  | -0.5588 | true  \n slopes: median                     | 0.054061460744256225 | 0.0541  | true  \n slopes: third quartile             | 0.6243532158460912   | 0.6244  | true  \n slopes: largest                    | 4.602183766441245    | 4.6022  | true  \n\n15 of 15 as printed in the course",
+      "tables": "b8fdf27cad6a5ccc"
+    },
+    "lme4": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.6",
+      "system": "win32 x64",
+      "inputs": "b8cf19083615d858",
+      "seconds": 3.2,
+      "output": "Reaction Days Subject\n8  290.1486    7     308\n57 454.1619    6     332\n60 253.8644    9     332\n                           what         W            p\n1              sleep: residuals 0.9014605 1.407564e-09\n2 sleep: heights of the persons 0.9501735 4.277448e-01\n3  sleep: slopes of the persons 0.9758941 8.981764e-01\n       person     slope    error       sd\nDays      308  9.802732 1.480308 23.64696\nDays1     309 10.949962 1.557578 26.24565\nDays2     310 10.723309 1.616913 26.16368\nDays3     330 10.906063 1.572118 25.77255\nDays4     331 10.773243 1.607120 25.71333\nDays5     332 10.520258 1.638594 21.80203\nDays6     333 10.545241 1.637470 26.15982\nDays7     334 10.362236 1.635766 25.85750\nDays8     335 11.252481 1.412285 26.18850\nDays9     337  9.963834 1.550162 26.03455\nDays10    349 10.289248 1.628646 26.11353\nDays11    350  9.935714 1.539564 25.66240\nDays12    351 10.704568 1.620125 25.74882\nDays13    352 10.284976 1.628114 25.59611\nDays14    369 10.415473 1.638636 26.05230\nDays15    370 10.020882 1.569701 25.67587\nDays16    371 10.542512 1.637615 25.62205\nDays17    372 10.418416 1.638737 26.19116\n                      model       min         q1      median        q3      max\n1 sleep: heights and slopes -3.953564 -0.4633996  0.02311714 0.4633990 5.179256\n2            sleep: heights -3.225671 -0.5528788  0.01085210 0.5187971 4.250616\n3             sleep: slopes -3.510381 -0.5588368  0.05406145 0.6243532 4.602184\n4                   dragons -2.654330 -0.6433828 -0.00553702 0.7217990 2.597287\n5                    plants -2.240558 -0.6074860 -0.15747069 0.4027522 5.239010",
+      "tables": "80be49170594aca1"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "91014625e4112f28",
+      "seconds": 4.7,
+      "output": "Reaction  Days  Subject\n7   290.1486     7      308\n56  454.1619     6      332\n59  253.8644     9      332\n                            what         W             p\n0               sleep: residuals  0.901460  1.407545e-09\n1  sleep: heights of the persons  0.950174  4.277452e-01\n2   sleep: slopes of the persons  0.975894  8.981780e-01\n    person      slope     error         sd\n0      308   9.802732  1.480289  23.647044\n1      309  10.949962  1.557574  26.245637\n2      310  10.723309  1.616902  26.163654\n3      330  10.906063  1.572116  25.772556\n4      331  10.773243  1.607138  25.713290\n5      332  10.520258  1.638597  21.801999\n6      333  10.545241  1.637471  26.159811\n7      334  10.362236  1.635766  25.857499\n8      335  11.252481  1.412287  26.188501\n9      337   9.963834  1.550169  26.034537\n10     349  10.289248  1.628646  26.113527\n11     350   9.935714  1.539563  25.662408\n12     351  10.704568  1.620125  25.748814\n13     352  10.284976  1.628109  25.596129\n14     369  10.415473  1.638635  26.052300\n15     370  10.020882  1.569698  25.675872\n16     371  10.542512  1.637607  25.622065\n17     372  10.418416  1.638737  26.191154\n                       model       min        q1    median        q3       max\n0  sleep: heights and slopes -3.953565 -0.463398  0.023118  0.463401  5.179259\n1             sleep: heights -3.225670 -0.552879  0.010852  0.518797  4.250616\n2              sleep: slopes -3.510376 -0.558837  0.054062  0.624353  4.602180\n3                    dragons -2.654322 -0.643376 -0.005535  0.721800  2.597290\n4                     plants -2.240558 -0.607486 -0.157470  0.402752  5.239010",
+      "tables": "12897192c5cdfd03"
+    }
+  },
+  "comparisons": {
+    "lme4": [
+      {
+        "table": "residuals.csv",
+        "column": "min",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 4.498989967878943e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "q1",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 8.932662753813791e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "median",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 6.224638757474597e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "q3",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 1.1400364824559887e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "max",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 3.833329078908067e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "W",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 9.332732562539472e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "p",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0.0000010484738336718604,
+        "state": "MATCH"
+      },
+      {
+        "table": "left_out.csv",
+        "column": "slope",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 2.8132767523548012e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "left_out.csv",
+        "column": "error",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 4.680719750450902e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "left_out.csv",
+        "column": "sd",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 5.256136829077457e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "value",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "residuals.csv",
+        "column": "min",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 4.538170812424854e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "q1",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 6.562250162690296e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "median",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0.000020917409299923865,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "q3",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 6.640240197451311e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "residuals.csv",
+        "column": "max",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 4.42364085703318e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "W",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 9.781829319482326e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "shapes.csv",
+        "column": "p",
+        "rows": 5,
+        "same": 5,
+        "share": 1,
+        "typical": 0.000004578194347258,
+        "state": "MATCH"
+      },
+      {
+        "table": "left_out.csv",
+        "column": "slope",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 3.824828523687261e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "left_out.csv",
+        "column": "error",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 0.000001940479300842558,
+        "state": "MATCH"
+      },
+      {
+        "table": "left_out.csv",
+        "column": "sd",
+        "rows": 18,
+        "same": 18,
+        "share": 1,
+        "typical": 3.818262185596644e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "summary.csv",
+        "column": "value",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "sleep.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sleep.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-sleep.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-sleep.svg"
+      }
+    },
+    "persons.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/persons.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-persons.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-persons.svg"
+      }
+    },
+    "imitations.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/imitations.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-imitations.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-imitations.svg"
+      }
+    },
+    "left-out.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/left-out.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-left-out.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-left-out.svg"
+      }
+    },
+    "dragons.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dragons.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-dragons.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-dragons.svg"
+      }
+    },
+    "plants.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/plants.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-plants.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-plants.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "a058919e1e2b2b0f"
+  },
+  "problems": []
+}

@@ -1,0 +1,194 @@
+{
+  "schema": 3,
+  "id": "mixed-models-rows-that-belong-together",
+  "type": "lesson",
+  "title": "Rows that belong together",
+  "summary": "Sixteen harvests from eight fields: why the number of rows is not the sample size, how often a test is wrong when it counts too many, and what fixed and random effects are.",
+  "category": "Statistics",
+  "tags": [
+    "Mixed models",
+    "Pseudoreplication",
+    "Random effects"
+  ],
+  "level": "Intermediate",
+  "minutes": 35,
+  "needs": [
+    "The Core statistics lessons, or knowing what an analysis of variance is"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "mixed-models",
+    "title": "Mixed models, with every number checked",
+    "order": 1
+  },
+  "source": {
+    "title": "Mixed effects models: Independence and pseudoreplication; Random effects",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-mixed-effects-models/materials/03-independence-pseudoreplication.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/irrigation.csv",
+      "title": "Yield of two varieties on eight fields",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/irrigation.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/irrigation.csv",
+      "bytes": 253,
+      "sha256": "05c1add9266cc8b839414cfbfd338436c3b4f46910661e5ddbf4c77d77333719"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "lme4",
+      "name": "R",
+      "tool": "lme4, lmerTest and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the lme4 package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Mixed model",
+        "lmer(\"y ~ a * b + (1 | group)\", rows)",
+        "lmer(y ~ a * b + (1 | group), rows)",
+        "mixedlm(\"y ~ a * b\", rows, groups=\"group\").fit()"
+      ],
+      [
+        "Analysis of variance",
+        "anova(\"y ~ a\", rows)",
+        "anova(lm(y ~ a, rows))",
+        "scipy.stats.f_oneway(…)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "levels.csv",
+      "rows": "columns",
+      "what": "How many levels each column has",
+      "columns": [
+        "count"
+      ]
+    },
+    {
+      "file": "tests.csv",
+      "rows": "tests",
+      "what": "Does irrigation matter?",
+      "columns": [
+        "F",
+        "df",
+        "p"
+      ]
+    },
+    {
+      "file": "summary.csv",
+      "rows": "facts",
+      "what": "How alike the rows of a field are",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "fixed.csv",
+      "rows": "effects",
+      "what": "The mixed model, beside the errors of a model that ignores the fields",
+      "columns": [
+        "estimate",
+        "error_rows",
+        "error",
+        "t"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "fields.svg",
+      "what": "The two harvests of each field",
+      "step": "What was measured, and on what?",
+      "references": {
+        "lme4": "fields.svg",
+        "pandas-statsmodels": "fields.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "what": "What",
+    "count": "Levels",
+    "test": "Test",
+    "F": "F",
+    "df": "Degrees of freedom",
+    "p": "p-value",
+    "value": "Value",
+    "term": "Term",
+    "estimate": "Coefficient",
+    "error_rows": "Error, fields ignored",
+    "error": "Standard error",
+    "t": "t",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "field",
+      "8.9",
+      "80"
+    ]
+  }
+}

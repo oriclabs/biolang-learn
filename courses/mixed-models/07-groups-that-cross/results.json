@@ -1,0 +1,323 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "8598b854b25de30c",
+      "seconds": 0.1,
+      "output": "36 words, each seen by 12 to 12 of 12 persons\nTable: 2 rows x 4 cols\n term                          | estimate          | error             | t                \n <str>                         | <dbl>             | <dbl>             | <dbl>            \n ------------------------------+-------------------+-------------------+------------------\n stroop: (Intercept)           | 247.9953703703696 | 4.10672070622844  | 60.38768840409539\n stroop: congruencyincongruent | 58.22222222222331 | 4.860093251082246 | 11.97965125653883\n\nTable: 4 rows x 3 cols\n term                                  | variance           | sd                \n <str>                                 | <dbl>              | <dbl>             \n --------------------------------------+--------------------+-------------------\n stroop: item                          | 42.20449525691606  | 6.49649869213533  \n stroop: subject                       | 140.36154128420367 | 11.847427623083572\n stroop: subject/congruencyincongruent | 159.4054404638216  | 12.62558673740835 \n stroop: Residual                      | 609.9117849378404  | 24.69639214415418 \n\nTable: 1 rows x 5 cols\n group   | effect1     | effect2               | covariance          | correlation        \n <str>   | <str>       | <str>                 | <dbl>               | <dbl>              \n --------+-------------+-----------------------+---------------------+--------------------\n subject | (Intercept) | congruencyincongruent | -102.18982846546825 | -0.6831751110804309\n\nTable: 4 rows x 4 cols\n term              | estimate            | error             | t                  \n <str>             | <dbl>               | <dbl>             | <dbl>              \n ------------------+---------------------+-------------------+--------------------\n wear: (Intercept) | 265.74999999999966  | 7.66825234542623  | 34.65587568443906  \n wear: materialB   | -45.75000000000003  | 5.533985560545529 | -8.26709782659608  \n wear: materialC   | -24.000000000000025 | 5.533985560545528 | -4.3368382041159785\n wear: materialD   | -35.25000000000003  | 5.533985560545529 | -6.369731112295342 \n\nTable: 3 rows x 3 cols\n term           | variance          | sd                \n <str>          | <dbl>             | <dbl>             \n ---------------+-------------------+-------------------\n wear: run      | 66.89580224752578 | 8.178985404530673 \n wear: position | 107.0625815163611 | 10.347104982378458\n wear: Residual | 61.2499923686528  | 7.82623743370036  \n\nthe error of a difference: 5.5, and 10.8 without run and position\nTable: 3 rows x 3 cols\n term                 | variance           | sd                \n <str>                | <dbl>              | <dbl>             \n ---------------------+--------------------+-------------------\n penicillin: plate    | 0.7169080926156225 | 0.8467042533350252\n penicillin: sample   | 3.7309209276516464 | 1.9315591959998655\n penicillin: Residual | 0.3024154576844056 | 0.5499231379787594\n\n83 sentences with a pitch\nTable: 7 rows x 3 cols\n term                                    | variance           | sd                \n <str>                                   | <dbl>              | <dbl>             \n ----------------------------------------+--------------------+-------------------\n everything: sentence                    | 399.01768261279966 | 19.97542696947426 \n everything: sentence/genderM            | 116.04103147736643 | 10.772234284370464\n everything: sentence/contextpol         | 217.23439058616734 | 14.73887345037494 \n everything: sentence/genderM:contextpol | 291.8178829002545  | 17.082677860928435\n everything: subject                     | 597.7041525991931  | 24.447988722984825\n everything: subject/contextpol          | 1.2090534009348541 | 1.0995696435127946\n everything: Residual                    | 548.7891919726031  | 23.426250062112015\n\n[The fit is singular: a variance is estimated as zero, or a correlation as ±1 (lme4's isSingular()). The random effects may be more than the data support; consider simplifying them.]\nTable: 4 rows x 4 cols\n term                      | estimate            | error              | t                  \n <str>                     | <dbl>               | <dbl>              | <dbl>              \n --------------------------+---------------------+--------------------+--------------------\n pitch: (Intercept)        | 260.6857142857154   | 16.347571838540237 | 15.946448613924147 \n pitch: genderM            | -116.19523809523905 | 21.728282302914025 | -5.34764950470364  \n pitch: contextpol         | -27.4000000000001   | 7.791276424564843  | -3.5167536751246047\n pitch: genderM:contextpol | 15.571995125642493  | 11.095368429411382 | 1.4034680528827288 \n\nTable: 3 rows x 3 cols\n term            | variance           | sd                \n <str>           | <dbl>              | <dbl>             \n ----------------+--------------------+-------------------\n pitch: sentence | 218.28785369069215 | 14.774567800470244\n pitch: subject  | 617.121395266722   | 24.8419281712737  \n pitch: Residual | 637.3918774017892  | 25.246621108611528\n\nTable: 3 rows x 4 cols\n test                                     | chi2               | df    | p                    \n <str>                                    | <dbl>              | <int> | <dbl>                \n -----------------------------------------+--------------------+-------+----------------------\n pitch: everything random or heights only | 3.9519637277558104 | 11    | 0.9713011594204307   \n pitch: interaction                       | 1.9963397040106656 | 1     | 0.15767958310293528  \n pitch: context                           | 11.617761379413196 | 1     | 0.0006532497911779749\n\nTable: 10 rows x 4 cols\n number                                   | computed           | printed | percent              \n <str>                                    | <dbl>              | <str>   | <dbl>                \n -----------------------------------------+--------------------+---------+----------------------\n penicillin: sample: variance             | 3.7309209276516464 | 3.7311  | 0.004799451860137971 \n pitch, everything: men: error            | 21.61740878569659  | 21.618  | 0.0027348242363278708\n pitch, everything: both: error           | 12.189215861812116 | 12.191  | 0.014634879730002215 \n pitch, everything: sentence: variance    | 399.01768261279966 | 398.96  | 0.014458244635973116 \n pitch, everything: sentence: standard d~ | 19.97542696947426  | 19.97   | 0.027175610787488758 \n pitch, everything: sentence, men: varia~ | 116.04103147736643 | 116.03  | 0.00950743546188626  \n pitch, everything: sentence, polite: va~ | 217.23439058616734 | 217.26  | 0.011787449982814113 \n pitch, everything: sentence, both: vari~ | 291.8178829002545  | 292.04  | 0.07605708113460619  \n pitch, everything: sentence, both: stan~ | 17.082677860928435 | 17.09   | 0.042844582045442614 \n pitch, everything: person: variance      | 597.7041525991931  | 597.74  | 0.005997156089088129 \n\nthe largest difference is 0.1 percent\nTable: 88 rows x 4 cols\n number                                   | computed            | printed | agrees\n <str>                                    | <dbl>               | <str>   | <bool>\n -----------------------------------------+---------------------+---------+-------\n stroop: intercept                        | 247.9953703703696   | 247.995 | true  \n stroop: intercept: error                 | 4.10672070622844    | 4.107   | true  \n stroop: intercept: t                     | 60.38768840409539   | 60.39   | true  \n stroop: incongruent                      | 58.22222222222331   | 58.222  | true  \n stroop: incongruent: error               | 4.860093251082246   | 4.860   | true  \n stroop: incongruent: t                   | 11.97965125653883   | 11.98   | true  \n stroop: item: variance                   | 42.20449525691606   | 42.2    | true  \n stroop: item: standard deviation         | 6.49649869213533    | 6.496   | true  \n stroop: person: variance                 | 140.36154128420367  | 140.4   | true  \n stroop: person: standard deviation       | 11.847427623083572  | 11.847  | true  \n stroop: person, incongruent: variance    | 159.4054404638216   | 159.4   | true  \n stroop: person, incongruent: standard d~ | 12.62558673740835   | 12.626  | true  \n stroop: residual: variance               | 609.9117849378404   | 609.9   | true  \n stroop: residual: standard deviation     | 24.69639214415418   | 24.696  | true  \n stroop: correlation                      | -0.6831751110804309 | -0.68   | true  \n stroop: criterion                        | 4041.322331266005   | 4041.3  | true  \n wear: material A                         | 265.74999999999966  | 265.750 | true  \n wear: material A: error                  | 7.66825234542623    | 7.668   | true  \n wear: material A: t                      | 34.65587568443906   | 34.656  | true  \n wear: material B                         | -45.75000000000003  | -45.750 | true  \n # 68 more rows\n88 of 88 as printed in the course",
+      "tables": "d737c68bcc2abe16"
+    },
+    "lme4": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.6",
+      "system": "win32 x64",
+      "inputs": "fa067e607ab1016f",
+      "seconds": 2.5,
+      "output": "[1] 12 12\nLinear mixed model fit by REML ['lmerMod']\nFormula: reaction_time ~ congruency + (1 | item) + (1 + congruency | subject)\n   Data: words\nControl: patient\n\nREML criterion at convergence: 4041.3\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-3.4839 -0.6472  0.0008  0.5949  3.2836 \n\nRandom effects:\n Groups   Name                  Variance Std.Dev. Corr  \n item     (Intercept)            42.2     6.496         \n subject  (Intercept)           140.4    11.847         \n          congruencyincongruent 159.4    12.626   -0.68 \n Residual                       609.9    24.696         \nNumber of obs: 432, groups:  item, 36; subject, 12\n\nFixed effects:\n                      Estimate Std. Error t value\n(Intercept)            247.995      4.107   60.39\ncongruencyincongruent   58.222      4.860   11.98\n\nCorrelation of Fixed Effects:\n            (Intr)\ncngrncyncng -0.686\nLinear mixed model fit by REML ['lmerMod']\nFormula: wear ~ material + (1 | run) + (1 | position)\n   Data: worn\nControl: patient\n\nREML criterion at convergence: 100.3\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-1.08973 -0.30231  0.02697  0.42254  1.21052 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n run      (Intercept)  66.90    8.179  \n position (Intercept) 107.06   10.347  \n Residual              61.25    7.826  \nNumber of obs: 16, groups:  run, 4; position, 4\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept)  265.750      7.668  34.656\nmaterialB    -45.750      5.534  -8.267\nmaterialC    -24.000      5.534  -4.337\nmaterialD    -35.250      5.534  -6.370\n\nCorrelation of Fixed Effects:\n          (Intr) matrlB matrlC\nmaterialB -0.361              \nmaterialC -0.361  0.500       \nmaterialD -0.361  0.500  0.500\n            Estimate Std. Error   t value     Pr(>|t|)\n(Intercept)   265.75   7.668252 34.655879 2.123341e-13\nmaterialB     -45.75  10.844545 -4.218711 1.191628e-03\nmaterialC     -24.00  10.844545 -2.213094 4.701838e-02\nmaterialD     -35.25  10.844545 -3.250482 6.950215e-03\nLinear mixed model fit by REML ['lmerMod']\nFormula: diameter ~ (1 | sample) + (1 | plate)\n   Data: plates\nControl: patient\n\nREML criterion at convergence: 330.9\n\nScaled residuals: \n     Min       1Q   Median       3Q      Max \n-2.07923 -0.67140  0.06292  0.58377  2.97958 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n plate    (Intercept) 0.7169   0.8467  \n sample   (Intercept) 3.7309   1.9316  \n Residual             0.3024   0.5499  \nNumber of obs: 144, groups:  plate, 24; sample, 6\n\nFixed effects:\n            Estimate Std. Error t value\n(Intercept)  22.9722     0.8086   28.41\nLinear mixed model fit by REML ['lmerMod']\nFormula: pitch ~ gender * context + (1 + gender * context | sentence) +  \n    (1 + context | subject)\n   Data: voices\nControl: finer\n\nREML criterion at convergence: 762.5\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-1.5177 -0.6587 -0.0520  0.5299  3.5192 \n\nRandom effects:\n Groups   Name               Variance Std.Dev. Corr              \n sentence (Intercept)        399.01   19.98                      \n          genderM            116.04   10.77    -0.97             \n          contextpol         217.23   14.74    -0.09 -0.06       \n          genderM:contextpol 291.90   17.09     0.11 -0.10 -0.78 \n subject  (Intercept)        597.70   24.45                      \n          contextpol           1.21    1.10    1.00              \n Residual                    548.79   23.43                      \nNumber of obs: 83, groups:  sentence, 7; subject, 6\n\nFixed effects:\n                   Estimate Std. Error t value\n(Intercept)         260.686     16.804  15.514\ngenderM            -116.195     21.617  -5.375\ncontextpol          -27.400      9.149  -2.995\ngenderM:contextpol   15.892     12.190   1.304\n\nCorrelation of Fixed Effects:\n            (Intr) gendrM cntxtp\ngenderM     -0.703              \ncontextpol  -0.137  0.080       \ngndrM:cntxt  0.111 -0.140 -0.723\noptimizer (nloptwrap) convergence code: 0 (OK)\nboundary (singular) fit: see help('isSingular')\n\nLinear mixed model fit by REML ['lmerMod']\nFormula: pitch ~ gender * context + (1 | sentence) + (1 | subject)\n   Data: voices\nControl: patient\n\nREML criterion at convergence: 766.8\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-2.1191 -0.5604 -0.0768  0.5111  3.3352 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n sentence (Intercept) 218.3    14.77   \n subject  (Intercept) 617.1    24.84   \n Residual             637.4    25.25   \nNumber of obs: 83, groups:  sentence, 7; subject, 6\n\nFixed effects:\n                   Estimate Std. Error t value\n(Intercept)         260.686     16.348  15.946\ngenderM            -116.195     21.728  -5.348\ncontextpol          -27.400      7.791  -3.517\ngenderM:contextpol   15.572     11.095   1.403\n\nCorrelation of Fixed Effects:\n            (Intr) gendrM cntxtp\ngenderM     -0.665              \ncontextpol  -0.238  0.179       \ngndrM:cntxt  0.167 -0.252 -0.702\n                                      test      chi2 df            p\n1 pitch: everything random or heights only  3.951964 11 0.9713011594\n2                       pitch: interaction  1.996340  1 0.1576795831\n3                           pitch: context 11.617761  1 0.0006532498\n       usual      patient \n762.51027227 762.51027170",
+      "tables": "bc0941257058075e"
+    },
+    "pandas-statsmodels": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.14.6",
+      "system": "win32 x64",
+      "inputs": "a69f193dedc3f4fb",
+      "seconds": 2.4,
+      "output": "min    12\nmax    12\nName: subject, dtype: int64\nstatsmodels cannot give the persons a slope beside crossed words; see the R program\n           Mixed Linear Model Regression Results\n===========================================================\nModel:               MixedLM  Dependent Variable:  wear    \nNo. Observations:    16       Method:              REML    \nNo. Groups:          1        Scale:               61.2499 \nMin. group size:     16       Log-Likelihood:      -50.1281\nMax. group size:     16       Converged:           Yes     \nMean group size:     16.0                                  \n-----------------------------------------------------------\n               Coef.  Std.Err.   z    P>|z|  [0.025  0.975]\n-----------------------------------------------------------\nIntercept     265.750    7.668 34.656 0.000 250.721 280.779\nmaterial[T.B] -45.750    5.534 -8.267 0.000 -56.596 -34.904\nmaterial[T.C] -24.000    5.534 -4.337 0.000 -34.846 -13.154\nmaterial[T.D] -35.250    5.534 -6.370 0.000 -46.096 -24.404\nposition Var  107.062   15.636                             \nrun Var        66.896   10.504                             \n===========================================================\n\n         Mixed Linear Model Regression Results\n=======================================================\nModel:            MixedLM Dependent Variable: diameter \nNo. Observations: 144     Method:             REML     \nNo. Groups:       1       Scale:              0.3024   \nMin. group size:  144     Log-Likelihood:     -165.4303\nMax. group size:  144     Converged:          Yes      \nMean group size:  144.0                                \n-------------------------------------------------------\n             Coef.  Std.Err.   z    P>|z| [0.025 0.975]\n-------------------------------------------------------\nIntercept    22.972    0.809 28.411 0.000 21.387 24.557\nplate Var     0.717    0.451                           \nsample Var    3.731    4.398                           \n=======================================================\n\n                  Mixed Linear Model Regression Results\n==========================================================================\nModel:                   MixedLM       Dependent Variable:       pitch    \nNo. Observations:        83            Method:                   REML     \nNo. Groups:              1             Scale:                    637.3910 \nMin. group size:         83            Log-Likelihood:           -383.4202\nMax. group size:         83            Converged:                Yes      \nMean group size:         83.0                                             \n--------------------------------------------------------------------------\n                            Coef.   Std.Err.   z    P>|z|  [0.025   0.975]\n--------------------------------------------------------------------------\nIntercept                   260.686   16.348 15.946 0.000  228.644 292.727\ngender[T.M]                -116.195   21.729 -5.347 0.000 -158.783 -73.607\ncontext[T.pol]              -27.400    7.791 -3.517 0.000  -42.671 -12.129\ngender[T.M]:context[T.pol]   15.572   11.096  1.403 0.160   -6.175  37.319\nsentence Var                218.277    6.487                              \nsubject Var                 617.175   19.092                              \n==========================================================================\n\n                 test       chi2  df         p\n0  pitch: interaction   1.996340   1  0.157680\n1      pitch: context  11.617761   1  0.000653\ncriterion of the penicillin model: 330.860589",
+      "tables": "f080a0fbf0695904"
+    }
+  },
+  "comparisons": {
+    "lme4": [
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.3985879286947545e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 5.912965957245367e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 5.912966966546718e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 2.8094904122870927e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 1.404745309876363e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 5.13084902564845e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 6.676634744864485e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_fixed.csv",
+        "column": "estimate",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 8.06797757833681e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_fixed.csv",
+        "column": "error",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.000004120230082690121,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_fixed.csv",
+        "column": "t",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.0000041202300838545655,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_spread.csv",
+        "column": "variance",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0.00001027875290199874,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_spread.csv",
+        "column": "sd",
+        "rows": 11,
+        "same": 11,
+        "share": 1,
+        "typical": 0.000005139389658966985,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_tests.csv",
+        "column": "chi2",
+        "rows": 1,
+        "same": 1,
+        "share": 1,
+        "typical": 1.7840144245411029e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_tests.csv",
+        "column": "df",
+        "rows": 1,
+        "same": 1,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "slopes_tests.csv",
+        "column": "p",
+        "rows": 1,
+        "same": 1,
+        "share": 1,
+        "typical": 2.0620199173019136e-13,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-statsmodels": [
+      {
+        "table": "fixed.csv",
+        "column": "estimate",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 3.706908617073707e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "error",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 7.003609584875455e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "fixed.csv",
+        "column": "t",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 7.003609568782046e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0.000005630759031452091,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "sd",
+        "rows": 9,
+        "same": 9,
+        "share": 1,
+        "typical": 0.0000028153834788685003,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "chi2",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 1.5882127730307418e-9,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "df",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "tests.csv",
+        "column": "p",
+        "rows": 2,
+        "same": 2,
+        "share": 1,
+        "typical": 2.092459084913857e-9,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "stroop.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/stroop.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-stroop.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-stroop.svg"
+      }
+    },
+    "square.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/square.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-square.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-square.svg"
+      }
+    },
+    "penicillin.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/penicillin.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-penicillin.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-penicillin.svg"
+      }
+    },
+    "pitch.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pitch.svg"
+      },
+      "lme4": {
+        "state": "SAVED",
+        "file": "figures/lme4-pitch.svg"
+      },
+      "pandas-statsmodels": {
+        "state": "SAVED",
+        "file": "figures/pandas-statsmodels-pitch.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "6554a058ccca2f9e"
+  },
+  "problems": []
+}

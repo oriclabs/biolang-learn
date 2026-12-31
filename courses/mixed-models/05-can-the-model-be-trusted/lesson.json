@@ -1,0 +1,265 @@
+{
+  "schema": 3,
+  "id": "mixed-models-can-the-model-be-trusted",
+  "type": "lesson",
+  "title": "Can the model be trusted?",
+  "summary": "Pictures that check a mixed model: residuals, the groups themselves, data made up by the model, leaving out one person at a time, and a model that fails all of it.",
+  "category": "Statistics",
+  "tags": [
+    "Mixed models",
+    "Diagnostics",
+    "Residuals"
+  ],
+  "level": "Intermediate",
+  "minutes": 40,
+  "needs": [
+    "The lesson A line for each person"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "mixed-models",
+    "title": "Mixed models, with every number checked",
+    "order": 5
+  },
+  "source": {
+    "title": "Mixed effects models: Checking assumptions",
+    "authors": "Bioinformatics Training Facility, University of Cambridge",
+    "url": "https://cambiotraining.github.io/stats-mixed-effects-models/materials/07-checking-assumptions.html",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The lesson follows the chapter: the same data, questions, tests and plots in the same order, its exercises included. The text and all the code are ours, and every number is compared with the one the course prints."
+  },
+  "datasets": [
+    {
+      "path": "data/sleepstudy.csv",
+      "title": "Reaction times of 18 people over ten days",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/sleepstudy.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/sleepstudy.csv",
+      "bytes": 2695,
+      "sha256": "0a002bec8be2fa9d40dbbf3d5038e614d113a4fd5bf8813f6f4271c3d6294675"
+    },
+    {
+      "path": "data/dragons.csv",
+      "title": "Wingspan, scales and intelligence of 200 dragons",
+      "url": "https://raw.githubusercontent.com/cambiotraining/stats-mixed-effects-models/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/dragons.csv",
+      "page": "https://github.com/cambiotraining/stats-mixed-effects-models/blob/7316da6fe0ab1d4e6a144fee8e3a8dd6df157601/materials/data/dragons.csv",
+      "bytes": 4427,
+      "sha256": "2ef19e504abf329e8fc5f5260052650cbe5a257bbe13153da51369484f5256d0"
+    },
+    {
+      "path": "data/Arabidopsis.csv",
+      "title": "Fruits of 625 plants (Arabidopsis in the R package lme4)",
+      "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/lme4/Arabidopsis.csv",
+      "page": "https://vincentarelbundock.github.io/Rdatasets/doc/lme4/Arabidopsis.html",
+      "bytes": 24508,
+      "sha256": "b2b27f04989554eeeabe90b7c0e868d64596c57b1a39acfc398ce40bfdf82eed"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "lme4",
+      "name": "R",
+      "tool": "lme4, lmerTest and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the lme4 package, as in the course",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-statsmodels",
+      "name": "Python reference",
+      "tool": "pandas, statsmodels and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Residuals",
+        "m.residuals",
+        "resid(m)",
+        "m.resid"
+      ],
+      [
+        "Scatter that is left",
+        "m.sigma",
+        "sigma(m)",
+        "np.sqrt(m.scale)"
+      ],
+      [
+        "All pictures at once",
+        "diagnose() in the program",
+        "performance::check_model(m)",
+        "diagnose() in the program"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "residuals.csv",
+      "rows": "models",
+      "what": "The scaled residuals of five models",
+      "columns": [
+        "min",
+        "q1",
+        "median",
+        "q3",
+        "max"
+      ]
+    },
+    {
+      "file": "shapes.csv",
+      "rows": "shapes",
+      "what": "The test of Shapiro and Wilk",
+      "columns": [
+        "W",
+        "p"
+      ]
+    },
+    {
+      "file": "left_out.csv",
+      "rows": "persons",
+      "what": "The slope without each person",
+      "columns": [
+        "slope",
+        "error",
+        "sd"
+      ]
+    },
+    {
+      "file": "summary.csv",
+      "rows": "facts",
+      "what": "What the wrong model expects",
+      "columns": [
+        "value"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the course prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "sleep.svg",
+      "what": "The residuals of the sleep model",
+      "step": "Do the residuals look like noise?",
+      "references": {
+        "lme4": "sleep.svg",
+        "pandas-statsmodels": "sleep.svg"
+      }
+    },
+    {
+      "file": "persons.svg",
+      "what": "The heights and slopes of the 18 persons",
+      "step": "Are the people normal, too?",
+      "references": {
+        "lme4": "persons.svg",
+        "pandas-statsmodels": "persons.svg"
+      }
+    },
+    {
+      "file": "imitations.svg",
+      "what": "The real reaction times and 30 imitations",
+      "step": "Could the model have made this data?",
+      "references": {
+        "lme4": "imitations.svg",
+        "pandas-statsmodels": "imitations.svg"
+      }
+    },
+    {
+      "file": "left-out.svg",
+      "what": "The slope without each person",
+      "step": "Does one person decide the result?",
+      "references": {
+        "lme4": "left-out.svg",
+        "pandas-statsmodels": "left-out.svg"
+      }
+    },
+    {
+      "file": "dragons.svg",
+      "what": "The residuals of the dragon model",
+      "step": "How do the dragons do?",
+      "references": {
+        "lme4": "dragons.svg",
+        "pandas-statsmodels": "dragons.svg"
+      }
+    },
+    {
+      "file": "plants.svg",
+      "what": "A model that does not suit its data",
+      "step": "What does a bad fit look like?",
+      "references": {
+        "lme4": "plants.svg",
+        "pandas-statsmodels": "plants.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "model": "Model",
+    "min": "Smallest",
+    "q1": "First quartile",
+    "median": "Median",
+    "q3": "Third quartile",
+    "max": "Largest",
+    "what": "What",
+    "W": "W",
+    "p": "p-value",
+    "person": "Left out",
+    "slope": "Slope",
+    "error": "Standard error",
+    "sd": "Standard deviation",
+    "value": "Value",
+    "number": "Number",
+    "computed": "Computed here",
+    "printed": "Printed in the course",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "0.5 expected, 3 found",
+      "by 0.43 standard errors",
+      "for 0 plants"
+    ]
+  }
+}
