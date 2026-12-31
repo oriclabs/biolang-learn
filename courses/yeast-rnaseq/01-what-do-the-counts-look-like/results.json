@@ -1,0 +1,287 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "e0979d4112afb7be",
+      "seconds": 0.1,
+      "output": "7127 genes\nTable: 6 rows x 7 cols\n gene      | WT1   | WT2   | WT3   | MT1   | MT2   | MT3  \n <str>     | <int> | <int> | <int> | <int> | <int> | <int>\n ----------+-------+-------+-------+-------+-------+------\n YDL248W   | 52    | 46    | 36    | 65    | 70    | 78   \n YDL247W-A | 0     | 0     | 0     | 0     | 1     | 0    \n YDL247W   | 2     | 4     | 2     | 6     | 8     | 5    \n YDL246C   | 0     | 0     | 1     | 1     | 2     | 0    \n YDL245C   | 0     | 3     | 0     | 5     | 7     | 4    \n YDL244W   | 6     | 6     | 5     | 20    | 30    | 19   \n\ngenes without any read: [562, 563, 573, 437, 425, 435]\nTable: 6 rows x 4 cols\n sample   | lower              | median             | upper            \n <str>    | <dbl>              | <dbl>              | <dbl>            \n ---------+--------------------+--------------------+------------------\n log: WT1 | 5.3750394313469245 | 7.581200581924957  | 9.032045726930809\n log: WT2 | 5.409390936137702  | 7.581200581924957  | 9.015415052386688\n log: WT3 | 5.303780748177103  | 7.5584207132686645 | 8.984418458801137\n log: MT1 | 6.515699838284043  | 8.20212382383046   | 9.258566033889933\n log: MT2 | 6.562242424221073  | 8.226412192788786  | 9.286557761607957\n log: MT3 | 6.562242424221073  | 8.177419537989236  | 9.231220681440856\n\nTable: 6 rows x 4 cols\n sample | group | reads   | zeros\n <str>  | <str> | <int>   | <int>\n -------+-------+---------+------\n WT1    | WT    | 4915975 | 562  \n WT2    | WT    | 4892227 | 563  \n WT3    | WT    | 4778158 | 573  \n MT1    | MT    | 4618409 | 437  \n MT2    | MT    | 4719413 | 425  \n MT3    | MT    | 4554283 | 435  \n\nTable: 6 rows x 8 cols\n gene      | length | WT1                 | WT2                | WT3                 | MT1                 | MT2                 | MT3               \n <str>     | <int>  | <dbl>               | <dbl>              | <dbl>               | <dbl>               | <dbl>               | <dbl>             \n ----------+--------+---------------------+--------------------+---------------------+---------------------+---------------------+-------------------\n YDL248W   | 1152   | 10.895307300499015  | 9.667421692841371  | 7.737309483960306   | 10.313506900963262  | 10.861233595014848  | 12.556020214587408\n YDL247W-A | 75     | 0.0                 | 0.0                | 0.0                 | 0.0                 | 2.383264971706115   | 0.0               \n YDL247W   | 1830   | 0.26379558659467983 | 0.5291931475482662 | 0.2705944300401419  | 0.5993018890244477  | 0.7813983513790542  | 0.5066742079026445\n YDL246C   | 1074   | 0.0                 | 0.0                | 0.23053436078838904 | 0.17019280833562064 | 0.33285823627180383 | 0.0               \n YDL245C   | 1704   | 0.0                 | 0.4262427200762884 | 0.0                 | 0.5363470544379594  | 0.7342805810714265  | 0.4353116434093142\n YDL244W   | 1023   | 1.4156771949215954  | 1.4199757478201278 | 1.2101363806780538  | 3.573549875903354   | 5.241785128385884   | 3.444195935244369 \n\nTable: 19 rows x 4 cols\n number                    | computed | printed | agrees\n <str>                     | <int>    | <str>   | <bool>\n --------------------------+----------+---------+-------\n genes                     | 7127     | 7127    | true  \n WT1: reads                | 4915975  | 4915975 | true  \n WT2: reads                | 4892227  | 4892227 | true  \n WT3: reads                | 4778158  | 4778158 | true  \n MT1: reads                | 4618409  | 4618409 | true  \n MT2: reads                | 4719413  | 4719413 | true  \n MT3: reads                | 4554283  | 4554283 | true  \n WT1: genes without a read | 562      | 562     | true  \n WT2: genes without a read | 563      | 563     | true  \n WT3: genes without a read | 573      | 573     | true  \n MT1: genes without a read | 437      | 437     | true  \n MT2: genes without a read | 425      | 425     | true  \n MT3: genes without a read | 435      | 435     | true  \n YDL244W in WT1            | 6        | 6       | true  \n YDL244W in WT2            | 6        | 6       | true  \n YDL244W in WT3            | 5        | 5       | true  \n YDL244W in MT1            | 20       | 20      | true  \n YDL244W in MT2            | 30       | 30      | true  \n YDL244W in MT3            | 19       | 19      | true  \n\n19 of 19 as printed in the workshop",
+      "tables": "236a522b169fa103"
+    },
+    "yeast-bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "3.66.0",
+      "system": "win32 x64",
+      "inputs": "87963a2b603167ab",
+      "seconds": 1.7,
+      "output": "[1] 7127    6\n          WT1 WT2 WT3 MT1 MT2 MT3\nYDL248W    52  46  36  65  70  78\nYDL247W-A   0   0   0   0   1   0\nYDL247W     2   4   2   6   8   5\nYDL246C     0   0   1   1   2   0\nYDL245C     0   3   0   5   7   4\nYDL244W     6   6   5  20  30  19\nWT1 WT2 WT3 MT1 MT2 MT3 \n562 563 573 437 425 435 \n    sample group   reads zeros\nWT1    WT1    WT 4915975   562\nWT2    WT2    WT 4892227   563\nWT3    WT3    WT 4778158   573\nMT1    MT1    MT 4618409   437\nMT2    MT2    MT 4719413   425\nMT3    MT3    MT 4554283   435\n                 WT1       WT2       WT3        MT1        MT2        MT3\nYDL248W   10.8953073 9.6674217 7.7373095 10.3135069 10.8612336 12.5560202\nYDL247W-A  0.0000000 0.0000000 0.0000000  0.0000000  2.3832650  0.0000000\nYDL247W    0.2637956 0.5291931 0.2705944  0.5993019  0.7813984  0.5066742\nYDL246C    0.0000000 0.0000000 0.2305344  0.1701928  0.3328582  0.0000000\nYDL245C    0.0000000 0.4262427 0.0000000  0.5363471  0.7342806  0.4353116\nYDL244W    1.4156772 1.4199757 1.2101364  3.5735499  5.2417851  3.4441959",
+      "tables": "f5e8a9462097e834"
+    },
+    "pandas-scipy": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "1.18.0",
+      "system": "win32 x64",
+      "inputs": "0c1472bf73f3ee13",
+      "seconds": 2.6,
+      "output": "(7127, 6)\n           WT1  WT2  WT3  MT1  MT2  MT3\nGeneid                                 \nYDL248W     52   46   36   65   70   78\nYDL247W-A    0    0    0    0    1    0\nYDL247W      2    4    2    6    8    5\nYDL246C      0    0    1    1    2    0\nYDL245C      0    3    0    5    7    4\nYDL244W      6    6    5   20   30   19\n  sample group    reads  zeros\n0    WT1    WT  4915975    562\n1    WT2    WT  4892227    563\n2    WT3    WT  4778158    573\n3    MT1    MT  4618409    437\n4    MT2    MT  4719413    425\n5    MT3    MT  4554283    435\nThe factors of TMM come from edgeR; see the R program",
+      "tables": "16f26d8f9efae759"
+    }
+  },
+  "comparisons": {
+    "yeast-bioconductor": [
+      {
+        "table": "samples.csv",
+        "column": "group",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "reads",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "zeros",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quartiles.csv",
+        "column": "lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.0894076234826996e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "quartiles.csv",
+        "column": "median",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.3186672337119003e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "quartiles.csv",
+        "column": "upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.8372180592504223e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "factors.csv",
+        "column": "factor",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1246809851244477e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "rpkm.csv",
+        "column": "length",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "rpkm.csv",
+        "column": "WT1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 6.31297345962239e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "rpkm.csv",
+        "column": "WT2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.19590854404968e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "rpkm.csv",
+        "column": "WT3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 4.1029042041274014e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "rpkm.csv",
+        "column": "MT1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.6155251580450975e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "rpkm.csv",
+        "column": "MT2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.016651844300558e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "rpkm.csv",
+        "column": "MT3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 5.100819339129128e-16,
+        "state": "MATCH"
+      }
+    ],
+    "pandas-scipy": [
+      {
+        "table": "samples.csv",
+        "column": "group",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "reads",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "zeros",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quartiles.csv",
+        "column": "lower",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quartiles.csv",
+        "column": "median",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quartiles.csv",
+        "column": "upper",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "counts.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/counts.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-counts.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-counts.svg"
+      }
+    },
+    "logs.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/logs.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-logs.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-logs.svg"
+      }
+    },
+    "densities.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/densities.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-densities.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-densities.svg"
+      }
+    },
+    "sizes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/sizes.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-sizes.svg"
+      },
+      "pandas-scipy": {
+        "state": "SAVED",
+        "file": "figures/pandas-scipy-sizes.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "894d24981a79161e"
+  },
+  "problems": []
+}

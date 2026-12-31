@@ -1,0 +1,111 @@
+# A weight for every count: voom and a linear model for each gene.
+
+let draw = |rows, options, file| save_svg(layered_plot(rows, {width: 480, height: 340, ...options}), file)
+# A row for each gene and sample, for the plots.
+let long = |m| range(0, 6) |> flat_map(|j| m[names[j]] |> map(|v| {sample: names[j], group: group[j], value: v})) |> table()
+let quartiles = |what, m| names |> map(|n| {sample: f"{what}: {n}", lower: quantile(m[n], 0.25), median: median(m[n]), upper: quantile(m[n], 0.75)}) |> collect()
+# The counts of featureCounts: a column for the gene, five that describe it, and one for each sample.
+let raw = read_tsv("data/yeast_counts_all_chr.txt", {comment: "#"})
+let names = ["WT1", "WT2", "WT3", "MT1", "MT2", "MT3"]
+let group = ["WT", "WT", "WT", "MT", "MT", "MT"]
+let files = colnames(raw) |> drop(6)
+let counts = table({gene: raw["Geneid"], WT1: raw[files[0]], WT2: raw[files[1]], WT3: raw[files[2]], MT1: raw[files[3]], MT2: raw[files[4]], MT3: raw[files[5]]})
+
+# What if we simply did a t-test?
+let tmm = tmm_factors(counts)
+let logs = cpm_matrix(counts, {log: true, prior_count: 3, norm_factors: tmm.factors}) |> table()
+println(logs |> take(3))
+let gene = names |> map(|n| logs[n][5]) |> collect()
+let t = ttest(gene[3:6], gene[0:3])
+println(f"{raw["Geneid"][5]}: t = {t.statistic:.4f}, df = {t.df:.4f}, p = {t.p_value:.5f}")
+draw(table({group: group, value: gene}), {x: "group", y: "value", ylabel: "log2 reads per million", layers: [{geom: "beeswarm"}]}, "gene.svg")
+
+# What does voom look at?
+let design = model_matrix(table({sample: names, group: group}), "~ group")
+println(design)
+let v = voom(counts, design, {norm_factors: tmm.factors, span: 0.5})
+draw(table({x: v.xy.x, y: v.xy.y}), {x: "x", y: "y", xlabel: "average log2(reads + 0.5)", ylabel: "root of the standard deviation", layers: [{geom: "point", size: 1, alpha: 0.4}, {geom: "line", data: table({x: v.line.x, y: v.line.y}), color: "red", linewidth: 3}]}, "trend.svg")
+
+# What does voom change?
+let values = table(v.E)
+draw(table({before: logs["WT1"], after: values["WT1"]}), {x: "before", y: "after", xlabel: "log2 reads per million, 3 added", ylabel: "voom's values, 0.5 added", layers: [{geom: "point", size: 1, alpha: 0.4}, {geom: "abline", intercept: 0, slope: 1, color: "red"}]}, "change.svg")
+
+# Should the samples be made alike?
+let same = quantile_norm(v.E)
+let alike = range(0, 6) |> reduce(|t, j| mutate(t, names[j], same |> map(|row| row[j]) |> collect()), values)
+draw(long(values), {x: "sample", y: "value", ylabel: "voom's values", x_levels: names, layers: [{geom: "boxplot"}]}, "voom.svg")
+draw(long(alike), {x: "sample", y: "value", ylabel: "after quantile normalisation", x_levels: names, layers: [{geom: "boxplot"}]}, "alike.svg")
+write_csv(concat(quartiles("voom", values), quartiles("quantile", alike)) |> table(), "quartiles.csv")
+
+# Which genes differ?
+let results = gene_lm_test(gene_lm_fit(v, design), "groupWT").results |> arrange("pvalue")
+println(results |> take(6))
+write_csv(results |> take(100), "genes.csv")
+
+# How large must a difference be?
+let hits = |most, least| results |> filter(|r| r.padj <= most && abs(r.log2fc) > least) |> nrow()
+let numbers = table([{what: "adjusted p up to 0.05", genes: hits(0.05, 0)}, {what: "adjusted p up to 0.01", genes: hits(0.01, 0)}, {what: "adjusted p up to 0.05 and more than doubled or halved", genes: hits(0.05, 1)}])
+println(numbers)
+write_csv(numbers, "numbers.csv")
+let volcano_of = results |> mutate("height", |r| 0 - log10(r.pvalue)) |> mutate("found", |r| if r.padj <= 0.05 && abs(r.log2fc) > 1 then "yes" else "no")
+draw(volcano_of, {x: "log2fc", y: "height", xlabel: "log2 fold change, wild type over mutant", ylabel: "-log10(p)", color_by: "found", palette: ["#333333", "#e34948"], layers: [{geom: "point", size: 1, alpha: 0.5}]}, "volcano.svg")
+
+# What would limma do today?
+let today = gene_lm_test(gene_lm_fit(voom(counts, design, {norm_factors: tmm.factors}), design), "groupWT").results
+println(f"with a width chosen by the number of genes: {today["padj"] |> count_if(|p| p <= 0.05)} genes")
+
+let named = |g| (results |> filter(|r| r.gene == g) |> collect())[0]
+# Are these the numbers of the workshop?
+# A number agrees when it rounds to what is printed: at most half a unit of the last printed digit away.
+let unit = |text| {
+    let parts = split(text, "e")
+    let decimals = if contains(parts[0], ".") then len(split(parts[0], ".")[1]) else 0
+    10.0 ** ((if len(parts) > 1 then int(parts[1]) else 0) - decimals)
+}
+let printed = [
+    ["YDL248W in WT1", logs["WT1"][0], "3.7199528"],
+    ["YDL248W in MT3", logs["MT3"][0], "3.9155366"],
+    ["YDL247W in MT2", logs["MT2"][2], "1.0395626"],
+    ["t-test: t", t.statistic, "7.0124"],
+    ["t-test: df", t.df, "2.3726"],
+    ["t-test: p-value", t.p_value, "0.01228"],
+    ["mean of the mutant", mean(gene[3:6]), "2.244310"],
+    ["mean of the wild type", mean(gene[0:3]), "1.001943"],
+    ["YAL038W: log2 fold change", named("YAL038W").log2fc, "2.313985"],
+    ["YAL038W: mean", named("YAL038W").mean, "10.80214"],
+    ["YAL038W: t", named("YAL038W").stat, "319.5950"],
+    ["YAL038W: p-value", named("YAL038W").pvalue, "3.725452e-13"],
+    ["YAL038W: adjusted p-value", named("YAL038W").padj, "8.850433e-10"],
+    ["YOR161C: log2 fold change", named("YOR161C").log2fc, "2.568389"],
+    ["YOR161C: mean", named("YOR161C").mean, "10.80811"],
+    ["YOR161C: t", named("YOR161C").stat, "321.9628"],
+    ["YOR161C: p-value", named("YOR161C").pvalue, "3.574510e-13"],
+    ["YOR161C: adjusted p-value", named("YOR161C").padj, "8.850433e-10"],
+    ["YML128C: log2 fold change", named("YML128C").log2fc, "1.640664"],
+    ["YML128C: mean", named("YML128C").mean, "11.40819"],
+    ["YML128C: t", named("YML128C").stat, "286.6167"],
+    ["YML128C: p-value", named("YML128C").pvalue, "6.857932e-13"],
+    ["YML128C: adjusted p-value", named("YML128C").padj, "9.775297e-10"],
+    ["YMR105C: log2 fold change", named("YMR105C").log2fc, "2.772539"],
+    ["YMR105C: mean", named("YMR105C").mean, "9.65092"],
+    ["YMR105C: t", named("YMR105C").stat, "331.8249"],
+    ["YMR105C: p-value", named("YMR105C").pvalue, "3.018547e-13"],
+    ["YMR105C: adjusted p-value", named("YMR105C").padj, "8.850433e-10"],
+    ["YHL021C: log2 fold change", named("YHL021C").log2fc, "2.034496"],
+    ["YHL021C: mean", named("YHL021C").mean, "10.17510"],
+    ["YHL021C: t", named("YHL021C").stat, "269.4034"],
+    ["YHL021C: p-value", named("YHL021C").pvalue, "9.702963e-13"],
+    ["YHL021C: adjusted p-value", named("YHL021C").padj, "1.152550e-09"],
+    ["YDR516C: log2 fold change", named("YDR516C").log2fc, "2.085424"],
+    ["YDR516C: mean", named("YDR516C").mean, "10.05426"],
+    ["YDR516C: t", named("YDR516C").stat, "260.8061"],
+    ["YDR516C: p-value", named("YDR516C").pvalue, "1.163655e-12"],
+    ["YDR516C: adjusted p-value", named("YDR516C").padj, "1.184767e-09"],
+    ["genes below 0.05", hits(0.05, 0), "5140"],
+    ["genes up to 0.01", hits(0.01, 0), "4566"],
+    ["genes below 0.05, doubled or halved", hits(0.05, 1), "1891"]
+]
+let checked = printed |> map(|c| {number: c[0], computed: c[1], printed: c[2], agrees: abs(c[1] - float(c[2])) <= 0.5001 * unit(c[2])}) |> table()
+write_csv(checked, "published.csv")
+println(checked)
+println(f"{count_if(checked["agrees"], |a| a)} of {nrow(checked)} as printed in the workshop")

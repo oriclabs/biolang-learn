@@ -1,0 +1,215 @@
+{
+  "schema": 2,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "2.0.0-dev",
+      "build": "BioLang 2, in development",
+      "system": "win32 x64",
+      "inputs": "9b55718045d30f0b",
+      "seconds": 0.2,
+      "output": "Table: 6 rows x 8 cols\n gene      | base_mean          | log2fc               | se                  | stat                 | pvalue               | padj                 | status\n <str>     | <dbl>              | <dbl>                | <dbl>               | <dbl>                | <dbl>                | <dbl>                | <str> \n ----------+--------------------+----------------------+---------------------+----------------------+----------------------+----------------------+-------\n YDL248W   | 56.22303161235099  | -0.23394658433041612 | 0.22781287599764094 | -1.026924326844628   | 0.3044560983046931   | 0.366291201589053    | tested\n YDL247W-A | 0.13977143660269   | -0.5255769459593426  | 4.0804728567969     | -0.12880295112951964 | 0.8975135703206806   | 0.9173926496992291   | tested\n YDL247W   | 4.2428211134567935 | -0.8100553834594577  | 0.8331626813586075  | -0.9722655629972894  | 0.3309184511410742   | 0.39479004738751733  | tested\n YDL246C   | 0.6182408687691462 | -1.032638484819216   | 2.1557957376238543  | -0.479005717841062   | 0.6319345609524167   | 0.6914631610549514   | tested\n YDL245C   | 2.8486580446371796 | -1.9781745770252743  | 1.175762529341663   | -1.682460979712375   | 0.09247948529056793  | 0.12295792963491901  | tested\n YDL244W   | 13.088335355573209 | -1.5823357637666098  | 0.5128278108096469  | -3.085510829197105   | 0.002032028243179781 | 0.003282581102393071 | tested\n\n6830 genes with reads; adjusted p below 0.1: 2520 higher in the wild type, 2521 lower\n4811 genes at 0.05 with BH, 3431 at 0.01 with Holm\n5305 genes\nTable: 4 rows x 2 cols\n what                                 | genes\n <str>                                | <int>\n -------------------------------------+------\n DESeq2: adjusted p up to 0.05        | 4811 \n DESeq2: Holm, up to 0.01             | 3431 \n DESeq2: higher in the wild type, 0.1 | 2520 \n DESeq2: lower in the wild type, 0.1  | 2521 \n\n4764 genes in all three\nTable: 31 rows x 4 cols\n number                      | computed             | printed    | percent               \n <str>                       | <dbl>                | <str>      | <dbl>                 \n ----------------------------+----------------------+------------+-----------------------\n Holm, up to 0.01            | 3431                 | 3429       | 0.05832604257800522   \n YDL248W: log2 fold change   | -0.23394658433041612 | -0.2339470 | 0.0001776768173367138 \n YDL248W: error              | 0.22781287599764094  | 0.2278417  | 0.012650889788423658  \n YDL248W: statistic          | -1.026924326844628   | -1.0267961 | 0.012488053336778826  \n YDL248W: p-value            | 0.3044560983046931   | 0.3045165  | 0.019835278320523564  \n YDL248W: adjusted p-value   | 0.366291201589053    | 0.3663639  | 0.019843224440796448  \n YDL247W-A: log2 fold change | -0.5255769459593426  | -0.5255769 | 8.745e-6              \n YDL247W-A: error            | 4.0804728567969      | 4.0804729  | 1.059e-6              \n YDL247W-A: statistic        | -0.12880295112951964 | -0.1288030 | 3.794e-5              \n YDL247W-A: p-value          | 0.8975135703206806   | 0.8975136  | 3.307e-6              \n YDL247W-A: adjusted p-value | 0.9173926496992291   | 0.9173926  | 5.417e-6              \n YDL247W: log2 fold change   | -0.8100553834594577  | -0.8100552 | 2.265e-5              \n YDL247W: error              | 0.8331626813586075   | 0.8332543  | 0.010995279759429266  \n YDL247W: statistic          | -0.9722655629972894  | -0.9721584 | 0.011023203347249044  \n YDL247W: p-value            | 0.3309184511410742   | 0.3309718  | 0.016118853305857606  \n YDL247W: adjusted p-value   | 0.39479004738751733  | 0.3948536  | 0.01609523440655458   \n YDL246C: log2 fold change   | -1.032638484819216   | -1.0326364 | 0.00020189286531469008\n YDL246C: error              | 2.1557957376238543   | 2.1560899  | 0.013643326103685016  \n YDL246C: statistic          | -0.479005717841062   | -0.4789394 | 0.013846812574191958  \n YDL246C: p-value            | 0.6319345609524167   | 0.6319817  | 0.007458926039038971  \n # 11 more rows\nthe largest difference is 0.10 percent\nTable: 10 rows x 4 cols\n number                  | computed           | printed    | agrees\n <str>                   | <dbl>              | <str>      | <bool>\n ------------------------+--------------------+------------+-------\n genes with reads        | 6830               | 6830       | true  \n higher in the wild type | 2520               | 2520       | true  \n lower in the wild type  | 2521               | 2521       | true  \n genes up to 0.05        | 4811               | 4811       | true  \n YDL248W: mean           | 56.22303161235099  | 56.2230316 | true  \n YDL247W-A: mean         | 0.13977143660269   | 0.1397714  | true  \n YDL247W: mean           | 4.2428211134567935 | 4.2428211  | true  \n YDL246C: mean           | 0.6182408687691462 | 0.6182409  | true  \n YDL245C: mean           | 2.8486580446371796 | 2.8486580  | true  \n YDL244W: mean           | 13.088335355573209 | 13.0883354 | true  \n\n10 of 10 as printed in the workshop",
+      "tables": "32802b2d5c937749"
+    },
+    "yeast-bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "3.66.0",
+      "system": "win32 x64",
+      "inputs": "bdc5d61d8a9f6846",
+      "seconds": 7.8,
+      "output": "log2 fold change (MLE): group WT vs MT \nWald test p-value: group WT vs MT \nDataFrame with 6 rows and 6 columns\n           baseMean log2FoldChange     lfcSE      stat     pvalue       padj\n          <numeric>      <numeric> <numeric> <numeric>  <numeric>  <numeric>\nYDL248W   56.223032      -0.233947  0.227842 -1.026796 0.30451655 0.36636393\nYDL247W-A  0.139771      -0.525577  4.080473 -0.128803 0.89751357 0.91739265\nYDL247W    4.242821      -0.810055  0.833254 -0.972158 0.33097181 0.39485370\nYDL246C    0.618241      -1.032636  2.156090 -0.478939 0.63198178 0.69151483\nYDL245C    2.848658      -1.978175  1.175885 -1.682287 0.09251326 0.12300284\nYDL244W   13.088335      -1.582335  0.512879 -3.085203 0.00203413 0.00328598\n\nout of 6830 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 2520, 37%\nLFC < 0 (down)     : 2521, 37%\noutliers [1]       : 0, 0%\nlow counts [2]     : 0, 0%\n(mean count < 0)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\n[1] 4811 3429\n[1] 5293\n[1] 5242\n                                  what genes\n1        DESeq2: adjusted p up to 0.05  4811\n2             DESeq2: Holm, up to 0.01  3429\n3 DESeq2: higher in the wild type, 0.1  2520\n4  DESeq2: lower in the wild type, 0.1  2521\n       gene        se        padj\n1   YDL248W 0.2278418 0.366363926\n2 YDL247W-A 4.0804729 0.917392650\n3   YDL247W 0.8332544 0.394853703\n4   YDL246C 2.1560902 0.691514830\n5   YDL245C 1.1758846 0.123002837\n6   YDL244W 0.5128788 0.003285977",
+      "tables": "8cb4720ed82b8317"
+    },
+    "pydeseq2": {
+      "state": "RAN",
+      "date": "2026-12-31",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "d09995e3cb661e21",
+      "seconds": 15.7,
+      "output": "baseMean  log2FoldChange     lfcSE      stat    pvalue      padj\nGeneid                                                                      \nYDL248W    56.223032       -0.233736  0.213936 -1.092550  0.274591  0.330652\nYDL247W-A   0.139771       -0.525574  3.658555 -0.143656  0.885772  0.906341\nYDL247W     4.242821       -0.810176  0.787758 -1.028458  0.303735  0.362170\nYDL246C     0.618241       -1.033817  2.009557 -0.514450  0.606937  0.664324\nYDL245C     2.848658       -1.977958  1.116229 -1.772000  0.076395  0.101375\nYDL244W    13.088335       -1.582535  0.487816 -3.244123  0.001178  0.001897\n4900 3582 2565 2578\nedgeR and limma are R packages; see the R program",
+      "tables": "bd75b5642a3b2f46"
+    }
+  },
+  "comparisons": {
+    "yeast-bioconductor": [
+      {
+        "table": "deseq2.csv",
+        "column": "base_mean",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 7.730401231271305e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "log2fc",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 1.5441835012094847e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "se",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 0.00014300765776578252,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "stat",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 0.00014307937678879678,
+        "state": "MATCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "pvalue",
+        "rows": 100,
+        "same": 88,
+        "share": 0.88,
+        "typical": 0.002003173622321046,
+        "worst": {
+          "row": "YDL171C",
+          "ours": 4.971948809283485e-212,
+          "theirs": 7.23587622597646e-212
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "padj",
+        "rows": 100,
+        "same": 88,
+        "share": 0.88,
+        "typical": 0.0019438064435550269,
+        "worst": {
+          "row": "YDL171C",
+          "ours": 9.7302035436694e-211,
+          "theirs": 1.41607549064238e-210
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "deseq2.csv",
+        "column": "list",
+        "ours": 69,
+        "theirs": 69,
+        "shared": 69,
+        "rows": 69,
+        "same": 69,
+        "share": 1,
+        "state": "MATCH"
+      },
+      {
+        "table": "edger.csv",
+        "column": "log2fc",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 1.996184909038249e-8,
+        "state": "MATCH"
+      },
+      {
+        "table": "edger.csv",
+        "column": "log2_cpm",
+        "rows": 100,
+        "same": 100,
+        "share": 1,
+        "typical": 2.9149455962601128e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "methods.csv",
+        "column": "genes",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "agree.csv",
+        "column": "genes",
+        "rows": 3,
+        "same": 2,
+        "share": 0.6666666666666666,
+        "typical": 0,
+        "worst": {
+          "row": "edgeR: adjusted p up to 0.05",
+          "ours": 5305,
+          "theirs": 5293
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ],
+    "pydeseq2": [
+      {
+        "table": "methods.csv",
+        "column": "genes",
+        "rows": 4,
+        "same": 0,
+        "share": 0,
+        "typical": 0.022110162916989914,
+        "worst": {
+          "row": "DESeq2: Holm, up to 0.01",
+          "ours": 3431,
+          "theirs": 3582
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "two.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/two.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-two.svg"
+      }
+    },
+    "three.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/three.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-three.svg"
+      }
+    },
+    "changes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/changes.svg"
+      },
+      "yeast-bioconductor": {
+        "state": "SAVED",
+        "file": "figures/yeast-bioconductor-changes.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-31",
+    "inputs": "85a56bc9d7fd7f34"
+  },
+  "problems": []
+}

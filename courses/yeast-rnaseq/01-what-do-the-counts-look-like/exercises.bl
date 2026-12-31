@@ -1,0 +1,18 @@
+# The counts of featureCounts: a column for the gene, five that describe it, and one for each sample.
+let raw = read_tsv("data/yeast_counts_all_chr.txt", {comment: "#"})
+let names = ["WT1", "WT2", "WT3", "MT1", "MT2", "MT3"]
+let group = ["WT", "WT", "WT", "MT", "MT", "MT"]
+let files = colnames(raw) |> drop(6)
+let counts = table({gene: raw["Geneid"], WT1: raw[files[0]], WT2: raw[files[1]], WT3: raw[files[2]], MT1: raw[files[3]], MT2: raw[files[4]], MT3: raw[files[5]]})
+let sums = range(0, nrow(counts)) |> map(|i| sum(names |> map(|n| counts[n][i]))) |> collect()
+
+# 1. How many genes have no read in any sample?
+println(f"1. {sums |> count_if(|s| s == 0)}")
+
+# 2. Which share of all reads of WT1 do its ten most abundant genes take?
+let top = sort(counts["WT1"]) |> reverse() |> take(10)
+println(f"2. {100 * sum(top) / sum(counts["WT1"]):.0f} percent")
+
+# 3. How many times more reads does the best read sample have than the least read one?
+let sizes = names |> map(|n| sum(counts[n])) |> collect()
+println(f"3. {max(sizes) / min(sizes):.2f} times")

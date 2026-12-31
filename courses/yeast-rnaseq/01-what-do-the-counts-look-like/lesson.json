@@ -1,0 +1,238 @@
+{
+  "schema": 3,
+  "id": "yeast-rnaseq-what-do-the-counts-look-like",
+  "type": "lesson",
+  "title": "What do the counts look like?",
+  "summary": "Counts of a yeast mutant and its wild type: reading the table, boxes and densities, library sizes and gene lengths, before any test.",
+  "category": "RNA-seq",
+  "tags": [
+    "RNA-seq",
+    "Counts",
+    "Quality"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "Knowing that RNA-seq counts reads for each gene"
+  ],
+  "biolang": "1.10.0",
+  "draft": "Waits for the release of BioLang 2.",
+  "series": {
+    "id": "yeast-rnaseq",
+    "title": "RNA-seq of a yeast mutant",
+    "order": 1
+  },
+  "source": {
+    "title": "RNA-seq data analysis: Differential expression analysis",
+    "authors": "Genomics Aotearoa and the University of Otago",
+    "url": "https://genomicsaotearoa.github.io/RNA-seq-workshop/5_rnaseq-diffexp/",
+    "licence": "Apache-2.0",
+    "licenceUrl": "https://github.com/GenomicsAotearoa/RNA-seq-workshop/blob/f5b7c4caff6d787f55388086700c616dc12c3bd4/LICENSE",
+    "changed": "The lesson follows the chapter: the same counts, methods and plots in the same order. The exercises are ours. The text and all the code are ours, and every number is compared with the one the workshop prints."
+  },
+  "datasets": [
+    {
+      "path": "data/yeast_counts_all_chr.txt",
+      "title": "Reads of 7,127 yeast genes in six samples, counted by featureCounts",
+      "url": "https://raw.githubusercontent.com/GenomicsAotearoa/RNA-seq-workshop/f5b7c4caff6d787f55388086700c616dc12c3bd4/4.Differential_Expression/yeast_counts_all_chr.txt",
+      "page": "https://github.com/GenomicsAotearoa/RNA-seq-workshop/blob/f5b7c4caff6d787f55388086700c616dc12c3bd4/4.Differential_Expression/yeast_counts_all_chr.txt",
+      "bytes": 392907,
+      "sha256": "2013a17fbc09f63679c208191c95c280862831f6bc06fa1ca8d6a21db0d5c50e"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Its program follows with the last build of the SDKs.",
+    "r": "Its program follows with the last build of the SDKs.",
+    "javascript": "Its program follows with the last build of the SDKs.",
+    "dart": "Its program follows with the last build of the SDKs.",
+    "dotnet": "Its program follows with the last build of the SDKs.",
+    "go": "Its program follows with the last build of the SDKs.",
+    "c": "Its program follows with the last build of the SDKs."
+  },
+  "references": [
+    {
+      "id": "yeast-bioconductor",
+      "name": "R",
+      "tool": "limma, edgeR, DESeq2 and ggplot2",
+      "file": "reference/reference.R",
+      "run": "Rscript reference.R",
+      "made": "Written by us, with the packages of the workshop",
+      "differences": [],
+      "without": [
+        "published.csv"
+      ]
+    },
+    {
+      "id": "pandas-scipy",
+      "name": "Python reference",
+      "tool": "pandas, scipy and matplotlib",
+      "file": "reference/reference.py",
+      "run": "python reference.py",
+      "made": "Written by us",
+      "differences": [],
+      "without": [
+        "published.csv",
+        "factors.csv",
+        "rpkm.csv"
+      ]
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R",
+      "Python reference"
+    ],
+    "rows": [
+      [
+        "Reading the counts",
+        "read_tsv(file, {comment: \"#\"})",
+        "read.table(file, header = TRUE)",
+        "pd.read_csv(file, comment=\"#\")"
+      ],
+      [
+        "TMM factors",
+        "tmm_factors(counts)",
+        "calcNormFactors(dge)",
+        "not in pandas"
+      ],
+      [
+        "Reads per million",
+        "cpm_matrix(counts)",
+        "cpm(dge)",
+        "counts / counts.sum() * 1e6"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "Reads and empty genes of each sample",
+      "columns": [
+        "group",
+        "reads",
+        "zeros"
+      ]
+    },
+    {
+      "file": "quartiles.csv",
+      "rows": "samples",
+      "what": "log2(reads + 0.5) of the genes",
+      "columns": [
+        "lower",
+        "median",
+        "upper"
+      ]
+    },
+    {
+      "file": "factors.csv",
+      "rows": "samples",
+      "what": "TMM factors",
+      "columns": [
+        "factor"
+      ]
+    },
+    {
+      "file": "rpkm.csv",
+      "rows": "genes",
+      "what": "RPKM of the first genes",
+      "columns": [
+        "length",
+        "WT1",
+        "WT2",
+        "WT3",
+        "MT1",
+        "MT2",
+        "MT3"
+      ]
+    },
+    {
+      "file": "published.csv",
+      "rows": "numbers",
+      "what": "Our numbers beside those the workshop prints",
+      "columns": [
+        "computed",
+        "printed",
+        "agrees"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "counts.svg",
+      "what": "Reads of each gene",
+      "step": "How unequal are the counts?",
+      "references": {
+        "yeast-bioconductor": "counts.svg",
+        "pandas-scipy": "counts.svg"
+      }
+    },
+    {
+      "file": "logs.svg",
+      "what": "The same as logarithms",
+      "step": "What do logarithms change?",
+      "references": {
+        "yeast-bioconductor": "logs.svg",
+        "pandas-scipy": "logs.svg"
+      }
+    },
+    {
+      "file": "densities.svg",
+      "what": "Densities of the six samples",
+      "step": "What do logarithms change?",
+      "references": {
+        "yeast-bioconductor": "densities.svg",
+        "pandas-scipy": "densities.svg"
+      }
+    },
+    {
+      "file": "sizes.svg",
+      "what": "Reads of each sample",
+      "step": "Were all samples read equally often?",
+      "references": {
+        "yeast-bioconductor": "sizes.svg",
+        "pandas-scipy": "sizes.svg"
+      }
+    }
+  ],
+  "checks": [],
+  "columns": {
+    "sample": "Sample",
+    "group": "Group",
+    "reads": "Reads",
+    "zeros": "Genes without a read",
+    "lower": "From",
+    "median": "Median",
+    "upper": "To",
+    "factor": "TMM factor",
+    "gene": "Gene",
+    "length": "Length",
+    "WT1": "WT1",
+    "WT2": "WT2",
+    "WT3": "WT3",
+    "MT1": "MT1",
+    "MT2": "MT2",
+    "MT3": "MT3",
+    "number": "Number",
+    "computed": "Ours",
+    "printed": "Printed",
+    "agrees": "Agrees"
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "297",
+      "13 percent",
+      "1.08 times"
+    ]
+  }
+}
