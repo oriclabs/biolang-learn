@@ -547,8 +547,8 @@ test("the JavaScript fetcher gets the files, takes members out of an archive, re
   const { fetcher } = await import("./fetchers.mjs");
   const sha = (x) => createHash("sha256").update(x).digest("hex");
   const archive = zip("p", { "b.txt": "member b\n", "c.txt": "member c\n" });
-  const tarball = tarGz({ "q/d.txt": "member d\n" });
-  const files = { "/a.txt": Buffer.from("plain\n"), "/p.zip": archive, "/q.tar.gz": tarball };
+  const tarball = tarGz({ "q/d.txt": "member d\n" }), plainTar = gunzipSync(tarGz({ "e.txt": "member e\n" }));
+  const files = { "/a.txt": Buffer.from("plain\n"), "/p.zip": archive, "/q.tar.gz": tarball, "/r.tar": plainTar };
   const server = createServer((request, answer) => {
     const body = files[request.url];
     answer.writeHead(body ? 200 : 404).end(body ?? "");
@@ -562,6 +562,8 @@ test("the JavaScript fetcher gets the files, takes members out of an archive, re
     { path: "data/c.txt", url: `${at}/p.zip`, page: at, bytes: 9, sha256: sha("member c\n"), archive: { ...whole, member: "p/c.txt" } },
     { path: "data/d.txt", url: `${at}/q.tar.gz`, page: at, bytes: 9, sha256: sha("member d\n"),
       archive: { sha256: sha(tarball), bytes: tarball.length, member: "q/d.txt", format: "tar.gz" } },
+    { path: "data/e.txt", url: `${at}/r.tar`, page: at, bytes: 9, sha256: sha("member e\n"),
+      archive: { sha256: sha(plainTar), bytes: plainTar.length, member: "e.txt", format: "tar" } },
     { path: "data/gone.txt", url: `${at}/gone.txt`, page: at, bytes: 1, sha256: "0".repeat(64) },
   ];
   const folder = mkdtempSync(join(tmpdir(), "get-data-"));
@@ -575,7 +577,7 @@ test("the JavaScript fetcher gets the files, takes members out of an archive, re
   try {
     let got = await run();
     assert.equal(got.code, 1);
-    for (const f of ["a", "b", "c", "d"]) assert.match(got.out, new RegExp(`^ok  data/${f}.txt$`, "m"));
+    for (const f of ["a", "b", "c", "d", "e"]) assert.match(got.out, new RegExp(`^ok  data/${f}.txt$`, "m"));
     assert.equal(readFileSync(join(folder, "data/d.txt"), "utf8"), "member d\n");
     assert.match(got.out, /FAILED  data\/gone.txt: HTTP 404\n  Get it by hand: download http:\/\/127.0.0.1:\d+\/gone.txt\n  and save it as data\/gone.txt/);
     assert.equal(readFileSync(join(folder, "data/b.txt"), "utf8"), "member b\n");
