@@ -5,7 +5,7 @@
 // - A file already in data/ with the right checksum is left alone, so running it again is safe.
 // - A download goes to <name>.part first and becomes <name> only once checked: an interrupted run leaves
 //   nothing that looks finished.
-// - An archive (zip, or tar.gz with archive.format) is downloaded once for all the files the lesson takes from it, checked, unpacked into a
+// - An archive (zip, or tar or tar.gz with archive.format) is downloaded once for all the files the lesson takes from it, checked, unpacked into a
 //   folder of its own, and each wanted member is checked before it is moved into data/.
 //
 // BioLang uses its own download, verify_checksum, unzip and untar. Python, R, JavaScript, Go and .NET use only their
@@ -19,7 +19,7 @@ export function downloads(datasets) {
     url: group[0].url,
     page: group[0].page,
     archive: Boolean(group[0].archive),
-    tar: group[0].archive?.format === "tar.gz",
+    tar: /^tar/.test(group[0].archive?.format ?? ""),
     sha256: group[0].archive ? group[0].archive.sha256 : group[0].sha256,
     bytes: group[0].archive ? group[0].archive.bytes : group[0].bytes,
     files: group.map((d) => ({ path: d.path, sha256: d.sha256, member: d.archive?.member ?? "" })),
@@ -52,7 +52,7 @@ for d in downloads {
     print("ok  " + f.path + " (already here)\\n")
   }
   if len(missing) > 0 {
-    let part = if !d.archive { missing[0].path + ".part" } else if d.tar { "data/.download.tar.gz" } else { "data/.download.zip" }
+    let part = if !d.archive { missing[0].path + ".part" } else if d.tar { "data/.download.tar" } else { "data/.download.zip" }
     let got = try_call(|| download(d.url, part))
     let checked = got.ok && verify_checksum(part, d.sha256)
     if !checked {
@@ -135,7 +135,7 @@ for d in DOWNLOADS:
             print(f"ok  {f['path']} (already here)")
     if not missing:
         continue
-    part = (("data/.download.tar.gz" if d["tar"] else "data/.download.zip") if d["archive"]
+    part = (("data/.download.tar" if d["tar"] else "data/.download.zip") if d["archive"]
             else missing[0]["path"] + ".part")
     try:
         request = urllib.request.Request(d["url"], headers={"User-Agent": "biolang-learn"})
@@ -155,7 +155,7 @@ for d in DOWNLOADS:
         os.replace(part, missing[0]["path"])
         print(f"ok  {missing[0]['path']}")
         continue
-    with (tarfile.open(part, "r:gz") if d["tar"] else zipfile.ZipFile(part)) as archive:
+    with (tarfile.open(part) if d["tar"] else zipfile.ZipFile(part)) as archive:
         for f in missing:
             try:
                 member = archive.extractfile(f["member"]) if d["tar"] else archive.open(f["member"])
@@ -214,7 +214,7 @@ for (d in downloads) {
   for (f in d$files[here]) cat(sprintf("ok  %s (already here)\\n", f$path))
   missing <- d$files[!here]
   if (length(missing) == 0) next
-  part <- if (!d$archive) paste0(missing[[1]]$path, ".part") else if (d$tar) "data/.download.tar.gz" else "data/.download.zip"
+  part <- if (!d$archive) paste0(missing[[1]]$path, ".part") else if (d$tar) "data/.download.tar" else "data/.download.zip"
   problem <- tryCatch({
     download.file(d$url, part, mode = "wb", quiet = TRUE)
     sum <- checksum(part)
@@ -293,9 +293,9 @@ function unzipMember(zip, member) {
   throw new Error("not found in the archive");
 }
 
-/** One ordinary file of a .tar.gz archive. */
+/** One ordinary file of a tar archive, packed by gzip or not. */
 function untarMember(packed, member) {
-  const tar = gunzipSync(packed);
+  const tar = packed[0] === 0x1f && packed[1] === 0x8b ? gunzipSync(packed) : packed;
   const text = (at, length) => tar.toString("utf8", at, at + length).replace(/\\0[\\s\\S]*$/, "");
   let longName = null;
   for (let at = 0; at + 512 <= tar.length;) {
@@ -431,9 +431,12 @@ func member(archive []byte, name string) ([]byte, error) {
 }
 
 func untarMember(archive []byte, name string) ([]byte, error) {
-	unpacked, err := gzip.NewReader(bytes.NewReader(archive))
-	if err != nil {
-		return nil, err
+	var unpacked io.Reader = bytes.NewReader(archive)
+	if bytes.HasPrefix(archive, []byte{0x1f, 0x8b}) {
+		var err error
+		if unpacked, err = gzip.NewReader(unpacked); err != nil {
+			return nil, err
+		}
 	}
 	reader := tar.NewReader(unpacked)
 	for {
@@ -561,7 +564,7 @@ foreach (var d in downloads)
             var content = body;
             if (d.Archive && d.Tar)
             {
-                using var unpacked = new GZipStream(new MemoryStream(body), CompressionMode.Decompress);
+                using Stream unpacked = body is [0x1f, 0x8b, ..] ? new GZipStream(new MemoryStream(body), CompressionMode.Decompress) : new MemoryStream(body);
                 using var tar = new TarReader(unpacked);
                 byte[]? found = null;
                 for (var entry = tar.GetNextEntry(); entry is not null && found is null; entry = tar.GetNextEntry())
@@ -644,7 +647,7 @@ ${folders(list, (f) => `  Directory('${f}').createSync(recursive: true);`)}
     if (missing.isEmpty) continue;
     final part = d['archive'] != true
         ? '\${missing.first['path']}.part'
-        : d['tar'] == true ? 'data/.download.tar.gz' : 'data/.download.zip';
+        : d['tar'] == true ? 'data/.download.tar' : 'data/.download.zip';
     String? problem;
     try {
       bl.download(d['url'], part);
